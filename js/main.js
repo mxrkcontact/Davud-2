@@ -1,0 +1,29 @@
+// Davud 3 - Hauptschleife
+// ---------------------------------------------------------- HAUPTSCHLEIFE
+function step(){
+ sfxCount=0;
+ for(const b of bubbles){b.y+=b.vy;if(b.y<-4){b.y=H+4;b.x=Math.random()*660-90}}
+ for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.l--;if(p.g>0&&p.y>=p.gy){p.y=p.gy;p.vx=0;p.vy=0}}
+ parts=parts.filter(p=>p.l>0);if(parts.length>700)parts.splice(0,parts.length-700);
+ for(const t of texts){t.y-=.45;t.l--}texts=texts.filter(t=>t.l>0);if(texts.length>60)texts.splice(0,texts.length-60);
+ for(const f of fxs)f.l--;fxs=fxs.filter(f=>f.l>0);
+ if(shake>0)shake=Math.max(0,shake-.5);
+ if(scene==='waves'&&Wv&&tick%3===0)for(const p of Wv.P)if(p&&!p.gone&&!p.down&&vis(p,'aura')>0){const a=Math.random()*6.28;parts.push({x:p.x+Math.cos(a)*15,y:p.y+Math.sin(a)*7,vx:rnd(-.2,.2),vy:rnd(-.9,-.4),l:rnd(14,24),c:Math.random()<.5?'#ff8a30':'#ffd060',s:1,g:-.01,gy:999})}
+ MUS.want=scene==='fight'||scene==='waves'||scene==='arena'?'battle':'menu';
+ if(scene==='menu')stepMenu();else if(scene==='controls')stepControls();else if(scene==='online')stepOnline();else if(scene==='joining')stepJoining();
+ else if(scene==='select')stepSelect();else if(scene==='fight'&&G)stepFight();else if(scene==='waves'&&Wv)stepWaves();else if(scene==='arena'&&Wv)stepArena();else if(scene==='stats')stepStats();
+}
+function touchOverlay(){
+ if(scene==='fight'&&G&&!(mode==='guest'&&NET.spect)){const F=G.F[mode==='guest'?1:0];drawTouch(id=>id==='special'?1-F.cd/CHARS[F.ci].cd:id==='ult'?F.ult/100:1)}
+ else if(scene==='arena'&&Wv&&Wv.phase!=='over'){const me=Wv.P[mySlot()];if(me&&!me.down)drawTouch(id=>id==='special'?1-me.cd/Math.max(1,me.cdm):id==='ult'?1-(me.cd2||0)/Math.max(1,me.cd2m||1):id==='dash'?1-me.dcd/60:id==='build'?(me.item?1:.001):1)}
+ else if(scene==='waves'&&Wv&&!overlayUp()){const me=Wv.P[mySlot()];if(me&&!me.down&&!me.gone)drawTouch(id=>id==='special'?1-me.cd/Math.max(1,me.cdm):id==='dash'?1-me.dcd/60:id==='ult'?1-(me.cd2||0)/Math.max(1,me.cd2m||1):id==='build'?(me.coins>=30?1:.001):id.length===2&&id[0]==='b'?(me.coins>=TWD[TWK[+id[1]]].c?1:.001):1)}}
+function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,CW,H);ctx.setTransform(1,0,0,1,OX,0);
+ if(scene==='menu')drawMenu();else if(scene==='controls')drawControls();else if(scene==='online')drawOnline();else if(scene==='joining')drawJoining();
+ else if(scene==='select')drawSelect();else if(scene==='fight'&&G)drawFight();else if(scene==='waves'&&Wv)drawWaves();else if(scene==='arena'&&Wv)drawArena();else if(scene==='stats')drawStats();
+ touchOverlay()}
+let last=performance.now(),acc=0;const DT=1000/60;
+function frame(now){acc+=Math.min(100,now-last);last=now;
+ while(acc>=DT){acc-=DT;try{step()}catch(e){console.error(e)}tick++;pressed.clear();mouse.click=false;mouse.moved=false}
+ try{draw()}catch(e){console.error(e)}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+{const q=new URLSearchParams(location.search).get('raum');if(q)setTimeout(()=>joinRoom(q),300)}
