@@ -81,14 +81,15 @@ function bWolf(c,b,st,T){
  return{mouth:[hx+25,hy+5],eye:[hx+6,hy-3],chest:[24,-64]};
 }
 const BEASTFN={dragon:bDragon,trex:bTrex,trike:bTrike,serpent:bSerpent,wolf:bWolf};
-const BL=document.createElement('canvas');BL.width=W;BL.height=H;const bctx=BL.getContext('2d');
+const HDL=typeof HD!=='undefined'?HD.L:1; // HD-Probe: Kulissen und Bestien in mehrfacher Aufloesung vorrendern
+const BL=document.createElement('canvas');BL.width=W*HDL;BL.height=H*HDL;BL._ss=HDL;const bctx=BL.getContext('2d');
 function renderBeasts(list,alpha){
- bctx.setTransform(1,0,0,1,0,0);bctx.clearRect(0,0,W,H);const fx=[];
+ bctx.setTransform(HDL,0,0,HDL,0,0);bctx.clearRect(0,0,W,H);const fx=[];
  for(const it of list){const{b,x,gy,f,st,k}=it;bctx.save();bctx.translate(x,gy);bctx.scale(f*k,k);
   if(b.type==='dragon')bctx.translate(0,-st.air*45);else bctx.rotate(-st.air*.15);
   bctx.translate(-st.r*14,st.d*40);bctx.rotate(-st.d*.3);
   const M=bctx.getTransform(),r=BEASTFN[b.type](bctx,b,st,tick+(it.seed||0));bctx.restore();
-  const tp=p=>{const q=M.transformPoint(new DOMPoint(p[0],p[1]));return{x:q.x,y:q.y}};
+  const tp=p=>{const q=M.transformPoint(new DOMPoint(p[0],p[1]));return{x:q.x/HDL,y:q.y/HDL}};
   fx.push({b,eye:tp(r.eye),mouth:tp(r.mouth),chest:tp(r.chest),st,k,f})}
  bctx.globalCompositeOperation='source-atop';bctx.fillStyle='rgba(10,60,90,.42)';bctx.fillRect(0,0,W,H);bctx.globalCompositeOperation='source-over';
  ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(BL,0,0);ctx.restore();
@@ -114,7 +115,7 @@ function beastTarget(F,side){let l=0,j=0,r=0,d=0,br=0;
 function lerpBS(bs,t){for(const k in t)bs[k]+=(t[k]-bs[k])*(k==='d'?.04:.22)}
 
 // ---------------------------------------------------------- ATLANTIS-KULISSEN
-function mkLayer(fn){const b=document.createElement('canvas');b.width=660;b.height=H;const g=b.getContext('2d');g.translate(90,0);fn(g);return b}
+function mkLayer(fn){const b=document.createElement('canvas');b.width=660*HDL;b.height=H*HDL;b._ss=HDL;const g=b.getContext('2d');g.scale(HDL,HDL);g.translate(90,0);fn(g);return b}
 let seed=7;const sr=()=>(seed=(seed*16807)%2147483647)/2147483647;
 function rays(g,n,top,bot){for(let i=0;i<n*1.4;i++){const x=sr()*660-90,w=10+sr()*30,sk=40+sr()*60;g.fillStyle=`rgba(170,235,255,${.03+sr()*.04})`;g.beginPath();g.moveTo(x,top);g.lineTo(x+w,top);g.lineTo(x+w+sk+30,bot);g.lineTo(x+sk-10,bot);g.closePath();g.fill()}}
 function coral(g,x,y,len,a,d,col){if(!d)return;const x2=x+Math.sin(a)*len,y2=y-Math.cos(a)*len;g.strokeStyle=col;g.lineWidth=d*.9;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();coral(g,x2,y2,len*.75,a-.5,d-1,col);coral(g,x2,y2,len*.7,a+.45,d-1,col)}

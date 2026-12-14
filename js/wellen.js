@@ -483,7 +483,7 @@ function updMons(){
  for(const m of V.M){const T=MT[m.t];m.at++;if(m.flash>0)m.flash--;if(m.act==='die')continue;
   if(m.ps){m.ps.t--;if(m.ps.t%30===0){const p=V.P[m.ps.o];if(p){m.hp-=m.ps.d;p.dmg+=m.ps.d;m.flash=3;ev({k:'num',x:m.x+rnd(-6,6),y:m.y-T.h,v:Math.round(m.ps.d),c:'#5aff6a'});if(m.hp<=0){killMon(p,m);continue}}}if(m.ps&&m.ps.t<=0)m.ps=null}
   if(m.frz>0){m.frz--;m.x+=m.vx;m.y+=m.vy;m.vx*=.8;m.vy*=.8;continue}
-  if(T.boss){(T.ai==='beam'?leviAI:krakenAI)(m);continue}
+  if(T.boss){(typeof bossAI==='function'?bossAI:T.ai==='beam'?leviAI:krakenAI)(m);continue}
   const tgt=monTarget(m);m.cd--;
   if(m.act==='hit'){m.x+=m.vx;m.y+=m.vy;m.vx*=.85;m.vy*=.85;if(m.at>10){m.act='walk';m.at=0}}
   else if(m.act==='wind'){if(m.at>=T.wind){monAttack(m,T,tgt);if(m.act!=='die'){m.act='atk';m.at=0;m.cd=T.cd}}}
@@ -794,13 +794,14 @@ function drawMon(m){const T=MT[m.t],alpha=m.act==='die'?Math.max(0,1-m.at/24):1;
  if(m.el){ctx.save();ctx.globalAlpha=alpha*(.35+.15*Math.sin(tick*.2));ell(ctx,m.x,m.y,T.r+9,5,'#ffd040');ctx.restore()}
  if(!T.boss){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(m.x,m.y+1,T.r+2,3,0,0,7);ctx.fill()}
  const tint=m.flash>0?'#fff':m.frz>0?'#a8dcff':m.ps&&tick%20<6?'#9aff9a':null;
- switch(T.dr){
- case'f':drawFighter(ctx,T.C,m.x,m.y,m.f,monPose(m,T),m.el?1.2:1,{flash:m.flash,tint:m.frz>0?'#a8dcff':m.ps&&tick%20<6?'#9aff9a':null});break;
+ const hdf=typeof HDMON!=='undefined'&&HD.on&&(HDMON[m.t]||HDMON[T.dr]);
+ if(hdf)hdf(m,T,tint);else switch(T.dr){
+ case'f':drawFighter(ctx,T.C,m.x,m.y,m.f,monPose(m,T),m.el?1.2:1,{flash:m.flash,psh:1,gy:m.y,tint:m.frz>0?'#a8dcff':m.ps&&tick%20<6?'#9aff9a':null});break;
  case'crab':drawCrab(m,T,tint||'#d8562e');break;case'eel':drawEel(m,T,tint||'#2f8a58');break;case'jelly':drawJelly(m,T,tint||'#ff8ad8');break;
  case'kraken':drawKraken(m,tint||'#7a2a7a');break;case'levia':drawLevia(m,tint||T.col||'#1f6a7a',T);break;case'puffer':drawPuffer(m,T,tint||'#e8c040');break;
  case'bat':drawBat(m,T,tint||T.col);break;case'wisp':drawWisp(m,T,tint||T.col);break;case'ghost':drawGhost(m,T,tint||T.col);break;case'wolfs':drawWolfS(m,T,tint||T.col);break;
  case'spider':drawSpider(m,T,tint||T.col,1);break;case'spiderq':drawSpider(m,T,tint||T.col,3.8);break;case'giant':drawGiantBoss(m,T);break}
- if(T.ai==='beam'&&m.bm&&m.act!=='die')drawBeam(m,T);
+ if(T.ai==='beam'&&m.bm&&!(m.bm[3]>1)&&m.act!=='die')drawBeam(m,T);
  if(m.el&&m.act!=='die')drawCrown(m.x,m.y-T.h*(T.dr==='f'?1.2:1)-8,.5);
  if(m.ps&&tick%10<5)circ(ctx,m.x+rnd(-6,6),m.y-T.h*.6+rnd(-6,6),1.5,'#5aff6a');
  if(m.frz>0){ctx.globalAlpha=alpha*.35;ell(ctx,m.x,m.y-T.h*.45,T.r+5,T.h*.55,'#d8f6ff')}
@@ -866,6 +867,7 @@ function drawWPlayer(p){const C=lookC(p.ci,p.evo),col=Wv&&Wv.arena?arCol(p):PCOL
 function drawWProj(p){switch(p.t){
  case'wball':{const c=p.col||'#9fe8ff';ctx.save();ctx.globalAlpha=.3;circ(ctx,p.x,p.y-16,6,c);ctx.globalAlpha=.5;circ(ctx,p.x-p.vx*2,p.y-16-p.vy*2,2,c);ctx.restore();circ(ctx,p.x,p.y-16,3.2,c);circ(ctx,p.x,p.y-16,1.4,'#fff');break}
  case'slam':{const a=Math.min(1,p.age/40);if(p.age<40){ctx.save();ctx.globalAlpha=.25+.35*a;ctx.strokeStyle='#ff3060';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(p.x,p.y,30*a+4,(30*a+4)*.55,0,0,7);ctx.stroke();ell(ctx,p.x,p.y,30,16.5,'rgba(255,40,80,.12)');ctx.restore()}
+  else if(typeof hdSlam==='function'&&HD.on&&hdSlam(p,(p.age-40)/14)){}
   else{const q=(p.age-40)/14;ctx.save();ctx.globalAlpha=1-q;const sc=SLAMC[Wv.world||0];sline(ctx,12,sc[0],p.x-40,p.y-90,p.x-10,p.y-30,p.x,p.y);sline(ctx,6,sc[1],p.x-40,p.y-90,p.x-10,p.y-30,p.x,p.y);ell(ctx,p.x,p.y,34*(1+q),12,'rgba(200,230,255,.3)');ctx.restore()}break}
  case'ice':{const a=Math.atan2(p.vy,p.vx);ctx.save();ctx.translate(p.x,p.y-16);ctx.rotate(a);rc(ctx,-6,0,16,2,'#6a4428');poly(ctx,[{x:2,y:-3},{x:12,y:0},{x:2,y:3}],'#cfeeff');ctx.restore();circ(ctx,p.x,p.y-16,7,'rgba(160,220,255,.25)');break}
  case'shell':{const h=Math.sin(Math.PI*Math.min(1,p.age/p.r))*70,bx=p.x,by=p.y-h-8;ctx.save();ctx.globalAlpha=.35;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(p.x,p.y,4+h*.03,1.6,0,0,7);ctx.fill();ctx.restore();
