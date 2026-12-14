@@ -180,22 +180,41 @@ function drawHeadFront(c,C,x,y,s,t){const sk=C.skin||'#d8b89c',blink=(t%200)<7;
   rc(c,x,y-2.6*s,9*s,.9*s,'#c8ccd8');circ(c,x,y-2.6*s,.9*s,'#4fa0ff');eyes(1.6,'#113',y+.2*s);mouth();break;
  default:circ(c,x,y,4.4*s,sk);eyes(1.6,'#111',y);mouth()}}
 function drawFront(c,C,x,y,k,t,nod=0){
- const s=C.scale*k,sk=C.skin||'#d8b89c',arm=C.col,armD=shade(C.col,-.38),armL=shade(C.col,.3),lb=C.leg||C.col,leg=shade(lb,-.05),boot=shade(lb,-.55),hand=shade(C.col,-.15);
- const br=Math.sin(t*.08)*.6*s,hipY=y-22*s,shY=y-37*s+br,hy=y-44*s+br+nod*s,big=C.scale>1.2,fem=C.sex==='f',sw=(fem?4.6:big?7:6)*s,ww=(fem?3:big?5.6:4.4)*s,hw=(fem?4.6:big?6:4.8)*s;
+ const s=C.scale*k,B=bodyOf(C),K=C.kit&&KIT[C.kit],pal=K&&K.pal?K.pal(C):null,kit=C.kit||'',sk=C.skin||'#d8b89c',lb=C.leg||C.col,wv=C.wv||C.weapon;
+ const arm=pal?pal.au:C.col,hand=pal?pal.af:shade(C.col,-.15),fist=(pal&&pal.hand)||hand,leg=pal?pal.lu:shade(lb,-.05),boot=pal?pal.ll:shade(lb,-.55),foot=(pal&&pal.ft)||shade(lb,-.7),armD=shade(C.col,-.38),armL=shade(C.col,.3);
+ const bare=kit==='vorgath'||kit==='ogruk',body=bare?sk:kit==='sylva'?'#4a3420':kit==='zephira'?sk:C.col;
+ const LH=B.lu+B.ll,br=Math.sin(t*.08)*.6*s,hipY=y-LH*s,shY=y-(LH+B.T-2)*s+br,hy=y-(LH+B.T+B.nk-1)*s+br+nod*s,sw=B.sw*s,ww=(B.ww+B.belly*.6)*s,hw=B.hw*s;
  c.save();c.lineCap='round';c.lineJoin='round';
  if(C.wings)for(const sd of[-1,1])poly(c,[{x:x+sd*3*s,y:shY},{x:x+sd*16*s,y:shY-12*s},{x:x+sd*22*s,y:shY-6*s},{x:x+sd*19*s,y:shY+8*s},{x:x+sd*12*s,y:shY+14*s},{x:x+sd*5*s,y:shY+8*s}],'#f0f2fa');
- if(C.cape){c.fillStyle=C.cape;c.beginPath();c.moveTo(x-sw,shY);c.lineTo(x+sw,shY);c.lineTo(x+sw*1.35,y-7*s);c.lineTo(x-sw*1.35,y-7*s);c.closePath();c.fill()}
- for(const sd of[-1,1]){part(c,{x:x+sd*2.6*s,y:hipY},{x:x+sd*3.2*s,y:y-11*s},4.6*s,leg,s);part(c,{x:x+sd*3.2*s,y:y-11*s},{x:x+sd*3.4*s,y:y-1.5*s},4*s,boot,s);ell(c,x+sd*3.8*s,y-.5*s,2.8*s,1.6*s,shade(lb,-.7))}
+ const cp=kit==='ulric'?(C.cape||'#243a55'):kit==='voltar'||kit==='seraphine'?null:C.cape;
+ if(cp){c.fillStyle=cp;c.beginPath();c.moveTo(x-sw,shY);c.lineTo(x+sw,shY);c.lineTo(x+sw*1.35,y-7*s);c.lineTo(x-sw*1.35,y-7*s);c.closePath();c.fill()}
+ if(kit==='voltar')for(const sd of[-1,1]){Lp(c,{x:x+sd*4*s,y:shY},{x:x+sd*6.5*s,y:shY-11*s},3*s,OUT);Lp(c,{x:x+sd*4*s,y:shY},{x:x+sd*6.5*s,y:shY-11*s},1.7*s,'#b87333');ocirc(c,x+sd*6.5*s,shY-11*s,1.8*s,C.pcol||'#9fe8ff',s)}
+ for(const sd of[-1,1]){const kn={x:x+sd*(hw*.55+.6*s),y:y-B.ll*s},ft={x:x+sd*(hw*.55+.8*s),y:y-1.5*s};part(c,{x:x+sd*hw*.52,y:hipY},kn,B.lt*s,leg,s);part(c,kn,ft,B.lf*s,boot,s);ell(c,ft.x+sd*.4*s,y-.5*s,(B.ft+.2)*s,1.6*s,foot)}
  const rh={x:x-sw-1*s,y:hipY+1*s},lh={x:x+sw+1*s,y:hipY+1*s};
- drawWeapon(c,C.weapon,rh,Math.PI,1,s*1.05,C);if(C.weapon==='daggers'||C.weapon==='twin')drawWeapon(c,C.weapon,lh,Math.PI,-1,s,C);
- c.beginPath();c.moveTo(x-sw,shY);c.lineTo(x-ww,(shY+hipY)/2);c.lineTo(x-hw,hipY);c.lineTo(x+hw,hipY);c.lineTo(x+ww,(shY+hipY)/2);c.lineTo(x+sw,shY);c.closePath();c.fillStyle=arm;c.fill();c.strokeStyle=OUT;c.lineWidth=1.3*s;c.stroke();
- poly(c,[{x:x-sw*.55,y:shY+2*s},{x:x+sw*.55,y:shY+2*s},{x:x+ww*.5,y:(shY+hipY)/2+1*s},{x:x-ww*.5,y:(shY+hipY)/2+1*s}],armL);Lp(c,{x:x-hw,y:hipY-1.5*s},{x:x+hw,y:hipY-1.5*s},2.2*s,C.acc);
- if(fem||C.helm==='greathelm'||C.helm==='crown')poly(c,[{x:x-hw,y:hipY},{x:x+hw,y:hipY},{x:x+hw*1.2,y:hipY+6*s},{x:x-hw*1.2,y:hipY+6*s}],armD);
- for(const[sd,hd]of[[-1,rh],[1,lh]]){part(c,{x:x+sd*(sw-1*s),y:shY+1*s},{x:x+sd*(sw+1.5*s),y:shY+9*s},3.8*s,arm,s);part(c,{x:x+sd*(sw+1.5*s),y:shY+9*s},hd,3.4*s,hand,s);ocirc(c,hd.x,hd.y,1.7*s,hand,s)}
+ drawWeapon(c,wv,rh,Math.PI,1,s*1.05,C);if(C.weapon==='daggers'||C.weapon==='twin')drawWeapon(c,wv,lh,Math.PI,-1,s,C);
+ const wY=(shY+hipY)/2;
+ c.beginPath();c.moveTo(x-sw,shY);c.lineTo(x-ww,wY);c.lineTo(x-hw,hipY);c.lineTo(x+hw,hipY);c.lineTo(x+ww,wY);c.lineTo(x+sw,shY);c.closePath();c.fillStyle=body;c.fill();c.strokeStyle=OUT;c.lineWidth=1.3*s;c.stroke();
+ if(bare){for(const sd of[-1,1])Lp(c,{x:x+sd*sw*.2,y:shY+3*s},{x:x+sd*sw*.75,y:shY+5.5*s},1.2*s,C.acc);Lp(c,{x:x-sw*.9,y:shY+1*s},{x:x+ww*.9,y:wY+2*s},1.6*s,'#2a1c14')}
+ else if(kit==='zephira')poly(c,[{x:x-sw,y:shY},{x:x+sw,y:shY},{x:x+ww*1.1,y:wY-1*s},{x:x-ww*1.1,y:wY-1*s}],C.col);
+ else if(kit==='voltar')poly(c,[{x:x-sw*.6,y:shY+3*s},{x:x+sw*.6,y:shY+3*s},{x:x+hw*.9,y:hipY+6*s},{x:x-hw*.9,y:hipY+6*s}],'#6a4428');
+ else if(kit==='morvak'){poly(c,[{x:x-ww*.6,y:wY-1*s},{x:x+ww*.6,y:wY-1*s},{x:x+hw*.7,y:hipY+8*s},{x,y:hipY+6*s},{x:x-hw*.7,y:hipY+8*s}],C.acc);rc(c,x,hipY-1*s,1.3*s,7*s,'#eadfc4');rc(c,x,hipY-2*s,4.6*s,1.3*s,'#eadfc4')}
+ else if(kit==='malachar'){rc(c,x,shY+7*s,1*s,9*s,'#cfc6a8');for(let i=0;i<3;i++)rc(c,x,shY+4*s+i*2.4*s,(6-i)*s,.8*s,'#cfc6a8')}
+ else poly(c,[{x:x-sw*.55,y:shY+2*s},{x:x+sw*.55,y:shY+2*s},{x:x+ww*.5,y:wY+1*s},{x:x-ww*.5,y:wY+1*s}],armL);
+ Lp(c,{x:x-hw,y:hipY-1.5*s},{x:x+hw,y:hipY-1.5*s},2.2*s,bare||kit==='sylva'?'#3a2414':C.acc);
+ if(kit==='malachar')poly(c,[{x:x-hw,y:hipY},{x:x+hw,y:hipY},{x:x+hw*2,y:y-1*s},{x:x+hw*.9,y:y-3*s},{x,y:y-.5*s},{x:x-hw*.9,y:y-3*s},{x:x-hw*2,y:y-1*s}],shade(C.col,-.12));
+ else if(kit==='sylva')for(let i=0;i<5;i++){const lx=x-hw+i*hw*.5;poly(c,[{x:lx-2*s,y:hipY},{x:lx+2*s,y:hipY},{x:lx,y:hipY+(8+(i%2)*2)*s}],i%2?C.col:shade(C.col,-.15))}
+ else if(kit==='seraphine')poly(c,[{x:x-hw,y:hipY},{x:x+hw,y:hipY},{x:x+hw*1.5,y:hipY+12*s},{x,y:hipY+9*s},{x:x-hw*1.5,y:hipY+12*s}],'#f6f7fb');
+ else if(bare||kit==='brakk')poly(c,[{x:x-hw,y:hipY},{x:x+hw,y:hipY},{x:x+hw*.9,y:hipY+7*s},{x,y:hipY+9*s},{x:x-hw*.9,y:hipY+7*s}],kit==='vorgath'?C.acc:shade(lb,-.2));
+ else if(C.sex==='f'||C.helm==='greathelm'||C.helm==='crown')poly(c,[{x:x-hw,y:hipY},{x:x+hw,y:hipY},{x:x+hw*1.2,y:hipY+6*s},{x:x-hw*1.2,y:hipY+6*s}],kit==='zephira'?C.acc:armD);
+ for(const[sd,hd]of[[-1,rh],[1,lh]]){const el={x:x+sd*(sw+1.5*s),y:shY+B.au*s};part(c,{x:x+sd*(sw-1*s),y:shY+1*s},el,B.at*s,arm,s);part(c,el,hd,B.af*s,hand,s);
+  if(kit==='voltar'){part(c,mix(el,hd,.2),hd,6.2*s,'#8a94a2',s);ocirc(c,hd.x,hd.y,3.5*s,'#8a94a2',s);circ(c,hd.x-.8*s,hd.y-1*s,1.3*s,'#d4dce6')}else ocirc(c,hd.x,hd.y,B.af*.5*s,fist,s)}
  if(C.shield)drawShield(c,C,{x:lh.x+1*s,y:lh.y-3*s},1,s*1.05,null);
- if(C.fur)for(let i=0;i<7;i++)circ(c,x-sw+i*sw/3,shY-1*s,2.4*s,'#3b2a1e');
+ if(C.fur||kit==='ulric')for(let i=0;i<7;i++)circ(c,x-sw+i*sw/3,shY-1*s,2.4*s,kit==='ulric'?'#9aa2ac':'#3b2a1e');
  for(const sd of[-1,1]){ocirc(c,x+sd*sw,shY,C.pa*1.05*s,armD,s);circ(c,x+sd*sw,shY-.5*s,C.pa*.7*s,armL);if(C.spikes)poly(c,[{x:x+sd*sw-1.2*s,y:shY-C.pa*.6*s},{x:x+sd*sw,y:shY-(C.pa+3.5)*s},{x:x+sd*sw+1.2*s,y:shY-C.pa*.6*s}],'#aaa')}
- part(c,{x,y:shY},{x,y:hy+3*s},2.6*s,sk,s);ocirc(c,x,hy,4.7*s,sk,s);drawHeadFront(c,C,x,hy,s*1.1,t);c.restore()}
+ if(kit!=='brakk')part(c,{x,y:shY},{x,y:hy+3*s},2.6*s,sk,s);
+ if(KITF[kit]){c.save();c.translate(x,hy);c.scale(s,s);KITF[kit](c,C,(t%200)<7);c.restore()}
+ else{ocirc(c,x,hy,4.7*s,sk,s);drawHeadFront(c,C,x,hy,s*1.1,t)}
+ c.restore()}
 // --- Lobby
 const pickerSide=()=>sel.ctrl==='local'?(sel.lock[0]?1:0):mySlot();
 const stageMode=()=>sel.ctrl==='local'?sel.lock[0]&&sel.lock[1]:sel.lock[mySlot()];

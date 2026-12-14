@@ -22,26 +22,26 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 let tick=0;
 
 // ---------------------------------------------------------- POSEN
-const PK=['lean','hy','fa1','fa2','ba1','ba2','fl1','fl2','bl1','bl2','wa'];
-const P=o=>Object.assign({lean:.08,hy:0,fa1:.5,fa2:1.5,ba1:-.25,ba2:.5,fl1:.35,fl2:.05,bl1:-.3,bl2:-.45,wa:2.3},o);
+const PK=['lean','hy','fa1','fa2','ba1','ba2','fl1','fl2','bl1','bl2','wa','hx','hd','wbo','g2'];
+const P=o=>Object.assign({lean:.08,hy:0,fa1:.5,fa2:1.5,ba1:-.25,ba2:.5,fl1:.35,fl2:.05,bl1:-.3,bl2:-.45,wa:2.3,hx:0,hd:0,wbo:0,g2:1},o);
 const IDLE=P({}),
  BLOCK=P({lean:-.08,fa1:1.0,fa2:2.7,wa:3.0,ba1:.6,ba2:2.2}),
  L_WIND=P({lean:-.05,fa1:-.2,fa2:.9,wa:2.7}),
  L_HIT=P({lean:.3,fa1:1.5,fa2:1.57,wa:1.57,fl1:.7,fl2:.2,bl1:-.5,bl2:-.6,ba1:-.6,ba2:-.2}),
  H_WIND=P({lean:-.2,fa1:2.7,fa2:3.1,wa:3.7,ba1:2.4,ba2:2.9}),
  H_HIT=P({lean:.45,hy:3,fa1:1.1,fa2:1.0,wa:.8,ba1:.8,ba2:.7,fl1:.9,fl2:.1,bl1:-.7,bl2:-.9}),
- HIT=P({lean:-.45,fa1:-.5,fa2:-.2,wa:1.2,ba1:-.8,ba2:-.4,fl1:.2,bl1:-.2}),
+ HIT=P({g2:0,hd:-.25,lean:-.45,fa1:-.5,fa2:-.2,wa:1.2,ba1:-.8,ba2:-.4,fl1:.2,bl1:-.2}),
  JUMP=P({fl1:1.3,fl2:.1,bl1:.5,bl2:-.7,fa1:.9,fa2:1.9,wa:2.4}),
  FLY=P({fl1:.25,fl2:.05,bl1:-.15,bl2:-.35,fa1:.9,fa2:1.7,wa:2.2,lean:.15}),
- CAST=P({lean:.15,fa1:1.6,fa2:1.65,wa:2.9,ba1:1.3,ba2:1.8}),
+ CAST=P({g2:0,lean:.15,fa1:1.6,fa2:1.65,wa:2.9,ba1:1.3,ba2:1.8}),
  UP_W=P({hy:6,lean:.3,fa1:.2,fa2:.3,wa:.4,fl1:.9,bl1:-.8,bl2:-1.2}),
  UP_H=P({hy:-2,lean:-.1,fa1:2.9,fa2:3.0,wa:3.1,fl1:.6,fl2:-.4}),
  RAISE=P({lean:-.1,fa1:3.0,fa2:3.1,wa:3.14,ba1:2.6,ba2:3.0}),
- ROAR=P({lean:-.3,fa1:2.1,fa2:2.6,wa:2.8,ba1:-2.1,ba2:-2.5,fl1:.55,bl1:-.55,hy:2}),
- DASHF=P({lean:.6,hy:3,fa1:-.6,fa2:-.2,wa:-.6,ba1:-.9,ba2:-.4,fl1:.9,fl2:.4,bl1:-.9,bl2:-1.2}),
+ ROAR=P({g2:0,hd:-.35,lean:-.3,fa1:2.1,fa2:2.6,wa:2.8,ba1:-2.1,ba2:-2.5,fl1:.55,bl1:-.55,hy:2}),
+ DASHF=P({g2:0,lean:.6,hy:3,fa1:-.6,fa2:-.2,wa:-.6,ba1:-.9,ba2:-.4,fl1:.9,fl2:.4,bl1:-.9,bl2:-1.2}),
  DASHB=P({lean:-.35,hy:2,fa1:.9,fa2:1.6,wa:2.2,ba1:.5,ba2:1,fl1:.6,fl2:.3,bl1:-.2,bl2:-.5}),
  BOWP=P({fa1:1.5,fa2:1.55,wa:1.57,ba1:1.3,ba2:1.0}),
- KO=P({lean:-1.45,fa1:-2.2,fa2:-2.6,ba1:-1.8,ba2:-2.4,fl1:1.45,fl2:1.6,bl1:1.3,bl2:1.5,wa:-2.4});
+ KO=P({g2:0,lean:-1.45,fa1:-2.2,fa2:-2.6,ba1:-1.8,ba2:-2.4,fl1:1.45,fl2:1.6,bl1:1.3,bl2:1.5,wa:-2.4});
 function lp(a,b,t){const o={};for(const k of PK)o[k]=a[k]+(b[k]-a[k])*t;return o}
 
 // ---------------------------------------------------------- ZEICHEN-HELFER
