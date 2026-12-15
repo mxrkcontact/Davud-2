@@ -2,8 +2,8 @@
 // ---------------------------------------------------------- DUELL: LOGIK
 let G=null,parts=[],shake=0,mode='cpu',texts=[],fxs=[];
 function ev(e){execEvent(e);if(NET.role==='host')outEv.push(e)}
-function execEvent(e){switch(e.k){
- case'sfx':sfx(e.s);break;case'shake':shake=Math.max(shake,e.v);break;
+function execEvent(e){if(e.k!=='sfx')KLANG.merke(e);switch(e.k){
+ case'sfx':sfx(e.s,e);break;case'shake':shake=Math.max(shake,e.v);break;
  case'blood':for(let i=0;i<14;i++)parts.push({x:e.x,y:e.y,vx:e.d*rnd(.5,3.5),vy:rnd(-3,.5),l:rnd(25,45),c:Math.random()<.5?'#8a0c1c':'#d0283a',s:Math.random()<.3?2:1,g:.18,gy:e.gy||GROUND+2});break;
  case'spark':for(let i=0;i<10;i++)parts.push({x:e.x,y:e.y,vx:rnd(-2.5,2.5),vy:rnd(-2.5,1),l:rnd(8,16),c:e.c||'#fff2a0',s:1,g:.05,gy:999});break;
  case'puff':for(let i=0;i<(e.n||22);i++)parts.push({x:e.x+rnd(-6,6),y:e.y+rnd(-20,5),vx:rnd(-1.2,1.2),vy:rnd(-1.2,.3),l:rnd(15,30),c:e.c,s:2,g:-.02,gy:999});break;
@@ -17,7 +17,8 @@ function execEvent(e){switch(e.k){
  case'upfx':fxs.push({k:'upfx',s:e.s,u:e.u,c:e.c,l:50});for(let i=0;i<14;i++)parts.push({x:e.x+rnd(-10,10),y:e.y-rnd(0,40),vx:rnd(-.6,.6),vy:rnd(-1.4,-.3),l:rnd(18,32),c:e.c,s:1,g:0,gy:999});break;
  case'crit':fxs.push({k:'crit',x:e.x,y:e.y,l:10});for(let i=0;i<8;i++)parts.push({x:e.x,y:e.y,vx:rnd(-2.5,2.5),vy:rnd(-2.5,1),l:rnd(8,14),c:i%2?'#ff3030':'#fff',s:1,g:.05,gy:999});break;
  case'arc':fxs.push({k:'arc',x:e.x,y:e.y,a:e.a,r:e.r,w:e.w,c:e.c,l:8});break;
- case'ring':fxs.push({k:'ring',x:e.x,y:e.y,r:e.r,c:e.c,l:18});break;}}
+ case'ring':fxs.push({k:'ring',x:e.x,y:e.y,r:e.r,c:e.c,l:18});break;
+ default:if(EREIGNIS[e.k])EREIGNIS[e.k](e)}}
 function mkF(ci,side){const C=CHARS[ci];return{ci,side,x:side?W*.7:W*.3,y:GROUND,vx:0,vy:0,f:side?-1:1,act:'idle',at:0,hp:C.hp,maxhp:C.hp,ult:0,cd:0,ground:true,
  hasHit:false,lastK:-99,stunMax:12,mv:null,flash:0,bstun:0,ai:null,dashD:0,dashDir:0,tapD:0,tapT:-99,frz:0,rage:0,flyT:0,flying:false,mid:0,buf:null,jp:0,hitC:false,dcL:0,gd:100,gdT:0,gb:0}}
 function startMatch(a,b,ea,eb,wd){G={wd:clamp(wd|0,0,3),ev:[ea||null,eb||null],lc:[lookC(a,ea),lookC(b,eb)],c:[a,b],F:[],proj:[],min:[],round:1,wins:[0,0],dh:[1,1],timer:0,phase:'intro',pt:0,banner:'',bsub:'',hitstop:0,slow:0,cine:null,frame:0,tk:0,opp:1};resetRound();scene='fight';parts=[];texts=[];fxs=[]}
@@ -25,7 +26,7 @@ function resetRound(){const u=G.F.map(F=>F.ult);G.F=[mkF(G.c[0],0),mkF(G.c[1],1)
 let MID=0;
 function startMove(F,kind){F.mv=getMove(F.ci,kind);F.buf=null;F.hitC=false;F.act=kind;F.at=0;F.hasHit=false;F.lastK=-99;F.landed=false;F.mid=++MID;
  if(kind==='special'){F.cd=Math.round(CHARS[F.ci].cd*(F.cdmul||1));F.spT=90;if(F.spHeal){F.hp=Math.min(F.maxhp,F.hp+F.maxhp*.06);ev({k:'heal',x:F.x,y:F.y-40,c:'#7dff9a'})}if(F.pas==='echo')F.echoQ=1;ev({k:'sfx',s:'magic'});if(F.mv.tele)ev({k:'puff',x:F.x,y:F.y-20,c:'#5b2a8c'})}
- else if(kind==='ult'){F.ult=0;G.cine={side:F.side,t:0};ev({k:'sfx',s:'ult'})}else ev({k:'sfx',s:'swing'})}
+ else if(kind==='ult'){F.ult=0;G.cine={side:F.side,t:0};ev({k:'sfx',s:'ult'})}else ev({k:'sfx',s:'swing',w:F.ci,x:F.x,h:kind==='heavy'?1:0})}
 function duelPassive(F,O){F.pasT=(F.pasT||0)+1;const C=(G.lc&&G.lc[F.side])||CHARS[F.ci],col=C.glow||'#ffffff';
  if(F.pas==='nova'&&F.pasT>=240){F.pasT=0;ev({k:'ring',x:F.x,y:F.y,r:55,c:col});ev({k:'puff',x:F.x,y:F.y-20,c:col,n:18});ev({k:'sfx',s:'heavy'});if(Math.abs(O.x-F.x)<58&&O.y>F.y-60)applyHit(F,O,{dmg:7,kb:5,stun:16,unbl:true},F.x)}
  if(F.pas==='storm'&&F.pasT>=180){F.pasT=0;ev({k:'zap',p:[[O.x+rnd(-6,6),0],[O.x,O.y-30]],c:col});ev({k:'sfx',s:'zap'});applyHit(F,O,{dmg:5,stun:12},O.x)}}
@@ -147,7 +148,7 @@ function applyHit(A,D,m,srcX){
  gain(dmg);
  const ls=(CA.lifesteal||0)+(A.rage>0?.25:0);if(ls>0){A.hp=Math.min(A.maxhp,A.hp+dmg*ls);ev({k:'heal',x:A.x,y:A.y-30,c:'#ff4050'})}
  if(m.heal){A.hp=Math.min(A.maxhp,A.hp+m.heal);ev({k:'heal',x:A.x,y:A.y-30})}
- ev({k:'blood',x:D.x-dir*3,y:hy,d:dir});ev({k:'sfx',s:dmg>=11?'heavy':'hit'});ev({k:'shake',v:dmg>=11?5:2});G.hitstop=dmg>=11?7:3;
+ ev({k:'blood',x:D.x-dir*3,y:hy,d:dir});ev({k:'sfx',s:dmg>=11?'heavy':'hit',x:D.x,...(m===A.mv&&(m.kind==='light'||m.kind==='heavy')?{w:A.ci}:null)});ev({k:'shake',v:dmg>=11?5:2});G.hitstop=dmg>=11?7:3;
  checkKO(D,dir);return true;
 }
 function checkKO(D,dir){if(D.hp<=0&&D.act!=='ko'){D.hp=0;D.act='ko';D.at=0;D.mv=null;D.buf=null;D.gb=0;D.vy=-4;D.vx=dir*2.5;D.frz=0;ev({k:'sfx',s:'ko'});ev({k:'shake',v:8});G.slow=50}}

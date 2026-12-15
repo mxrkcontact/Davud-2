@@ -295,7 +295,7 @@ for(let i=0;i<4;i++)Object.defineProperty(ARNS,i,{enumerable:true,get(){return W
 // Vorarbeit: Liste von Funktionen, je Pause wird eine erledigt
 const VORAB=[0,1,2,3].map(i=>()=>ARNS[i]).concat(()=>glutBild());
 {const ruhe=window.requestIdleCallback||(f=>setTimeout(f,60)),los=()=>{const f=VORAB.shift();if(!f)return;try{f()}catch(e){console.error(e)}setTimeout(()=>ruhe(los),30)};setTimeout(()=>ruhe(los),250)}
-function arenaFX(){ctx.save();WLEBEN[Wv?Wv.world||0:0]();ctx.restore()}
+function arenaFX(){ctx.save();if(scene==='waves'&&Wv&&!Wv.arena)REISE.leben(Wv);else WLEBEN[Wv?Wv.world||0:0]();ctx.restore()}
 
 // =====================================================================================
 // 2D-KARTEN IM 3 GEGEN 3 (arena.js ruft arenaBoden, arenaRueckwand, arenaSeiten, arenaVorn, kisteZ, pfeilerZ)

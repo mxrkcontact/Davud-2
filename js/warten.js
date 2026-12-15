@@ -87,14 +87,24 @@ function drawLade3D(V,u,G,acc){const MP=K3D.MAPS[V.map3d|0]||K3D.MAPS[0],me=V.P[
 function drawPause(V){const P=V.P.filter(p=>p&&!p.gone),fertig=p=>!wahlOffen(p),off=P.filter(p=>!fertig(p)),rest=Math.max(0,V.bt-V.pt),n=V.wave+1,boss=n%5===0,x=W-236,y=54,w=232,h=off.length?45:32;
  tafel(x,y,w,h,{c:boss?'#ff5040':'#2a4a5a',ecke:boss?'#ff5040':'#b08a3a',bg:'rgba(4,12,22,.86)'});
  txt('NAECHSTE: WELLE '+n,x+8,y+6,8,'#ffffff');txt(rest>0?Math.ceil(rest/60)+'s':'JETZT',x+w-8,y+6,8,GOLDF,'right');
- txt(boss?'BOSS: '+MT[WORLDS[V.world||0].boss[(n/5)%2?0:1]].sn:V.rk&&!off.length?'Eure Wahl steht.':off.length||rest>30?'Du kannst jetzt bauen.':'Macht euch bereit!',x+8,y+18,8,boss?(tick%30<20?'#ff7060':'#ffb0a0'):'#a8c4d0');
+ txt(boss?'BOSS: '+MT[REISE.boss(V.world||0,n)].sn:V.rk&&!off.length?'Eure Wahl steht.':off.length||rest>30?'Du kannst jetzt bauen.':'Macht euch bereit!',x+8,y+18,8,boss?(tick%30<20?'#ff7060':'#ffb0a0'):'#a8c4d0');
  if(off.length)P.forEach((p,i)=>{const X=x+8+i*74,o=fertig(p);circ(ctx,X+3,y+34,3.5,PCOL[p.slot]);txt(o?'OK':'WAEHLT',X+10,y+30,8,o?'#7dff9a':'#ffd060')});
  ctx.fillStyle=boss?'#ff7050':GOLDF;ctx.fillRect(x+1,y+h-3,(w-2)*clamp(rest/(off.length?V.bt-110:100),0,1),2)}
 
 // ---------------------------------------------------------- 3 GEGEN 3: BESIEGT, WARTEN AUF DIE RUECKKEHR
-function drawKO(V,me){const ges=V.am==='ffa'?180:240,q=clamp(me.rsp/ges,0,1),x=W/2-150,y=106,cx=x+25,cy=y+23;tafel(x,y,300,46,{c:'#a03040',ecke:'#ff6060',bg:'rgba(28,6,12,.88)'});
- ctx.strokeStyle='#3a1018';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,16,0,7);ctx.stroke();ctx.strokeStyle='#ff6060';ctx.beginPath();ctx.arc(cx,cy,16,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-q));ctx.stroke();txt(String(Math.max(1,Math.ceil(me.rsp/60))),cx+1,cy-7,16,'#ffffff','center');
- txt('BESIEGT - GLEICH ZURUECK',x+50,y+6,8,'#ff9090');wrap(tipp(V.v3?['hoch','arena']:['arena'],me.deaths|0),30).slice(0,2).forEach((l,i)=>txt(l,x+50,y+20+i*11,8,'#ffffff'))}
+// Links der Gegner in Pose, in der Mitte wer, womit und wie knapp es war, rechts die Zeit bis zur Rueckkehr, darunter ein Tipp
+function drawKO(V,me){const ges=V.am==='ffa'?180:240,q=clamp(me.rsp/ges,0,1),t=ges-me.rsp,x=W/2-165,y=100,w=330,m=me.wm,k=m&&V.P[m[0]],wa=m&&m[1]==='w',cx=x+w-25,tx=x+78,c=k?arCol(k):wa?WORLDS[V.world||0].c||'#ffa060':'#ffa060',L=wrap(tipp(V.v3?['hoch','arena']:['arena'],me.deaths|0),38).slice(0,2);
+ tafel(x,y,w,64+L.length*11+5,{c:'#a03040',ecke:'#ff6060',bg:'rgba(28,6,12,.9)'});
+ ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,70,60);ctx.clip();const g=ctx.createRadialGradient(x+36,y+36,3,x+36,y+36,40);g.addColorStop(0,'rgba(255,90,70,.4)');g.addColorStop(1,'rgba(255,90,70,0)');ctx.fillStyle=g;ctx.fillRect(x+2,y+2,70,60);
+ if(k)drawFighter(ctx,lookC(k.ci,k.evo),x+33,y+60,1,WOMIT.pose(k.ci,m[1],t),passK(k.ci,48),{shadow:true,gy:y+60});
+ else if(wa&&WAECHTER.bild)WAECHTER.bild(x+36,y+59,.62,t);
+ else{const b=1+.05*Math.sin(t*.4);ctx.save();ctx.translate(x+36,y+38);ctx.scale(b,b);ctx.fillStyle=OUT;ctx.fillRect(-13,-18,26,37);ctx.fillStyle='#a8542a';ctx.fillRect(-11.5,-16.5,23,34);ctx.fillStyle='#3a2a20';for(const v of[-11,0,11])ctx.fillRect(-11.5,v-1,23,3);circ(ctx,0,-20,3+Math.sin(t*.5),'#ffd060');ctx.restore()}
+ ctx.restore();ctx.fillStyle='#a03040';ctx.fillRect(x+72,y+6,1,52);
+ txt(k?'BESIEGT VON '+(k.bot?'':'P'+(k.slot+1)+' ')+CHARS[k.ci].short:wa?'BESIEGT VOM WAECHTER':'BESIEGT',tx,y+8,8,c);
+ wrap(k?'MIT '+WOMIT.womit(k.ci,m[1]):wa?'ER WAR STAERKER. GEHT ZUSAMMEN HIN.':'EIN FASS IST EXPLODIERT.',25).slice(0,2).forEach((l,i)=>txt(l,tx,y+21+i*10,8,'#ffffff'));
+ if(k){const h=m[2]/100;txt(h<.2?'NUR NOCH':'HATTE NOCH',tx,y+45,8,h<.2?'#ffe080':'#c8a0a8');balken(tx+86,y+46,60,6,h,h<.35?'#ff5050':'#7dff9a');txt(m[2]+'%',tx+152,y+45,8,'#ffffff')}
+ ctx.strokeStyle='#3a1018';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,y+22,14,0,7);ctx.stroke();ctx.strokeStyle='#ff6060';ctx.beginPath();ctx.arc(cx,y+22,14,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-q));ctx.stroke();txt(String(Math.max(1,Math.ceil(me.rsp/60))),cx+1,y+15,16,'#ffffff','center');
+ ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(x+1,y+63,w-2,L.length*11+5);L.forEach((l,i)=>txt(l,x+9,y+67+i*11,8,'#ffd8a0'))}
 
 // ---------------------------------------------------------- 3 GEGEN 3: ERGEBNIS
 function arOver(){const V=Wv,me=V.P[mySlot()],ffa=V.am==='ffa',un=V.win===-2;weltBild(V.world,.78);
@@ -102,8 +112,7 @@ function arOver(){const V=Wv,me=V.P[mySlot()],ffa=V.am==='ffa',un=V.win===-2;wel
  txt(t,W/2,14,16,c,'center');txt(un?'KEIN SIEGER':won?'SIEG!':'NIEDERLAGE',W/2,36,8,un?'#ffffff':won?'#7dff9a':'#ff9090','center');
  const rows=V.P.filter(Boolean).slice().sort((a,b)=>(ffa?0:a.team-b.team)||b.kills-a.kills),gew=V.P.filter(p=>p&&(un||(ffa?p.slot===V.win:p.team===V.win))).sort((a,b)=>b.kills-a.kills||b.dmg-a.dmg)[0];
  // Bester des Siegerteams auf dem Podest
- if(gew){const X=W/2-182-OX*.3,gy=184,g=ctx.createRadialGradient(X,130,4,X,130,64);g.addColorStop(0,'rgba(255,210,80,.35)');g.addColorStop(1,'rgba(255,210,80,0)');ctx.fillStyle=g;ctx.fillRect(X-64,66,128,128);ctx.fillStyle='#3a2a10';ctx.fillRect(X-36,gy,72,10);ctx.fillStyle='#b08a3a';ctx.fillRect(X-36,gy,72,2);
-  drawWaitChar(gew.ci,X-4,gy,Math.min(V.pt,9999),passK(gew.ci,72));drawCrown(X,72+Math.sin(tick*.08)*2,1.2);txt('BESTER',X,200,8,'#ffd040','center');txt(CHARS[gew.ci].short,X,211,8,arCol(gew),'center')}
+ if(gew){const X=W/2-182-OX*.3,gy=184;ctx.save();ctx.beginPath();ctx.rect(X-60-OX*.2,50,122+OX*.35,145);ctx.clip();SIEGER.zeichne({w:V.world||0,ci:gew.ci,x:X,y:gy,gr:104,t:Math.min(V.pt,9999)});ctx.restore();txt('BESTER',X,200,8,'#ffd040','center');txt(CHARS[gew.ci].short,X,211,8,arCol(gew),'center')}
  const x=W/2-118+OX*.15,R=x+350;txt('HELD',x+16,56,8,'#8aa4b0');txt('KILLS',x+146,56,8,'#8aa4b0','center');txt('TODE',x+192,56,8,'#8aa4b0','center');txt('ASSISTS',x+243,56,8,'#8aa4b0','center');txt('SCHADEN',R-6,56,8,'#8aa4b0','right');ctx.fillStyle='#b08a3a';ctx.fillRect(x,66,350,1);
  rows.forEach((p,i)=>{const y=71+i*23;ctx.fillStyle=p===me?'rgba(240,208,128,.2)':'rgba(6,20,32,.78)';ctx.fillRect(x,y,350,21);ctx.fillStyle=arCol(p);ctx.fillRect(x,y,3,21);
   txt(CHARS[p.ci].name,x+16,y+2,8,'#ffffff');txt(p.bot?'BOT':arName(p),x+16,y+12,8,arCol(p));[[p.kills,146,'#ffd040'],[p.deaths,192,'#ff9090'],[p.ast||0,243,'#9fe8ff']].forEach(([v,dx,col])=>txt(String(v),x+dx,y+7,8,col,'center'));txt(fmt(p.dmg),R-6,y+7,8,'#bfe8ff','right')});
@@ -111,16 +120,20 @@ function arOver(){const V=Wv,me=V.P[mySlot()],ffa=V.am==='ffa',un=V.win===-2;wel
 
 // ---------------------------------------------------------- WELLEN: ERGEBNIS + MVP
 const SB=[[170,244,140,22],[322,244,110,22]];   // Knoepfe NOCHMAL und MENUE
-function stepStats(){statT++;if(statT===1)checkRecord();const host=NET.role!=='guest';
- if(host&&(clickR(...SB[0])||(statT>60&&anyP(['Enter','KeyF','Space'])))){if(NET.role==='host'){sendAll({t:'sel'});openLobby('online',true)}else openLobby('solo',true);return}
- if(clickR(...SB[1])||anyP(['Escape']))quitToMenu()}
+const SBT=[[168,244,108,22],[282,244,100,22],[388,244,88,22]];   // nach einem Sieg: WEITER, NOCHMAL, MENUE
+const thronSieg=()=>!!(Wv&&Wv.over&&Wv.over.sieg);
+function stepStats(){statT++;if(statT===1)checkRecord();const host=NET.role!=='guest',sg=thronSieg(),[bn,bm]=sg?[SBT[1],SBT[2]]:SB,ok=statT>60&&anyP(['Enter','KeyF','Space']);
+ if(sg&&host&&(clickR(...SBT[0])||ok)){sfx('select');REISE.weiter();return}
+ if(host&&(clickR(...bn)||ok)){if(NET.role==='host'){sendAll({t:'sel'});openLobby('online',true)}else openLobby('solo',true);return}
+ if(clickR(...bm)||anyP(['Escape']))quitToMenu()}
 function drawStats(){const o=Wv&&Wv.over;if(!o){scene='menu';return}const df=o.df??1,wd=o.wd||0;
  ctx.drawImage(ARNS[wd],-90,0);arenaFX();ctx.fillStyle='rgba(2,8,16,.74)';ctx.fillRect(-OX,0,CW,H);
- txt('GAME OVER',W/2,10,16,'#ff6a6a','center');txt('WELLE '+o.wave+' ERREICHT  -  '+DIFF[df].n+'  -  '+WORLDS[wd].n,W/2,32,8,'#ffffff','center');
+ if(o.sieg)txt('DER THRON IST EROBERT',W/2,10,16,tick%60<8?'#fff6c0':GOLDF,'center','#2a1a00');else txt('GAME OVER',W/2,10,16,'#ff6a6a','center');txt('WELLE '+o.wave+(o.sieg?' GESCHAFFT  -  ':' ERREICHT  -  ')+DIFF[df].n+'  -  '+WORLDS[wd].n,W/2,32,8,'#ffffff','center');
  if(statT>15){const r=REC[df];txt(newRec?'NEUER REKORD!':'DEIN REKORD: '+(r?'WELLE '+r.wave+' MIT '+CHARS[r.ci].short:'-'),W/2,46,8,newRec?(tick%30<20?'#ffd040':'#ff9a20'):'#c8a050','center')}
  const mv=o.rows.find(r=>r.s===o.mvp)||o.rows[0],C=lookC(mv.ci,mv.evo),X=W/2-156-OX*.3,gy=204,k=passK(mv.ci,92,1.6),pop=Math.min(1,statT/40);
- const g=ctx.createRadialGradient(X,150,4,X,150,74);g.addColorStop(0,'rgba(255,210,80,.38)');g.addColorStop(1,'rgba(255,210,80,0)');ctx.fillStyle=g;ctx.fillRect(X-74,76,148,148);ctx.fillStyle='#3a2a10';ctx.fillRect(X-46,gy,92,12);ctx.fillStyle='#b08a3a';ctx.fillRect(X-46,gy,92,2);
- drawFighter(ctx,C,X,gy,1,poseOf({act:'idle',at:tick,ground:true,ci:mv.ci}),k,{shadow:true,gy});if(statT>30)drawCrown(X,82-(1-pop)*20+Math.sin(tick*.08)*2,1.6);
+ if(o.sieg){ctx.save();ctx.beginPath();ctx.rect(-OX,56,164+OX,164);ctx.clip();SIEGER.zeichne({w:wd,ci:mv.ci,C,x:X,y:gy,gr:136,t:statT});ctx.restore()}
+ else{const g=ctx.createRadialGradient(X,150,4,X,150,74);g.addColorStop(0,'rgba(255,210,80,.38)');g.addColorStop(1,'rgba(255,210,80,0)');ctx.fillStyle=g;ctx.fillRect(X-74,76,148,148);ctx.fillStyle='#3a2a10';ctx.fillRect(X-46,gy,92,12);ctx.fillStyle='#b08a3a';ctx.fillRect(X-46,gy,92,2);
+ drawFighter(ctx,C,X,gy,1,poseOf({act:'idle',at:tick,ground:true,ci:mv.ci}),k,{shadow:true,gy});if(statT>30)drawCrown(X,82-(1-pop)*20+Math.sin(tick*.08)*2,1.6)}
  txt('MVP',X,220,16,'#ffd040','center');txt(C.short+' (P'+(mv.s+1)+')',X,240,8,PCOL[mv.s],'center');
  const x0=168;tafel(x0,60,308,122);[['SPIELER',176,'left'],['SCHADEN',322,'right'],['KILLS',368,'right'],['GOLD',418,'right'],['TURM',468,'right']].forEach(([l,x,a])=>txt(l,x,68,8,'#8aa4b0',a));ctx.fillStyle='#b08a3a';ctx.fillRect(176,79,292,1);
  const prog=Math.min(1,statT/70);
@@ -128,5 +141,5 @@ function drawStats(){const o=Wv&&Wv.over;if(!o){scene='menu';return}const df=o.d
   txt(CHARS[r.ci].short,180,y+2,8,'#ffffff');txt('P'+(r.s+1)+' LV '+(r.lvl||1),180,y+14,8,PCOL[r.s]);txt('REKORD '+recTxt(recFor(r.s,df)),468,y+14,8,'#c8a050','right');
   txt(fmt(r.dmg*prog),322,y+2,8,'#ffd040','right');txt(String(Math.round(r.kills*prog)),368,y+2,8,'#ffffff','right');txt(String(Math.round(r.coins*prog)),418,y+2,8,'#ffd040','right');txt(String(r.tw),468,y+2,8,'#ffffff','right')});
  const host=NET.role!=='guest';tafel(x0,190,308,44,{c:host?'#2a4a5a':GOLDF});txt(host?'WIE GEHT ES WEITER?':'WARTE AUF DEN HOST'+'.'.repeat((tick/20|0)%4),x0+12,198,8,GOLDF);
- txt(host?'NOCHMAL bringt '+(NET.role==='host'?'alle ':'dich ')+'zur Heldenwahl.':'Er startet die naechste Runde.',x0+12,214,8,'#ffffff');
- if(host)btn(...SB[0],'NOCHMAL',true);btn(...SB[1],'MENUE',false)}
+ txt(host?o.sieg?'WEITER: gleiche Runde, ohne Ende.':'NOCHMAL bringt '+(NET.role==='host'?'alle ':'dich ')+'zur Heldenwahl.':o.sieg?'Er entscheidet, ob ihr weiterspielt.':'Er startet die naechste Runde.',x0+12,214,8,'#ffffff');
+ if(o.sieg){if(host){btn(...SBT[0],'WEITER',true);btn(...SBT[1],'NOCHMAL',false)}btn(...SBT[2],'MENUE',false)}else{if(host)btn(...SB[0],'NOCHMAL',true);btn(...SB[1],'MENUE',false)}}

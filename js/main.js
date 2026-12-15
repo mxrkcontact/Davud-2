@@ -1,7 +1,8 @@
 // Fallen Thrones - Hauptschleife
 // ---------------------------------------------------------- HAUPTSCHLEIFE
 function step(){
- sfxCount=0;
+ if(PAUSE.step())return;   // Pause oder Countdown: das Spiel steht
+ sfxCount=0;RUNDE.takt();
  for(const b of bubbles){b.y+=b.vy;if(b.y<-4){b.y=H+4;b.x=Math.random()*660-90}}
  for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.l--;if(p.g>0&&p.y>=p.gy){p.y=p.gy;p.vx=0;p.vy=0}}
  parts=parts.filter(p=>p.l>0);if(parts.length>700)parts.splice(0,parts.length-700);
@@ -20,10 +21,10 @@ function touchOverlay(){
 function draw(){if(typeof hdFrame==='function')hdFrame();else{ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,CW,H);ctx.setTransform(1,0,0,1,OX,0)}
  if(scene==='menu')drawMenu();else if(scene==='controls')drawControls();else if(scene==='online')drawOnline();else if(scene==='joining')drawJoining();
  else if(scene==='select')drawSelect();else if(scene==='fight'&&G)drawFight();else if(scene==='waves'&&Wv)drawWaves();else if(scene==='arena'&&Wv)drawArena();else if(scene==='stats')drawStats();
- touchOverlay()}
+ touchOverlay();PAUSE.draw()}
 let last=performance.now(),acc=0;const DT=1000/60;
 function frame(now){acc+=Math.min(100,now-last);last=now;
- while(acc>=DT){acc-=DT;try{step()}catch(e){console.error(e)}tick++;pressed.clear();mouse.click=false;mouse.moved=false}
+ while(acc>=DT){acc-=DT;try{step()}catch(e){console.error(e);RUNDE.fehler()}if(!PAUSE.steht())tick++;pressed.clear();mouse.click=false;mouse.moved=false}
  try{draw()}catch(e){console.error(e)}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 {const q=new URLSearchParams(location.search).get('raum');if(q)setTimeout(()=>joinRoom(q),300)}

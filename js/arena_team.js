@@ -21,7 +21,7 @@ const arKraft=p=>(1+AT.LV.dmg*((p.lvl||1)-1))*(p.ci!=null?AT.dmf(p.ci):1);
 // wert: Zielwahl, hilf: Verletzten beistehen, prinz: Wege im Prinzessin-Modus, weg: Rueckzug und Sammeln, hand: Schlagen, weich: Ausweichen.
 // Alles haengt an der Schwierigkeit: auf Leicht spielen sie eher allein und reagieren selten, auf Albtraum deutlich geschlossener. Unfehlbar sind sie nie
 const TB=(()=>{
- const E={ret:.25,auf:.55,pr:[.3,.6,.8],uz:[1.6,1,.8],zu:[.15,.4,.6],lang:110,lauf:[150,230,280]},   // Rueckzug: ab, bis, wie oft; Unterzahl: ab, wie oft, wie lange
+ const E={ret:.25,auf:.5,pr:[.3,.6,.8],uz:[1.6,1,.8],zu:[.15,.4,.6],lang:110,lauf:[150,230,280]},   // Rueckzug: ab, bis, wie oft; Unterzahl: ab, wie oft, wie lange
   SCHUSS=140,Z=Math.random,S=a=>a[Wv.df??1],lebt=q=>q&&!q.down&&!q.gone,frei=()=>Wv.am==='ffa',basis=t=>arBs(t);
  const nah=(p,R,team)=>Wv.P.filter(q=>lebt(q)&&(q.team===p.team)===team&&dist(p,q)<R);
  const kraft=L=>L.reduce((s,q)=>s+.45+.55*q.hp/q.maxhp,0);
@@ -78,12 +78,20 @@ const TB=(()=>{
    A.dk=k;if(Z()>=S([.04,.13,.28]))continue;const w=Math.atan2((p.y-q.y)/.8,p.x-q.x)+(Z()<.5?1:-1)*(lt?.3:1.1),x=Math.cos(w),y=Math.sin(w);if(V.v3&&!H3.walk(p.x,p.y,p.z,p.x+x*50,p.y+y*40,10))continue;o.ax=x;o.ay=y;o.dash=true;o.light=o.heavy=false;return}}
  return{E,SCHUSS,wert,hilf,prinz,weg,hand,weich,fokus}})();
 
+// ---------------------------------------------------------- SCHWUNG: Wer aus der eigenen Basis kommt (nach einem K.o. oder nach dem Heilen), laeuft schneller,
+// bis ein Gegner nah ist, er zuschlaegt oder die Zeit um ist. So dauert der Weg zurueck in den Kampf kuerzer. Nicht mit der Prinzessin. Held: sw = restliche Bilder
+const SCHWUNG=(()=>{const T=240,SPD=1.6,NAH=135;
+ const w0=updWP;updWP=function(p,inp){const V=Wv;if(!V||!V.arena||V.am==='ffa'||p.down||p.gone)return w0(p,inp);const B=arBs(p.team);
+  if(V.phase!=='fight'||V.prin.some(q=>q.car===p.slot))p.sw=0;else if(Math.hypot(p.x-B.x,p.y-B.y)<56)p.sw=T;else if(p.sw>0){p.sw--;if(isAtk(p)||V.P.some(q=>q&&!q.down&&!q.gone&&q.team!==p.team&&!(q.invis>0)&&dist(p,q)<NAH))p.sw=0}
+  if(!(p.sw>0))return w0(p,inp);if(p.sw<T&&p.sw%14===0&&Math.hypot(inp.ax||0,inp.ay||0)>.3)ev({k:'dust',x:r1(p.x),y:r1(p.y),d:-p.f});
+  const st=p.st,a=st.spd,b=st.spd=a*SPD;try{w0(p,inp)}finally{st.spd=st.spd===b?a:st.spd/SPD}};return{T,SPD}})();
+
 // ---------------------------------------------------------- MATCHBALL: einer Seite (oder einem Spieler) fehlt noch ein Punkt. Letzter Treffer in Zeitlupe
 // Der Stand steht in V.score, darum rechnet auch der Gast alles selbst aus. V.matchball schaltet die Musik um (klang.js). V.fh: Ort des letzten Treffers
 const MB=(()=>{const DAUER=78,GOLD='#ffd040';
  const ziel=()=>AMODES[Wv.ami].goal,hat=i=>Wv.phase==='fight'&&Wv.score[i]===ziel()-1,farbe=i=>Wv.am==='ffa'?FFAC[i]:TCOL[i];
  const lupe=()=>Wv.phase==='over'&&Wv.pt<0;
- function schluss(){const V=Wv;V.pt=-DAUER;V.matchball=false;if(V.am==='ctp'||!V.fh){const B=V.am==='ffa'?V.P[V.win]:arBs(V.win);V.fh=[r1(B.x),r1(B.y),r1(B.z||0)]}for(const p of V.P)if(p)p.zl=0;ev({k:'sfx',s:'finalhit'})}
+ function schluss(){const V=Wv;V.pt=-DAUER;V.matchball=false;if(V.am==='ctp'||!V.fh){const B=V.am==='ffa'?V.P[V.win]:arBs(V.win);V.fh=[r1(B.x),r1(B.y),r1(B.z||0)]}for(const p of V.P)if(p)p.zl=0;ev({k:'sfx',s:'finalhit'});ev({k:'kam',x:V.fh[0],y:V.fh[1],z:1.4,t:DAUER+20})}
  const blick=()=>{const V=Wv;return lupe()&&V.fh?{x:V.fh[0],y:V.fh[1],z:V.fh[2]}:null};
  const k0=arKO;arKO=function(v,k){if(Wv.phase==='over')return;Wv.fh=[r1(v.x),r1(v.y),r1(v.z||0)];k0(v,k)};
  const s0=stepArena;stepArena=function(){s0();const V=Wv;if(!V||!V.arena)return;const da=V.score.some((s,i)=>hat(i));V.matchball=da;if(NET.role==='guest'||!da)return;

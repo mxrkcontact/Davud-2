@@ -56,8 +56,10 @@ let KAN=null,kanQ=[]; // KAN: laufende Ansage, kanQ: naechste
 function kombiPruef(p){if(!p.kb)p.kb=[];KOMBI.forEach(K=>{if(p.kb.includes(K.k)||!p.stk[K.a]||!p.stk[K.b])return;p.kb.push(K.k);ev({k:'kombi',s:p.slot,i:K.k});ev({k:'ring',x:p.x,y:p.y,r:70,c:K.c});ev({k:'puff',x:p.x,y:p.y-14,c:K.c,n:34});ev({k:'num',x:p.x,y:p.y-74,v:K.n+'!',c:K.c,b:true});ev({k:'sfx',s:'kombi'})})}
 // Was wuerde diese Karte bewirken? v:true = vollendet, false = bereitet vor. Vollendete zuerst
 function kombiKarte(p,k){const s=p.stk||{},L=KOMBI.filter(K=>(K.a===k||K.b===k)&&!hatK(p,K.k)).map(K=>({K,v:!!s[K.a===k?K.b:K.a]})).sort((a,b)=>b.v-a.v);return L.length?{K:L[0].K,v:L[0].v,n:L.length}:null}
-// Wer eine Haelfte hat, bekommt die andere etwas oefter angeboten
-function kombiHilfe(p,ch){if(Math.random()>.4||!ch)return ch;const s=p.stk,F=KOMBI.filter(K=>!hatK(p,K.k)&&(!!s[K.a])!==(!!s[K.b])).map(K=>s[K.a]?K.b:K.a);if(!F.length)return ch;const z=F[Math.random()*F.length|0],i=UPG.findIndex(u=>u.k===z);if(ch.some(c=>c.i===i))return ch;const j=ch.findIndex(c=>!UPG[c.i].leg);if(j>=0)ch[j]={i,r:ch[j].r};return ch}
+// Wer eine Haelfte hat, bekommt die andere oefter angeboten. KHILF = Anteil der Upgrade-Runden, in denen das hilft. Die passende Karte ist eine Stufe seltener
+const KHILF=.8;
+function kombiHilfe(p,ch){if(!ch)return ch;const s=p.stk,voll=k=>{const K=kombiKarte(p,k);return K&&K.v};if(Math.random()>KHILF||ch.some(c=>voll(UPG[c.i].k)))return ch;const F=KOMBI.filter(K=>!hatK(p,K.k)&&(!!s[K.a])!==(!!s[K.b])).map(K=>s[K.a]?K.b:K.a);if(!F.length)return ch;
+ const z=F[Math.random()*F.length|0],i=UPG.findIndex(u=>u.k===z),L=[0,1,2].filter(j=>ch[j]&&!UPG[ch[j].i].leg);if(L.length){const j=L[Math.random()*L.length|0];ch[j]={i,r:Math.min(3,ch[j].r+1)}}return ch}
 {const e0=execEvent;execEvent=function(e){if(e.k==='kombi'){const K=KOMBI.find(q=>q.k===e.i);if(K)kanQ.push({K,s:e.s,t:0});return}e0(e)}}
 function drawKombi(){if(!KAN&&kanQ.length)KAN=Object.assign(kanQ.shift(),{t0:tick});if(!KAN)return;const t=tick-KAN.t0,K=KAN.K;if(t>190||t<0||scene!=='waves'){KAN=null;return}
  const q=ease(clamp(t/14,0,1))*clamp((190-t)/16,0,1),h=44*q,y=70,P=Wv.P[KAN.s];if(h<3)return;ctx.save();ctx.beginPath();ctx.rect(-OX,y-h/2,CW,h);ctx.clip();ctx.fillStyle='rgba(6,6,18,.9)';ctx.fillRect(-OX,y-22,CW,44);ctx.fillStyle=K.c;ctx.fillRect(-OX,y-22,CW,2);ctx.fillRect(-OX,y+20,CW,2);

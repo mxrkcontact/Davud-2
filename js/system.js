@@ -43,8 +43,9 @@ function inputsAll(){const k1=readKeys(SETS.p1),k2=readKeys(SETS.p2),kt=readTouc
 const inR=(x,y,w,h)=>mouse.x>=x&&mouse.x<x+w&&mouse.y>=y&&mouse.y<y+h;
 const clickR=(x,y,w,h)=>mouse.click&&inR(x,y,w,h);
 let exitArm=0;
-function exitCheck(){if(exitArm>0)exitArm--;if(anyP(['Escape']))return true;if(clickR(222,2,36,13)){if(exitArm>0)return true;exitArm=150}return false}
-function drawExit(){btn(222,2,36,13,'X',exitArm>0);if(exitArm>0)txt('NOCHMAL = VERLASSEN',W/2,18,8,'#ff9090','center')}
+const EXX=()=>scene==='waves'?307:222;   // in den Wellen bleibt die Mitte oben frei (Boss-Leiste, Koenig auf dem Thron)
+function exitCheck(){if(exitArm>0)exitArm--;if(anyP(['Escape']))return true;if(clickR(EXX(),2,36,13)){if(exitArm>0)return true;exitArm=150}return false}
+function drawExit(){btn(EXX(),2,36,13,'X',exitArm>0);if(exitArm>0)txt('NOCHMAL = VERLASSEN',W/2,18,8,'#ff9090','center')}
 
 // ---------------------------------------------------------- NETZWERK (PeerJS / WebRTC, bis 3 Spieler)
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
@@ -101,7 +102,7 @@ function onHostData(slot,d){
 function onGuestData(d){
  if(d.t==='welcome'){NET.slot=d.slot;NET.code=d.code;openLobby('online')}
  else if(d.t==='full')leaveNet('Raum ist voll oder Spiel laeuft schon');
- else if(d.t==='lobby'){if(scene!=='select')openLobby('online');const me=NET.slot;for(const s of[0,1,2]){if(s===me&&sel.mine>0)continue;sel.c[s]=d.c[s];if(sel.pv[s].ci!==d.c[s])sel.pv[s]=mkPrev(d.c[s])}
+ else if(d.t==='lobby'){if(scene!=='select')openLobby('online');const me=NET.slot;for(const s of[0,1,2]){if(s===me&&sel.mine>0)continue;if(s===me&&(!sel.dz||sel.c[s]!==d.c[s])){sel.dz=1;sel.desc=d.c[s]}sel.c[s]=d.c[s];if(sel.pv[s].ci!==d.c[s])sel.pv[s]=mkPrev(d.c[s])}
   for(const s of[0,1,2])if(s!==me&&d.l[s]&&!sel.lock[s]){sel.lt[s]=tick;charSfx(d.c[s])}
   sel.present=d.pr;sel.lock=d.l.map((v,s)=>s===me&&sel.mine>0?sel.lock[s]:v);sel.gm=d.gm;sel.diff=d.df??1;sel.am=d.am||0;if(d.tm)for(const s of[0,1,2]){if(s===me&&sel.mine>0)continue;sel.tm[s]=d.tm[s]}sel.evoOn=!!d.eo;if(d.es)for(const s of[0,1,2]){if(s===me&&sel.mine>0)continue;sel.es[s]=d.es[s];sel.eb[s]=d.eb[s]}sel.wsel=!!d.ws;sel.v3=!!d.v3&&typeof K3D!=='undefined';sel.mp=d.mp|0;sel.world=d.wd||0;sel.rnd=!!d.rw;if(d.rc)sel.recs=d.rc;if(!sel.recSent){sel.recSent=1;sendHost({t:'rec',r:REC})}}
  else if(d.t==='start'){if(d.gm==='duel'){mode='guest';NET.spect=NET.slot!==d.opp;startMatch(d.a,d.b,d.ea,d.eb,d.wd)}else if(d.gm==='arena')startArena(d.cfg);else startWaves(d.c,d.pr,d.df,d.wd)}

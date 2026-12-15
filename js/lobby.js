@@ -11,7 +11,7 @@ function openLobby(ctrl,keep){
  scene='select';G=null;parts=[];texts=[];fxs=[];
  if(keep&&sel&&sel.ctrl===ctrl){sel.lock=[false,false,false];sel.st=0;sel.wsel=false;sel.cpu=0;sel.mine=0;if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});return}
  const c=[0,ctrl==='cpu'?5:1,2];
- sel={ctrl,gm:ctrl==='bots'?'arena':ctrl==='cpu'||ctrl==='local'?'duel':'waves',am:0,tm:[0,1,0],present:[true,ctrl==='cpu'||ctrl==='local',false],c,lock:[false,false,false],pv:c.map(mkPrev),desc:0,st:0,cpu:0,mine:0,diff:1,lt:[0,0,0],recs:[null,null,null],ct:0,world:0,rnd:false,wsel:false,v3:false,mp:0,evoOn:false,es:[0,0,0],eb:[[0,0,0,0],[0,0,0,0],[0,0,0,0]]};
+ sel={ctrl,gm:ctrl==='bots'?'arena':ctrl==='cpu'||ctrl==='local'?'duel':'waves',am:0,tm:[0,1,0],present:[true,ctrl==='cpu'||ctrl==='local',false],c,lock:[false,false,false],pv:c.map(mkPrev),desc:0,st:0,cpu:0,mine:0,diff:1,lt:[0,0,0],recs:[null,null,null],ct:0,world:0,rnd:false,wsel:false,tab:-1,tt:0,v3:false,mp:0,evoOn:false,es:[0,0,0],eb:[[0,0,0,0],[0,0,0,0],[0,0,0,0]]};
  if(k3an()&&K3D.webgl()&&NET.role!=='guest'){sel.v3=store.get('davud_ar3d')==='1';sel.mp=clamp(+store.get('davud_armp')|0,0,K3D.MAPS.length-1)}
  if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});
 }
@@ -45,12 +45,98 @@ function shareRoom(){const url=location.origin+location.pathname+'?raum='+NET.co
  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>say('Link kopiert!')).catch(()=>say('Code: '+NET.code));}
 // --- Daten fuer die Heldenvorschau
 const STATS=[[3,3,3,4],[5,1,4,5],[5,2,4,4],[2,5,1,1],[3,3,5,3],[3,3,4,2],[3,4,3,2],[3,3,4,3],[3,3,5,3],[3,3,4,3],[2,5,3,1],[5,2,4,4]];
-const SDESC=['Rammt mit dem Schild nach vorn. Kann nicht unterbrochen werden.','Schockwelle rollt ueber den Boden und wirft Gegner um.',
- 'Wirbelt mit der Axt durch alles in Reichweite.','Teleport hinter den Gegner und ein toedlicher Stich.','Wurfspeer aus Eis, der Gegner einfriert.',
- 'Beschwoert Skelett-Knechte, die fuer ihn kaempfen.','Rasender Sprint mit vielen Treffern und Lebensraub.','Lichtgeschosse, die ihr Ziel verfolgen.','Mehrere Kugelblitze, die ihr Ziel verfolgen.','Wurzeln brechen aus dem Boden und halten Gegner fest.','Ein Wirbelsturm zieht Gegner mit sich.','Sturmangriff wie ein wilder Stier.'];
-const UDESC=['Ein riesiges Geisterschwert faellt vom Himmel auf den Gegner.','Riesensprung: zerschmettert beim Aufprall alles am Boden.',
- 'Berserker-Rausch: mehr Schaden, Tempo und Lebensraub.','Unsichtbarer Klingensturm aus allen Richtungen.','Ein Geisterwolf aus Eis ueberrennt und friert ein.',
- 'Eine Geisterhand packt den Gegner und raubt Leben.','Eine riesige Blutsichel fegt ueber das ganze Feld.','Drei Lichtsaeulen schlagen vom Himmel ein.','Drei Blitzsaeulen schlagen auf den Gegner ein.','Eine riesige Wurzelhand packt den Gegner.','Eine Sturmsichel fegt ueber das Feld.','Riesensprung: der Boden bebt beim Aufprall.'];
+// ---------------------------------------------------------- ATTACKEN ERKLAERT: ein wahrer Satz je Attacke (hoechstens 78 Zeichen, zwei Zeilen). Wer eine Attacke aendert, aendert auch den Satz
+// s1 Spezial und s2 Spezial 2 in Wellen und 3 gegen 3, u Ultimate im 3 gegen 3, d1 Spezial und du Ultimate im Duell, p Passiv im Duell, q Passiv sonst (passive.js; '' = wirkt nur im Duell)
+const ERKL=[
+ {s1:'Stuermt mit dem Schild vor und trifft jeden im Weg. Dabei trifft dich nichts.',s2:'Springt nach vorn. Die Landung trifft alle Gegner rundum mit Licht.',u:'Ein Riesenschwert faellt vom Himmel und trifft alle im Kreis.',d1:'Rammt mit dem Schild nach vorn. Kann nicht unterbrochen werden.',du:'Ein riesiges Schwert faellt vom Himmel auf den Gegner.',p:'Geblockte Treffer kosten dich kaum Leben.',q:'Dein Schild faengt alle paar Sekunden einen Treffer ganz ab.'},
+ {s1:'Schlaegt auf den Boden. Trifft alle rundum und haelt sie kurz auf.',s2:'Wirft einen Felsen, der durch alle Gegner rollt und sie wegstoesst.',u:'Springt zum Gegner. Der Aufprall und eine zweite Welle treffen alle rundum.',d1:'Eine Schockwelle rollt ueber den Boden. Kann nicht unterbrochen werden.',du:'Riesensprung: Der Aufprall trifft alles am Boden. Springen hilft dagegen.',p:'Dein schwerer Schlag wird nicht unterbrochen.',q:'Dein schwerer Schlag wird nicht unterbrochen.'},
+ {s1:'Wirbelt mit der Axt und trifft alle rundum mehrmals. Laufen geht dabei.',s2:'Die Kette trifft den ersten Gegner und zieht ihn zu dir. Bosse bleiben stehen.',u:'5 Sekunden Rausch: mehr Schaden, mehr Tempo, und Treffer heilen dich.',d1:'Wirbelt mit der Axt und trifft mehrmals nach beiden Seiten.',du:'7 Sekunden Rausch: mehr Schaden, mehr Tempo, und Treffer heilen dich.',p:'Mit wenig Leben (unter 35%) machst du 25% mehr Schaden.',q:'Mit wenig Leben (unter 35%) schlaegst du haerter zu.'},
+ {s1:'Springt durch den Schatten zum naechsten Gegner und sticht hart zu.',s2:'Rauch verletzt Gegner darin. Beim Werfen trifft dich kurz nichts.',u:'Stuermt zum Gegner und schneidet blitzschnell alle in der Naehe.',d1:'Verschwindet und sticht hinter dem Gegner wieder zu.',du:'Trifft nur aus der Naehe: viele Schnitte, die man nicht blocken kann.',p:'Im Sprint laeufst du fast unsichtbar durch den Gegner.',q:'Dein Dash verletzt Gegner im Weg. In Wellen trifft dich dann kurz nichts.'},
+ {s1:'Wirft einen Eisspeer durch alle Gegner. Wen er trifft, der friert kurz ein.',s2:'Legt eine Eisfalle. Wer hineintritt, friert ein. Zwei zugleich.',u:'Drei Geisterwoelfe stuermen los, beissen Gegner und bremsen sie.',d1:'Wirft einen Eisspeer, der den Gegner kurz einfriert.',du:'Ein Geisterwolf rennt durch, wirft den Gegner um und friert ihn ein.',p:'Dein Speer reicht weiter als jede andere Waffe.',q:'Dein Speer reicht weiter als jede andere Waffe.'},
+ {s1:'Ruft einen Skelett-Knecht, der fuer dich kaempft. Anfangs bis zu zwei.',s2:'Ein Strahl saugt dem naechsten Gegner Leben ab und heilt dich.',u:'Drei Knochenhaende packen Gegner, halten sie fest und heilen dich.',d1:'Ruft einen Skelett-Knecht, der fuer dich kaempft. Immer nur einer.',du:'Eine Geisterhand packt den Gegner vom Boden aus und heilt dich.',p:'Jeder Treffer deines Knechts heilt dich ein wenig.',q:'Jeder Schlag deiner Knechte heilt dich ein wenig.'},
+ {s1:'Wirbelt durch Gegner hindurch, trifft mehrmals und heilt dich dabei.',s2:'Wirft fuenf Dolche im Faecher. Jeder Treffer heilt dich ein wenig.',u:'Eine Blutsichel fliegt hin und zurueck. Ihre Treffer heilen dich.',d1:'Rast nach vorn und trifft den Gegner mehrmals.',du:'Eine grosse Blutsichel fliegt ueber das Feld und trifft mehrmals.',p:'Jeder Treffer heilt dich um 15% des Schadens.',q:'Jeder Treffer heilt dich ein klein wenig.'},
+ {s1:'Drei Lichtkugeln suchen sich ihr Ziel von selbst.',s2:'Ein Lichtkreis heilt dein Team und verletzt Gegner, die darin stehen.',u:'Fuenf Lichtsaeulen treffen Gegner. Freunde in der Naehe werden geheilt.',d1:'Wirft ein Siegel aus Licht auf den Gegner. Geht auch in der Luft.',du:'Drei Lichtsaeulen schlagen nacheinander beim Gegner ein.',p:'Du kannst fliegen: in der Luft HOCH gedrueckt halten.',q:'Trifft dich eine Gefahr am Boden, schwebst du kurz darueber.'},
+ {s1:'Drei Kugelblitze suchen sich ihr Ziel von selbst.',s2:'Stellt eine Spule auf. Sie trifft Gegner in der Naehe mit Blitzen.',u:'Eine Gewitterwolke laesst zwei Sekunden lang Blitze auf Gegner fallen.',d1:'Schiesst einen Kugelblitz auf den Gegner. Geht auch in der Luft.',du:'Drei Blitze schlagen nacheinander beim Gegner ein.',p:'Dein leichter Schlag ist ein Blitz und trifft von weitem.',q:'Dein leichter Schlag ist ein Blitz und trifft von weitem.'},
+ {s1:'Wurzeln packen bis zu drei Gegner in der Naehe und halten sie fest.',s2:'Dornen wachsen rund um dich, gehen mit dir mit und verletzen Gegner.',u:'Wurzeln brechen in einem grossen Kreis aus und halten alle fest.',d1:'Wurzeln brechen unter dem Gegner aus und halten ihn fest.',du:'Eine Wurzelhand packt den Gegner vom Boden aus und heilt dich.',p:'Du heilst dich langsam von selbst.',q:'Du heilst dich langsam von selbst.'},
+ {s1:'Ein Wirbelsturm zieht Gegner mit sich und trifft sie immer wieder.',s2:'Saust durch Gegner hindurch und trifft sie. Dabei trifft dich nichts.',u:'Drei Windsicheln fliegen los und schleudern Gegner weit weg.',d1:'Ein Wirbelsturm nimmt den Gegner mit und trifft ihn mehrmals.',du:'Eine Sturmsichel fliegt ueber das Feld und trifft mehrmals.',p:'Dein Sprint geht weiter als bei fast allen anderen.',q:'Dein Dash geht weiter. Danach laeufst du kurz schneller.'},
+ {s1:'Stuermt vor wie ein Stier und trifft jeden im Weg. Dabei trifft dich nichts.',s2:'Stoesst alle rundum weg. Danach nimmst du kurz viel weniger Schaden.',u:'Drei Bebenwellen treffen alle rundum. Jede reicht weiter als die davor.',d1:'Stuermt vor wie ein Stier. Kann nicht unterbrochen werden.',du:'Riesensprung: Der Aufprall trifft alles am Boden. Springen hilft dagegen.',p:'Dein schwerer Schlag wird nicht unterbrochen.',q:'Dein schwerer Schlag wird nicht unterbrochen.'}];
+// Reiter in der Heldenwahl: [Schluessel, Aufschrift, Farbe, Name]. Der zweite Wert von k ist die Vorfuehrung
+function attTabs(ci){const C=CHARS[ci],du=sel.gm==='duel',E=ERKL[ci],L=[[du?'d1':'s1','SPEZIAL','#2a7ab0',C.sname.toUpperCase(),E[du?'d1':'s1']]];
+ if(!du)L.push(['s2','SPEZIAL 2','#7a40b0',S2[ci].n,E.s2]);if(sel.gm!=='waves')L.push([du?'du':'u','ULTIMATE','#b06a10',du?C.uname:AU.U[ci].n,E[du?'du':'u']]);
+ L.push(['p','PASSIV','#2a8a60',C.passive.toUpperCase(),du?E.p:E.q||'Wirkt nur im Duell: '+E.p]);return L}
+const ATX=154,ATY=139,ATW=n=>(314-(n-1)*3)/n;
+function stepAtt(){const L=attTabs(sel.desc),w=ATW(L.length);if(sel.tab>=L.length)sel.tab=0;let n=-1;L.forEach((_,i)=>{if(clickR(ATX+i*(w+3),135,w,18)||!sel.evoOn&&pressed.has('Digit'+(i+1)))n=i});
+ if(n<0&&clickR(ATX,153,314,33))n=sel.tab<0?0:(sel.tab+1)%L.length;if(n<0)return;sel.tab=n;sel.tt=0;sfx('tick')}
+function drawAtt(ci){const L=attTabs(ci),w=ATW(L.length),ak=clamp(sel.tab??-1,0,L.length-1);
+ L.forEach(([,tag,c],i)=>{const x=ATX+i*(w+3),on=i===ak;ctx.fillStyle=on?c:'#0c1c28';ctx.fillRect(x,ATY-1,w,13);ctx.strokeStyle=on?'#ffffff':c;ctx.lineWidth=1;ctx.strokeRect(x+.5,ATY-.5,w-1,12);txt(tag,x+w/2,ATY+2,8,on?'#ffffff':'#a8c4d0','center',null)});
+ const[,,c,n,t]=L[ak];txt(n,ATX,155,8,'#ffe9a0');txt(sel.tab<0?TOUCH.on?'ANTIPPEN':'ANKLICKEN':'',468,155,8,tick%60<40?'#9fe8ff':'#4a7a8a','right');wrap(t,39).slice(0,2).forEach((l,i)=>txt(l,ATX,166+i*10,8,'#ffffff'))}
+// Vorfuehrung: der Held zeigt die Attacke an einem Skelett. Alles folgt nur aus t, gemalt mit den echten Bildern aus dem Kampf. Mass: Boden y=0, Held x=30, Gegner x=122
+const DEMO=(()=>{const HX=30,EX=122,FB={slot:0,team:0,x:HX,y:0,f:1,ci:0};
+ function zeichne(ci,k,T,C){const lang=['s2','u'].includes(k)&&[7,8,9,5].includes(ci)||k==='u'&&ci===2,Z=lang?210:140,t=T%Z,H={x:HX,y:0,f:1,act:'idle',at:T,a:1},E={x:EX,f:-1,act:'idle',at:T+30,tint:null,fl:0},V=[],B=[];
+  const an=(act,s=18)=>{const m=getMove(ci,act),r=Math.min(m.r,20),a=Math.min(m.a,act==='ult'?10:30);if(t>=s&&t<s+m.s+a+r){H.act=act;H.mv=m;H.at=t-s}return s+m.s},
+   tr=(s,n=1,g=8,kb=3)=>{for(let i=0;i<n;i++){const u=t-s-i*g;if(u>=0&&u<9){E.fl=u<4?1:0;E.x+=kb*Math.sin(u/9*Math.PI);V.push(()=>{ctx.globalAlpha=1-u/9;ctx.strokeStyle='#fff2a0';ctx.lineWidth=2;for(let j=0;j<6;j++){const w=j*1.05+.3,r=5+u*1.6;ctx.beginPath();ctx.moveTo(E.x+Math.cos(w)*r,-24+Math.sin(w)*r);ctx.lineTo(E.x+Math.cos(w)*(r+5),-24+Math.sin(w)*(r+5));ctx.stroke()}ctx.globalAlpha=1})}}},
+   ring=(x,s,r,c)=>{const u=(t-s)/18;if(u>=0&&u<1)B.push(()=>{ctx.globalAlpha=1-u;ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(x,0,r*(.5+u*.5),r*(.5+u*.5)*.4,0,0,7);ctx.stroke();ctx.globalAlpha=1})},
+   pj=(ty,s,L,o={})=>{const a=t-s;if(a<0||a>=L)return;const vx=o.vx||0,vy=o.vy||0,q=Object.assign({t:ty,age:Math.floor(a),o:0,r:40,hs:[]},o,{vx,vy,x:(o.x??HX)+vx*a,y:(o.y||0)+vy*a});if(o.w)o.w(q,a);if(ty.startsWith('u_'))B.push(()=>AU.boden(q));V.push(()=>drawWProj(q))},
+   heil=(s,x=HX)=>{const u=(t-s)/26;if(u>=0&&u<1)V.push(()=>{ctx.globalAlpha=1-u;txt('+',x,-58-u*16,16,'#7dff9a','center');ctx.globalAlpha=1})},
+   eis=(s,n)=>{if(t>=s&&t<s+n)E.tint='#a8dcff'},weg=(s,d)=>{const u=clamp((t-s)/14,0,1);if(u>0&&t<Z-14)E.x+=d*(1-(1-u)*(1-u))},
+   puff=(x,s,c)=>{const u=(t-s)/16;if(u>=0&&u<1)V.push(()=>{ctx.globalAlpha=.6*(1-u);for(let i=0;i<7;i++)circ(ctx,x+Math.cos(i*.9)*(6+u*18),-22+Math.sin(i*.9)*(8+u*16),5-u*3,c);ctx.globalAlpha=1})},
+   lauf=(s,n,z,act='dash')=>{const u=clamp((t-s)/n,0,1);if(u>0){H.x=lerp(HX,z,u);if(u<1){H.act=act;H.at=t-s;H.dashD=1;H.mv=null}}return u};
+  if(k==='s1'||k==='d1')switch(ci){
+   case 0:case 11:an('special');lauf(24,24,150);if(t>=24&&t<48){H.act='special';H.mv=getMove(ci,'special');H.at=8+(t-24)*.5}tr(43);weg(43,ci?14:10);break;
+   case 1:{const s=an('special');if(k==='d1')pj('rock',s,24,{x:HX+14,vx:4});ring(HX,s,120,'#bfe8f0');ring(HX,s+4,80,'#ffffff');E.x=k==='d1'?EX:96;tr(k==='d1'?s+20:s+3);break}
+   case 2:E.x=78;H.x=HX+clamp((t-20)/50,0,1)*16;an('special');for(let i=0;i<5;i++)ring(H.x,26+i*8,52,'#ffd0a0');tr(30,4,9);break;
+   case 3:puff(HX,28,'#5b2a8c');if(t>=28&&t<Z-10){H.x=E.x+20;H.f=-1}an('special',18);if(t>=28&&t<34)H.a=.15;puff(E.x+20,34,'#5b2a8c');tr(38);break;
+   case 4:{const s=an('special');pj('ice',s,60,{vx:4.4});tr(s+19);eis(s+20,50);break}
+   case 5:{const s=an('special'),a=t-s;if(a>=0)V.push(()=>{const g=Math.max(0,a-30),x=Math.min(58+g*1.15,104),d=x>=104?(a-30-40)%44:-1;drawAlly({o:0,x,y:0,f:1,kind:'skel',act:a<30?'rise':d>=0&&d<30?'light':'walk',at:a<30?a:d>=0&&d<30?d:a})});for(const q of[84,128])if(q<Z-8){tr(q+s-30+30);heil(s+q)}break}
+   case 6:an('special');lauf(22,26,150);if(t>=22&&t<48){H.act='special';H.mv=getMove(ci,'special');H.at=5+(t-22)*.4}tr(36,3,5);heil(42);heil(52);break;
+   case 7:case 8:{const s=an('special');if(k==='d1'){pj('orb',s,20,{vx:4.6,col:C.pcol});tr(s+20)}else for(const i of[-1,0,1])pj('orb',s,28,{vx:3.2,col:C.pcol,w:(q,a)=>{q.y=i*26*Math.sin(a/28*Math.PI)}});if(k!=='d1')tr(s+27,3,6);break}
+   case 9:{const s=an('special');pj('root',s,58,{x:EX});tr(s+18);eis(s+20,0);if(t>s+18&&t<s+56)E.at=0;break}
+   case 10:{const s=an('special');pj('tornado',s,62,{x:HX+14,vx:2.3});if(t>s+34&&t<s+62)E.x=HX+14+(t-s)*2.3;else if(t>=s+62&&t<Z-12)E.x=HX+14+62*2.3;tr(s+36,4,7,0);break}}
+  else if(k==='s2')switch(ci){
+   case 0:lauf(22,22,96);ring(96,44,72,'#fff0a0');ring(96,47,44,'#ffffff');tr(46);break;
+   case 1:an('heavy',12);pj('rock',26,46,{vx:3.4});tr(50);weg(50,26);break;
+   case 2:{an('heavy',12);FB.x=HX;const a=t-26;pj('hook',26,36,{w:(q,b)=>{q.x=b<17?HX+10+b*4.6:lerp(88,HX+18,(b-17)/19);q.vx=7}});if(a>=17&&t<Z-10)E.x=lerp(EX-30,HX+26,clamp((a-17)/19,0,1));else E.x=EX-30;tr(43);break}
+   case 3:puff(HX,20,'#8a8aa0');pj('smoke',20,104,{x:HX+26});E.x=HX+64;if(t>=20&&t<100)H.a=.35;tr(36,4,16,1);break;
+   case 4:an('heavy',12);pj('trap',26,42,{x:74});E.x=t<30?EX:lerp(EX,76,clamp((t-30)/38,0,1));if(t>=30&&t<68)E.act='walk';ring(74,68,34,'#e0faff');tr(68,1,8,0);eis(68,56);break;
+   case 5:if(t>=24&&t<150){H.act='special';H.mv=getMove(ci,'special');H.at=14;V.push(()=>{const a=H.x+8,b=E.x;ctx.lineCap='round';for(const[w,c,al]of[[5,'#3ddc84',.3],[2,'#b0ffc8',.9]]){ctx.globalAlpha=al;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();for(let i=0;i<=12;i++){const u=i/12,X=lerp(a,b,u),Y=-30+Math.sin(u*10+t*.4)*4*Math.sin(u*Math.PI);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}ctx.stroke()}ctx.globalAlpha=1})}tr(34,6,20,0);for(let i=0;i<4;i++)heil(40+i*28);break;
+   case 6:an('heavy',12);for(const i of[-2,-1,0,1,2])pj('dagger',26,i?30:16,{vx:5,vy:i*.8});tr(42);heil(44);break;
+   case 7:pj('sanct',22,170,{x:HX+36,r:62,w:(q,a)=>{q.age=a<150?Math.min(a,200):225+(a-150)*.75}});E.x=104;tr(42,6,22,0);for(let i=0;i<6;i++)heil(40+i*24);break;
+   case 8:an('heavy',12);pj('coil',26,170,{x:66});for(let i=0;i<4;i++){const u=t-50-i*34;if(u>=0&&u<9)V.push(()=>{ctx.strokeStyle=u%4<2?'#ffffff':'#9fe8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(66,-30);for(let j=1;j<5;j++)ctx.lineTo(66+j*(E.x-66)/5,-28+(j%2?7:-6));ctx.lineTo(E.x,-24);ctx.stroke()})}tr(50,4,34);break;
+   case 9:{const a=clamp((t-30)/70,0,1);H.x=HX+a*34;if(a>0&&a<1)H.act='walk';pj('thorns',20,160,{r:52,w:(q,b)=>{q.x=H.x;q.age=b<140?Math.min(b,160):165+(b-140)*.7}});tr(74,5,20,1);break}
+   case 10:lauf(22,13,156);tr(32);puff(HX,22,'#e0f8ff');break;
+   case 11:an('heavy',12);ring(HX,26,100,'#ffb040');ring(HX,29,60,'#ffe0a0');E.x=84;tr(28);weg(28,34);if(t>30&&t<110)V.push(()=>{ctx.globalAlpha=.5+.2*Math.sin(t*.3);ctx.strokeStyle='#ffe080';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(H.x,-24,20,32,0,0,7);ctx.stroke();ctx.globalAlpha=1})}
+  else if(k==='u'||k==='du'){const du=k==='du',sprung=du?ci===1||ci===11:ci===1;
+   if(sprung){const u=lauf(24,30,96,'ult');if(u>0&&u<1){H.y=-Math.sin(u*Math.PI)*52;H.act='dash'}pj('u_beben',54,44,{x:96,r:60});tr(55);weg(55,18)}
+   else if(ci===0){const s=an('ult');pj('u_schwert',s,88,{x:EX-4,r:40});tr(s+42)}
+   else if(ci===2){const s=an('ult',14);E.x=74;pj('u_blut',s+2,170,{r:40});for(let i=0;i<5;i++){const q=s+22+i*26;an('light',q);tr(q+7);heil(q+10)}}
+   else if(ci===3){if(t>=22)lauf(22,14,EX-16);if(t>=36&&t<100)H.a=t%6<3?.2:.9;pj('u_schnitt',36,62,{x:EX-6,r:40});tr(38,8,6,1);tr(90)}
+   else if(ci===4){const s=an('ult',8);for(const i of du?[0]:[-1,0,1])pj('u_wolf',s,46,{x:HX+8,vx:4,vy:i*.7,r:14});tr(s+20);eis(s+22,50)}
+   else if(ci===5||du&&ci===9){const s=an('ult',8);pj('u_hand',s,78,{x:EX,r:27});if(!du)pj('u_hand',s+26,78,{x:EX-30,r:24});tr(s+34);heil(s+38);if(t>s+34&&t<s+72)E.at=0}
+   else if(ci===6){const s=an('ult',8);pj('u_mond',s,du?46:74,{r:30,w:(q,a)=>{const g=du||a<37;q.x=HX+(g?a:74-a)*3.6;q.vx=g?5:-5}});tr(s+22,2,6);if(!du){tr(s+46,2,6);heil(s+30);heil(s+54)}}
+   else if(ci===7){const s=an('ult',8);for(let i=0;i<(du?3:5);i++)pj('u_licht',s+i*(du?26:22),46,{x:EX+(du?0:[0,-34,20,-60,6][i]),r:22});tr(s+26,du?3:2,du?26:44);if(!du)heil(s+14)}
+   else if(ci===8){const s=an('ult',8);if(du)for(let i=0;i<3;i++)pj('u_blitz',s+i*26,24,{x:EX,r:20});else{pj('u_wolke',s,176,{x:EX-22,r:54});for(let i=0;i<6;i++)pj('u_blitz',s+20+i*20,24,{x:EX-[0,30,0,44,0,14][i],r:18})}tr(s+(du?14:34),3,du?26:40)}
+   else if(ci===9){const s=an('ult',8);pj('u_wurz',s,150,{x:EX-22,r:58});tr(s+36);tr(s+60,3,24,0);if(t>s+36&&t<s+140)E.at=0}
+   else if(ci===10){const s=an('ult',8);for(const i of du?[0]:[-1,0,1])pj('u_sturm',s,34,{x:HX+8,vx:5,vy:i*.9,r:22});tr(s+17);weg(s+17,du?8:30)}
+   else{const s=an('ult',8);pj('u_wogen',s,92,{r:80});E.x=90;tr(s+12,3,26)}}
+  else switch(ci){   // Passiv
+   case 0:E.x=72;for(const q of[24,64]){if(t>=q&&t<q+32){E.act='light';E.mv=getMove(5,'light');E.at=(t-q)*.6;H.act='block'}const u=t-q-10;if(u>=0&&u<9)V.push(()=>{ctx.globalAlpha=1-u/9;circ(ctx,H.x+16,-28,4+u,'#fff2a0');ctx.globalAlpha=1})}break;
+   case 1:case 11:{E.x=76;const s=an('heavy',22);if(t>=16&&t<36){E.act='light';E.mv=getMove(5,'light');E.at=t-16}if(t>=24&&t<30)H.fl=1;tr(s+1);weg(s+1,26);break}
+   case 2:E.x=78;V.push(()=>{ctx.fillStyle=OUT;ctx.fillRect(H.x-17,-82,34,5);ctx.fillStyle='#ff4040';ctx.fillRect(H.x-16,-81,9,3)});B.push(()=>hdGlow(H.x,-26,32,'255,50,40',.35+.12*Math.sin(t*.2),1));for(const q of[24,54,84]){an('light',q);tr(q+7)}break;
+   case 3:lauf(28,26,154);if(t>=28&&t<54)H.a=.25;break;
+   case 4:{for(const q of[24,64]){const s=an('light',q);tr(s+1)}E.x=HX+58;B.push(()=>{ctx.strokeStyle='#bfe8ff';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(HX,4);ctx.lineTo(E.x,4);ctx.stroke();ctx.setLineDash([])});break}
+   case 5:V.push(()=>{const d=(t-20)%44;drawAlly({o:0,x:100,y:0,f:1,kind:'skel',act:t>20&&d<30?'light':'walk',at:t>20&&d<30?d:0})});tr(34,3,44);for(const q of[38,82])heil(q);break;
+   case 6:E.x=76;for(const q of[22,52,82]){an('light',q);tr(q+7);heil(q+10)}break;
+   case 7:{const u=clamp((t-16)/20,0,1)*clamp((Z-12-t)/20,0,1);H.y=-u*34+Math.sin(t*.1)*2*u;H.flap=1;H.act=u>.2?'dash':'idle';H.dashD=1;H.at=t*.2;H.x=HX+Math.max(0,t-30)*.5;break}
+   case 8:for(const q of[20,56,92]){const s=an('light',q);pj('zbolt',s,18,{vx:4.6});tr(s+18)}break;
+   case 9:for(let i=0;i<4;i++)heil(12+i*32);B.push(()=>hdGlow(H.x,-24,28,'130,230,90',.3+.1*Math.sin(t*.1),1));break;
+   case 10:lauf(24,14,156);puff(HX,24,'#e0f8ff');break}
+  // Malen: Boden, Figuren, Wirkung. Wv ist hier leer oder alt, deshalb bekommt das Malen eine kleine eigene Welt
+  const W0=Wv,ES=Object.assign({},SKEL,{scale:.9});FB.x=H.x;FB.ci=ci;Wv={arena:true,am:'tdm',P:[FB,FB,FB],world:0,proj:[],M:[]};
+  try{for(const f of B){ctx.save();f();ctx.restore()}
+   drawFighter(ctx,ES,E.x,0,E.f,poseOf({act:E.act,at:E.act==='idle'?E.at:E.at,mv:E.mv,ground:true}),1,{shadow:true,gy:0,tint:E.tint,flash:E.fl});
+   drawFighter(ctx,C,H.x,H.y,H.f,poseOf({act:H.act,at:H.at,mv:H.mv,ci,ground:true,dashD:H.dashD}),Math.min(1,1.25/C.scale),{shadow:true,gy:0,alpha:H.a,flash:H.fl,flap:H.flap||0});
+   for(const f of V){ctx.save();f();ctx.restore()}}finally{Wv=W0}}
+ return{zeichne}})();
 // --- Rekorde (pro Geraet, pro Schwierigkeit)
 let REC={};try{REC=JSON.parse(store.get('davud_rec')||'{}')||{}}catch(e){REC={}}
 const recTxt=r=>r&&CHARS[r.ci]?'W'+r.wave+' '+CHARS[r.ci].short:'---';
@@ -168,7 +254,7 @@ const pickerSide=()=>sel.ctrl==='local'?(sel.lock[0]?1:0):mySlot();
 const stageMode=()=>sel.ctrl==='local'?sel.lock[0]&&sel.lock[1]:sel.lock[mySlot()];
 function stepSelect(){
  if(sel.mine>0)sel.mine--;stepDJ();
- sel.pv.forEach(stepPrev);if(!sel.dpv||sel.dpv.ci!==sel.desc)sel.dpv=mkPrev(sel.desc);stepPrev(sel.dpv);
+ sel.pv.forEach(stepPrev);if(!sel.dpv||sel.dpv.ci!==sel.desc){sel.dpv=mkPrev(sel.desc);sel.tt=0}stepPrev(sel.dpv);sel.tt++;
  const me=mySlot(),online=sel.ctrl==='online';
  if(sel.wsel){stepWorlds(online);if(toast&&toast.l>0)toast.l--;return}
  if(online&&clickR(302,0,74,18)){shareRoom();return}
@@ -178,7 +264,7 @@ function stepSelect(){
   if(anyP([nav[0]]))setCur(side,(sel.c[side]+NCH()-1)%NCH());if(anyP([nav[1]]))setCur(side,(sel.c[side]+1)%NCH());
   const ok=set==='p1'?['KeyF','Space']:['Comma','Numpad1'];if(sel.ctrl!=='local')ok.push('Enter');else if(set==='p2')ok.push('Enter');
   if(anyP(ok)){if(!sel.lock[side])lockCur(side);else if(online&&NET.role==='host'&&side===0&&canStart())goStart()}}
- const mside=pickerSide();stepEvoPick(mside);stepArenaPick(mside);
+ const mside=pickerSide();stepEvoPick(mside);stepArenaPick(mside);if(!stageMode())stepAtt();
  for(let i=0;i<NCH();i++){if(inR(PX(i),16,37,42)){if(mouse.moved&&!sel.lock[mside])sel.desc=i;if(mouse.click){if(sel.c[mside]===i&&!sel.lock[mside])lockCur(mside);else{setCur(mside,i);sel.desc=i}}}}
  if(clickR(6,248,80,22)||anyP(['Escape'])){if(online){quitToMenu();return}
   if(sel.lock[1]&&sel.ctrl==='local')lockCur(1,false);else if(sel.lock[0])sel.lock=[false,false,false];else{scene='menu';return}}
@@ -246,8 +332,9 @@ function drawDetail(ci,side){const C=CHARS[ci],p=sel.dpv,col=PCOL[side];
  ctx.fillStyle='rgba(95,232,255,.05)';ctx.fillRect(5,63,138,182);ctx.fillStyle='#1f4a5a';ctx.fillRect(143,63,1,182);
  const g=ctx.createRadialGradient(74,200,6,74,200,70);g.addColorStop(0,'rgba(95,232,255,.2)');g.addColorStop(1,'rgba(95,232,255,0)');ctx.fillStyle=g;ctx.fillRect(5,110,138,135);
  const EW=evoWidget(ci,side),PC=EW?lookC(ci,evoArr(side)):C;
- if(p){ctx.save();ctx.beginPath();ctx.rect(5,63,138,182);ctx.clip();drawFighter(ctx,PC,68,234,1,poseOf(p),1.42,{shadow:true,gy:234,trail:TRAIL.sel||(TRAIL.sel=[]),atk:isAtk(p),flap:C.fly&&p.act!=='idle'?1:0});ctx.restore()}
- ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(5,63,138,15);txt(slotLabel(side),74,67,8,col,'center');
+ if(sel.tab>=0){const L=attTabs(ci);ctx.save();ctx.beginPath();ctx.rect(5,78,138,167);ctx.clip();ctx.translate(5,222);ctx.scale(.84,.84);DEMO.zeichne(ci,L[Math.min(sel.tab,L.length-1)][0],sel.tt||0,PC);ctx.restore()}
+ else if(p){ctx.save();ctx.beginPath();ctx.rect(5,63,138,182);ctx.clip();drawFighter(ctx,PC,68,234,1,poseOf(p),1.42,{shadow:true,gy:234,trail:TRAIL.sel||(TRAIL.sel=[]),atk:isAtk(p),flap:C.fly&&p.act!=='idle'?1:0});ctx.restore()}
+ ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(5,63,138,15);txt(sel.tab>=0?'SO GEHT ES':slotLabel(side),74,67,8,sel.tab>=0?'#ffe9a0':col,'center');
  const x=154,R=468,line=y=>{ctx.fillStyle='#1f4a5a';ctx.fillRect(x,y,R-x,1)};
  txt(C.name,x,68,16,'#f0d080');if(EW&&sel.es[side]){txt('LEBEN '+Math.round(C.hp*(1+.1*sel.es[side])),R,72,8,'#7dff9a','right');txt('SCHADEN +'+sel.es[side]*8+'%',R,86,8,'#7dff9a','right')}else txt('LEBEN '+C.hp,R,72,8,'#ff9aa0','right');
  txt(C.title,x,86,8,'#ffffff');txt(C.origin,x,97,8,'#8aa4b0');
@@ -255,8 +342,7 @@ function drawDetail(ci,side){const C=CHARS[ci],p=sel.dpv,col=PCOL[side];
  ['KRAFT','TEMPO','REICHWEITE','RUESTUNG'].forEach((l,j)=>{const xx=x+(j%2)*160,yy=112+(j>>1)*12;txt(l,xx,yy,8,'#8aa8b4');
   for(let b=0;b<5;b++){ctx.fillStyle=b<STATS[ci][j]?col:'#1a2a34';ctx.fillRect(xx+88+b*12,yy,10,7)}});
  line(135);
- [['SPEZIAL','#2a7ab0',C.sname.toUpperCase()],sel.gm==='duel'?['ULTI','#b06a10',C.uname]:['SPEZ 2','#7a40b0',S2[ci].n],['PASSIV','#2a8a60',C.passive.toUpperCase()]].forEach(([tag,tc,name],j)=>{const yy=142+j*15;
-  ctx.fillStyle=tc;ctx.fillRect(x,yy-2,62,12);txt(tag,x+31,yy,8,'#fff','center',null);txt(name,x+70,yy,8,'#fff')});
+ drawAtt(ci);
  line(187);
  if(sel.gm==='arena')drawArenaOpts(side);else if(EW)drawEvoPick(ci,side);else wrap(C.lore,39).slice(0,5).forEach((l,i)=>txt(l,x,195+i*10,8,'#8aa4b0'))}
 function drawSelect(){

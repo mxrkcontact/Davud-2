@@ -302,7 +302,7 @@ function fxLeg(p,q){const x=p.x,y=p.y,al=clamp(1.3-q*1.3,0,1);fxRing(p,q,'154,25
   {alpha:al,shadow:true,gy:y,sk:.2,top:y-130,bot:y+4,edge:1.2});
  ctx.save();for(let i=0;i<10;i++){const a=-Math.PI*bHash(i+p.x),d=(10+bHash(i+3)*26)*clamp(q*2.4,0,1);ctx.globalAlpha=al*.9;ctx.fillStyle=i%3?'#9aff6a':'#e4ffc8';ctx.beginPath();ctx.arc(x+Math.cos(a)*d*1.4,y+Math.sin(a)*d+q*q*18,1+bHash(i+6)*1.2,0,7);ctx.fill()}ctx.restore()}
 const FXWATER=['40,150,210','120,215,245','235,252,255'],FXFIRE=['255,70,10','255,170,40','255,245,200'],FXSOUL=['120,40,220','190,120,255','245,230,255'];
-function hdSlam(p,q){if(!Wv||Wv.arena)return false;const b=Wv.M.find(m=>MT[m.t]&&MT[m.t].boss&&m.act!=='die')||Wv.M.find(m=>MT[m.t]&&MT[m.t].boss),k=b?b.t:['kraken','magmatitan','frostriese','arachna'][Wv.world||0];
- switch(k){case'kraken':drawSlamHD(p,q);break;case'levia':fxRing(p,q,'214,246,255');fxPillar(p,q,FXWATER,false);break;
-  case'ignaroth':case'magmatitan':fxRing(p,q,'255,170,80');fxPillar(p,q,FXFIRE,true);break;case'eiswyrm':case'frostriese':fxIce(p,q);break;
-  case'arachna':fxLeg(p,q);break;case'lich':fxRing(p,q,'190,120,255');fxPillar(p,q,FXSOUL,true);break;default:return false}return true}
+function hdSlam(p,q){if(!Wv||Wv.arena)return false;const b=Wv.M.find(m=>MT[m.t]&&MT[m.t].boss&&m.act!=='die')||Wv.M.find(m=>MT[m.t]&&MT[m.t].boss),k=b?MT[b.t].von||b.t:['kraken','magmatitan','frostriese','arachna'][Wv.world||0];
+ switch(k){case'kraken':drawSlamHD(p,q);break;case'levia':case'koenig0':fxRing(p,q,'214,246,255');fxPillar(p,q,FXWATER,false);break;
+  case'ignaroth':case'magmatitan':case'koenig1':fxRing(p,q,'255,170,80');fxPillar(p,q,FXFIRE,true);break;case'eiswyrm':case'frostriese':case'koenig2':fxIce(p,q);break;
+  case'arachna':fxLeg(p,q);break;case'lich':case'koenig3':fxRing(p,q,'190,120,255');fxPillar(p,q,FXSOUL,true);break;default:return false}return true}

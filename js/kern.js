@@ -61,4 +61,5 @@ function btn(x,y,w,h,label,hi,dis){ctx.fillStyle=dis?'rgba(20,30,40,.7)':hi?'rgb
 const fmt=v=>v>=10000?(v/1000).toFixed(1)+'k':String(Math.round(v));
 function drawCrown(x,y,k){const p=(u,v)=>({x:x+u*k,y:y+v*k});poly(ctx,[p(-9,0),p(-9,-7),p(-5,-3),p(0,-10),p(5,-3),p(9,-7),p(9,0)],'#3a2a00');
  poly(ctx,[p(-8,-1),p(-8,-6),p(-4.5,-2.5),p(0,-9),p(4.5,-2.5),p(8,-6),p(8,-1)],'#ffd040');circ(ctx,x,y-4*k,1.3*k,'#e02040');circ(ctx,x-5*k,y-2*k,.9*k,'#40a0ff');circ(ctx,x+5*k,y-2*k,.9*k,'#40e080')}
-
+// Eigene Ereignisse: EREIGNIS.name=e=>{...} anmelden, mit ev({k:'name',...}) ausloesen (geht online auch an die Gaeste)
+const EREIGNIS={};

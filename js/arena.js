@@ -167,10 +167,10 @@ function stepArena(){const I=inputsAll();if(exitCheck()){quitToMenu();return}ste
   if(V.phase==='fight'&&V.frame%60===0)gainXP(p,4);if(p.bot&&p.evoQ.length)chooseEvo(p.slot,Math.random()*2|0);
   if(inp.build&&p.item)arPlace(p);inp.build=false;
   V.M=V.en[p.slot];if(V.v3)H3.hero(p,inp);else{updWP(p,inp);arCollide(p)}if(p.invis>0)p.invis--;
-  if(V.am!=='ffa'&&V.frame%30===0&&p.hp<p.maxhp){const B=arBs(p.team);if(Math.hypot(p.x-B.x,p.y-B.y)<56&&!V.prin.some(q=>q.car===p.slot)&&(!V.v3||H3.lvl(p,B.x,B.y))){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.04);ev({k:'heal',x:p.x,y:p.y-30,c:'#7dff9a'})}}}
+  if(V.am!=='ffa'&&V.frame%30===0&&p.hp<p.maxhp){const B=arBs(p.team);if(Math.hypot(p.x-B.x,p.y-B.y)<56&&!V.prin.some(q=>q.car===p.slot)&&(!V.v3||H3.lvl(p,B.x,B.y))){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.08);ev({k:'heal',x:p.x,y:p.y-30,c:'#7dff9a'})}}}
  if(V.v3)H3.world();else{updTowers();updAllies();updWProj()}arPickups();if(V.am==='ctp'&&V.phase!=='over')arPrincess();V.M=[];
  sendArenaSnap();arCam()}
-function arCam(){const p=MB.blick()||Wv.P[mySlot()];if(!p)return;CAM.x+=(clamp(p.x,160,arSz().w-160)-CAM.x)*.12;CAM.y+=(clamp(p.y-14,150,arSz().h-90)-CAM.y)*.12}
+function arCam(){const p=KAM.zug(MB.blick()||Wv.P[mySlot()]);if(!p)return;CAM.x+=(clamp(p.x,160,arSz().w-160)-CAM.x)*.12;CAM.y+=(clamp(p.y-14,150,arSz().h-90)-CAM.y)*.12}
 function sendArenaSnap(){const V=Wv;if(NET.role!=='host'||(V.frame%2&&V.phase!=='over'))return;
  sendAll({t:'as',ph:V.phase,pt:V.pt,tm:V.timer,sc:V.score,win:V.win,fh:V.fh,fd:V.feed,b:V.banner,bs:V.bsub,
   P:V.P.map(p=>p&&{ci:p.ci,x:r1(p.x),y:r1(p.y),f:p.f,act:p.act,at:r1(p.at),mk:p.mv?p.mv.kind:0,hp:Math.ceil(p.hp),maxhp:p.maxhp,cd:p.cd,cdm:p.cdm,cd2:p.cd2,cd2m:p.cd2m,dcd:p.dcd,down:p.down,rsp:p.rsp,
@@ -198,7 +198,7 @@ function aBox(x,y,w,dp,h,top,front,side){const a=pj(x-w/2,y-dp/2),b=pj(x+w/2,y-d
 function gPoly(cx,cy,r,fill,stroke,lw=1.5){ctx.beginPath();for(let i=0;i<=28;i++){const an=i/28*Math.PI*2,q=pj(cx+Math.cos(an)*r,cy+Math.sin(an)*r*.8);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)}
  if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
 // Boden, Waende, Umland und Kisten je Welt: welten.js (2D-KARTEN IM 3 GEGEN 3)
-function drawArenaBG(){const V=Wv,wd=V.world|0,P=AP[wd],AW=arSz();ctx.fillStyle=P.out;ctx.fillRect(-OX,0,CW,H);
+function drawArenaBG(){const V=Wv,wd=V.world|0,P=AP[wd],AW=arSz();ctx.fillStyle=P.out;ctx.fillRect(-OX-20,-20,CW+40,H+40);
  const b0=pj(0,0),topY=b0.y-64*b0.s,par=(CAM.x-480)*.25;
  ctx.drawImage(ARNS[wd],0,0,660,98,-OX-70-par,topY-150,CW+140,154);
  arenaBoden(wd,AW.w,AW.h);if(V.v3)H3.floor();
@@ -234,7 +234,7 @@ const AGROUND=['trap','sanct','slam','crack','thorns'];
 function arFX(){const F0=fxs,T0=texts;texts=[];
  for(const f of F0){let x=f.x,y=f.y;if(f.k==='upfx'){const p=Wv.P[f.s];if(!p)continue;x=p.x;y=p.y}else if(x==null){const pt=f.p?f.p[f.p.length-1]:f.b||f.a;if(!pt)continue;x=pt[0];y=pt[1]}fxs=[f];withP(x,y,drawFX)}
  fxs=[];for(const t of T0){texts=[t];withP(t.x,t.y+30,drawFX)}fxs=F0;texts=T0}
-function drawArena(){const V=Wv;ctx.save();if(shake>0)ctx.translate(rnd(-shake,shake)|0,rnd(-shake,shake)|0);
+function drawArena(){const V=Wv;ctx.save();if(shake>0)ctx.translate(rnd(-shake,shake)|0,rnd(-shake,shake)|0);KAM.welt(pj);
  drawArenaBG();
  for(const p of V.proj)if(AGROUND.includes(p.t))withP(p.x,p.y,()=>drawWProj(p));
  const L=[];for(const c of V.cr)if(c.hp>0)L.push({y:c.y+9,f:()=>drawCrate(c)});if(V.v3)H3.flat(L);for(const[x,y]of arPl())L.push({y:y+12,f:()=>drawPillar(x,y)});

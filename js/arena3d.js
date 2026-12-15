@@ -319,11 +319,11 @@ const A3D=(()=>{
  // Blickrichtung: K3D.view liefert 1 Blau (schaut nach +x), -1 Rot (nach -x), 0 FFA. R = Bild-rechts, T = zur Kamera hin (Welt-X/Z).
  // m0/m1 = Abstand zum Kartenrand quer zum Bild bzw. davor/dahinter
  function setView(v){vw=v;[RX,RZ]=K3D.toWorld(v,1,0);[TX,TZ]=K3D.toWorld(v,0,1)}
- function camUpd(me,dt){const M=K3D.M;me=MB.blick()||me;let tx=M.w/2,ty=M.h/2,tz=0;
+ function camUpd(me,dt){const M=K3D.M;me=KAM.zug(MB.blick()||me);let tx=M.w/2,ty=M.h/2,tz=0;
   if(me&&isFinite(me.x+me.y)){const ax=TX>0?[120,105]:TX<0?[105,120]:[170,170],ay=TZ?[96,84]:[136,136];tx=clamp(me.x-TX*17,ax[0],M.w-ax[1]);ty=clamp(me.y-TZ*14,ay[0],M.h-ay[1]);tz=gz(me)||0}
   let k=camInit?1-Math.exp(-dt*.0077):1;if(Math.abs(tx-fcx)+Math.abs(ty-fcy)>460)k=1;fcx+=(tx-fcx)*k;fcy+=(ty-fcy)*k;fcz+=(tz-fcz)*(k===1?1:k*.6);camInit=true;
   let sx=0,sy=0;if(shake>0){sx=rnd(-shake,shake);sy=rnd(-shake,shake)*.7}
-  const fx=fcx+sx,fy=fcz+sy,fz=fcy*YS;cam3.position.set(fx+TX*DIST*CP,fy+DIST*SP,fz+TZ*DIST*CP);cam3.lookAt(fx,fy,fz);cam3.updateMatrixWorld(true);E=cam3.matrixWorldInverse.elements;
+  const fx=fcx+sx,fy=fcz+sy,fz=fcy*YS;D=DIST/KAM.zoom();cam3.position.set(fx+TX*D*CP,fy+D*SP,fz+TZ*D*CP);cam3.lookAt(fx,fy,fz);cam3.updateMatrixWorld(true);E=cam3.matrixWorldInverse.elements;
   // Licht kommt immer von schraeg vorn links (aus Sicht der Kamera); Schattenkarte folgt dem Blickpunkt in festen Schritten
   const gx=Math.round(fcx/16)*16,gzz=Math.round(fz/16)*16;sun.target.position.set(gx,0,gzz);sun.target.updateMatrixWorld();sun.position.set(gx-RX*330+TX*250,620,gzz-RZ*330+TZ*250)}
  // Blickwinkel einer Figur in der Welt (a) und links/rechts im Bild (s): im Angriff die Zielrichtung, sonst die Laufrichtung
@@ -346,6 +346,8 @@ const A3D=(()=>{
    if(S.x+m<-OX-8||S.x-m>W+OX+8||S.y-(fl?m:t*S.s)>H+8||S.y+(fl?m:b*S.s)<-8)return;const it={k,e,x,y,z,l,r,t,b,draw,S,tx:[],al:1,flat:false,sil:null,skip:false};if(o)Object.assign(it,o);L.push(it);return it};
   const h3=typeof H3D!=='undefined'&&H3D.on?H3D:null;if(h3)h3.begin(T,scene3,rq);   // echte 3D-Figuren; liefert H3D 0, bleibt die Bildtafel
   if(V.mi){const m=V.mi,q=MITTE.R+6;add('proj',m,q,q,q*.55+2,q*.55+2,()=>MITTE.boden(m),{flat:true});add('proj',m,26,26,82,4,()=>MITTE.hoch(m))}   // Kraftfeld in der Mitte
+  if(V.wa){const m=V.wa,a=m.ak&&m.da===1?WAECHTER.A[m.ak].r*1.2:0;add('proj',m,76,76,44,44,()=>WAECHTER.boden(m),{flat:true});if(a)add('proj',{x:m.tx,y:m.ty},a,a,a*.55+4,a*.55+4,()=>WAECHTER.warn({...m}),{flat:true});   // Waechter
+   add('waechter',m,50,50,118,12,()=>{const f=m.f;if(vw){const q=K3D.toView(vw,m.ak?m.tx-m.x:m.f*9,m.ak?(m.ty-m.y)*YS:4)[0];if(q)m.f=q<0?-1:1}try{WAECHTER.hoch(m,1)}finally{m.f=f}})}
   for(const p of V.proj){const t=p.t;
    if(t.startsWith('u_')){const b=AU.box(p),F=b.f*.55+4;if(b.f)add('proj',p,b.f+4,b.f+4,F,F,()=>AU.boden(p),{flat:true});if(!b.h)continue;PC[t]=b.h}
    if(AGROUND.includes(t)&&!(t==='slam'&&p.age>=40)){const r=p.r||(t==='sanct'?54:t==='thorns'?52:60),c=t==='trap'?[16,16,10,10]:t==='slam'?[38,38,22,22]:t==='sanct'?[r+6,r+6,Math.max(r*.55+6,66),r*.55+6]:t==='thorns'?[r+8,r+8,r*.55+18,r*.55+8]:[r+4,r+4,r*.55+4,r*.55+4];
@@ -355,7 +357,9 @@ const A3D=(()=>{
    const it=add('hero',p,hw,hw,26+62*sc,18,faced('h'+p.slot,p,drawWPlayer),{al,fr,sil:al<.3?null:hexRGB(arCol(p)),hh:50*(C.scale||1)*.82})
    if(h3&&it){const t=h3.hero(p,p.x,it.z,p.y*YS,head('h'+p.slot,p).a,al,arCol(p));if(t){it.fig=true;it.hh=t*CP+2}}
    if(it&&al===1&&MITTE.an(p)){add('proj',p,20,20,12,12,()=>MITTE.ring(p),{flat:true});add('proj',p,22,22,48,4,()=>MITTE.pfeile(p))}
-   if(it&&al===1&&KFZ.an(p)){add('proj',p,24,24,15,15,()=>KFZ.boden(p),{flat:true});add('proj',p,44,44,74,12,()=>KFZ.hoch(p))}}
+   if(it&&al===1&&WAECHTER.an(p)){add('proj',p,22,22,14,14,()=>WAECHTER.ring(p),{flat:true});add('proj',p,26,26,36,6,()=>WAECHTER.schild(p))}
+   if(it&&al===1&&KFZ.an(p)){add('proj',p,24,24,15,15,()=>KFZ.boden(p),{flat:true});add('proj',p,44,44,74,12,()=>KFZ.hoch(p))}
+   if(it&&al===1&&PASSIV.an(p)){add('proj',p,26,26,15,15,()=>PASSIV.boden(p),{flat:true});add('proj',p,60,60,74,12,()=>PASSIV.hoch(p))}}
   let ai=0;for(const a of V.al){const key='a'+(a.id!=null?a.id:a.kind+(a.o??'')+'_'+ai++);a.kind==='comp'?add('al',a,28,28,46,8,faced(key,a,drawComp)):add('al',a,a.kind==='giant'?44:32,a.kind==='giant'?44:32,a.kind==='giant'?92:66,10,faced(key,a,drawAlly))}
   for(const t of V.tw)add('tw',t,28,28,84,10,()=>{drawTowerHL(t);drawTower(t);drawTowerBlink(t)});
   for(const k of V.pk)add('pk',k,26,26,42,8,()=>drawPickup(k));
@@ -414,6 +418,7 @@ const A3D=(()=>{
    for(const it of L)if(!it.skip&&it.tx.length){const S=it.S;ctx.save();ctx.translate(S.x,S.y);ctx.scale(S.s,S.s);if(it.al<1)ctx.globalAlpha=it.al;for(const t of it.tx)txt(t[0],t[1],t[2],t[3],t[4],t[5],t[6]);ctx.restore()}
    // Aura der 3D-Figuren (bei Tafeln steckt sie in der Zeichnung)
    for(const it of L)if(it.fig&&it.k==='hero'&&!it.e.down&&vis(it.e,'aura')>0){const S=it.S;ctx.save();ctx.translate(S.x,S.y);ctx.scale(S.s,S.s);ctx.translate(-it.x,-it.y);drawAura(it.e);ctx.restore()}
+   for(const it of L)if(it.k==='waechter'&&it.e.da===1&&it.S.s){ctx.save();ctx.globalAlpha=it.al;WAECHTER.leiste(it.e,it.S.x,it.S.y-102*it.S.s);ctx.restore()}
    // Namen und segmentierte Lebensbalken ueber allen Koepfen, der eigene hervorgehoben
    for(const it of L)if(it.k==='hero'){const p=it.e,S=it.S,mine=p===me,c=arCol(p),k=clamp(S.s,.8,1.25),top=S.y-(p.down?24:it.hh+12)*S.s;
     ctx.save();ctx.globalAlpha=it.al*(p.down?.6:1);ctx.translate(S.x,top);ctx.scale(k,k);

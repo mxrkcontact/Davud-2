@@ -55,7 +55,7 @@ const AU=(()=>{
 
  function start(p){const m=getMove(p.ci,'ult'),t=ziele(p,240)[0];m.a=Math.min(m.a,10);m.r=Math.min(m.r,18);p.mv=m;p.act='ult';p.at=0;p.hitC=false;p.aid=(p.aid||0)+1;p.buf=null;
   if(t){p.aim=winkel(p,t);p.f=t.x>=p.x?1:-1}ev({k:'sfx',s:'magic'});ev({k:'ring',x:p.x,y:p.y,r:34,c:GOLD})}
- function feuer(p){const u=U[p.ci];p.uc=0;p.uS=[];ansage(nm(p)+': '+u.n,arCol(p));ev({k:'puff',x:p.x,y:p.y-24,c:GOLD,n:18});ev({k:'sfx',s:'ult'});u.f(p)}
+ function feuer(p){const u=U[p.ci];p.uc=0;p.uS=[];ansage(nm(p)+': '+u.n,arCol(p));ev({k:'puff',x:p.x,y:p.y-24,c:GOLD,n:18});ev({k:'sfx',s:'ult'});ev({k:'kam',x:r1(p.x),y:r1(p.y),z:1.16,t:42,wer:[p.slot],kl:1});u.f(p)}
  function ende(p){p.ua=null;p.br=0}
  // Bots: nur mit passendem Ziel, freiem Weg und nicht auf fast Besiegte oder gerade Geschuetzte
  function botWill(p){const u=U[p.ci],L=ziele(p,u.R),t=L[0];if(!t||t.inv>15)return false;if(L.length<2&&t.hp<t.maxhp*.2)return false;
@@ -174,6 +174,8 @@ const AU=(()=>{
  const v0=drawWPlayer;drawWPlayer=function(p){v0(p);const V=Wv;if(!V||!V.arena||A3D.on||!(p.sr>=3)||p.down)return;schild(p.x+dx(p),p.y-(50*lookC(p.ci,p.evo).scale*.82+8)-6,p.sr)};
 
  // ---------------------------------------------------------- HUD: goldene Leiste, Assists, Ansagen
+ // Platz der laufenden Ansage {y,w} oder null
+ function kasten(){const V=Wv,a=V.an&&V.an[0];return a&&V.phase!=='over'?{y:arEvoPending()?94:V.am==='ctp'?58:49,w:a.s.length*8+14}:null}
  function hud(){const V=Wv,me=V.P[mySlot()];
   if(me&&V.phase!=='over'){const u=clamp((me.uc||0)/100,0,1),full=u>=1,bl=tick%20<12;if(full&&!V.uR&&V.phase==='fight')sfx('select');V.uR=full;
    ctx.fillStyle='rgba(2,16,28,.9)';ctx.fillRect(146,223,188,5);ctx.fillStyle='#2a1c04';ctx.fillRect(150,224,180,3);ctx.fillStyle=full?bl?'#fff0a0':GOLD:'#c08a20';ctx.fillRect(150,224,180*u,3);
@@ -181,6 +183,6 @@ const AU=(()=>{
    if(full&&!me.down&&!TOUCH.on)txt(U[me.ci].n,Math.min(338,W-1-U[me.ci].n.length*8),221,8,bl?'#fff0a0':GOLD);
    txt('ASSISTS '+(me.ast||0),144,242,8,'#9ab','right')}
   const Q=V.an;if(!Q||!Q.length||V.phase==='over')return;const a=Q[0];if(a.t<0)a.t=tick;const d=tick-a.t,D=Q.length>1?50:105;if(d>=D){Q.shift();return}
-  const y=arEvoPending()?94:V.am==='ctp'?58:49,w=a.s.length*8+14,f=clamp(Math.min(d/6,(D-d)/10),0,1);ctx.save();ctx.globalAlpha=f;ctx.fillStyle='rgba(2,12,22,.72)';ctx.fillRect(W/2-w/2,y-3,w,14);ctx.fillStyle=a.c;ctx.fillRect(W/2-w/2,y-3,2,14);ctx.fillRect(W/2+w/2-2,y-3,2,14);txt(a.s,W/2,y,8,a.w?a.c:'#ffffff','center');ctx.restore()}
+  const{y,w}=kasten(),f=clamp(Math.min(d/6,(D-d)/10),0,1);ctx.save();ctx.globalAlpha=f;ctx.fillStyle='rgba(2,12,22,.72)';ctx.fillRect(W/2-w/2,y-3,w,14);ctx.fillStyle=a.c;ctx.fillRect(W/2-w/2,y-3,2,14);ctx.fillRect(W/2+w/2-2,y-3,2,14);txt(a.s,W/2,y,8,a.w?a.c:'#ffffff','center');ctx.restore()}
  const r0=arenaHUD;arenaHUD=function(){r0();hud()};
- return{U,start,feuer,laden,ansage,boden,box,schild,dx,ladung:p=>clamp((p&&p.uc||0)/100,.001,1)}})();
+ return{U,start,feuer,laden,ansage,kasten,boden,box,schild,dx,ladung:p=>clamp((p&&p.uc||0)/100,.001,1)}})();

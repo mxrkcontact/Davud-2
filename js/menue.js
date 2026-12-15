@@ -169,7 +169,7 @@ function drawMenu(){const w=uiWelt(),R=REICH[w];blende(w,menuSzene);
  MENU.forEach(([n,k],i)=>{const x=MTX(i),y=MTY(i),s=i===mi,g=ctx.createLinearGradient(0,y,0,y+MTH);g.addColorStop(0,s?'#5a4216':'rgba(18,36,50,.94)');g.addColorStop(1,s?'#2a1c08':'rgba(6,14,24,.94)');ctx.fillStyle=g;ctx.fillRect(x,y,MTW,MTH);
   ctx.strokeStyle=s?GOLDF:'#35566a';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,MTW-1,MTH-1);if(s){ctx.fillStyle=R.c;ctx.fillRect(x,y,2,MTH);ctx.fillRect(x+MTW-2,y,2,MTH)}
   symbol(k,x+14,y+MTH/2,s?'#fff2c0':'#a8c8d4');txt(n,x+27,y+9,8,s?'#fff2c0':'#c4d8e2')});
- txt(MENU[mi][2],W/2,246,8,'#ffffff','center');
+ txt(MENU[mi]?MENU[mi][2]:'Deine Runde geht weiter, wo du aufgehoert hast.',W/2,246,8,'#ffffff','center');
  const br=bestRec(),hin=IOS&&!STANDALONE?'iPhone-Vollbild: Teilen > Zum Home-Bildschirm':TOUCH.on?'Handy quer halten. Tippen = starten':'Pfeile + Enter oder Maus  -  M = Musik';
  txt(br&&(tick/360|0)%2===0?'REKORD: WELLE '+br.r.wave+' MIT '+CHARS[br.r.ci].short+' ('+DIFF[br.d].n+')':hin,W/2,258,8,br&&(tick/360|0)%2===0?GOLDF:'#8aa4b0','center');
  eckKnopf(ECKE.mus(),'note',MUS.on);if(!MUS.on){const[x,y]=ECKE.mus();Lp(ctx,{x:x+4,y:y+16},{x:x+18,y:y+4},1.8,'#ff6060')}
@@ -200,7 +200,9 @@ const CT=[
  [[['W','A','S','D'],'Laufen'],[['F'],'Angriff'],[['G'],'Schwerer Angriff'],[['H'],'Spezial'],[['J'],'Spezial 2'],[['LEER'],'Dash (2x Richtung)'],[['B'],'Bauen, dann 1-4'],[['1','2','3'],'Upgrade waehlen']],
  [[['W','A','S','D'],'Laufen'],[['F'],'Angriff'],[['G'],'Schwerer Angriff'],[['H'],'Spezial'],[['J'],'Spezial 2'],[['R'],'ULTIMATE bei 100%'],[['LEER'],'Dash (2x Richtung)'],[['B'],'Item aufstellen'],[['1','2'],'Entwicklung']]];
 const CDU=[['Laufen',['A','D'],['<','>']],['Springen',['W'],['HOCH']],['Blocken',['S'],['RUNTER']],['Leicht',['F'],[',']],['Schwer',['G'],['.']],['Spezial',['H'],['-']],['Ultimate',['J'],['SHIFT R.']]];
-const CHA=[['JOYSTICK','Links ziehen: laufen. Duell: hoch = springen, runter = blocken'],['ANGRIFF','Leichter Schlag. Im Duell heisst der Knopf LEICHT'],['SCHWER','Schwerer Schlag'],['SPEZIAL','Spezial-Attacke, SPEZ2 ist die zweite'],['DASH','Ausweichen in Wellen und 3 gegen 3'],['BAUEN','Baumenue in Wellen. In 3 gegen 3: ITEM'],['ULTI','Ultimate in 3 gegen 3 und im Duell']];
+// Schlaege in Wellen und 3 gegen 3 (Werte: KF in kampf.js)
+const CSL=[['F F F: Der dritte Schlag ist fast doppelt so stark.','#ffffff'],['G HALTEN: Der schwere Schlag laedt sich auf.','#ffb060'],['DASH KURZ VOR DEM TREFFER: Dein naechster Schlag ist fast doppelt so stark.','#7df4ff']];
+const CHA=[['JOYSTICK','Links ziehen: laufen. Duell: hoch = springen, runter = blocken'],['ANGRIFF','3x tippen: Der dritte Schlag ist stark. Im Duell heisst der Knopf LEICHT'],['SCHWER','Schwerer Schlag. Gehalten laedt er sich auf (nicht im Duell)'],['SPEZIAL','Spezial-Attacke, SPEZ2 ist die zweite'],['DASH','Ausweichen. Kurz vor dem Treffer: Dein naechster Schlag wird stark'],['BAUEN','Baumenue in Wellen. In 3 gegen 3: ITEM'],['ULTI','Ultimate in 3 gegen 3 und im Duell']];
 function taste(x,y,l,c){const w=Math.max(15,l.length*8+7);ctx.fillStyle='#03080e';ctx.fillRect(x,y+1,w,14);ctx.fillStyle=c||'#2c4858';ctx.fillRect(x,y,w,13);ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(x+1,y+1,w-2,1);txt(l,x+w/2+.5,y+3,8,'#ffffff','center');return w+3}
 function stepControls(){const t=d=>{ci_=(ci_+d+4)%4;sfx('tick')};
  if(anyP(['KeyA','ArrowLeft']))t(3);if(anyP(['KeyD','ArrowRight']))t(1);for(let i=0;i<4;i++)if(clickR(CTX(i),28,112,20)||anyP(['Digit'+(i+1)]))t(i-ci_);
@@ -208,12 +210,12 @@ function stepControls(){const t=d=>{ci_=(ci_+d+4)%4;sfx('tick')};
 function drawControls(){uiBG(.66);titel('STEUERUNG',6);
  CTAB.forEach((n,i)=>btn(CTX(i),28,112,20,n,i===ci_));tafel(W/2-230,52,460,188);const X=W/2-218;
  if(ci_<2){CT[ci_].forEach(([k,t],i)=>{const x=X+(i%2)*226,y=62+(i/2|0)*21;let a=x;for(const q of k)a+=taste(a,y,q,q==='R'?'#9a6a10':null);txt(t,a+4,y+3,8,q_(t))});
-  const L=ci_===0?[['Pfeiltasten gehen auch. Kills geben Muenzen zum Bauen.','#ffd040'],['Entwicklung waehlen: Taste 1 oder 2.','#c9a2ff'],['Mitspieler am Boden? Stell dich neben ihn.','#7dff9a']]:[['Ultimate laedt durch Treffer, Kills und Vorlagen.','#ffd040'],['Im Kraftfeld in der Mitte ohne Gegner stehen: Bonus fuers Team.','#9fe8ff']];
-  L.forEach(([t,c],i)=>wrap(t,54).forEach((l,j)=>txt(l,X,(ci_===0?156:176)+i*(ci_===0?22:20)+j*11,8,c)))}
+  const L=ci_===0?[...CSL,['Kills geben Muenzen zum Bauen. Entwicklung: Taste 1 oder 2.','#ffd040'],['Mitspieler am Boden? Stell dich neben ihn.','#7dff9a']]:[...CSL,['Ultimate laedt durch Treffer, Kills und Vorlagen.','#ffd040']];
+  let y=ci_===0?150:174;ctx.fillStyle='#1f4a5a';ctx.fillRect(X,y-5,436,1);for(const[t,c]of L)for(const l of wrap(t,54)){txt(l,X,y,8,c);y+=12}}
  else if(ci_===2){txt('SPIELER 1',X+120,60,8,PCOL[0]);txt('SPIELER 2',X+270,60,8,PCOL[1]);CDU.forEach(([t,a,b],i)=>{const y=72+i*17;if(i%2===0){ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(X-6,y-2,448,17)}txt(t,X,y+3,8,'#d8e8ee');let x=X+120;for(const q of a)x+=taste(x,y,q);x=X+270;for(const q of b)x+=taste(x,y,q)});
   txt('2x nach vorn = Sprint, 2x zurueck = Ausweichen',X,194,8,'#ffd040');txt('BLOCK-LEISTE: Geblockte Treffer leeren sie.',X,208,8,'#9fe8ff');txt('Ist sie leer, bist du kurz wehrlos.',X,220,8,'#9fe8ff')}
  else CHA.forEach(([k,t],i)=>{const y=60+i*25;taste(X,y+3,k);wrap(t,44).slice(0,2).forEach((l,j,a)=>txt(l,X+86,y+(a.length>1?1:6)+j*11,8,'#d8e8ee'))});
- btn(6,246,90,20,'ZURUECK',false);let x=W/2-60;x+=taste(x,249,'M');txt('Musik',x+2,252,8,'#a8c4d0');x+=58;x+=taste(x,249,'ESC');txt('Menue',x+2,252,8,'#a8c4d0');x+=58;x+=taste(x,249,'F2');txt('HD-Look',x+2,252,8,'#a8c4d0')}
+ btn(6,246,90,20,'ZURUECK',false);let x=W/2-60;x+=taste(x,249,'M');txt('Musik',x+2,252,8,'#a8c4d0');x+=58;x+=taste(x,249,'P');txt('Pause',x+2,252,8,'#a8c4d0');x+=58;x+=taste(x,249,'F2');txt('HD-Look',x+2,252,8,'#a8c4d0')}
 const q_=t=>t.startsWith('ULTIMATE')?'#ffd040':'#d8e8ee';
 
 // ---------------------------------------------------------- KARTENWAHL (Wellen, 3 gegen 3, Duell)

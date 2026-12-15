@@ -29,7 +29,7 @@ function hurtP(p,dmg,src){if(p.inv>0&&!p.down&&!p.gone)perfekt(p,src);if(p.inv>0
 function zielW(p){const t=nearestMon(p,150);p.aim=t?Math.atan2((t.y-p.y)*1.25,t.x-p.x):(p.f>0?0:Math.PI);p.f=Math.cos(p.aim)>=0?1:-1}
 function startWAtk(p,kind){const C=CHARS[p.ci];zielW(p);
  p.ko=kind==='light'?(p.koT>0?p.ko+1:1):0;p.koT=0;p.lad=0;p.mv=zug(p.ci,kind,p.ko);p.act=kind;p.at=0;p.hitC=false;p.aid=(p.aid||0)+1;
- if(kind==='special'){p.cdm=Math.round(C.cd*1.6*(1-p.st.cdr));p.cd=p.cdm;ev({k:'sfx',s:'magic'})}else ev({k:'sfx',s:'swing'})}
+ if(kind==='special'){p.cdm=Math.round(C.cd*1.6*(1-p.st.cdr));p.cd=p.cdm;ev({k:'sfx',s:'magic'})}else ev({k:'sfx',s:'swing',w:p.ci,x:r1(p.x),y:r1(p.y),h:kind==='heavy'?1:p.ko===3?2:0})}
 function doStrike(p,kind){
  const C=CHARS[p.ci];if(kind==='special'){coopSpecial(p);if(p.pas==='echo')p.echo=36;return}
  const heavy=kind==='heavy',ko=heavy?0:p.ko||1,k3=ko===3,lad=heavy?p.mv&&p.mv.lad||0:0,kon=p.kt>0,K=KF.K3,mul=(k3?K.dmg:1)*(1+KF.LDMG*lad)*(kon?KF.KON:1);
@@ -43,15 +43,19 @@ function doStrike(p,kind){
   if(!da(m.x,m.y,R)){if(m.isHero&&pfOk(m)&&da(m.dX,m.dY,R)&&(!Wv.v3||H3.canHit(p,m,o)))perfekt(m,p);continue}   // weggedasht, wo der Schlag sonst getroffen haette
   if(hitMon(p,m,base,o))any=p.hitC=true}
  ev({k:'arc',x:p.x,y:p.y-14,a:p.aim,r:reach,w:arc,c:kon?'#7df4ff':heavy?'#fff2c0':k3?'#ffd070':'#cfefff'});if(lad>.5)ev({k:'ring',x:p.x+Math.cos(p.aim)*reach*.6,y:p.y+Math.sin(p.aim)*reach*.48,r:20+24*lad,c:'#ffb040'});
- if(any){ev({k:'sfx',s:lad>.3?'chargehit':k3?'combo3':heavy||kon?'heavy':'hit'});if(heavy||k3||kon)ev({k:'shake',v:3+3*lad});if(kon){p.kt=0;ev({k:'num',x:p.x,y:p.y-60,v:'KONTER!',c:'#7df4ff'})}}}
+ if(any){ev({k:'sfx',s:lad>.3?'chargehit':k3?'combo3':heavy||kon?'heavy':'hit',w:p.ci,x:r1(p.x+Math.cos(p.aim)*20),y:r1(p.y)});if(heavy||k3||kon)ev({k:'shake',v:3+3*lad});if(kon){p.kt=0;ev({k:'num',x:p.x,y:p.y-60,v:'KONTER!',c:'#7df4ff'})}}}
 // Blitze von Voltar tragen ihre Stufe selbst mit (q.hit)
-{const h0=hitMon;hitMon=function(p,m,base,o){const H=PJ&&PJ.t==='zbolt'&&PJ.hit;return h0(p,m,base,H&&o&&!o.chain?Object.assign({},o,H):o)};
+{const h0=hitMon;hitMon=function(p,m,base,o){const H=PJ&&PJ.t==='zbolt'&&PJ.hit;if(H&&o&&!o.chain)o=Object.assign({},o,H);const d=h0(p,m,base,o);
+  // Starker Konter (aufgeladen, schwer oder Abschluss der Folge): die Kamera geht kurz heran
+  if(d&&o&&o.konter&&o.kombo!==1&&o.kombo!==2)ev({k:'kam',x:r1((p.x+m.x)/2),y:r1((p.y+m.y)/2),z:1.14,t:26,wer:[p.slot,m.isHero?m.slot:-1],r:70,kl:1});return d};
  // Nahkampf der Gegner prueft den Abstand vor hurtP: wer gerade noch weggedasht ist, zaehlt auch als perfekt
  const a0=monAttack;monAttack=function(m,T,tgt){const r=a0(m,T,tgt);if(!T.ranged&&!T.kami)for(const p of T.aoe?Wv.P:[tgt])if(p&&!p.isTw&&p.st&&!p.down&&pfOk(p)&&Math.hypot(p.dX-m.x,(p.dY-m.y)*1.25)<T.range+10)perfekt(p,m);return r};
  // Zeitlupe in den Wellen: der Host laesst nur jedes dritte Bild rechnen, Tastendruecke werden nachgereicht
  const w0=stepWaves,nach=new Set();let klick=false;stepWaves=function(){const V=Wv;
   if(V&&V.zl>0&&NET.role!=='guest'){V.zl--;if(V.phase==='fight'&&V.zl%3){for(const c of pressed)nach.add(c);klick=klick||mouse.click;return}}
   if(nach.size||klick){for(const c of nach)pressed.add(c);nach.clear();if(klick)mouse.click=true;klick=false}w0()};
+ // Tuerme: Bogen und Moerser bekommen einen eigenen Abschuss-Klang
+ const t0=updTowers;updTowers=function(){const V=Wv,n=V.proj.length;t0();for(let i=n;i<V.proj.length;i++){const q=V.proj[i];if(q.t==='arrow'||q.t==='shell'){ev({k:'sfx',s:q.t==='arrow'?'bogen':'moerser',x:r1(q.x),y:r1(q.y)});break}}};
  // Online: Stufe, Aufladung und Konter an beide Schnappschuesse (nur wenn etwas davon laeuft)
  const s0=sendAll;sendAll=function(o){if(o&&(o.t==='ws'||o.t==='as')&&Wv&&Wv.P&&Wv.P.some(p=>p&&(p.ko||p.lad||p.kt)))o.kf=Wv.P.map(p=>p?[p.mv&&p.mv.ko|0,Math.round((p.lad||0)*100),p.kt|0]:0);return s0(o)};
  const g0=applyWaveSnap;applyWaveSnap=function(d){g0(d);kfLies(d)}}
@@ -63,7 +67,7 @@ function bufW(p,inp){if(!inp)return;const k=bufKey(inp);if(k)p.buf={k,t:BUFN};
 // Wucht: haelt nur diese eine Figur n Bilder an. Danach Pause (gap), damit Dauertreffer niemanden festhalten; ein staerkerer Treffer geht vor
 function wucht(e,n,gap){const t=Wv.frame;if(!e||!n||(t<(e.stN||0)&&n<=(e.stV||0)))return;e.stp=Math.max(e.stp||0,n);e.stV=n;e.stN=t+n+gap}
 // Treffer von Held p auf m: st=4 schwer, 2 leicht, krit zaehlt wie schwer, K.o./Boss-Tod 8. Geschosse (PJ) halten den Schuetzen nicht an, Turm-Pfeile und Dauertreffer (o.dt) niemanden
-let PJ=null;
+let PJ=null,GEFAHR='';   // GEFAHR: Art der Bodengefahr, die gerade trifft (Seraphine schwebt darueber hinweg)
 function treffer(p,m,o,crit,ko){if(o.chain||o.dt||(PJ&&PJ.t==='arrow'))return;const n=ko?8:crit?4:o.st||0;if(!n)return;wucht(m,n,ko?0:30);if(!PJ)wucht(p,n,12)}
 function laden(p,m){m.lw=(m.lw|0)+1;const v=p.lad||0;p.lad=clamp((m.lw-KF.LV)/KF.LT,0,1);if(m.lw%6===0)zielW(p);
  if(m.lw===KF.LV+1)ev({k:'sfx',s:'charge'});if(v<1&&p.lad>=1){ev({k:'ring',x:p.x,y:p.y,r:34,c:'#ffe9a0'});ev({k:'spark',x:p.x,y:p.y-26,c:'#ffffff'})}}
