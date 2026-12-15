@@ -70,8 +70,14 @@ const K3D=(()=>{
   rampAt(x,y){const M=K.M,n=M.rp[K.idx(x,y)];return n<0?null:M.ramps[n]},
   // true = feste Wand oder ausserhalb der Karte (zerstoerbare Mauern stehen NICHT hier, sondern in Wv.wl)
   solid(x,y){return!K.inside(x,y)||K.M.sol[K.idx(x,y)]===1},
-  // Kamera und Steuerung um 180 Grad gedreht? (Team Rot schaut von der anderen Seite, eigene Basis immer unten)
+  // VERALTET, nur noch bis arena3d.js auf view() umgestellt ist:
   flip(V,slot){const p=V&&V.P&&V.P[slot];return!!(p&&V.am!=='ffa'&&p.team===1)},
+  // Blickrichtung der Kamera UND der Steuerung (ersetzt flip): die eigene Basis liegt immer unten im Bild.
+  //  1 = Blau: Bild-oben ist +x, Bild-rechts ist +y   -1 = Rot: Bild-oben ist -x, Bild-rechts ist -y   0 = FFA: wie im 2D-Modus
+  view(V,slot){const p=V&&V.P&&V.P[slot];return!p||V.am==='ffa'?0:p.team===1?-1:1},
+  // Bild-Richtung (sx nach rechts, sy nach unten) in Spiel-Richtung [ax,ay] und zurueck. v = K3D.view(...)
+  toWorld(v,sx,sy){return v===1?[-sy,sx]:v===-1?[sy,-sx]:[sx,sy]},
+  toView(v,ax,ay){return v===1?[ay,-ax]:v===-1?[-ay,ax]:[ax,ay]},
   // Kann dieses Geraet WebGL? (einmal pruefen)
   webgl(){if(K._gl===undefined){try{const c=document.createElement('canvas');K._gl=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){K._gl=false}}return K._gl},
   // Grafik-Stufe: 0 = NIEDRIG, 1 = HOCH (lokal gespeichert, Handy startet auf NIEDRIG)

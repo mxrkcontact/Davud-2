@@ -547,7 +547,7 @@ function updWProj(){
   case'crack':if(owner&&p.age%20===0)for(const m of V.M)if(m.act!=='die'&&dist(p,m)<p.r+MT[m.t].r)hitMon(owner,m,p.dmg,{chain:true,col:'#ffa040'});if(p.age>200)p.dead=true;break;
   case'meteor':if(p.age===30&&owner){for(const m of V.M)if(m.act!=='die'&&dist(p,m)<42+MT[m.t].r)hitMon(owner,m,p.dmg,{kb:3,chain:true,col:'#ffb060'});
     ev({k:'ring',x:p.x,y:p.y,r:42,c:'#ff6020'});ev({k:'puff',x:p.x,y:p.y-8,c:'#ff8030',n:26});ev({k:'shake',v:5});ev({k:'sfx',s:'heavy'})}if(p.age>44)p.dead=true;break;}
-  if(p.x<-30||p.x>W+30||p.y<60||p.y>H+20)p.dead=true}
+  const aw=V.v3?K3D.M:V.arena?AW:null;if(aw?p.x<-30||p.x>aw.w+30||p.y<-20||p.y>aw.h+20:p.x<-30||p.x>W+30||p.y<60||p.y>H+20)p.dead=true}
  V.proj=V.proj.filter(p=>!p.dead);
 }
 function updTowers(){const V=Wv;
