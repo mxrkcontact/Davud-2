@@ -350,12 +350,6 @@ const A3D=(()=>{
   for(let y=0;y<M.ny;y++)for(let x=0;x<M.nx;x++){const i=y*M.nx+x,l=M.lv[i],rp=M.rp[i],h=(x,y)=>x<0||y<0||x>=M.nx||y>=M.ny?-1:M.lv[y*M.nx+x];c.fillStyle=M.sol[i]?shade(P.w,.35):rp>=0?((M.ramps[rp].dir==='e'||M.ramps[rp].dir==='w'?x:y)%2?P.tr:shade(P.tr,-.3)):shade(P.t[(x>>2)+(y>>2)&1],l*.16-.04);c.fillRect(x*6,y*6,6,6);
    if(rp<0&&h(x,y+1)<l){c.fillStyle=P.wd;c.fillRect(x*6,y*6+4,6,2)}if(rp<0&&h(x,y-1)<l){c.fillStyle=shade(P.w,.2);c.fillRect(x*6,y*6,6,1)}}
   return gr}
- function ladebild(V,u){const P=AP[clamp(V.world|0,0,3)],MP=K3D.MAPS[V.map3d|0]||K3D.MAPS[0],g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,P.out);g.addColorStop(1,'#02060c');ctx.fillStyle=P.out;ctx.fillRect(-OX,0,CW,H);ctx.fillStyle=g;ctx.fillRect(-OX,0,CW,H);
-  txt(MP.n,W/2,30,16,'#f0d080','center','#3a2a00');txt(MP.d,W/2,52,8,'#bfe0ea','center');
-  const G=grundriss(V),w=168,h=w*G.height/G.width,x=W/2-w/2,y=70,f=Math.round(G.height*u)/G.height;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x-4,y-4,w+8,h+8);ctx.save();ctx.globalAlpha=.16;ctx.drawImage(G,x,y,w,h);ctx.globalAlpha=1;
-  if(f>0){ctx.drawImage(G,0,G.height*(1-f),G.width,G.height*f,x,y+h*(1-f),w,h*f);if(f<1){ctx.fillStyle=ACC[clamp(V.world|0,0,3)];ctx.fillRect(x-4,y+h*(1-f)-.5,w+8,1)}}ctx.restore();
-  const by=y+h+14;ctx.fillStyle='#000';ctx.fillRect(x-1,by-1,w+2,7);ctx.fillStyle='#12303c';ctx.fillRect(x,by,w,5);ctx.fillStyle='#f0d080';ctx.fillRect(x,by,w*u,5);txt('KARTE WIRD AUFGEBAUT '+Math.round(u*100)+'%',W/2,by+11,8,'#fff','center');
-  if(typeof drawExit==='function')drawExit()}
  // Einen Schritt weiterbauen. true = fertig, das naechste Bild darf gezeigt werden
  function laden(V){const q=K3D.quality(),now=performance.now();if(!ld||ld.V!==V||ld.q!==q)ld={V,q,u:0,w:0,g:null,ok:false,t0:now,z:0,zl:now};hook();if(ld.ok)return true;
   ld.z+=Math.min(100,now-ld.zl);ld.zl=now;   // nur gezeigte Zeit zaehlt: ein verdeckter Tab verbraucht die Geduld nicht
@@ -377,7 +371,7 @@ const A3D=(()=>{
    const kampf=V.phase!=='intro',me=V.P[mySlot()];if(kampf&&!ld.k0)ld.k0=performance.now();
    if(fertig&&(!kampf||performance.now()-ld.k0<5000||!me||me.down)){not2=false;const r=frame3(V);ld=null;return r}
    if(kampf){not2=true;return draw2D()}
-   ladebild(V,ld.u)}
+   drawLade3D(V,ld.u,grundriss(V),ACC[clamp(V.world|0,0,3)])}
   catch(e){console.error('3D-Darstellung abgebrochen',e);st=-1;A.ok=false;try{kill()}catch(e2){}return draw2D()}};
  // Ohne Netz wartet das Intro, solange nur das Ladebild zu sehen ist. Danach bleiben noch 1,5 Sekunden bis zum Kampf.
  const step0=stepArena;stepArena=function(){const V=Wv,h=V.v3&&V.phase==='intro'&&NET.role==='none'&&st!==-1&&!A.on&&!A.lost;step0();if(h&&Wv===V&&V.phase==='intro'&&V.pt>40)V.pt=40};

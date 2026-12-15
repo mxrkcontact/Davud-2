@@ -1,6 +1,6 @@
-// Davud 3 - Grundlagen: Canvas, Hilfsfunktionen, Posen, Zeichen-Helfer
+// Fallen Thrones - Grundlagen: Canvas, Hilfsfunktionen, Posen, Zeichen-Helfer
 // =====================================================================
-//  DAVUD v3 - Das Koenigreich von Atlantis
+//  FALLEN THRONES - Vier Reiche. Ein Thron.
 //  Duell (1v1) + Wellen-Koop (1-3 Spieler, online / Handy)
 // =====================================================================
 const W=480,H=270,GROUND=236,GRAV=0.32,FONT='"Press Start 2P", monospace';

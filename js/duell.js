@@ -20,7 +20,7 @@ function execEvent(e){switch(e.k){
  case'ring':fxs.push({k:'ring',x:e.x,y:e.y,r:e.r,c:e.c,l:18});break;}}
 function mkF(ci,side){const C=CHARS[ci];return{ci,side,x:side?W*.7:W*.3,y:GROUND,vx:0,vy:0,f:side?-1:1,act:'idle',at:0,hp:C.hp,maxhp:C.hp,ult:0,cd:0,ground:true,
  hasHit:false,lastK:-99,stunMax:12,mv:null,flash:0,bstun:0,ai:null,dashD:0,dashDir:0,tapD:0,tapT:-99,frz:0,rage:0,flyT:0,flying:false,mid:0,buf:null,jp:0,hitC:false,dcL:0,gd:100,gdT:0,gb:0}}
-function startMatch(a,b,ea,eb){G={ev:[ea||null,eb||null],lc:[lookC(a,ea),lookC(b,eb)],c:[a,b],F:[],proj:[],min:[],round:1,wins:[0,0],dh:[1,1],timer:0,phase:'intro',pt:0,banner:'',bsub:'',hitstop:0,slow:0,cine:null,frame:0,tk:0,opp:1};resetRound();scene='fight';parts=[];texts=[];fxs=[]}
+function startMatch(a,b,ea,eb,wd){G={wd:clamp(wd|0,0,3),ev:[ea||null,eb||null],lc:[lookC(a,ea),lookC(b,eb)],c:[a,b],F:[],proj:[],min:[],round:1,wins:[0,0],dh:[1,1],timer:0,phase:'intro',pt:0,banner:'',bsub:'',hitstop:0,slow:0,cine:null,frame:0,tk:0,opp:1};resetRound();scene='fight';parts=[];texts=[];fxs=[]}
 function resetRound(){const u=G.F.map(F=>F.ult);G.F=[mkF(G.c[0],0),mkF(G.c[1],1)];G.F.forEach((F,i)=>{const n=G.ev&&G.ev[i]?G.ev[i].filter(v=>v>=0).length:0;F.maxhp=F.hp=Math.round(F.maxhp*(1+.1*n));F.dm=1+.08*n;const e=G.ev&&G.ev[i];if(e){F.spm=1+(e[0]===0?.25:0)+(e[1]===0?.25:0);F.cdmul=e[0]===1?.75:1;F.spHeal=e[1]===1;F.pas=e[3]>=0?EVO[F.ci][3][e[3]].pas:null}});if(u.length)G.F.forEach((F,i)=>F.ult=u[i]);G.proj=[];G.min=[];G.timer=99*60;G.phase='intro';G.pt=0;G.dh=[1,1];G.cine=null;parts=[]}
 let MID=0;
 function startMove(F,kind){F.mv=getMove(F.ci,kind);F.buf=null;F.hitC=false;F.act=kind;F.at=0;F.hasHit=false;F.lastK=-99;F.landed=false;F.mid=++MID;
@@ -235,11 +235,11 @@ function stepFight(){
 }
 const FK=['ci','side','x','y','f','act','at','hp','maxhp','ult','cd','flash','stunMax','ground','vx','dashD','frz','rage','flying','cutOK','gd','gb'];
 function sendSnap(){if(NET.role!=='host')return;
- sendAll({t:'st',f:G.F.map(F=>{const o={};for(const k of FK)o[k]=F[k];o.mk=F.mv?F.mv.kind:0;return o}),
+ sendAll({t:'st',wd:G.wd,f:G.F.map(F=>{const o={};for(const k of FK)o[k]=F[k];o.mk=F.mv?F.mv.kind:0;return o}),
   p:G.proj.map(p=>({t:p.t,o:p.o,x:p.x,y:p.y,vx:p.vx,age:p.age,land:p.land,delay:p.delay})),
   m:G.min.map(m=>({o:m.o,x:m.x,f:m.f,act:m.act,at:m.at})),r:G.round,w:G.wins,ev:G.ev,tm:G.timer,b:G.banner,bs:G.bsub,c:G.c,cn:G.cine,e:outEv});outEv=[]}
 function applySnap(d){
- if(!G||scene!=='fight'){mode='guest';startMatch(d.c[0],d.c[1],d.ev&&d.ev[0],d.ev&&d.ev[1])}
+ if(!G||scene!=='fight'){mode='guest';startMatch(d.c[0],d.c[1],d.ev&&d.ev[0],d.ev&&d.ev[1],d.wd)}
  G.F=d.f.map(o=>Object.assign(o,{mv:o.mk?getMove(o.ci,o.mk):null}));
  G.proj=d.p;G.min=d.m;G.round=d.r;G.wins=d.w;G.timer=d.tm;G.banner=d.b;G.bsub=d.bs;G.cine=d.cn;
  for(const e of d.e)execEvent(e);
@@ -298,7 +298,7 @@ function drawBroken(F){const C=CHARS[F.ci],q=1-F.gb/GBREAK,hy=F.y-58*C.scale;ctx
 function drawFight(){
  ctx.save();if(shake>0){ctx.translate(rnd(-shake,shake)|0,rnd(-shake,shake)|0)}
  const beasts=G.F.map((F,i)=>{lerpBS(BS[i],beastTarget(F,i));const bx=i?W-70-(W-F.x)*.18:70+F.x*.18;return{b:CHARS[F.ci].beast,x:bx,gy:214,f:i?-1:1,st:BS[i],k:1,seed:i*77}});
- drawBG(beasts);
+ drawDuelBG(G.wd,beasts);
  for(const p of G.proj)if(['hand','pillar','shock','bigsword'].includes(p.t))drawProj(p,false);
  for(const m of G.min)drawMinionD(m);
  for(const F of G.F){const C=(G.lc&&G.lc[F.side])||CHARS[F.ci];let alpha=1;

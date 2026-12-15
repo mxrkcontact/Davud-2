@@ -1,5 +1,5 @@
 // Davud 3 - 3 gegen 3: Ultimates (2D und 3D), Kill-Serien, Kopfgeld und Assists
-// Haengt sich von aussen ein: updWP, doStrike, hitArena, arKO, updWProj, drawWProj, drawArenaBG, drawWPlayer, arenaHUD, arOver,
+// Haengt sich von aussen ein: updWP, doStrike, hitArena, arKO, updWProj, drawWProj, drawArenaBG, drawWPlayer, arenaHUD,
 // sendAll und applyArenaSnap. Ausgeloest wird ueber inp.ulti (Taste R, Touch-Knopf, Bots entscheiden hier selbst).
 // =====================================================================================
 // Felder am Helden: uc Aufladung 0..100, sr Serie ohne Tod, mn/mT Mehrfach-Kill, ast Assists, hb letzte Treffer {slot:Bild},
@@ -182,6 +182,5 @@ const AU=(()=>{
    txt('ASSISTS '+(me.ast||0),144,242,8,'#9ab','right')}
   const Q=V.an;if(!Q||!Q.length||V.phase==='over')return;const a=Q[0];if(a.t<0)a.t=tick;const d=tick-a.t,D=Q.length>1?50:105;if(d>=D){Q.shift();return}
   const y=arEvoPending()?94:V.am==='ctp'?58:49,w=a.s.length*8+14,f=clamp(Math.min(d/6,(D-d)/10),0,1);ctx.save();ctx.globalAlpha=f;ctx.fillStyle='rgba(2,12,22,.72)';ctx.fillRect(W/2-w/2,y-3,w,14);ctx.fillStyle=a.c;ctx.fillRect(W/2-w/2,y-3,2,14);ctx.fillRect(W/2+w/2-2,y-3,2,14);txt(a.s,W/2,y,8,a.w?a.c:'#ffffff','center');ctx.restore()}
- const o0=arOver;arOver=function(){o0();const V=Wv;txt('ASSISTS',208,56,8,'#7a9aaa','center');V.P.filter(Boolean).slice().sort((a,b)=>(V.am==='ffa'?0:a.team-b.team)||b.kills-a.kills).forEach((p,i)=>txt(String(p.ast||0),208,72+i*22,8,'#9fe8ff','center'))};
  const r0=arenaHUD;arenaHUD=function(){r0();hud()};
  return{U,start,feuer,laden,ansage,boden,box,schild,dx,ladung:p=>clamp((p&&p.uc||0)/100,.001,1)}})();

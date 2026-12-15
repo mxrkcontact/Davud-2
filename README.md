@@ -1,4 +1,6 @@
-# Davud 3
+# Fallen Thrones
+
+**Vier Reiche. Ein Thron.**
 
 Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht eine riesige Bestie im Hintergrund und kämpft denselben Kampf mit.
 
@@ -33,8 +35,10 @@ Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht 
 ## Online (WLAN-Party)
 Einer klickt auf **Raum erstellen** und nennt den 4-stelligen Code. Der andere wählt **Raum beitreten** und gibt den Code ein. Für den Verbindungsaufbau brauchen beide kurz Internet.
 
+## Kartenwahl (alle Modi)
+Nach der Heldenwahl kommt in jedem Modus die Kartenwahl, auch im Duell: **Atlantis**, **Aschenreich**, **Eiskrone**, **Totenwald** oder **ZUFALL**. Bei ZUFALL wird die Karte erst beim Start ausgelost. Online wählt der Host, die Gäste sehen live, welche Karte er markiert, und alle spielen auf derselben.
+
 ## Wellen-Modus: Welten
-Nach **BEREIT** wählst du die Welt (online wählt der Host):
 
 | Welt | Gegner | Bosse (Welle 5 / 10 im Wechsel) |
 |---|---|---|

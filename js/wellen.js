@@ -145,26 +145,8 @@ function bossMouth(m){const T=MT[m.t];if(T.dr==='giant'){const C=T.C,S=skel(m.x,
 function drawBeam(m,T){const[tx,ty,bt]=m.bm,mo=bossMouth(m),bc=T.bc||'#40e0ff';
  if(bt<48){ctx.save();ctx.globalAlpha=.3+.3*Math.sin(tick*.6);Lp(ctx,mo,{x:tx,y:ty},1.4,'#ff3060');ctx.globalAlpha=.5;circ(ctx,mo.x,mo.y,3+bt/7,bc);ctx.restore()}
  else if(bt<76){const w=8+Math.random()*3;ctx.save();ctx.globalAlpha=.45;Lp(ctx,mo,{x:tx,y:ty},w*2,bc);ctx.globalAlpha=.9;Lp(ctx,mo,{x:tx,y:ty},w*.7,'#ffffff');ctx.globalAlpha=.8;circ(ctx,mo.x,mo.y,9,bc);ctx.restore()}}
-// --- Welt-Auswahl
-const WX=i=>8+i*117,SLAMC=[['#7a2a7a','#9a4a9a'],['#8a2a10','#ffa040'],['#6a9ac0','#e8f8ff'],['#2a1e14','#6aaa3a']];
-function drawWorlds(){ctx.fillStyle='rgba(2,16,28,.8)';ctx.fillRect(4,62,472,184);ctx.strokeStyle='#1f4a5a';ctx.strokeRect(4.5,62.5,471,183);
- const can=sel.ctrl!=='online'||NET.role==='host';txt(can?(sel.gm==='arena'?'WAEHLE DIE ARENA':'WAEHLE DIE WELT'):'DER HOST WAEHLT DIE WELT...',W/2,66,8,'#f0d080','center');
- for(let i=0;i<4;i++){const Wd=WORLDS[i],x=WX(i),hv=i===sel.world,y=78-(hv?3:0);
-  if(hv){ctx.save();ctx.globalAlpha=.3+.2*Math.sin(tick*.12);ctx.fillStyle=Wd.c;ctx.fillRect(x-5,y-5,120,170);ctx.restore()}
-  ctx.fillStyle=hv?Wd.c:'#1f4a5a';ctx.fillRect(x-2,y-2,114,164);ctx.fillStyle='#061420';ctx.fillRect(x,y,110,160);
-  ctx.drawImage(ARNS[i],150,40,360,200,x+3,y+3,104,58);ctx.strokeStyle='#000';ctx.strokeRect(x+3.5,y+3.5,103,57);
-  txt(Wd.n,x+55,y+67,8,Wd.c,'center');wrap(Wd.sub,13).slice(0,2).forEach((l,j)=>txt(l,x+55,y+79+j*9,8,'#9ab8c4','center'));
-  if(sel.gm==='waves'){txt('BOSSE',x+55,y+104,8,'#7a8a94','center');Wd.boss.forEach((b,j)=>txt(MT[b].sn,x+55,y+115+j*10,8,'#ffb0a0','center'))}
-  if(hv)txt(tick%40<28?'GEWAEHLT':'',x+55,y+144,8,'#f0d080','center')}}
-function stepWorlds(online){const can=!online||NET.role==='host';
- if(clickR(6,250,80,16)||anyP(['Escape'])){if(online&&!can){quitToMenu();return}sel.wsel=false;if(!online)sel.lock=[false,false,false];sfx('tick');broadcastLobby();return}
- if(!can)return;let w=sel.world;
- if(anyP(['KeyA','ArrowLeft']))w=(w+3)%4;if(anyP(['KeyD','ArrowRight']))w=(w+1)%4;
- for(let i=0;i<4;i++)if(clickR(WX(i)-2,70,114,170)){if(w===i)return doStart();w=i}
- if(w!==sel.world){sel.world=w;sfx('tick');broadcastLobby()}
- if(sel.gm==='waves'&&clickR(online?208:150,250,180,16)){sel.diff=(sel.diff+1)%3;sfx('tick');broadcastLobby()}
- if(clickR(394,250,80,16)||anyP(['Enter','KeyF','Space']))doStart()}
-function goStart(){if(sel.gm!=='duel'){sel.wsel=true;sfx('select');broadcastLobby();djSay('Welche Welt? Ich tipp auf Atlantis... oder doch Vulkan?')}else doStart()}
+// --- Farben der Boss-Schlaege je Welt (die Welt-Auswahl steht in menue.js)
+const SLAMC=[['#7a2a7a','#9a4a9a'],['#8a2a10','#ffa040'],['#6a9ac0','#e8f8ff'],['#2a1e14','#6aaa3a']];
 
 
 // --- Seltenheiten + Upgrades (stapeln sich)
@@ -929,7 +911,7 @@ function drawWaves(){const V=Wv;
  wavesHUD();
  if(evoOverlay())drawEvo();
  else if(upgOverlay())drawUpg();
- else{if(V.phase==='break'&&V.pt>110){const n=V.P.filter(p=>p&&!p.gone).length,dn=V.P.filter(p=>p&&!p.gone&&p.picked&&!p.evoQ.length).length;txt((V.wave%2===0?'UPGRADES '+dn+'/'+n+'  -  ':'')+'NAECHSTE WELLE IN '+Math.max(0,Math.ceil((V.bt-V.pt)/60))+'s',W/2,40,8,'#9fd8ff','center')}
+ else{if(V.phase==='break'&&V.pt>110)drawPause(V);
   if(V.banner){txt(V.banner,W/2,96,V.banner.length<10?24:16,V.banner==='GAME OVER'?'#ff5050':'#f0d060','center','#012');if(V.bsub)txt(V.bsub,W/2,124,8,V.bsub.startsWith('UPGRADE')?'#ffd040':'#e8f4f8','center')}}
  drawExit();
 }
@@ -952,26 +934,3 @@ function wavesHUD(){const V=Wv,me=V.P[mySlot()];
   const sp=me.cd<=0;txt(sp?CHARS[me.ci].sname.toUpperCase():'SPEZIAL ...',x+w,y-21,8,sp?'#bfe8ff':'#4a6a7a','right');const s2=!(me.cd2>0);txt(s2?S2[me.ci].n:'SPEZ2 ...',x+w,y-12,8,s2?S2[me.ci].c:'#4a6a7a','right');
   if(!TOUCH.on){if(BM.open)drawBuildMenu(me);else{ctx.fillStyle='rgba(2,16,28,.8)';ctx.fillRect(x+30,y-38,120,13);txt('BAUEN [B]',x+90,y-36,8,me.coins>=30?'#f0d080':'#5a6a7a','center')}}}
 }
-
-// ---------------------------------------------------------- STATISTIK + MVP
-function stepStats(){statT++;if(statT===1)checkRecord();const host=NET.role!=='guest';
- if(host&&(clickR(150,248,120,16)||(statT>60&&anyP(['Enter','KeyF','Space'])))){if(NET.role==='host'){sendAll({t:'sel'});openLobby('online',true)}else openLobby('solo',true);return}
- if(clickR(290,248,110,16)||anyP(['Escape']))quitToMenu()}
-function drawStats(){const o=Wv&&Wv.over;if(!o){scene='menu';return}
- ctx.drawImage(ARNS[Wv.world||0],-90,0);arenaFX();ctx.fillStyle='rgba(2,10,22,.8)';ctx.fillRect(-OX,0,CW,H);
- txt('GAME OVER',W/2,8,16,'#ff6a6a','center');txt('WELLE '+o.wave+' ERREICHT  -  '+DIFF[o.df??1].n+'  -  '+WORLDS[o.wd||0].n,W/2,28,8,DIFF[o.df??1].c,'center');
- if(statT>15){const r=REC[o.df??1];txt(newRec?'NEUER REKORD!':'DEIN REKORD: '+(r?'Welle '+r.wave+' mit '+CHARS[r.ci].short:'-'),322,44,8,newRec?(tick%30<20?'#ffd040':'#ff9a20'):'#c8a050','center')}
- const mv=o.rows.find(r=>r.s===o.mvp)||o.rows[0],C=lookC(mv.ci,mv.evo),k=1.6,gy=212,pop=Math.min(1,statT/40);
- const g=ctx.createRadialGradient(86,150,4,86,150,70);g.addColorStop(0,'rgba(255,210,80,.35)');g.addColorStop(1,'rgba(255,210,80,0)');ctx.fillStyle=g;ctx.fillRect(10,70,152,150);
- drawFighter(ctx,C,86,gy,1,poseOf({act:'idle',at:tick,ground:true}),k,{shadow:true,gy});
- if(statT>30){const cy=gy-50*C.scale*k-14-(1-pop)*30+Math.sin(tick*.08)*2;drawCrown(86,cy,1.9)}
- txt('MVP',86,218,16,'#ffd040','center');txt(C.short+' (P'+(mv.s+1)+')',86,238,8,PCOL[mv.s],'center');
- [[176,'SPIELER','left'],[322,'SCHADEN','right'],[368,'KILLS','right'],[418,'GOLD','right'],[468,'TURM','right']].forEach(([x,l,a])=>txt(l,x,58,8,'#8ab',a));
- ctx.fillStyle='#b08a3a';ctx.fillRect(176,69,292,1);
- const prog=Math.min(1,statT/70);
- o.rows.slice().sort((a,b)=>b.dmg-a.dmg).forEach((r,i)=>{const y=78+i*26;if(r.s===o.mvp){ctx.fillStyle='rgba(255,210,80,.12)';ctx.fillRect(172,y-5,300,22)}
-  circ(ctx,182,y+3,3.5,PCOL[r.s]);txt(CHARS[r.ci].short,190,y,8,'#fff');txt('P'+(r.s+1)+' - LV '+(r.lvl||1),190,y+10,8,PCOL[r.s]);txt('REK '+recTxt(recFor(r.s,o.df??1)),270,y+10,8,'#c8a050');
-  txt(fmt(r.dmg*prog),322,y,8,'#ffd040','right');txt(String(Math.round(r.kills*prog)),368,y,8,'#fff','right');txt(String(Math.round(r.coins*prog)),418,y,8,'#ffd040','right');txt(String(r.tw),468,y,8,'#fff','right')});
- const host=NET.role!=='guest';if(host)btn(150,248,120,16,'NOCHMAL',true);else txt('Warte auf Host...',210,252,8,'#8ab','center');btn(290,248,110,16,'MENUE',false);
-}
-

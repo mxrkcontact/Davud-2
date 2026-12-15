@@ -23,7 +23,7 @@ function hdPace(){const t=performance.now(),d=t-hdPT;hdPT=t;if(d<=0||d>250||docu
  if(hdPN>=90){const avg=hdPA/hdPN;hdPA=hdPN=0;if(avg>23){if(++hdPS>=2&&HD.qs>.5){HD.qs=Math.max(.5,HD.qs-.25);hdPS=0}}else hdPS=0}}
 function hdFrame(){hdPace();
  if(!HD.inst){HD.inst=true;hdInstall()}
- hdFit();HD.n=0;HD.light=HDLIGHT[(scene==='waves'||scene==='arena'||scene==='stats')&&Wv?Wv.world||0:0];
+ hdFit();HD.n=0;HD.light=HDLIGHT[(scene==='waves'||scene==='arena'||scene==='stats')&&Wv?Wv.world||0:scene==='fight'&&G?G.wd||0:uiWelt()];
  ctx.setTransform(HD.sx,0,0,HD.sy,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,CW,H);ctx.setTransform(HD.sx,0,0,HD.sy,OX*HD.sx,0)}
 // Vorgerenderte Kulissen liegen in HD.L-facher Aufloesung vor (canvas._ss): drawImage rechnet das zurueck.
 {const di=ctx.drawImage.bind(ctx);

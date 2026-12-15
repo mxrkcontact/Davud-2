@@ -278,7 +278,7 @@ function arenaHUD(){const V=Wv,me=V.P[mySlot()];drawExit();
   txt(C.sname.toUpperCase()+(TOUCH.on?'':' [H]'),x,y-21,8,r1v?'#bfe8ff':'#4a6a7a');txt(S2[me.ci].n+(TOUCH.on?'':' [J]'),x+w,y-12,8,r2v?S2[me.ci].c:'#4a6a7a','right');
   txt('K '+me.kills+'  T '+me.deaths,x-6,y,8,'#9ab','right');
   if(me.item){ctx.fillStyle='rgba(60,40,8,.85)';ctx.fillRect(x+40,y-39,100,13);txt((me.item==='mortar'?'MOERSER':'BOGENTURM')+(TOUCH.on?' - ITEM':' [B]'),x+90,y-37,8,tick%40<28?'#ffd040':'#f0d080','center')}
-  if(me.down&&V.phase==='fight'){ctx.fillStyle='rgba(40,0,0,.45)';ctx.fillRect(-OX,100,CW,40);txt('K.O.',W/2,104,16,'#ff6060','center');txt('ZURUECK IN '+Math.max(1,Math.ceil(me.rsp/60)),W/2,124,8,'#fff','center')}}
+  if(me.down&&V.phase==='fight')drawKO(V,me)}
  if(V.banner&&V.phase==='intro'){const a=Math.min(1,V.pt/20);ctx.save();ctx.globalAlpha=a;txt(V.banner,W/2,96,16,'#f0d080','center','#3a2a00');txt(V.bsub,W/2,120,8,'#fff','center');
   if(me&&V.am!=='ffa')txt('DEIN TEAM: '+TNM[me.team],W/2,134,8,TCOL[me.team],'center');txt(V.pt<70?'3 GEGEN 3':'LOS!',W/2,150,8,'#9fe8ff','center');ctx.restore()}
  drawArenaEvo();if(me){ctx.fillStyle='#1a0a2a';ctx.fillRect(150,262,180,2);ctx.fillStyle='#b070ff';ctx.fillRect(150,262,180*Math.min(1,(me.xp||0)/xpNeed(me.lvl||1)),2);txt('LV'+(me.lvl||1),146,262,6,'#c9a2ff','right',null)}
@@ -294,12 +294,3 @@ function drawArenaEvo(){const E=arEvoPending();if(!E)return;const{me,t}=E,S2T=t>
  for(let i=0;i<2;i++){const b=AEB(i),Ev=S2T?S2E(me.ci,t-4,i):EVO[me.ci][t][i],gc=S2T?S2[me.ci].c:(Ev.look.glow||Ev.look.wg||'#c080ff');
   ctx.fillStyle='rgba(20,10,40,.88)';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeStyle=gc;ctx.lineWidth=1.5;ctx.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1);
   txt((i+1)+' '+Ev.n,b.x+b.w/2,b.y+3,8,'#fff','center');wrap(Ev.d,17).slice(0,2).forEach((l,j)=>txt(l,b.x+b.w/2,b.y+12+j*8,6,'#d8c8f0','center',null))}}
-function arOver(){const V=Wv,me=V.P[mySlot()];ctx.fillStyle='rgba(2,10,22,.82)';ctx.fillRect(-OX,0,CW,H);
- let t,c;if(V.win===-2){t='UNENTSCHIEDEN';c='#f0d080'}else if(V.am==='ffa'){const p=V.P[V.win];t=(p===me?'DU GEWINNST!':arName(p)+' GEWINNT!');c=FFAC[V.win]}else{t='TEAM '+TNM[V.win]+' GEWINNT!';c=TCOL[V.win]}
- const won=me&&(V.am==='ffa'?V.win===me.slot:V.win===me.team);txt(t,W/2,14,16,c,'center');txt(V.win===-2?'':won?'SIEG!':'NIEDERLAGE',W/2,36,8,won?'#7dff9a':'#ff9090','center');
- const rows=V.P.filter(Boolean).slice().sort((a,b)=>(V.am==='ffa'?0:a.team-b.team)||b.kills-a.kills);
- txt('HELD',70,56,8,'#7a9aaa');txt('KILLS',260,56,8,'#7a9aaa','center');txt('TODE',310,56,8,'#7a9aaa','center');txt('SCHADEN',380,56,8,'#7a9aaa','center');
- rows.forEach((p,i)=>{const y=70+i*22;ctx.fillStyle=p===me?'rgba(240,208,128,.15)':'rgba(10,30,44,.6)';ctx.fillRect(50,y-4,380,19);circ(ctx,60,y+5,4,arCol(p));
-  txt(CHARS[p.ci].name,70,y,8,'#fff');txt(arName(p),70,y+9,8,arCol(p));txt(String(p.kills),260,y+2,8,'#ffd040','center');txt(String(p.deaths),310,y+2,8,'#ff9090','center');txt(fmt(p.dmg),380,y+2,8,'#bfe8ff','center')});
- txt('Gleich geht es zurueck in die Lobby...',W/2,206,8,'#7a9aaa','center')}
-

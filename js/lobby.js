@@ -1,59 +1,6 @@
-// Davud 3 - Menues und Lobby / Heldenwahl
+// Fallen Thrones - Menues und Lobby / Heldenwahl
 // ---------------------------------------------------------- MENUES
-let scene='menu',mi=0;
-const MENU=['WELLEN-MODUS SOLO','ONLINE-PARTY (1-3)','3 GEGEN 3 (BOTS)','DUELL GEGEN CPU','DUELL 2 SPIELER','STEUERUNG'];
-const MBS=[{l:0,j:0,r:0,d:0,br:0,air:0},{l:0,j:0,r:0,d:0,br:0,air:0}];
-function choose(i){sfx('select');if(i===0)openLobby('solo');else if(i===1){scene='online';oi=0}else if(i===2)openLobby('bots');else if(i===3)openLobby('cpu');else if(i===4)openLobby('local');else scene='controls'}
-const MY=i=>100+i*19;
-function stepMenu(){
- if(anyP(['KeyW','ArrowUp'])){mi=(mi+MENU.length-1)%MENU.length;sfx('tick')}if(anyP(['KeyS','ArrowDown'])){mi=(mi+1)%MENU.length;sfx('tick')}
- if(clickR(392,4,84,13)){toggleMusic();return}
- if((TOUCH.on||IOS)&&clickR(4,4,84,13)){goFull();return}
- for(let i=0;i<MENU.length;i++)if(inR(126,MY(i),228,17)){if(mouse.moved&&mi!==i){mi=i;sfx('tick')}if(mouse.click)return choose(i)}
- if(anyP(['Enter','Space','KeyF','Comma']))choose(mi);
-}
-function menuBeasts(){const t=tick%360,atk=t>200&&t<240;
- lerpBS(MBS[0],{l:atk?1:0,j:atk?1:0,r:0,d:0,br:atk?1:0,air:.3+Math.sin(tick*.02)*.2});lerpBS(MBS[1],{l:0,j:atk?.6:0,r:atk?.7:0,d:0,br:0,air:.2});
- return[{b:CHARS[0].beast,x:80,gy:214,f:1,st:MBS[0],k:1},{b:CHARS[7].beast,x:400,gy:214,f:-1,st:MBS[1],k:1,seed:50}]}
-function drawMenu(){
- drawBG(menuBeasts());ctx.fillStyle='rgba(2,14,26,.42)';ctx.fillRect(-OX,0,CW,H);
- drawFighter(ctx,CHARS[1],62,GROUND,1,poseOf({act:'idle',at:tick,ground:true}),1,{shadow:true});
- drawFighter(ctx,CHARS[7],418,GROUND,-1,poseOf({act:'idle',at:tick+40,ground:true}),1,{shadow:true});
- txt('DAVUD 3',W/2,30,24,'#0a3a50','center',null);txt('DAVUD 3',W/2-1,28,24,'#f0d060','center','#5a3a00');
- txt('DAS KOENIGREICH VON ATLANTIS',W/2,62,8,'#9fe8ff','center');
- const br=bestRec();if(br)txt('Rekord: Welle '+br.r.wave+' mit '+CHARS[br.r.ci].short+' ('+DIFF[br.d].n+')',W/2,76,8,'#c8a050','center');
- MENU.forEach((m,i)=>{const s=i===mi;if(s){ctx.fillStyle='rgba(212,169,55,.3)';ctx.fillRect(126,MY(i),228,17)}else{ctx.fillStyle='rgba(2,20,36,.55)';ctx.fillRect(126,MY(i),228,17)}
-  txt(m,W/2,MY(i)+5,8,s?'#fff2c0':'#a8c8d4','center')});
- btn(392,4,84,13,MUS.on?'MUSIK AN':'MUSIK AUS',MUS.on);
- txt(IOS&&!STANDALONE?'iPhone Vollbild: Teilen > Zum Home-Bildschirm':'Handy: quer halten  -  PC: Maus / Tastatur',W/2,222,8,'#5a8a9a','center');
- if(TOUCH.on||IOS)btn(4,4,84,13,'VOLLBILD',false);
- if(toast&&toast.l-->0){ctx.fillStyle='rgba(60,10,20,.85)';ctx.fillRect(60,88,360,16);txt(toast.t,W/2,92,8,'#ffb0b0','center')}
-}
-function stepControls(){if(anyP(['Escape','Enter','Space'])||mouse.click){scene='menu';sfx('tick')}}
-function drawControls(){
- drawBG();ctx.fillStyle='rgba(2,12,22,.88)';ctx.fillRect(-OX,0,CW,H);txt('STEUERUNG',W/2,8,16,'#f0d080','center');
- const L=[['WELLEN-MODUS (KOOP)','#9fe8ff'],['WASD laufen   F angriff   G schwer'],['H spezial  J spezial 2  B bauen / Item'],['2x Richtung = Dash   1 2 3 = Upgrade'],
- ['Handy: Joystick links, Tasten rechts','#7a9aaa'],['3 GEGEN 3: R = ULTIMATE (BEI 100%)','#ffd040'],['DUELL','#9fe8ff'],['P1: A/D laufen W springen S blocken'],['    F leicht G schwer H spezial J ulti'],
- ['P2: Pfeile + , . - und RECHTE SHIFT'],['2x vor = SPRINT   2x zurueck = AUSWEICHEN'],[''],['Muenzen fuer Kills -> Bogenschuetzen-Turm','#ffd040'],['Downed? Mitspieler stellt sich daneben','#7dff9a'],['M = Musik an/aus     ESC = Menue','#8a9aa0']];
- L.forEach(([t,c],i)=>txt(t,20,30+i*15,8,c||'#d8e8ee'))}
-let oi=0;
-function stepOnline(){
- const items=3;if(anyP(['KeyW','ArrowUp'])){oi=(oi+2)%items;sfx('tick')}if(anyP(['KeyS','ArrowDown'])){oi=(oi+1)%items;sfx('tick')}
- let pick=anyP(['Enter','Space','KeyF'])?oi:-1;
- for(let i=0;i<items;i++)if(inR(140,120+i*24,200,18)){if(mouse.moved)oi=i;if(mouse.click)pick=i}
- if(anyP(['Escape']))pick=2;
- if(pick===0){sfx('select');hostRoom()}
- else if(pick===1){sfx('select');const c=prompt('Raum-Code eingeben (4 Zeichen):','');if(c&&c.trim().length>=4)joinRoom(c.trim());held.clear()}
- else if(pick===2){scene='menu';sfx('tick')}}
-function drawOnline(){
- drawBG();ctx.fillStyle='rgba(2,12,22,.78)';ctx.fillRect(-OX,0,CW,H);txt('ONLINE-PARTY',W/2,22,16,'#f0d080','center');
- ['Bis zu 3 Spieler - Handy oder PC.','Einer erstellt einen Raum, die anderen','treten mit dem 4-stelligen Code bei.'].forEach((t,i)=>txt(t,W/2,56+i*13,8,'#a8c8d4','center'));
- ['RAUM ERSTELLEN','RAUM BEITRETEN','ZURUECK'].forEach((m,i)=>btn(140,120+i*24,200,18,m,i===oi));
- txt('Tipp: VPN ausschalten!',W/2,206,8,'#ff9a80','center');txt('Alle brauchen kurz Internet fuer den Start.',W/2,220,8,'#6a8a9a','center');
- if(toast&&toast.l-->0)txt(toast.t,W/2,236,8,'#ffb0b0','center')}
-function stepJoining(){stepDJ();if(anyP(['Escape'])||clickR(170,200,140,18))leaveNet('');}
-function drawJoining(){drawBG();ctx.fillStyle='rgba(2,12,22,.8)';ctx.fillRect(-OX,0,CW,H);txt('BEITRETEN',W/2,40,16,'#f0d080','center');
- txt(NET.code,W/2,80,24,'#fff2c0','center');txt(NET.status,W/2,130,8,'#cfe6ee','center');btn(170,200,140,18,'ABBRECHEN',false);drawDJ(410,240)}
+let scene='menu',mi=0;   // Startbildschirm, Online-Party und Steuerung: menue.js, Beitreten: warten.js
 
 // ---------------------------------------------------------- LOBBY / HELDENWAHL
 let sel=null;
@@ -64,7 +11,7 @@ function openLobby(ctrl,keep){
  scene='select';G=null;parts=[];texts=[];fxs=[];
  if(keep&&sel&&sel.ctrl===ctrl){sel.lock=[false,false,false];sel.st=0;sel.wsel=false;sel.cpu=0;sel.mine=0;if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});return}
  const c=[0,ctrl==='cpu'?5:1,2];
- sel={ctrl,gm:ctrl==='bots'?'arena':ctrl==='cpu'||ctrl==='local'?'duel':'waves',am:0,tm:[0,1,0],present:[true,ctrl==='cpu'||ctrl==='local',false],c,lock:[false,false,false],pv:c.map(mkPrev),desc:0,st:0,cpu:0,mine:0,diff:1,lt:[0,0,0],recs:[null,null,null],ct:0,world:0,wsel:false,v3:false,mp:0,evoOn:false,es:[0,0,0],eb:[[0,0,0,0],[0,0,0,0],[0,0,0,0]]};
+ sel={ctrl,gm:ctrl==='bots'?'arena':ctrl==='cpu'||ctrl==='local'?'duel':'waves',am:0,tm:[0,1,0],present:[true,ctrl==='cpu'||ctrl==='local',false],c,lock:[false,false,false],pv:c.map(mkPrev),desc:0,st:0,cpu:0,mine:0,diff:1,lt:[0,0,0],recs:[null,null,null],ct:0,world:0,rnd:false,wsel:false,v3:false,mp:0,evoOn:false,es:[0,0,0],eb:[[0,0,0,0],[0,0,0,0],[0,0,0,0]]};
  if(k3an()&&K3D.webgl()&&NET.role!=='guest'){sel.v3=store.get('davud_ar3d')==='1';sel.mp=clamp(+store.get('davud_armp')|0,0,K3D.MAPS.length-1)}
  if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});
 }
@@ -81,20 +28,20 @@ function arCfg(){const hum=[0,1,2].map(s=>!!sel.present[s]),c=[],tm=[],cnt=[0,0]
  for(let s=0;s<6;s++){if(s<3&&hum[s])continue;const free=CHARS.map((_,i)=>i).filter(i=>!used.has(i)),ci=free.length?free[Math.random()*free.length|0]:Math.random()*NCH()|0;used.add(ci);c[s]=ci;
   if(ffa)tm[s]=s;else{const t=cnt[0]<=cnt[1]?0:1;tm[s]=t;cnt[t]++}}
  return{am:sel.am,...(sel.v3?{v3:true,mp:sel.mp}:null),wd:sel.world,df:sel.diff,c,tm,hum:[...hum,false,false,false]}}
-function doStart(){
+function doStart(){if(sel.rnd)sel.world=Math.random()*4|0;   // ZUFALL: nur wer startet wuerfelt, alle bekommen dieselbe Karte
  if(sel.gm==='arena'){sel.wsel=false;const cfg=arCfg();if(NET.role==='host')sendAll({t:'start',gm:'arena',cfg});startArena(cfg);return}
  if(sel.gm==='waves'){sel.wsel=false;if(NET.role==='host')sendAll({t:'start',gm:'waves',c:sel.c,pr:sel.present,df:sel.diff,wd:sel.world});startWaves(sel.c,sel.present.slice(),sel.diff,sel.world)}
  else{const opp=sel.ctrl==='online'?[1,2].find(s=>sel.present[s]):1;
   if(sel.evoOn&&sel.ctrl==='cpu'){sel.es[1]=sel.es[0];sel.eb[1]=[0,1,2,3].map(()=>Math.random()*2|0)}
   const ea=sel.evoOn?evoArr(0):null,eb=sel.evoOn?evoArr(opp):null;
-  if(NET.role==='host'){sendAll({t:'start',gm:'duel',a:sel.c[0],b:sel.c[opp],opp,ea,eb});mode='host'}else mode=sel.ctrl;
-  startMatch(sel.c[0],sel.c[opp],ea,eb);G.opp=opp}}
+  if(NET.role==='host'){sendAll({t:'start',gm:'duel',a:sel.c[0],b:sel.c[opp],opp,ea,eb,wd:sel.world});mode='host'}else mode=sel.ctrl;
+  sel.wsel=false;startMatch(sel.c[0],sel.c[opp],ea,eb,sel.world);G.opp=opp}}
 function backToLobby(){if(NET.role==='host'){sendAll({t:'sel'});openLobby('online',true)}else if(NET.role==='guest'){}else openLobby(sel?sel.ctrl:'cpu',true)}
 function stepPrev(p){p.at++;
  if(p.act==='idle'&&p.at>45){const seq=['light','heavy','special'];p.mv=getMove(p.ci,seq[p.demo++%3]);p.act=p.mv.kind;p.at=0}
  else if(p.mv&&p.at>=p.mv.s+Math.min(p.mv.a,30)+p.mv.r+10){p.act='idle';p.mv=null;p.at=0}}
 function shareRoom(){const url=location.origin+location.pathname+'?raum='+NET.code;
- if(navigator.share)navigator.share({title:'Davud 3',text:'Komm in meine Atlantis-Party! Code: '+NET.code,url}).catch(()=>{});
+ if(navigator.share)navigator.share({title:'Fallen Thrones',text:'Komm in meine Fallen-Thrones-Party! Code: '+NET.code,url}).catch(()=>{});
  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>say('Link kopiert!')).catch(()=>say('Code: '+NET.code));}
 // --- Daten fuer die Heldenvorschau
 const STATS=[[3,3,3,4],[5,1,4,5],[5,2,4,4],[2,5,1,1],[3,3,5,3],[3,3,4,2],[3,4,3,2],[3,3,4,3],[3,3,5,3],[3,3,4,3],[2,5,3,1],[5,2,4,4]];
@@ -224,6 +171,8 @@ function stepSelect(){
  sel.pv.forEach(stepPrev);if(!sel.dpv||sel.dpv.ci!==sel.desc)sel.dpv=mkPrev(sel.desc);stepPrev(sel.dpv);
  const me=mySlot(),online=sel.ctrl==='online';
  if(sel.wsel){stepWorlds(online);if(toast&&toast.l>0)toast.l--;return}
+ if(online&&clickR(302,0,74,18)){shareRoom();return}
+ if(stageMode())for(const s of freieSlots())if(clickR(...TEILB(s))){shareRoom();return}
  const ctl=sel.ctrl==='local'?[[0,'p1'],[1,'p2']]:[[me,'p1'],[me,'p2']];
  for(const[side,set]of ctl){const nav=set==='p1'?['KeyA','KeyD']:['ArrowLeft','ArrowRight'];
   if(anyP([nav[0]]))setCur(side,(sel.c[side]+NCH()-1)%NCH());if(anyP([nav[1]]))setCur(side,(sel.c[side]+1)%NCH());
@@ -231,18 +180,17 @@ function stepSelect(){
   if(anyP(ok)){if(!sel.lock[side])lockCur(side);else if(online&&NET.role==='host'&&side===0&&canStart())goStart()}}
  const mside=pickerSide();stepEvoPick(mside);stepArenaPick(mside);
  for(let i=0;i<NCH();i++){if(inR(PX(i),16,37,42)){if(mouse.moved&&!sel.lock[mside])sel.desc=i;if(mouse.click){if(sel.c[mside]===i&&!sel.lock[mside])lockCur(mside);else{setCur(mside,i);sel.desc=i}}}}
- if(clickR(6,250,80,16)||anyP(['Escape'])){if(online){quitToMenu();return}
+ if(clickR(6,248,80,22)||anyP(['Escape'])){if(online){quitToMenu();return}
   if(sel.lock[1]&&sel.ctrl==='local')lockCur(1,false);else if(sel.lock[0])sel.lock=[false,false,false];else{scene='menu';return}}
- if(online&&NET.role==='host'&&clickR(92,250,110,16)){sel.gm={waves:'duel',duel:'arena',arena:'waves'}[sel.gm];sfx('tick');broadcastLobby()}
- if(sel.gm==='waves'&&(sel.ctrl==='solo'||NET.role==='host')&&(clickR(online?208:150,250,180,16)||anyP(['KeyQ']))){sel.diff=(sel.diff+1)%3;sfx('tick');broadcastLobby();if(sel.diff===2)djSay('Albtraum-Modus? Mutig. Ich hol Popcorn.')}
- if(sel.gm==='duel'&&(!online||NET.role==='host')&&(clickR(online?208:150,250,180,16)||anyP(['KeyQ']))){sel.evoOn=!sel.evoOn;if(sel.evoOn&&sel.es.every(v=>!v))sel.es=[2,2,2];sfx('tick');broadcastLobby();if(sel.evoOn)djSay('Entwicklungen im Duell? Jetzt wird es wild.')}
- if(online&&clickR(306,1,48,12))shareRoom();
- if(clickR(394,250,80,16)){
+ if(online&&NET.role==='host'&&clickR(92,248,110,22)){sel.gm={waves:'duel',duel:'arena',arena:'waves'}[sel.gm];sfx('tick');broadcastLobby()}
+ if(sel.gm==='waves'&&(sel.ctrl==='solo'||NET.role==='host')&&(clickR(online?208:150,248,180,22)||anyP(['KeyQ']))){sel.diff=(sel.diff+1)%3;sfx('tick');broadcastLobby();if(sel.diff===2)djSay('Albtraum-Modus? Mutig. Ich hol Popcorn.')}
+ if(sel.gm==='duel'&&(!online||NET.role==='host')&&(clickR(online?208:150,248,180,22)||anyP(['KeyQ']))){sel.evoOn=!sel.evoOn;if(sel.evoOn&&sel.es.every(v=>!v))sel.es=[2,2,2];sfx('tick');broadcastLobby();if(sel.evoOn)djSay('Entwicklungen im Duell? Jetzt wird es wild.')}
+ if(clickR(394,248,80,22)){
   if(online&&NET.role==='host'&&sel.lock[0]){if(canStart())goStart();else say(sel.gm==='duel'?'Duell braucht genau 2 Spieler':'Alle muessen BEREIT sein')}
   else if(sel.ctrl==='local'){if(!sel.lock[0])lockCur(0);else if(!sel.lock[1])lockCur(1)}
   else lockCur(me,!sel.lock[me])}
  if(sel.ctrl==='cpu'&&sel.lock[0]&&!sel.lock[1]){sel.cpu++;if(sel.cpu%4===0){const i=Math.random()*NCH()|0;if(i!==sel.c[1]){sel.c[1]=i;sel.pv[1]=mkPrev(i);sfx('tick')}}if(sel.cpu>40)lockCur(1)}
- if(!online&&lobbySlots().every(s=>sel.lock[s])){if(++sel.st>(sel.gm!=='duel'?70:150)){sel.st=0;goStart()}}else sel.st=0;
+ if(!online&&lobbySlots().every(s=>sel.lock[s])){if(++sel.st>70){sel.st=0;goStart()}}else sel.st=0;
  if(toast&&toast.l>0)toast.l--;
 }
 const evoArr=side=>[0,1,2,3].map(t=>t<sel.es[side]?sel.eb[side][t]:-1);
@@ -258,7 +206,7 @@ function drawEvoPick(ci,side){const x=EVB.x,es=sel.es[side];txt('FORM',x,EVB.sy+
  if(!es){txt('Normale Form ohne Entwicklung',x,212,8,'#7a6a9a');txt('Hoehere Form = mehr Leben und Schaden',x,226,8,'#7a6a9a');return}
  for(let t=0;t<es;t++){const bx=x+(t%2)*158,by=207+(t>>1)*17,E=EVO[ci][t][sel.eb[side][t]],gc=E.look.glow||E.look.wg||'#c080ff';
   ctx.fillStyle='#120c22';ctx.fillRect(bx,by,152,14);ctx.strokeStyle=gc;ctx.strokeRect(bx+.5,by+.5,151,13);
-  txt(EVB.lab[t+1],bx+4,by+3,8,'#9a8ab8');txt(E.n,bx+40,by+3,8,'#fff');txt('<>',bx+148,by+3,8,gc,'right')}}
+  txt(EVB.lab[t+1],bx+4,by+3,8,'#9a8ab8');txt(E.n,bx+40,by+3,8,'#fff');if(E.n.length<12)txt('<>',bx+148,by+3,8,gc,'right')}}
 const ARO=[192,206,220,234];
 function arCan(){return sel.ctrl!=='online'||NET.role==='host'}
 // 3D-Ansicht: waehlbar, wenn freigegeben (K3D.an); Gaeste sehen die Wahl des Hosts auch ohne Freigabe
@@ -297,39 +245,27 @@ function drawDetail(ci,side){const C=CHARS[ci],p=sel.dpv,col=PCOL[side];
  ctx.fillStyle='rgba(2,16,28,.78)';ctx.fillRect(4,62,472,184);ctx.strokeStyle='#1f4a5a';ctx.strokeRect(4.5,62.5,471,183);
  ctx.fillStyle='rgba(95,232,255,.05)';ctx.fillRect(5,63,138,182);ctx.fillStyle='#1f4a5a';ctx.fillRect(143,63,1,182);
  const g=ctx.createRadialGradient(74,200,6,74,200,70);g.addColorStop(0,'rgba(95,232,255,.2)');g.addColorStop(1,'rgba(95,232,255,0)');ctx.fillStyle=g;ctx.fillRect(5,110,138,135);
- txt(slotLabel(side),74,68,8,col,'center');
  const EW=evoWidget(ci,side),PC=EW?lookC(ci,evoArr(side)):C;
  if(p){ctx.save();ctx.beginPath();ctx.rect(5,63,138,182);ctx.clip();drawFighter(ctx,PC,68,234,1,poseOf(p),1.42,{shadow:true,gy:234,trail:TRAIL.sel||(TRAIL.sel=[]),atk:isAtk(p),flap:C.fly&&p.act!=='idle'?1:0});ctx.restore()}
+ ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(5,63,138,15);txt(slotLabel(side),74,67,8,col,'center');
  const x=154,R=468,line=y=>{ctx.fillStyle='#1f4a5a';ctx.fillRect(x,y,R-x,1)};
- txt(C.name,x,68,16,'#f0d080');if(EW&&sel.es[side])txt('LEBEN '+Math.round(C.hp*(1+.1*sel.es[side]))+'  SCHADEN +'+sel.es[side]*8+'%',R,72,8,'#7dff9a','right');else txt('LEBEN '+C.hp,R,72,8,'#ff9aa0','right');
- txt(C.title,x,88,8,'#ffffff');txt(C.origin,R,88,8,'#7a9aaa','right');
- line(101);
- ['KRAFT','TEMPO','REICHWEITE','RUESTUNG'].forEach((l,j)=>{const xx=x+(j%2)*160,yy=108+(j>>1)*14;txt(l,xx,yy,8,'#8aa8b4');
+ txt(C.name,x,68,16,'#f0d080');if(EW&&sel.es[side]){txt('LEBEN '+Math.round(C.hp*(1+.1*sel.es[side])),R,72,8,'#7dff9a','right');txt('SCHADEN +'+sel.es[side]*8+'%',R,86,8,'#7dff9a','right')}else txt('LEBEN '+C.hp,R,72,8,'#ff9aa0','right');
+ txt(C.title,x,86,8,'#ffffff');txt(C.origin,x,97,8,'#8aa4b0');
+ line(108);
+ ['KRAFT','TEMPO','REICHWEITE','RUESTUNG'].forEach((l,j)=>{const xx=x+(j%2)*160,yy=112+(j>>1)*12;txt(l,xx,yy,8,'#8aa8b4');
   for(let b=0;b<5;b++){ctx.fillStyle=b<STATS[ci][j]?col:'#1a2a34';ctx.fillRect(xx+88+b*12,yy,10,7)}});
  line(135);
  [['SPEZIAL','#2a7ab0',C.sname.toUpperCase()],sel.gm==='duel'?['ULTI','#b06a10',C.uname]:['SPEZ 2','#7a40b0',S2[ci].n],['PASSIV','#2a8a60',C.passive.toUpperCase()]].forEach(([tag,tc,name],j)=>{const yy=142+j*15;
   ctx.fillStyle=tc;ctx.fillRect(x,yy-2,62,12);txt(tag,x+31,yy,8,'#fff','center',null);txt(name,x+70,yy,8,'#fff')});
  line(187);
  if(sel.gm==='arena')drawArenaOpts(side);else if(EW)drawEvoPick(ci,side);else wrap(C.lore,39).slice(0,5).forEach((l,i)=>txt(l,x,195+i*10,8,'#8aa4b0'))}
-function drawStage(){const slots=lobbySlots().filter(s=>sel.present[s]),n=slots.length,xs=n===1?[180]:n===2?[110,270]:[70,185,300],gy=202,k=n===3?1.15:1.32;
- ctx.fillStyle='rgba(2,16,28,.6)';ctx.fillRect(4,62,472,184);ctx.strokeStyle='#1f4a5a';ctx.strokeRect(4.5,62.5,471,183);
- const g=ctx.createRadialGradient(220,gy,10,220,gy,220);g.addColorStop(0,'rgba(95,232,255,.16)');g.addColorStop(1,'rgba(95,232,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(220,gy+2,215,22,0,0,7);ctx.fill();
- if(sel.ctrl==='online'&&n<3)txt('Warte auf weitere Spieler  -  CODE '+NET.code,W/2,68,8,'#9fe8ff','center');
- else txt(sel.ctrl==='online'?(NET.role==='host'?'Alle da! Tippe START':'Warte auf den Host...'):'Gleich geht es los...',W/2,68,8,'#9fe8ff','center');
- slots.forEach((s,i)=>{const x=xs[i],ci=sel.c[s];ell(ctx,x,gy+1,26,5,'rgba(255,215,120,.15)');
-  if(sel.lock[s])drawWaitChar(ci,x,gy,tick-(sel.lt[s]||0),k);else{ctx.save();ctx.globalAlpha=.4;drawFighter(ctx,CHARS[ci],x,gy,1,poseOf({act:'idle',at:tick,ground:true,ci}),k,{});ctx.restore()}
-  txt(slotLabel(s),x,gy+6,8,PCOL[s],'center');txt(CHARS[ci].short,x,gy+16,8,'#fff','center');
-  txt(sel.lock[s]?'BEREIT!':'WAEHLT...',x,gy+26,8,sel.lock[s]?'#f0d080':'#7a9aaa','center');
-  if(sel.gm==='waves')txt('REKORD '+recTxt(recFor(s,sel.diff)),x,gy+35,8,'#ffd040','center');
-  else if(sel.gm==='arena'&&AMODES[sel.am].k!=='ffa')txt('TEAM '+TNM[sel.tm[s]],x,gy+35,8,TCOL[sel.tm[s]],'center');
-  else if(sel.evoOn&&sel.es[s])txt(EVO[ci][sel.es[s]-1][sel.eb[s][sel.es[s]-1]].n,x,gy+35,8,'#c080ff','center')});
- drawDJ(430,gy)}
 function drawSelect(){
- drawBG();ctx.fillStyle='rgba(2,12,22,.62)';ctx.fillRect(-OX,0,CW,H);
+ if(sel.wsel){drawWorlds();meldung(150);return}
+ uiBG(.6);
  const online=sel.ctrl==='online',me=mySlot(),ps=pickerSide();
  const title={bots:'3 GEGEN 3 - GEGEN BOTS',solo:'WELLEN-MODUS - SOLO',cpu:'DUELL - GEGEN CPU',local:'DUELL - 2 SPIELER',online:'ONLINE-LOBBY'}[sel.ctrl];
  txt(title,6,3,8,'#f0d080');
- if(online){txt('CODE: '+NET.code,300,3,8,'#fff2c0','right');btn(306,1,48,12,'TEILEN',false);txt({waves:'WELLEN',duel:'DUELL',arena:'3 GEGEN 3'}[sel.gm],112,3,8,'#9fe8ff')}
+ if(online){txt('CODE: '+NET.code,300,3,8,'#fff2c0','right');btn(306,0,66,15,'TEILEN',false);txt({waves:'WELLEN',duel:'DUELL',arena:'3 GEGEN 3'}[sel.gm],112,3,8,'#9fe8ff')}
  if(sel.gm==='waves'&&!online){const r=REC[sel.diff];txt('REKORD '+DIFF[sel.diff].n+': '+recTxt(r),474,3,8,'#ffd040','right')}
  for(let i=0;i<NCH();i++){const x=PX(i),y=16,C=CHARS[i],front=i===sel.c[ps];const g=ctx.createLinearGradient(0,y,0,y+42);g.addColorStop(0,front?'#1a5a74':'#0e3a50');g.addColorStop(1,'#04121c');ctx.fillStyle=g;ctx.fillRect(x,y,37,42);
   ctx.save();ctx.beginPath();ctx.rect(x,y,37,42);ctx.clip();const k=.95,gy=y+5+50*C.scale*k;
@@ -337,21 +273,20 @@ function drawSelect(){
   ctx.strokeStyle=i===sel.desc?'#9fe8ff':'#2a5a6a';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,36,41);
   lobbySlots().forEach((s,j)=>{if(!sel.present[s]||sel.c[s]!==i)return;ctx.strokeStyle=PCOL[s];ctx.lineWidth=2;const o=j*2;ctx.strokeRect(x+1+o,y+1+o,35-o*2,40-o*2);
    if(lobbySlots().length>1)txt('P'+(s+1)+(sel.lock[s]?'+':''),x+3+o,y+3+j*9,8,PCOL[s])})}
- if(sel.wsel)drawWorlds();else if(stageMode())drawStage();else drawDetail(sel.desc,ps);
- btn(6,250,80,16,'ZURUECK',false);
+ if(stageMode())drawStage();else drawDetail(sel.desc,ps);
+ btn(6,250,80,18,'ZURUECK',false);
  const host=NET.role==='host',diffBtn=sel.gm==='waves'&&(sel.ctrl==='solo'||host);
- if(online&&host)btn(92,250,110,16,'MODUS: '+{waves:'WELLEN',duel:'DUELL',arena:'3 GEG. 3'}[sel.gm],false);
- if(diffBtn){const bx=online?208:150;btn(bx,250,180,16,'',false);txt('STUFE: '+DIFF[sel.diff].n,bx+90,254,8,DIFF[sel.diff].c,'center')}
- else if(online&&sel.gm==='waves')txt('STUFE: '+DIFF[sel.diff].n,W/2,254,8,DIFF[sel.diff].c,'center');
- else if(sel.gm==='arena')txt('3 GEGEN 3: '+AMODES[sel.am].s+(AMODES[sel.am].k==='ffa'?'':'  -  TEAM '+TNM[sel.tm[me]]),W/2,254,8,'#9fe8ff','center');
- else if(sel.gm==='duel'&&(!online||host)){const bx=online?208:150;btn(bx,250,180,16,'',false);txt('ENTWICKLUNGEN: '+(sel.evoOn?'AN':'AUS'),bx+90,254,8,sel.evoOn?'#c080ff':'#7a9aaa','center')}
- else if(online&&sel.gm==='duel'&&sel.evoOn)txt('ENTWICKLUNGEN: AN',W/2,254,8,'#c080ff','center');
- else if(online)txt(NET.status&&!NET.status.startsWith('Verbunden')?NET.status:'Host waehlt Modus',W/2,254,8,'#7a9aaa','center');
- else txt(sel.ctrl==='local'?'P1: A/D + F    P2: PFEILE + ,':'Tippen = waehlen, nochmal = bereit',W/2,254,8,'#7a9aaa','center');
+ if(online&&host)btn(92,250,110,18,'MODUS: '+{waves:'WELLEN',duel:'DUELL',arena:'3 GEG. 3'}[sel.gm],false);
+ if(diffBtn){const bx=online?208:150;btn(bx,250,180,18,'',false);txt('STUFE: '+DIFF[sel.diff].n,bx+90,255,8,DIFF[sel.diff].c,'center')}
+ else if(online&&sel.gm==='waves')txt('STUFE: '+DIFF[sel.diff].n,W/2,255,8,DIFF[sel.diff].c,'center');
+ else if(sel.gm==='arena')txt(AMODES[sel.am].s+(AMODES[sel.am].k==='ffa'?'':' - TEAM '+TNM[sel.tm[me]]),online&&host?298:W/2,255,8,'#9fe8ff','center');
+ else if(sel.gm==='duel'&&(!online||host)){const bx=online?208:150;btn(bx,250,180,18,'',false);txt('ENTWICKLUNGEN: '+(sel.evoOn?'AN':'AUS'),bx+90,255,8,sel.evoOn?'#c080ff':'#7a9aaa','center')}
+ else if(online&&sel.gm==='duel'&&sel.evoOn)txt('ENTWICKLUNGEN: AN',W/2,255,8,'#c080ff','center');
+ else if(online)txt(NET.status&&!NET.status.startsWith('Verbunden')?NET.status:'Host waehlt Modus',W/2,255,8,'#7a9aaa','center');
+ else txt(sel.ctrl==='local'?'P1: A/D + F    P2: PFEILE + ,':'Tippen = waehlen, nochmal = bereit',W/2,255,8,'#7a9aaa','center');
  const ml=sel.lock[me],rl=online&&host&&ml?'START':ml&&sel.ctrl!=='local'?'BEREIT X':'BEREIT';
- if(sel.wsel){const can=!online||host;if(can)btn(394,250,80,16,'START',true)}
- else btn(394,250,80,16,rl,rl==='START'?canStart():!ml,rl==='START'&&!canStart());
- if(online&&host&&NET.status&&!NET.status.startsWith('Raum offen'))txt(NET.status,W/2,40,8,'#ff9a80','center');
- if(toast&&toast.l>0){ctx.fillStyle='rgba(60,10,20,.88)';ctx.fillRect(80,150,320,16);txt(toast.t,W/2,154,8,'#ffb0b0','center')}
+ btn(394,250,80,18,rl,rl==='START'?canStart():!ml,rl==='START'&&!canStart());
+ if(online&&host&&NET.status&&!NET.status.startsWith('Raum offen')){ctx.fillStyle='rgba(40,10,10,.92)';ctx.fillRect(-OX,44,CW,14);txt(NET.status,W/2,47,8,'#ffb0a0','center')}
+ meldung(150)
 }
 
