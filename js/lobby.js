@@ -64,7 +64,8 @@ function openLobby(ctrl,keep){
  scene='select';G=null;parts=[];texts=[];fxs=[];
  if(keep&&sel&&sel.ctrl===ctrl){sel.lock=[false,false,false];sel.st=0;sel.wsel=false;sel.cpu=0;sel.mine=0;if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});return}
  const c=[0,ctrl==='cpu'?5:1,2];
- sel={ctrl,gm:ctrl==='bots'?'arena':ctrl==='cpu'||ctrl==='local'?'duel':'waves',am:0,tm:[0,1,0],present:[true,ctrl==='cpu'||ctrl==='local',false],c,lock:[false,false,false],pv:c.map(mkPrev),desc:0,st:0,cpu:0,mine:0,diff:1,lt:[0,0,0],recs:[null,null,null],ct:0,world:0,wsel:false,evoOn:false,es:[0,0,0],eb:[[0,0,0,0],[0,0,0,0],[0,0,0,0]]};
+ sel={ctrl,gm:ctrl==='bots'?'arena':ctrl==='cpu'||ctrl==='local'?'duel':'waves',am:0,tm:[0,1,0],present:[true,ctrl==='cpu'||ctrl==='local',false],c,lock:[false,false,false],pv:c.map(mkPrev),desc:0,st:0,cpu:0,mine:0,diff:1,lt:[0,0,0],recs:[null,null,null],ct:0,world:0,wsel:false,v3:false,mp:0,evoOn:false,es:[0,0,0],eb:[[0,0,0,0],[0,0,0,0],[0,0,0,0]]};
+ if(k3an()&&K3D.webgl()&&NET.role!=='guest'){sel.v3=store.get('davud_ar3d')==='1';sel.mp=clamp(+store.get('davud_armp')|0,0,K3D.MAPS.length-1)}
  if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});
 }
 const PX=i=>6+i*39,NCH=()=>CHARS.length;
@@ -79,7 +80,7 @@ function arCfg(){const hum=[0,1,2].map(s=>!!sel.present[s]),c=[],tm=[],cnt=[0,0]
  const used=new Set(c.filter(v=>v!=null));
  for(let s=0;s<6;s++){if(s<3&&hum[s])continue;const free=CHARS.map((_,i)=>i).filter(i=>!used.has(i)),ci=free.length?free[Math.random()*free.length|0]:Math.random()*NCH()|0;used.add(ci);c[s]=ci;
   if(ffa)tm[s]=s;else{const t=cnt[0]<=cnt[1]?0:1;tm[s]=t;cnt[t]++}}
- return{am:sel.am,wd:sel.world,df:sel.diff,c,tm,hum:[...hum,false,false,false]}}
+ return{am:sel.am,...(sel.v3?{v3:true,mp:sel.mp}:null),wd:sel.world,df:sel.diff,c,tm,hum:[...hum,false,false,false]}}
 function doStart(){
  if(sel.gm==='arena'){sel.wsel=false;const cfg=arCfg();if(NET.role==='host')sendAll({t:'start',gm:'arena',cfg});startArena(cfg);return}
  if(sel.gm==='waves'){sel.wsel=false;if(NET.role==='host')sendAll({t:'start',gm:'waves',c:sel.c,pr:sel.present,df:sel.diff,wd:sel.world});startWaves(sel.c,sel.present.slice(),sel.diff,sel.world)}
@@ -260,12 +261,33 @@ function drawEvoPick(ci,side){const x=EVB.x,es=sel.es[side];txt('FORM',x,EVB.sy+
   txt(EVB.lab[t+1],bx+4,by+3,8,'#9a8ab8');txt(E.n,bx+40,by+3,8,'#fff');txt('<>',bx+148,by+3,8,gc,'right')}}
 const ARO=[192,206,220,234];
 function arCan(){return sel.ctrl!=='online'||NET.role==='host'}
-function stepArenaPick(side){if(sel.gm!=='arena'||sel.lock[side]||sel.wsel)return;let ch=0;const x=154;
+// 3D-Ansicht: waehlbar, wenn freigegeben (K3D.an); Gaeste sehen die Wahl des Hosts auch ohne Freigabe
+function k3an(){return typeof K3D!=='undefined'&&K3D.an()}
+const ar3Rows=()=>k3an()||sel.v3;
+// Reihen der 3D-Fassung: y, x, Breite (zwei halbe Spalten teilen sich eine Zeile)
+const AR3={am:[190,154,314],tm:[212,154,155],df:[212,313,155],v3:[223,154,155],gq:[223,313,155],mp:[234,154,314]};
+function stepArena3D(side){let ch=0;const hit=(k,code)=>{const[y,x,w]=AR3[k];return clickR(x,y-1,w,11)||anyP([code])},can=arCan();
+ if(can&&hit('am','KeyQ')){sel.am=(sel.am+1)%3;ch=1}
+ if(AMODES[sel.am].k!=='ffa'&&hit('tm','KeyT')){sel.tm[side]^=1;ch=1;syncPick(side)}
+ if(can&&hit('df','KeyE')){sel.diff=(sel.diff+1)%3;ch=1}
+ if(can&&hit('v3','KeyV')){if(!sel.v3&&!K3D.webgl())say('3D geht auf diesem Geraet nicht');else{sel.v3=!sel.v3;store.set('davud_ar3d',sel.v3?'1':'0');ch=1}}
+ if(sel.v3&&can&&hit('mp','KeyK')){sel.mp=(sel.mp+1)%K3D.MAPS.length;store.set('davud_armp',String(sel.mp));ch=1}
+ if(sel.v3&&hit('gq','KeyG')){K3D.setQuality(K3D.quality()?0:1);sfx('tick')}
+ if(ch){sfx('tick');broadcastLobby()}}
+function drawArena3D(side){const M=AMODES[sel.am],ffa=M.k==='ffa',can=arCan(),q=K3D.quality();
+ const row=(k,code,l,v,c,on,vx)=>{const[y,x,w]=AR3[k];ctx.fillStyle=on?'#10283a':'#0a1a26';ctx.fillRect(x,y-1,w,10);txt(l,x+4,y,8,'#8aa8b4');txt(v,x+vx,y,8,c);if(on)txt(TOUCH.on?'<>':'['+code+']',x+w-3,y,8,'#5a7a8a','right')};
+ row('am','Q','SPIELMODUS',M.n,'#f0d080',can,92);txt(sel.v3?K3D.MAPS[sel.mp].d:M.d,158,202,6,'#9ab8c4');
+ if(ffa)row('tm','T','TEAM','KEINS','#7a9aaa',false,44);else row('tm','T','TEAM',TNM[sel.tm[side]],TCOL[sel.tm[side]],true,44);
+ row('df','E','BOTS',DIFF[sel.diff].n,DIFF[sel.diff].c,can,44);
+ row('v3','V','ANSICHT',sel.v3?'3D':'2D',sel.v3?'#7dff9a':'#fff',can,68);
+ if(sel.v3){row('gq','G','GRAFIK',q?'HOCH':'NIEDRIG','#9fe8ff',true,60);row('mp','K','KARTE',K3D.MAPS[sel.mp].n,'#f0d080',can,92)}}
+function stepArenaPick(side){if(sel.gm!=='arena')return;if(sel.v3&&!sel.pre3&&typeof A3D!=='undefined'&&A3D.preload){sel.pre3=1;A3D.preload()}
+ if(sel.lock[side]||sel.wsel)return;if(ar3Rows())return stepArena3D(side);let ch=0;const x=154;
  if(arCan()&&(clickR(x,ARO[0]-2,314,12)||anyP(['KeyQ']))){sel.am=(sel.am+1)%3;ch=1}
  if(AMODES[sel.am].k!=='ffa'&&(clickR(x,ARO[2]-2,314,12)||anyP(['KeyT']))){sel.tm[side]^=1;ch=1;syncPick(side)}
  if(arCan()&&(clickR(x,ARO[3]-2,314,12)||anyP(['KeyE']))){sel.diff=(sel.diff+1)%3;ch=1}
  if(ch){sfx('tick');broadcastLobby()}}
-function drawArenaOpts(side){const x=154,R=468,M=AMODES[sel.am],ffa=M.k==='ffa',can=arCan();
+function drawArenaOpts(side){if(ar3Rows())return drawArena3D(side);const x=154,R=468,M=AMODES[sel.am],ffa=M.k==='ffa',can=arCan();
  const row=(y,l,v,c,on)=>{ctx.fillStyle=on?'#10283a':'#0a1a26';ctx.fillRect(x,y-2,R-x,12);txt(l,x+4,y,8,'#8aa8b4');txt(v,x+96,y,8,c);if(on)txt('<>',R-4,y,8,'#5a7a8a','right')};
  row(ARO[0],'SPIELMODUS',M.n,'#f0d080',can);txt(M.d,x+4,ARO[1],8,'#9ab8c4');
  if(ffa)txt('Alle 6 Helden kaempfen gegeneinander',x+4,ARO[2],8,'#7a9aaa');else row(ARO[2],'DEIN TEAM',TNM[sel.tm[side]],TCOL[sel.tm[side]],true);

@@ -51,7 +51,7 @@ const K3D=(()=>{
  const cl=(v,a,b)=>v<a?a:v>b?b:v;
  const K={CX,CY,LV,YS,M:null,
   // Freigabe-Schalter: solange false, ist der 3D-Modus nur mit ?3d=1 in der Adresse waehlbar (fuer sichere Zwischenstaende)
-  frei:false,
+  frei:true,
   an(){return K.frei||/[?&]3d=1/.test(location.search)},
   // Kartenliste fuer das Menue: [{id,n,d}]
   MAPS:RAW.map(R=>({id:R.id,n:R.n,d:R.d})),
@@ -70,11 +70,10 @@ const K3D=(()=>{
   rampAt(x,y){const M=K.M,n=M.rp[K.idx(x,y)];return n<0?null:M.ramps[n]},
   // true = feste Wand oder ausserhalb der Karte (zerstoerbare Mauern stehen NICHT hier, sondern in Wv.wl)
   solid(x,y){return!K.inside(x,y)||K.M.sol[K.idx(x,y)]===1},
-  // VERALTET, nur noch bis arena3d.js auf view() umgestellt ist:
-  flip(V,slot){const p=V&&V.P&&V.P[slot];return!!(p&&V.am!=='ffa'&&p.team===1)},
   // Blickrichtung der Kamera UND der Steuerung (ersetzt flip): die eigene Basis liegt immer unten im Bild.
   //  1 = Blau: Bild-oben ist +x, Bild-rechts ist +y   -1 = Rot: Bild-oben ist -x, Bild-rechts ist -y   0 = FFA: wie im 2D-Modus
-  view(V,slot){const p=V&&V.P&&V.P[slot];return!p||V.am==='ffa'?0:p.team===1?-1:1},
+  // Faellt 3D aus (2D-Notbild), wird auch die Steuerung nicht gedreht.
+  view(V,slot){const p=V&&V.P&&V.P[slot];if(typeof A3D!=='undefined'&&(A3D.lost||A3D.state()===-1))return 0;return!p||V.am==='ffa'?0:p.team===1?-1:1},
   // Bild-Richtung (sx nach rechts, sy nach unten) in Spiel-Richtung [ax,ay] und zurueck. v = K3D.view(...)
   toWorld(v,sx,sy){return v===1?[-sy,sx]:v===-1?[sy,-sx]:[sx,sy]},
   toView(v,ax,ay){return v===1?[ay,-ax]:v===-1?[-ay,ax]:[ax,ay]},

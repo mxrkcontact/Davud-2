@@ -2,7 +2,7 @@
 
 Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht eine riesige Bestie im Hintergrund und kämpft denselben Kampf mit.
 
-**Spielen:** https://mxrkcontact.github.io/Dreamland/
+**Spielen:** https://mxrkcontact.github.io/Davud-2/
 
 ## Steuerung
 | | Laufen | Springen | Blocken | Leicht | Schwer | Spezial | Ultimate |
@@ -61,6 +61,18 @@ Im Menü **3 GEGEN 3 (BOTS)** oder online in der Party (Host: MODUS → 3 GEG. 3
 - **Jeder gegen jeden:** wer zuerst 10 Kills hat
 
 Schräge 3D-Kamera, zerstörbare Kisten, magisches Ei (gibt einen kleinen Begleiter), Items für Mörser und Bogenturm (**B** zum Aufstellen).
+
+### 3D-Ansicht
+In den 3-gegen-3-Optionen **ANSICHT** auf **3D** stellen (Taste **V**), dann **KARTE** (**K**) und **GRAFIK** (**G**) wählen. Online legt der Host Ansicht und Karte fest.
+
+| Karte | Aufbau |
+|---|---|
+| Tempelhof | Erhöhte Mitte mit vier Treppen, das Ei liegt oben auf dem Plateau |
+| Aschenschmiede | Zwei hohe Wehrgänge, dazwischen eine Grube mit Steg, die Eier liegen unten |
+
+- **Höhen:** Hoch geht es nur über Treppen, runterspringen geht überall. Nahkampf trifft nur auf etwa gleicher Höhe, Fernangriffe nach unten fliegen 15 % weiter.
+- **Deckung:** Mauern halten Geschosse auf und lassen sich zerstören. Der Mörser schießt darüber.
+- **Fässer** explodieren und verletzen alle in der Nähe, auch das eigene Team.
 
 ## Zweite Spezialattacke (J)
 Morvak: Heiliger Sprung · Brakk: Felswurf · Vorgath: Kettenhaken · Kael: Rauchbombe · Ulric: Frostfalle · Malachar: Seelensauger · Lyra: Dolchfächer · Seraphine: Zuflucht
