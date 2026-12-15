@@ -1,4 +1,4 @@
-// Davud 3 - 3D-Karten fuer 3 gegen 3: Kartendaten, Hoehen und gemeinsame Schnittstelle
+// Fallen Thrones - 3D-Karten fuer 3 gegen 3: Kartendaten, Hoehen und gemeinsame Schnittstelle
 // =====================================================================================
 // FESTE GRUNDLAGE: Spiel-Logik (arena_hoehen.js) und 3D-Bild (arena3d.js) lesen hier nur.
 // Einheiten: Spiel-Einheiten wie im 2D-Modus (x nach rechts, y nach unten/vorn).

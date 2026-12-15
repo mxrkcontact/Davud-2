@@ -1,4 +1,4 @@
-// Davud 3 - Figuren zeichnen: Skelett, Waffen, Koepfe, drawFighter
+// Fallen Thrones - Figuren zeichnen: Skelett, Waffen, Koepfe, drawFighter
 // ---------------------------------------------------------- CHARAKTER-RENDERING (volle Koerper)
 // Koerperbau: Standardwerte. Helden haben in CHARS ein eigenes "body" (Beinlaenge, Schulterbreite, Dicke ...)
 const BD0={lu:11,ll:11,T:17,au:9,al:9,nk:5.5,hr:4.7,sw:6,ww:4.4,hw:4.8,ch:1,belly:0,at:3.8,af:3.4,lt:4.6,lf:4,ft:2.8};

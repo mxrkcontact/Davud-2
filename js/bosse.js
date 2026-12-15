@@ -1,4 +1,4 @@
-// Davud 3 - HD-Bosse: Leviathan, Ignaroth, Eiswyrm, Magmatitan, Frostriese, Lichkoenig, Arachna
+// Fallen Thrones - HD-Bosse: Leviathan, Ignaroth, Eiswyrm, Magmatitan, Frostriese, Lichkoenig, Arachna
 // Reine Optik: jeder Boss hat eine eigene Zeichnung, eigene Animationen und einen eigenen Schlag-Effekt.
 // Die Zeichnungen haengen sich ueber HDMON ein (siehe hd.js), die alten bleiben fuer den Vergleich (F2) erhalten.
 // Alle Animationen lesen nur Werte, die auch Online-Mitspieler bekommen (m.bm, m.act, Geschosse), damit sie ueberall gleich aussehen.

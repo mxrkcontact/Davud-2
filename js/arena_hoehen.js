@@ -1,4 +1,4 @@
-// Davud 3 - 3D-Karten im 3 gegen 3: Hoehen-Regeln, zerstoerbare Mauern, Faesser, Wegfindung der Bots
+// Fallen Thrones - 3D-Karten im 3 gegen 3: Hoehen-Regeln, zerstoerbare Mauern, Faesser, Wegfindung der Bots
 // Gehoert zur Spiel-Logik. Liest die Karten aus karten3d.js (K3D). Alles hier wirkt NUR, wenn Wv.v3 wahr ist.
 // Aufgerufen aus arena.js (H3....); Funktionen aus wellen.js werden am Dateiende von aussen umwickelt.
 Object.assign(MT,{mauer:{n:'Mauer',r:10,h:26,k:'mauer',boss:true},fass:{n:'Fass',r:9,h:20,k:'fass',boss:true}});
@@ -169,7 +169,7 @@ const H3=(()=>{
   for(const p of V.P)if(p&&!p.down&&!(p.invis>0&&me&&p.team!==me.team)){dot(p.x,p.y,2.2,arCol(p));if(p===me){const[a,b]=at(p.x,p.y);ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(a,b,3.5,0,7);ctx.stroke()}}
   return Y+h}
  // ---------------------------------------------------------- NOTBILD ohne WebGL: Waende, Mauern, Faesser im alten Schraegbild
- function flat(L){const V=Wv,P=AP[V.world],M=K3D.M;for(const w of M.walls)L.push({y:w.y+w.h/2,f:()=>aBox(w.x,w.y,w.w,w.h,w.ht,shade(P.w,.2),P.w,P.wd)});
+ function flat(L){const V=Wv,M=K3D.M;for(const w of M.walls)L.push({y:w.y+w.h/2,f:()=>wandZ(V.world|0,w)});
   for(const w of V.wl)if(w.hp>0)L.push({y:w.y+w.h/2,f:()=>{aBox(w.x,w.y,w.w,w.h,w.ht,'#b0a494','#8a7e70','#5a5048');if(w.flash>0)w.flash--}});for(const b of V.bar)if(b.hp>0)L.push({y:b.y+6,f:()=>{aBox(b.x,b.y,14,12,20,'#d03018','#8a3a20','#5a2010');if(b.flash>0)b.flash--}})}
  function floor(){const M=K3D.M;ctx.save();for(let y=0;y<M.ny;y++){let a=0;for(let x=1;x<=M.nx;x++){const k=y*M.nx+a,c=k=>M.rp[k]>=0?9:M.lv[k];if(x<M.nx&&c(y*M.nx+x)===c(k))continue;const t=c(k);if(t){const y0=y*16,y1=y0+16,p=pj(a*20,y0),q=pj(x*20,y0),r=pj(x*20,y1),s=pj(a*20,y1);if(r.y>-5&&p.y<H+5)qd(p,q,r,s,t===9?'rgba(220,180,80,.3)':t===2?'rgba(255,255,255,.26)':'rgba(255,255,255,.12)')}a=x}}ctx.restore()}
  return Object.assign(ctxv,{hz,init,place,hero,fall,steer,lvl,targets,canHit,hitWall,broke,boom,world,free,egg,bot,mini,flat,floor,way,walk,los,nav,bl,objAt,field})})();

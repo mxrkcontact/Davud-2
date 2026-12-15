@@ -1,4 +1,4 @@
-// Davud 3 - Titanen (Bestien) und Hintergruende
+// Fallen Thrones - Titanen (Bestien) und Hintergruende
 // ---------------------------------------------------------- TITANEN (Duell-Hintergrund)
 const pl=(c,pts,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const p of pts)c.lineTo(p[0],p[1]);c.closePath();c.fill()};
 const el=(c,x,y,rx,ry,r,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,r,0,7);c.fill()};
@@ -83,7 +83,7 @@ function bWolf(c,b,st,T){
 const BEASTFN={dragon:bDragon,trex:bTrex,trike:bTrike,serpent:bSerpent,wolf:bWolf};
 const HDL=typeof HD!=='undefined'?HD.L:1; // HD-Probe: Kulissen und Bestien in mehrfacher Aufloesung vorrendern
 const BL=document.createElement('canvas');BL.width=W*HDL;BL.height=H*HDL;BL._ss=HDL;const bctx=BL.getContext('2d');
-function renderBeasts(list,alpha){
+function renderBeasts(list,alpha,ton='rgba(10,60,90,.42)'){
  bctx.setTransform(HDL,0,0,HDL,0,0);bctx.clearRect(0,0,W,H);const fx=[];
  for(const it of list){const{b,x,gy,f,st,k}=it;bctx.save();bctx.translate(x,gy);bctx.scale(f*k,k);
   if(b.type==='dragon')bctx.translate(0,-st.air*45);else bctx.rotate(-st.air*.15);
@@ -91,7 +91,7 @@ function renderBeasts(list,alpha){
   const M=bctx.getTransform(),r=BEASTFN[b.type](bctx,b,st,tick+(it.seed||0));bctx.restore();
   const tp=p=>{const q=M.transformPoint(new DOMPoint(p[0],p[1]));return{x:q.x/HDL,y:q.y/HDL}};
   fx.push({b,eye:tp(r.eye),mouth:tp(r.mouth),chest:tp(r.chest),st,k,f})}
- bctx.globalCompositeOperation='source-atop';bctx.fillStyle='rgba(10,60,90,.42)';bctx.fillRect(0,0,W,H);bctx.globalCompositeOperation='source-over';
+ bctx.globalCompositeOperation='source-atop';bctx.fillStyle=ton;bctx.fillRect(0,0,W,H);bctx.globalCompositeOperation='source-over';
  ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(BL,0,0);ctx.restore();
  for(let i=0;i<fx.length;i++){const e=fx[i],o=fx[1-i];
   if(e.st.br>.05){const tgt=o?o.chest:{x:e.mouth.x+e.f*240,y:e.mouth.y+20};
@@ -114,57 +114,50 @@ function beastTarget(F,side){let l=0,j=0,r=0,d=0,br=0;
  return{l,j,r,d,br,air:F.y===undefined?0:clamp((GROUND-F.y)/60,0,1)}}
 function lerpBS(bs,t){for(const k in t)bs[k]+=(t[k]-bs[k])*(k==='d'?.04:.22)}
 
-// ---------------------------------------------------------- ATLANTIS-KULISSEN
+// ---------------------------------------------------------- KULISSEN-WERKZEUG (Karten in welten.js und welten_duell.js)
 function mkLayer(fn){const b=document.createElement('canvas');b.width=660*HDL;b.height=H*HDL;b._ss=HDL;const g=b.getContext('2d');g.scale(HDL,HDL);g.translate(90,0);fn(g);return b}
 let seed=7;const sr=()=>(seed=(seed*16807)%2147483647)/2147483647;
-function rays(g,n,top,bot){for(let i=0;i<n*1.4;i++){const x=sr()*660-90,w=10+sr()*30,sk=40+sr()*60;g.fillStyle=`rgba(170,235,255,${.03+sr()*.04})`;g.beginPath();g.moveTo(x,top);g.lineTo(x+w,top);g.lineTo(x+w+sk+30,bot);g.lineTo(x+sk-10,bot);g.closePath();g.fill()}}
 function coral(g,x,y,len,a,d,col){if(!d)return;const x2=x+Math.sin(a)*len,y2=y-Math.cos(a)*len;g.strokeStyle=col;g.lineWidth=d*.9;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();coral(g,x2,y2,len*.75,a-.5,d-1,col);coral(g,x2,y2,len*.7,a+.45,d-1,col)}
-const BGF=mkLayer(g=>{
- const gr=g.createLinearGradient(0,0,0,GROUND);gr.addColorStop(0,'#03213a');gr.addColorStop(.5,'#06405e');gr.addColorStop(1,'#0b5b72');g.fillStyle=gr;g.fillRect(-90,0,660,GROUND);
- const sg=g.createRadialGradient(240,-30,10,240,-30,230);sg.addColorStop(0,'rgba(190,250,255,.45)');sg.addColorStop(1,'rgba(190,250,255,0)');g.fillStyle=sg;g.fillRect(-90,0,660,210);
- rays(g,7,0,GROUND);
- g.fillStyle='#0a3550';for(let i=0;i<15;i++){const x=(sr()*660-90),h=40+sr()*50,w=10+sr()*14;g.fillRect(x,190-h,w,h+40);if(sr()<.6){g.beginPath();g.arc(x+w/2,190-h,w/2,Math.PI,0);g.fill()}else{g.beginPath();g.moveTo(x,190-h);g.lineTo(x+w/2,190-h-18);g.lineTo(x+w,190-h);g.fill()}}
- g.fillStyle='#0c3d5a';g.fillRect(186,120,108,100);g.beginPath();g.arc(240,120,40,Math.PI,0);g.fill();g.fillRect(237,56,6,30);
- for(let i=0;i<7;i++){g.fillStyle='#0f4868';g.fillRect(192+i*15,128,6,90)}
- g.fillStyle='#d4b050';g.fillRect(239,34,2,24);g.fillRect(233,40,14,2);[[233,32],[239,28],[245,32]].forEach(([x,y])=>g.fillRect(x,y,2,10));
- for(let i=0;i<30;i++){g.fillStyle=sr()<.5?'#5fe8ff':'#ffd070';g.fillRect((sr()*660-90)|0,110+sr()*80|0,2,2)}
- g.fillStyle='#0b3a4c';g.beginPath();g.moveTo(-90,GROUND);let y=196;for(let x=-90;x<=W+90;x+=8){y=clamp(y+(sr()-.5)*8,186,206);g.lineTo(x,y)}g.lineTo(W+90,GROUND);g.fill();
-});
-const BGN=mkLayer(g=>{
- g.fillStyle='#0d3442';g.beginPath();g.moveTo(-90,GROUND);let y=212;for(let x=-90;x<=W+90;x+=8){y=clamp(y+(sr()-.5)*6,204,220);g.lineTo(x,y)}g.lineTo(W+90,GROUND);g.fill();
- for(const[cx,h]of[[110,46],[372,34],[300,22],[-40,30],[528,40]]){g.fillStyle='#1d5466';g.fillRect(cx-7,GROUND-h,14,h);g.fillStyle='#2c6a7e';for(let i=0;i<3;i++)g.fillRect(cx-5+i*4,GROUND-h,1,h);g.fillStyle='#163f4e';g.fillRect(cx-9,GROUND-h-3,18,4)}
- coral(g,62,GROUND,10,-.1,4,'#c8466a');coral(g,170,GROUND,8,.1,4,'#e07a3a');coral(g,330,GROUND,9,-.05,4,'#a050c0');coral(g,420,GROUND,11,.08,4,'#d05a7a');coral(g,-62,GROUND,9,.1,4,'#e07a3a');coral(g,510,GROUND,10,-.1,4,'#c8466a');coral(g,552,GROUND,7,.05,3,'#a050c0');
- g.fillStyle='#173a48';g.fillRect(-90,GROUND,660,H-GROUND);g.fillStyle='#b08a3a';g.fillRect(-90,GROUND,660,1);
- for(let r=0;r<4;r++){const yy=GROUND+2+r*9;g.fillStyle='#22505e';g.fillRect(-90,yy,660,1);g.fillStyle='#0d2834';for(let x=-98+(r%2)*14;x<W+90;x+=28)g.fillRect(x,yy+1,1,8)}
- for(const px of[24,456]){g.fillStyle='#1f4f60';g.fillRect(px-5,198,10,GROUND-198);g.fillStyle='#2f6a7c';g.fillRect(px-5,198,2,GROUND-198);g.fillStyle='#b08a3a';g.fillRect(px-8,194,16,4)}
-});
-const ARN=mkLayer(g=>{
- const gr=g.createLinearGradient(0,0,0,100);gr.addColorStop(0,'#04243c');gr.addColorStop(1,'#0a4a62');g.fillStyle=gr;g.fillRect(-90,0,660,100);rays(g,5,0,100);
- g.fillStyle='#b08a3a';g.fillRect(-90,12,660,3);g.fillStyle='#1d5a70';g.fillRect(-90,15,660,7);
- for(let x=-98;x<W+90;x+=36){if(x>196&&x<276)continue;g.fillStyle='#2a6e84';g.fillRect(x,22,12,64);g.fillStyle='#4a96ac';g.fillRect(x+2,22,2,64);g.fillStyle='#1a4e62';g.fillRect(x+9,22,3,64);g.fillStyle='#b08a3a';g.fillRect(x-2,20,16,3);g.fillRect(x-2,85,16,3)}
- g.fillStyle='#b08a3a';g.fillRect(206,24,68,4);g.fillStyle='#03101a';g.beginPath();g.moveTo(213,98);g.lineTo(213,50);g.arc(240,50,27,Math.PI,0);g.lineTo(267,98);g.fill();
- g.fillStyle='rgba(95,232,255,.7)';for(let i=0;i<5;i++)g.fillRect(222+i*8,38-Math.abs(i-2)*3,3,3);
- for(let i=0;i<3;i++){g.fillStyle=i%2?'#2a6274':'#357488';g.fillRect(-90,88+i*3,660,3)}
- let yy=97,h=9,row=0;while(yy<H){const off=(row%2)*12;for(let x=-120+off;x<W+90;x+=24){g.fillStyle=((x+24-off)/24+row)%2?'#1f4b5c':'#1b4352';g.fillRect(x,yy,24,h);g.fillStyle='#143a48';g.fillRect(x,yy,1,h)}g.fillStyle='#10303c';g.fillRect(-90,yy,660,1);yy+=h;h=Math.min(16,h+1);row++}
- g.save();g.translate(240,182);g.scale(1,.55);
- g.fillStyle='#b08a3a';g.beginPath();g.arc(0,0,76,0,7);g.fill();g.fillStyle='#174d64';g.beginPath();g.arc(0,0,72,0,7);g.fill();g.strokeStyle='#2a7a92';g.lineWidth=2;for(let r=18;r<70;r+=12){g.beginPath();g.arc(0,0,r,0,7);g.stroke()}
- g.fillStyle='#d4b050';g.fillRect(-2,-46,4,80);g.fillRect(-16,-30,32,4);g.fillRect(-16,-46,4,18);g.fillRect(12,-46,4,18);[[-16,-46],[-2,-50],[12,-46]].forEach(([x,y])=>{g.beginPath();g.moveTo(x-2,y);g.lineTo(x+2,y-9);g.lineTo(x+6,y);g.fill()});g.restore();
- for(const sd of[0,1]){const x=sd?W-14:0;g.fillStyle='#b08a3a';g.fillRect(sd?x-3:x+13,140,3,72);g.fillStyle='#03101a';g.fillRect(x,146,14,64);g.fillStyle='rgba(95,232,255,.6)';g.fillRect(sd?x+2:x+9,170,3,3)}
- coral(g,26,268,10,-.15,4,'#c8466a');coral(g,454,268,11,.12,4,'#a050c0');coral(g,440,112,7,.1,3,'#e07a3a');coral(g,40,112,7,-.1,3,'#d05a7a');
- for(const sd of[0,1]){const x0=sd?W:-90;const wg=g.createLinearGradient(sd?W:0,0,sd?W+90:-90,0);wg.addColorStop(0,'#123c4c');wg.addColorStop(1,'#071c26');g.fillStyle=wg;g.fillRect(x0,96,90,174);g.fillStyle='#b08a3a';g.fillRect(sd?W:-2,96,2,174);for(let yy=110;yy<H;yy+=34){g.fillStyle='#0c2a36';g.fillRect(x0,yy,90,2)}}
- const vg=g.createRadialGradient(240,175,130,240,175,340);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,10,25,.6)');g.fillStyle=vg;g.fillRect(-90,0,660,H);
-});
 const bubbles=[];for(let i=0;i<34;i++)bubbles.push({x:Math.random()*660-90,y:Math.random()*H,vy:rnd(-.7,-.25),r:rnd(.8,2.2),ph:rnd(0,6)});
-const WEEDS=[40,92,198,282,350,438].map(x=>({x,h:16+Math.random()*16}));
-function drawBubbles(){ctx.strokeStyle='rgba(200,245,255,.5)';ctx.lineWidth=.8;for(const b of bubbles){ctx.beginPath();ctx.arc(b.x+Math.sin(tick*.05+b.ph)*1.5,b.y,b.r,0,7);ctx.stroke()}}
-function drawBG(beasts){
- ctx.drawImage(BGF,-90,0);
- if(beasts)renderBeasts(beasts,.85);
- ctx.drawImage(BGN,-90,0);
- for(const w of WEEDS){ctx.strokeStyle='#1f7a5a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w.x,GROUND);for(let i=1;i<=6;i++)ctx.lineTo(w.x+Math.sin(tick*.04+i*.7+w.x)*i*.8,GROUND-i*w.h/6);ctx.stroke()}
- for(const px of[24,456]){const pu=.8+Math.sin(tick*.08+px)*.2,g=ctx.createRadialGradient(px,186,2,px,186,55);g.addColorStop(0,`rgba(95,232,255,${.3*pu})`);g.addColorStop(1,'rgba(95,232,255,0)');ctx.fillStyle=g;ctx.fillRect(px-55,131,110,110);
-  poly(ctx,[{x:px,y:178},{x:px+5,y:188},{x:px,y:194},{x:px-5,y:188}],'#9ff4ff');poly(ctx,[{x:px,y:181},{x:px+2,y:188},{x:px,y:191},{x:px-2,y:188}],'#fff')}
- ctx.save();ctx.globalAlpha=.06;for(let i=0;i<4;i++){const fx=((tick*.18*(i+1)+i*140)%(W+200))-100;ctx.fillStyle='#bff8ff';ctx.beginPath();ctx.ellipse(fx,240+i*6,80,5,0,0,7);ctx.fill()}ctx.restore();
- drawBubbles();
-}
-
+function drawBubbles(){ctx.strokeStyle='rgba(200,245,255,.5)';ctx.lineWidth=.8;ctx.beginPath();for(const b of bubbles){const x=b.x+Math.sin(tick*.05+b.ph)*1.5;ctx.moveTo(x+b.r,b.y);ctx.arc(x,b.y,b.r,0,7)}ctx.stroke()}
+// Material des gefallenen Throns je Welt (gleiche Silhouette wie im Hauptmenue): hell, mittel, dunkel, Umriss, Zierde, Licht
+const KMAT=[{l:'#7fa6b0',m:'#4a727f',d:'#234552',k:'#0a1a22',tr:'#d4b050',gl:'95,232,255'},{l:'#5a5358',m:'#332d32',d:'#1a1519',k:'#080507',tr:'#8a4a2a',gl:'255,110,30'},
+ {l:'#eaf8ff',m:'#9ccbe6',d:'#4f86ae',k:'#17344e',tr:'#ffffff',gl:'190,240,255'},{l:'#8a6a44',m:'#5c4229',d:'#352416',k:'#120b06',tr:'#6a8a3a',gl:'150,255,100'}];
+const KU={
+ // feste Zufallsfolge (nur beim Vorrendern) und fester Zufallswert zu zwei Zahlen (auch je Bild erlaubt)
+ rng:s=>()=>(s=(s*16807)%2147483647)/2147483647,
+ h(a,b=0){let h=Math.imul(a|0,374761393)+Math.imul(b|0,668265263)^0x5bf03635;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296},
+ // Flaeche und Linie aus Punktlisten [[x,y],...]
+ pg(g,p,fill,st,lw=1){g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=lw;g.lineJoin='round';g.stroke()}},
+ li(g,p,c,w=1){g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.stroke()},
+ el(g,x,y,rx,ry,c,a=0){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,a,0,7);g.fill()},
+ lg(g,x0,y0,x1,y1,c){const q=g.createLinearGradient(x0,y0,x1,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q},
+ // weicher Lichtfleck aus einem gemerkten Bildchen (viel billiger als ein Verlauf je Bild)
+ gls:{},gl(g,x,y,r,rgb,a=1,ry=r){let s=KU.gls[rgb];if(!s){s=KU.gls[rgb]=document.createElement('canvas');s.width=s.height=64;const c=s.getContext('2d'),q=c.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,`rgba(${rgb},1)`);q.addColorStop(.35,`rgba(${rgb},.55)`);q.addColorStop(.7,`rgba(${rgb},.14)`);q.addColorStop(1,`rgba(${rgb},0)`);c.fillStyle=q;c.fillRect(0,0,64,64)}
+  const o=g.globalAlpha;g.globalAlpha=o*clamp(a,0,1);g.drawImage(s,x-r,y-ry,r*2,ry*2);g.globalAlpha=o},
+ // kleines vorgerendertes Teil: Ursprung bei (ox,oy)
+ spr(w,h,ox,oy,fn){const b=document.createElement('canvas');b.width=Math.ceil(w*HDL);b.height=Math.ceil(h*HDL);const g=b.getContext('2d');g.scale(HDL,HDL);g.translate(ox,oy);fn(g);b.put=(c,x,y,a=0,k=1,al=1)=>{c.save();c.translate(x,y);if(a)c.rotate(a);if(k!==1)c.scale(k,k);if(al!==1)c.globalAlpha*=al;c.drawImage(b,-ox,-oy,w,h);c.restore()};return b},
+ // links zeichnen und an der Bildmitte gespiegelt wiederholen
+ paar(g,fn){for(const sd of[0,1]){g.save();if(sd){g.translate(W,0);g.scale(-1,1)}fn(g,sd);g.restore()}},
+ // unruhige Hoehenlinie von x0 bis x1
+ grat(r,x0,x1,st,y,lo,hi,j){const p=[];for(let x=x0;x<=x1;x+=st){y=clamp(y+(r()-.5)*j,lo,hi);p.push([x,y])}return p},
+ // Steinbrocken mit heller Oberkante
+ stein(g,x,y,w,h,M,a=0){g.save();g.translate(x,y);g.rotate(a);KU.pg(g,[[-w/2,0],[-w*.42,-h*.8],[-w*.1,-h],[w*.4,-h*.86],[w/2,-h*.1],[w*.3,0]],M.m,M.k,.7);KU.pg(g,[[-w*.42,-h*.8],[-w*.1,-h],[w*.4,-h*.86],[w*.22,-h*.62],[-w*.2,-h*.6]],M.l);KU.pg(g,[[w*.22,-h*.62],[w*.4,-h*.86],[w/2,-h*.1],[w*.3,0]],M.d);g.restore()},
+ // Der gefallene Thron: drei Zacken, die mittlere abgebrochen, 8 Grad gekippt, auf Truemmern. y = Boden, k=1 ist 112 hoch
+ thron(g,x,y,k,wd,f=1){const M=KMAT[wd],{pg,li,el}=KU;g.save();g.translate(x,y);g.scale(k*f,k);
+  KU.gl(g,0,-52,92,M.gl,.3);
+  for(const[a,w,h,q]of[[-50,30,22,-.2],[52,34,24,.18],[-70,18,12,.3],[74,20,13,-.25],[-30,26,24,.1],[34,24,22,-.12]])KU.stein(g,a,4,w,h,M,q);
+  g.save();g.rotate(.14);const gk=KU.lg(g,-34,0,34,0,[M.l,M.m,M.d]);
+  pg(g,[[-27,-14],[-29,-74],[-31,-80],[-23,-112],[-15,-82],[-10,-84],[-9,-95],[-5,-91],[-1,-98],[3,-90],[8,-94],[10,-84],[15,-82],[23,-112],[31,-80],[29,-74],[27,-14]],gk,M.k,2);
+  pg(g,[[-18,-34],[-19,-70],[0,-78],[19,-70],[18,-34]],M.k);li(g,[[-23,-18],[-25,-73],[-23,-103]],M.tr,2);li(g,[[23,-18],[25,-73],[23,-103]],M.tr,2);li(g,[[-20,-72],[0,-80],[20,-72]],M.tr,2);
+  pg(g,[[0,-67],[7,-58],[0,-46],[-7,-58]],`rgb(${M.gl})`,M.k,1);
+  for(const s of[-1,1]){pg(g,[[s*33-7,2],[s*33-6,-38],[s*33+6,-38],[s*33+7,2]],s<0?M.l:M.d,M.k,1.6);pg(g,[[s*33-9,-37],[s*33-8,-44],[s*33+8,-44],[s*33+9,-37]],M.m,M.k,1.4);el(g,s*33,-47,4,4,M.tr)}
+  pg(g,[[-28,4],[-28,-22],[28,-22],[28,4]],gk,M.k,1.6);pg(g,[[-31,-21],[-27,-31],[27,-31],[31,-21]],M.l,M.k,1.4);li(g,[[-27,-17],[27,-17]],M.tr,2);li(g,[[2,-91],[-2,-84],[3,-78],[-1,-70]],M.k,1.6);
+  if(wd===0){for(const[a,b,c]of[[-27,-20,'#d05a7a'],[30,-6,'#e07a3a'],[-14,-82,'#a050c0']])coral(g,a,b,7,-.2,4,c)}
+  if(wd===1)for(const a of[[[-26,-30],[-20,-42],[-24,-56],[-18,-68],[-22,-84]],[[24,-24],[20,-40],[26,-58],[21,-76]],[[-12,-20],[-6,-10],[-10,2]],[[6,-19],[12,-8],[8,2]]]){li(g,a,'rgba(255,80,10,.4)',5);li(g,a,'#ff7a20',2)}
+  if(wd===2){for(const[a,b,w]of[[-33,-50,18],[33,-50,18],[0,-32,50],[-23,-111,8],[23,-111,8],[0,-95,16]])el(g,a,b,w/2,3,'#fff');for(const[a,h]of[[-24,10],[-10,7],[7,11],[20,8]])pg(g,[[a-2,-21],[a+2,-21],[a,-21+h]],'#e4f7ff')}
+  if(wd===3){for(const a of[[[-36,4],[-40,-18],[-30,-34],[-36,-58],[-26,-78]],[[36,4],[40,-14],[32,-30],[38,-52],[29,-70]],[[-20,4],[-12,-12],[4,-16],[16,-30]]]){li(g,a,M.k,5);li(g,a,'#6a4a2c',3)}for(const[a,b,w]of[[-33,-49,16],[8,-32,28],[-18,-84,12],[30,-80,10]]){el(g,a,b,w/2,3.4,'#4d7a2a');el(g,a-1,b-1,w/3,1.6,'#86b84a')}}
+  g.restore();
+  g.save();g.translate(58,3);g.rotate(1.25);pg(g,[[-6,8],[-3,3],[0,7],[4,2],[7,8],[1,-22]],M.l,M.k,1.6);g.restore();
+  for(const[a,w,h,q]of[[-44,20,10,.1],[-18,14,8,-.2],[24,18,9,.15],[88,12,7,.2],[-86,12,7,0]])KU.stein(g,a,6,w,h,M,q);g.restore()}
+};

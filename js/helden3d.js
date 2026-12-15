@@ -1,4 +1,4 @@
-// Davud 3 - Echte 3D-Figuren der Helden fuer die 3D-Darstellung (Stufe 2)
+// Fallen Thrones - Echte 3D-Figuren der Helden fuer die 3D-Darstellung (Stufe 2)
 // =====================================================================================
 // arena3d.js ruft H3D je Bild auf: begin() -> hero()/princess() je Figur -> end().
 // Eine Figur = EIN SkinnedMesh: alle Koerperteile liegen in einer gemeinsamen Geometrie (je Aussehen einmal gebaut

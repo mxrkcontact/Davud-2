@@ -1,4 +1,4 @@
-// Davud 3 - Duell 1 gegen 1: Logik und Zeichnen
+// Fallen Thrones - Duell 1 gegen 1: Logik und Zeichnen
 // ---------------------------------------------------------- DUELL: LOGIK
 let G=null,parts=[],shake=0,mode='cpu',texts=[],fxs=[];
 function ev(e){execEvent(e);if(NET.role==='host')outEv.push(e)}

@@ -1,4 +1,4 @@
-// Davud 3 - 3 gegen 3: Ultimates (2D und 3D), Kill-Serien, Kopfgeld und Assists
+// Fallen Thrones - 3 gegen 3: Ultimates (2D und 3D), Kill-Serien, Kopfgeld und Assists
 // Haengt sich von aussen ein: updWP, doStrike, hitArena, arKO, updWProj, drawWProj, drawArenaBG, drawWPlayer, arenaHUD,
 // sendAll und applyArenaSnap. Ausgeloest wird ueber inp.ulti (Taste R, Touch-Knopf, Bots entscheiden hier selbst).
 // =====================================================================================

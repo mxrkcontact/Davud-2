@@ -1,4 +1,4 @@
-// Davud 3 - Boss-Phasen im Wellen-Modus: ab halbem Leben wuetend, schneller und mit eigenem Spezialangriff
+// Fallen Thrones - Boss-Phasen im Wellen-Modus: ab halbem Leben wuetend, schneller und mit eigenem Spezialangriff
 // wellen.js ruft bossAI(m) auf, sobald es die Funktion gibt. Alles andere haengt sich am Dateiende von aussen ein.
 // Die Angriffe sind Geschosse mit t='bp_...'. sendWaveSnap schickt davon t,x,y,vx,vy,age,r,col: Online-Gaeste sehen
 // Vorwarnung und Treffer also ohne eigene Nachricht. vx/vy sind hier Masse oder Winkel (*100 bzw. *1000, weil der

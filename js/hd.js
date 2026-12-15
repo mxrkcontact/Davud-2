@@ -1,4 +1,4 @@
-// Davud 3 - HD-Ebene (Probe): scharfes Rendering + Licht und Schatten fuer alle Figuren
+// Fallen Thrones - HD-Ebene (Probe): scharfes Rendering + Licht und Schatten fuer alle Figuren
 // Haengt sich von aussen ein und fasst figuren.js / outfits.js / kern.js nicht an.
 // Vergleich: Taste F2 schaltet im Spiel um. Mit ?hd=0 in der Adresse laedt der alte Look komplett.
 const HD=(()=>{const off=new URLSearchParams(location.search).get('hd')==='0',coarse=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);

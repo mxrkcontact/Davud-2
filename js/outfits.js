@@ -1,4 +1,4 @@
-// Davud 3 - Helden-Outfits: jeder Held hat eigene Kleidung, Kopf, Ruestung und Waffe
+// Fallen Thrones - Helden-Outfits: jeder Held hat eigene Kleidung, Kopf, Ruestung und Waffe
 // KIT[name] haengt sich in drawFighter ein:
 //   pal(C)  -> Farben fuer Arme/Beine        back(D) -> hinter dem Koerper (Umhang, Haare ...)
 //   body(D) -> Rumpf (Rumpf-Koordinaten)      skirt(D)-> ueber den Beinen (Rumpf-Koordinaten)

@@ -1,4 +1,4 @@
-// Davud 3 - HD-Probe: der Kraken neu gezeichnet (Material, Licht, eigene Animation)
+// Fallen Thrones - HD-Probe: der Kraken neu gezeichnet (Material, Licht, eigene Animation)
 // Wird von drawMon in wellen.js aufgerufen, solange der HD-Look an ist. Der alte drawKraken bleibt fuer den Vergleich.
 const krRnd=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
 const KR_SPOTS=Array.from({length:18},(_,i)=>({x:(krRnd(i)*2-1)*27,y:-6-krRnd(i+40)*62,r:1.5+krRnd(i+80)*3.4}));

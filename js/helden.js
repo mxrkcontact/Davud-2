@@ -1,4 +1,4 @@
-// Davud 3 - Helden-Daten, Duell-Attacken und Animationen (poseOf)
+// Fallen Thrones - Helden-Daten, Duell-Attacken und Animationen (poseOf)
 // ---------------------------------------------------------- HELDEN
 const CHARS=[
 {name:'GRAF MORVAK',short:'MORVAK',title:'Der Gefallene Ritter',origin:'Ordensburg Valkreuz',sex:'m',scale:1,hp:115,speed:1.5,dash:4.2,str:1,reach:44,

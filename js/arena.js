@@ -1,4 +1,4 @@
-// Davud 3 - Zweite Spezialattacke und 3 gegen 3 (Arena)
+// Fallen Thrones - Zweite Spezialattacke und 3 gegen 3 (Arena)
 // ---------------------------------------------------------- ZWEITE SPEZIALATTACKE (alle Modi)
 const S2=[{n:'HEILIGER SPRUNG',cd:420,c:'#fff0a0'},{n:'FELSWURF',cd:360,c:'#d8c0a0'},{n:'KETTENHAKEN',cd:420,c:'#d0d0d8'},{n:'RAUCHBOMBE',cd:540,c:'#b0b0d0'},
  {n:'FROSTFALLE',cd:420,c:'#bfefff'},{n:'SEELENSAUGER',cd:480,c:'#7dff9a'},{n:'DOLCHFAECHER',cd:360,c:'#ff4060'},{n:'ZUFLUCHT',cd:600,c:'#fff0a0'},
@@ -55,7 +55,7 @@ const APIL=[[300,170],[660,170],[300,450],[660,450]],ACRT=[[480,190],[480,430],[
 // Kartenabhaengige Zugriffe: 2D = feste Konstanten oben, 3D-Karte (Wv.v3) = K3D.M
 const AR0=[],arV3=()=>!!(Wv&&Wv.v3),arSz=()=>arV3()?K3D.M:AW,arBs=t=>arV3()?K3D.M.base[t]:ABASE[t],arFf=s=>arV3()?K3D.M.ffa[s]:FFASP[s],arPl=()=>arV3()?AR0:APIL;
 const AP=[{t:['#1f4b5c','#1b4352'],g:'#123441',w:'#2a6e84',wd:'#173f50',tr:'#b08a3a',out:'#04131c'},{t:['#2c1d18','#241713'],g:'#120a08',w:'#4a3026',wd:'#2a1810',tr:'#b8501a',out:'#0a0302'},
- {t:['#6d8aa4','#64809a'],g:'#4a6680',w:'#a8c4d8',wd:'#7a98b0',tr:'#d0ecff',out:'#0a1a2a'},{t:['#1c2618','#182214'],g:'#0c120a',w:'#3a2a1c',wd:'#1a120a',tr:'#4a6a2a',out:'#020402'}];
+ {t:['#4f7898','#466c8c'],g:'#345573',w:'#a8c4d8',wd:'#7a98b0',tr:'#d0ecff',out:'#0a1a2a'},{t:['#1c2618','#182214'],g:'#0c120a',w:'#3a2a1c',wd:'#1a120a',tr:'#4a6a2a',out:'#020402'}];
 Object.assign(MT,{hero:{n:'Held',r:9,h:46,k:'hero'},comp:{n:'Begleiter',r:7,h:24,k:'comp'},crate:{n:'Kiste',r:12,h:22,k:'crate',boss:true},tower:{n:'Turm',r:11,h:34,k:'tower',boss:true}});
 const COMPS={fee:{n:'IRRLICHT-FEE',hp:.2,dmg:6,cd:70,rg:95,sp:1.6,col:'#9fffe0'},drache:{n:'MINI-DRACHE',hp:.22,dmg:8,cd:80,rg:55,sp:1.4,col:'#ff8a30'},
  fuchs:{n:'GLUTFUCHS',hp:.2,dmg:5,cd:40,rg:16,sp:1.9,col:'#ff9a40'},golem:{n:'KRISTALLGOLEM',hp:.3,dmg:9,cd:70,rg:18,sp:1.1,col:'#9fd8ff'}},COMPK=Object.keys(COMPS);
@@ -200,27 +200,18 @@ function aBox(x,y,w,dp,h,top,front,side){const a=pj(x-w/2,y-dp/2),b=pj(x+w/2,y-d
  qd(d,c,upq(c,h),upq(d,h),front);qd(upq(a,h),upq(b,h),upq(c,h),upq(d,h),top);return{a,b,c,d}}
 function gPoly(cx,cy,r,fill,stroke,lw=1.5){ctx.beginPath();for(let i=0;i<=28;i++){const an=i/28*Math.PI*2,q=pj(cx+Math.cos(an)*r,cy+Math.sin(an)*r*.8);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)}
  if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
-function drawArenaBG(){const V=Wv,P=AP[V.world],AW=arSz();ctx.fillStyle=P.out;ctx.fillRect(-OX,0,CW,H);
- const b0=pj(0,0),b1=pj(AW.w,0),wh=64,topY=b0.y-wh*b0.s,par=(CAM.x-480)*.25;
- ctx.drawImage(ARNS[V.world],0,0,660,98,-OX-70-par,topY-150,CW+140,154);
- const ts=80,nx=Math.ceil(AW.w/ts),ny=Math.ceil(AW.h/ts),R=[];for(let j=0;j<=ny;j++){const row=[];for(let i=0;i<=nx;i++)row.push(pj(Math.min(AW.w,i*ts),Math.min(AW.h,j*ts)));R.push(row)}
- for(let j=0;j<ny;j++){const r0=R[j],r1=R[j+1];if(r1[0].y<-10||r0[0].y>H+10)continue;
-  for(let i=0;i<nx;i++){const a=r0[i],b=r0[i+1],c=r1[i+1],d=r1[i];if(b.x<-OX-5&&c.x<-OX-5||a.x>W+OX+5&&d.x>W+OX+5)continue;qd(a,b,c,d,(i+j)%2?P.t[0]:P.t[1])}}
- ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle=P.g;ctx.lineWidth=1;ctx.beginPath();for(let j=0;j<=ny;j++){const a=R[j][0],b=R[j][nx];ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}for(let i=0;i<=nx;i++){const a=R[0][i],b=R[ny][i];ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}ctx.stroke();ctx.restore();
- if(V.v3)H3.floor();else{ctx.save();ctx.globalAlpha=.45;gPoly(480,310,70,null,P.tr,1.5);ctx.restore()}
+// Boden, Waende, Umland und Kisten je Welt: welten.js (2D-KARTEN IM 3 GEGEN 3)
+function drawArenaBG(){const V=Wv,wd=V.world|0,P=AP[wd],AW=arSz();ctx.fillStyle=P.out;ctx.fillRect(-OX,0,CW,H);
+ const b0=pj(0,0),topY=b0.y-64*b0.s,par=(CAM.x-480)*.25;
+ ctx.drawImage(ARNS[wd],0,0,660,98,-OX-70-par,topY-150,CW+140,154);
+ arenaBoden(wd,AW.w,AW.h);if(V.v3)H3.floor();
  if(V.am!=='ffa')[0,1].map(arBs).forEach((B,t)=>{const pu=.15+.06*Math.sin(tick*.08);gPoly(B.x,B.y,56,TCOL[t]==='#4fa8ff'?`rgba(79,168,255,${pu})`:`rgba(255,80,80,${pu})`,TCOL[t],2);gPoly(B.x,B.y,40,null,TCOL[t],1)});
  else(V.v3?K3D.M.ffa:FFASP).forEach(([x,y],i)=>gPoly(x,y,18,null,FFAC[i],1));
  for(const q of V.prin)if(q.st!=='home')gPoly(q.hx,q.hy,14,'rgba(255,200,230,.12)','#ffb0d8',1);
- qd(b0,b1,upq(b1,wh),upq(b0,wh),P.w);ctx.fillStyle=P.wd;for(const k of[.35,.7]){const y0=b0.y-wh*k*b0.s;ctx.fillRect(b0.x,y0,b1.x-b0.x,Math.max(1,2*b0.s))}
- ctx.fillStyle=P.tr;ctx.fillRect(b0.x,topY,b1.x-b0.x,Math.max(1,3*b0.s));
- const sw=(x)=>{const g0=pj(x,0),g1=pj(x,AW.h);qd(g0,g1,upq(g1,44),upq(g0,wh),P.wd);ctx.strokeStyle=P.tr;ctx.lineWidth=2;ctx.beginPath();const u0=upq(g0,wh),u1=upq(g1,44);ctx.moveTo(u0.x,u0.y);ctx.lineTo(u1.x,u1.y);ctx.stroke()};
- sw(0);sw(AW.w)}
-function drawFrontWall(){const AW=arSz(),P=AP[Wv.world],a=pj(0,AW.h),b=pj(AW.w,AW.h);if(a.y>H+40)return;qd(a,b,upq(b,12),upq(a,12),P.w);ctx.fillStyle=P.tr;const u=upq(a,12);ctx.fillRect(a.x,u.y,b.x-a.x,2)}
-function drawCrate(c){const lo=c.hp<c.maxhp*.5,B=aBox(c.x,c.y,22,18,18,lo?'#8a5a2a':'#b07a40',lo?'#6a4018':'#8a5a2a','#5a3a18');
- ctx.strokeStyle='#4a2c10';ctx.lineWidth=1;const f0=upq(B.d,18),f1=B.c;ctx.beginPath();ctx.moveTo(f0.x,f0.y);ctx.lineTo(f1.x,f1.y);for(const h of[2,16]){const p1=upq(B.d,h),p2=upq(B.c,h);ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y)}ctx.stroke();
- if(c.flash>0){c.flash--;ctx.save();ctx.globalAlpha=.5;qd(B.d,B.c,upq(B.c,18),upq(B.d,18),'#fff');ctx.restore()}}
-function drawPillar(x,y){const P=AP[Wv.world],B=aBox(x,y,24,24,62,shade(P.w,.2),P.w,P.wd);const q=upq(pj(x,y+12),40);ctx.fillStyle=P.tr;ctx.fillRect(q.x-3*q.s,q.y,6*q.s,3*q.s);
- const t=upq(B.d,62),t2=upq(B.c,62);ctx.fillStyle=P.tr;ctx.fillRect(t.x,t.y-2,t2.x-t.x,Math.max(1,2*q.s))}
+ arenaRueckwand(wd,AW.w);arenaSeiten(wd,AW.w,AW.h);arenaLuft(wd,AW.w,AW.h)}
+function drawFrontWall(){const AW=arSz(),a=pj(0,AW.h),b=pj(AW.w,AW.h);if(a.y>H+40)return;arenaVorn(Wv.world|0,a,b,AW.w)}
+function drawCrate(c){kisteZ(Wv.world|0,c);if(c.flash>0)c.flash--}
+function drawPillar(x,y){pfeilerZ(Wv.world|0,x,y)}
 function drawComp(a){const K=COMPS[a.ct]||COMPS.fee,al=a.act==='die'?Math.max(0,1-a.at/24):1,atk=a.act==='atk';ctx.save();ctx.globalAlpha*=al;
  ctx.strokeStyle=PCOL[a.o]||'#fff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(a.x,a.y+1,8,2.4,0,0,7);ctx.stroke();
  switch(a.ct){

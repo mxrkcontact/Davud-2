@@ -1,4 +1,4 @@
-// Davud 3 - Angriffs-Animationen: jeder Held hat eine eigene Grundhaltung und eigene Bewegungen
+// Fallen Thrones - Angriffs-Animationen: jeder Held hat eine eigene Grundhaltung und eigene Bewegungen
 // fuer leichten Angriff (light), schweren Angriff (heavy) und Spezial (special).
 //
 // Eine Animation besteht aus Schluesselposen in drei Phasen:

@@ -1,4 +1,4 @@
-// Davud 3 - 3 gegen 3: Kampf um die Mitte (Kraftfeld), alle drei Spielarten, 2D und 3D
+// Fallen Thrones - 3 gegen 3: Kampf um die Mitte (Kraftfeld), alle drei Spielarten, 2D und 3D
 // Haengt sich von aussen ein: arPickups (Takt), updWP und hitArena (Kraft), arKO (Ende beim Tod), arFree (Ei nie in den Ring),
 // drawArenaBG, drawWPlayer, arenaHUD, H3.mini (Anzeige), sendAll und applyArenaSnap (Online). arena3d.js zeichnet ueber MITTE.* mit.
 // =====================================================================================
