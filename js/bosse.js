@@ -7,7 +7,9 @@
 const bHash=i=>{const v=Math.sin(i*91.7+13.3)*43758.5453;return v-Math.floor(v)};
 function hdGlow(x,y,r,rgb,a,sy=1){ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(x,y);ctx.scale(1,sy);const g=ctx.createRadialGradient(0,0,0,0,0,r);
  g.addColorStop(0,`rgba(${rgb},${a})`);g.addColorStop(1,`rgba(${rgb},0)`);ctx.fillStyle=g;ctx.fillRect(-r,-r,2*r,2*r);ctx.restore()}
-function bossSlam(){let sl=null;if(Wv)for(const p of Wv.proj)if(p.t==='slam'&&(!sl||p.age<sl.age))sl=p;return sl}
+// Auch die Spezialangriffe der zweiten Phase (t='bp_...', r = Vorwarnung) loesen das Ausholen und Zuschlagen aus
+function bossSlam(){let sl=null;if(Wv)for(const p of Wv.proj){if(p.t==='slam'){if(!sl||p.age<sl.age)sl=p}
+  else if(p.r>0&&p.t!=='bp_wut'&&p.t.startsWith('bp_')){const a=p.age<p.r?p.age/p.r*40:40+p.age-p.r;if(a<54&&(!sl||a<sl.age))sl={x:p.x,y:p.y,age:a}}}return sl}
 // Verlauf eines Schlags: 0..1 ausholen, dann kurz unter 0 (durchschlagen), dann zurueck auf 0
 function slamRise(sl){if(!sl)return 0;const a=sl.age;return a<30?ease(a/30):a<40?1-(a-30)/10*1.7:-.7*clamp(1-(a-40)/14,0,1)}
 const tintO=t=>t?{tint:t,tintA:t==='#fff'?.88:.45,flat:t==='#fff'}:{};

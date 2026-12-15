@@ -15,7 +15,7 @@ function step(){
 }
 function touchOverlay(){
  if(scene==='fight'&&G&&!(mode==='guest'&&NET.spect)){const F=G.F[mode==='guest'?1:0];drawTouch(id=>id==='special'?1-F.cd/CHARS[F.ci].cd:id==='ult'?F.ult/100:1)}
- else if(scene==='arena'&&Wv&&Wv.phase!=='over'){const me=Wv.P[mySlot()];if(me&&!me.down)drawTouch(id=>id==='special'?1-me.cd/Math.max(1,me.cdm):id==='ult'?1-(me.cd2||0)/Math.max(1,me.cd2m||1):id==='dash'?1-me.dcd/60:id==='build'?(me.item?1:.001):1)}
+ else if(scene==='arena'&&Wv&&Wv.phase!=='over'){const me=Wv.P[mySlot()];if(me&&!me.down)drawTouch(id=>id==='ulti'?AU.ladung(me):id==='special'?1-me.cd/Math.max(1,me.cdm):id==='ult'?1-(me.cd2||0)/Math.max(1,me.cd2m||1):id==='dash'?1-me.dcd/60:id==='build'?(me.item?1:.001):1)}
  else if(scene==='waves'&&Wv&&!overlayUp()){const me=Wv.P[mySlot()];if(me&&!me.down&&!me.gone)drawTouch(id=>id==='special'?1-me.cd/Math.max(1,me.cdm):id==='dash'?1-me.dcd/60:id==='ult'?1-(me.cd2||0)/Math.max(1,me.cd2m||1):id==='build'?(me.coins>=30?1:.001):id.length===2&&id[0]==='b'?(me.coins>=TWD[TWK[+id[1]]].c?1:.001):1)}}
 function draw(){if(typeof hdFrame==='function')hdFrame();else{ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,CW,H);ctx.setTransform(1,0,0,1,OX,0)}
  if(scene==='menu')drawMenu();else if(scene==='controls')drawControls();else if(scene==='online')drawOnline();else if(scene==='joining')drawJoining();

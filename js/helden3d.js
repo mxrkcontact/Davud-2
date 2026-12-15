@@ -184,6 +184,13 @@ const H3D=(()=>{
   s.mesh.visible=true;s.mesh.castShadow=qual>0&&o.al>=1;s.mesh.receiveShadow=false;s.sil.visible=!!o.sil;if(o.sil)s.silM.color.set(o.sil);
   s.ring.visible=!!o.ring;if(o.ring){s.ringM.color.set(o.ring);s.ringM.opacity=.9*Math.min(1,o.al+.1);s.ring.position.set(o.x,o.y+.8,o.z)}
   return{s,k,top:r.top*k}}
+ // Vorbauen waehrend des Ladebilds (Generator, eine Figur je Stueck). proben = Netze, deren Shader erst im Kampf gebraucht werden
+ A.proben=[];
+ A.vor=function*(T3,scene3,q,V){T=T3;sc=scene3;qual=q;A.proben=[];let s=null;
+  const eine=(id,key,C,b)=>{if(bad.has(b))return;try{let g=geos.get(key);if(!g){g=build(C);geos.set(key,g)}s=slot(id);s.mesh.geometry=s.sil.geometry=g;s.key=key;s.mesh.castShadow=q>0}catch(e){bad.add(b);console.error('3D-Figur '+b+' faellt auf die Bildtafel zurueck',e)}};
+  for(const p of V.P)if(p&&!p.gone){eine('h'+p.slot,p.ci+':'+(p.evo?p.evo.join():''),lookC(p.ci,p.evo),p.ci);yield}
+  for(const p of V.prin){eine('q'+p.t,'pr'+p.t,PRC[p.t],'pr');yield}
+  if(s){const m=new T.SkinnedMesh(s.mesh.geometry,s.matT);m.bind(s.sk,new T.Matrix4());A.proben=[m,new T.Mesh(sh.star,sh.bas),new T.Mesh(sh.bub,sh.bubM)]}};
  A.begin=function(T3,scene3,q){T=T3;sc=scene3;qual=q;fr++};
  A.end=function(){for(const s of pool.values()){const v=s.fr===fr;if(!v)s.mesh.visible=s.sil.visible=s.ring.visible=false;for(const k in s.ex)if(s.ex[k].userData.fr!==fr)s.ex[k].visible=false}};
  // Held. Rueckgabe: Hoehe ueber dem Fusspunkt (fuer Name und Balken) oder 0 = bitte Bildtafel

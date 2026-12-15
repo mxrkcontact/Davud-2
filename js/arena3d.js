@@ -16,16 +16,18 @@ const A3D=(()=>{
  const PITCH=52*Math.PI/180,SP=Math.sin(PITCH),CP=Math.cos(PITCH),FOV=26,ZOOM=.8,BOT=-70,LIFT=.8,MAXQ=320;
  const KS=135/Math.tan(FOV*Math.PI/360),DIST=KS/ZOOM;   // KS/Abstand = Bildschirm-Einheiten je Welt-Einheit
  const ACC=['#5fe8ff','#ff7a20','#bfefff','#9ae04a'],SUNC=['#e4f6ff','#ffd8b0','#f0f8ff','#e0f4d0'];
- const A={ok:false,on:false,lost:false,ms:0,dt:0,prof:[0,0,0,0]};   // prof: Welt/Kamera, Atlas, Rendern, Anzeige+HUD (ms, geglaettet)
+ const A={ok:false,on:false,ms:0,dt:0,prof:[0,0,0,0]};   // prof: Welt/Kamera, Atlas, Rendern, Anzeige+HUD (ms, geglaettet)
  let T=null,st=0,said=false,hooked=false,R=null,gl=null,rq=-1,scene3=null,cam3=null,sun=null,hemi=null,
   wgrp=null,wsig='',pgrp=null,psig='',decM=null,tex=null,texKey='',bbGeo=null,bbP,bbU,bbC,matBB=null,matSil=null,
-  cone=null,coneP=null,lkey='',E=null,vw=0,RX=1,RZ=0,TX=0,TZ=1,fcx=0,fcy=0,fcz=0,camInit=false,lastT=0,erred=false;
+  cone=null,coneP=null,lkey='',E=null,vw=0,RX=1,RZ=0,TX=0,TZ=1,fcx=0,fcy=0,fcz=0,camInit=false,lastT=0,erred=false,
+  ld=null,verl=false,not2=false,spaet=false,sh=null,vg=null,vq=-1;   // ld = laufender Aufbau, verl = WebGL verloren, not2 = online im 2D-Bild, bis der Aufbau fertig ist, spaet = Three.js kam erst nach dem Aufgeben
  const YS=K3D.YS,LV=K3D.LV,PB=new WeakMap(),HDG=new Map();   // HDG: Blickrichtung je Figur
 
  // ---------------------------------------------------------- LADEN
- A.preload=function(){if(st!==0)return;if(!K3D.webgl()){st=-1;return}st=1;let pr;
+ A.preload=function(){if(st!==0)return;hook();if(!K3D.webgl()){st=-1;return}st=1;let pr;
   try{pr=new Function('u','return import(u)')(SRC)}catch(e){st=-1;return}
-  pr.then(m=>{T=m;st=2;A.ok=true},e=>{console.warn('3D: Three.js konnte nicht geladen werden',e);st=-1})};
+  pr.then(m=>{T=m;if(st===-1)spaet=true;else{st=2;A.ok=true}},e=>{console.warn('3D: Three.js konnte nicht geladen werden',e);st=-1})};
+ Object.defineProperty(A,'lost',{get:()=>verl||not2});   // true: gerade laeuft das 2D-Bild, auch die Steuerung ist dann nicht gedreht (K3D.view)
  A.state=()=>st;   // 0 noch nicht geladen, 1 laedt, 2 bereit, -1 fehlgeschlagen (dann laeuft das alte 2D-Bild)
  const hg=(x,y)=>x===x&&y===y?K3D.hAt(x,y):0,gz=e=>typeof e.z==='number'?e.z:hg(e.x,e.y);
  // Welt -> Bildschirm (Canvas-Einheiten des Spiels), s = Massstab an der Stelle
@@ -61,10 +63,10 @@ const A3D=(()=>{
  function freeGrp(g){if(!g)return;scene3.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
 
  // ---------------------------------------------------------- RENDERER
- function mkR(q){gl=document.createElement('canvas');gl.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;touch-action:none;z-index:0;display:none;image-rendering:auto';
+ function* mkR(q){gl=document.createElement('canvas');gl.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;touch-action:none;z-index:0;display:none;image-rendering:auto';
   document.body.insertBefore(gl,cv);
-  R=new T.WebGLRenderer({canvas:gl,antialias:q>0,alpha:false,powerPreference:'high-performance'});rq=q;R.shadowMap.enabled=q>0;R.shadowMap.type=T.PCFShadowMap;
-  gl.addEventListener('webglcontextlost',e=>{e.preventDefault();A.lost=true});gl.addEventListener('webglcontextrestored',()=>{A.lost=false});
+  R=new T.WebGLRenderer({canvas:gl,antialias:q>0,alpha:false,powerPreference:'high-performance'});rq=q;R.shadowMap.enabled=q>0;R.shadowMap.type=T.PCFShadowMap;yield;
+  gl.addEventListener('webglcontextlost',e=>{e.preventDefault();verl=true});gl.addEventListener('webglcontextrestored',()=>{verl=false});
   scene3=new T.Scene();cam3=new T.PerspectiveCamera(FOV,16/9,40,2600);hemi=new T.HemisphereLight(0xffffff,0x202020,1);scene3.add(hemi);
   sun=new T.DirectionalLight(0xffffff,1);scene3.add(sun);scene3.add(sun.target);
   if(q>0){sun.castShadow=true;const s=sun.shadow;s.mapSize.set(2048,2048);s.camera.left=-560;s.camera.right=560;s.camera.top=520;s.camera.bottom=-520;s.camera.near=80;s.camera.far=1500;s.bias=-.0012;s.normalBias=1.2}
@@ -88,33 +90,36 @@ const A3D=(()=>{
   cg.setAttribute('position',dy(coneP,3));cg.setAttribute('color',new T.Float32BufferAttribute(cc,4));cg.setIndex(ci);
   cone=new T.Mesh(cg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}));
   cone.frustumCulled=false;cone.renderOrder=2;cone.userData={NA,FR};scene3.add(cone)}
- function kill(){release();if(!R)return;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();R.dispose();gl.remove();R=gl=scene3=null;lkey=''}
+ function kill(){release();if(sh){sh.weg.forEach(o=>o.dispose());sh=null}if(!R)return;zaun=null;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();R.dispose();gl.remove();R=gl=scene3=null;lkey='';verl=false}
  // Aufraeumen beim Verlassen der Arena: Welt und Texturen freigeben, Canvas verstecken (der Renderer bleibt fuer das naechste Match)
- function release(){A.on=false;if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
+ function release(){A.on=not2=false;ld=null;if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
   if(tex){tex.dispose();tex=null;texKey=''}wsig=psig='';camInit=false;HDG.clear();E=null;lastT=0;if(R)R.renderLists.dispose()}
- function hook(){if(hooked||typeof draw!=='function')return;hooked=true;const d0=draw;draw=function(){if(A.on&&!(scene==='arena'&&Wv&&Wv.v3))release();return d0()}}
+ function hook(){if(hooked||typeof draw!=='function')return;hooked=true;const d0=draw;draw=function(){if((A.on||ld)&&!(scene==='arena'&&Wv&&Wv.v3))release();else if(scene==='select'&&typeof sel!=='undefined'&&sel&&sel.gm==='arena'&&sel.v3)vorab();return d0()}}
  // WebGL-Canvas exakt unter den Spiel-Canvas legen
  function layout(q){const r=cv.getBoundingClientRect(),pr=q?Math.min(2,window.devicePixelRatio||1):1,k=r.left+','+r.top+','+r.width+','+r.height+','+pr+','+CW;if(k===lkey||r.width<2)return;lkey=k;
   const s=gl.style;s.left=r.left+'px';s.top=r.top+'px';s.width=r.width+'px';s.height=r.height+'px';R.setPixelRatio(pr);R.setSize(r.width,r.height,false);cam3.aspect=CW/H;cam3.updateProjectionMatrix()}
 
  // ---------------------------------------------------------- WELT (einmal je Karte/Welt/Grafik-Stufe)
- function buildWorld(V,q){if(wgrp){freeGrp(wgrp);wgrp.userData.mats.forEach(m=>m.dispose())}
+ // Generator: gibt nach jedem Stueck ab, damit der Aufbau ueber mehrere Bilder laufen kann
+ function* buildWorld(V,q){if(wgrp){freeGrp(wgrp);wgrp.userData.mats.forEach(m=>m.dispose());wgrp=null}
   const M=K3D.M,wd=clamp(V.world|0,0,3),P=AP[wd],nx=M.nx,ny=M.ny,CX=K3D.CX,CZ=K3D.CY*YS,WX=M.w,WZ=M.h*YS;
   const TC=[colL(P.t[0]),colL(P.t[1])],WC=colL(P.w),WD=colL(P.wd),TR=colL(P.tr),OUTC=colL(P.out),AC=colL(ACC[wd]),ABY=mixc(OUTC,AC,.1);
   const B=mkB(),G=mkB(),D=mkB(1),lvl=(cx,cy)=>cx<0||cy<0||cx>=nx||cy>=ny?null:M.lv[cy*nx+cx];
   const CL=mixc(WD,WC,.8),CLB=mixc(WD,WC,.25);
   // Boden je Stufe, Klippen an jeder Kante zu einer tieferen Nachbar-Zelle, Zierkante oben
-  for(let cy=0;cy<ny;cy++)for(let cx=0;cx<nx;cx++){const k=cy*nx+cx,l=M.lv[k],h=l*LV,x0=cx*CX,x1=x0+CX,z0=cy*CZ,z1=z0+CZ;
+  for(let cy=0;cy<ny;cy++){if(cy%4===3)yield;for(let cx=0;cx<nx;cx++){const k=cy*nx+cx,l=M.lv[k],h=l*LV,x0=cx*CX,x1=x0+CX,z0=cy*CZ,z1=z0+CZ;
    if(M.rp[k]<0){const t=(Math.floor(cx/4)+Math.floor(cy/5))&1;quad(B,[x0,h,z1],[x1,h,z1],[x1,h,z0],[x0,h,z0],mul(mixc(TC[t],WC,l*.3),(.9+l*.26)*(.96+hs(cx,cy)*.08)))}
    const nb=[[0,-1,x0,x1,z0],[0,1,x0,x1,z1],[1,0,z0,z1,x1],[-1,0,z0,z1,x0]];
    for(let d=0;d<4;d++){const n=nb[d],ln=lvl(cx+n[0],cy+n[1]),lo=ln===null?BOT:ln*LV;if(h<=lo)continue;
-    side(B,d,n[2],n[3],n[4],lo,h,ln===null?ABY:CLB,CL);if(ln!==null&&M.rp[k]<0)side(B,d,n[2],n[3],n[4]+(d===1||d===2?.3:-.3),h-2.6,h+.05,TR)}}
+    side(B,d,n[2],n[3],n[4],lo,h,ln===null?ABY:CLB,CL);if(ln!==null&&M.rp[k]<0)side(B,d,n[2],n[3],n[4]+(d===1||d===2?.3:-.3),h-2.6,h+.05,TR)}}}
+  yield;
   // Treppen als echte Stufen (die Schraege der Spiel-Logik laeuft durch die Mitte jeder Stufe)
   const S0=mul(mixc(WC,TC[0],.35),1.25),S1=mul(S0,.86),SS=mul(WD,1.1);
   for(const r of M.ramps){const rise=(r.hi-r.lo)*LV,x0=r.x0,x1=r.x1,z0=r.y0*YS,z1=r.y1*YS,hz=r.dir==='e'||r.dir==='w',len=hz?x1-x0:z1-z0,N=Math.max(3,Math.round(len/10)),y0=r.lo*LV;
    for(let i=0;i<N;i++){const yt=y0+(i+.5)/N*rise,a=i/N*len,b=(i+1)/N*len;let ax=x0,bx=x1,az=z0,bz=z1;
     if(r.dir==='e'){ax=x0+a;bx=x0+b}else if(r.dir==='w'){bx=x1-a;ax=x1-b}else if(r.dir==='s'){az=z0+a;bz=z0+b}else{bz=z1-a;az=z1-b}
     box(B,ax,bx,y0,yt,az,bz,i%2?S1:S0,SS)}}
+  yield;
   // Feste Waende mit Sockel und Zierband
   for(const w of M.walls){const g=hg(w.x,w.y),x0=w.x-w.w/2,x1=w.x+w.w/2,z0=(w.y-w.h/2)*YS,z1=(w.y+w.h/2)*YS;box(B,x0,x1,g,g+w.ht,z0,z1,mul(WC,1.3),WC,mul(WC,.8));
    box(B,x0-2,x1+2,g,g+5,z0-2,z1+2,WD,mul(WD,.9));box(B,x0-1.5,x1+1.5,g+w.ht-8,g+w.ht-4,z0-1.5,z1+1.5,TR,TR);
@@ -124,6 +129,7 @@ const A3D=(()=>{
   for(let cx=0;cx<nx;cx++)for(const[cy,za,zb]of[[0,-RT,0],[ny-1,WZ,WZ+RT]]){const h=M.lv[cy*nx+cx]*LV;box(B,cx*CX,(cx+1)*CX,h-3,h+RH,za,zb,RC,WC)}
   for(let cy=0;cy<ny;cy++)for(const[cx,xa,xb]of[[0,-RT,0],[nx-1,WX,WX+RT]]){const h=M.lv[cy*nx+cx]*LV;box(B,xa,xb,h-3,h+RH,cy*CZ,(cy+1)*CZ,RC,WC)}
   for(const[cx,cy,x,z]of[[0,0,-RT,-RT],[nx-1,0,WX+RT,-RT],[0,ny-1,-RT,WZ+RT],[nx-1,ny-1,WX+RT,WZ+RT]]){const h=M.lv[cy*nx+cx]*LV;box(B,x-8,x+8,BOT,h+20,z-8,z+8,WC,WC,ABY);box(B,x-9.5,x+9.5,h+20,h+24,z-9.5,z+9.5,TR,TR);prism(G,x,z,h+24,h+34,4,0,4,AC,mixc(AC,[1,1,1],.5),.785)}
+  yield;
   // Boden-Zeichen: Basen, FFA-Startpunkte, Heimplaetze der Prinzessinnen, Ei-Plaetze
   if(V.am!=='ffa')M.base.forEach((b,t)=>{const c=colL(TCOL[t]);ring(D,b.x,b.y,0,56,c,.16,36);ring(D,b.x,b.y,53.5,56,c,.95,36);ring(D,b.x,b.y,39,40.2,c,.8,36)});
   else M.ffa.forEach(([x,y],i)=>{const c=colL(FFAC[i]);ring(D,x,y,16.5,18.5,c,.9,24);ring(D,x,y,0,16.5,c,.12,24)});
@@ -138,6 +144,7 @@ const A3D=(()=>{
    else if(wd===1){prism(B,x,z,BOT,top,r*1.3,r*.25,5,ABY,mul(WC,1.1),rot,WC);if(i%2===0)prism(G,x+r*.8,z+r*.5,BOT,BOT+8+rng()*14,r*.7,r*.2,5,mul(AC,.6),AC,rot)}
    else if(wd===2){prism(B,x,z,BOT,top+14,r,0,5,ABY,mixc(WC,[.85,.95,1],.6),rot);prism(G,x-r*.9,z+r*.6,BOT,top-10,r*.45,0,4,mul(AC,.25),mul(AC,.75),rot+1)}
    else{prism(B,x,z,BOT,top+20,r*.38,r*.14,5,ABY,mul(WD,1.5),rot,WD);box(B,x-r*.9,x+r*.2,top+2,top+5,z-1.5,z+1.5,mul(WD,1.4),mul(WD,1.2));box(B,x-1.5,x+1.5,top+10,top+13,z-r*.2,z+r*.8,mul(WD,1.4),mul(WD,1.2));if(i%3===0)prism(G,x+r,z-r,top-6,top+2,2.5,0,4,mul(AC,.5),AC,rot)}}
+  yield;
   // Grund des Abgrunds
   const g=new T.Group(),lam=new T.MeshLambertMaterial({vertexColors:true}),bas=new T.MeshBasicMaterial({vertexColors:true}),aby=new T.MeshBasicMaterial({color:new T.Color(ABY[0],ABY[1],ABY[2])});
   const mB=mesh(B,lam),mG=mesh(G,bas),mD=mesh(D,decM),pl=new T.Mesh(new T.PlaneGeometry(9000,9000),aby);pl.rotation.x=-Math.PI/2;pl.position.set(WX/2,BOT,WZ/2);
@@ -201,12 +208,16 @@ const A3D=(()=>{
   const add=(k,e,l,r,t,b,draw,o)=>{const x=e.x,y=e.y;if(!(x===x&&y===y))return;const z=gz(e),S=ts(x,y,z);if(!S.s)return;const fl=o&&o.flat,m=(fl?Math.max(l,r,t*1.9,b*1.9):Math.max(l,r))*S.s;
    if(S.x+m<-OX-8||S.x-m>W+OX+8||S.y-(fl?m:t*S.s)>H+8||S.y+(fl?m:b*S.s)<-8)return;const it={k,e,x,y,z,l,r,t,b,draw,S,tx:[],al:1,flat:false,sil:null,skip:false};if(o)Object.assign(it,o);L.push(it);return it};
   const h3=typeof H3D!=='undefined'&&H3D.on?H3D:null;if(h3)h3.begin(T,scene3,rq);   // echte 3D-Figuren; liefert H3D 0, bleibt die Bildtafel
-  for(const p of V.proj){const t=p.t;if(AGROUND.includes(t)&&!(t==='slam'&&p.age>=40)){const r=p.r||(t==='sanct'?54:t==='thorns'?52:60),c=t==='trap'?[16,16,10,10]:t==='slam'?[38,38,22,22]:t==='sanct'?[r+6,r+6,Math.max(r*.55+6,66),r*.55+6]:t==='thorns'?[r+8,r+8,r*.55+18,r*.55+8]:[r+4,r+4,r*.55+4,r*.55+4];
+  if(V.mi){const m=V.mi,q=MITTE.R+6;add('proj',m,q,q,q*.55+2,q*.55+2,()=>MITTE.boden(m),{flat:true});add('proj',m,26,26,82,4,()=>MITTE.hoch(m))}   // Kraftfeld in der Mitte
+  for(const p of V.proj){const t=p.t;
+   if(t.startsWith('u_')){const b=AU.box(p),F=b.f*.55+4;if(b.f)add('proj',p,b.f+4,b.f+4,F,F,()=>AU.boden(p),{flat:true});if(!b.h)continue;PC[t]=b.h}
+   if(AGROUND.includes(t)&&!(t==='slam'&&p.age>=40)){const r=p.r||(t==='sanct'?54:t==='thorns'?52:60),c=t==='trap'?[16,16,10,10]:t==='slam'?[38,38,22,22]:t==='sanct'?[r+6,r+6,Math.max(r*.55+6,66),r*.55+6]:t==='thorns'?[r+8,r+8,r*.55+18,r*.55+8]:[r+4,r+4,r*.55+4,r*.55+4];
     add('proj',p,c[0],c[1],c[2],c[3],()=>drawWProj(p),{flat:true})}
    else{const c=t==='slam'?[82,82,100,22]:PC[t]||[24,24,44,8];add('proj',p,c[0],c[1],c[2],c[3],()=>{const vx=p.vx,vy=p.vy,fv=vw!==0&&typeof vy==='number'&&typeof vx==='number',o=p.o;if(fv){const q=K3D.toView(vw,vx,vy*YS);p.vx=q[0];p.vy=q[1]*.8}if(t==='hook')p.o=-1;try{drawWProj(p)}finally{if(fv){p.vx=vx;p.vy=vy}if(t==='hook')p.o=o}})}}
   for(const p of V.P)if(p&&!p.gone){const C=lookC(p.ci,p.evo),sc=(C.scale||1)*.82,hw=34+24*sc+(C.wings?14:0),fr=!!me&&(p===me||(V.am!=='ffa'&&p.team===me.team)),al=p.invis>0?(fr?.5:.15):1;
    const it=add('hero',p,hw,hw,26+62*sc,18,faced('h'+p.slot,p,drawWPlayer),{al,fr,sil:al<.3?null:hexRGB(arCol(p)),hh:50*(C.scale||1)*.82})
-   if(h3&&it){const t=h3.hero(p,p.x,it.z,p.y*YS,head('h'+p.slot,p).a,al,arCol(p));if(t){it.fig=true;it.hh=t*CP+2}}}
+   if(h3&&it){const t=h3.hero(p,p.x,it.z,p.y*YS,head('h'+p.slot,p).a,al,arCol(p));if(t){it.fig=true;it.hh=t*CP+2}}
+   if(it&&al===1&&MITTE.an(p)){add('proj',p,20,20,12,12,()=>MITTE.ring(p),{flat:true});add('proj',p,22,22,48,4,()=>MITTE.pfeile(p))}}
   let ai=0;for(const a of V.al){const key='a'+(a.id!=null?a.id:a.kind+(a.o??'')+'_'+ai++);a.kind==='comp'?add('al',a,28,28,46,8,faced(key,a,drawComp)):add('al',a,a.kind==='giant'?44:32,a.kind==='giant'?44:32,a.kind==='giant'?92:66,10,faced(key,a,drawAlly))}
   for(const t of V.tw)add('tw',t,28,28,84,10,()=>{drawTowerHL(t);drawTower(t);drawTowerBlink(t)});
   for(const k of V.pk)add('pk',k,26,26,42,8,()=>drawPickup(k));
@@ -270,15 +281,15 @@ const A3D=(()=>{
     ctx.save();ctx.globalAlpha=it.al*(p.down?.6:1);ctx.translate(S.x,top);ctx.scale(k,k);
     if(!p.down)hpBar(0,0,mine?36:28,mine?5:4,p,mine&&p.hp/p.maxhp<=.35?'#e03040':c,mine);
     txt(arName(p)+' L'+(p.lvl||1),0,-11,8,mine?'#ffffff':c,'center');
+    if(p.sr>=3&&!p.down)AU.schild(AU.dx(p),-7,p.sr);if(MITTE.an(p))MITTE.zeichen(-AU.dx(p),-8);
     if(mine&&!p.down){const b=Math.sin(tick*.15)*1.5;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-4,-19+b);ctx.lineTo(4,-19+b);ctx.lineTo(0,-14+b);ctx.closePath();ctx.fill()}
     ctx.restore()}}
   finally{pj=pj0;withP=wp0}}
 
  // ---------------------------------------------------------- EIN 3D-BILD
- function frame3(V){const t0=performance.now(),dt=lastT?Math.min(100,t0-lastT):16.7;lastT=t0;
-  const q=K3D.quality();if(R&&rq!==q)kill();if(!R)mkR(q);hook();
-  if(!K3D.M||K3D.M.i!==(V.map3d|0))K3D.use(V.map3d|0);
-  const ws=[V.map3d|0,V.world|0,q,V.am].join();if(ws!==wsig){buildWorld(V,q);wsig=ws;psig='';camInit=false}
+ // probe = Probelauf waehrend des Ladens: alles wird gerechnet und hochgeladen, aber nichts gezeigt
+ function frame3(V,probe){const t0=performance.now(),dt=lastT?Math.min(100,t0-lastT):16.7;lastT=t0;
+  const q=rq;
   layout(q);const ms=mySlot(),me=V.P[ms];setView(K3D.view(V,ms));camUpd(me,dt);dyn(V,q,me);
   const t1=performance.now(),L=collect(V,me),L2=L.filter(i=>!i.fig);pack(L2);atlas(L2);fill(L2);const t2=performance.now();
   const hd=typeof HD!=='undefined'&&HD.on,tk=cv.width+'x'+cv.height+(hd?'h':'p');
@@ -287,17 +298,89 @@ const A3D=(()=>{
   // Atlas ist hochgeladen: Spiel-Canvas leeren, dann Effekte, Anzeige und HUD obenauf
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();
   overlay(V,me,L);
-  if(!A.on){A.on=true;gl.style.display='block';cv.style.zIndex='1'}
+  if(probe)return;
+  if(!A.on){A.on=true;not2=false;gl.style.display='block';cv.style.zIndex='1'}
   arenaHUD();const t4=performance.now(),PR=A.prof;PR[0]+=(t1-t0-PR[0])*.05;PR[1]+=(t2-t1-PR[1])*.05;PR[2]+=(t3-t2-PR[2])*.05;PR[3]+=(t4-t3-PR[3])*.05;A.ms+=(t4-t0-A.ms)*.05;A.dt+=(dt-A.dt)*.05}
  A.info=()=>R?{ms:+A.ms.toFixed(2),dt:+A.dt.toFixed(2),prof:A.prof.map(v=>+v.toFixed(2)),calls:R.info.render.calls,tris:R.info.render.triangles,geo:R.info.memory.geometries,tex:R.info.memory.textures,q:rq}:null;
 
+ // ---------------------------------------------------------- AUFBAU IN STUECKEN UND LADEBILD
+ // Der Aufbau ist ein Generator: je Bild laufen so viele Stuecke, wie in BUD Millisekunden passen, darueber liegt das Ladebild.
+ // yield -1 = auf die Grafikkarte warten (in diesem Bild nichts weiter tun), yield 0..1 = Fortschritt
+ const BUD=7,GEDULD=15000,sig=(V,q)=>[V.map3d|0,V.world|0,q,V.am].join();
+ // sh = Shader-Vorrat {offen, weg}: die Stellvertreter bleiben bis kill() liegen, damit fertige Shader auch fuers naechste Match da sind
+ function* shader(q,pr){const Z=sh={offen:0,weg:[],nach:90},dep=Z.weg,seen=new Set(),B0=mkB(),D0=mkB(1),ab=()=>{Z.offen--},vor=o=>{Z.offen++;R.compileAsync(o,cam3,scene3).then(ab,ab)},all=[];
+  if(!scene3.fog)scene3.fog=new T.Fog(0,DIST+260,DIST+1150);   // gehoert zu den Shader-Einstellungen; die Farbe setzt buildWorld
+  quad(B0,[0,0,0],[1,0,0],[1,1,0],[0,1,0],[1,1,1]);quad(D0,[0,0,0],[1,0,0],[1,1,0],[0,1,0],[1,1,1,1]);
+  for(const m of[new T.MeshLambertMaterial({vertexColors:true}),new T.MeshBasicMaterial({vertexColors:true}),new T.MeshBasicMaterial()]){const o=mesh(B0,m);all.push(o);dep.push(m,o.geometry)}   // Stellvertreter fuer die Welt
+  const welt=all[0],D1=mesh(D0,decM);dep.push(D1.geometry);scene3.traverse(o=>{if(o.isMesh)all.push(o)});
+  for(const o of all.concat(D1,pr)){const k=o.material.uuid;if(seen.has(k))continue;seen.add(k);vor(o);yield}
+  // Die zwei Schatten-Shader (Welt, Figuren) legt Three.js sonst erst beim ersten Zeichnen an: gleiche Einstellungen nachstellen
+  if(q){const rt=new T.WebGLRenderTarget(1,1),fog=scene3.fog;dep.push(rt);
+   for(const[o,side]of[[welt,T.BackSide],[all.find(o=>o.isSkinnedMesh),T.DoubleSide]]){if(!o)continue;
+    const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side}),n=o.isSkinnedMesh?new T.SkinnedMesh(o.geometry,m):new T.Mesh(o.geometry,m);if(n.isSkinnedMesh)n.bind(o.skeleton,o.bindMatrix);dep.push(m);
+    scene3.fog=null;R.setRenderTarget(rt);try{vor(n)}finally{R.setRenderTarget(null);scene3.fog=fog}}}}
+ // Solange nichts gezeichnet wird, bleibt Arbeit der Grafikkarte liegen und staut sich bis zum ersten Bild. Eine Nachfrage je Bild haelt sie in Gang, ohne zu warten
+ let zaun=null;function anstoss(){const g=R.getContext();if(zaun)g.deleteSync(zaun);zaun=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush()}
+ // In der Auswahl schon einmal Renderer und Shader vorbereiten, sobald dort 3D gewaehlt ist (kurze Stuecke, nichts sichtbar)
+ function vorab(){const q=K3D.quality();if(R&&sh&&!A.on&&(sh.offen>0||sh.nach-->0))anstoss();
+  if(st!==2||vq===-2||sh&&!vg&&rq===q||verl||A.on||ld)return;   // vq -2 = schon einmal schiefgegangen
+  if(vg&&vq!==q){vg=null;kill()}
+  try{if(!vg){vq=q;vg=(function*(){if(R&&rq!==q)kill0();if(!R)yield* mkR(q);yield;let pr=[];if(typeof H3D!=='undefined'&&H3D.on&&H3D.vor){yield* H3D.vor(T,scene3,q,{P:[{slot:0,ci:0,evo:[]}],prin:[]});pr=H3D.proben}yield* shader(q,pr)})()}
+   const t=performance.now();do{if(vg.next().done){vg=null;break}}while(performance.now()-t<4)}catch(e){console.warn('3D: Vorbereitung uebersprungen',e);vg=null;try{kill()}catch(e2){}sh=null;vq=-2;st=2}}
+ function* bau(V,q){const stueck=function*(g,a,b,n){let i=0;for(const _ of g)yield a+(b-a)*Math.min(1,++i/n)};if(vg){vg=null;sh=null}
+  if(R&&rq!==q)kill0();if(!R)yield* stueck(mkR(q),.1,.16,1);yield .16;
+  if(!K3D.M||K3D.M.i!==(V.map3d|0))K3D.use(V.map3d|0);
+  // 1) Figuren bauen und alle Shader im Hintergrund uebersetzen lassen (faellt weg, wenn es in der Auswahl schon lief), waehrenddessen entsteht 2) die Welt
+  const h3=typeof H3D!=='undefined'&&H3D.on&&H3D.vor?H3D:null;if(h3)yield* stueck(h3.vor(T,scene3,q,V),.16,.35,V.P.length+V.prin.length);
+  const pr=h3?h3.proben:[];if(!sh)yield* stueck(shader(q,pr),.35,.4,18);
+  yield* stueck(buildWorld(V,q),.4,.65,15);wsig=sig(V,q);psig='';camInit=false;yield .65;
+  layout(q);const ms=mySlot();setView(K3D.view(V,ms));camUpd(V.P[ms],16);dyn(V,q,V.P[ms]);yield .7;
+  const warm=[],neu=[],alt=[],da=new Set();scene3.traverse(o=>{if(o.isMesh)warm.push(o)});for(const o of warm.concat(pr)){const k=o.material.uuid;(da.has(k)?alt:neu).push(o);da.add(k)}
+  const n0=sh.offen||1,t0=performance.now();while(sh.offen>0&&performance.now()-t0<5000){ld.w=.7+.1*(1-sh.offen/n0);anstoss();yield -1}
+  // Probelaeufe: jedes Netz einmal einzeln in den unsichtbaren Canvas zeichnen (laedt Formen hoch, legt die Schattenkarte an).
+  // Netze mit neuem Shader bekommen je ein eigenes Bild, die uebrigen laufen im Zeitfenster
+  const vis0=new Map(warm.map(o=>[o,o.visible])),N=neu.length;let i=0;
+  for(const o of neu.concat(alt)){const p=pr.includes(o);if(p)scene3.add(o);for(const w of warm)w.visible=w===o;try{R.render(scene3,cam3)}finally{for(const w of warm)w.visible=vis0.get(w);if(p)scene3.remove(o)}
+   i++;ld.w=.8+.15*i/(N+alt.length);yield i<=N?-1:ld.w}
+  frame3(V,true);ld.w=.98;yield -1;camInit=false}
+ function kill0(){const l=ld;kill();ld=l}   // Grafik-Stufe gewechselt: Renderer neu, der Aufbau laeuft weiter
+ // Ladebild: Kartenname, Grundriss, der sich mit dem Fortschritt fuellt, und Balken
+ let gr=null,grK='';
+ function grundriss(V){const M=K3D.M&&K3D.M.i===(V.map3d|0)?K3D.M:K3D.use(V.map3d|0),P=AP[clamp(V.world|0,0,3)],k=M.id+V.world;if(k===grK)return gr;grK=k;gr=document.createElement('canvas');gr.width=M.nx*6;gr.height=M.ny*6;const c=gr.getContext('2d');
+  for(let y=0;y<M.ny;y++)for(let x=0;x<M.nx;x++){const i=y*M.nx+x,l=M.lv[i],rp=M.rp[i],h=(x,y)=>x<0||y<0||x>=M.nx||y>=M.ny?-1:M.lv[y*M.nx+x];c.fillStyle=M.sol[i]?shade(P.w,.35):rp>=0?((M.ramps[rp].dir==='e'||M.ramps[rp].dir==='w'?x:y)%2?P.tr:shade(P.tr,-.3)):shade(P.t[(x>>2)+(y>>2)&1],l*.16-.04);c.fillRect(x*6,y*6,6,6);
+   if(rp<0&&h(x,y+1)<l){c.fillStyle=P.wd;c.fillRect(x*6,y*6+4,6,2)}if(rp<0&&h(x,y-1)<l){c.fillStyle=shade(P.w,.2);c.fillRect(x*6,y*6,6,1)}}
+  return gr}
+ function ladebild(V,u){const P=AP[clamp(V.world|0,0,3)],MP=K3D.MAPS[V.map3d|0]||K3D.MAPS[0],g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,P.out);g.addColorStop(1,'#02060c');ctx.fillStyle=P.out;ctx.fillRect(-OX,0,CW,H);ctx.fillStyle=g;ctx.fillRect(-OX,0,CW,H);
+  txt(MP.n,W/2,30,16,'#f0d080','center','#3a2a00');txt(MP.d,W/2,52,8,'#bfe0ea','center');
+  const G=grundriss(V),w=168,h=w*G.height/G.width,x=W/2-w/2,y=70,f=Math.round(G.height*u)/G.height;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x-4,y-4,w+8,h+8);ctx.save();ctx.globalAlpha=.16;ctx.drawImage(G,x,y,w,h);ctx.globalAlpha=1;
+  if(f>0){ctx.drawImage(G,0,G.height*(1-f),G.width,G.height*f,x,y+h*(1-f),w,h*f);if(f<1){ctx.fillStyle=ACC[clamp(V.world|0,0,3)];ctx.fillRect(x-4,y+h*(1-f)-.5,w+8,1)}}ctx.restore();
+  const by=y+h+14;ctx.fillStyle='#000';ctx.fillRect(x-1,by-1,w+2,7);ctx.fillStyle='#12303c';ctx.fillRect(x,by,w,5);ctx.fillStyle='#f0d080';ctx.fillRect(x,by,w*u,5);txt('KARTE WIRD AUFGEBAUT '+Math.round(u*100)+'%',W/2,by+11,8,'#fff','center');
+  if(typeof drawExit==='function')drawExit()}
+ // Einen Schritt weiterbauen. true = fertig, das naechste Bild darf gezeigt werden
+ function laden(V){const q=K3D.quality(),now=performance.now();if(!ld||ld.V!==V||ld.q!==q)ld={V,q,u:0,w:0,g:null,ok:false,t0:now,z:0,zl:now};hook();if(ld.ok)return true;
+  ld.z+=Math.min(100,now-ld.zl);ld.zl=now;   // nur gezeigte Zeit zaehlt: ein verdeckter Tab verbraucht die Geduld nicht
+  if(NET.role==='none'&&ld.z>GEDULD){console.warn('3D: Aufbau dauert zu lange, 2D-Bild');if(T){kill();spaet=true}ld=null;st=-1;A.ok=false;return false}
+  if(st===1){ld.u=Math.max(ld.u,.1*(1-Math.exp(-(now-ld.t0)/1500)));return false}
+  if(!ld.g)ld.g=bau(V,q);const L=ld,bud=not2?4:BUD;do{const r=L.g.next();if(r.done){L.ok=true;L.u=1;return false}if(r.value<0){L.u=Math.max(L.u,L.w);break}L.u=Math.max(L.u,r.value)}while(performance.now()-now<bud);return false}
+
  // ---------------------------------------------------------- EINHAENGEN: drawArena von aussen umwickeln
  const draw2D=drawArena;
- drawArena=function(){const V=Wv;if(!V||!V.v3){if(A.on)release();return draw2D()}
-  if(st===0)A.preload();
-  if(st===-1||A.lost){if(A.on)release();if(st===-1&&!said){said=true;if(typeof say==='function')say('3D NICHT VERFUEGBAR')}return draw2D()}
-  if(st===1){ctx.fillStyle=AP[clamp(V.world|0,0,3)].out;ctx.fillRect(-OX,0,CW,H);txt('3D WIRD GELADEN...',W/2,128,8,'#f0d080','center');return arenaHUD()}
-  try{frame3(V)}catch(e){console.error('3D-Darstellung abgebrochen',e);st=-1;A.ok=false;try{kill()}catch(e2){}return draw2D()}};
+ drawArena=function(){const V=Wv;if(!V||!V.v3){if(A.on||ld)release();return draw2D()}
+  if(st===0)A.preload();if(spaet&&V.phase==='intro'&&V.pt<5){spaet=false;st=2;A.ok=true}
+  if(st===-1||verl){if(A.on||ld)release();if(st===-1&&!said){said=true;if(typeof say==='function')say('3D NICHT VERFUEGBAR')}return draw2D()}
+  try{
+   if(A.on&&wsig===sig(V,K3D.quality())&&rq===K3D.quality())return frame3(V);
+   if(A.on){release()}
+   const fertig=laden(V);if(st===-1)return drawArena();
+   // Online wartet niemand: laeuft der Kampf schon, spielt man im 2D-Bild, bis der Aufbau fertig ist. Das dreht die Steuerung,
+   // deshalb wird nach den ersten 5 Sekunden nur noch umgeschaltet, waehrend der eigene Held besiegt ist.
+   const kampf=V.phase!=='intro',me=V.P[mySlot()];if(kampf&&!ld.k0)ld.k0=performance.now();
+   if(fertig&&(!kampf||performance.now()-ld.k0<5000||!me||me.down)){not2=false;const r=frame3(V);ld=null;return r}
+   if(kampf){not2=true;return draw2D()}
+   ladebild(V,ld.u)}
+  catch(e){console.error('3D-Darstellung abgebrochen',e);st=-1;A.ok=false;try{kill()}catch(e2){}return draw2D()}};
+ // Ohne Netz wartet das Intro, solange nur das Ladebild zu sehen ist. Danach bleiben noch 1,5 Sekunden bis zum Kampf.
+ const step0=stepArena;stepArena=function(){const V=Wv,h=V.v3&&V.phase==='intro'&&NET.role==='none'&&st!==-1&&!A.on&&!A.lost;step0();if(h&&Wv===V&&V.phase==='intro'&&V.pt>40)V.pt=40};
  return A})();
 
 // ---------------------------------------------------------- TESTHILFE (nur mit ?v3test=0 oder ?v3test=1)

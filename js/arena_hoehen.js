@@ -129,6 +129,7 @@ const H3=(()=>{
   if(V.am==='ctp'){if(carrying){gx=B.x;gy=B.y}else{const own=V.prin[p.team],en=V.prin[1-p.team];
    if(own.st==='carried'){const c=V.P[own.car];gx=c.x;gy=c.y}else if(own.st==='drop'){gx=own.x;gy=own.y}else if(A.role<2&&en.st!=='carried'){gx=en.x;gy=en.y}else if(A.role===2){gx=B.x+(p.team?-70:70);gy=B.y+Math.sin(V.frame*.012+p.slot)*70}}}
   if(!carrying&&bd>110){let pd=190;for(const k of V.pk){const d=dist(k,p)+(lvl(p,k.x,k.y)?0:60);if(d<pd&&(k.k==='egg'||!p.item)){pd=d;gx=k.x;gy=k.y}}}
+  if(!carrying){const z=MITTE.ziel(p);if(z){gx=z.x;gy=z.y}}   // Kraftfeld in der Mitte (arena_mitte.js)
   if(p.hp<p.maxhp*.3&&bd<200)A.ret=true;else if(p.hp>p.maxhp*.65)A.ret=false;const low=A.ret&&!carrying&&B&&bd>35;if(low){gx=B.x;gy=B.y}
   const fight=tg&&!low&&bd<(gx===null?480:90)&&!(carrying&&bd>40),dz=tg?tg.z-z:0,can=tg&&dz<=HZ&&(dz>=-HZ||rgd)&&(bd<26||los(p.x,p.y,z,tg.x,tg.y));
   let still=false;

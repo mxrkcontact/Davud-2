@@ -57,12 +57,12 @@ function toggleMusic(){MUS.on=!MUS.on;store.set('davud_music',MUS.on?'1':'0');if
 
 // ---------------------------------------------------------- EINGABE (Tastatur, Maus, Touch)
 const held=new Set(),pressed=new Set(),mouse={x:0,y:0,click:false,moved:false};
-const SETS={p1:{l:['KeyA'],r:['KeyD'],up:['KeyW'],block:['KeyS'],light:['KeyF'],heavy:['KeyG'],special:['KeyH'],ult:['KeyJ'],dash:['Space','ShiftLeft'],build:['KeyB']},
- p2:{l:['ArrowLeft'],r:['ArrowRight'],up:['ArrowUp'],block:['ArrowDown'],light:['Comma','Numpad1'],heavy:['Period','Numpad2'],special:['Slash','Numpad3'],ult:['ShiftRight','Numpad4'],dash:['Numpad0'],build:['KeyN']}};
-const BITS=['l','r','block','uh','up','light','heavy','special','ult','lp','rp','dash','build','dp'],EDGE=['up','light','heavy','special','ult','lp','rp','dash','build','dp'];
+const SETS={p1:{l:['KeyA'],r:['KeyD'],up:['KeyW'],block:['KeyS'],light:['KeyF'],heavy:['KeyG'],special:['KeyH'],ult:['KeyJ'],ulti:['KeyR'],dash:['Space','ShiftLeft'],build:['KeyB']},
+ p2:{l:['ArrowLeft'],r:['ArrowRight'],up:['ArrowUp'],block:['ArrowDown'],light:['Comma','Numpad1'],heavy:['Period','Numpad2'],special:['Slash','Numpad3'],ult:['ShiftRight','Numpad4'],ulti:['KeyL','Numpad5'],dash:['Numpad0'],build:['KeyN']}};
+const BITS=['l','r','block','uh','up','light','heavy','special','ult','lp','rp','dash','build','dp','ulti'],EDGE=['up','light','heavy','special','ult','lp','rp','dash','build','dp','ulti'];   // ulti: Ultimate im 3 gegen 3
 const EMASK=BITS.reduce((a,k,i)=>a|(EDGE.includes(k)?1<<i:0),0);
 function readKeys(S){const h=a=>a.some(c=>held.has(c)),p=a=>a.some(c=>pressed.has(c));
- const o={l:h(S.l),r:h(S.r),block:h(S.block),uh:h(S.up),up:p(S.up),light:p(S.light),heavy:p(S.heavy),special:p(S.special),ult:p(S.ult),lp:p(S.l),rp:p(S.r),dp:p(S.block),dash:p(S.dash),build:p(S.build)};
+ const o={l:h(S.l),r:h(S.r),block:h(S.block),uh:h(S.up),up:p(S.up),light:p(S.light),heavy:p(S.heavy),special:p(S.special),ult:p(S.ult),ulti:scene==='arena'&&p(S.ulti),lp:p(S.l),rp:p(S.r),dp:p(S.block),dash:p(S.dash),build:p(S.build)};
  o.ax=(o.r?1:0)-(o.l?1:0);o.ay=(o.block?1:0)-(o.uh?1:0);return o}
 function mergeIn(...a){const o={};for(const k of BITS)o[k]=a.some(x=>x[k]);o.ax=clamp(a.reduce((s,x)=>s+(x.ax||0),0),-1,1);o.ay=clamp(a.reduce((s,x)=>s+(x.ay||0),0),-1,1);return o}
 const toBits=o=>BITS.reduce((a,k,i)=>a|(o[k]?1<<i:0),0);
@@ -76,7 +76,7 @@ const TOUCH={on:false,stick:null,ox:0,oy:0,x:0,y:0,btn:{},edge:new Set(),prevUp:
 function cpos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*CW/r.width-OX,y:(e.clientY-r.top)*H/r.height}}
 function btnLayout(){
  const R=OX;if(scene==='waves')return[{id:'light',x:438+R,y:228,r:21,l:'ANGRIFF'},{id:'heavy',x:394+R,y:244,r:14,l:'SCHWER'},{id:'special',x:446+R,y:181,r:15,l:'SPEZIAL'},{id:'dash',x:398+R,y:203,r:13,l:'DASH'},{id:'ult',x:418+R,y:150,r:13,l:'SPEZ2'},{id:'build',x:352+R,y:252,r:12,l:BM.open?'ZU':'BAUEN'}].concat(BM.open?[[318,236],[310,206],[332,178],[366,164]].map(([x,y],i)=>({id:'b'+i,x:x+R,y,r:12,l:['BOGEN','MOERS.','BEGL.','KASERN'][i],s:TWD[TWK[i]].c+'$'})):[]);
- if(scene==='arena')return[{id:'light',x:438+R,y:228,r:21,l:'ANGRIFF'},{id:'heavy',x:394+R,y:244,r:14,l:'SCHWER'},{id:'special',x:446+R,y:181,r:15,l:'SPEZIAL'},{id:'ult',x:418+R,y:148,r:13,l:'SPEZ2'},{id:'dash',x:398+R,y:203,r:13,l:'DASH'},{id:'build',x:352+R,y:252,r:12,l:'ITEM'}];
+ if(scene==='arena')return[{id:'light',x:438+R,y:228,r:21,l:'ANGRIFF'},{id:'heavy',x:394+R,y:244,r:14,l:'SCHWER'},{id:'special',x:446+R,y:181,r:15,l:'SPEZIAL'},{id:'ult',x:418+R,y:148,r:13,l:'SPEZ2'},{id:'dash',x:398+R,y:203,r:13,l:'DASH'},{id:'build',x:352+R,y:252,r:12,l:'ITEM'},{id:'ulti',x:452+R,y:146,r:15,l:'ULTI'}];
  if(scene==='fight')return[{id:'light',x:438+R,y:228,r:21,l:'LEICHT'},{id:'heavy',x:394+R,y:244,r:14,l:'SCHWER'},{id:'special',x:446+R,y:181,r:15,l:'SPEZIAL'},{id:'ult',x:398+R,y:200,r:14,l:'ULTI'}];return[]}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();const p=cpos(e);mouse.x=p.x;mouse.y=p.y;if(e.pointerType==='touch'){TOUCH.on=true;if(!fullTried){fullTried=true;if(!IOS)goFull()}}
  let used=false;
@@ -93,7 +93,7 @@ document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 function readTouch(){const T=TOUCH,o={ax:0,ay:0};if(!T.on)return o;
  if(T.stick!==null){o.ax=clamp((T.x-T.ox)/24,-1,1);o.ay=clamp((T.y-T.oy)/24,-1,1)}
  o.l=o.ax<-.35;o.r=o.ax>.35;o.uh=o.ay<-.55;o.block=o.ay>.6;const up=o.ay<-.55;o.up=up&&!T.prevUp;T.prevUp=up;
- for(const k of['light','heavy','special','ult','dash','build'])o[k]=T.edge.has(k);for(let i=0;i<4;i++)if(T.edge.has('b'+i))o.bsel=i+1;T.edge.clear();return o}
+ for(const k of['light','heavy','special','ult','ulti','dash','build'])o[k]=T.edge.has(k);for(let i=0;i<4;i++)if(T.edge.has('b'+i))o.bsel=i+1;T.edge.clear();return o}
 function inputsAll(){const k1=readKeys(SETS.p1),k2=readKeys(SETS.p2),kt=readTouch();return{k1,k2,kt,all:mergeIn(k1,k2,kt)}}
 const inR=(x,y,w,h)=>mouse.x>=x&&mouse.x<x+w&&mouse.y>=y&&mouse.y<y+h;
 const clickR=(x,y,w,h)=>mouse.click&&inR(x,y,w,h);
@@ -165,6 +165,8 @@ function onGuestData(d){
  else if(d.t==='as'){applyArenaSnap(d)}
  else if(d.t==='sel'){openLobby('online',true)}
  else if(d.t==='bye')leaveNet('Host hat das Spiel beendet')}
+// Tasten merken: der neueste Druck (Reihenfolge = Vorrang bei gleichzeitigen Tasten) bleibt BUFN Bilder gueltig
+const BUFN=10,BUFK=['ulti','dash','ult','light','heavy','special'],bufKey=i=>BUFK.find(k=>i[k]);
 function remoteIn(slot){const r=NET.rin[slot];if(!r)return{ax:0,ay:0};const o=fromBits(r.h,r.p);o.ax=r.ax||0;o.ay=r.ay||0;r.p=0;return o}
 function sendIn(i){const h=toBits(i);sendHost({t:'in',ax:Math.round(i.ax*100)/100,ay:Math.round(i.ay*100)/100,h,p:h&EMASK})}
 

@@ -14,6 +14,10 @@ Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht 
 - **2x schnell zurück:** Ausweichsprung
 - **Spezial** lädt sich mit der Zeit wieder auf. Die **Ultimate-Leiste** (gold, unter dem Leben) füllt sich durch Treffer.
 
+- **Tasten merken (alle Modi):** Ein Druck während eines Schlags wird kurz gemerkt und danach ausgeführt.
+- **Dash-Abbruch:** Im Duell bricht ein Dash den Schlag ab, wenn er getroffen hat. In Wellen und 3 gegen 3 geht der Dash jederzeit.
+- **Block-Leiste (Duell):** Geblockte Treffer leeren die Leiste unter dem Leben. Ist sie leer, bricht die Deckung und du bist kurz wehrlos.
+
 ## Kämpfer
 | Kämpfer | Herkunft | Bestie | Spezial | Ultimate | Passiv |
 |---|---|---|---|---|---|
@@ -39,6 +43,8 @@ Nach **BEREIT** wählst du die Welt (online wählt der Host):
 | Eiskrone | Frostskelette, Eiswölfe, Frostgeister, Eisschützen, Yetis, Eisritter | Frostriese, Eiswyrm |
 | Totenwald | Zombies, Giftspinnen, Irrlichter, Hexen, Werwölfe, Baumwächter | Spinnenkönigin Arachna, Lichkönig |
 
+**Boss-Phasen:** Bei halbem Leben wird jeder Boss wütend, etwas schneller und bekommt einen eigenen Angriff. Rote Flächen am Boden warnen vorher, grün gestrichelte Bereiche sind sicher.
+
 ## Bauen (Wellen-Modus)
 **B** (bzw. Knopf **BAUEN**) öffnet das Baumenü, dann 1–4 wählen:
 
@@ -61,6 +67,10 @@ Im Menü **3 GEGEN 3 (BOTS)** oder online in der Party (Host: MODUS → 3 GEG. 3
 - **Jeder gegen jeden:** wer zuerst 10 Kills hat
 
 Schräge 3D-Kamera, zerstörbare Kisten, magisches Ei (gibt einen kleinen Begleiter), Items für Mörser und Bogenturm (**B** zum Aufstellen).
+
+- **Ultimate (R):** lädt durch Treffer, Kills und Vorlagen. Am Handy Knopf **ULTI**.
+- **Serien und Kopfgeld:** Wer 3 Kills ohne Tod schafft, trägt ein Kopfgeld. Wer ihn besiegt, bekommt Erfahrung und Ulti-Ladung, aber keine Extrapunkte.
+- **Kraftfeld:** Jede Minute erscheint eines in der Kartenmitte. Etwa 2 Sekunden ohne Gegner darin stehen gibt dem Team 20 Sekunden lang +20 % Schaden und +10 % Tempo.
 
 ### 3D-Ansicht
 In den 3-gegen-3-Optionen **ANSICHT** auf **3D** stellen (Taste **V**), dann **KARTE** (**K**) und **GRAFIK** (**G**) wählen. Online legt der Host Ansicht und Karte fest.

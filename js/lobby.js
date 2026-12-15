@@ -33,7 +33,7 @@ function stepControls(){if(anyP(['Escape','Enter','Space'])||mouse.click){scene=
 function drawControls(){
  drawBG();ctx.fillStyle='rgba(2,12,22,.88)';ctx.fillRect(-OX,0,CW,H);txt('STEUERUNG',W/2,8,16,'#f0d080','center');
  const L=[['WELLEN-MODUS (KOOP)','#9fe8ff'],['WASD laufen   F angriff   G schwer'],['H spezial  J spezial 2  B bauen / Item'],['2x Richtung = Dash   1 2 3 = Upgrade'],
- ['Handy: Joystick links, Tasten rechts','#7a9aaa'],[''],['DUELL','#9fe8ff'],['P1: A/D laufen W springen S blocken'],['    F leicht G schwer H spezial J ulti'],
+ ['Handy: Joystick links, Tasten rechts','#7a9aaa'],['3 GEGEN 3: R = ULTIMATE (BEI 100%)','#ffd040'],['DUELL','#9fe8ff'],['P1: A/D laufen W springen S blocken'],['    F leicht G schwer H spezial J ulti'],
  ['P2: Pfeile + , . - und RECHTE SHIFT'],['2x vor = SPRINT   2x zurueck = AUSWEICHEN'],[''],['Muenzen fuer Kills -> Bogenschuetzen-Turm','#ffd040'],['Downed? Mitspieler stellt sich daneben','#7dff9a'],['M = Musik an/aus     ESC = Menue','#8a9aa0']];
  L.forEach(([t,c],i)=>txt(t,20,30+i*15,8,c||'#d8e8ee'))}
 let oi=0;
