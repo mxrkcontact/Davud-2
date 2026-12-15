@@ -62,7 +62,7 @@ const COMPS={fee:{n:'IRRLICHT-FEE',hp:.2,dmg:6,cd:70,rg:95,sp:1.6,col:'#9fffe0'}
 const CGOLEM={scale:.55,helm:'bucket',weapon:'hammer',col:'#6a9ac0',leg:'#3a5a78',acc:'#bff4ff',pa:2.4,sex:'m',spikes:true,glow:'#9fe8ff'};
 const PRC=[0,1].map(t=>Object.assign({},CHARS[7],{scale:.8,wings:false,col:t?'#c02040':'#2a60c0',cape:t?'#ffd0e0':'#d0e0ff',weapon:'none',wv:'none',shield:null,mark:'crown',glow:'#ffe8a0',wg:null,acc:'#ffd040',fly:false}));
 let CAM={x:480,y:310};
-function startArena(cfg){
+function startArena(cfg){arEvoKey='';   // sonst fehlt die erste Auswahl, wenn die letzte Runde mit derselben endete
  ARENA.x0=22;ARENA.x1=AW.w-22;ARENA.y0=24;ARENA.y1=AW.h-16;const am=AMODES[cfg.am].k;
  Wv={arena:true,am,ami:cfg.am,df:cfg.df??1,world:cfg.wd||0,P:[],M:[],proj:[],tw:[],al:[],wave:4,phase:'intro',pt:0,bt:0,q:[],spT:0,frame:0,mid:1000,np:6,over:null,qn:0,
   timer:180*60,score:am==='ffa'?[0,0,0,0,0,0]:[0,0],feed:[],pk:[],pkT:600,egT:900,win:-1,en:[],banner:AMODES[cfg.am].n,bsub:AMODES[cfg.am].d,
@@ -248,7 +248,7 @@ function drawArena(){const V=Wv;ctx.save();if(shake>0)ctx.translate(rnd(-shake,s
 const fmtT=f=>{const s=Math.ceil(f/60);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
 const arName=p=>p.slot===mySlot()?'DU':p.bot?CHARS[p.ci].short:'P'+(p.slot+1);
 const arCol=p=>Wv.am==='ffa'?FFAC[p.slot]:TCOL[p.team];
-function arenaHUD(){const V=Wv,me=V.P[mySlot()];drawExit();
+function arenaHUD(){const V=Wv,me=V.P[mySlot()];
  ctx.fillStyle='rgba(2,16,28,.82)';ctx.fillRect(W/2-78,17,156,26);ctx.strokeStyle='#b08a3a';ctx.strokeRect(W/2-77.5,17.5,155,25);
  txt(fmtT(V.timer),W/2,20,8,V.timer<1800?'#ff8080':'#f0d080','center');txt(AMODES[V.ami].s,W/2,31,8,'#7a9aaa','center');
  if(V.am!=='ffa'){txt(String(V.score[0]),W/2-46,20,16,TCOL[0],'center');txt(String(V.score[1]),W/2+46,20,16,TCOL[1],'center');
@@ -270,12 +270,12 @@ function arenaHUD(){const V=Wv,me=V.P[mySlot()];drawExit();
  if(V.banner&&V.phase==='intro'){const a=Math.min(1,V.pt/20);ctx.save();ctx.globalAlpha=a;txt(V.banner,W/2,96,16,'#f0d080','center','#3a2a00');txt(V.bsub,W/2,120,8,'#fff','center');
   if(me&&V.am!=='ffa')txt('DEIN TEAM: '+TNM[me.team],W/2,134,8,TCOL[me.team],'center');txt(V.pt<70?'3 GEGEN 3':'LOS!',W/2,150,8,'#9fe8ff','center');ctx.restore()}
  drawArenaEvo();if(me){ctx.fillStyle='#1a0a2a';ctx.fillRect(150,262,180,2);ctx.fillStyle='#b070ff';ctx.fillRect(150,262,180*Math.min(1,(me.xp||0)/xpNeed(me.lvl||1)),2);txt('LV'+(me.lvl||1),146,262,6,'#c9a2ff','right',null)}
- if(V.phase==='over'&&V.pt>=0)arOver()}
+ drawExit();if(V.phase==='over'&&V.pt>=0)arOver()}   // der Ausgang liegt ueber der Punktetafel, sonst sieht man NOCHMAL = VERLASSEN nicht
 let arEvoKey='';
-const AEB=i=>({x:150+i*92,y:58,w:88,h:30});
+const AEB=i=>({x:150+i*92,y:58,w:88,h:30}),arEvoAn=(q,i)=>{const b=AEB(i);return q.x>=b.x-2-(i?0:8)&&q.x<b.x+b.w+2+(i?8:0)&&q.y>=b.y-8&&q.y<b.y+b.h+8};   // arEvoAn: Trefferflaeche, etwas groesser als die Karte
 function arEvoPending(){const V=Wv,me=V&&V.P[mySlot()];if(!me||!me.evoQ||!me.evoQ.length||V.phase==='over')return null;const t=me.evoQ[0],key=t+'-'+me.lvl+'-'+me.evoQ.length;return arEvoKey===key?null:{me,t,key}}
-function arEvoHit(q){const E=arEvoPending();if(!E)return false;for(let i=0;i<2;i++){const b=AEB(i);if(q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<b.y+b.h)return true}return false}
-function stepArenaEvo(){const E=arEvoPending();if(!E)return;let pick=-1;['Digit1','Digit2'].forEach((k,i)=>{if(pressed.has(k))pick=i});for(let i=0;i<2;i++){const b=AEB(i);if(clickR(b.x,b.y,b.w,b.h))pick=i}
+function arEvoHit(q){const E=arEvoPending();if(!E)return false;return arEvoAn(q,0)||arEvoAn(q,1)}
+function stepArenaEvo(){const E=arEvoPending();if(!E)return;let pick=-1;['Digit1','Digit2'].forEach((k,i)=>{if(pressed.has(k))pick=i});if(mouse.click)for(let i=0;i<2;i++)if(arEvoAn(mouse,i))pick=i;
  if(pick<0)return;arEvoKey=E.key;sfx('select');if(NET.role==='guest'){sendHost({t:'evo',i:pick});E.me.evoQ=E.me.evoQ.slice(1)}else chooseEvo(E.me.slot,pick)}
 function drawArenaEvo(){const E=arEvoPending();if(!E)return;const{me,t}=E,S2T=t>=4;
  txt((S2T?'LV'+EVOLV2[t-4]+' SPEZIAL 2':'LV'+EVOLV[t]+(t>=2?' AUFSTIEG':' ENTWICKLUNG'))+(TOUCH.on?' - TIPPEN':' - TASTE 1 / 2'),W/2,47,8,tick%40<28?'#e0c0ff':'#a080d0','center');

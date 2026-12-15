@@ -25,8 +25,8 @@ function btnLayout(){
  if(scene==='fight')return[{id:'light',x:438+R,y:228,r:21,l:'LEICHT'},{id:'heavy',x:394+R,y:244,r:14,l:'SCHWER'},{id:'special',x:446+R,y:181,r:15,l:'SPEZIAL'},{id:'ult',x:398+R,y:200,r:14,l:'ULTI'}];return[]}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();const p=cpos(e);mouse.x=p.x;mouse.y=p.y;if(e.pointerType==='touch'){TOUCH.on=true;if(!fullTried){fullTried=true;if(!IOS)goFull()}}
  let used=false;
- if(e.pointerType==='touch'&&scene==='arena'&&arEvoHit(p))used=true;
- if(!used&&e.pointerType==='touch'&&(scene==='fight'||scene==='waves'||scene==='arena')&&!overlayUp()){
+ const karte=scene==='arena'&&arEvoHit(p);   // Auswahl im 3 gegen 3: der Tipp gehoert der Karte, nicht dem Steuerkreis
+ if(!karte&&!exitHit(p)&&e.pointerType==='touch'&&(scene==='fight'||scene==='waves'||scene==='arena')&&!overlayUp()){
   for(const b of btnLayout())if(Math.hypot(p.x-b.x,p.y-b.y)<b.r+6){TOUCH.btn[b.id]=e.pointerId;TOUCH.edge.add(b.id);used=true;break}
   if(!used&&p.x<W*.5&&p.y>50&&TOUCH.stick===null){TOUCH.stick=e.pointerId;TOUCH.ox=p.x;TOUCH.oy=p.y;TOUCH.x=p.x;TOUCH.y=p.y;used=true}}
  if(!used)mouse.click=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
@@ -43,9 +43,11 @@ function inputsAll(){const k1=readKeys(SETS.p1),k2=readKeys(SETS.p2),kt=readTouc
 const inR=(x,y,w,h)=>mouse.x>=x&&mouse.x<x+w&&mouse.y>=y&&mouse.y<y+h;
 const clickR=(x,y,w,h)=>mouse.click&&inR(x,y,w,h);
 let exitArm=0;
-const EXX=()=>scene==='waves'?307:222;   // in den Wellen bleibt die Mitte oben frei (Boss-Leiste, Koenig auf dem Thron)
-function exitCheck(){if(exitArm>0)exitArm--;if(anyP(['Escape']))return true;if(clickR(EXX(),2,36,13)){if(exitArm>0)return true;exitArm=150}return false}
-function drawExit(){btn(EXX(),2,36,13,'X',exitArm>0);if(exitArm>0)txt('NOCHMAL = VERLASSEN',W/2,18,8,'#ff9090','center')}
+const EXX=()=>scene==='waves'?305:222;   // in den Wellen bleibt die Mitte oben frei (Boss-Leiste, Koenig auf dem Thron)
+// Knopf oben: gemalt 44x15, getroffen wird er auch ein gutes Stueck daneben
+const EXR=()=>[EXX()-16,0,68,28],exitHit=q=>{const[x,y,w,h]=EXR();return(scene==='waves'||scene==='arena'||scene==='fight')&&!overlayUp()&&q.x>=x&&q.x<x+w&&q.y>=y&&q.y<y+h};
+function exitCheck(){if(exitArm>0)exitArm--;if(anyP(['Escape']))return true;if(clickR(...EXR())){if(exitArm>0){exitArm=0;return true}exitArm=180;sfx('tick')}return false}
+function drawExit(){btn(EXX()-4,1,44,15,'X',exitArm>0);if(exitArm>0){const x=EXX()+18;ctx.fillStyle='rgba(40,4,8,.94)';ctx.fillRect(x-82,18,164,15);ctx.strokeStyle='#ff6060';ctx.lineWidth=1;ctx.strokeRect(x-81.5,18.5,163,14);txt('NOCHMAL = VERLASSEN',x,22,8,'#ffb0b0','center')}}
 
 // ---------------------------------------------------------- NETZWERK (PeerJS / WebRTC, bis 3 Spieler)
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},

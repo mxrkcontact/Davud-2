@@ -25,8 +25,8 @@ const PAUSE=(()=>{
   const r=wellen()&&RUNDE.da();txt(wellen()?r?'GESICHERT: NACH WELLE '+r.wave:'GESICHERT WIRD NACH JEDER WELLE':TOUCH.on?'DAS SPIEL WARTET AUF DICH':'P = WEITERSPIELEN',W/2,204,8,'#9fd8ff','center');
   if(wellen()&&r&&Wv.phase!=='break')txt('WELLE '+Wv.wave+' BEGINNT DANN NEU',W/2,216,8,'#8aa4b0','center');ctx.restore()}
  // Knopf oben und Escape: ohne Mitspieler Pause statt Verlassen. Online bleibt alles beim Alten
- const e0=exitCheck;exitCheck=function(){if(!darf()||Wv&&!Wv.arena&&BUCH.ov())return e0();if(anyP(['Escape','KeyP'])||clickR(EXX()-4,0,44,19))auf();return false};
- const d0=drawExit;drawExit=function(){if(!darf())return d0();if(an||z||Wv&&!Wv.arena&&BUCH.ov())return;btn(EXX(),2,36,13,'',false);ctx.fillStyle='#e8f4f8';for(const d of[-4,1.5])ctx.fillRect(EXX()+18+d,5,2.5,7)};
+ const e0=exitCheck;exitCheck=function(){if(!darf()||Wv&&!Wv.arena&&BUCH.ov())return e0();if(anyP(['Escape','KeyP'])||clickR(...EXR()))auf();return false};
+ const d0=drawExit;drawExit=function(){if(!darf())return d0();if(an||z||Wv&&!Wv.arena&&BUCH.ov())return;btn(EXX()-4,1,44,15,'',false);ctx.fillStyle='#e8f4f8';for(const d of[-4,1.5])ctx.fillRect(EXX()+18+d,5,2.5,7)};
  const o0=overlayUp;overlayUp=function(){return!!an||o0()};                                // die Spielknoepfe am Handy ruhen
  const q0=quitToMenu;quitToMenu=function(){if(an||z)ende();q0()};
  if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden)auf()});
