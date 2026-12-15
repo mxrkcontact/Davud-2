@@ -123,21 +123,18 @@ const H3=(()=>{
  // ---------------------------------------------------------- BOTS
  function bot(p){const V=Wv,M=K3D.M,o={ax:0,ay:0};if(p.down)return o;
   const A=p.ai||(p.ai={wt:0,wx:M.w/2,wy:M.h/2,role:V.P.filter(q=>q&&q.team===p.team&&q.slot<p.slot).length,st:p.slot,cx:p.x,cy:p.y,sn:0,esc:0,mv:0,way:null,wf:0});
-  const lv=[.45,.75,1.05][V.df??1],C=CHARS[p.ci],rgd=!!C.ranged,z=p.z;let tg=null,bd=1e9,bs=1e9;
-  for(const q of V.P){if(!q||q.down||q.gone||q.team===p.team||q.invis>0)continue;const d=dist(p,q),dz=q.z-z,s=d+(dz>HZ||dz<-HZ&&!rgd?90:0)-(A.tg===q.slot?50:0);if(s<bs){bs=s;bd=d;tg=q}}A.tg=tg?tg.slot:-1;
-  let gx=null,gy=null;const carrying=V.prin.some(q=>q.car===p.slot),B=V.am==='ffa'?null:M.base[p.team];
-  if(V.am==='ctp'){if(carrying){gx=B.x;gy=B.y}else{const own=V.prin[p.team],en=V.prin[1-p.team];
-   if(own.st==='carried'){const c=V.P[own.car];gx=c.x;gy=c.y}else if(own.st==='drop'){gx=own.x;gy=own.y}else if(A.role<2&&en.st!=='carried'){gx=en.x;gy=en.y}else if(A.role===2){gx=B.x+(p.team?-70:70);gy=B.y+Math.sin(V.frame*.012+p.slot)*70}}}
-  if(!carrying&&bd>110){let pd=190;for(const k of V.pk){const d=dist(k,p)+(lvl(p,k.x,k.y)?0:60);if(d<pd&&(k.k==='egg'||!p.item)){pd=d;gx=k.x;gy=k.y}}}
-  if(!carrying){const z=MITTE.ziel(p);if(z){gx=z.x;gy=z.y}}   // Kraftfeld in der Mitte (arena_mitte.js)
-  if(p.hp<p.maxhp*.3&&bd<200)A.ret=true;else if(p.hp>p.maxhp*.65)A.ret=false;const low=A.ret&&!carrying&&B&&bd>35;if(low){gx=B.x;gy=B.y}
-  const fight=tg&&!low&&bd<(gx===null?480:90)&&!(carrying&&bd>40),dz=tg?tg.z-z:0,can=tg&&dz<=HZ&&(dz>=-HZ||rgd)&&(bd<26||los(p.x,p.y,z,tg.x,tg.y));
+  const C=CHARS[p.ci],rgd=!!C.ranged,z=p.z;let tg=null,bd=1e9,bs=1e9;
+  for(const q of V.P){if(!q||q.down||q.gone||q.team===p.team||q.invis>0)continue;const d=dist(p,q),dz=q.z-z,s=d+(dz>HZ||dz<-HZ&&!rgd?90:0)+TB.wert(p,q,A);if(s<bs){bs=s;bd=d;tg=q}}A.tg=tg?tg.slot:-1;
+  let gx=null,gy=null;const carrying=V.prin.some(q=>q.car===p.slot),hilf=TB.hilf(p,A,carrying);if(hilf){tg=hilf;bd=dist(p,tg);A.tg=tg.slot}
+  const z0=V.am==='ctp'&&!hilf?TB.prinz(p,A,carrying):null;if(z0){gx=z0[0];gy=z0[1]}
+  if(!carrying&&!hilf&&bd>110){let pd=190;for(const k of V.pk){const d=dist(k,p)+(lvl(p,k.x,k.y)?0:60);if(d<pd&&(k.k==='egg'||!p.item)){pd=d;gx=k.x;gy=k.y}}}
+  if(!carrying&&!hilf){const z=MITTE.ziel(p);if(z){gx=z.x;gy=z.y}}   // Kraftfeld in der Mitte (arena_mitte.js)
+  const rz=TB.weg(p,A,tg,bd,carrying,z0);if(rz){gx=rz[0];gy=rz[1]}
+  const fight=tg&&(rz?bd<rz[2]:bd<(gx===null?480:90)&&!(carrying&&bd>40)),dz=tg?tg.z-z:0,can=tg&&dz<=HZ&&(dz>=-HZ||rgd)&&(bd<26||los(p.x,p.y,z,tg.x,tg.y));
   let still=false;
-  if(fight){const reach=rgd?140:C.reach*1.05*p.st.range,want=reach*.75;
-   if(can&&bd<=want+8){A.st+=.035;const sx=p.x+Math.cos(A.st)*24,sy=p.y+Math.sin(A.st*1.3)*20;still=true;if(walk(p.x,p.y,z,sx,sy,10)){gx=sx;gy=sy}else{A.st+=.6;gx=p.x;gy=p.y}}else{gx=tg.x;gy=tg.y}
-   if(can){if(bd<reach+12&&Math.random()<.11*lv)o[Math.random()<.25?'heavy':'light']=true;
-    if(p.cd<=0&&bd<95&&Math.random()<.04*lv)o.special=true;if(!(p.cd2>0)&&bd<130&&Math.random()<.03*lv)o.ult=true;
-    if(p.dcd<=0&&bd>70&&bd<150&&!still&&Math.random()<.012*lv&&walk(p.x,p.y,z,tg.x,tg.y,10))o.dash=true}}
+  if(fight){const reach=rgd?TB.SCHUSS:C.reach*1.05*p.st.range,want=reach*.75;
+   if(rz){}else if(can&&bd<=want+8){A.st+=.035;const sx=p.x+Math.cos(A.st)*24,sy=p.y+Math.sin(A.st*1.3)*20;still=true;if(walk(p.x,p.y,z,sx,sy,10)){gx=sx;gy=sy}else{A.st+=.6;gx=p.x;gy=p.y}}else{gx=tg.x;gy=tg.y}
+   if(can)TB.hand(p,o,A,tg,bd,reach,!rz&&!still&&walk(p.x,p.y,z,tg.x,tg.y,10));else A.hl=0}else A.hl=0;
   if(gx===null){if(--A.wt<=0||Math.hypot(A.wx-p.x,A.wy-p.y)<20){A.wt=300;const q=tg&&Math.random()<.6?tg:free();A.wx=q.x;A.wy=q.y}gx=A.wx;gy=A.wy}
   if(p.item&&tg&&bd<190&&!K3D.rampAt(p.x,p.y)&&Math.random()<.02)o.build=true;
   // Haenger: kommt der Bot trotz Laufwunsch nicht voran, kurz ausweichen und neu planen
@@ -151,7 +148,7 @@ const H3=(()=>{
   if(wall&&wall.hp>0&&L<36&&Math.random()<.2)o[Math.random()<.4?'heavy':'light']=true;
   // Abstand zu Faessern, sobald ein Gegner in der Naehe ist; keinen Nahkampf direkt daneben
   if(bd<200)for(const b of V.bar)if(b.hp>0&&Math.abs(b.gz-z)<=HZ){const ex=p.x-b.x,ey=(p.y-b.y)*YS,d=Math.hypot(ex,ey);if(d<62&&d>0&&walk(p.x,p.y,z,p.x+ex/d*14,p.y+ey/d*11,10)){o.ax+=ex/d*.75;o.ay+=ey/d*.75}if(d<40&&!rgd&&bd>30)o.light=o.heavy=false}
-  const m=Math.hypot(o.ax,o.ay);if(m>1){o.ax/=m;o.ay/=m}return o}
+  const m=Math.hypot(o.ax,o.ay);if(m>1){o.ax/=m;o.ay/=m}TB.weich(p,o,A);return o}
  // ---------------------------------------------------------- MINIMAP (dreht sich mit der Kamera). Liefert die Unterkante fuer die Kill-Liste
  let mc=null,mk='';
  function mini(){const V=Wv,M=K3D.M,me=V.P[mySlot()],v=K3D.view(V,mySlot()),tw=v?M.h*YS:M.w,th=v?M.w:M.h*YS,s=v?84/th:98/tw,w=tw*s,h=th*s,X=W-4-w,Y=4,P=AP[V.world]||AP[0];
@@ -179,5 +176,5 @@ const H3=(()=>{
   const z=H3.hz(p),hero=!!p.isHero,rg=hero&&CHARS[p.ci].ranged,pen=hero?(rg?140:60):0;let nb=null,bs=1e9;
   for(const m of Wv.M){if(m.act==='die'||m.down||(ex&&ex.has(m)))continue;const d=dist(p,m)-MT[m.t].r;if(d>=maxd)continue;const e=H3.hz(m)-z;if(e>16.5||e<-16.5&&m.isCrate)continue;const s=d+(m.isCrate?pen:0)+(e<-16.5&&hero&&!rg?80:0);if(s<bs){bs=s;nb=m}}
   H3.tg=nb;return nb};
- const s0=startWAtk;startWAtk=function(p,kind){s0(p,kind);if(Wv&&Wv.v3&&!H3.tg&&p.la!=null){p.aim=p.la;if(Math.abs(Math.cos(p.la))>.15)p.f=Math.cos(p.la)>0?1:-1}};
+ const s0=zielW;zielW=function(p){s0(p);if(Wv&&Wv.v3&&!H3.tg&&p.la!=null){p.aim=p.la;if(Math.abs(Math.cos(p.la))>.15)p.f=Math.cos(p.la)>0?1:-1}};
  const c0=coopSpecial;coopSpecial=function(p){if(!Wv||!Wv.v3)return c0(p);H3.down=CHARS[p.ci].special==='shadowstep';try{c0(p)}finally{H3.down=false}}}

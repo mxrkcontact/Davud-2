@@ -17,6 +17,9 @@ Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht 
 - **Spezial** lädt sich mit der Zeit wieder auf. Die **Ultimate-Leiste** (gold, unter dem Leben) füllt sich durch Treffer.
 
 - **Tasten merken (alle Modi):** Ein Druck während eines Schlags wird kurz gemerkt und danach ausgeführt.
+- **Schlagfolge (Wellen und 3 gegen 3):** Drei leichte Schläge hintereinander, der dritte ist stärker und reicht weiter.
+- **Aufladen (Wellen und 3 gegen 3):** Den schweren Schlag halten. Voll geladen macht er etwa doppelt so viel Schaden.
+- **Perfektes Ausweichen (Wellen und 3 gegen 3):** Ganz knapp vor dem Treffer dashen. Das gibt eine kurze Zeitlupe und einen starken Konter. Dauerndes Dashen zählt nicht.
 - **Dash-Abbruch:** Im Duell bricht ein Dash den Schlag ab, wenn er getroffen hat. In Wellen und 3 gegen 3 geht der Dash jederzeit.
 - **Block-Leiste (Duell):** Geblockte Treffer leeren die Leiste unter dem Leben. Ist sie leer, bricht die Deckung und du bist kurz wehrlos.
 
@@ -49,6 +52,22 @@ Nach der Heldenwahl kommt in jedem Modus die Kartenwahl, auch im Duell: **Atlant
 
 **Boss-Phasen:** Bei halbem Leben wird jeder Boss wütend, etwas schneller und bekommt einen eigenen Angriff. Rote Flächen am Boden warnen vorher, grün gestrichelte Bereiche sind sicher.
 
+**Gegner mit Aufgaben:** Ein Zeichen über dem Kopf zeigt die Rolle.
+
+| Zeichen | Rolle |
+|---|---|
+| Blauer Schild | Stellt sich vor Schützen und Heiler |
+| Grünes Kreuz | Heilt und stärkt andere (ab Welle 6), am besten zuerst besiegen |
+| Gelber Pfeil | Hält Abstand und schießt |
+| Weiße Doppelpfeile | Umkreist dich und springt zu |
+| Rote Bombe | Läuft heran und explodiert |
+
+**Risiko:** Vor manchen Wellen darf man eine schwerere Variante wählen: Nur Elite, Doppelte Menge, Dunkelheit oder Blutmond. Wer sie schafft, bekommt Münzen und ein seltenes Upgrade. Online zählt die Mehrheit, ohne Antwort bleibt es normal.
+
+**Händler:** Vor jedem Boss verkauft er drei von 13 seltenen Waren.
+
+**Kombinationen:** Zwei passende Upgrades ergeben zusammen einen eigenen Effekt, zum Beispiel Frostschlag und Explosion = Eissplitter. Das Band unter der Karte zeigt, was zusammenpasst.
+
 ## Bauen (Wellen-Modus)
 **B** (bzw. Knopf **BAUEN**) öffnet das Baumenü, dann 1–4 wählen:
 
@@ -59,7 +78,9 @@ Nach der Heldenwahl kommt in jedem Modus die Kartenwahl, auch im Duell: **Atlant
 | Begleiter | 75$ | Dein eigenes Fabelwesen (Mini-Titan deines Helden), 1 pro Held |
 | Kaserne | 90$ | Schickt regelmäßig Truppen: 3 Schwertkämpfer, 2 Sturmmagierinnen (Gewitterwolken) oder 3 Schildträger (blocken Gegner und Geschosse) |
 
-Max. 4 Bauten pro Spieler.
+Max. 4 Bauten pro Spieler. Die Preise sind Startpreise und steigen mit der Welle.
+
+**Ausbauen:** Bauten und Begleiter haben drei Stufen. Neben einen Bau stellen und **E** drücken (oder das Schild anklicken, am Handy Knopf **AUSBAU**). Den Begleiter baut man im Baumenü mit **3** aus.
 
 ## Entwicklungen
 Level 5, 10, 17 und 23, jeweils 2 Wege. Im Duell kann man unter **ENTWICKLUNGEN: AN** die Stufe und Form wählen.
@@ -74,6 +95,7 @@ Schräge 3D-Kamera, zerstörbare Kisten, magisches Ei (gibt einen kleinen Beglei
 
 - **Ultimate (R):** lädt durch Treffer, Kills und Vorlagen. Am Handy Knopf **ULTI**.
 - **Serien und Kopfgeld:** Wer 3 Kills ohne Tod schafft, trägt ein Kopfgeld. Wer ihn besiegt, bekommt Erfahrung und Ulti-Ladung, aber keine Extrapunkte.
+- **Matchball:** Fehlt einer Seite nur noch ein Punkt, kommen Ansage, leuchtender Rand und schnellere Musik. Der letzte Treffer läuft in Zeitlupe.
 - **Kraftfeld:** Jede Minute erscheint eines in der Kartenmitte. Etwa 2 Sekunden ohne Gegner darin stehen gibt dem Team 20 Sekunden lang +20 % Schaden und +10 % Tempo.
 
 ### 3D-Ansicht

@@ -70,25 +70,25 @@ function startArena(cfg){
   prin:am==='ctp'?[0,1].map(t=>({t,hx:t?820:140,hy:310,x:t?820:140,y:310,car:-1,st:'home',dt:0})):[]};
  if(cfg.v3)H3.init(Wv,cfg.mp);
  for(let s=0;s<6;s++){const p=mkWP(s,cfg.c[s]);Object.assign(p,{team:am==='ffa'?s:cfg.tm[s],bot:!cfg.hum[s],t:'hero',isHero:true,id:900+s,deaths:0,cd2:0,cd2m:1,rsp:0,item:null,stun:0,kvx:0,kvy:0,invis:0});
-  p.base=Math.round(CHARS[p.ci].hp*1.4);p.maxhp=p.hp=p.base;Wv.P.push(p)}
+  p.base=Math.round(CHARS[p.ci].hp*1.4*AT.hpf(p.ci));p.maxhp=p.hp=p.base;Wv.P.push(p)}
  for(const p of Wv.P)arSpawnPos(p);
  parts=[];texts=[];fxs=[];outEv=[];scene='arena';BM.open=false;const me=Wv.P[mySlot()];CAM.x=me.x;CAM.y=me.y;ev({k:'sfx',s:'wave'})}
 function arSpawnPos(p){arSpawnXY(p);if(Wv.v3)H3.place(p)}
 function arSpawnXY(p){const V=Wv;if(V.am==='ffa'){const q=arFf(p.slot);p.x=q[0];p.y=q[1];p.f=p.x<arSz().w/2?1:-1;return}
  const idx=V.P.filter(o=>o&&o.team===p.team&&o.slot<p.slot).length,B=arBs(p.team);p.x=B.x+(p.team?12:-12);p.y=B.y+(idx-1)*40;p.f=p.team?-1:1}
-function arRespawn(p){Object.assign(p,{down:false,hp:p.maxhp,act:'idle',at:0,mv:null,rush:null,spin:0,inv:90,stun:0,kvx:0,kvy:0,drain:null,buf:null,stp:0});arSpawnPos(p);ev({k:'puff',x:p.x,y:p.y-12,c:'#ffffff',n:18});ev({k:'ring',x:p.x,y:p.y,r:30,c:'#ffffff'})}
+function arRespawn(p){Object.assign(p,{down:false,hp:p.maxhp,act:'idle',at:0,mv:null,rush:null,spin:0,inv:90,stun:0,kvx:0,kvy:0,drain:null,buf:null,stp:0,lad:0,ko:0,koT:0,kt:0,zl:0,tauS:0});arSpawnPos(p);ev({k:'puff',x:p.x,y:p.y-12,c:'#ffffff',n:18});ev({k:'ring',x:p.x,y:p.y,r:30,c:'#ffffff'})}
 function arEnemies(){const V=Wv;V.en=V.P.map(p=>{if(!p)return[];const L=[];
  for(const q of V.P)if(q&&q!==p&&!q.down&&!q.gone&&q.team!==p.team)L.push(q);
  for(const a of V.al)if(a.isComp&&a.act!=='die'&&V.P[a.o]&&V.P[a.o].team!==p.team)L.push(a);
  for(const t of V.tw)if(!t.dead&&t.hp>0&&V.P[t.o]&&V.P[t.o].team!==p.team)L.push(t);
  for(const c of V.cr)if(c.hp>0)L.push(c);if(V.v3)H3.targets(L);return L})}
-function hitArena(p,m,base,o={}){const V=Wv;if(!p||!m||m.down||m.gone||m.dead||(!m.isHero&&m.hp<=0)||m.act==='die')return 0;
+function hitArena(p,m,base,o={}){const V=Wv;if(V.phase==='over'||!p||!m||m.down||m.gone||m.dead||(!m.isHero&&m.hp<=0)||m.act==='die')return 0;
  if(V.v3){if(!H3.canHit(p,m,o))return 0;if(m.wl){m=m.wl;if(!H3.hitWall(m,p))return 0}}
- const st=p.st||{},crit=Math.random()<(st.crit||.05)*(o.critx||1);let d=base*(st.dmg||1)*(1+.03*((p.lvl||1)-1))*(crit?2+(st.critd||0):1)*(o.mul||1);
- if(m.isHero){d*=.6;if(m.inv>0)return 0;const hp0=m.hp;hurtP(m,d,null);if(m.hp===hp0)return 0;m.inv=Math.min(m.inv,5);const dd=hp0-Math.max(0,m.hp);p.dmg+=dd;if(p.isHero)gainXP(p,dd*1.2);
+ const st=p.st||{},crit=Math.random()<(st.crit||.05)*(o.critx||1);let d=base*(st.dmg||1)*arKraft(p)*(crit?2+(st.critd||0):1)*(o.mul||1);
+ if(m.isHero){d*=.6;if(m.inv>0){if(!o.dt&&(!o.chain||base>=12))perfekt(m,p);return 0}const hp0=m.hp;hurtP(m,d,null);if(m.hp===hp0)return 0;m.inv=Math.min(m.inv,5);const dd=hp0-Math.max(0,m.hp);p.dmg+=dd;if(p.isHero)gainXP(p,dd*1.2);
   if(crit)ev({k:'crit',x:m.x,y:m.y-26});
   if(o.kb){const dx=m.x-(o.sx??p.x),dy=m.y-(o.sy??p.y),L=Math.hypot(dx,dy)||1;m.kvx=dx/L*o.kb*.7;m.kvy=dy/L*o.kb*.55}
-  if(o.frz)m.stun=Math.max(m.stun||0,Math.min(50,o.frz*.35));
+  if(o.frz)m.stun=Math.max(m.stun||0,Math.min(50,o.frz*.35));if(o.tau)taumel(m,o.tau);
   if(st.ls>0)p.hp=Math.min(p.maxhp,p.hp+dd*st.ls);if(o.heal)p.hp=Math.min(p.maxhp,p.hp+dd*o.heal);
   treffer(p,m,o,crit,m.down);if(m.down)arKO(m,p);return dd}
  m.hp-=d;m.flash=5;ev({k:'num',x:m.x,y:m.y-MT[m.t].h-4,v:Math.round(d),c:crit?'#ff2a2a':'#d8d8d8'});
@@ -102,7 +102,7 @@ function arKO(v,k){const V=Wv;v.rsp=V.am==='ffa'?180:240;v.deaths++;v.stun=0;v.k
  ev({k:'puff',x:v.x,y:v.y-12,c:'#ffffff',n:16});arCheckWin()}
 function arCheckWin(){const V=Wv;if(V.phase!=='fight')return;const g=AMODES[V.ami].goal;let w=-1;V.score.forEach((s,i)=>{if(s>=g)w=i});
  if(w<0&&V.timer>0)return;if(w<0){const mx=Math.max(...V.score),ws=V.score.map((s,i)=>s===mx?i:-1).filter(i=>i>=0);w=ws.length===1?ws[0]:-2}
- V.win=w;V.phase='over';V.pt=0;ev({k:'sfx',s:'ult'});ev({k:'shake',v:8})}
+ V.win=w;V.phase='over';V.pt=0;if(V.score.some(s=>s>=g))MB.schluss();else ev({k:'sfx',s:'ult'});ev({k:'shake',v:8})}
 function arBreak(c){ev({k:'puff',x:c.x,y:c.y-8,c:'#a8743a',n:24});ev({k:'dust',x:c.x,y:c.y,d:1});ev({k:'dust',x:c.x,y:c.y,d:-1});ev({k:'sfx',s:'heavy'});
  const V=Wv;if(Math.random()<.35&&V.pk.filter(k=>k.k!=='egg').length<4)V.pk.push({k:Math.random()<.5?'mortar':'arrow',x:c.x,y:c.y})}
 function arFree(){if(Wv.v3)return H3.free();for(let i=0;i<30;i++){const x=rnd(260,700),y=rnd(140,480);if([...ACRT,...APIL].every(([a,b])=>Math.hypot(a-x,b-y)>34))return{x,y}}return{x:480,y:310}}
@@ -132,25 +132,21 @@ function arPrincess(){const V=Wv;for(const q of V.prin){
 function arCollide(e,r=9){for(const[cx,cy]of arPl()){const dx=e.x-cx,dy=e.y-cy,d=Math.hypot(dx,dy),R=14+r;if(d<R&&d>0){e.x=cx+dx/d*R;e.y=cy+dy/d*R}}
  for(const c of Wv.cr)if(c.hp>0){const dx=e.x-c.x,dy=e.y-c.y,d=Math.hypot(dx,dy),R=12+r;if(d<R&&d>0){e.x=c.x+dx/d*R;e.y=c.y+dy/d*R}}}
 function botIn(p){if(Wv.v3)return H3.bot(p);const V=Wv,o={ax:0,ay:0};if(p.down)return o;const A=p.ai||(p.ai={wx:480,wy:310,wt:0,role:V.P.filter(q=>q&&q.team===p.team&&q.slot<p.slot).length,st:p.slot});
- const lvl=[.45,.75,1.05][V.df??1];let tg=null,bd=1e9;for(const q of V.P){if(!q||q.down||q.gone||q.team===p.team||q.invis>0)continue;const d=dist(p,q);if(d<bd){bd=d;tg=q}}
- let gx=null,gy=null;const carrying=V.prin.some(q=>q.car===p.slot);
- if(V.am==='ctp'){if(carrying){gx=ABASE[p.team].x;gy=ABASE[p.team].y}else{const own=V.prin[p.team],enP=V.prin[1-p.team];
-   if(own.st==='carried'){const c=V.P[own.car];gx=c.x;gy=c.y}else if(own.st==='drop'){gx=own.x;gy=own.y}
-   else if(A.role<2&&enP.st!=='carried'){gx=enP.x;gy=enP.y}else if(A.role===2){gx=ABASE[p.team].x+(p.team?-70:70);gy=310}}}
- if(!carrying&&bd>110){let pk=null,pd=170;for(const k of V.pk){const d=Math.hypot(k.x-p.x,k.y-p.y);if(d<pd&&(k.k==='egg'||!p.item)){pd=d;pk=k}}if(pk){gx=pk.x;gy=pk.y}}
- if(!carrying){const z=MITTE.ziel(p);if(z){gx=z.x;gy=z.y}}   // Kraftfeld in der Mitte (arena_mitte.js)
- const low=p.hp<p.maxhp*.3&&!carrying&&V.am!=='ffa';if(low&&bd<170){gx=ABASE[p.team].x;gy=ABASE[p.team].y}
- const fight=tg&&!low&&(bd<(gx===null?420:75))&&!(carrying&&bd>40);
- if(fight){const reach=CHARS[p.ci].reach*1.05*p.st.range,want=reach*.75;
-  if(bd>want+8){gx=tg.x;gy=tg.y}else{A.st+=.035;gx=p.x+Math.cos(A.st)*24;gy=p.y+Math.sin(A.st*1.3)*24}
-  if(bd<reach+12&&Math.random()<.11*lvl)o[Math.random()<.25?'heavy':'light']=true;
-  if(p.cd<=0&&bd<95&&Math.random()<.04*lvl)o.special=true;if(!(p.cd2>0)&&bd<130&&Math.random()<.03*lvl)o.ult=true;
-  if(p.dcd<=0&&bd>70&&bd<150&&Math.random()<.012*lvl)o.dash=true}
+ let tg=null,bd=1e9,bs=1e9;for(const q of V.P){if(!q||q.down||q.gone||q.team===p.team||q.invis>0)continue;const d=dist(p,q),s=d+TB.wert(p,q,A);if(s<bs){bs=s;bd=d;tg=q}}A.tg=tg?tg.slot:-1;
+ let gx=null,gy=null;const carrying=V.prin.some(q=>q.car===p.slot),hilf=TB.hilf(p,A,carrying);if(hilf){tg=hilf;bd=dist(p,tg)}
+ const z0=V.am==='ctp'&&!hilf?TB.prinz(p,A,carrying):null;if(z0){gx=z0[0];gy=z0[1]}
+ if(!carrying&&!hilf&&bd>110){let pk=null,pd=170;for(const k of V.pk){const d=Math.hypot(k.x-p.x,k.y-p.y);if(d<pd&&(k.k==='egg'||!p.item)){pd=d;pk=k}}if(pk){gx=pk.x;gy=pk.y}}
+ if(!carrying&&!hilf){const z=MITTE.ziel(p);if(z){gx=z.x;gy=z.y}}   // Kraftfeld in der Mitte (arena_mitte.js)
+ const rz=TB.weg(p,A,tg,bd,carrying,z0);if(rz){gx=rz[0];gy=rz[1]}        // Rueckzug, Sammeln, schwer verletzt
+ const fight=tg&&(rz?bd<rz[2]:bd<(gx===null?420:75)&&!(carrying&&bd>40));
+ if(fight){const reach=CHARS[p.ci].ranged?TB.SCHUSS:CHARS[p.ci].reach*1.05*p.st.range,want=reach*.75;
+  if(!rz){if(bd>want+8){gx=tg.x;gy=tg.y}else{A.st+=.035;gx=p.x+Math.cos(A.st)*24;gy=p.y+Math.sin(A.st*1.3)*24}}
+  TB.hand(p,o,A,tg,bd,reach,!rz)}else A.hl=0;
  if(gx===null){if(--A.wt<=0||Math.hypot(A.wx-p.x,A.wy-p.y)<20){A.wt=240;const q=arFree();A.wx=q.x;A.wy=q.y}gx=A.wx;gy=A.wy}
  if(p.item&&tg&&bd<170&&Math.random()<.02)o.build=true;
  const dx=gx-p.x,dy=gy-p.y,L=Math.hypot(dx,dy);if(L>6){o.ax=dx/L;o.ay=dy/L}
  for(const[cx,cy]of APIL.concat(V.cr.filter(c=>c.hp>0).map(c=>[c.x,c.y]))){const ex=p.x-cx,ey=p.y-cy,d=Math.hypot(ex,ey);if(d<36&&d>0){o.ax+=ex/d*.7;o.ay+=ey/d*.7}}
- const m=Math.hypot(o.ax,o.ay);if(m>1){o.ax/=m;o.ay/=m}return o}
+ const m=Math.hypot(o.ax,o.ay);if(m>1){o.ax/=m;o.ay/=m}TB.weich(p,o,A);return o}
 function updComp(a,p){const V=Wv,K=COMPS[a.ct];if(a.flash>0)a.flash--;if(!p||p.gone){a.act='die';a.at=0;return}
  const t=nearestMon(a,K.rg+70);
  if(a.act==='atk'){if(a.at===12&&t&&dist(a,t)<K.rg+MT[t.t].r+12){hitMon(p,t,K.dmg,{kb:1.5,chain:true,col:K.col,sx:a.x,sy:a.y});if(K.rg>40)ev({k:'streak',a:[a.x,a.y-18],b:[t.x,t.y-MT[t.t].h*.5],c:K.col})}if(a.at>=26){a.act='walk';a.at=0}return}
@@ -160,30 +156,31 @@ function updComp(a,p){const V=Wv,K=COMPS[a.ct];if(a.flash>0)a.flash--;if(!p||p.g
 function arEnd(){if(NET.role==='host'){sendAll({t:'sel'});openLobby('online',true)}else if(NET.role==='guest'){}else openLobby(sel&&sel.ctrl?sel.ctrl:'bots',true)}
 function stepArena(){const I=inputsAll();if(exitCheck()){quitToMenu();return}stepArenaEvo();
  const V=Wv;if(V.v3)H3.steer(I.all);if(NET.role==='guest'){sendIn(I.all);arCam();return}
- V.frame++;if(V.phase==='over'){V.pt++;if(V.pt>=330)arEnd();sendArenaSnap();arCam();return}
- if(V.phase==='intro'){if(++V.pt>=130){V.phase='fight';V.banner='';V.bsub='';ev({k:'sfx',s:'wave'})}}else if(--V.timer<=0){V.timer=0;arCheckWin()}
+ V.frame++;if(V.phase==='over'){V.pt++;if(V.pt>=330){arEnd();return}if(V.pt>=0||V.pt%3){sendArenaSnap();arCam();return}}   // pt<0: Zeitlupe nach dem letzten Treffer (MB in arena_team.js)
+ if(V.phase==='intro'){if(++V.pt>=130){V.phase='fight';V.banner='';V.bsub='';ev({k:'sfx',s:'wave'})}}else if(V.phase==='fight'&&--V.timer<=0){V.timer=0;arCheckWin()}
  arEnemies();
  for(const p of V.P){if(!p)continue;const rem=!p.bot&&p.slot!==mySlot()?remoteIn(p.slot):null;if(p.down){if(p.stp>0)p.stp--;else p.at++;if(V.v3)H3.fall(p);if(--p.rsp<=0)arRespawn(p);continue}
   let inp=V.phase!=='fight'?{ax:0,ay:0}:p.bot?botIn(p):rem||I.all;
+  if(p.zl>0&&--p.zl%3){if(!p.bot)bufW(p,inp);continue}   // Zeitlupe nach perfektem Ausweichen: nur die Beteiligten
   if(p.stun>0){if(!p.bot)bufW(p,inp);p.stun--;inp={ax:0,ay:0};if(p.stun%12===0)ev({k:'spark',x:p.x,y:p.y-48,c:'#ffe080'})}
   if((p.kvx||p.kvy)&&!(p.stp>0)){p.x+=p.kvx;p.y+=p.kvy;p.kvx*=.8;p.kvy*=.8;if(Math.abs(p.kvx)+Math.abs(p.kvy)<.1)p.kvx=p.kvy=0}
   if(V.phase==='fight'&&V.frame%60===0)gainXP(p,4);if(p.bot&&p.evoQ.length)chooseEvo(p.slot,Math.random()*2|0);
   if(inp.build&&p.item)arPlace(p);inp.build=false;
   V.M=V.en[p.slot];if(V.v3)H3.hero(p,inp);else{updWP(p,inp);arCollide(p)}if(p.invis>0)p.invis--;
-  if(V.am!=='ffa'&&V.frame%30===0&&p.hp<p.maxhp){const B=arBs(p.team);if(Math.hypot(p.x-B.x,p.y-B.y)<56&&(!V.v3||H3.lvl(p,B.x,B.y))){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.04);ev({k:'heal',x:p.x,y:p.y-30,c:'#7dff9a'})}}}
- if(V.v3)H3.world();else{updTowers();updAllies();updWProj()}arPickups();if(V.am==='ctp')arPrincess();V.M=[];
+  if(V.am!=='ffa'&&V.frame%30===0&&p.hp<p.maxhp){const B=arBs(p.team);if(Math.hypot(p.x-B.x,p.y-B.y)<56&&!V.prin.some(q=>q.car===p.slot)&&(!V.v3||H3.lvl(p,B.x,B.y))){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.04);ev({k:'heal',x:p.x,y:p.y-30,c:'#7dff9a'})}}}
+ if(V.v3)H3.world();else{updTowers();updAllies();updWProj()}arPickups();if(V.am==='ctp'&&V.phase!=='over')arPrincess();V.M=[];
  sendArenaSnap();arCam()}
-function arCam(){const p=Wv.P[mySlot()];if(!p)return;CAM.x+=(clamp(p.x,160,arSz().w-160)-CAM.x)*.12;CAM.y+=(clamp(p.y-14,150,arSz().h-90)-CAM.y)*.12}
+function arCam(){const p=MB.blick()||Wv.P[mySlot()];if(!p)return;CAM.x+=(clamp(p.x,160,arSz().w-160)-CAM.x)*.12;CAM.y+=(clamp(p.y-14,150,arSz().h-90)-CAM.y)*.12}
 function sendArenaSnap(){const V=Wv;if(NET.role!=='host'||(V.frame%2&&V.phase!=='over'))return;
- sendAll({t:'as',ph:V.phase,pt:V.pt,tm:V.timer,sc:V.score,win:V.win,fd:V.feed,b:V.banner,bs:V.bsub,
+ sendAll({t:'as',ph:V.phase,pt:V.pt,tm:V.timer,sc:V.score,win:V.win,fh:V.fh,fd:V.feed,b:V.banner,bs:V.bsub,
   P:V.P.map(p=>p&&{ci:p.ci,x:r1(p.x),y:r1(p.y),f:p.f,act:p.act,at:r1(p.at),mk:p.mv?p.mv.kind:0,hp:Math.ceil(p.hp),maxhp:p.maxhp,cd:p.cd,cdm:p.cdm,cd2:p.cd2,cd2m:p.cd2m,dcd:p.dcd,down:p.down,rsp:p.rsp,
    flash:p.flash,inv:p.inv,dashD:p.dashD,team:p.team,bot:p.bot,kills:p.kills,deaths:p.deaths,dmg:Math.round(p.dmg),item:p.item,invis:p.invis||0,evo:p.evo,dr:p.drain?[r1(p.drx),r1(p.dry)]:0,shield:p.shield,spin:p.spin,stun:p.stun||0,lvl:p.lvl,xp:Math.round(p.xp),evoQ:p.evoQ,aura:0,light:0,orbit:0,falcon:0,...(V.v3?{z:r1(p.z),aim:Math.round(p.aim*100)/100}:null)}),...(V.v3?{wl:V.wl.map(w=>Math.ceil(w.hp)),ba:V.bar.map(b=>Math.ceil(b.hp))}:null),
   al:V.al.map(a=>[r1(a.x),r1(a.y),a.f,a.act,a.at,a.kind,a.o,a.tx|0,a.ty|0,a.ct||0,Math.round(a.hp||0),a.maxhp||0,a.flash||0]),
   tw:V.tw.map(t=>[t.o,t.x,t.y,t.f,Math.round(t.hp),t.maxhp,t.sh,t.ty,t.bl|0]),pr:V.proj.map(p=>[p.t,r1(p.x),r1(p.y),r1(p.vx||0),r1(p.vy||0),p.age,p.r||0,p.col||0,p.o].concat(V.v3&&typeof p.z==='number'?[r1(p.z)]:[])),
   cr:V.cr.map(c=>Math.round(c.hp)),pk:V.pk.map(k=>[k.k,r1(k.x),r1(k.y)]),pn:V.prin.map(q=>[r1(q.x),r1(q.y),q.car,q.st,q.dt]),e:outEv});outEv=[]}
 function applyArenaSnap(d){if(!Wv||!Wv.arena)return;const V=Wv;if(scene!=='arena')scene='arena';
- Object.assign(V,{phase:d.ph,pt:d.pt,timer:d.tm,score:d.sc,win:d.win,feed:d.fd,banner:d.b,bsub:d.bs});
- V.P=d.P.map((o,s)=>o?Object.assign(o,{slot:s,mv:o.mk?getMove(o.ci,o.mk):null,t:'hero',isHero:true,ups:{length:0}}):null);
+ Object.assign(V,{phase:d.ph,pt:d.pt,timer:d.tm,score:d.sc,win:d.win,fh:d.fh,feed:d.fd,banner:d.b,bsub:d.bs});
+ V.P=d.P.map((o,s)=>o?Object.assign(o,{slot:s,mv:o.mk?getMove(o.ci,o.mk):null,t:'hero',isHero:true,ups:{length:0}}):null);kfLies(d);
  V.al=d.al.map(a=>({x:a[0],y:a[1],f:a[2],act:a[3],at:a[4],kind:a[5],o:a[6],tx:a[7],ty:a[8],ct:a[9],hp:a[10],maxhp:a[11],flash:a[12],isComp:a[5]==='comp'}));
  V.tw=d.tw.map(a=>({o:a[0],x:a[1],y:a[2],f:a[3],hp:a[4],maxhp:a[5],sh:a[6],ty:a[7],bl:a[8]}));V.proj=d.pr.map(a=>({t:a[0],x:a[1],y:a[2],vx:a[3],vy:a[4],age:a[5],r:a[6],col:a[7]||0,o:a[8],...(a[9]!=null?{z:a[9]}:null)}));
  if(V.v3)for(const[A,B]of[[V.wl,d.wl],[V.bar,d.ba]])if(B)B.forEach((h,i)=>{const w=A[i];if(w){if(h<w.hp)w.flash=5;w.hp=h}});
@@ -273,7 +270,7 @@ function arenaHUD(){const V=Wv,me=V.P[mySlot()];drawExit();
  if(V.banner&&V.phase==='intro'){const a=Math.min(1,V.pt/20);ctx.save();ctx.globalAlpha=a;txt(V.banner,W/2,96,16,'#f0d080','center','#3a2a00');txt(V.bsub,W/2,120,8,'#fff','center');
   if(me&&V.am!=='ffa')txt('DEIN TEAM: '+TNM[me.team],W/2,134,8,TCOL[me.team],'center');txt(V.pt<70?'3 GEGEN 3':'LOS!',W/2,150,8,'#9fe8ff','center');ctx.restore()}
  drawArenaEvo();if(me){ctx.fillStyle='#1a0a2a';ctx.fillRect(150,262,180,2);ctx.fillStyle='#b070ff';ctx.fillRect(150,262,180*Math.min(1,(me.xp||0)/xpNeed(me.lvl||1)),2);txt('LV'+(me.lvl||1),146,262,6,'#c9a2ff','right',null)}
- if(V.phase==='over')arOver()}
+ if(V.phase==='over'&&V.pt>=0)arOver()}
 let arEvoKey='';
 const AEB=i=>({x:150+i*92,y:58,w:88,h:30});
 function arEvoPending(){const V=Wv,me=V&&V.P[mySlot()];if(!me||!me.evoQ||!me.evoQ.length||V.phase==='over')return null;const t=me.evoQ[0],key=t+'-'+me.lvl+'-'+me.evoQ.length;return arEvoKey===key?null:{me,t,key}}
@@ -284,4 +281,4 @@ function drawArenaEvo(){const E=arEvoPending();if(!E)return;const{me,t}=E,S2T=t>
  txt((S2T?'LV'+EVOLV2[t-4]+' SPEZIAL 2':'LV'+EVOLV[t]+(t>=2?' AUFSTIEG':' ENTWICKLUNG'))+(TOUCH.on?' - TIPPEN':' - TASTE 1 / 2'),W/2,47,8,tick%40<28?'#e0c0ff':'#a080d0','center');
  for(let i=0;i<2;i++){const b=AEB(i),Ev=S2T?S2E(me.ci,t-4,i):EVO[me.ci][t][i],gc=S2T?S2[me.ci].c:(Ev.look.glow||Ev.look.wg||'#c080ff');
   ctx.fillStyle='rgba(20,10,40,.88)';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeStyle=gc;ctx.lineWidth=1.5;ctx.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1);
-  txt((i+1)+' '+Ev.n,b.x+b.w/2,b.y+3,8,'#fff','center');wrap(Ev.d,17).slice(0,2).forEach((l,j)=>txt(l,b.x+b.w/2,b.y+12+j*8,6,'#d8c8f0','center',null))}}
+  {const n=(i+1)+' '+Ev.n,k=n.length*8>b.w-4;txt(n,b.x+b.w/2,b.y+(k?4:3),k?6:8,'#fff','center')};wrap(Ev.d,17).slice(0,2).forEach((l,j)=>txt(l,b.x+b.w/2,b.y+12+j*8,6,'#d8c8f0','center',null))}}

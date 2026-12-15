@@ -29,7 +29,7 @@ const AU=(()=>{
  function ort(p,R,d){const t=ziele(p,R)[0];if(t)return{x:t.x,y:t.y};const a=winkel(p),ux=Math.cos(a),uy=Math.sin(a)*.8;let x=p.x,y=p.y;for(let s=0;s<d;s+=8){if(!frei(x,y,ux,uy,17))break;x+=ux*8;y+=uy*8}return{x,y}}
  function neu(p,t,x,y,o){const q=Object.assign({t:'u_'+t,x,y,vx:0,vy:0,age:0,r:0,o:p.slot,S:p.uS||(p.uS=[]),hs:[]},o);Wv.proj.push(q);return q}
  // Ein Treffer: nie kritisch, loest keine Extras aus, und je Einsatz hoechstens CAP vom vollen Leben
- function hau(p,q,m,base,o){const S=q.S;if(m.isHero){const st=p.st||{},f=.6*(st.dmg||1)*(1+.03*((p.lvl||1)-1))*(p.br>0?1.35:1),rest=m.maxhp*CAP-(S[m.slot]||0);if(rest<1)base=.01;else base=Math.min(base,rest/f)}
+ function hau(p,q,m,base,o){const S=q.S;if(m.isHero){const st=p.st||{},f=.6*(st.dmg||1)*arKraft(p)*(p.br>0?1.35:1),rest=m.maxhp*CAP-(S[m.slot]||0);if(rest<1)base=.01;else base=Math.min(base,rest/f)}
   now=true;let d=0;try{d=hitArena(p,m,base,Object.assign({critx:1e-9,chain:true,col:'#ffe080'},o))}finally{now=false}
   if(m.isHero)S[m.slot]=(S[m.slot]||0)+d;return d}
  function alle(q,R,fn){let n=0;for(const m of Wv.M){if(m.act==='die'||m.down||m.gone||m.dead)continue;if(dist(q,m)<R+MT[m.t].r){fn(m);n++}}return n}

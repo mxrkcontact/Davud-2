@@ -185,11 +185,87 @@ const HERO_ANIM=[
   w:[{lean:.42,hy:2.5,hx:-2,hd:.35,fa1:-.4,fa2:0,wa:-1.6,fl1:.9,fl2:-.4,bl1:-.3,bl2:-1}],
   h:[{lean:.8,hy:1.5,hd:-.3,fa1:-.8,fa2:-.4,wa:-2.05}],
   r:[[.4,{lean:.1,hx:2,hd:-.2,fa1:-.3,fa2:.2,wa:-1.6,fl1:.8,fl2:.1,bl1:-.5,bl2:-.7}]]}}];
+// ---------------------------------------------------------- SCHLAGFOLGE: zweiter und dritter leichter Schlag (Wellen und 3 gegen 3)
+// [light2, light3] je Held. light2 kommt aus der anderen Richtung zurueck, light3 ist der grosse Abschluss
+[
+// 0 MORVAK: Rueckhand nach oben, dann Sprunghieb
+[{w:[{lean:.14,hx:.5,fa1:.1,fa2:.3,wa:.1,ba1:.7,ba2:1.7}],
+  h:[{lean:.2,hx:3.5,fa1:1.4,fa2:1.7,wa:1.9,ba1:.3,ba2:1.5,fl1:.6,bl1:-.55,bl2:-.75},{lean:.04,hx:4,hy:-1,fa1:2.2,fa2:2.7,wa:3.1,ba1:.2,ba2:1.4,fl1:.6,bl1:-.5,bl2:-.7}],r:[{lean:.1,hx:2,fa1:1.4,fa2:2.3,wa:2.8}]},
+ {hd:3,w:[[.5,{lean:.1,hy:2,fa1:1.4,fa2:2.4,wa:3}],[1,{lean:-.25,hy:-6,hx:1,fa1:2.8,fa2:3.4,wa:4.3,ba1:1.2,ba2:1.9,fl1:1,fl2:-.4,bl1:.1,bl2:-.9}]],
+  h:[{lean:.4,hx:6.5,hy:0,fa1:1.6,fa2:1.4,wa:1.2,ba1:-.2,ba2:.9,fl1:.95,fl2:.05,bl1:-.75,bl2:-.95},{lean:.56,hx:7.5,hy:3,fa1:1,fa2:.85,wa:.55,ba1:-.4,ba2:.6,fl1:1,fl2:.05,bl1:-.85,bl2:-1.05}],
+  r:[[.35,{lean:.52,hx:7,hy:3,fa1:1,fa2:.85,wa:.6,fl1:.98,fl2:.05,bl1:-.82,bl2:-1.02}],[.75,{lean:.2,hx:2,fa1:.6,fa2:1.4,wa:1.8}]]}],
+// 1 BRAKK: Haken von unten, dann Hammer mit ganzem Gewicht
+[{w:[{lean:.2,hx:-1,fa1:-.4,fa2:.1,wa:.2}],
+  h:[{lean:.22,hx:4,fa1:1.2,fa2:1.5,wa:1.6,fl1:.7,bl1:-.6,bl2:-.7},{lean:.02,hx:4.5,fa1:2,fa2:2.5,wa:2.9,fl1:.7,bl1:-.6,bl2:-.7}],r:[{lean:.08,hx:2,fa1:1.5,fa2:2.6,wa:3.3}]},
+ {hd:3,w:[[.5,{lean:-.1,hx:-2,fa1:2.2,fa2:3,wa:3.8}],[1,{lean:-.3,hy:-3,hx:-2,fa1:3,fa2:3.6,wa:4.5,fl1:.7,fl2:-.3,bl1:-.2,bl2:-.6}]],
+  h:[{lean:.5,hx:6,hy:2,fa1:1.5,fa2:1.2,wa:.95,fl1:.95,fl2:.05,bl1:-.8,bl2:-1},{lean:.66,hx:7,hy:4,fa1:1.05,fa2:.8,wa:.7,hd:.25,fl1:1.05,fl2:.05,bl1:-.85,bl2:-1.1}],
+  r:[[.4,{lean:.62,hx:6.5,hy:4,fa1:1.05,fa2:.82,wa:.74,fl1:1.05,fl2:.05,bl1:-.85,bl2:-1.1}],[.75,{lean:.3,hx:2,fa1:.8,fa2:1.6,wa:2.2}]]}],
+// 2 VORGATH: Rueckhand quer, dann Axt mit Drehung
+[{w:[{lean:.16,hx:-.5,fa1:-.2,fa2:.2,wa:-.1}],
+  h:[{lean:.22,hx:3.5,fa1:1.3,fa2:1.6,wa:1.8,fl1:.7,bl1:-.6,bl2:-.8},{lean:-.05,hx:4,hy:-1,fa1:2.2,fa2:2.8,wa:3.3,fl1:.66,bl1:-.55,bl2:-.75}],r:[{lean:.08,hx:2,fa1:1.5,fa2:2.4,wa:2.9}]},
+ {hd:4,e:{wa:-TAU},w:[[.5,{lean:.05,hy:2,fa1:1.6,fa2:2.6,wa:3.4}],[1,{lean:-.24,hx:-2,hy:-2,fa1:2.7,fa2:3.3,wa:4.4,fl1:.5,bl1:-.4}]],
+  h:[[.5,{lean:.3,hx:5,hy:1,fa1:1.6,fa2:1.5,wa:1.4,fl1:.9,bl1:-.75,bl2:-.95}],[1,{lean:.5,hx:7,hy:3,fa1:.7,fa2:.3,wa:-.3,fl1:1,fl2:.05,bl1:-.85,bl2:-1.05}]],
+  r:[[.4,{lean:.4,hx:5,hy:2,fa1:.2,fa2:-.2,wa:-1.2,fl1:.9,bl1:-.75,bl2:-.95}]]}],
+// 3 KAEL: Schnitt mit links, dann Kreuzschnitt im Vorspringen
+[{w:[{lean:.3,hx:1,fa1:1.4,fa2:2.4,wa:2.4,ba1:-1.2,ba2:-.6,wbo:-1}],
+  h:[{lean:.48,hx:5,fa1:.2,fa2:1.6,wa:1.8,ba1:1.4,ba2:1.57,wbo:0,fl1:.95,bl1:-.8,bl2:-1.05},{lean:.44,hx:5,fa1:0,fa2:1.4,wa:1.6,ba1:2,ba2:2.4,wbo:.2,fl1:.95,bl1:-.8,bl2:-1.05}],r:[{lean:.36,hx:2.5,fa1:.7,fa2:2,wa:1.3,ba1:.5,ba2:1.4,wbo:-1.6}]},
+ {hd:3,w:[[1,{lean:.1,hy:-2,hx:-1,fa1:2.6,fa2:3.2,wa:3.6,ba1:2.5,ba2:3.1,wbo:.2,fl1:1,fl2:-.4,bl1:0,bl2:-1}]],
+  h:[{lean:.5,hx:7,hy:1,fa1:1.5,fa2:1.3,wa:1.1,ba1:1.4,ba2:1.6,wbo:-.2,fl1:1.05,bl1:-.9,bl2:-1.1},{lean:.62,hx:8.5,hy:2.5,fa1:.4,fa2:.2,wa:-.2,ba1:.5,ba2:.1,wbo:.4,fl1:1.1,bl1:-.95,bl2:-1.15}],
+  r:[[.4,{lean:.55,hx:7,hy:2.5,fa1:.3,fa2:.2,wa:0,ba1:.2,ba2:0,wbo:0,fl1:1,bl1:-.85,bl2:-1.1}]]}],
+// 4 ULRIC: Schaft quer, dann Stoss mit vollem Ausfall
+[{w:[{lean:.05,hx:-1,fa1:1.5,fa2:2.4,wa:3}],
+  h:[{lean:.24,hx:3.5,fa1:1.3,fa2:1.4,wa:1.3,ba1:.5,ba2:1.5,fl1:.65,bl1:-.55,bl2:-.75},{lean:.3,hx:4,fa1:.9,fa2:.9,wa:.7,ba1:.4,ba2:1.4,fl1:.68,bl1:-.58,bl2:-.78}],r:[{lean:.16,hx:1.5,fa1:.4,fa2:1.1,wa:1.4}]},
+ {hd:3,w:[[1,{lean:-.2,hx:-4,hy:2,fa1:-1.1,fa2:.5,wa:1.57,ba1:1.4,ba2:1.8,fl1:.2,bl1:-.4,bl2:-.7}]],
+  h:[{lean:.48,hx:8,hy:2.5,fa1:1.5,fa2:1.57,wa:1.57,ba1:-.3,ba2:.7,fl1:1.1,fl2:.15,bl1:-.95,bl2:-1.15},{lean:.54,hx:9.5,hy:3,fa1:1.57,fa2:1.6,wa:1.6,ba1:-.6,ba2:.4,fl1:1.15,fl2:.15,bl1:-1,bl2:-1.2}],
+  r:[[.4,{lean:.46,hx:8,hy:2.5,fa1:1.4,fa2:1.55,wa:1.6,fl1:1.05,bl1:-.9,bl2:-1.1}],[.75,{lean:.2,hx:2.5,fa1:.6,fa2:1.3,wa:1.65}]]}],
+// 5 MALACHAR: Gegenhaken, dann Sense in hohem Bogen
+[{w:[{lean:.1,hx:0,fa1:.2,fa2:.6,wa:.3}],
+  h:[{lean:.18,hx:3,fa1:1.3,fa2:1.6,wa:1.8,fl1:.5,bl1:-.45,bl2:-.6},{lean:.02,hx:3,fa1:2,fa2:2.6,wa:3,fl1:.5,bl1:-.45,bl2:-.6}],r:[{lean:.04,hx:1.5,fa1:1.2,fa2:2.2,wa:3}]},
+ {hd:4,e:{wa:-TAU},w:[[.5,{lean:-.05,hy:1,fa1:1.8,fa2:2.8,wa:3.8}],[1,{lean:-.25,hx:-2,hy:-2,fa1:2.6,fa2:3.5,wa:4.7,hd:-.15}]],
+  h:[[.5,{lean:.32,hx:5,fa1:1.6,fa2:1.5,wa:1.3,fl1:.75,bl1:-.65,bl2:-.8}],[1,{lean:.46,hx:6,hy:2,fa1:.6,fa2:.2,wa:-.5,fl1:.8,bl1:-.7,bl2:-.85}]],
+  r:[[.4,{lean:.25,hx:4,hy:1,fa1:.3,fa2:.3,wa:-1.6,fl1:.6,bl1:-.5,bl2:-.7}]]}],
+// 6 LYRA: zweiter Saebel, dann gedrehter Doppelstich
+[{w:[{lean:.1,hx:0,fa1:1.4,fa2:2.6,wa:2.6,ba1:-1.2,ba2:-.8,wbo:-.4}],
+  h:[{lean:.34,hx:5,hy:1.5,fa1:-.4,fa2:.2,wa:.6,ba1:1.45,ba2:1.57,wbo:0,fl1:.95,bl1:-.8,bl2:-.95},{lean:.3,hx:5.5,hy:1.5,fa1:-.6,fa2:0,wa:.5,ba1:2,ba2:2.3,wbo:.3,fl1:.95,bl1:-.8,bl2:-.95}],r:[{lean:.2,hx:2.5,fa1:.6,fa2:1.6,wa:1.8,ba1:.4,ba2:.4,wbo:-.6}]},
+ {hd:3,w:[[1,{lean:-.16,hx:-3,hy:2,fa1:-.4,fa2:1.2,wa:1.4,ba1:-.6,ba2:1,wbo:0,fl1:.3,bl1:-.5,bl2:-.8}]],
+  h:[{lean:.46,hx:8,hy:3,fa1:1.5,fa2:1.57,wa:1.57,ba1:1.35,ba2:1.57,wbo:0,fl1:1.15,fl2:.15,bl1:-1,bl2:-1.15},{lean:.5,hx:9.5,hy:3,fa1:1.8,fa2:2,wa:2.1,ba1:1.1,ba2:1,wbo:0,fl1:1.18,fl2:.15,bl1:-1.05,bl2:-1.2}],
+  r:[[.4,{lean:.4,hx:7,hy:2.5,fa1:1.7,fa2:2,wa:2.1,ba1:.6,ba2:.4,wbo:-.3,fl1:1,bl1:-.85,bl2:-1}]]}],
+// 7 SERAPHINE: Gleve zurueck nach oben, dann Sturzschlag auf Schwingen
+[{w:[{lean:.14,hx:0,fa1:.3,fa2:.5,wa:.2}],
+  h:[{lean:.16,hx:3,fa1:1.3,fa2:1.7,wa:1.9,fl1:.5,bl1:-.45,bl2:-.6},{lean:-.04,hx:3.5,hy:-1.5,fa1:2.1,fa2:2.7,wa:3.2,fl1:.5,bl1:-.4,bl2:-.6}],r:[{lean:.04,hx:1.5,fa1:1.4,fa2:2.5,wa:3}]},
+ {hd:3,w:[[1,{lean:-.2,hy:-9,hx:0,fa1:2.8,fa2:3.3,wa:4.2,fl1:.6,fl2:-.5,bl1:.2,bl2:-.8,hd:-.15}]],
+  h:[{lean:.4,hx:6,hy:0,fa1:1.6,fa2:1.4,wa:1.1,fl1:.85,bl1:-.75,bl2:-.95},{lean:.5,hx:7,hy:3,fa1:1.05,fa2:.85,wa:.6,fl1:.95,bl1:-.8,bl2:-1.05}],
+  r:[[.4,{lean:.45,hx:6,hy:3,fa1:1.05,fa2:.9,wa:.65,fl1:.92,bl1:-.78,bl2:-1}],[.75,{lean:.15,hx:2,fa1:.8,fa2:1.8,wa:2.2}]]}],
+// 8 VOLTAR: rechte Gerade, dann beide Faeuste mit voller Ladung
+[{w:[{lean:.1,hx:0,fa1:.9,fa2:2.3,ba1:-.2,ba2:1.6}],
+  h:[{lean:.34,hx:3.5,fa1:.4,fa2:2.3,ba1:1.5,ba2:1.57,fl1:.7,bl1:-.6,bl2:-.7},{lean:.36,hx:4,fa1:.4,fa2:2.3,ba1:1.55,ba2:1.6,fl1:.72,bl1:-.62,bl2:-.72}],r:[{lean:.22,hx:2,fa1:.6,fa2:2.1,ba1:.9,ba2:2}]},
+ {hd:3,w:[[.5,{lean:0,hy:2,hx:-2,fa1:-.3,fa2:1,ba1:-.5,ba2:.9}],[1,{lean:-.16,hy:3,hx:-3.5,fa1:-.9,fa2:.6,ba1:-1,ba2:.5,fl1:.7,bl1:-.6,bl2:-.8}]],
+  h:[{lean:.42,hx:6,hy:2,fa1:1.5,fa2:1.57,ba1:1.4,ba2:1.5,fl1:1,bl1:-.85,bl2:-1.05},{lean:.46,hx:6.5,hy:2,fa1:1.6,fa2:1.65,ba1:1.5,ba2:1.6,fl1:1.02,bl1:-.88,bl2:-1.08}],
+  r:[[.4,{lean:.3,hx:4,hy:1,fa1:1.7,fa2:1.9,ba1:1.6,ba2:1.85,fl1:.85,bl1:-.7,bl2:-.9}]]}],
+// 9 SYLVA: Stab von unten, dann mit beiden Haenden niederschlagen
+[{w:[{lean:.1,hx:0,fa1:0,fa2:.3,wa:.1}],
+  h:[{lean:.2,hx:3,fa1:1.3,fa2:1.6,wa:1.8,ba1:-.7,ba2:-.2,fl1:.5,bl1:-.45,bl2:-.6},{lean:.02,hx:3,fa1:2,fa2:2.5,wa:2.9,ba1:-.9,ba2:-.4,fl1:.5,bl1:-.45,bl2:-.6}],r:[{lean:.05,hx:1.5,fa1:1.3,fa2:2.2,wa:2.9}]},
+ {hd:3,w:[[1,{lean:-.2,hy:-3,hx:-1.5,fa1:2.7,fa2:3.2,wa:4.2,ba1:2.4,ba2:2.9,hd:-.2,fl1:.4,fl2:-.3,bl1:-.1,bl2:-.6}]],
+  h:[{lean:.4,hx:5,hy:1.5,fa1:1.5,fa2:1.3,wa:1.1,ba1:1.3,ba2:1.1,fl1:.85,bl1:-.7,bl2:-.95},{lean:.52,hx:6,hy:3.5,fa1:1,fa2:.8,wa:.65,ba1:.8,ba2:.5,fl1:.95,bl1:-.75,bl2:-1.1}],
+  r:[[.4,{lean:.46,hx:5,hy:3.5,fa1:1,fa2:.85,wa:.7,ba1:.7,ba2:.5,fl1:.9,bl1:-.72,bl2:-1.05}],[.75,{lean:.16,hx:1.5,fa1:.8,fa2:1.7,wa:2.4}]]}],
+// 10 ZEPHIRA: Gegendrehung, dann Pirouette mit beiden Sicheln
+[{w:[{lean:0,hx:0,fa1:-.4,fa2:-.2,wa:-.2,ba1:2,ba2:2.8,wbo:.2}],
+  h:[{lean:.26,hx:4,fa1:1.3,fa2:1.6,wa:1.8,ba1:1.2,ba2:1,wbo:-.2,fl1:.8,bl1:-.7,bl2:-.9},{lean:.1,hx:4.5,hy:-1.5,fa1:2.2,fa2:2.8,wa:3.2,ba1:-.6,ba2:-.9,wbo:-.6,fl1:.8,bl1:-.6,bl2:-.9}],r:[{lean:.1,hx:2.5,fa1:1.7,fa2:2.6,wa:3,ba1:-.8,ba2:-1.2,wbo:-.8}]},
+ {hd:5,e:{wa:-TAU},w:[[1,{lean:-.1,hy:-4,hx:-1,fa1:2.4,fa2:3.1,wa:4.2,ba1:1.8,ba2:2.8,wbo:.3,fl1:.4,fl2:-.7,bl1:.2,bl2:-.8}]],
+  h:[[.35,{lean:.2,hx:4,hy:-3,fa1:1.5,fa2:1.5,wa:1.6,ba1:1.3,ba2:1.4,wbo:-.2,fl1:.9,fl2:-.1,bl1:-.5,bl2:-.9}],[1,{lean:.4,hx:7.5,hy:1.5,fa1:.2,fa2:-.2,wa:-1,ba1:1.8,ba2:2,wbo:-.4,fl1:1.05,bl1:-.9,bl2:-1.1}]],
+  r:[[.4,{lean:.3,hx:5.5,hy:1,fa1:0,fa2:-.3,wa:-2,ba1:1,ba2:1,wbo:-.6,fl1:.9,bl1:-.8,bl2:-1}]]}],
+// 11 OGRUK: Axt zurueckreissen, dann Ueberkopfhieb in den Boden
+[{w:[{lean:.4,hx:0,hy:1,fa1:.8,fa2:.7,wa:.4}],
+  h:[{lean:.2,hx:3.5,fa1:1.5,fa2:1.8,wa:2,fl1:.75,bl1:-.65,bl2:-.8},{lean:-.06,hx:4,fa1:2.4,fa2:2.9,wa:3.5,hd:-.2,fl1:.7,bl1:-.6,bl2:-.75}],r:[{lean:.06,hx:2,fa1:1.5,fa2:2,wa:2.2}]},
+ {hd:3,w:[[.5,{lean:-.05,hx:-1.5,fa1:1.6,fa2:2.4,wa:3}],[1,{lean:-.32,hy:-3,hx:-2,fa1:2.9,fa2:3.5,wa:4.4,hd:-.2,fl1:.7,fl2:-.3,bl1:-.2,bl2:-.6}]],
+  h:[{lean:.5,hx:6,hy:2,fa1:1.5,fa2:1.25,wa:1,fl1:.98,bl1:-.82,bl2:-1.02},{lean:.68,hx:7,hy:4,fa1:1,fa2:.75,wa:.6,hd:.2,fl1:1.08,fl2:.05,bl1:-.88,bl2:-1.12}],
+  r:[[.4,{lean:.62,hx:6.5,hy:4,fa1:1,fa2:.78,wa:.6,fl1:1.06,bl1:-.86,bl2:-1.1}],[.75,{lean:.4,hx:2,fa1:.5,fa2:.8,wa:-.4}]]}]
+].forEach((a,i)=>{HERO_ANIM[i].light2=a[0];HERO_ANIM[i].light3=a[1]});
 // Grundhaltungen (auch fuer Laufen, Stehen und die Lobby)
 const STANCE=HERO_ANIM.map(h=>P(h.st));
 // Schluesselposen vorbereiten: jede Animation wird zu einer Zeitleiste von 0 (Start) bis 3 (wieder Grundhaltung)
 for(let ci=0;ci<HERO_ANIM.length;ci++){const H=HERO_ANIM[ci],B=STANCE[ci];
- for(const kind of['light','heavy','special','ult']){const A=H[kind];if(!A)continue;const K=[{t:0,p:B}];
+ for(const kind of['light','light2','light3','heavy','special','ult']){const A=H[kind];if(!A)continue;const K=[{t:0,p:B}];
   const add=(arr,t0,sp)=>(arr||[]).forEach((e,i)=>{const own=Array.isArray(e);K.push({t:t0+(own?e[0]:(i+1)/(arr.length+sp)),p:Object.assign({},B,own?e[1]:e)})});
   add(A.w,0,0);add(A.h,1,0);add(A.r,2,1);const E=Object.assign({},B);for(const k in A.e||{})E[k]+=A.e[k];K.push({t:3,p:E});A.K=K}}
 // Pose zum Zeitpunkt t auf der Zeitleiste (weiche Kurve durch alle Schluesselposen)
@@ -199,10 +275,11 @@ function animAt(K,t){let i=0;while(i<K.length-2&&t>=K[i+1].t)i++;
   o[k]=(2*u3-3*u2+1)*p0+(u3-2*u2+u)*dt*m0+(-2*u3+3*u2)*p1+(u3-u2)*dt*m1}
  return o}
 // Helden-Angriff: liefert die Pose oder null, wenn es fuer diesen Zug keine eigene Animation gibt
-function heroAtkPose(F){const m=F.mv,H=HERO_ANIM[F.ci],A=H&&H[m.kind];if(!A)return null;
+function heroAtkPose(F){const m=F.mv,H=HERO_ANIM[F.ci],A=H&&(m.ko>1&&H[m.kind+m.ko]||H[m.kind]);if(!A)return null;
  const k=F.at,q=k-m.s,hd=A.hd||Math.min(m.a,4);let t;
  if(q<0)t=k/m.s;else if(q<m.a)t=1+Math.min(1,(q+1)/hd);else t=2+Math.min(1,(q-m.a+1)/(m.r+1));
  const p=animAt(A.K,t);
  if(A.fx&&q>=0&&q<m.a){const o=A.fx(q,m,F),w=Math.min(1,(q+1)/3);for(const j in o)p[j]+=(o[j]-p[j])*w}
+ if(m.lw>0&&q<0){p.hy+=1.5;p.lean+=Math.sin(tick*1.1)*.025;p.fa2+=Math.sin(tick*1.7)*.03}   // Aufladen: gespannt, leichtes Zittern
  if(F.ground===false&&!m.leap){p.fl1=1.1;p.fl2=.1;p.bl1=.4;p.bl2=-.6;p.hx=0;p.hy=Math.min(0,p.hy)}
  return p}

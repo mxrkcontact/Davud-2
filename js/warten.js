@@ -1,7 +1,7 @@
 // Fallen Thrones - Wartebildschirme: Beitreten, Lobby-Buehne, 3D-Ladebild, Wellen-Pause, K.o., Ergebnisse (gehoert dem Chat MENUE)
 // Jeder Bildschirm sagt: Worauf warte ich? Wer ist schon bereit? Was kann ich tun?
 // ---------------------------------------------------------- TIPPS (nur, was im Spiel wirklich so ist)
-const TIPPS={wellen:['Kills geben Muenzen. Damit baust du Tuerme und Truppen.','Mitspieler am Boden? Stell dich neben ihn.','Wuetender Boss: Meide die roten Flaechen am Boden.','Jede fuenfte Welle bringt einen Boss.','Upgrades gibt es nach jeder zweiten Welle.'],
+const TIPPS={wellen:['Kills geben Muenzen. Damit baust du Tuerme und Truppen.','Mitspieler am Boden? Stell dich neben ihn.','Wuetender Boss: Meide die roten Flaechen am Boden.','Jede fuenfte Welle bringt einen Boss.','Upgrades gibt es nach jeder zweiten Welle.','Gruenes Kreuz: Der Heiler muss zuerst weg.','Der Haendler kommt vor jedem Boss.','Bauten kannst du zweimal ausbauen.','Zwei passende Upgrades ergeben eine Kombination.'],
  arena:['Ultimate laedt durch Treffer, Kills und Vorlagen.','Ab 3 Kills ohne Tod traegst du ein Kopfgeld.','Das Kraftfeld in der Mitte staerkt dein ganzes Team.','Das magische Ei gibt dir einen kleinen Begleiter.'],
  hoch:['Hoch nur ueber Treppen, runter springst du ueberall.','Fernangriffe nach unten fliegen weiter.','Nahkampf trifft nur auf etwa gleicher Hoehe.','Mauern stoppen Geschosse. Der Moerser schiesst darueber.','Faesser explodieren und verletzen auch dein Team.'],
  duell:['2x nach vorn: Sprint. 2x zurueck: Ausweichen.','Ist die Block-Leiste leer, bist du kurz wehrlos.','Ein Druck waehrend eines Schlags wird kurz gemerkt.']};
@@ -84,12 +84,12 @@ function drawLade3D(V,u,G,acc){const MP=K3D.MAPS[V.map3d|0]||K3D.MAPS[0],me=V.P[
  drawExit()}
 
 // ---------------------------------------------------------- PAUSE ZWISCHEN DEN WELLEN: Tafel rechts oben an der Wand, der Boden bleibt frei
-function drawPause(V){const P=V.P.filter(p=>p&&!p.gone),fertig=p=>p.picked&&!(p.evoQ&&p.evoQ.length),off=P.filter(p=>!fertig(p)),rest=Math.max(0,(off.length?V.bt:Math.min(150,V.bt))-V.pt),n=V.wave+1,boss=n%5===0,x=W-236,y=54,w=232,h=off.length?45:32;
+function drawPause(V){const P=V.P.filter(p=>p&&!p.gone),fertig=p=>!wahlOffen(p),off=P.filter(p=>!fertig(p)),rest=Math.max(0,V.bt-V.pt),n=V.wave+1,boss=n%5===0,x=W-236,y=54,w=232,h=off.length?45:32;
  tafel(x,y,w,h,{c:boss?'#ff5040':'#2a4a5a',ecke:boss?'#ff5040':'#b08a3a',bg:'rgba(4,12,22,.86)'});
- txt('NAECHSTE: WELLE '+n,x+8,y+6,8,'#ffffff');txt(off.length?Math.ceil(rest/60)+'s':'JETZT',x+w-8,y+6,8,GOLDF,'right');
- txt(boss?'BOSS: '+MT[WORLDS[V.world||0].boss[(n/5)%2?0:1]].sn:off.length?'Du kannst jetzt bauen.':'Macht euch bereit!',x+8,y+18,8,boss?(tick%30<20?'#ff7060':'#ffb0a0'):'#a8c4d0');
+ txt('NAECHSTE: WELLE '+n,x+8,y+6,8,'#ffffff');txt(rest>0?Math.ceil(rest/60)+'s':'JETZT',x+w-8,y+6,8,GOLDF,'right');
+ txt(boss?'BOSS: '+MT[WORLDS[V.world||0].boss[(n/5)%2?0:1]].sn:V.rk&&!off.length?'Eure Wahl steht.':off.length||rest>30?'Du kannst jetzt bauen.':'Macht euch bereit!',x+8,y+18,8,boss?(tick%30<20?'#ff7060':'#ffb0a0'):'#a8c4d0');
  if(off.length)P.forEach((p,i)=>{const X=x+8+i*74,o=fertig(p);circ(ctx,X+3,y+34,3.5,PCOL[p.slot]);txt(o?'OK':'WAEHLT',X+10,y+30,8,o?'#7dff9a':'#ffd060')});
- ctx.fillStyle=boss?'#ff7050':GOLDF;ctx.fillRect(x+1,y+h-3,(w-2)*clamp(rest/(off.length?V.bt-110:40),0,1),2)}
+ ctx.fillStyle=boss?'#ff7050':GOLDF;ctx.fillRect(x+1,y+h-3,(w-2)*clamp(rest/(off.length?V.bt-110:100),0,1),2)}
 
 // ---------------------------------------------------------- 3 GEGEN 3: BESIEGT, WARTEN AUF DIE RUECKKEHR
 function drawKO(V,me){const ges=V.am==='ffa'?180:240,q=clamp(me.rsp/ges,0,1),x=W/2-150,y=106,cx=x+25,cy=y+23;tafel(x,y,300,46,{c:'#a03040',ecke:'#ff6060',bg:'rgba(28,6,12,.88)'});
