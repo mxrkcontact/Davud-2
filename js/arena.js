@@ -51,7 +51,7 @@ const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 30 K.o. ge
  {k:'ffa',n:'JEDER GEGEN JEDEN',s:'FFA',d:'Wer zuerst 14 K.o. hat, gewinnt',goal:14},
  {k:'kri',n:'KRISTALLE',s:'KRISTALLE',d:'Haltet 10 Kristalle, bis der Countdown ablaeuft',goal:999}];   // Regeln und Sieg: arena_kristalle.js
 const AW={w:700,h:460},TCOL=['#4fa8ff','#ff5050'],TNM=['BLAU','ROT'],FFAC=['#ff5a5a','#4fa8ff','#5fe070','#ffd040','#c060ff','#ff9a3a'];
-const ABASE=[{x:74,y:230},{x:626,y:230}],FFASP=[[85,85],[350,65],[615,85],[615,375],[350,395],[85,375]];
+const ABASE=[{x:96,y:230},{x:604,y:230}],FFASP=[[85,85],[350,65],[615,85],[615,375],[350,395],[85,375]];
 const APIL=[[230,120],[470,120],[230,340],[470,340]],ACRT=[[350,145],[350,315],[265,230],[435,230],[155,75],[545,385],[155,385],[545,75]];
 // Buesche der 2D-Karte (Regeln und Bild: arena_busch.js), punktsymmetrisch, damit beide Seiten gleich stehen
 const ABUSCH=[[262,85,332,125],[368,335,438,375],[368,85,438,125],[262,335,332,375],[140,160,190,210],[510,250,560,300],[140,250,190,300],[510,160,560,210],[30,34,90,70],[610,390,670,426]].map(([x0,y0,x1,y1])=>({x0,y0,x1,y1}));

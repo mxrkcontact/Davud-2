@@ -53,7 +53,7 @@ const STEUER=(()=>{
  function kegel(){if(!an()||Wv.phase!=='fight')return null;const p=Wv.P[mySlot()];if(!p||p.down||p.gone)return null;const z=p.act==='heavy'&&p.mv&&p.at<=p.mv.s;if(!z&&!(stark&&(p.amo??N)>=STARK))return null;
   const C=CHARS[p.ci],v=p.lad||0;return{p,a:p.aim||0,r:C.reach*1.3*(1+KF.LR*v)*((p.st&&p.st.range)||1)+6,w:C.heavy.both?Math.PI:HALB,v}}
  const b0=drawArenaBG;drawArenaBG=function(){b0();const K=kegel();if(!K||A3D.on)return;const{p,a,r,w,v}=K,n=18,P=[pj(p.x,p.y)];for(let i=0;i<=n;i++){const q=a+(i/n-.5)*2*w;P.push(pj(p.x+Math.cos(q)*r,p.y+Math.sin(q)*r*.8))}
-  ctx.save();ctx.beginPath();P.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.globalAlpha=.3+.2*v;ctx.fillStyle=v>=1?'#ffe9a0':'#ffffff';ctx.fill();ctx.globalAlpha=.95;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;ctx.stroke();ctx.restore()};
+  ctx.save();ctx.beginPath();P.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.globalAlpha=.3+.2*v;ctx.fillStyle=v>=1?'#ff8a00':'#1f6dff';ctx.fill();ctx.globalAlpha=.95;ctx.strokeStyle=v>=1?'#ff8a00':'#1f6dff';ctx.lineWidth=1.6;ctx.stroke();ctx.restore()};
 
  // ---------------------------------------------------------- TOUCH: ein grosser Angriffsknopf, darum herum Spezial, Dash und Ultimate
  const l0=btnLayout;btnLayout=function(){if(scene!=='arena')return l0();const R=OX;return[{id:'light',x:432+R,y:216,r:33,l:'ANGRIFF'},{id:'special',x:367+R,y:240,r:21,l:'SPEZIAL'},{id:'dash',x:374+R,y:189,r:20,l:'DASH'},{id:'ulti',x:422+R,y:150,r:21,l:'ULTIMATE'}]};

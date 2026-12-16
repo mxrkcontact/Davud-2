@@ -222,7 +222,7 @@ const A3D=(()=>{
    'float m=min(min(texture2D(map,vU+vec2(px.x,0.)).a,texture2D(map,vU-vec2(px.x,0.)).a),min(texture2D(map,vU+vec2(0.,px.y)).a,texture2D(map,vU-vec2(0.,px.y)).a));float o=m<.5?.95:.28;gl_FragColor=vec4(vC.rgb*o,o);}',depthFunc:T.GreaterDepth},mo));
   const bb=new T.Mesh(bbGeo,matBB),sil=new T.Mesh(bbGeo,matSil);bb.frustumCulled=sil.frustumCulled=false;bb.renderOrder=3;sil.renderOrder=4;scene3.add(bb);scene3.add(sil);
   // Zielkegel am Boden
-  const NA=24,FR=[.06,.5,.9,1],AL=[.16,.34,.4,.95],cg=new T.BufferGeometry(),cc=[],ci=[];coneP=new Float32Array(FR.length*(NA+1)*3);
+  const NA=24,FR=[.06,.5,.9,1],AL=[.2,.4,.48,1],cg=new T.BufferGeometry(),cc=[],ci=[];coneP=new Float32Array(FR.length*(NA+1)*3);
   for(let j=0;j<FR.length;j++)for(let i=0;i<=NA;i++)cc.push(1,1,1,AL[j]);
   for(let j=0;j<FR.length-1;j++)for(let i=0;i<NA;i++){const a=j*(NA+1)+i,b=a+NA+1;ci.push(a,b,b+1,a,b+1,a+1)}
   cg.setAttribute('position',dy(coneP,3));cg.setAttribute('color',new T.Float32BufferAttribute(cc,4));cg.setIndex(ci);
@@ -316,7 +316,7 @@ const A3D=(()=>{
   const Z=STEUER.kegel();cone.visible=!!Z;if(!Z)return;   // nur beim Halten: die Richtung des starken Schlags
   const rr=Z.r,aim=Z.a,{NA,FR}=cone.userData,mz=gz(me);let o=0;
   for(let j=0;j<FR.length;j++)for(let i=0;i<=NA;i++){const a=aim+(i/NA-.5)*2*Z.w,x=me.x+Math.cos(a)*rr*FR[j],z=me.y*YS+Math.sin(a)*rr*FR[j];coneP[o++]=x;coneP[o++]=Math.max(mz-LV*.6,hg(x,z/YS))+1.2;coneP[o++]=z}
-  cone.geometry.attributes.position.needsUpdate=true;cone.material.color.set(Z.v>=1?'#ffe9a0':'#ffffff')}
+  cone.geometry.attributes.position.needsUpdate=true;cone.material.color.set(Z.v>=1?'#ff8a00':'#1f6dff')}
 
  // ---------------------------------------------------------- KAMERA
  // Blickrichtung: K3D.view liefert 1 Blau (schaut nach +x), -1 Rot (nach -x), 0 FFA. R = Bild-rechts, T = zur Kamera hin (Welt-X/Z).
