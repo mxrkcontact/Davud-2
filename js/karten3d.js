@@ -19,6 +19,7 @@
 //  M.mitte [x,y]  Kartenmitte: hier springen die Kristalle heraus (ohne Angabe in RAW: genau die Mitte)
 //  M.pl[cy*nx+cx]  Nummer der Eisplatte oder -1, M.platten [{x0,y0,x1,y1}]   brechendes Eis (Regeln: karten_leben.js)
 //  M.flut, M.band, M.baender, M.gleis (Mitte des Gleises in x, 0 = keins), M.latern [[x,y]], M.nebel   Besonderheiten der anderen Karten, siehe build()
+//  M.sprung [{x,y,X,Y}] Sprungplatten mit Landeplatz, M.portal [[x,y],...] immer zwei gehoeren zusammen (karten_sprung.js)
 //  M.base [{x,y},{x,y}]  Basen Blau/Rot     M.prin [[x,y],[x,y]]  Heimplatz der Prinzessinnen
 const K3D=(()=>{
  const CX=20,CY=16,LV=32,YS=1.25,WH=44,MH=26;
@@ -32,7 +33,7 @@ const K3D=(()=>{
  const RAW=[
  // Atlantis: hoher Hof in der Mitte, links und rechts je ein tiefer Weg aus Sand, den die Flut ueberspuelt (flut). Seetang und Riffe stehen nur dort
  {id:'gezeitenhof',n:'GEZEITENHOF',d:'Ebbe und Flut: die Seitenwege laufen voll',nx:38,ny:32,base:1,
-  areas:DR([[9,0,20,8,0]]),ramps:DR([[9,0,3,8,'w',0,1],[26,0,3,8,'e',0,1],[17,8,4,3,'s',0,1]]),flut:DR([[9,0,20,8],[17,8,4,3]]),
+  areas:DR([[9,0,20,8,0]]),ramps:DR([[9,0,3,8,'w',0,1],[26,0,3,8,'e',0,1],[17,8,4,3,'s',0,1]]),flut:DR([[9,0,20,8],[17,8,4,3]]),sprung:[[14,2,16,12],[23,2,21,12],[23,29,21,19],[14,29,16,19]],
   walls:DR([[12,12,2,2],[24,12,2,2]]),
   mauern:DR([[9,14,1,4],[16,4,1,3],[21,4,1,3]]),
   crates:DP([[6,8],[31,8]]),barrels:DP([[14,9]]),
@@ -52,6 +53,7 @@ const K3D=(()=>{
  // Eiskrone: zugefrorener See mit fester Insel, oben und unten eine hohe Schneebank
  {id:'spiegelsee',n:'SPIEGELSEE',d:'Glattes Eis, schwere Schlaege brechen es auf',nx:38,ny:32,base:0,
   areas:DR([[13,0,12,5,1]]),
+  sprung:[[4,9,16,3],[33,9,21,3],[33,22,21,28],[4,22,16,28]],
   ramps:DR([[10,0,3,5,'e',0,1],[25,0,3,5,'w',0,1]]),
   eis:[[14,8,10,16],[12,10,14,12],[10,12,18,8]],land:[[16,14,6,4]],
   walls:DR([[7,8,2,3],[29,8,2,3],[12,8,2,2],[24,8,2,2]]),
@@ -63,6 +65,7 @@ const K3D=(()=>{
  // Totenwald: zwei Huegel schraeg gegenueber, Nebel ueberall, acht Laternen (latern = Zellen)
  {id:'laternenhain',n:'LATERNENHAIN',d:'Dichter Nebel: erst das Licht zeigt Gegner',nx:38,ny:32,base:0,nebel:1,
   areas:DR([[13,3,7,6,1]]),ramps:DR([[10,4,3,4,'e',0,1],[20,4,3,4,'w',0,1],[15,9,4,3,'n',0,1]]),
+  portal:DP([[29,2]]),
   latern:DP([[15,15],[16,7],[25,8],[9,7]]),
   walls:DR([[25,3,3,2],[29,8,2,3],[7,8,2,3],[12,13,2,2],[24,13,2,2]]),
   mauern:DR([[9,15,1,2],[22,10,2,1]]),
@@ -84,7 +87,7 @@ const K3D=(()=>{
   let flut=null,band=null;const zu=([x,y,w,h])=>({x0:x*CX,y0:y*CY,x1:(x+w)*CX,y1:(y+h)*CY});if(R.flut){flut=new Uint8Array(nx*ny);for(const[x,y,w,h]of R.flut)each(x,y,w,h,k=>flut[k]=1)}
   const baender=(R.band||[]).map((a,n)=>{if(!band)band=new Int8Array(nx*ny).fill(-1);each(a[0],a[1],a[2],a[3],k=>band[k]=n);const d=a[4];return{...zu(a),dir:d,vx:d==='e'?1:d==='w'?-1:0,vy:d==='s'?1:d==='n'?-1:0}});
   const nass=o=>{if(flut&&flut[Math.floor(o.y/CY)*nx+Math.floor(o.x/CX)])o.flut=1;return o},bush=R.bush.map(a=>{const b=zu(a);if(flut&&flut[a[1]*nx+a[0]])b.flut=1;return b});
-  return{i,pl:platten.length?pl:null,platten,flut,band,baender,gleis:R.gleis!=null?(R.gleis+1)*CX:0,latern:(R.latern||[]).map(cc),nebel:!!R.nebel,id:R.id,n:R.n,d:R.d,w:nx*CX,h:ny*CY,nx,ny,lv,rp,sol,ramps,walls:R.walls.map(box(WH)),mauern:R.mauern.map(box(MH)).map(nass),
+  return{i,pl:platten.length?pl:null,platten,flut,band,baender,gleis:R.gleis!=null?(R.gleis+1)*CX:0,latern:(R.latern||[]).map(cc),nebel:!!R.nebel,sprung:(R.sprung||[]).map(([x,y,X,Y])=>({x:(x+.5)*CX,y:(y+.5)*CY,X:(X+.5)*CX,Y:(Y+.5)*CY})),portal:(R.portal||[]).map(cc),id:R.id,n:R.n,d:R.d,w:nx*CX,h:ny*CY,nx,ny,lv,rp,sol,ramps,walls:R.walls.map(box(WH)),mauern:R.mauern.map(box(MH)).map(nass),
    bush,crates:R.crates.map(cc),barrels:R.barrels.map(cc),eggs:R.eggs,mitte:R.mitte||[nx*CX/2,ny*CY/2],ffa:R.ffa,base:R.bases.map(([x,y])=>({x,y})),prin:R.prin}}
  const cl=(v,a,b)=>v<a?a:v>b?b:v;
  const K={CX,CY,LV,YS,M:null,

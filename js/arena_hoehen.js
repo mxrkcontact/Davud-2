@@ -13,7 +13,7 @@ const H3=(()=>{
   V.wl=M.mauern.map((w,n)=>{const o={id:3000+n,x:w.x,y:w.y,w:w.w,h:w.h,ht:w.ht,flut:w.flut,hp:WHP,maxhp:WHP,t:'mauer',isWall:true,act:'idle',flash:0,gz:K3D.hAt(w.x,w.y),sg:[]};
    for(let y=w.y-w.h/2+8;y<w.y+w.h/2;y+=16)for(let x=w.x-w.w/2+10;x<w.x+w.w/2;x+=20)o.sg.push({id:4000+n*20+o.sg.length,x,y,t:'mauer',isCrate:true,wl:o,act:'idle',gz:o.gz});return o});
   V.bar=M.barrels.map(([x,y],n)=>({id:3100+n,x,y,hp:BHP,maxhp:BHP,t:'fass',isCrate:true,isBar:true,act:'idle',flash:0,gz:K3D.hAt(x,y),fuse:0,by:-1}));
-  V.prin.forEach(q=>{const h=M.prin[q.t];q.hx=q.x=h[0];q.hy=q.y=h[1]});LEBEN.init(V)}
+  V.prin.forEach(q=>{const h=M.prin[q.t];q.hx=q.x=h[0];q.hy=q.y=h[1]});LEBEN.init(V);SPRUNG.init(V)}
  function place(p){p.z=K3D.hAt(p.x,p.y);p.vz=0;p.lx=p.x;p.ly=p.y;p.la=p.aim=p.f>0?0:Math.PI;p.eisx=p.eisy=0}
  // ---------------------------------------------------------- BEWEGUNG
  const wallAt=(x,y,px,py)=>{for(const w of Wv.wl)if(w.hp>0&&!LEBEN.weg(w)&&Math.abs(x-w.x)<w.w/2+px&&Math.abs(y-w.y)<w.h/2+py)return w;return null};
@@ -35,7 +35,7 @@ const H3=(()=>{
   e.x=x;e.y=y;return L<.001?1:Math.hypot(x-x0,(y-y0)*YS)/L}
  function fall(p){const g=K3D.hAt(p.x,p.y);if(typeof p.z!=='number'||g>=p.z||p.z-g<=5&&!(p.vz>0)){p.z=g;p.vz=0;return}
   p.vz=(p.vz||0)+.6;p.z-=p.vz;if(p.z<=g){p.z=g;if(p.vz>2.5){ev({k:'dust',x:p.x,y:p.y,d:1});ev({k:'dust',x:p.x,y:p.y,d:-1})}p.vz=0}}
- function hero(p,inp){const x0=p.lx??p.x,y0=p.ly??p.y;LEBEN.trage(p);const ax=inp.ax||0,ay=inp.ay||0,mag=Math.hypot(ax,ay);if(mag>.2)p.la=Math.atan2(ay,ax);
+ function hero(p,inp){if(SPRUNG.unterwegs(p))return;const x0=p.lx??p.x,y0=p.ly??p.y;LEBEN.trage(p);const ax=inp.ax||0,ay=inp.ay||0,mag=Math.hypot(ax,ay);if(mag>.2)p.la=Math.atan2(ay,ax);
   const kx=p.x-x0,ky=p.y-y0,frei=!(p.stp>0);updWP(p,inp);LEBEN.schritt(p,x0,y0,kx,ky,frei);const L=Math.hypot(p.x-x0,(p.y-y0)*YS),q=slide(p,x0,y0,p.z);LEBEN.stoss(p,q);
   if(q<.35&&L>1.5){if(p.dash>0){p.dash=0;p.act='idle';p.at=0}if(p.rush)p.rush.t=Math.min(p.rush.t,1);p.kvx=p.kvy=0}
   p.lx=p.x;p.ly=p.y;fall(p);
@@ -90,11 +90,12 @@ const H3=(()=>{
  // ---------------------------------------------------------- WEGENETZ: Zellen mit gerichteten Kanten (runter ueberall, hoch nur ueber Treppen)
  let N=null;
  const ccx=k=>(k%K3D.M.nx+.5)*K3D.CX,ccy=k=>(Math.floor(k/K3D.M.nx)+.5)*K3D.CY;
- function nav(){const M=K3D.M;if(N&&N.M===M&&N.V===Wv)return N;const nx=M.nx,ny=M.ny,n=nx*ny,E=new Map(),rev=Array.from({length:n},()=>[]),fw=Array.from({length:n},()=>[]);
+ function nav(){const M=K3D.M;if(N&&N.M===M&&N.V===Wv)return N;const nx=M.nx,ny=M.ny,n=nx*ny,E=new Map(),J=SPRUNG.kanten(),rev=Array.from({length:n},()=>[]),fw=Array.from({length:n},()=>[]);
   const ok=(a,dx,dy)=>{const x=a%nx,y=(a-x)/nx,X=x+dx,Y=y+dy;if(X<0||Y<0||X>=nx||Y>=ny)return-1;const b=Y*nx+X;if(M.sol[a]||M.sol[b])return-1;
    const mx=(x+.5+dx/2)*K3D.CX,my=(y+.5+dy/2)*K3D.CY,r=K3D.hAt(mx+dx*.5,my+dy*.5)-K3D.hAt(mx-dx*.5,my-dy*.5);return r>4?-1:b};
-  for(let a=0;a<n;a++)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const b=ok(a,dx,dy);if(b>=0){const c=10+(K3D.hAt(ccx(a),ccy(a))-K3D.hAt(ccx(b),ccy(b))>20?6:0)+LEBEN.kante(ccx(a),ccy(a),dx,dy);fw[a].push(b);rev[b].push([a,c,-1,-1])}}
-  for(let a=0;a<n;a++)for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1]]){const c=ok(a,dx,0),d=ok(a,0,dy);if(c<0||d<0)continue;const b=ok(c,0,dy);if(b<0||ok(d,dx,0)!==b)continue;rev[b].push([a,14+LEBEN.kante(ccx(a),ccy(a),dx,dy),c,d])}
+  for(const[a,b]of J){fw[a].push(b);rev[b].push([a,40,-1,-1])}
+  for(let a=0;a<n;a++)if(!J.has(a))for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const b=ok(a,dx,dy);if(b>=0){const c=10+(K3D.hAt(ccx(a),ccy(a))-K3D.hAt(ccx(b),ccy(b))>20?6:0)+LEBEN.kante(ccx(a),ccy(a),dx,dy);fw[a].push(b);rev[b].push([a,c,-1,-1])}}
+  for(let a=0;a<n;a++)if(!J.has(a))for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1]]){const c=ok(a,dx,0),d=ok(a,0,dy);if(c<0||d<0||J.has(c)||J.has(d))continue;const b=ok(c,0,dy);if(b<0||ok(d,dx,0)!==b)continue;rev[b].push([a,14+LEBEN.kante(ccx(a),ccy(a),dx,dy),c,d])}
   const reach=new Uint8Array(n),q=[K3D.idx(M.base[0].x,M.base[0].y)];reach[q[0]]=1;while(q.length){const a=q.pop();for(const b of fw[a])if(!reach[b]){reach[b]=1;q.push(b)}}
   const free=[];for(let a=0;a<n;a++){const x=ccx(a),y=ccy(a);if(!reach[a]||M.rp[a]>=0||M.sol[a]||x<M.w*.2||x>M.w*.8||y<M.h*.12||y>M.h*.88||fw[a].length<4)continue;if(fw[a].some(b=>M.rp[b]>=0||M.lv[b]!==M.lv[a]))continue;free.push(a)}
   return N={M,V:Wv,n,rev,fw,reach,free,F:new Map(),st:-1,ob:null,fr:-1,bud:0}}
@@ -121,10 +122,10 @@ const H3=(()=>{
  function free(){const G=nav(),V=Wv,M=K3D.M;for(let i=0;i<40&&G.free.length;i++){const k=G.free[Math.random()*G.free.length|0],x=ccx(k),y=ccy(k);if([...V.cr,...V.bar].every(c=>c.hp<=0||Math.hypot(c.x-x,c.y-y)>32)&&!wallAt(x,y,16,14)&&V.pk.every(c=>Math.hypot(c.x-x,c.y-y)>40))return{x,y}}return{x:M.eggs[0][0],y:M.eggs[0][1]}}
  const egg=()=>{const E=K3D.M.eggs,q=E[Math.random()*E.length|0];return{x:q[0],y:q[1]}};
  // ---------------------------------------------------------- BOTS
- function bot(p){const V=Wv,M=K3D.M,o={ax:0,ay:0};if(p.down)return o;
+ function bot(p){const V=Wv,M=K3D.M,o={ax:0,ay:0};if(p.down||p.flug>0)return o;
   const A=p.ai||(p.ai={wt:0,wx:M.w/2,wy:M.h/2,role:V.P.filter(q=>q&&q.team===p.team&&q.slot<p.slot).length,st:p.slot,cx:p.x,cy:p.y,sn:0,esc:0,mv:0,way:null,wf:0});
   const C=CHARS[p.ci],rgd=!!C.ranged,z=p.z;let tg=null,bd=1e9,bs=1e9;
-  for(const q of V.P){if(!q||q.down||q.gone||q.team===p.team||q.invis>0)continue;const d=dist(p,q),dz=q.z-z,s=d+(dz>HZ||dz<-HZ&&!rgd?90:0)+TB.wert(p,q,A);if(s<bs){bs=s;bd=d;tg=q}}A.tg=tg?tg.slot:-1;
+  for(const q of V.P){if(!q||q.down||q.gone||q.team===p.team||q.invis>0||q.flug>0)continue;const d=dist(p,q),dz=q.z-z,s=d+(dz>HZ||dz<-HZ&&!rgd?90:0)+TB.wert(p,q,A);if(s<bs){bs=s;bd=d;tg=q}}A.tg=tg?tg.slot:-1;
   let gx=null,gy=null;const carrying=V.prin.some(q=>q.car===p.slot),hilf=TB.hilf(p,A,carrying);if(hilf){tg=hilf;bd=dist(p,tg);A.tg=tg.slot}
   const z0=hilf?null:V.am==='ctp'?TB.prinz(p,A,carrying):V.am==='kri'?KRI.bot(p,A,tg,bd):null;if(z0){gx=z0[0];gy=z0[1]}
   if(!carrying&&!hilf&&bd>110){let pd=190;for(const k of V.pk){const d=dist(k,p)+(lvl(p,k.x,k.y)?0:60);if(d<pd&&(k.k==='egg'||!p.item)){pd=d;gx=k.x;gy=k.y}}}
@@ -142,7 +143,7 @@ const H3=(()=>{
   if(p.stun>0||isAtk(p)||still||A.way&&A.way[2]&&A.way[2].hp>0)A.mv=0;else if(++A.mv>=30){const d=Math.hypot(p.x-A.cx,(p.y-A.cy)*YS),far=Math.hypot(gx-p.x,(gy-p.y)*YS)>14;A.mv=0;A.sn=d<9&&far?A.sn+1:0;
    if(A.sn>=2){A.way=null;const R=[];for(let i=0;i<12;i++){const a=i*Math.PI/6,x=p.x+Math.cos(a)*36,y=p.y+Math.sin(a)*29;if(walk(p.x,p.y,z,x,y))R.push([x,y])}if(R.length){A.ep=R[Math.random()*R.length|0];A.esc=24}if(A.sn>=4)A.wt=0}}
   if(A.mv===0){A.cx=p.x;A.cy=p.y}
-  let wall=null;
+  let wall=null;{const u=!still&&!(A.esc>0)&&SPRUNG.umweg(p,gx,gy,tg,bd);if(u){gx=u[0];gy=u[1]}}
   if(A.esc>0){A.esc--;gx=A.ep[0];gy=A.ep[1]}
   else if(!still){if(!A.way||--A.wf<=0||Math.hypot(A.way[0]-p.x,A.way[1]-p.y)<7){const w=way(p,gx,gy);if(w){A.way=w;A.wf=8+(p.slot&3)}}if(A.way){gx=A.way[0];gy=A.way[1];wall=A.way[2]}}
   const dx=gx-p.x,dy=(gy-p.y)*YS,L=Math.hypot(dx,dy);if(L>(still?3:2)){o.ax=dx/L;o.ay=dy/L}
@@ -163,14 +164,14 @@ const H3=(()=>{
   const dot=(x,y,r,c)=>{const[a,b]=at(x,y);circ(ctx,a,b,r,c)};
   if(V.am!=='ffa')M.base.forEach((B,t)=>{ctx.globalAlpha=.45;dot(B.x,B.y,5,TCOL[t]);ctx.globalAlpha=1});
   for(const c of V.cr)if(c.hp>0){const[a,b]=at(c.x,c.y);ctx.fillStyle='#8a6a3c';ctx.fillRect(a-1,b-1,2,2)}for(const b of V.bar)if(b.hp>0)dot(b.x,b.y,1.3,'#ff5a20');
-  LEBEN.punkte(dot);
+  LEBEN.punkte(dot);SPRUNG.punkte(dot);
   for(const k of V.pk)if(k.k!=='busch')dot(k.x,k.y,1.6,k.k==='egg'?'#e0b0ff':k.k==='kri'?KRI.C:'#ffd040');for(const q of V.prin)dot(q.x,q.y,2,'#ffb0d8');
   for(const p of V.P)if(p&&!p.down&&!(p.invis>0&&me&&p.team!==me.team)){dot(p.x,p.y,2.2,arCol(p));if(p===me){const[a,b]=at(p.x,p.y);ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(a,b,3.5,0,7);ctx.stroke()}}
   return Y+h}
  // ---------------------------------------------------------- NOTBILD ohne WebGL: Waende, Mauern, Faesser im alten Schraegbild
  function flat(L){const V=Wv,M=K3D.M;for(const w of M.walls)L.push({y:w.y+w.h/2,f:()=>wandZ(V.world|0,w)});
   LEBEN.flach(L);for(const w of V.wl)if(w.hp>0&&!LEBEN.weg(w))L.push({y:w.y+w.h/2,f:()=>{aBox(w.x,w.y,w.w,w.h,w.ht,'#b0a494','#8a7e70','#5a5048');if(w.flash>0)w.flash--}});for(const b of V.bar)if(b.hp>0)L.push({y:b.y+6,f:()=>{aBox(b.x,b.y,14,12,20,'#d03018','#8a3a20','#5a2010');if(b.flash>0)b.flash--}})}
- function floor(){const M=K3D.M;LEBEN.boden2();ctx.save();for(let y=0;y<M.ny;y++){let a=0;for(let x=1;x<=M.nx;x++){const k=y*M.nx+a,c=k=>M.rp[k]>=0?9:M.lv[k];if(x<M.nx&&c(y*M.nx+x)===c(k))continue;const t=c(k);if(t){const y0=y*16,y1=y0+16,p=pj(a*20,y0),q=pj(x*20,y0),r=pj(x*20,y1),s=pj(a*20,y1);if(r.y>-5&&p.y<H+5)qd(p,q,r,s,t===9?'rgba(220,180,80,.3)':t===2?'rgba(255,255,255,.26)':'rgba(255,255,255,.12)')}a=x}}ctx.restore()}
+ function floor(){const M=K3D.M;LEBEN.boden2();SPRUNG.boden2();ctx.save();for(let y=0;y<M.ny;y++){let a=0;for(let x=1;x<=M.nx;x++){const k=y*M.nx+a,c=k=>M.rp[k]>=0?9:M.lv[k];if(x<M.nx&&c(y*M.nx+x)===c(k))continue;const t=c(k);if(t){const y0=y*16,y1=y0+16,p=pj(a*20,y0),q=pj(x*20,y0),r=pj(x*20,y1),s=pj(a*20,y1);if(r.y>-5&&p.y<H+5)qd(p,q,r,s,t===9?'rgba(220,180,80,.3)':t===2?'rgba(255,255,255,.26)':'rgba(255,255,255,.12)')}a=x}}ctx.restore()}
  return Object.assign(ctxv,{hz,init,place,hero,fall,steer,lvl,targets,canHit,hitWall,broke,boom,world,free,egg,bot,mini,flat,floor,way,walk,los,nav,bl,objAt,field})})();
 // ---------------------------------------------------------- VON AUSSEN EINGEHAENGT (nur bei Wv.v3 wirksam)
 // Zielwahl: nichts, was zu hoch steht; Lebendes vor Mauern, Kisten und Faessern

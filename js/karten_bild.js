@@ -81,12 +81,35 @@ const KBILD=(()=>{
  function dunstLebt(R,L){const[m,C,A]=R.du,M=K3D.M,nx=M.nx,s=L.la.join('');if(s!==R.du[4]){R.du[4]=s;weg(R,R.li);const S=licht(R,Wv);R.li=[[S[1],1],[S[2],3]].map(([B,i])=>{const q=R.K.mesh(B,R.mats[i]);if(q){q.renderOrder=1.3;R.g.add(q)}return q}).filter(Boolean)}
   if(Math.abs(tick-R.du[3])<2)return;R.du[3]=tick;const E=LEBEN.sichtkreise();for(let y=0;y<=M.ny;y++)for(let x=0;x<=nx;x++)A[y*(nx+1)+x]=LEBEN.nebelAn(E,x*20,y*16)*.6;
   for(let k=0;k<nx*M.ny;k++){const x=k%nx,y=(k-x)/nx,i=y*(nx+1)+x;C[k*16+3]=A[i];C[k*16+7]=A[i+1];C[k*16+11]=A[i+nx+2];C[k*16+15]=A[i+nx+1]}m.geometry.attributes.color.needsUpdate=true}
+ // ---------------------------------------------------------- SPRUNGPLATTEN: gelber Teller mit Pfeil, Punkte im Bogen, Landeplatz als Zielscheibe
+ const klar=(R,o)=>{const m=new R.K.T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,...o});R.mats.push(m);return m},TIEFER={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4};
+ function scheibe(K,B,r0,r1,h,c,n=24){for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,C=Math.cos,S=Math.sin;feld(K,B,r0>0?[[C(a)*r0,S(a)*r0],[C(a)*r1,S(a)*r1],[C(b)*r1,S(b)*r1],[C(b)*r0,S(b)*r0]]:[[0,0],[C(a)*r1,S(a)*r1],[C(b)*r1,S(b)*r1]],h,c)}}
+ function platten(K,B){const{colL,mul,prism,hg,YS,wd}=K,s=colL(wd===0?'#2f6f86':'#4f7fa4');for(const q of K3D.M.sprung){const g=hg(q.x,q.y),z=q.y*YS;prism(B,q.x,z,g,g+3,20,17,10,mul(s,.7),s);for(let i=0;i<5;i++){const a=i/5*6.283+.3;prism(B,q.x+Math.cos(a)*18,z+Math.sin(a)*18,g,g+6,2.6,1.6,5,mul(s,.8),mul(s,1.3))}}}
+ function sprungNetz(R){const{K}=R,{T,mkB,colL,wa,prism,hg,YS}=K,M=K3D.M,y=colL('#ffd21e'),y2=colL('#fff3a0'),dk=colL('#7a4a00'),w=colL('#ffffff'),st=R.mats[1],kl=klar(R,TIEFER),kl2=klar(R,{side:T.DoubleSide});R.sp=[];
+  for(const s of M.sprung){const a=Math.atan2((s.Y-s.y)*YS,s.X-s.x),g=hg(s.x,s.y),h=hg(s.X,s.Y),z=s.y*YS,C=Math.cos(a),S=Math.sin(a),P=(u,v)=>[C*u-S*v,S*u+C*v],A=mkB(),Z=mkB(1),D=mkB(),W=mkB(1);
+   // Teller mit dickem Pfeil in Flugrichtung
+   scheibe(K,A,0,15,0,y);scheibe(K,A,12.6,15,.3,y2);feld(K,A,[P(10,0),P(1,8),P(1,3.2),P(1,-3.2),P(1,-8)],.5,dk);feld(K,A,[P(1,3.2),P(-9,3.2),P(-9,-3.2),P(1,-3.2)],.5,dk);
+   scheibe(K,Z,14,17,1,wa(y,.95),32);scheibe(K,Z,0,14,1,wa(y,.2),24);scheibe(K,Z,0,4,1.1,wa(y,.95),12);for(let i=0;i<4;i++){const b=i*1.5708+.785,c=Math.cos(b),d=Math.sin(b);feld(K,Z,[[c*19-d*2.4,d*19+c*2.4],[c*25,d*25],[c*19+d*2.4,d*19-c*2.4]],1,wa(y,.9))}
+   const D1=mkB();prism(D1,0,0,-2.4,0,0,2.4,4,y,y2);prism(D1,0,0,0,2.4,2.4,0,4,y2,w);const dm=K.mesh(D1,st),dots=[];for(let i=0;i<6;i++){const m=i?new T.Mesh(dm.geometry,st):dm;m.frustumCulled=false;R.g.add(m);dots.push(m)}
+   const mA=K.mesh(A,st),mZ=K.mesh(Z,kl);mA.position.set(s.x,g+3.2,z);mZ.position.set(s.X,h,s.Y*YS);mZ.renderOrder=1.15;R.g.add(mA);R.g.add(mZ);let mW=null;
+   if(M.flut){for(let i=0;i<8;i++){const b=i/8*6.283,c=(i+1)/8*6.283,q=(r,e,H)=>[Math.cos(e)*r,H,Math.sin(e)*r];K.quad(W,q(15,b,0),q(15,c,0),q(18,c,24),q(18,b,24),wa(w,.75),wa(w,.75),wa(colL('#7fe0ff'),.05),wa(colL('#7fe0ff'),.05))}mW=K.mesh(W,kl2);mW.position.set(s.x,g+3,z);mW.renderOrder=1.4;R.g.add(mW)}
+   R.sp.push({s,g,h,dots,mA,mZ,mW})}}
+ function sprungLebt(R){const H=SPRUNG.HOCH,w=LEBEN.pegel()*LEBEN.TIEF;for(const{s,g,h,dots,mA,mZ,mW}of R.sp){const u=.5+.5*Math.sin(tick*.1);mA.position.y=Math.max(g+3.2,w>1?w+1.4:0)+u*1.1;const k=1+u*.12;mZ.scale.set(k,1,k);
+   dots.forEach((m,i)=>{const t=(i+tick*.02%1)/dots.length,v=Math.min(1,Math.min(t,1-t)*7);m.position.set(s.x+(s.X-s.x)*t,g+(h-g)*t+H*4*t*(1-t)+6,(s.y+(s.Y-s.y)*t)*1.25);m.scale.set(v,v,v)});
+   if(mW){mW.position.y=mA.position.y;mW.scale.set(1,.75+.35*Math.sin(tick*.17+s.x),1);mW.rotation.y=tick*.03}}}
+ // ---------------------------------------------------------- PORTALE: Steinkreis mit violettem Wirbel; der Ausgang blitzt, bevor jemand kommt
+ function portale(K,B){const{colL,mul,prism,hg,hs,YS,an,mkB,box}=K,s=colL('#6f6a78'),d=colL('#3f3a4a');K3D.M.portal.forEach(([x,y],i)=>{const g=hg(x,y),z=y*YS;for(let j=0;j<9;j++){const a=j/9*6.283,Q=mkB(),h=5+hs(i+3,j)*6;box(Q,-4,4,0,h,-3,3,s,mul(s,.8),d);an(B,Q,x+Math.cos(a)*22,g,z+Math.sin(a)*22,1,-a+1.57,(hs(j,i)-.5)*.2)}})}
+ function portalNetz(R){const{K}=R,{T,mkB,colL,wa,hg,YS}=K,v=colL('#7a2cff'),v2=colL('#d0a0ff'),w=colL('#ffffff'),dk=colL('#1c0c3a');R.po=K3D.M.portal.map(([x,y])=>{const A=mkB(1),W=mkB(1),S=mkB(1);scheibe(K,A,0,19,1.2,wa(dk,.95));scheibe(K,A,15.5,19,1.5,wa(v2,.95));
+    for(let k=0;k<3;k++)for(let i=0;i<9;i++){const f=j=>{const a=k*2.094+j*.3,r=15*(1-j/9.5);return[Math.cos(a)*r,Math.sin(a)*r,r*.2]},a=f(i),b=f(i+1),n=q=>{const l=Math.hypot(q[0],q[1])||1;return[q[0]*(1-q[2]/l),q[1]*(1-q[2]/l)]};feld(K,W,[[a[0],a[1]],[b[0],b[1]],n(b),n(a)],1.8,wa(i<5?v:v2,.95),wa(i<4?v:v2,.95))}
+    for(let i=0;i<14;i++){const b=i/14*6.283,c=(i+1)/14*6.283,q=(r,e,H)=>[Math.cos(e)*r,H,Math.sin(e)*r];K.quad(S,q(18,b,0),q(18,c,0),q(18,c,58),q(18,b,58),wa(v2,.85),wa(v2,.85),wa(w,0),wa(w,0))}
+    const L=[[A,klar(R,TIEFER)],[W,klar(R,{...TIEFER,polygonOffsetFactor:-3})],[S,klar(R,{side:T.DoubleSide})]].map(([B,m],i)=>{const q=K.mesh(B,m);q.position.set(x,hg(x,y),y*YS);q.renderOrder=1.25+i*.05;R.g.add(q);return q});return L})}
+ function portalLebt(R){R.po.forEach(([a,w,s],i)=>{const z=SPRUNG.zu(i),k=SPRUNG.kommt(i);w.rotation.y=tick*(k?.16:z>0?.01:.05);w.material.opacity=k?1:z>0?.22:1;a.material.opacity=k||!z?1:.6;const u=k?1:z>0?0:.22+.06*Math.sin(tick*.08);s.visible=u>0;s.scale.set(1,k?1.3:1,1);s.material.opacity=k?.6+.4*Math.abs(Math.sin(tick*.35)):u})}
  // ---------------------------------------------------------- ANSCHLUSS AN arena3d.js
- function boden(K,B,G,D){const M=K3D.M;if(M.pl)eisBoden(K,B);if(M.flut)sandBoden(K,B);if(M.band)bandBoden(K,B);if(M.gleis)gleisBoden(K,B,G);if(M.latern.length)laternen(K,B)}
+ function boden(K,B,G,D){const M=K3D.M;if(M.pl)eisBoden(K,B);if(M.flut)sandBoden(K,B);if(M.band)bandBoden(K,B);if(M.gleis)gleisBoden(K,B,G);if(M.latern.length)laternen(K,B);if(M.sprung.length)platten(K,B);if(M.portal.length)portale(K,B)}
  // Bewegliches: R.g haengt in der Welt-Gruppe, R.mats raeumt arena3d.js mit auf
- function netze(K,V,grp){const R={K,g:new K.T.Group(),mats:[K.LOOK.stoff(),new K.T.MeshBasicMaterial({vertexColors:true})],k:'',eis:null};grp.add(R.g);const M=K3D.M;if(M.flut)wasser(R);if(M.band)pfeile(R);if(M.gleis)wagen(R);if(M.nebel)dunst(R);return R}
+ function netze(K,V,grp){const R={K,g:new K.T.Group(),mats:[K.LOOK.stoff(),new K.T.MeshBasicMaterial({vertexColors:true})],k:'',eis:null};grp.add(R.g);const M=K3D.M;if(M.flut)wasser(R);if(M.band)pfeile(R);if(M.gleis)wagen(R);if(M.nebel)dunst(R);if(M.sprung.length)sprungNetz(R);if(M.portal.length)portalNetz(R);return R}
  const weg=(R,o)=>{if(!o)return;for(const m of o){R.g.remove(m);m.geometry.dispose()}};
  const setz=(R,S,schatten)=>S.map((B,i)=>{const m=R.K.mesh(B,R.mats[i]);if(m){if(schatten&&!i)m.receiveShadow=R.K.q>0;R.g.add(m)}return m}).filter(Boolean);
- function lebe(R,V){const L=V.lb;if(!L)return;if(R.wa)wasserLebt(R);if(R.pf)for(const[m,vx,vy]of R.pf){const u=tick*LEBEN.SCHUB%PS;m.position.set(vx*u,0,vy*u)}if(R.lo)wagenLebt(R,L);if(R.du)dunstLebt(R,L);
+ function lebe(R,V){const L=V.lb;if(!L)return;SPRUNG.mit();if(R.wa)wasserLebt(R);if(R.pf)for(const[m,vx,vy]of R.pf){const u=tick*LEBEN.SCHUB%PS;m.position.set(vx*u,0,vy*u)}if(R.lo)wagenLebt(R,L);if(R.du)dunstLebt(R,L);if(R.sp)sprungLebt(R);if(R.po)portalLebt(R);
   if(L.pl){let k='';for(let i=0;i<L.pl.length;i++){const v=L.pl[i];if(v>0)k+=i+(v<LEBEN.DUENN?'abcd'[Math.ceil(v/LEBEN.DUENN*4)-1]:'o')}if(k!==R.k){R.k=k;weg(R,R.eis);R.eis=k?setz(R,eisOffen(R.K,V),1):null}}}
  return{eigen,grund,boden,netze,lebe,feld,recht}})();

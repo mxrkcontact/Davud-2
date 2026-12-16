@@ -98,7 +98,7 @@ const LEBEN=(()=>{
  // ---------------------------------------------------------- ONLINE
  const s0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&an()){const L=Wv.lb,z={t:L.t};if(L.pl){const P=[];L.pl.forEach((v,i)=>{if(v>0)P.push(i,v)});z.p=P}if(L.la)z.l=L.la.reduce((s,v,i)=>s|(v?1<<i:0),0);o.lb=z}return s0(o)};
  const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);if(!an()||!d.lb)return;const L=Wv.lb,z=d.lb;L.t=z.t;if(L.pl&&z.p){L.pl.fill(0);for(let i=0;i<z.p.length;i+=2)L.pl[z.p[i]]=z.p[i+1]}if(L.la)for(let i=0;i<L.la.length;i++)L.la[i]=z.l>>i&1};
- const probe=()=>{const L=Wv.lb,l=lore();return{t:L.t,pl:L.pl?Array.from(L.pl):0,la:L.la,w:pegel(),b:K3D.M.bush.map(b=>+weg(b)).join(''),l:l?[l.d,l.los,r1(l.y)]:0}};
+ const probe=()=>{const L=Wv.lb,l=lore();return{t:L.t,po:L.po,an:L.an,fg:Wv.P.map(p=>p&&p.flug||0),pl:L.pl?Array.from(L.pl):0,la:L.la,w:pegel(),b:K3D.M.bush.map(b=>+weg(b)).join(''),l:l?[l.d,l.los,r1(l.y)]:0}};
  // ---------------------------------------------------------- FLACHES BILD (ohne WebGL): Rechteck in Spielpunkten auf den Boden
  function feld(x0,y0,x1,y1,c){const a=pj(x0,y0),b=pj(x1,y0),d=pj(x1,y1),e=pj(x0,y1);if(d.y<-5||a.y>H+5||Math.max(b.x,d.x)<-OX||Math.min(a.x,e.x)>W+OX)return;qd(a,b,d,e,c)}
  // Zellen mit f(k) zeilenweise zusammenfassen und faerben
