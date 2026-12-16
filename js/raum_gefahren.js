@@ -43,7 +43,7 @@ const RGEF=(()=>{
  // ---------------------------------------------------------- HOST: Treffer
  const mobs=p=>Wv.M.filter(m=>m.act!=='die'&&!MT[m.t].boss&&!(m.nt>Wv.frame)&&FLUR.innen(p,m,MT[m.t].r*.45));
  // Wer den Gegner hineingelockt hat, bekommt ihn gutgeschrieben: der naechste Held
- function weh(m,k,st){const T=MT[m.t];let d=m.maxhp*k*(m.el?RG.elite:1);if(m.ei===4&&m.ez>0)d*=.3;m.hp-=d;m.flash=5;ev({k:'num',x:m.x,y:m.y-T.h-4,v:Math.round(d),c:'#ffc860'});
+ function weh(m,k,st){const T=MT[m.t];let d=m.maxhp*k*(m.el?RG.elite:1);if(m.ei===4&&m.ez>0)d*=.3;m.hp-=d;m.flash=5;ev({k:'num',i:m.id,x:r1(m.x+T.r+7),y:r1(m.y-T.h*.62),v:Math.round(d),c:'#ffc860'});
   if(m.hp<=0){let b=null,bd=1e9;for(const p of Wv.P)if(p&&!p.gone){const e=dist(p,m)+(p.down?900:0);if(e<bd){bd=e;b=p}}if(b)killMon(b,m);return}
   if(st&&!ZWEIT.fest(m,4)){m.act='hit';m.at=0;m.spr=null;m.vx=m.vy=0}}
  function knall(p,kH=1,kM=RG.mob,boden=true){FLUR.helden(p,kH,boden);for(const m of mobs(p))weh(m,kM,1)}

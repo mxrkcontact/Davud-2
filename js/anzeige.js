@@ -60,7 +60,7 @@ const ANZ=(()=>{
   ctx.fillStyle='#200';ctx.fillRect(x,y,w,8);ctx.fillStyle=me.hp/me.maxhp>.35?farbe:'#e03040';ctx.fillRect(x,y,w*clamp(me.hp/me.maxhp,0,1),8);zeile(Math.ceil(Math.max(0,me.hp))+'/'+me.maxhp,x+w/2,y,w,'#ffffff');
   ctx.fillStyle='#1a0a2a';ctx.fillRect(x,y+9,w,2);ctx.fillStyle='#b070ff';ctx.fillRect(x,y+9,w*Math.min(1,(me.xp||0)/xpNeed(me.lvl||1)),2);zeile('LV'+(me.lvl||1),x-4,y,32,'#c9a2ff','right');
   if(A)txt('K'+me.kills+' T'+me.deaths+' A'+(me.ast||0),x,y-10,8,'#b4c4d0');
-  else{circ(ctx,x+5,y-6,4.5,'#b08a1a');circ(ctx,x+5,y-6,3.4,'#ffd040');txt(String(me.coins),x+13,y-10,8,'#ffd040');if(!T&&!BM.open&&Wv.phase==='break')txt('BAUEN [B]',x+w,y-9,6,me.coins>=TWD.arrow.c?'#f0d080':'#6a7a8a','right')}
+  else{{const g=1+.35*FARB.muenz();circ(ctx,x+5,y-6,4.5*g,'#b08a1a');circ(ctx,x+5,y-6,3.4*g,'#ffd040')}txt(String(me.coins),x+13,y-10,8,'#ffd040');if(!T&&!BM.open&&Wv.phase==='break')txt('BAUEN [B]',x+w,y-9,6,me.coins>=TWD.arrow.c?'#f0d080':'#6a7a8a','right')}
   if(!T)L.forEach((e,i)=>{const X=x+w+22+i*28;rund(e[0],X,249,9,e[1],e[2],e[3],e[6]);if(A||Wv.phase!=='fight'||Wv.wave<3)txt(e[4],X,261,6,e[1]>=1?'#ffffff':'#8a9aa8','center','#02101c')});ctx.restore();
   if(LB){const u=(tick-LB.t)/75;if(u<0||u>=1)LB=null;else if(!me.down){ctx.save();ctx.globalAlpha=clamp((1-u)*3,0,1)*.95;txt(LB.s,(X0+x1)/2,227,8,LB.c,'center');ctx.restore()}}}
  return{passt,zeilen,zeile,ordne,dy,name,eigen,rund,knopf,kasten,liste,F3,lage:N,luft:()=>luft}})();

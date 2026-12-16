@@ -2,7 +2,7 @@
 // Sind viele Gegner da, stehen Rolle, Eigenschaft und Elite nur dort gross, wo es zaehlt: die naechsten, Heiler, wer gerade angreift, neue Eigenschaften.
 // Alle anderen zeigen sie klein oder gar nicht. m.zg (0..1) ist die Groesse der Zeichen und wandert weich.
 const BLICK=(()=>{
- const VOLL=6,NAH=3,KLEIN=9;            // bis VOLL Gegner alles gross; sonst gross fuer die NAH naechsten, klein bis Rang KLEIN, danach weg
+ const VOLL=8,NAH=3,KLEIN=9;            // bis VOLL Gegner alles gross; sonst gross fuer die NAH naechsten, klein bis Rang KLEIN, danach weg
  const lebt=m=>m.act!=='die';let t0=-1,V0=null,deck=0,eng=0;
  const order=m=>MT[m.t].boss?m.y-40:m.y;
  const ich=()=>{const p=Wv&&Wv.P[mySlot()];return p&&!p.gone?p:null};

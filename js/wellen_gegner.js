@@ -23,7 +23,7 @@ const ROLLE=(()=>{
   else if((m.y<ARENA.y0+8&&dy<0)||(m.y>ARENA.y1-8&&dy>0)){dy=0;dx=Math.abs(dx)>.25?Math.sign(dx):m.x<240?1:-1}
   m.x+=dx*sp;m.y+=dy*sp*.85}
  // Einmal pro Bild: wer darf angreifen, wer beschuetzt wen, wo kreist das Rudel
- function plan(){const V=Wv,D=V.df??1,L=V.M.filter(m=>lebt(m)&&!MT[m.t].boss),max=Math.max(1,(V.wave<3?1:2)+(V.wave>=8?1:0)+(V.wave>=14?1:0)+(V.wave>=22?1:0)+(D===2?1:0)-(D===0?1:0)),pause=D===0?20:D===2?8:13;
+ function plan(){const V=Wv,D=V.df??1,L=V.M.filter(m=>lebt(m)&&!MT[m.t].boss),max=Math.max(1,(V.wave<4?1:2)+(V.wave>=13?1:0)+(D===2?1:0)-(D===0?1:0)),pause=D===0?44:D===2?20:30;   // weniger Gegner, dafuer einer nach dem anderen
   for(const m of L){m.zi=monTarget(m);if(m.bf>0)m.bf--;if(m.mk>0&&--m.mk===0)m.cd=Math.max(m.cd,20)}
   for(const p of V.P){if(!p||p.down||p.gone)continue;const C=L.filter(m=>{const r=MT[m.t].ro;return m.zi===p&&r!=='schuss'&&r!=='heil'&&r!=='bombe'});let n=0,best=null,bs=1e9;
    for(const m of C){if(m.mk>0||m.act==='wind'||m.act==='zwei'||m.spr){n++;continue}if(m.cd>10||m.frz>0||m.act==='hit'||m.act==='auf')continue;m.wz=(m.wz||0)+1;const s=dist(m,p)-m.wz*.4;if(s<bs){bs=s;best=m}}
@@ -31,6 +31,9 @@ const ROLLE=(()=>{
    const J=C.filter(m=>MT[m.t].ro==='jagd').sort((a,b)=>a.id-b.id);J.forEach((m,i)=>m.wi=V.frame*.014+i*Math.PI*2/J.length)}
   const S=L.filter(m=>MT[m.t].ro==='schild'),Z=L.filter(m=>MT[m.t].ro==='schuss'||MT[m.t].ro==='heil'),n=new Map();
   for(const m of S){let b=null,bd=260;for(const z of Z){const d=dist(m,z)+(n.get(z)||0)*140-(MT[z.t].ro==='heil'?30:0)-(m.wa===z?50:0);if(d<bd){bd=d;b=z}}m.wa=b;if(b)n.set(b,(n.get(b)||0)+1)}}
+ // Kein Knaeuel: wer frei laeuft, rueckt sanft von den anderen ab (die harte Grenze macht updMons)
+ const LUFT=26;
+ function abstand(){const L=Wv.M.filter(m=>lebt(m)&&!MT[m.t].boss&&!(m.frz>0)&&!m.spr);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],w=MT[a.t].r+MT[b.t].r+LUFT,dx=b.x-a.x||.1,dy=(b.y-a.y)*1.5,d=Math.hypot(dx,dy)||.1;if(d>=w)continue;const k=(w-d)/w*1.15,ux=dx/d*k,uy=dy/d*k*.7,fa=a.act==='walk',fb=b.act==='walk';if(fa){a.x-=ux;a.y-=uy}if(fb){b.x+=ux;b.y+=uy}}}
  // Bewegung und Entschluss, wenn der Gegner gerade frei ist
  function lauf(m,T,tgt){const V=Wv,d=dist(m,tgt),sp=tempo(m,T),ro=T.ro;m.f=tgt.x>m.x?1:-1;if(ZWEIT.start(m,T,tgt,d))return;
   if(ro==='heil'){const p=nah(m),pd=p?dist(m,p):999,F=V.M.filter(o=>o!==m&&lebt(o)&&!MT[o.t].boss&&MT[o.t].ro!=='heil');
@@ -39,8 +42,8 @@ const ROLLE=(()=>{
    if(F.length&&p){const cx=F.reduce((s,o)=>s+o.x,0)/F.length,cy=F.reduce((s,o)=>s+o.y,0)/F.length,dx=cx-p.x,dy=cy-p.y,L=Math.hypot(dx,dy)||1;geh(m,clamp(cx+dx/L*38,ARENA.x0+14,ARENA.x1-14),clamp(cy+dy/L*30,ARENA.y0+6,ARENA.y1-6),sp)}
    else if(p&&pd<130)flieh(m,p,sp);return}
   if(ro==='schuss'){if(d<T.range*.66)flieh(m,tgt,sp*1.2);else if(d>T.range*.95)geh(m,tgt.x,tgt.y,sp);else{const s=m.id%2?1:-1,dx=(tgt.x-m.x)/d,dy=(tgt.y-m.y)*1.25/d;m.x-=dy*s*sp*.35;m.y+=dx*s*sp*.3}
-   if(d<=T.range+6&&m.cd<=0&&V.frame-(V.schT||0)>=16){V.schT=V.frame;m.act='wind';m.at=0}return}
-  if(ro==='bombe'){geh(m,tgt.x,tgt.y,sp);if(d<=T.range+6&&m.cd<=0){m.act='wind';m.at=0}return}
+   if(d<=T.range+6&&m.cd<=0&&V.frame-(V.schT||0)>=34){V.schT=V.frame;m.act='wind';m.at=0}return}
+  if(ro==='bombe'){geh(m,tgt.x,tgt.y,sp);if(d<=T.range+6&&m.cd<=0&&V.frame-(V.boT||0)>=40){V.boT=V.frame;m.act='wind';m.at=0}return}
   const darf=tgt.isTw||m.mk>0;
   if(ro==='jagd'&&!tgt.isTw){const R=58;if(darf&&d<R+34&&m.cd<=0){m.act='wind';m.at=0;return}
    if(d>R+70)geh(m,tgt.x,tgt.y,sp);else geh(m,clamp(tgt.x+Math.cos(m.wi||0)*R,ARENA.x0+4,ARENA.x1-4),clamp(tgt.y+Math.sin(m.wi||0)*R*.8,ARENA.y0+2,ARENA.y1-2),sp*1.1);return}
@@ -60,27 +63,29 @@ const ROLLE=(()=>{
  function deckung(p,m){const r=MT[m.t].ro;if(r!=='schuss'&&r!=='heil')return null;for(const g of Wv.M)if(g.wa===m&&lebt(g)&&!(g.frz>0)&&dist(g,m)<42&&(p.x-m.x)*(g.x-m.x)+(p.y-m.y)*(g.y-m.y)>0)return g;return null}
 
  // ---------------------------------------------------------- ZEICHNEN (auch beim Gast: haengt nur an Typ und Kennung)
- function unten(m,T){if(m.act==='die')return;const c=ROLC[T.ro],g=BLICK.g(m);ctx.save();
+ function unten(m,T){if(m.act==='die')return;const c=FARB.merkmal(m)==='rolle'?ROLC[T.ro]:null,g=BLICK.g(m);ctx.save();
   if(c){ctx.globalAlpha=T.ro==='heil'?.6+.3*Math.sin(tick*.15):.2+.4*g;ctx.strokeStyle=c;ctx.lineWidth=T.ro==='heil'?2:1.3;ctx.beginPath();ctx.ellipse(m.x,m.y+1,T.r+5,(T.r+5)*.42,0,0,7);ctx.stroke();if(T.ro==='heil'){ctx.globalAlpha=.16;ell(ctx,m.x,m.y+1,T.r+14,(T.r+14)*.42,c)}}
   if(m.bf>0){ctx.globalAlpha=.3+.15*Math.sin(tick*.2+m.x);ell(ctx,m.x,m.y+1,T.r+7,(T.r+7)*.42,'#5dff86')}ctx.restore()}
  function zeichen(m,T){if(m.act==='die')return;const c=ROLC[T.ro],x=m.x,y=m.y-T.h*(m.el?1.2:1)-(m.el?24:15);
-  if(m.bf>0)for(let i=0;i<2;i++){const u=(tick*.03+i*.5)%1,X=x+T.r+5,Y=m.y-6-u*T.h*.7;ctx.save();ctx.globalAlpha=1-u;poly(ctx,[{x:X-3,y:Y+3},{x:X,y:Y-1},{x:X+3,y:Y+3}],'#5dff86');ctx.restore()}
-  const g=BLICK.g(m);if(!c||g<.2)return;const k=T.ro==='heil'?1.25+.12*Math.sin(tick*.15):g;ctx.save();ctx.translate(x,y);ctx.scale(k,k);circ(ctx,0,0,6,'#06121c');circ(ctx,0,0,5,shade(c,-.62));
+  const g=BLICK.g(m);if(!c||g<.2||FARB.merkmal(m)!=='rolle'||m.act==='wind')return;const k=T.ro==='heil'?1.25+.12*Math.sin(tick*.15):g;ctx.save();ctx.translate(x,y);ctx.scale(k,k);circ(ctx,0,0,6,'#06121c');circ(ctx,0,0,5,shade(c,-.62));
   if(T.ro==='schild'){poly(ctx,[{x:-3.4,y:-3.4},{x:3.4,y:-3.4},{x:3.2,y:.6},{x:0,y:4},{x:-3.2,y:.6}],c);ctx.fillStyle='#fff';ctx.fillRect(-.5,-2.6,1,4.6)}
   else if(T.ro==='heil'){ctx.fillStyle=c;ctx.fillRect(-1.2,-3.6,2.4,7.2);ctx.fillRect(-3.6,-1.2,7.2,2.4)}
   else if(T.ro==='schuss'){Lp(ctx,{x:-3.4,y:3.2},{x:2,y:-2},1.5,c);poly(ctx,[{x:3.8,y:-3.8},{x:-.4,y:-3},{x:3,y:.4}],c)}
   else if(T.ro==='jagd')for(const d of[-2.6,.6])poly(ctx,[{x:d*m.f,y:-3.2},{x:(d+2.8)*m.f,y:0},{x:d*m.f,y:3.2}],c);
   else{circ(ctx,-.4,.8,2.9,c);Lp(ctx,{x:1.2,y:-1.4},{x:3,y:-3.6},1.2,'#ffe08a')}ctx.restore()}
- return{plan,lauf,schlag,sprung,deckung,unten,zeichen,hatZeichen:T=>!!ROLC[T.ro],kraft,tempo}})();
+ return{plan,abstand,lauf,schlag,sprung,deckung,unten,zeichen,hatZeichen:T=>!!ROLC[T.ro],kraft,tempo}})();
 
 // ---------------------------------------------------------- SCHWIERIGKEIT: wie Gegner mit der Welle wachsen
 // dm ab Welle 15 etwa 5% niedriger als frueher: dafuer gibt es den zweiten Angriff und die Raumgefahren
 // Stuetzpunkte [Welle,Wert], dazwischen geradlinig, nach dem letzten geht die Linie weiter. Grundwachstum mal Kurve
-const STARK=(()=>{const K={hp:[[1,1],[5,1],[8,1.8],[12,2.5],[20,3.9],[30,5.9]],dm:[[1,1],[5,1],[8,1.35],[11,1.65],[15,2.3],[17,2.85],[20,3.4],[30,4.3]],menge:[[1,8.5],[5,22],[10,42],[20,64],[30,84]],bhp:[[5,.7],[10,.5],[15,1.5],[20,2.6],[30,2.8]],bdm:[[5,.75],[10,.5],[15,1.7],[20,3],[30,3.1]]};
+const STARK=(()=>{const K={hp:[[1,1.25],[5,1.6],[8,3],[12,4.4],[20,6.8],[30,10.5]],dm:[[1,1.1],[5,1.25],[8,1.8],[11,2.25],[15,3.1],[17,3.8],[20,4.5],[30,5.8]],menge:[[1,6.5],[5,14],[10,22],[20,32],[30,40]],bhp:[[5,.7],[10,.5],[15,1.5],[20,2.6],[30,2.8]],bdm:[[5,.75],[10,.5],[15,1.7],[20,3],[30,3.1]]};
  const an=(P,n)=>{let i=0;while(i<P.length-2&&n>P[i+1][0])i++;const[a,x]=P[i],[b,y]=P[i+1];return x+(y-x)*(n-a)/(b-a)},hp=n=>1+(n-1)*.2,dm=n=>1+(n-1)*.09;
  // Nach Teamgroesse (allein ist alles 1): tl Leben je Gegner, tb Leben der Bosse, tm Menge, td Schaden. Es zaehlt, wer noch dabei ist
  const T={tl:[1,1.7,2.5],tb:[1,2.1,3.2],tm:[1,1.45,1.85],td:[1,1.25,1.56]},team=()=>Wv?clamp(Wv.P.filter(p=>p&&!p.gone).length,1,3):1,je=(k,n=99)=>{const v=T[k][team()-1];return k==='td'?1+(v-1)*clamp((n-3)/13,0,1):v};   // mehr Schaden erst nach und nach, voll ab Welle 16
- return{K,T,team,je,beiBoss:n=>n<=10?.35:.5,hp:n=>hp(n)*an(K.hp,n),dm:n=>dm(n)*an(K.dm,n),menge:n=>an(K.menge,n),bhp:n=>hp(n)*an(K.bhp,n),bdm:n=>dm(n)*an(K.bdm,n),sp:n=>1+Math.min(.5,(n-1)*.025)}})();
+ // Nie mehr als MAX Gegner zugleich, egal wie viele Spieler; der Rest wartet in V.q und rueckt nach. ruf: ein Boss holt Helfer, solange nicht genug warten
+ // lohn: weniger Gegner, also gibt jeder so viel Gold und Erfahrung mehr, wie frueher mehr kamen
+ const MAX=8,ALT=[[1,8.5],[5,22],[10,42],[20,64],[30,84]],lohn=n=>an(ALT,n)/an(K.menge,n),ruf=L=>{const q=Wv.q;for(const t of L)if(q.length<3||!q.some(e=>e===t)&&q.length<5)q.push(t)};
+ return{K,T,MAX,lohn,ruf,team,je,beiBoss:n=>n<=10?.35:.5,hp:n=>hp(n)*an(K.hp,n),dm:n=>dm(n)*an(K.dm,n),menge:n=>an(K.menge,n),bhp:n=>hp(n)*an(K.bhp,n),bdm:n=>dm(n)*an(K.bdm,n),sp:n=>1+Math.min(.5,(n-1)*.025)}})();
 
 // ---------------------------------------------------------- AUFSTELLUNG: frueh einzelne Gegner, spaeter gemischte Gruppen
 // Ein Eintrag in V.q heisst 'typ' oder 'typ:tor:gruppe:elite' (spawnMon zerlegt ihn)
@@ -95,7 +100,7 @@ function buildWave(n){const V=Wv,D=DIFF[V.df??1],w=V.world||0,vor=V.df===2?1:0,r
  if(n%5===0)q.unshift(REISE.boss(w,n));return q}
 
 // ---------------------------------------------------------- RISIKO: vor manchen Wellen waehlt die Gruppe
-const RISKL={elite:{n:'NUR ELITE',c:'#ffd040',d:'Weniger Gegner, aber jeder ist Elite.'},doppelt:{n:'DOPPELTE MENGE',c:'#ff8a30',d:'Fast doppelt so viele Gegner auf einmal.'},
+const RISKL={elite:{n:'NUR ELITE',c:'#ffd040',d:'Weniger Gegner, aber jeder ist Elite.'},doppelt:{n:'DOPPELTE MENGE',c:'#ff8a30',d:'Fast doppelt so viele Gegner.'},
  dunkel:{n:'DUNKELHEIT',c:'#9a7aff',d:'Du siehst nur, was nah bei dir ist.'},mond:{n:'BLUTMOND',c:'#ff4050',d:'Alle Gegner sind schneller und haerter.'}};
 const RISK=(()=>{let wahl=0,auf=0;
  const frage=n=>n%5!==0&&n>=3&&(n%5===3||(n>=11&&n%5===1)),bonus=(n,p)=>Math.round((40+n*9)*(p&&p.st?p.st.coin:1)*DIFF[Wv.df??1].coin);
@@ -140,7 +145,7 @@ const EIG=(()=>{
  function gib(m){const V=Wv,n=V.wave,T=MT[m.t];if(n<11||T.boss||m.el||m.ei)return;if(V.M.filter(o=>o.ei&&o.ei<6&&(lebt(o)||o.wk>0)).length>=3+(n>=14)+(n>=18)+(n>=24))return;
   const L=[1,2,3,4,5].filter(i=>n>=E[i].ab&&passt(i,T)),S=V.eiN||(V.eiN={}),neu=L.filter(i=>!S[i]);if(!L.length||Math.random()>(neu.length?.5:(n<16?.16:.22))*(n%5===0?.5:1))return;const i=neu.length?neu[0]:L[Math.random()*L.length|0];
   m.ei=i;m.ez=i===4?5:0;m.eT=20+Math.random()*30|0;if(!S[i]){S[i]=1;ev({k:'eigneu',i})}}
- function teile(m){const V=Wv;if(V.M.filter(lebt).length>40)return;for(const s of[-1,1]){const hp=m.maxhp*.3;V.M.push(Object.assign({},m,{id:++V.mid,x:clamp(m.x+s*11,ARENA.x0,ARENA.x1),y:clamp(m.y+s*4,ARENA.y0,ARENA.y1),hp,maxhp:hp,act:'walk',at:0,cd:30+Math.random()*25|0,vx:s*2,vy:0,frz:0,stp:0,ps:null,spr:null,mk:0,wz:0,wa:null,bf:0,hk:.4,dm:m.dm*.6,sp:m.sp*1.15,ei:6,ez:0,nt:V.frame+14}))}
+ function teile(m){const V=Wv;const frei=STARK.MAX-V.M.filter(o=>lebt(o)||o.wk>0).length;if(frei<1)return;for(const s of frei>1?[-1,1]:[1]){const hp=m.maxhp*.3;V.M.push(Object.assign({},m,{id:++V.mid,x:clamp(m.x+s*11,ARENA.x0,ARENA.x1),y:clamp(m.y+s*4,ARENA.y0,ARENA.y1),hp,maxhp:hp,act:'walk',at:0,cd:30+Math.random()*25|0,vx:s*2,vy:0,frz:0,stp:0,ps:null,spr:null,mk:0,wz:0,wa:null,bf:0,hk:.4,dm:m.dm*.6,sp:m.sp*1.15,ei:6,ez:0,nt:V.frame+14}))}
   ev({k:'puff',x:m.x,y:m.y-12,c:E[1].c,n:20});ev({k:'ring',x:m.x,y:m.y,r:26,c:E[1].c})}
  // jedes Bild vor der Bewegung (nur Host)
  function tick1(){const V=Wv;for(const m of V.M){if(!m.ei)continue;const T=MT[m.t];
@@ -168,7 +173,7 @@ const EIG=(()=>{
  function hinten(m,T){const e=E[m.ei],ras=m.ei===5&&m.ez;hdGlow(m.x,m.y-T.h*.5,T.h*(ras?.85:.62),e.rgb,ras?.5+.15*Math.sin(tick*.4):.3);ctx.save();ctx.strokeStyle=e.c;ctx.globalAlpha=.35+.5*BLICK.g(m);ctx.lineWidth=1.8;ctx.setLineDash([7,5]);ctx.lineDashOffset=-tick*.4;ctx.beginPath();ctx.ellipse(m.x,m.y+1,T.r+9,(T.r+9)*.42,0,0,7);ctx.stroke();ctx.restore()}
  function vorne(m,T){const e=E[m.ei],h=T.h;if(m.ei===2)for(let i=0;i<3;i++)flamme(m.x+(i-1)*T.r*.8,m.y+2-(i%2)*2,9+Math.sin(tick*.3+i*2)*2,i+m.x*.1);
   if(m.ei===4&&m.ez>0){ctx.save();ctx.translate(m.x,m.y-h*.48);ctx.globalAlpha=.16;ell(ctx,0,0,T.r+9,h*.62,e.c);ctx.globalAlpha=.9;ctx.strokeStyle=e.c;ctx.lineWidth=2;for(let i=0;i<m.ez;i++){const a=tick*.02+i*1.257;ctx.beginPath();ctx.ellipse(0,0,T.r+9,h*.62,0,a,a+1);ctx.stroke()}ctx.restore()}
-  if(T.ro||!(m.ei===5&&m.ez&&tick%16<5)){const g=BLICK.g(m);if(g>=.2)marke(m.ei,m.x+(ROLC[T.ro]?14*g:0),m.y-h-15,g)}}
+  if(T.ro||!(m.ei===5&&m.ez&&tick%16<5)){const g=BLICK.g(m);if(g>=.2&&FARB.merkmal(m)==='eig'&&m.act!=='wind')marke(m.ei,m.x,m.y-h-15,g)}}
  {const d0=drawMon;drawMon=function(m){const T=MT[m.t];if(!m.ei||!AN())return d0(m);if(m.ei===6){ctx.save();ctx.translate(m.x,m.y);ctx.scale(.68,.68);ctx.translate(-m.x,-m.y);try{d0(m)}finally{ctx.restore()}return}
    if(m.act==='die')return d0(m);hinten(m,T);d0(m);vorne(m,T)};
   // am Boden: Feuerflecken und die Stelle, an der gleich jemand wieder aufsteht
