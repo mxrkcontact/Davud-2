@@ -12,7 +12,7 @@ function openLobby(ctrl,keep){
  if(keep&&sel&&sel.ctrl===ctrl){sel.lock=[false,false,false];sel.st=0;sel.wsel=false;sel.cpu=0;sel.mine=0;if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});return}
  const c=[0,ctrl==='cpu'?5:1,2];
  sel={ctrl,gm:ctrl==='bots'?'arena':ctrl==='cpu'||ctrl==='local'?'duel':'waves',am:3,tm:[0,1,0],present:[true,ctrl==='cpu'||ctrl==='local',false],c,lock:[false,false,false],pv:c.map(mkPrev),desc:0,st:0,cpu:0,mine:0,diff:1,lt:[0,0,0],recs:[null,null,null],ct:0,world:0,rnd:false,wsel:false,tab:-1,tt:0,v3:false,mp:0,evoOn:false,es:[0,0,0],eb:[[0,0,0,0],[0,0,0,0],[0,0,0,0]]};
- if(k3an()&&K3D.webgl()&&NET.role!=='guest'){sel.v3=store.get('davud_ar3d')==='1';sel.mp=clamp(+store.get('davud_armp')|0,0,K3D.MAPS.length-1)}
+ if(k3an()&&K3D.webgl()&&NET.role!=='guest'){sel.v3=store.get('davud_ar3d')!=='0';sel.mp=clamp(+store.get('davud_armp')|0,0,K3D.MAPS.length-1)}
  if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});
 }
 const PX=i=>6+i*39,NCH=()=>CHARS.length;
@@ -313,7 +313,7 @@ function stepArena3D(side){let ch=0;const hit=(k,code)=>clickR(...AR3B(k))||anyP
  if(ch){sfx('tick');broadcastLobby()}}
 function drawArena3D(side){const M=AMODES[sel.am],ffa=M.k==='ffa',can=arCan(),q=K3D.quality();
  const row=(k,code,l,v,c,on,vx)=>{const[x,Y,w]=AR3B(k),y=Y+1;ctx.fillStyle=on?'#10283a':'#0a1a26';ctx.fillRect(x,Y,w,10);txt(l,x+4,y,8,'#8aa8b4');ANZ.zeile(v,x+vx,y,w-vx-(on?22:2),c,'left');if(on)txt(TOUCH.on?'<>':'['+code+']',x+w-2,y+1,6,'#6a8a9a','right')};
- row('am','Q','SPIELMODUS',M.n,'#f0d080',can,92);ANZ.zeile(sel.v3?K3D.MAPS[sel.mp].d:M.d,RX+4,202,RW()-6,'#9ab8c4','left',6);
+ row('am','Q','SPIELMODUS',M.n,'#f0d080',can,92);ANZ.zeile(M.d,RX+4,202,RW()-6,'#9ab8c4','left',6);
  if(ffa)row('tm','T','TEAM','KEINS','#7a9aaa',false,40);else row('tm','T','TEAM',TNM[sel.tm[side]],TCOL[sel.tm[side]],true,40);
  row('df','E','BOTS',DIFF[sel.diff].n,DIFF[sel.diff].c,can,40);
  row('v3','V','ANSICHT',sel.v3?'3D':'2D',sel.v3?'#7dff9a':'#fff',can,68);

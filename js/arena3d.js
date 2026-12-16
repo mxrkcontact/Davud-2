@@ -17,7 +17,7 @@ const A3D=(()=>{
  const KS=135/Math.tan(FOV*Math.PI/360),DIST=KS/ZOOM;   // KS/Abstand = Bildschirm-Einheiten je Welt-Einheit
  const ACC=['#5fe8ff','#ff7a20','#bfefff','#9ae04a'],SUNC=['#e4f6ff','#ffd8b0','#f0f8ff','#e0f4d0'];
  const A={ok:false,on:false,ms:0,dt:0,prof:[0,0,0,0]};   // prof: Welt/Kamera, Atlas, Rendern, Anzeige+HUD (ms, geglaettet)
- let T=null,st=0,said=false,hooked=false,R=null,gl=null,rq=-1,scene3=null,cam3=null,sun=null,hemi=null,
+ let T=null,st=0,hooked=false,R=null,gl=null,rq=-1,scene3=null,cam3=null,sun=null,hemi=null,
   wgrp=null,wsig='',pgrp=null,psig='',decM=null,tex=null,texKey='',bbGeo=null,bbP,bbU,bbC,matBB=null,matSil=null,
   cone=null,coneP=null,lkey='',E=null,vw=0,RX=1,RZ=0,TX=0,TZ=1,fcx=0,fcy=0,fcz=0,camInit=false,lastT=0,erred=false,
   ld=null,verl=false,not2=false,spaet=false,sh=null,vg=null,vq=-1;   // ld = laufender Aufbau, verl = WebGL verloren, not2 = online im 2D-Bild, bis der Aufbau fertig ist, spaet = Three.js kam erst nach dem Aufgeben
@@ -510,7 +510,7 @@ const A3D=(()=>{
  const draw2D=drawArena;
  drawArena=function(){const V=Wv;if(!V||!V.v3){if(A.on||ld)release();return draw2D()}
   if(st===0)A.preload();if(spaet&&V.phase==='intro'&&V.pt<5){spaet=false;st=2;A.ok=true}
-  if(st===-1||verl){if(A.on||ld)release();if(st===-1&&!said){said=true;if(typeof say==='function')say('3D NICHT VERFUEGBAR')}return draw2D()}
+  if(st===-1||verl){if(A.on||ld)release();return draw2D()}   // ohne WebGL still im 2D-Bild weiter
   try{
    if(A.on&&wsig===sig(V,K3D.quality())&&rq===K3D.quality())return frame3(V);
    if(A.on){release()}
