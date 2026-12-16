@@ -47,8 +47,8 @@ function drawDrain(p){if(p.down)return;const tx=p.drain?p.drx:p.dr?p.dr[0]:null;
  for(let i=0;i<3;i++){const u=((tick*.03+i/3)%1);circ(ctx,tx+(sx-tx)*u,ty+(sy-ty)*u,1.8,'#e0ffe8')}ctx.restore()}
 
 // ---------------------------------------------------------- 3 GEGEN 3 (ARENA)
-const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 15 Kills gewinnt',goal:15},{k:'ctp',n:'CAPTURE THE PRINCESS',s:'PRINZESSIN',d:'Hol ihre Prinzessin, deine bleibt daheim',goal:3},
- {k:'ffa',n:'JEDER GEGEN JEDEN',s:'FFA',d:'Wer zuerst 10 Kills hat, gewinnt',goal:10}];
+const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 25 K.o. gewinnt',goal:25},{k:'ctp',n:'CAPTURE THE PRINCESS',s:'PRINZESSIN',d:'Hol ihre Prinzessin, deine bleibt daheim',goal:3},
+ {k:'ffa',n:'JEDER GEGEN JEDEN',s:'FFA',d:'Wer zuerst 14 K.o. hat, gewinnt',goal:14}];
 const AW={w:960,h:620},TCOL=['#4fa8ff','#ff5050'],TNM=['BLAU','ROT'],FFAC=['#ff5a5a','#4fa8ff','#5fe070','#ffd040','#c060ff','#ff9a3a'];
 const ABASE=[{x:95,y:310},{x:865,y:310}],FFASP=[[130,130],[480,95],[830,130],[830,500],[480,535],[130,500]];
 const APIL=[[300,170],[660,170],[300,450],[660,450]],ACRT=[[480,190],[480,430],[395,310],[565,310],[220,140],[740,480],[220,480],[740,140],[360,240],[600,380],[175,225],[785,395]];
@@ -65,7 +65,7 @@ let CAM={x:480,y:310};
 function startArena(cfg){arEvoKey='';   // sonst fehlt die erste Auswahl, wenn die letzte Runde mit derselben endete
  ARENA.x0=22;ARENA.x1=AW.w-22;ARENA.y0=24;ARENA.y1=AW.h-16;const am=AMODES[cfg.am].k;
  Wv={arena:true,am,ami:cfg.am,df:cfg.df??1,world:cfg.wd||0,P:[],M:[],proj:[],tw:[],al:[],wave:4,phase:'intro',pt:0,bt:0,q:[],spT:0,frame:0,mid:1000,np:6,over:null,qn:0,
-  timer:180*60,score:am==='ffa'?[0,0,0,0,0,0]:[0,0],feed:[],pk:[],pkT:600,egT:900,win:-1,en:[],banner:AMODES[cfg.am].n,bsub:AMODES[cfg.am].d,
+  timer:150*60,score:am==='ffa'?[0,0,0,0,0,0]:[0,0],feed:[],pk:[],pkT:600,egT:900,win:-1,en:[],banner:AMODES[cfg.am].n,bsub:AMODES[cfg.am].d,
   cr:ACRT.map(([x,y],i)=>({x,y,hp:60,maxhp:60,t:'crate',isCrate:true,id:2000+i,act:'idle',flash:0})),
   prin:am==='ctp'?[0,1].map(t=>({t,hx:t?820:140,hy:310,x:t?820:140,y:310,car:-1,st:'home',dt:0})):[]};
  if(cfg.v3)H3.init(Wv,cfg.mp);
@@ -85,7 +85,7 @@ function arEnemies(){const V=Wv;V.en=V.P.map(p=>{if(!p)return[];const L=[];
 function hitArena(p,m,base,o={}){const V=Wv;if(V.phase==='over'||!p||!m||m.down||m.gone||m.dead||(!m.isHero&&m.hp<=0)||m.act==='die')return 0;
  if(V.v3){if(!H3.canHit(p,m,o))return 0;if(m.wl){m=m.wl;if(!H3.hitWall(m,p))return 0}}
  const st=p.st||{},crit=Math.random()<(st.crit||.05)*(o.critx||1);let d=base*(st.dmg||1)*arKraft(p)*(crit?2+(st.critd||0):1)*(o.mul||1);
- if(m.isHero){d*=.6;if(m.inv>0){if(!o.dt&&(!o.chain||base>=12))perfekt(m,p);return 0}const hp0=m.hp;hurtP(m,d,null);if(m.hp===hp0)return 0;m.inv=Math.min(m.inv,5);const dd=hp0-Math.max(0,m.hp);p.dmg+=dd;if(p.isHero)gainXP(p,dd*1.2);
+ if(m.isHero){d*=REGEL.schaden;if(m.inv>0){if(!o.dt&&(!o.chain||base>=12))perfekt(m,p);return 0}const hp0=m.hp;hurtP(m,d,null);if(m.hp===hp0)return 0;m.inv=Math.min(m.inv,5);const dd=hp0-Math.max(0,m.hp);p.dmg+=dd;if(p.isHero)gainXP(p,dd*1.2);
   if(crit)ev({k:'crit',x:m.x,y:m.y-26});
   if(o.kb){const dx=m.x-(o.sx??p.x),dy=m.y-(o.sy??p.y),L=Math.hypot(dx,dy)||1;m.kvx=dx/L*o.kb*.7;m.kvy=dy/L*o.kb*.55}
   if(o.frz)m.stun=Math.max(m.stun||0,Math.min(50,o.frz*.35));if(o.tau)taumel(m,o.tau);
@@ -95,7 +95,7 @@ function hitArena(p,m,base,o={}){const V=Wv;if(V.phase==='over'||!p||!m||m.down|
  if(m.isComp)treffer(p,m,o,crit);else if(!PJ&&!o.chain&&!o.dt&&o.st)wucht(p,Math.min(2,o.st),12);
  if(m.hp<=0){if(m.isWall||m.isBar)H3.broke(m,p);else if(m.isCrate){arBreak(m);if(p.isHero)gainXP(p,15)}else if(m.isComp){m.act='die';m.at=0;ev({k:'puff',x:m.x,y:m.y-10,c:COMPS[m.ct].col,n:16})}}
  return d}
-function arKO(v,k){const V=Wv;v.rsp=V.am==='ffa'?180:240;v.deaths++;v.stun=0;v.kvx=v.kvy=0;v.drain=null;
+function arKO(v,k){const V=Wv;v.rsp=REGEL.rsp;v.deaths++;v.stun=0;v.kvx=v.kvy=0;v.drain=null;
  if(k&&k.isHero&&k!==v){k.kills++;gainXP(k,100+(v.lvl||1)*10);if(V.am==='tdm')V.score[k.team]++;if(V.am==='ffa')V.score[k.slot]++;ev({k:'num',x:k.x,y:k.y-64,v:'KO!',c:'#ffd040',b:true})}
  V.feed.unshift([k?k.ci:-1,k?k.slot:-1,v.ci,v.slot]);if(V.feed.length>4)V.feed.length=4;
  for(const q of V.prin)if(q.car===v.slot){q.car=-1;q.st='drop';q.x=v.x;q.y=v.y;q.dt=480;v.st.spd/=.9;ev({k:'num',x:v.x,y:v.y-40,v:'PRINZESSIN FALLEN GELASSEN!',c:'#ffd0f0'})}
@@ -167,7 +167,7 @@ function stepArena(){const I=inputsAll();if(exitCheck()){quitToMenu();return}ste
   if(V.phase==='fight'&&V.frame%60===0)gainXP(p,4);if(p.bot&&p.evoQ.length)chooseEvo(p.slot,Math.random()*2|0);
   if(inp.build&&p.item)arPlace(p);inp.build=false;
   V.M=V.en[p.slot];if(V.v3)H3.hero(p,inp);else{updWP(p,inp);arCollide(p)}if(p.invis>0)p.invis--;
-  if(V.am!=='ffa'&&V.frame%30===0&&p.hp<p.maxhp){const B=arBs(p.team);if(Math.hypot(p.x-B.x,p.y-B.y)<56&&!V.prin.some(q=>q.car===p.slot)&&(!V.v3||H3.lvl(p,B.x,B.y))){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.08);ev({k:'heal',x:p.x,y:p.y-30,c:'#7dff9a'})}}}
+  if(REGEL.basis&&V.am!=='ffa'&&V.frame%30===0&&p.hp<p.maxhp){const B=arBs(p.team);if(Math.hypot(p.x-B.x,p.y-B.y)<56&&!V.prin.some(q=>q.car===p.slot)&&(!V.v3||H3.lvl(p,B.x,B.y))){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.08);ev({k:'heal',x:p.x,y:p.y-30,c:'#7dff9a'})}}}
  if(V.v3)H3.world();else{updTowers();updAllies();updWProj()}arPickups();if(V.am==='ctp'&&V.phase!=='over')arPrincess();V.M=[];
  sendArenaSnap();arCam()}
 function arCam(){const p=KAM.zug(MB.blick()||Wv.P[mySlot()]);if(!p)return;CAM.x+=(clamp(p.x,160,arSz().w-160)-CAM.x)*.12;CAM.y+=(clamp(p.y-14,150,arSz().h-90)-CAM.y)*.12}

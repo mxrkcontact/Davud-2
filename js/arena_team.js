@@ -21,7 +21,7 @@ const arKraft=p=>(1+AT.LV.dmg*((p.lvl||1)-1))*(p.ci!=null?AT.dmf(p.ci):1);
 // wert: Zielwahl, hilf: Verletzten beistehen, prinz: Wege im Prinzessin-Modus, weg: Rueckzug und Sammeln, hand: Schlagen, weich: Ausweichen.
 // Alles haengt an der Schwierigkeit: auf Leicht spielen sie eher allein und reagieren selten, auf Albtraum deutlich geschlossener. Unfehlbar sind sie nie
 const TB=(()=>{
- const E={ret:.25,auf:.5,pr:[.3,.6,.8],uz:[1.6,1,.8],zu:[.15,.4,.6],lang:110,lauf:[150,230,280]},   // Rueckzug: ab, bis, wie oft; Unterzahl: ab, wie oft, wie lange
+ const E={ret:.3,auf:.7,pr:[.3,.6,.8],uz:[1.6,1,.8],zu:[.15,.4,.6],lang:110,lauf:[150,230,280]},   // Rueckzug: ab, bis, wie oft; Unterzahl: ab, wie oft, wie lange
   SCHUSS=140,Z=Math.random,S=a=>a[Wv.df??1],lebt=q=>q&&!q.down&&!q.gone,frei=()=>Wv.am==='ffa',basis=t=>arBs(t);
  const nah=(p,R,team)=>Wv.P.filter(q=>lebt(q)&&(q.team===p.team)===team&&dist(p,q)<R);
  const kraft=L=>L.reduce((s,q)=>s+.45+.55*q.hp/q.maxhp,0);
@@ -54,9 +54,10 @@ const TB=(()=>{
  function weg(p,A,tg,bd,tr,z0){const V=Wv,f=V.frame,h=p.hp/p.maxhp;if(tr)return null;if(V.am==='ctp'&&z0&&z0[2])return z0;
   if(frei()){if(h<.25&&bd<150&&f>(A.rs||0)&&Z()<S([.01,.03,.05])){A.rf=f+110;A.rs=f+420}if(f<(A.rf||0)&&tg){const L=dist(p,tg)||1,M=arSz();return[clamp(p.x+(p.x-tg.x)/L*90,50,M.w-50),clamp(p.y+(p.y-tg.y)/L*90,60,M.h-50),30]}return null}
   const B=basis(p.team);
-  if(h>=E.ret)A.rw=0;else if(!A.rw&&bd<220){A.rw=1;A.ret=Z()<S(E.pr)}if(h>E.auf)A.ret=false;if(A.ret)return[B.x,B.y,34];
+  if(h>=E.ret)A.rw=0;else if(!A.rw&&bd<220){A.rw=1;A.ret=Z()<S(E.pr)}if(h>E.auf)A.ret=false;if(A.ret)return bd>230?[p.x,p.y,34]:[B.x,B.y,34];   // weit genug weg: stehen bleiben und heilen
+ 
   // Nach der Rueckkehr: kurz an der Basis auf Mitspieler warten, die gleich wieder da sind
-  if(p.deaths>(A.td||0)){A.td=p.deaths;A.wb=f+S([0,90,120])}
+  if(p.deaths>(A.td||0)){A.td=p.deaths;A.wb=f+S([0,30,45])}
   if(f<(A.wb||0)&&V.am!=='ctp'){const bald=V.P.some(q=>q&&q!==p&&q.team===p.team&&!q.gone&&(q.down?q.rsp<90:dist(q,B)<150&&q.ai&&(q.ai.ret||f<(q.ai.wb||0))));if(bald&&bd>150)return[B.x+(p.team?-34:34),B.y+(p.slot%3-1)*34,150];A.wb=0}
   if(f<(A.rz||0)){const a=nah(p,190,true),g=nah(p,200,false);if(kraft(a)<kraft(g)){const m=sammel(p,B);return[m.x,m.y,32]}A.rz=0;return null}
   if(f>(A.rs||0)&&(f+p.slot*5)%15===0&&bd<200){const a=nah(p,190,true),g=nah(p,210,false);if(kraft(g)-kraft(a)>S(E.uz)&&!(tg&&tg.hp<tg.maxhp*.25&&h>.4)&&Z()<S(E.zu)){A.rz=f+E.lang;A.rs=f+420}}
