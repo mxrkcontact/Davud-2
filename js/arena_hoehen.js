@@ -132,11 +132,11 @@ const H3=(()=>{
   if(!carrying&&!hilf){const z=MITTE.ziel(p);if(z){gx=z.x;gy=z.y}}   // Kraftfeld in der Mitte (arena_mitte.js)
   const rz=TB.weg(p,A,tg,bd,carrying,z0);if(rz){gx=rz[0];gy=rz[1]}
   if(gx===null&&!(tg&&bd<260)){const l=LEBEN.wunsch(p);if(l){gx=l.x;gy=l.y}}
-  const fight=tg&&(rz?bd<rz[2]:bd<(gx===null?480:90)&&!(carrying&&bd>40)),dz=tg?tg.z-z:0,can=tg&&dz<=HZ&&(dz>=-HZ||rgd)&&(bd<26||los(p.x,p.y,z,tg.x,tg.y));
+  const fight=tg&&(rz?bd<rz[2]:bd<(gx===null?480:90)&&!(carrying&&bd>40)),dz=tg?tg.z-z:0,can=tg&&TB.frei(p,tg,bd,dz);
   let still=false;
-  if(fight){const reach=rgd?TB.SCHUSS:C.reach*1.05*p.st.range,want=reach*.75;
-   if(rz){}else if(can&&bd<=want+8){A.st+=.035;const sx=p.x+Math.cos(A.st)*24,sy=p.y+Math.sin(A.st*1.3)*20;still=true;if(walk(p.x,p.y,z,sx,sy,10)){gx=sx;gy=sy}else{A.st+=.6;gx=p.x;gy=p.y}}else{gx=tg.x;gy=tg.y}
-   if(can)TB.hand(p,o,A,tg,bd,reach,!rz&&!still&&walk(p.x,p.y,z,tg.x,tg.y,10));else A.hl=0}else A.hl=0;
+  if(fight){const reach=TB.reich(p),want=reach*AH.W[p.ci].ab;
+   if(rz){}else if(can&&bd<=want+8){const[sx,sy]=TB.platz(p,A,tg,bd,want);still=true;if(walk(p.x,p.y,z,sx,sy,10)){gx=sx;gy=sy}else{A.st+=.6;gx=p.x;gy=p.y}}else{gx=tg.x;gy=tg.y}
+   if(can)TB.hand(p,o,A,tg,bd,reach,!rz&&!still&&walk(p.x,p.y,z,tg.x,tg.y,10))}else if(can&&!carrying)TB.hand(p,o,A,tg,bd,TB.reich(p),false);   // unterwegs schiesst er auch
   if(gx===null){if(--A.wt<=0||Math.hypot(A.wx-p.x,A.wy-p.y)<20){A.wt=300;const q=tg&&Math.random()<.6?tg:free();A.wx=q.x;A.wy=q.y}gx=A.wx;gy=A.wy}
   if(p.item&&tg&&bd<190&&!K3D.rampAt(p.x,p.y)&&Math.random()<.02)o.build=true;
   // Haenger: kommt der Bot trotz Laufwunsch nicht voran, kurz ausweichen und neu planen
@@ -147,9 +147,9 @@ const H3=(()=>{
   if(A.esc>0){A.esc--;gx=A.ep[0];gy=A.ep[1]}
   else if(!still){if(!A.way||--A.wf<=0||Math.hypot(A.way[0]-p.x,A.way[1]-p.y)<7){const w=way(p,gx,gy);if(w){A.way=w;A.wf=8+(p.slot&3)}}if(A.way){gx=A.way[0];gy=A.way[1];wall=A.way[2]}}
   const dx=gx-p.x,dy=(gy-p.y)*YS,L=Math.hypot(dx,dy);if(L>(still?3:2)){o.ax=dx/L;o.ay=dy/L}
-  if(wall&&wall.hp>0&&L<36&&Math.random()<.2)o[Math.random()<.4?'heavy':'light']=true;
+  if(wall&&wall.hp>0&&L<36&&Math.random()<.2)o.light=true;
   // Abstand zu Faessern, sobald ein Gegner in der Naehe ist; keinen Nahkampf direkt daneben
-  if(bd<200)for(const b of V.bar)if(b.hp>0&&Math.abs(b.gz-z)<=HZ){const ex=p.x-b.x,ey=(p.y-b.y)*YS,d=Math.hypot(ex,ey);if(d<62&&d>0&&walk(p.x,p.y,z,p.x+ex/d*14,p.y+ey/d*11,10)){o.ax+=ex/d*.75;o.ay+=ey/d*.75}if(d<40&&!rgd&&bd>30)o.light=o.heavy=false}
+  if(bd<200)for(const b of V.bar)if(b.hp>0&&Math.abs(b.gz-z)<=HZ){const ex=p.x-b.x,ey=(p.y-b.y)*YS,d=Math.hypot(ex,ey);if(d<62&&d>0&&walk(p.x,p.y,z,p.x+ex/d*14,p.y+ey/d*11,10)){o.ax+=ex/d*.75;o.ay+=ey/d*.75}if(d<40&&!AH.fern(p.ci)&&bd>30)o.light=false}
   const m=Math.hypot(o.ax,o.ay);if(m>1){o.ax/=m;o.ay/=m}TB.weich(p,o,A);LEBEN.bot(p,o,A,tg,bd);return o}
  // ---------------------------------------------------------- MINIMAP (dreht sich mit der Kamera). Liefert die Unterkante fuer die Kill-Liste
  let mc=null,mk='';

@@ -22,7 +22,7 @@ const arKraft=p=>(1+AT.LV.dmg*((p.lvl||1)-1))*(p.ci!=null?AT.dmf(p.ci):1);
 // Alles haengt an der Schwierigkeit: auf Leicht spielen sie eher allein und reagieren selten, auf Albtraum deutlich geschlossener. Unfehlbar sind sie nie
 const TB=(()=>{
  const E={ret:.3,auf:.7,pr:[.3,.6,.8],uz:[1.6,1,.8],zu:[.15,.4,.6],lang:110,lauf:[150,230,280]},   // Rueckzug: ab, bis, wie oft; Unterzahl: ab, wie oft, wie lange
-  SCHUSS=140,Z=Math.random,S=a=>a[Wv.df??1],lebt=q=>q&&!q.down&&!q.gone,frei=()=>Wv.am==='ffa',basis=t=>arBs(t);
+  Z=Math.random,S=a=>a[Wv.df??1],lebt=q=>q&&!q.down&&!q.gone,frei=()=>Wv.am==='ffa',basis=t=>arBs(t);
  const nah=(p,R,team)=>Wv.P.filter(q=>lebt(q)&&(q.team===p.team)===team&&dist(p,q)<R);
  const kraft=L=>L.reduce((s,q)=>s+.45+.55*q.hp/q.maxhp,0);
  const carr=t=>{const q=Wv.prin[1-t];return q&&q.st==='carried'?Wv.P[q.car]:null};   // Traeger aus Team t (er traegt die Prinzessin des anderen Teams)
@@ -64,20 +64,8 @@ const TB=(()=>{
   return null}
  // Treffpunkt: der naechste Mitspieler, der selbst nicht bedraengt ist, sonst die Basis
  function sammel(p,B){let b=null,bd=420;for(const q of Wv.P){if(!lebt(q)||q===p||q.team!==p.team||nah(q,130,false).length)continue;const d=dist(p,q);if(d<bd){bd=d;b=q}}return b||B}
- // Schlagen: Folge zu Ende bringen, manchmal aufladen, Konter nutzen
- function hand(p,o,A,tg,bd,reach,lauf){const lv=S([.45,.75,1.05]),r=CHARS[p.ci].ranged,hr=r?CHARS[p.ci].reach*1.3:reach*1.2;
-  if(A.hl>0){A.hl--;const l=p.act==='heavy'&&p.mv;if(!l&&A.hl<A.h0-6)A.hl=0;else if(!((p.lad||0)>=A.hg&&bd<hr+8)&&A.hl>0){o.hh=true;return}else{A.hl=0;return}}
-  const ket=p.koT>0,q=p.kt>0?.3:ket?S([.07,.16,.28]):.11*lv;
-  if(bd<reach+12&&Z()<q){const s=Z()<(ket?.05:.25)&&(!r||bd<hr+10);o[s?'heavy':'light']=true;if(s&&Z()<S([.08,.25,.4])){A.hl=A.h0=90;A.hg=.35+Z()*.6;o.hh=true}}
-  else if(lauf&&!r&&bd>reach+14&&bd<reach+60&&Z()<.007*lv){o.heavy=o.hh=true;A.hl=A.h0=100;A.hg=.4+Z()*.5}
-  if(p.cd<=0&&bd<95&&Z()<.04*lv)o.special=true;if(REGEL.zweit&&!(p.cd2>0)&&bd<130&&Z()<.03*lv)o.ult=true;
-  if(lauf&&p.dcd<=0&&bd>70&&bd<150&&Z()<.012*lv)o.dash=true}
- // Ausweichen: je Angriff nur ein Versuch. Trefferquote je nach Schwierigkeit, auf Normal etwa jeder achte schwere Schlag
- function weich(p,o,A){const V=Wv;if(p.dcd>0||p.dash>0||p.stun>0||isAtk(p)&&p.act!=='light')return;
-  for(const q of V.P){if(!lebt(q)||q.team===p.team||!isAtk(q)||!(q.act==='heavy'||q.mv.ko===3)||q.invis>0)continue;const C=CHARS[q.ci],d=dist(p,q);if(d>C.reach*1.45*q.st.range+12)continue;
-   const u=q.mv.s-q.at,k=q.slot+':'+q.aid,lt=q.mv.lw>0;if(u<=0||!lt&&u>6||A.dk===k)continue;if(lt&&!(q.lad>.35))continue;
-   A.dk=k;if(Z()>=S([.04,.13,.28]))continue;const w=Math.atan2((p.y-q.y)/.8,p.x-q.x)+(Z()<.5?1:-1)*(lt?.3:1.1),x=Math.cos(w),y=Math.sin(w);if(V.v3&&!H3.walk(p.x,p.y,p.z,p.x+x*50,p.y+y*40,10))continue;o.ax=x;o.ay=y;o.dash=true;o.light=o.heavy=false;return}}
- return{E,SCHUSS,wert,hilf,prinz,weg,hand,weich,fokus}})();
+ // Schlagen, Zielen, Abstand und Ausweichen (hand, reich, frei, platz, weich): arena_bots.js
+ return{E,wert,hilf,prinz,weg,fokus}})();
 
 // ---------------------------------------------------------- SCHWUNG: Wer aus der eigenen Basis kommt (nach einem K.o. oder nach dem Heilen), laeuft schneller,
 // bis ein Gegner nah ist, er zuschlaegt oder die Zeit um ist. So dauert der Weg zurueck in den Kampf kuerzer. Nicht mit der Prinzessin. Held: sw = restliche Bilder

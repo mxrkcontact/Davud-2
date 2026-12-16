@@ -142,9 +142,9 @@ function botIn(p){if(Wv.v3)return H3.bot(p);const V=Wv,o={ax:0,ay:0};if(p.down)r
  if(!carrying&&!hilf){const z=MITTE.ziel(p);if(z){gx=z.x;gy=z.y}}   // Kraftfeld in der Mitte (arena_mitte.js)
  const rz=TB.weg(p,A,tg,bd,carrying,z0);if(rz){gx=rz[0];gy=rz[1]}        // Rueckzug, Sammeln, schwer verletzt
  const fight=tg&&(rz?bd<rz[2]:bd<(gx===null?420:75)&&!(carrying&&bd>40));
- if(fight){const reach=CHARS[p.ci].ranged?TB.SCHUSS:CHARS[p.ci].reach*1.05*p.st.range,want=reach*.75;
-  if(!rz){if(bd>want+8){gx=tg.x;gy=tg.y}else{A.st+=.035;gx=p.x+Math.cos(A.st)*24;gy=p.y+Math.sin(A.st*1.3)*24}}
-  TB.hand(p,o,A,tg,bd,reach,!rz)}else A.hl=0;
+ if(fight){const reach=TB.reich(p),want=reach*AH.W[p.ci].ab;
+  if(!rz){if(bd>want+8){gx=tg.x;gy=tg.y}else[gx,gy]=TB.platz(p,A,tg,bd,want)}
+  TB.hand(p,o,A,tg,bd,reach,!rz)}else if(tg&&!carrying)TB.hand(p,o,A,tg,bd,TB.reich(p),false);
  if(gx===null){if(--A.wt<=0||Math.hypot(A.wx-p.x,A.wy-p.y)<20){A.wt=240;const q=arFree();A.wx=q.x;A.wy=q.y}gx=A.wx;gy=A.wy}
  if(p.item&&tg&&bd<170&&Math.random()<.02)o.build=true;
  const dx=gx-p.x,dy=gy-p.y,L=Math.hypot(dx,dy);if(L>6){o.ax=dx/L;o.ay=dy/L}

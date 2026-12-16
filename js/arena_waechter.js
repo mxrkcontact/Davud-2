@@ -57,10 +57,10 @@ const WAECHTER=(()=>{
  function trupp(w){const V=Wv;if(w.wf!==undefined&&V.frame-w.wf<45)return w.w;w.wf=V.frame;w.w=[];
   for(const t of[0,1]){const L=V.P.filter(q=>q&&q.team===t&&geht(q)),n=V.am==='ctp'?rueck(t)>0?2:1:rueck(t)<-2?2:3;w.w.push(...L.sort((a,b)=>dist(a,w)-dist(b,w)).slice(0,n).map(q=>q.slot))}return w.w}
  const z0=MITTE.ziel;MITTE.ziel=function(p){const V=Wv,w=V.wa;if(!w||w.da>1||!p.bot||w.da===0&&w.rt>240||!trupp(w).includes(p.slot)||!geht(p))return z0(p);
-  const C0=CHARS[p.ci],R=w.da?C0.ranged?96:Math.max(24,C0.reach*.7*p.st.range+10):78,a=Math.atan2((p.y-w.y)/.8,p.x-w.x)+.16*(p.slot%2?1:-1)+(p.slot%3-1)*.1;return{x:w.x+Math.cos(a)*R,y:w.y+Math.sin(a)*R*.8}};
+  const R=w.da?AH.fern(p.ci)?96:Math.max(24,TB.reich(p)*.7+10):78,a=Math.atan2((p.y-w.y)/.8,p.x-w.x)+.16*(p.slot%2?1:-1)+(p.slot%3-1)*.1;return{x:w.x+Math.cos(a)*R,y:w.y+Math.sin(a)*R*.8}};
  const b0=botIn;botIn=function(p){const o=b0(p),w=wach(),a=p.ai;if(!w||!a||p.down||!eben(p,w))return o;const V=Wv,d=dist(p,w);
   // Zuschlagen, solange kein Gegner dichter steht
-  const C0=CHARS[p.ci],R=C0.ranged?TB.SCHUSS:C0.reach*1.05*p.st.range,g=V.P.some(q=>lebt(q)&&q.team!==p.team&&!(q.invis>0)&&dist(p,q)<Math.max(58,d));
+  const R=TB.reich(p),g=V.P.some(q=>lebt(q)&&q.team!==p.team&&!(q.invis>0)&&dist(p,q)<Math.max(58,d));
   if(!g&&(w.w||[]).includes(p.slot)&&d-MT.waechter.r<R&&!o.light&&!o.heavy)TB.hand(p,o,a,w,Math.max(0,d-MT.waechter.r),R,false);
   // Warnkreis verlassen: Leicht merkt es selten, Albtraum fast immer
   const k=A[w.ak];if(k&&w.k<k.w&&in_(p,w.tx,w.ty,k.r+4)&&!(p.stun>0)){const id=V.frame-w.k;if(a.wi!==id){a.wi=id;a.wj=Math.random()<[.3,.6,.85][V.df??1]?10+Math.random()*16:99}

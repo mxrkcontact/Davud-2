@@ -28,7 +28,7 @@ const AA=(()=>{
  function stelle(p,t,x,y,r,o){const q=Object.assign({t:'a_'+t,x,y,vx:0,vy:0,age:0,r,col:0,o:p.slot,aid:p.aid,hs:[],k3:0},o);Wv.proj.push(q);return q}
  // Gezielte Stelle: Weite p.zL in Richtung p.aim, immer auf der Karte
  function punkt(p){const L=p.zL||0;return{x:clamp(p.x+Math.cos(p.aim)*L,ARENA.x0,ARENA.x1),y:clamp(p.y+Math.sin(p.aim)*L/YS,ARENA.y0,ARENA.y1)}}
- const FLUG=34,ZUND=14;                                             // Wurf: Bilder in der Luft, dann bis zur Explosion
+ const{FLUG,ZUND}=AH;
  function wurf(p,t,x,y,o){if(Wv.v3){for(let i=0;i<8&&K3D.solid(x,y);i++){x+=(p.x-x)*.12;y+=(p.y-y)*.12}}return stelle(p,t,p.x,p.y,o.r,Object.assign({vx:(x-p.x)/FLUG,vy:(y-p.y)/FLUG},o))}
  const fest2=(x,y)=>x<10||y<10||x>arSz().w-10||y>arSz().h-10||APIL.some(([a,b])=>Math.hypot(a-x,b-y)<15);   // 2D-Karte: Rand und Saeulen
  const aus=(q,c,n)=>{q.dead=true;ev({k:'puff',x:r1(q.x),y:r1(q.y-14),c,n:n||7})};
@@ -76,6 +76,8 @@ const AA=(()=>{
  const h0=H3.hero;H3.hero=function(p,inp){if(p.luft&&p.lu)return unterwegs(p,inp);return h0(p,inp)};
  const e0=arEnemies;arEnemies=function(){e0();if(Wv.P.some(p=>p&&p.luft))Wv.en=Wv.en.map(L=>L.filter(m=>!m.luft))};
  const a0=hitArena;hitArena=function(p,m,b,o){return m&&m.luft?0:a0(p,m,b,o)};const u0=hurtP;hurtP=function(p,d,s){if(!an()||!p)return u0(p,d,s);if(p.luft)return;const h=p.hp;u0(p,d,s);if(p.hp<h-.5)p.flash=10};   // Getroffene blitzen laenger auf
+ // Brakk und Ogruk (Passiv): nichts bringt sie waehrend einer Attacke ins Taumeln
+ const t0=taumel;taumel=function(m,n){return an()&&m&&(m.ci===1||m.ci===11)&&isAtk(m)?false:t0(m,n)};
  const weg=p=>{p.luft=false;p.lu=p.stu=null;p.lh=p.langs=p.fest=p.wi=p.stich=0;p.gf=null};const r0=arRespawn;arRespawn=function(p){weg(p);r0(p)};const k0=arKO;arKO=function(v,k){weg(v);k0(v,k)};
 
  // ---------------------------------------------------------- STURM: geradeaus, Mauern blocken. o = {w Breite, d Schaden, o1 Zugaben, je(m) nach Treffern, schritt(p), ende(p), schild}
@@ -104,7 +106,7 @@ const AA=(()=>{
  const g0=getMove;getMove=function(ci,k){const m=g0(ci,k);if(scene==='arena'&&an()&&k==='special'&&S[ci]){m.s=Math.min(m.s,9);m.a=Math.min(m.a,5);m.r=Math.min(m.r,10)}return m};
 
  // ---------------------------------------------------------- DIE HELDEN
- A[8]=(p,F,w)=>{schuss(p,'blitz',p.aim,F.r,6.6,F.b,w.d,{o1:{mul:konter(p)}});ev({k:'sfx',s:'zap'})};
+ A[8]=(p,F,w)=>{schuss(p,'blitz',p.aim,F.r,F.v,F.b,w.d,{o1:{mul:konter(p)}});ev({k:'sfx',s:'zap'})};
  A[9]=(p,F,w)=>{const z=punkt(p);wurf(p,'samen',z.x,z.y,{r:F.k,d:w.d,mul:konter(p)});ev({k:'sfx',s:'bogen',x:r1(p.x),y:r1(p.y)})};
 
  // Nahkampf
@@ -114,28 +116,28 @@ const AA=(()=>{
  A[2]=(p,F,w)=>{hieb(p,F,w.d,{kb:2.4,st:3},'#ffb0a0');ev({k:'ring',x:r1(p.x),y:r1(p.y),r:F.r,c:'#ffb0a0'})};
  A[3]=(p,F,w)=>{hieb(p,F,w.d/2,{kb:.4},'#d8b0ff');p.stich=7};
  // Geschosse
- A[6]=(p,F,w)=>{const o1={mul:konter(p),kb:.8};for(let i=-2;i<=2;i++)schuss(p,'splitter',p.aim+i/2*F.w*.66,F.r,7,4,w.d/5,{o1})};
- A[10]=(p,F,w)=>{const q=schuss(p,'sichel',p.aim,F.r,6.4,F.b,w.d/2,{durch:1,k3:0,z:undefined,o1:{mul:konter(p)}});q.n0=q.n};
- A[7]=(p,F,w)=>{const o1={mul:konter(p),kb:.8};for(const i of[-1,0,1])schuss(p,'feder',p.aim+i*F.sp,F.r,6.2,F.b,w.d/3,{o1});ev({k:'sfx',s:'magic'})};
- A[4]=(p,F,w)=>{schuss(p,'speer',p.aim,F.r,7.6,F.b,w.d,{nah:F.nah,o1:{mul:konter(p),kb:2,st:3}});ev({k:'sfx',s:'bogen',x:r1(p.x),y:r1(p.y)})};
+ A[6]=(p,F,w)=>{const o1={mul:konter(p),kb:.8};for(let i=-2;i<=2;i++)schuss(p,'splitter',p.aim+i/2*F.w*.66,F.r,F.v,4,w.d/5,{o1})};
+ A[10]=(p,F,w)=>{const q=schuss(p,'sichel',p.aim,F.r,F.v,F.b,w.d/2,{durch:1,k3:0,z:undefined,o1:{mul:konter(p)}});q.n0=q.n};
+ A[7]=(p,F,w)=>{const o1={mul:konter(p),kb:.8};for(const i of[-1,0,1])schuss(p,'feder',p.aim+i*F.sp,F.r,F.v,F.b,w.d/3,{o1});ev({k:'sfx',s:'magic'})};
+ A[4]=(p,F,w)=>{schuss(p,'speer',p.aim,F.r,F.v,F.b,w.d,{nah:F.nah,o1:{mul:konter(p),kb:2,st:3}});ev({k:'sfx',s:'bogen',x:r1(p.x),y:r1(p.y)})};
  A[5]=(p,F,w)=>{const z=punkt(p);wurf(p,'knochen',z.x,z.y,{r:F.k,d:w.d-18,mul:konter(p)});ev({k:'sfx',s:'bogen',x:r1(p.x),y:r1(p.y)})};
  // Spezial
- S[0]=(p,F)=>sturm(p,F.r,5.8,{w:F.b,d:F.d,o1:{kb:evo(p,0)?9:5},schild:1,ende:q=>{if(evo(q,1))q.shield=Math.max(q.shield|0,110)}});
- S[11]=(p,F)=>{if(evo(p,1))p.shield=Math.max(p.shield|0,Math.ceil(F.r/5.8)+20);sturm(p,F.r,evo(p,0)?7:5.8,{w:F.b,d:F.d,o1:{kb:4,tau:26}})};
- S[6]=(p,F)=>sturm(p,F.r,5.6,{w:0,d:0,hs:[],schritt:q=>{const n=q.rush?q.rush.t:0;if(n%5)return;const h=alle(q,F.b,m=>!zu(q,m)&&tr(q,m,F.d,{ur:'s1',dt:true,kb:.5,st:1,heal:m.isHero?evo(q,1)?.9:.45:0}));ev({k:'ring',x:r1(q.x),y:r1(q.y),r:F.b+8,c:'#ff3050'});if(h)ev({k:'slash',x:r1(q.x),y:r1(q.y-20)})}});
- S[1]=(p,F)=>{schuss(p,'riss',p.aim,F.r,6,F.b,F.d,{k3:0,z:undefined,gerade:0,la:evo(p,1)?160:90,nb:evo(p,0)?1:0});ev({k:'shake',v:4})};
+ S[0]=(p,F)=>sturm(p,F.r,F.v,{w:F.b,d:F.d,o1:{kb:evo(p,0)?9:5},schild:1,ende:q=>{if(evo(q,1))q.shield=Math.max(q.shield|0,110)}});
+ S[11]=(p,F)=>{if(evo(p,1))p.shield=Math.max(p.shield|0,Math.ceil(F.r/F.v)+20);sturm(p,F.r,F.v,{w:F.b,d:F.d,o1:{kb:4,tau:26}})};
+ S[6]=(p,F)=>sturm(p,F.r,F.v,{w:0,d:0,hs:[],schritt:q=>{const n=q.rush?q.rush.t:0;if(n%5)return;const h=alle(q,F.b,m=>!zu(q,m)&&tr(q,m,F.d,{ur:'s1',dt:true,kb:.5,st:1,heal:m.isHero?evo(q,1)?.9:.45:0}));ev({k:'ring',x:r1(q.x),y:r1(q.y),r:F.b+8,c:'#ff3050'});if(h)ev({k:'slash',x:r1(q.x),y:r1(q.y-20)})}});
+ S[1]=(p,F)=>{schuss(p,'riss',p.aim,F.r,F.v,F.b,F.d,{k3:0,z:undefined,gerade:0,la:evo(p,1)?160:90,nb:evo(p,0)?1:0});ev({k:'shake',v:4})};
  S[2]=(p,F)=>{const z=punkt(p);sprung(p,z.x,z.y,22,44,q=>{alle(q,F.k,m=>tr(q,m,F.d,{ur:'s1',kb:3,st:3}));wumm(q,F.k,'#ffb0a0',4);eis(q.x,q.y,F.k*.6);q.wi=evo(q,0)?110:72;stelle(q,'wirbel',q.x,q.y,F.k,{})})};
  S[3]=(p,F)=>{const z=punkt(p),x=p.x,y=p.y;ev({k:'puff',x:r1(x),y:r1(y-16),c:'#5b2a8c'});if(evo(p,0)){if(p.dop>Wv.frame)p.dop=0;else{p.dop=Wv.frame+170;p.cdR=p.cd;p.cd=12}}
   sprung(p,z.x,z.y,9,3,q=>{const n=alle(q,F.k,m=>{if(tr(q,m,F.d,{ur:'s1',kb:1,st:4,sx:q.x,sy:q.y})&&m.isHero&&evo(q,1))m.gf={o:q.slot,t:0,n:3}});ev({k:'puff',x:r1(q.x),y:r1(q.y-16),c:'#5b2a8c'});ev({k:n?'slash':'spark',x:r1(q.x),y:r1(q.y-20),c:'#c08aff'});const m=STEUER.auto(q).m;if(m)q.f=m.x>q.x?1:-1})};
- S[4]=(p,F)=>{const n=F.n||1,hs=[];for(let i=0;i<n;i++)schuss(p,'frost',p.aim+(i-(n-1)/2)*(F.sp||0),F.r,6.8,F.b,F.d,{hs,durch:evo(p,1)?1:0,o1:{ur:'s1',frz:evo(p,1)?150:125,kb:0,st:3},nach:evo(p,1)?(m,k)=>{if(k&&m.isHero)m.langs=150}:null});ev({k:'sfx',s:'freeze'})};
+ S[4]=(p,F)=>{const n=F.n||1,hs=[];for(let i=0;i<n;i++)schuss(p,'frost',p.aim+(i-(n-1)/2)*(F.sp||0),F.r,F.v,F.b,F.d,{hs,durch:evo(p,1)?1:0,o1:{ur:'s1',frz:evo(p,1)?150:125,kb:0,st:3},nach:evo(p,1)?(m,k)=>{if(k&&m.isHero)m.langs=150}:null});ev({k:'sfx',s:'freeze'})};
  S[5]=p=>{const n=Wv.al.length,z=punkt(p),L=landung(p,z.x,z.y);d0(p,'special');Wv.al.slice(n).forEach((a,i)=>{a.x=clamp(L.x+i*14,ARENA.x0,ARENA.x1);a.y=L.y+(i%2?8:0);ev({k:'puff',x:r1(a.x),y:r1(a.y),c:'#3ddc84'})})};
  S[7]=(p,F)=>{const z=punkt(p);stelle(p,'siegel',z.x,z.y,F.k,{d:F.d,e:p.evo?p.evo[0]:-1,col:p.evo&&p.evo[0]===1?1:0})};
- S[8]=(p,F)=>{const q=schuss(p,'kugel',p.aim,F.r,5.4,F.b,F.d,{durch:1,o1:{ur:'s1',kb:1,st:3}});q.sp=evo(p,0)?5:3;q.nach=(m,n)=>{if(!n||!m.isHero){if(!m.isHero)q.dead=true;return}
+ S[8]=(p,F)=>{const q=schuss(p,'kugel',p.aim,F.r,F.v,F.b,F.d,{durch:1,o1:{ur:'s1',kb:1,st:3}});q.sp=evo(p,0)?5:3;q.nach=(m,n)=>{if(!n||!m.isHero){if(!m.isHero)q.dead=true;return}
    if(evo(p,1)&&!q.ex){q.ex=1;alle(q,46,g=>{if(g!==m)tr(p,g,60,{ur:'s1',kb:3,sx:q.x,sy:q.y})});wumm(q,46,'#9fe8ff',3)}
    let b=null,bd=112;for(const g of Wv.P){if(!g||!lebt(g)||g===p||arFriend(p,g)||q.hs.includes(g)||g.invis>0)continue;const d=dist(q,g);if(d<bd){bd=d;b=g}}
    if(!b||q.sp--<=0){aus(q,'#9fe8ff');return}q.z2=b;q.n=q.age+40;q.d=Math.max(30,q.d*(evo(p,0)?.85:.65));if(q.hs.length>1)q.hs=[m];ev({k:'sfx',s:'zap'})};ev({k:'sfx',s:'zap'})};
  S[9]=(p,F)=>{const z=punkt(p);stelle(p,'wurz',z.x,z.y,F.k,{d:F.d+(evo(p,1)?40:0),la:evo(p,1)?125:80,col:evo(p,1)?1:0});ev({k:'sfx',s:'summon'})};
- S[10]=(p,F)=>{const n=F.n||1;for(let i=0;i<n;i++)schuss(p,'wind',p.aim+(i-(n-1)/2)*(F.sp||0),F.r,3.8,F.b,F.d,{durch:1,gerade:0,o1:{ur:'s1',kb:0}});ev({k:'sfx',s:'dash'})};
+ S[10]=(p,F)=>{const n=F.n||1;for(let i=0;i<n;i++)schuss(p,'wind',p.aim+(i-(n-1)/2)*(F.sp||0),F.r,F.v,F.b,F.d,{durch:1,gerade:0,o1:{ur:'s1',kb:0}});ev({k:'sfx',s:'dash'})};
 
  // ---------------------------------------------------------- ONLINE
  const s0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&an()&&Wv.P.some(p=>p&&(p.luft||p.langs>0||p.fest>0)))o.aa=Wv.P.map(p=>p?[p.luft?1:0,r1(p.lh||0),p.langs|0,p.fest|0]:0);return s0(o)};
