@@ -285,7 +285,7 @@ function drawMinionD(m){
 }
 function drawTouch(extra){
  if(!TOUCH.on)return;ctx.save();
- for(const b of btnLayout()){const on=TOUCH.btn[b.id]!==undefined,ready=extra?extra(b.id):1;
+ for(const b of btnLayout()){const on=TOUCH.btn[b.id]!==undefined,ready=extra?extra(b.id):1;if(ANZ.knopf(b,ready,on))continue;
   ctx.globalAlpha=.85;circ(ctx,b.x,b.y,b.r,on?'rgba(240,208,128,.55)':'rgba(10,50,70,.45)');ctx.strokeStyle=ready>=1?'rgba(207,239,255,.8)':'rgba(120,140,160,.6)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.stroke();
   if(ready<1){ctx.strokeStyle='#f0d080';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(b.x,b.y,b.r-2,-Math.PI/2,-Math.PI/2+Math.PI*2*ready);ctx.stroke()}
   txt(b.l,b.x,b.y-(b.s?6:3),6,ready>=1?'#fff':'#9ab','center');if(b.s)txt(b.s,b.x,b.y+1,6,ready>=1?'#ffd040':'#7a8a9a','center')}

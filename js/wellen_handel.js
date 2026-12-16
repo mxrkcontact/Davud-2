@@ -119,7 +119,7 @@ const HANDEL=(()=>{let wahl=0,auf=0;
   txt('DER HAENDLER',W/2,17,16,'#f0d080','center');txt('Seltene Ware, nur in dieser Pause. Noch '+Math.max(0,Math.ceil((V.bt-V.pt)/60))+'s',W/2,36,8,'#c8b890','center');circ(ctx,W/2-34,51,4.5,'#b08a1a');circ(ctx,W/2-34,51,3.4,'#ffd040');txt(String(p.coins),W/2-25,47,8,'#ffd040');
   for(let j=0;j<3;j++){const i=S.a[j],x=X(j),hv=j===wahl,y=KY-(hv?3:0);if(i==null)continue;const D=WARE[i],c=preis(p,i),weg=S.b[j],ok=p.coins>=c,n=hat(p,D.k);
    if(!weg){ctx.save();ctx.globalAlpha=.22+.12*Math.sin(tick*.1+j);ctx.fillStyle=D.c;ctx.fillRect(x-5,y-5,126,KH+10);ctx.restore()}ctx.fillStyle=hv?'#f0d080':weg?'#4a4436':D.c;ctx.fillRect(x-2,y-2,120,KH+4);ctx.fillStyle=hv?'#2a2110':'#17120a';ctx.fillRect(x,y,116,KH);
-   ctx.save();ctx.globalAlpha=weg?.3:1;circ(ctx,x+58,y+26,18,shade(D.c,-.65));ware(D.k,x+58,y+26,D.c);txt(D.n,x+58,y+50,8,'#ffffff','center');wrap(D.d,13).slice(0,4).forEach((l,q)=>txt(l,x+58,y+64+q*10,8,'#d8ccb0','center'));ctx.restore();
+   ctx.save();ctx.globalAlpha=weg?.3:1;circ(ctx,x+58,y+26,18,shade(D.c,-.65));ware(D.k,x+58,y+26,D.c);ANZ.zeile(D.n,x+58,y+50,108,'#ffffff');ANZ.zeilen(D.d,x+58,y+64,112,4,10,'#d8ccb0');ctx.restore();
    ctx.fillStyle=weg?'#1e3a24':ok?'#4a3a10':'#3a1414';ctx.fillRect(x+4,y+KH-20,108,16);txt(weg?'GEKAUFT':c+'$',x+58,y+KH-16,8,weg?'#7dff9a':ok?'#ffd040':'#ff8080','center');if(n&&!weg)txt('HAST '+n+'x',x+58,y+5,6,'#7dff9a','center')}
   const r=neuPreis(p);btn(...BT[0],'ANDERE WARE '+r+'$',wahl===3,p.coins<r);btn(...BT[1],'WEITER',wahl===4);txt(TOUCH.on?'Tippen zum Kaufen':'1 2 3 kaufen - 4 andere Ware - 5 weiter',W/2,241,8,'#a89870','center')}
  // Zeichen der Waren, auch klein in der Leiste (k = Groesse)
