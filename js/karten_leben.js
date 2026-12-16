@@ -3,7 +3,7 @@
 // =====================================================================================
 // Atlantis:    fester Takt aus Ebbe und Flut. Bei Flut watet man in den tiefen Wegen langsam, Seetang und Riffe dort fallen weg. Schaden macht das Wasser nie
 // Aschenreich: Foerderbaender schieben Figuren und liegende Kristalle; eine Lore faehrt mit Ansage auf dem Gleis durch die Mitte und stoesst weg (ohne Schaden)
-// Eiskrone:    auf Eis rutscht man; schwere Schlaege, Ultimates und Faesser brechen Platten auf, offenes Wasser bremst und friert wieder zu
+// Eiskrone:    auf Eis rutscht man; wuchtige Attacken, Ultimates und Faesser brechen Platten auf, offenes Wasser bremst und friert wieder zu
 // Totenwald:   im Nebel sieht man Gegner erst aus der Naehe; brennende Laternen zeigen alle, ein Schlag loescht oder entzuendet sie
 // Wv.lb = Zustand der Karte. t = Bilder seit Kampfbeginn (daraus folgen Wasserstand und Lore), pl[i] = Bilder bis Eisplatte i wieder zu ist (0 = fest), la[i] = 1 Laterne brennt
 // Nur der Host rechnet, Gaeste bekommen den Zustand im Schnappschuss (lb). Held: eisx, eisy = Schwung auf dem Eis (Punkte je Bild)

@@ -133,6 +133,7 @@ const STEUER=(()=>{
  CT[1]=[[['W','A','S','D'],'Laufen'],[['MAUS'],'Zielen, Klick = Angriff'],[['F'],'Angriff (3 Ladungen)'],[['H'],'Spezial (Rechtsklick)'],[['LEER'],'Dash (2x Richtung)'],[['R'],'ULTIMATE bei 100%']];
  const c=CHA.findIndex(a=>a[0]==='SPEZIAL');if(c>=0)CHA[c]=['SPEZIAL','Spezial-Attacke. SPEZ2 ist die zweite (nur in Wellen)'];
  const d=CHA.findIndex(a=>a[0]==='SCHWER');if(d>=0)CHA[d]=['SCHWER','Schwerer Schlag, halten laedt auf (nicht im 3 gegen 3)'];
+ const g=CHA.findIndex(a=>a[0]==='ANGRIFF');if(g>=0)CHA[g]=['ANGRIFF','In Wellen 3x tippen: Der dritte Schlag ist stark. Im Duell: LEICHT'];
  const f=CHA.findIndex(a=>a[0]==='BAUEN');if(f>=0)CHA[f]=['3 GEGEN 3','Knopf ziehen zielt, loslassen schlaegt, zur Mitte bricht ab'];
  return{N,AKT,striche,kegel,punkt,bogen,marke,markeBild,auto,ziele,bahn,sieht,merke,blick,zielt,bereit,
   probe:{D,LOS,MA,TA}}})();   // probe: nur fuer die Fehlertests

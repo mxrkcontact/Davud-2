@@ -9,6 +9,7 @@
  const geht=(p,x,y)=>Wv.v3?H3.walk(p.x,p.y,p.z,x,y,10):AA.frei(x,y);
  TB.reich=p=>AH.reich(p,'light')*(AH.fern(p.ci)?.94:.95*p.st.range)+(AH.fern(p.ci)?0:6);
  // Kann er das Ziel von hier treffen? Werfer brauchen keine freie Sicht
+ TB.SCHUSS=140;   // so weit sehen sich Fernkaempfer nach einem festen Ziel um (Spielart TRESOR)
  TB.frei=(p,m,bd,dz)=>wirft(p)||dz<=HZ&&(dz>=-HZ||AH.fern(p.ci))&&(bd<26||H3.los(p.x,p.y,p.z,m.x,m.y));
  // In Reichweite: Schuetzen weichen zurueck oder laufen quer, Nahkaempfer umkreisen das Ziel
  TB.platz=(p,A,m,bd,want)=>{if(!AH.fern(p.ci)){A.st+=.035;return[p.x+Math.cos(A.st)*24,p.y+Math.sin(A.st*1.3)*20]}

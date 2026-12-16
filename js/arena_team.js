@@ -18,7 +18,7 @@ const AT=(()=>{
 const arKraft=p=>(1+AT.LV.dmg*((p.lvl||1)-1))*(p.ci!=null?AT.dmf(p.ci):1);
 
 // ---------------------------------------------------------- BOTS ALS TEAM (2D: botIn in arena.js, 3D: H3.bot in arena_hoehen.js)
-// wert: Zielwahl, hilf: Verletzten beistehen, prinz: Wege im Prinzessin-Modus, weg: Rueckzug und Sammeln, hand: Schlagen, weich: Ausweichen.
+// wert: Zielwahl, hilf: Verletzten beistehen, prinz: Wege im Prinzessin-Modus, weg: Rueckzug und Sammeln. Schlagen und Ausweichen: arena_bots.js
 // Alles haengt an der Schwierigkeit: auf Leicht spielen sie eher allein und reagieren selten, auf Albtraum deutlich geschlossener. Unfehlbar sind sie nie
 const TB=(()=>{
  const E={ret:.3,auf:.7,pr:[.3,.6,.8],uz:[1.6,1,.8],zu:[.15,.4,.6],lang:110,lauf:[150,230,280]},   // Rueckzug: ab, bis, wie oft; Unterzahl: ab, wie oft, wie lange
