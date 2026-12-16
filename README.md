@@ -23,6 +23,7 @@ Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht 
 - **Dash-Abbruch:** Im Duell bricht ein Dash den Schlag ab, wenn er getroffen hat. In Wellen und 3 gegen 3 geht der Dash jederzeit.
 - **Block-Leiste (Duell):** Geblockte Treffer leeren die Leiste unter dem Leben. Ist sie leer, bricht die Deckung und du bist kurz wehrlos.
 
+- **Runde Symbole unten (Wellen und 3 gegen 3):** Sie laden sich auf und zeigen, wann Spezial, zweites Spezial und Dash bereit sind, im 3 gegen 3 auch das Ultimate.
 - **Pause (ohne Online-Mitspieler):** **P**, Escape oder der Knopf oben. Versteckt man den Tab, pausiert das Spiel von selbst.
 
 ## Kämpfer
@@ -50,7 +51,7 @@ Die Spalte „Passiv“ gilt für das Duell. Was die Passive in Wellen und 3 geg
 | Seraphine | Schwebt kurz über einer Gefahr am Boden |
 | Zephira | Der Dash geht weiter, danach läuft sie kurz schneller |
 
-In der Heldenwahl erklärt das Spiel jede Attacke mit einem Satz und einer kleinen Vorführung.
+In der Heldenwahl erklärt das Spiel jede Attacke mit einem Satz und einer kleinen Vorführung. Der Held steht groß im Bild, hinter ihm seine Bestie.
 
 ## Online (WLAN-Party)
 Einer klickt auf **Raum erstellen** und nennt den 4-stelligen Code. Der andere wählt **Raum beitreten** und gibt den Code ein. Für den Verbindungsaufbau brauchen beide kurz Internet.
@@ -85,6 +86,14 @@ Nach der Heldenwahl kommt in jedem Modus die Kartenwahl, auch im Duell: **Atlant
 
 **Boss-Phasen:** Bei halbem Leben wird jeder Boss wütend, etwas schneller und bekommt einen eigenen Angriff. Rote Flächen am Boden warnen vorher, grün gestrichelte Bereiche sind sicher.
 
+**Bosse gehen kaputt:** Bei etwa 75, 50 und 25 % Leben brechen Hörner, Arme, Kronen oder Panzer ab.
+
+**Räume kämpfen mit:** Jeder der 16 Räume hat eine eigene Gefahr, zum Beispiel fallende Kisten, Lava oder Schneebälle. Gelb umrandete Flächen treffen Helden und Gegner, also lock sie hinein. Blaue Flächen tun nicht weh, sie bremsen oder lassen rutschen. In Welle 1 und in Boss-Wellen ist Ruhe.
+
+**Zweiter Angriff:** Schwere Gegner haben ab Welle 3 einen zweiten, rot angekündigten Angriff. Frost oder ein schwerer Treffer beim Ausholen bricht ihn ab.
+
+**Tiefer heißt stärker gerüstet:** In jedem Raum tragen die Gegner mehr Rüstung und schwerere Waffen. **Elite-Gegner** tragen Gold und einen eigenen Namen.
+
 **Gegner mit Aufgaben:** Ein Zeichen über dem Kopf zeigt die Rolle.
 
 | Zeichen | Rolle |
@@ -110,6 +119,8 @@ Nach der Heldenwahl kommt in jedem Modus die Kartenwahl, auch im Duell: **Atlant
 **Händler:** Vor jedem Boss verkauft er drei von 13 seltenen Waren.
 
 **Kombinationen:** Zwei passende Upgrades ergeben zusammen einen eigenen Effekt, zum Beispiel Frostschlag und Explosion = Eissplitter. Das Band unter der Karte zeigt, was zusammenpasst. Das **Kombi-Buch** (**K**) zeigt alle zwölf.
+
+**Karten am Helden:** Gesammelte Karten verändern Waffe und Rüstung sichtbar, mehr Stapel wirken stärker.
 
 **Neue Karten:** Mit **C** tauscht man die drei Upgrade-Karten einmal pro Runde gegen andere.
 

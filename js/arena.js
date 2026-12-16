@@ -269,7 +269,7 @@ function arenaHUD(){const V=Wv,me=V.P[mySlot()];
  drawArenaEvo();
  drawExit();if(V.phase==='over'&&V.pt>=0)arOver()}   // der Ausgang liegt ueber der Punktetafel, sonst sieht man NOCHMAL = VERLASSEN nicht
 let arEvoKey='';
-const AEB=i=>({x:150+i*92,y:58,w:88,h:30}),arEvoAn=(q,i)=>{const b=AEB(i);return q.x>=b.x-2-(i?0:8)&&q.x<b.x+b.w+2+(i?8:0)&&q.y>=b.y-8&&q.y<b.y+b.h+8};   // arEvoAn: Trefferflaeche, etwas groesser als die Karte
+const AEB=i=>({x:134+i*108,y:58,w:104,h:35}),arEvoAn=(q,i)=>{const b=AEB(i);return q.x>=b.x-2-(i?0:8)&&q.x<b.x+b.w+2+(i?8:0)&&q.y>=b.y-8&&q.y<b.y+b.h+8};   // arEvoAn: Trefferflaeche, etwas groesser als die Karte
 function arEvoPending(){const V=Wv,me=V&&V.P[mySlot()];if(!me||!me.evoQ||!me.evoQ.length||V.phase==='over')return null;const t=me.evoQ[0],key=t+'-'+me.lvl+'-'+me.evoQ.length;return arEvoKey===key?null:{me,t,key}}
 function arEvoHit(q){const E=arEvoPending();if(!E)return false;return arEvoAn(q,0)||arEvoAn(q,1)}
 function stepArenaEvo(){const E=arEvoPending();if(!E)return;let pick=-1;['Digit1','Digit2'].forEach((k,i)=>{if(pressed.has(k))pick=i});if(mouse.click)for(let i=0;i<2;i++)if(arEvoAn(mouse,i))pick=i;
@@ -278,4 +278,4 @@ function drawArenaEvo(){const E=arEvoPending();if(!E)return;const{me,t}=E,S2T=t>
  txt((S2T?'LV'+EVOLV2[t-4]+' SPEZIAL 2':'LV'+EVOLV[t]+(t>=2?' AUFSTIEG':' ENTWICKLUNG'))+(TOUCH.on?' - TIPPEN':' - TASTE 1 / 2'),W/2,47,8,tick%40<28?'#e0c0ff':'#a080d0','center');
  for(let i=0;i<2;i++){const b=AEB(i),Ev=S2T?S2E(me.ci,t-4,i):EVO[me.ci][t][i],gc=S2T?S2[me.ci].c:(Ev.look.glow||Ev.look.wg||'#c080ff');
   ctx.fillStyle='rgba(20,10,40,.88)';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeStyle=gc;ctx.lineWidth=1.5;ctx.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1);
-  {const n=(i+1)+' '+Ev.n,k=n.length*8>b.w-4;txt(n,b.x+b.w/2,b.y+(k?4:3),k?6:8,'#fff','center')};wrap(Ev.d,17).slice(0,2).forEach((l,j)=>txt(l,b.x+b.w/2,b.y+12+j*8,6,'#d8c8f0','center',null))}}
+  ANZ.zeile((i+1)+' '+Ev.n,b.x+b.w/2,b.y+3,b.w-4,'#fff');ANZ.zeilen(Ev.d,b.x+b.w/2,b.y+11,b.w-4,3,7,'#d8c8f0')}}
