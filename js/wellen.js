@@ -253,7 +253,7 @@ function hitMon(p,m,base,o={}){
  if(T.ro&&!o.chain){const g=ROLLE.deckung(p,m);if(g){d*=.5;if(Math.random()<.5)ev({k:'spark',x:g.x,y:g.y-26,c:'#8ac4ff'})}}
  if(T.shield&&!o.chain&&Math.sign(p.x-m.x)===m.f){d*=.45;if(Math.random()<.4)ev({k:'spark',x:m.x+m.f*8,y:m.y-28,c:'#cfefff'})}
  m.hp-=d;m.flash=5;p.dmg+=d;
- if(!T.boss&&o.kb){const dx=m.x-(o.sx??p.x),dy=m.y-(o.sy??p.y),L=Math.hypot(dx,dy)||1;m.vx=dx/L*o.kb;m.vy=dy/L*o.kb*.8;if(m.act!=='wind'||o.kb>3){m.act='hit';m.at=0}}
+ if(!T.boss&&o.kb){const dx=m.x-(o.sx??p.x),dy=m.y-(o.sy??p.y),L=Math.hypot(dx,dy)||1;m.vx=dx/L*o.kb;m.vy=dy/L*o.kb*.8;if(!ZWEIT.fest(m,o.kb)&&(m.act!=='wind'||o.kb>3)){m.act='hit';m.at=0}}
  if(o.frz)m.frz=Math.max(m.frz,T.boss?o.frz*.25:o.frz);
  if(crit){ev({k:'num',x:m.x+16,y:m.y-T.h-2,v:Math.round(d)+'!',c:'#ff2a2a',b:true});ev({k:'crit',x:m.x,y:m.y-T.h*.55})}
  else ev({k:'num',x:m.x,y:m.y-T.h-4,v:Math.round(d),c:o.col||'#ffffff'});
@@ -376,6 +376,8 @@ function updMons(){
   if(m.act==='hit'){m.spr=null;m.x+=m.vx;m.y+=m.vy;m.vx*=.85;m.vy*=.85;if(m.at>10){m.act='walk';m.at=0}}
   else if(m.spr)ROLLE.sprung(m,T);
   else if(m.act==='wind'){if(m.at>=T.wind){if(!ROLLE.schlag(m,T,tgt))monAttack(m,T,tgt);if(m.act!=='die'){m.act='atk';m.at=0;m.cd=T.cd}}}
+  else if(m.act==='zwei')ZWEIT.lauf(m,T);
+  else if(m.act==='auf'){if(m.at>46){m.act='walk';m.at=0}}   // Auftritt der Elite
   else if(m.act==='atk'){if(m.at>8){m.act='walk';m.at=0}}
   else if(tgt)ROLLE.lauf(m,T,tgt)}
  const L=V.M.filter(m=>m.act!=='die');
@@ -687,17 +689,17 @@ function drawKraken(m,col){const x=m.x,y=m.y,t=m.at;ell(ctx,x,y,64,14,'rgba(10,4
  ell(ctx,x,y-38,31,35,OUT);ell(ctx,x,y-38,29,33,col);ell(ctx,x-8,y-52,12,10,'rgba(255,160,230,.25)');for(let i=0;i<6;i++)circ(ctx,x-18+i*7,y-60+(i%2)*10,2.2,'#5a1a5a');
  for(const sd of[-1,1]){circ(ctx,x+sd*11,y-28,6.5,OUT);circ(ctx,x+sd*11,y-28,5.6,'#ffd040');rc(ctx,x+sd*11,y-28,1.6,8,'#111')}
  ctx.strokeStyle=OUT;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-12,y-16);ctx.quadraticCurveTo(x,y-10,x+12,y-16);ctx.stroke()}
-function drawMon(m){const T=MT[m.t],alpha=m.act==='die'?Math.max(0,1-m.at/24):1;ctx.save();ctx.globalAlpha=alpha;
- if(m.el){ctx.save();ctx.globalAlpha=alpha*(.35+.15*Math.sin(tick*.2));ell(ctx,m.x,m.y,T.r+9,5,'#ffd040');ctx.restore()}
+function drawMon(m){const T=GLOOK.tier(m,MT[m.t]),alpha=m.act==='die'?Math.max(0,1-m.at/24):1;ctx.save();ctx.globalAlpha=alpha;
  if(!T.boss){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(m.x,m.y+1,T.r+2,3,0,0,7);ctx.fill()}
  ROLLE.unten(m,T);const tint=m.flash>0?'#fff':m.frz>0?'#a8dcff':m.ps&&tick%20<6?'#9aff9a':null;
  const hdf=typeof HDMON!=='undefined'&&HD.on&&(HDMON[m.t]||HDMON[T.dr]);
  if(hdf)hdf(m,T,tint);else switch(T.dr){
- case'f':drawFighter(ctx,T.C,m.x,m.y,m.f,monPose(m,T),m.el?1.2:1,{flash:m.flash,psh:1,gy:m.y,tint:m.frz>0?'#a8dcff':m.ps&&tick%20<6?'#9aff9a':null});break;
- case'crab':drawCrab(m,T,tint||'#d8562e');break;case'eel':drawEel(m,T,tint||'#2f8a58');break;case'jelly':drawJelly(m,T,tint||'#ff8ad8');break;
- case'kraken':drawKraken(m,tint||'#7a2a7a');break;case'levia':drawLevia(m,tint||T.col||'#1f6a7a',T);break;case'puffer':drawPuffer(m,T,tint||'#e8c040');break;
+ case'f':drawFighter(ctx,GLOOK.figur(m,T),m.x,m.y,m.f,monPose(m,T),m.el?1.2:1,{flash:m.flash,psh:1,gy:m.y,tint:m.frz>0?'#a8dcff':m.ps&&tick%20<6?'#9aff9a':null});break;
+ case'crab':drawCrab(m,T,tint||T.col||'#d8562e');break;case'eel':drawEel(m,T,tint||T.col||'#2f8a58');break;case'jelly':drawJelly(m,T,tint||T.col||'#ff8ad8');break;
+ case'kraken':drawKraken(m,tint||'#7a2a7a');break;case'levia':drawLevia(m,tint||T.col||'#1f6a7a',T);break;case'puffer':drawPuffer(m,T,tint||T.col||'#e8c040');break;
  case'bat':drawBat(m,T,tint||T.col);break;case'wisp':drawWisp(m,T,tint||T.col);break;case'ghost':drawGhost(m,T,tint||T.col);break;case'wolfs':drawWolfS(m,T,tint||T.col);break;
  case'spider':drawSpider(m,T,tint||T.col,1);break;case'spiderq':drawSpider(m,T,tint||T.col,3.8);break;case'giant':drawGiantBoss(m,T);break}
+ if(T.gl)GLOOK.panzer(m,T,tint);   // Panzerteile der Tiere in tieferen Raeumen (gegner_look.js)
  if(T.ai==='beam'&&m.bm&&!(m.bm[3]>1)&&m.act!=='die')drawBeam(m,T);
  if(m.el&&m.act!=='die')drawCrown(m.x,m.y-T.h*(T.dr==='f'?1.2:1)-8,.3+.2*BLICK.g(m));
  if(m.ps&&tick%10<5)circ(ctx,m.x+rnd(-6,6),m.y-T.h*.6+rnd(-6,6),1.5,'#5aff6a');
