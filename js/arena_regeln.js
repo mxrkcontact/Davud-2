@@ -7,6 +7,7 @@ const REGEL={
  kraftfeld:false,   // Kampf um die Mitte (arena_mitte.js). Aus: die Mitte gehoert den Kristallen und den Bueschen
  waechter:false,    // Waechter mit Segen (arena_waechter.js)
  kopfgeld:false,    // Serien, Kopfgeld und Mehrfach-Kills (arena_ulti.js)
+ zweit:false,       // zweites Spezial (J). Aus: es bleibt bei Angriff, Spezial, Dash und Ultimate
  level:false};      // Erfahrung und Level im Kampf. Aus: alle bleiben gleich stark, die Entwicklung waehlt man vorher
 
 // ---------------------------------------------------------- ENTWICKLUNG: einmal vor dem Kampf gewaehlt (Stufe 1 aus EVO), gilt die ganze Runde

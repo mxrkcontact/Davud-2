@@ -19,7 +19,7 @@ const ANZ=(()=>{
    L.push({id:p.slot,x:q.x,y:q.y-(kopf(p)-4)*q.s,w:(nam(p).length*8+(p.sr>=3||p.mb>0?18:0))*q.s,h:(p===ich?25:14)*q.s,me:p===ich})}ordne(L)}
  const dy=p=>{if(Wv.arena&&A3D.on)return 0;lage();const q=N[p.slot];return q?q.d/(Wv.arena?pj(p.x,p.y).s:1):0};
  // Reihenfolge Text, Balken, Balken: arena3d.js laesst genau diese drei weg
- function name(p,col){const y=p.y-kopf(p)+dy(p),q=N[p.slot],a=q&&!(Wv.arena&&A3D.on)?q.a:1,g=ctx.globalAlpha;ctx.globalAlpha=g*a;txt(nam(p),p.x,y-10,8,col,'center');ctx.fillStyle='#200';ctx.fillRect(p.x-11,y,22,3);ctx.fillStyle=col;ctx.fillRect(p.x-11,y,22*Math.max(0,p.hp/p.maxhp),3);ctx.globalAlpha=g}
+ function name(p,col){const y=p.y-kopf(p)+dy(p),q=N[p.slot],a=q&&!(Wv.arena&&A3D.on)?q.a:1,g=ctx.globalAlpha;ctx.globalAlpha=g*a;txt(nam(p),p.x,y-10,8,col,'center');ctx.fillStyle='#200';ctx.fillRect(p.x-11,y,22,3);ctx.fillStyle=col;ctx.fillRect(p.x-11,y,22*Math.max(0,p.hp/p.maxhp),3);if(Wv.arena&&!A3D.on&&!p.down&&p.slot===mySlot())STEUER.striche(p.x,y+4.4,26,p);ctx.globalAlpha=g}
  // Zum Schluss noch einmal obenauf: den eigenen Namen verdeckt nie eine andere Figur
  function eigen(){const p=Wv.P[mySlot()];if(!p||p.gone||p.invis>0)return;const f=()=>name(p,Wv.arena?arCol(p):PCOL[p.slot]);Wv.arena?withP(p.x,p.y,f):f()}
 
@@ -42,7 +42,7 @@ const ANZ=(()=>{
   if(u<1){ctx.globalAlpha=(1-u)*.8;circ(ctx,x,y,r,'#ffffff');ctx.globalAlpha=1-u;ctx.strokeStyle=c;ctx.lineWidth=3*(1-u)+.5;ctx.beginPath();ctx.arc(x,y,r+u*11,0,T);ctx.stroke()}ctx.restore()}
  const GOLD='#ffd040',HELL='#8fd8ff',DASHC='#9fe8c8',sek=f=>f>0?Math.ceil(f/60):0;
  // Was der eigene Held gerade kann: [Symbol, Ladung, Farbe, Restsekunden, Taste, Name]
- function liste(p){const L=[['s1',1-p.cd/Math.max(1,p.cdm),HELL,sek(p.cd),'H',CHARS[p.ci].sname.toUpperCase()],['s2',1-(p.cd2||0)/Math.max(1,p.cd2m||1),S2[p.ci].c,sek(p.cd2||0),'J',S2[p.ci].n],['dash',1-(p.dcd||0)/60,DASHC,0,'LEER','']];
+ function liste(p){const L=[['s1',1-p.cd/Math.max(1,p.cdm),HELL,sek(p.cd),'H',CHARS[p.ci].sname.toUpperCase()],...(Wv.arena&&!REGEL.zweit?[]:[['s2',1-(p.cd2||0)/Math.max(1,p.cd2m||1),S2[p.ci].c,sek(p.cd2||0),'J',S2[p.ci].n]]),['dash',1-(p.dcd||0)/60,DASHC,0,'LEER','']];
   if(Wv.arena)L.push(['ulti',AU.ladung(p),GOLD,0,'R',AU.U[p.ci].n]);for(const e of L){e[1]=clamp(e[1],0,1);e[6]=blitz(e[0],e[1],e[5],e[2])}return L}
  // Dieselben Symbole auf den Tippknoepfen am Handy: id des Knopfs -> Symbol
  const KN={special:'s1',ult:'s2',ulti:'ulti',dash:'dash'};

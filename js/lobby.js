@@ -62,7 +62,7 @@ const ERKL=[
  {s1:'Stuermt vor wie ein Stier und trifft jeden im Weg. Dabei trifft dich nichts.',s2:'Stoesst alle rundum weg. Danach nimmst du kurz viel weniger Schaden.',u:'Drei Bebenwellen treffen alle rundum. Jede reicht weiter als die davor.',d1:'Stuermt vor wie ein Stier. Kann nicht unterbrochen werden.',du:'Riesensprung: Der Aufprall trifft alles am Boden. Springen hilft dagegen.',p:'Dein schwerer Schlag wird nicht unterbrochen.',q:'Dein schwerer Schlag wird nicht unterbrochen.'}];
 // Reiter in der Heldenwahl: [Schluessel, Aufschrift, Farbe, Name]. Der zweite Wert von k ist die Vorfuehrung
 function attTabs(ci){const C=CHARS[ci],du=sel.gm==='duel',E=ERKL[ci],L=[[du?'d1':'s1','SPEZIAL','#2a7ab0',C.sname.toUpperCase(),E[du?'d1':'s1']]];
- if(!du)L.push(['s2','SPEZIAL 2','#7a40b0',S2[ci].n,E.s2]);if(sel.gm!=='waves')L.push([du?'du':'u','ULTIMATE','#b06a10',du?C.uname:AU.U[ci].n,E[du?'du':'u']]);
+ if(!du&&(sel.gm!=='arena'||REGEL.zweit))L.push(['s2','SPEZIAL 2','#7a40b0',S2[ci].n,E.s2]);if(sel.gm!=='waves')L.push([du?'du':'u','ULTIMATE','#b06a10',du?C.uname:AU.U[ci].n,E[du?'du':'u']]);
  L.push(['p','PASSIV','#2a8a60',C.passive.toUpperCase(),du?E.p:E.q||'Wirkt nur im Duell: '+E.p]);return L}
 // Masse der Heldenwahl: links Held und Bestie bis RX, rechts die Spalte mit allem zum Lesen und Antippen. Auf breiten Bildschirmen waechst die Spalte mit (RW), gemalt und getroffen wird ueberall mit denselben Zahlen
 const RX=208,RW=()=>266+Math.min(OX,48)|0;

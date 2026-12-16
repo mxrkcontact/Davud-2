@@ -69,7 +69,7 @@ const TB=(()=>{
   const ket=p.koT>0,q=p.kt>0?.3:ket?S([.07,.16,.28]):.11*lv;
   if(bd<reach+12&&Z()<q){const s=Z()<(ket?.05:.25)&&(!r||bd<hr+10);o[s?'heavy':'light']=true;if(s&&Z()<S([.08,.25,.4])){A.hl=A.h0=90;A.hg=.35+Z()*.6;o.hh=true}}
   else if(lauf&&!r&&bd>reach+14&&bd<reach+60&&Z()<.007*lv){o.heavy=o.hh=true;A.hl=A.h0=100;A.hg=.4+Z()*.5}
-  if(p.cd<=0&&bd<95&&Z()<.04*lv)o.special=true;if(!(p.cd2>0)&&bd<130&&Z()<.03*lv)o.ult=true;
+  if(p.cd<=0&&bd<95&&Z()<.04*lv)o.special=true;if(REGEL.zweit&&!(p.cd2>0)&&bd<130&&Z()<.03*lv)o.ult=true;
   if(lauf&&p.dcd<=0&&bd>70&&bd<150&&Z()<.012*lv)o.dash=true}
  // Ausweichen: je Angriff nur ein Versuch. Trefferquote je nach Schwierigkeit, auf Normal etwa jeder achte schwere Schlag
  function weich(p,o,A){const V=Wv;if(p.dcd>0||p.dash>0||p.stun>0||isAtk(p)&&p.act!=='light')return;
