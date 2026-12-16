@@ -6,7 +6,7 @@
 // denselben Posen wie im 2D-Bild. Liefert eine Funktion false, zeichnet arena3d.js die Bildtafel. ?fig=2d = immer Tafeln.
 // Figuren-Raum: x = vorn, y = oben, z = rechte Seite (Waffenhand), Einheit = 1 Figuren-Pixel, Fuesse auf 0.
 const H3D=(()=>{
- const OFF=/[?&]fig=2d/.test(location.search),FS=1.35,WK=1.16;
+ const OFF=/[?&]fig=2d/.test(location.search),FS=1.35,WK=1.16,STRICH=1.2;
  const TOR=0,HED=1,UAR=2,FAR=3,HAR=4,UAL=5,FAL=6,HAL=7,THR=8,SHR=9,FTR=10,THL=11,SHL=12,FTL=13,WPR=14,WPL=15,SHD=16,CAP=17,CP2=18,WGR=19,WGL=20,SKT=21,GND=22,ORB=23,NB=24;
  let T=null,sc=null,qual=1,fr=0,sh=null;const geos=new Map(),pool=new Map(),bad=new Set(),CC={};
  const A={FS,on:!OFF};
@@ -85,7 +85,7 @@ const H3D=(()=>{
   ulric(C,B){mantle(B,'#b8b4aa',3);front(B,B.sw*.72,0,B.T*.7,B.sw*.45,C.acc);skirt(B,9,sd(C.col,-.2),2,'#c9a040')},
   malachar(C,B){for(let i=0;i<3;i++)front(B,B.sw*.66,B.T*(.4+i*.16),B.T*(.46+i*.16),B.sw*.75,'#cfc6a8');pauld(B,'#cfc6a8',2.8);skirt(B,21,C.col,4.5,sd(C.col,-.35))},
   lyra(C,B){front(B,B.sw*.68,B.T*.1,B.T*.85,.6,C.acc);pauld(B,C.acc,2.5);skirt(B,16,C.col,4,C.acc,true)},
-  seraphine(C,B){front(B,B.sw*.72,B.T*.5,B.T*.86,B.sw*.75,sd(C.col,.35));ball(B.sw*.75,B.T*.66,0,1.2,hot('#6fa8ff',1.6));pauld(B,sd(C.col,.3),3.1);skirt(B,17,'#eceef6',4,'#d4b050',true)},
+  seraphine(C,B){front(B,B.sw*.72,B.T*.5,B.T*.86,B.sw*.75,sd(C.col,.35));ball(B.sw*.75,B.T*.66,0,1.2,hot('#6fa8ff',1.6));pauld(B,sd(C.col,.3),3.1);skirt(B,17,'#46589a',4,'#e0b840',true)},
   voltar(C,B){front(B,B.sw*.74,-2,B.T*.8,B.sw*.75,'#5a4028');for(const s of[-1,1]){tube([-B.sw*.7,B.T*.3,s*3.6],[-B.sw*1.1,B.T*1.35,s*5],1.7,1.4,'#8a5a30',6);for(let i=0;i<3;i++)ball(-B.sw*(.82+i*.1),B.T*(.6+i*.24),s*(4+i*.4),2.3,'#c87a30',.7,2.3,6);ball(-B.sw*1.12,B.T*1.42,s*5.1,2.1,hot('#9fe8ff',1.8))}skirt(B,10,'#5a4028',1.6);for(const h of[HAR,HAL]){K=h;ball(0,0,0,5,'#8a94a2',4.6);box(1,5.4,-1.8,1.8,-3.4,3.4,'#6a7482');ball(0,3,0,1.4,hot(C.acc,1.5))}K=TOR},
   sylva(C,B){lathe(0,0,[[B.T*.1,B.ww*.82,B.ww*1.12],[B.T*.7,B.sw*.74,B.sw*1.08]],7,'#6a4a2a');pauld(B,'#5f8a30',3);skirt(B,11,'#4f7a28',3.6,'#7aca3a')},
   zephira(C,B){lathe(0,0,[[B.T*.55,B.sw*.72,B.sw*1.06],[B.T*.86,B.sw*.74,B.sw*1.06]],7,C.col);front(B,B.sw*.74,B.T*.62,B.T*.8,1.2,C.acc);lathe(0,0,[[-1,B.hw*.8,B.hw*1.2],[1.6,B.hw*.8,B.hw*1.2]],7,C.acc)},
@@ -96,6 +96,7 @@ const H3D=(()=>{
  // ---------------------------------------------------------- FIGUR BAUEN (einmal je Aussehen)
  function build(C){G={p:[],n:[],c:[],i:[],w:[]};const B=bodyOf(C),KT=C.kit&&typeof KIT!=='undefined'?KIT[C.kit]:null,lb=C.leg||C.col,kit=C.kit,
    pal=KT&&KT.pal?KT.pal(C):{au:C.col,af:sd(C.col,-.15),hand:sd(C.col,-.3),lu:sd(lb,-.05),ll:sd(lb,-.4),ft:sd(lb,-.6)};
+  if(kit==='seraphine')pal.lu='#46589a';   // sonst verschwindet sie auf hellem Boden: dunkelblauer Rock und Umhang, silberblaue Schwingen
   // Grundkoerper
   K=TOR;const bare=kit==='vorgath'||kit==='ogruk'||kit==='zephira'||kit==='voltar',tc3=bare?C.skin:C.col,w=WK;
   lathe(0,0,[[-2,B.hw*.6*w,B.hw*.86*w],[B.T*.1,B.hw*.66*w,B.hw*.95*w],[B.T*.45,B.ww*.68*w,B.ww*.98*w],[B.T*.8,B.sw*.66*w,B.sw*1.02*w],[B.T*.98,B.sw*.4*w,B.sw*.7*w],[B.T+2.4,2,2]],8,tc3);
@@ -121,34 +122,41 @@ const H3D=(()=>{
   const m=c=>C.wg?mixh(c,C.wg,.55).map(v=>v*1.7):col(c),wv=C.weapon==='none'?'none':C.wv||C.weapon,wf=W3[wv]||W3[WAL[wv]]||W3.none;K=WPR;wf(C,m);if(C.weapon==='daggers'||C.weapon==='twin'){K=WPL;wf(C,m)}
   if(C.shield){K=SHD;if(C.shield==='kite'){const P=[[8,-5.4],[8.6,0],[8,5.4],[1.6,6.6],[-5,4],[-10,0],[-5,-4],[1.6,-6.6]];plate(P,1.5,sd(C.col,-.1),sd(C.col,-.25));box(-.9,.9,-7,7.4,1,1.9,C.acc);box(-4.4,4.4,2,3.8,1,1.9,C.acc)}
    else{lathe0(8.6,1,'#8a8f98');lathe0(7.5,1.5,'#6e4626');lathe0(3.8,2,C.acc);ball(0,0,2,1.9,'#d0d4da',1.9,1.2)}}
-  if(C.cape){K=CAP;const L=13,w0=B.sw*1.02,c=C.cape,k=col(c),k2=col(sd(c,.12));quad([0,0,-w0],[0,0,w0],[0,L,w0*1.25],[0,L,-w0*1.25],k);quad([.5,0,w0*.3],[.5,0,-w0*.3],[.5,L,-w0*.4],[.5,L,w0*.4],k2);
+  if(C.cape){K=CAP;const L=13,w0=B.sw*1.02,c=kit==='seraphine'?'#3d4f92':C.cape,k=col(c),k2=col(sd(c,.12));quad([0,0,-w0],[0,0,w0],[0,L,w0*1.25],[0,L,-w0*1.25],k);quad([.5,0,w0*.3],[.5,0,-w0*.3],[.5,L,-w0*.4],[.5,L,w0*.4],k2);
    K=CP2;const n=5,a=w0*1.25,b=w0*1.55;for(let i=0;i<n;i++){const z0=-1+2*i/n,z1=-1+2*(i+1)/n,l=11+((i*7)%3)*2;quad([0,0,z0*a],[0,0,z1*a],[0,l*.8,z1*b],[0,l*.8,z0*b],i%2?k:k2);tri([0,l*.8,z0*b],[0,l*.8,z1*b],[0,l+1.5,(z0+z1)/2*b],i%2?k:k2)}}
   // Fluegel: y = nach aussen, x = nach unten
-  if(C.wings)for(const bn of[WGR,WGL]){K=bn;const c0=kit==='seraphine'?'#f4f6ff':C.glow||'#e8eaf4';for(let i=0;i<6;i++){const t=i*4.2,l=20-Math.abs(i-2)*2.6+(i>3?-2:0),y2=t+7+i*1.6;quad([-2-i*.9,t,i*.12],[-2-i*.9,t+5,i*.12],[l,y2+3,i*.25],[l*.82,y2-2,i*.25],col(i%2?c0:sd(c0,-.14)))}bend([[0,0,0],[-5,10,0],[-6.4,24,0]],1.5,.6,sd(c0,-.08),5)}
+  if(C.wings)for(const bn of[WGR,WGL]){K=bn;const c0=kit==='seraphine'?'#b9c6ee':C.glow||'#e8eaf4';for(let i=0;i<6;i++){const t=i*4.2,l=20-Math.abs(i-2)*2.6+(i>3?-2:0),y2=t+7+i*1.6;quad([-2-i*.9,t,i*.12],[-2-i*.9,t+5,i*.12],[l,y2+3,i*.25],[l*.82,y2-2,i*.25],col(i%2?c0:sd(c0,kit==='seraphine'?.45:-.14)))}bend([[0,0,0],[-5,10,0],[-6.4,24,0]],1.5,.6,sd(c0,-.08),5)}
   if(C.sigil){K=GND;for(const[r0,r1]of[[11.4,12.3],[16.4,17.5]])for(let i=0;i<20;i++){const a=i/20*6.2832,b=(i+1)/20*6.2832,k=hot(C.sigil,1.6),P=(t,r)=>[Math.cos(t)*r,.9,Math.sin(t)*r];quad(P(b,r1),P(a,r1),P(a,r0),P(b,r0),k)}}
   if(C.orbs){K=ORB;for(let i=0;i<3;i++){const a=i*2.094;ball(Math.cos(a)*15,0,Math.sin(a)*15,2.1,hot(C.orbs,2))}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(G.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(G.n,3));g.setAttribute('color',new T.Float32BufferAttribute(G.c,3));
-  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(G.i,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(G.w,4));G=null;return g}
+  g.setAttribute('gn',new T.Float32BufferAttribute(glatt(G),3));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(G.i,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(G.w,4));G=null;return g}
+ // Normalen aller Dreiecke, die sich am selben Knochen einen Punkt teilen, gemittelt: damit reisst die Kontur an Kanten nicht auf
+ function glatt(G){const M=new Map(),k=i=>((Math.round(G.p[i]*20)+4096)*8192+Math.round(G.p[i+1]*20)+4096)*8192*32+(Math.round(G.p[i+2]*20)+4096)*32+G.i[i/3*4],o=new Array(G.p.length);
+  for(let i=0;i<G.p.length;i+=3){const q=k(i);let a=M.get(q);if(!a)M.set(q,a=[0,0,0]);for(let j=0;j<3;j++)a[j]+=G.n[i+j]}
+  for(let i=0;i<G.p.length;i+=3){const a=M.get(k(i)),l=Math.hypot(a[0],a[1],a[2]);for(let j=0;j<3;j++)o[i+j]=l>.01?a[j]/l:G.n[i+j]}return o}
  function lathe0(r,h,c){const k=col(c),n=10;for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,p=(t,z)=>[Math.cos(t)*r,Math.sin(t)*r,z];tri([0,0,h],p(a,h),p(b,h),k);tri([0,0,-.4],p(b,-.4),p(a,-.4),k);quad(p(a,-.4),p(b,-.4),p(b,h),p(a,h),k)}}
 
  // ---------------------------------------------------------- FIGUREN-VORRAT
- function shared(){if(sh)return;const ring=new T.RingGeometry(12.2,14.4,28);ring.rotateX(-Math.PI/2);
+ function shared(){if(sh)return;const ring=new T.BufferGeometry(),rp=[],rc=[],an=(i,r,y=0)=>{const a=i/28*6.2832;return[Math.cos(a)*r,y,Math.sin(a)*r]},v=(p,c,a)=>{rp.push(...p);rc.push(c,c,c,a)};
+  for(let i=0;i<28;i++){if(!qual){v([0,-.25,0],0,.46);v(an(i+1,12.2,-.25),0,.46);v(an(i,12.2,-.25),0,.46)}for(const[j,r]of[[i,12.2],[i+1,12.2],[i+1,14.4],[i,12.2],[i+1,14.4],[i,14.4]])v(an(j,r),1,1)}
+  ring.setAttribute('position',new T.Float32BufferAttribute(rp,3));ring.setAttribute('color',new T.Float32BufferAttribute(rc,4));
   const mk=fn=>{G={p:[],n:[],c:[],i:[],w:[]};K=0;fn();const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(G.p,3));g.setAttribute('color',new T.Float32BufferAttribute(G.c,3));G=null;return g};
   sh={ring,star:mk(()=>{for(let i=0;i<3;i++){const a=i*2.094;ball(Math.cos(a)*8,0,Math.sin(a)*8,1.8,'#ffe060',1.8,1.8,4)}}),bub:new T.IcosahedronGeometry(1,2),
    blade:mk(()=>{plate([[-7,-1.3],[6,-1.3],[10,0],[6,1.3],[-7,1.3]],.7,'#e8f0ff','#ffffff');box(-3,3,-8.4,-7,-.8,.8,'#d4b050');box(-.6,.6,-12,-8.4,-.6,.6,'#6a4428')}),
    bird:mk(()=>{const k=col('#7fffd4');tri([3,0,0],[-2,0,1],[-1,2.4,8],k);tri([3,0,0],[-1,2.4,-8],[-2,0,-1],k);tri([4,0,0],[-5,.4,1.4],[-5,.4,-1.4],col('#e0fff4'))}),
    bas:new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),bubM:new T.MeshBasicMaterial({color:'#ffe080',transparent:true,opacity:.24,depthWrite:false})}}
  function slot(id){let s=pool.get(id);if(s)return s;shared();const bones=[];for(let i=0;i<NB;i++){const b=new T.Bone();b.matrixAutoUpdate=false;b.matrixWorldAutoUpdate=false;bones.push(b)}
-  const sk=new T.Skeleton(bones,bones.map(()=>new T.Matrix4())),o={vertexColors:true,side:T.DoubleSide},mat=new T.MeshLambertMaterial(o),matT=new T.MeshLambertMaterial(Object.assign({transparent:true,opacity:.5},o)),
+  const sk=new T.Skeleton(bones,bones.map(()=>new T.Matrix4())),o={satt:1.3,side:T.DoubleSide},LK=A3D.LOOK,mat=LK.stoff(o),matT=LK.stoff({transparent:true,opacity:.5,...o}),
    // Umriss hinter Waenden: vor der Figur, nach der Welt gezeichnet, nur wo schon etwas davor liegt
    silM=new T.MeshBasicMaterial({side:T.DoubleSide,depthFunc:T.GreaterDepth,depthWrite:false,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,opacity:.55,fog:false}),
-   ringM=new T.MeshBasicMaterial({transparent:true,opacity:.9,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}),g0=new T.BufferGeometry(),
+   ringM=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.9,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}),g0=new T.BufferGeometry(),
    // Leuchtrand: dieselbe Form, im Bild nach aussen geschoben und ein Stueck nach hinten gerueckt, so bleibt nur der Saum sichtbar
-   randM=new T.MeshBasicMaterial({side:T.DoubleSide,fog:false}),uW={value:1},
-   mesh=new T.SkinnedMesh(g0,mat),sil=new T.SkinnedMesh(g0,silM),rnd3=new T.SkinnedMesh(g0,randM),ring=new T.Mesh(sh.ring,ringM);
-  randM.onBeforeCompile=o=>{o.uniforms.uW=uW;o.vertexShader='uniform float uW;\n'+o.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec3 q=normalize(transformedNormal);vec2 r=length(q.xy)>.001?normalize(q.xy):vec2(0.);vec4 m=mvPosition;m.xy+=r*uW;m.z-=7.;gl_Position=projectionMatrix*m;}')};randM.customProgramCacheKey=()=>'rand3';
-  for(const m of[mesh,sil,rnd3]){m.bind(sk,new T.Matrix4());m.frustumCulled=false;sc.add(m)}mesh.renderOrder=2;sil.renderOrder=1;rnd3.renderOrder=1.5;rnd3.visible=false;ring.renderOrder=2;ring.frustumCulled=false;sc.add(ring);
-  s={mesh,sil,rnd3,randM,uW,ring,bones,sk,mat,matT,silM,ringM,ex:{},key:'',fr:0};pool.set(id,s);return s}
+   uW={value:1},randM=LK.saum('#ffffff',uW,9),
+   // Kontur: duenner, dunkler und naeher dran, zeichnet deshalb auch Arme und Waffen vor dem Koerper nach
+   uK={value:STRICH},konM=LK.saum(LK.tinte,uK,3),
+   mesh=new T.SkinnedMesh(g0,mat),sil=new T.SkinnedMesh(g0,silM),rnd3=new T.SkinnedMesh(g0,randM),kon=new T.SkinnedMesh(g0,konM),ring=new T.Mesh(sh.ring,ringM);
+  for(const m of[mesh,sil,rnd3,kon]){m.bind(sk,new T.Matrix4());m.frustumCulled=false;sc.add(m)}mesh.renderOrder=2;sil.renderOrder=1;rnd3.renderOrder=1.5;kon.renderOrder=1.6;rnd3.visible=false;ring.renderOrder=2;ring.frustumCulled=false;sc.add(ring);
+  s={mesh,sil,rnd3,kon,konM,randM,uW,ring,bones,sk,mat,matT,silM,ringM,ex:{},key:'',fr:0};pool.set(id,s);return s}
  // Zusatz-Netze je Figur (Sterne, Schutzblase, Schwerter, Falken), erst bei Bedarf
  function extra(s,k,g,m){let e=s.ex[k];if(!e){e=s.ex[k]=new T.Mesh(g,m);e.frustumCulled=false;e.renderOrder=4;sc.add(e)}e.visible=true;e.userData.fr=fr;return e}
 
@@ -181,22 +189,22 @@ const H3D=(()=>{
 
  // ---------------------------------------------------------- AUFRUFE AUS arena3d.js
  // o: key (Aussehen), C, p (Pose), x,y,z (Welt), a (Blickwinkel), k (Groesse), al, flash, ring (Farbe oder null), sil (Farbe oder null)
- function fig(id,o){const C=o.C,s=slot(id);if(s.ph===undefined)s.ph=pool.size*1.7;if(s.key!==o.key){let g=geos.get(o.key);if(!g){g=build(C);geos.set(o.key,g)}s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=g;s.key=o.key}
+ function fig(id,o){const C=o.C,s=slot(id);if(s.ph===undefined)s.ph=pool.size*1.7;if(s.key!==o.key){let g=geos.get(o.key);if(!g){g=build(C);geos.set(o.key,g)}s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=o.key}
   const k=C.scale*o.k*FS;R.x=o.x;R.y=o.y;R.z=o.z;R.c=Math.cos(o.a);R.s=Math.sin(o.a);R.k=k;const r=pose(s,C,o.p);s.fr=fr;
   const m=o.al<1?s.matT:s.mat;s.mesh.material=m;if(o.al<1)m.opacity=o.al;if(o.flash)m.emissive.setRGB(.75,.75,.75);else if(C.glow){const g=col(C.glow);m.emissive.setRGB(g[0]*.14,g[1]*.14,g[2]*.14)}else m.emissive.setRGB(0,0,0);
   s.mesh.visible=true;s.mesh.castShadow=qual>0&&o.al>=1;s.mesh.receiveShadow=false;s.sil.visible=!!o.sil;if(o.sil)s.silM.color.set(o.sil);
-  s.rnd3.visible=!!o.rand&&o.al>=.5;if(o.rand){s.randM.color.set(o.rand);s.uW.value=o.rb||1.5}
+  s.rnd3.visible=!!o.rand&&o.al>=.5;if(o.rand){s.randM.color.set(o.rand);s.uW.value=(o.rb||1.5)+STRICH*.6}s.kon.visible=o.al>=.9;
   s.ring.visible=!!o.ring;if(o.ring){s.ringM.color.set(o.ring);s.ringM.opacity=.9*Math.min(1,o.al+.1);s.ring.position.set(o.x,o.y+.8,o.z)}
   return{s,k,top:r.top*k}}
  // Vorbauen waehrend des Ladebilds (Generator, eine Figur je Stueck). proben = Netze, deren Shader erst im Kampf gebraucht werden
  A.proben=[];
  A.vor=function*(T3,scene3,q,V){T=T3;sc=scene3;qual=q;A.proben=[];let s=null;
-  const eine=(id,key,C,b)=>{if(bad.has(b))return;try{let g=geos.get(key);if(!g){g=build(C);geos.set(key,g)}s=slot(id);s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=g;s.key=key;s.mesh.castShadow=q>0}catch(e){bad.add(b);console.error('3D-Figur '+b+' faellt auf die Bildtafel zurueck',e)}};
+  const eine=(id,key,C,b)=>{if(bad.has(b))return;try{let g=geos.get(key);if(!g){g=build(C);geos.set(key,g)}s=slot(id);s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=key;s.mesh.castShadow=q>0}catch(e){bad.add(b);console.error('3D-Figur '+b+' faellt auf die Bildtafel zurueck',e)}};
   for(const p of V.P)if(p&&!p.gone){eine('h'+p.slot,p.ci+':'+(p.evo?p.evo.join():''),lookC(p.ci,p.evo),p.ci);yield}
   for(const p of V.prin){eine('q'+p.t,'pr'+p.t,PRC[p.t],'pr');yield}
   if(s){const m=new T.SkinnedMesh(s.mesh.geometry,s.matT);m.bind(s.sk,new T.Matrix4());A.proben=[m,new T.Mesh(sh.star,sh.bas),new T.Mesh(sh.bub,sh.bubM)]}};
  A.begin=function(T3,scene3,q){T=T3;sc=scene3;qual=q;fr++};
- A.end=function(){for(const s of pool.values()){const v=s.fr===fr;if(!v)s.mesh.visible=s.sil.visible=s.rnd3.visible=s.ring.visible=false;for(const k in s.ex)if(s.ex[k].userData.fr!==fr)s.ex[k].visible=false}};
+ A.end=function(){for(const s of pool.values()){const v=s.fr===fr;if(!v)s.mesh.visible=s.sil.visible=s.rnd3.visible=s.kon.visible=s.ring.visible=false;for(const k in s.ex)if(s.ex[k].userData.fr!==fr)s.ex[k].visible=false}};
  // Held. Rueckgabe: Hoehe ueber dem Fusspunkt (fuer Name und Balken) oder 0 = bitte Bildtafel
  A.hero=function(p,x,y,z,a,al,tc){if(OFF||bad.has(p.ci))return 0;
   try{const C=lookC(p.ci,p.evo),pf={act:p.down?'ko':p.act,at:p.at,mv:p.mv,ground:true,stunMax:12,dashD:p.dashD||1,ci:p.ci},ps=poseOf(pf),bl=p.inv>0&&!p.down&&tick%4<2;
@@ -210,7 +218,7 @@ const H3D=(()=>{
  A.princess=function(q,x,y,z,a){if(OFF||bad.has('pr'))return 0;
   try{const C=PRC[q.t],car=q.st==='carried',ps=poseOf(car?{act:'hit',at:tick%12,ground:false,stunMax:12}:{act:'idle',at:tick,ground:true});
    return fig('q'+q.t,{key:'pr'+q.t,C,p:ps,x,y:y+(car?26:0),z,a,k:.85,al:1,flash:false,ring:car?null:'#ffb0d8',sil:'#ffb0d8'}).top+(car?26:0)}catch(e){bad.add('pr');console.error('3D-Prinzessin faellt auf die Bildtafel zurueck',e);return 0}};
- A.release=function(){if(!T)return;for(const s of pool.values()){sc.remove(s.mesh,s.sil,s.rnd3,s.ring);for(const k in s.ex)sc.remove(s.ex[k]);s.sk.dispose();for(const m of[s.mat,s.matT,s.silM,s.randM,s.ringM])m.dispose()}pool.clear();for(const g of geos.values())g.dispose();geos.clear();
+ A.release=function(){if(!T)return;for(const s of pool.values()){sc.remove(s.mesh,s.sil,s.rnd3,s.kon,s.ring);for(const k in s.ex)sc.remove(s.ex[k]);s.sk.dispose();for(const m of[s.mat,s.matT,s.silM,s.randM,s.konM,s.ringM])m.dispose()}pool.clear();for(const g of geos.values())g.dispose();geos.clear();
   if(sh){for(const k in sh)sh[k].dispose();sh=null}};
  A.info=()=>({figuren:pool.size,formen:geos.size,tafel:[...bad],dreiecke:[...geos.entries()].map(([k,g])=>k+'='+g.attributes.position.count/3).join(' ')});
  return A})();

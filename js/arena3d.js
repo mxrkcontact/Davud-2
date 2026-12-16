@@ -22,9 +22,30 @@ const A3D=(()=>{
   acc:['#5fe8ff','#ff7a20','#bfefff','#9ae04a'],            // Leuchtfarbe je Welt
   sonne:['#e4f6ff','#ffd8b0','#f0f8ff','#e0f4d0'],          // Sonnenfarbe je Welt
   hell:[[.86,.86,.86,1.075],[.8,.8,.8,1]],                  // Bodenhelligkeit [Grafik NIEDRIG, HOCH][Welt], gleicht das Licht aus
-  licht:[[2.15,2.3],[1.9,2.7]],                             // [Grafik NIEDRIG, HOCH]: [Grundlicht, Sonne]
-  stoff:()=>new T.MeshLambertMaterial({vertexColors:true})}; // Material von Boden, Waenden, Mauern und Kisten
- const ACC=LOOK.acc,SUNC=LOOK.sonne;
+  // COMIC-LOOK: Licht in drei klaren Stufen (Schatten, Mitte, Licht), kraeftige Farben, dunkle Konturen. Karten, Buesche, Kisten und Helden holen sich alles hier.
+  licht:[[1.5,2.15],[1.4,2.3]],                              // [Grafik NIEDRIG, HOCH]: [Grundlicht, Sonne]
+  stufen:[[-1,0],[.16,.36],[.6,1]],                         // ab diesem Winkel zur Sonne (Kosinus) gilt dieser Anteil des Sonnenlichts
+  schatten:['#d6ecf6','#f2dccb','#dde9f8','#e2ead2'],       // Farbe des Grundlichts je Welt, faerbt die Schattenseiten
+  tinte:'#0b0d18',                                          // Farbe aller Konturen
+  // Material fuer JEDE beleuchtete Flaeche: LOOK.stoff() fuer Boden und Karte, LOOK.stoff({satt:1.3}) kraeftiger fuer Figuren und Gegenstaende. Alles andere sind uebliche Three.js-Angaben
+  stoff(o={}){const{satt=1.04,...w}=o,m=new T.MeshToonMaterial({vertexColors:true,gradientMap:stufenBild(),...w});m.onBeforeCompile=q=>{q.uniforms.uSatt={value:satt};
+    q.fragmentShader='uniform float uSatt;\n'+q.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=max(mix(vec3(dot(outgoingLight,vec3(.2126,.7152,.0722))),outgoingLight,uSatt),vec3(0.));\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'comic';return m},
+  // Kontur um feste Dinge: B = Bauteil (mkB), von/bis = Ausschnitt von B.p, w = Breite. Liefert ein fertiges Netz (oder null). Nur fuer wichtige Hindernisse, nicht fuer Boden und Umland
+  kontur(B,von=0,bis=B.p.length,w=1.1){const P=B.p,N=B.n,M=new Map(),k=i=>(Math.round(P[i]*10)*16384+Math.round(P[i+1]*10))*65536+Math.round(P[i+2]*10),p=[],n=[],c=[];if(bis<=von)return null;
+   for(let i=von;i<bis;i+=3){const q=k(i);let a=M.get(q);if(!a)M.set(q,a=[0,0,0]);for(let j=0;j<3;j++)a[j]+=Math.sign(Math.round(N[i+j]*50))*Math.max(.35,Math.abs(N[i+j]))*(Math.abs(N[i+j])>.02?1:0)}
+   for(let i=von;i<bis;i+=3){const a=M.get(k(i)),l=Math.max(Math.abs(a[0]),Math.abs(a[1]),Math.abs(a[2]))||1;p.push(P[i]+a[0]/l*w,P[i+1]+(a[1]<0?.75:a[1]/l*w),P[i+2]+a[2]/l*w);n.push(0,1,0);c.push(1,1,1)}   // unten nicht in den Boden druecken: so bleibt auch am Fuss ein Strich
+   const m=mesh({p,n,c},this.tusche());m.renderOrder=.2;return m},
+  tusche(){return tusch||(tusch=new T.MeshBasicMaterial({color:this.tinte,side:T.BackSide}))},
+  // Rand um Figuren mit Knochen: dieselbe Form, im Bild um uW nach aussen und um z nach hinten geschoben. Braucht das Attribut gn (gemittelte Normalen)
+  saum(farbe,uW,z){const m=new T.MeshBasicMaterial({color:farbe,side:T.DoubleSide,fog:false});m.onBeforeCompile=o=>{o.uniforms.uW=uW;o.uniforms.uZ={value:z};o.vertexShader='uniform float uW;uniform float uZ;attribute vec3 gn;\n'+o.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=gn;')
+    .replace('#include <project_vertex>','#include <project_vertex>\n{vec3 q=normalize(transformedNormal);vec2 r=length(q.xy)>.001?normalize(q.xy):vec2(0.);vec4 m=mvPosition;m.xy+=r*uW;m.z-=uZ;gl_Position=projectionMatrix*m;}')};m.customProgramCacheKey=()=>'saum';return m},
+  // Licht der Karte einstellen: wd Welt, q Grafikstufe
+  beleuchte(wd,q){const[g,s]=this.licht[q?1:0];hemi.color.set(this.schatten[wd]);hemi.intensity=g;sun.color.set(this.sonne[wd]);sun.intensity=s}};
+ let tusch=null,stufB=null,koP=null,koK='';   // koP/koK: Kontur der Kisten und Mauern und fuer welchen Zustand sie gilt
+ // Treppe von dunkel nach hell als winziges Bild, ohne Glaettung: das macht die harten Stufen
+ function stufenBild(){if(stufB)return stufB;const n=64,d=new Uint8Array(n);for(let i=0;i<n;i++){const c=(i+.5)/n*2-1;for(const[ab,v]of LOOK.stufen)if(c>=ab)d[i]=Math.round(v*255)}
+  stufB=new T.DataTexture(d,n,1,T.RedFormat);stufB.minFilter=stufB.magFilter=T.NearestFilter;stufB.generateMipmaps=false;stufB.unpackAlignment=1;stufB.needsUpdate=true;return stufB}
+ const ACC=LOOK.acc;
  const A={LOOK,ok:false,on:false,ms:0,dt:0,prof:[0,0,0,0]};   // prof: Welt/Kamera, Atlas, Rendern, Anzeige+HUD (ms, geglaettet)
  let T=null,st=0,hooked=false,R=null,gl=null,rq=-1,scene3=null,cam3=null,sun=null,hemi=null,
   wgrp=null,wsig='',pgrp=null,psig='',decM=null,tex=null,texKey='',bbGeo=null,bbP,bbU,bbC,matBB=null,matSil=null,
@@ -122,7 +143,7 @@ const A3D=(()=>{
   'else if(q0.x<1.5){if(fl>0.)p.y+=sin(uT*.16+q0.y*7.)*abs(p.z)*fl;else p.z+=sin(uT*.09+p.x*.06+q0.y*5.)*fl*max(0.,6.-p.x)*.12;float a=q0.y+uT*q0.z;vec2 d=normalize(vec2(-sin(a),cos(a)*.82)*sign(q0.z));'+
   'p=vec3(p.x*d.x-p.z*d.y,p.y+sin(uT*.013+q0.y*3.)*q0.w,p.x*d.y+p.z*d.x)+vec3(q1.x+cos(a)*q1.w,q1.y,q1.z+sin(a)*q1.w*.82);n=vec3(n.x*d.x-n.z*d.y,n.y,n.x*d.y+n.z*d.x);}'+
   'else{float a=q0.y+uT*q0.z,c=cos(a),s=sin(a),C=cos(q1.w),S=sin(q1.w);p.xy=mat2(c,s,-s,c)*p.xy;n.xy=mat2(c,s,-s,c)*n.xy;p=vec3(p.x*C+p.z*S,p.y,p.z*C-p.x*S)+q1.xyz;n=vec3(n.x*C+n.z*S,n.y,n.z*C-n.x*S);}'+
-  'vC=col*(.62+.8*max(0.,dot(normalize(n),vec3(.36,.82,.44))));vec4 m=modelViewMatrix*vec4(p,1.);vZ=-m.z;gl_Position=projectionMatrix*m;}',
+  'float li=dot(normalize(n),vec3(.36,.82,.44));vC=col*(li>.6?1.28:li>.16?.92:.6);vec4 m=modelViewMatrix*vec4(p,1.);vZ=-m.z;gl_Position=projectionMatrix*m;}',
   fragmentShader:'uniform vec3 uF;uniform vec2 uN;varying vec3 vC;varying float vZ;void main(){gl_FragColor=vec4(mix(vC,uF,smoothstep(uN.x,uN.y,vZ)),1.);\n#include <colorspace_fragment>\n}'});
  // Teilchen: steigen (uV.y > 0) oder fallen (< 0) in einem festen Raum, uV.x = Wind; uA.x = 1 Ring (Blase), uA.y = Deckkraft, uA.z = 1 blinken
  const parMat=()=>new T.ShaderMaterial({uniforms:{uT:{value:0},uP:{value:1},uV:{value:new T.Vector2()},uA:{value:new T.Vector3()},uC:{value:new T.Color()},uX:{value:new T.Vector3()}},transparent:true,depthWrite:false,
@@ -212,9 +233,9 @@ const A3D=(()=>{
  // ---------------------------------------------------------- RENDERER
  function* mkR(q){gl=document.createElement('canvas');gl.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;touch-action:none;z-index:0;display:none;image-rendering:auto';
   document.body.insertBefore(gl,cv);
-  R=new T.WebGLRenderer({canvas:gl,antialias:q>0,alpha:false,powerPreference:'high-performance'});rq=q;R.shadowMap.enabled=q>0;R.shadowMap.type=T.PCFShadowMap;yield;
+  R=new T.WebGLRenderer({canvas:gl,antialias:true,alpha:false,powerPreference:'high-performance'});rq=q;R.shadowMap.enabled=q>0;R.shadowMap.type=T.PCFShadowMap;yield;
   gl.addEventListener('webglcontextlost',e=>{e.preventDefault();verl=true});gl.addEventListener('webglcontextrestored',()=>{verl=false});
-  scene3=new T.Scene();cam3=new T.PerspectiveCamera(FOV,16/9,40,2600);hemi=new T.HemisphereLight(0xffffff,0x202020,1);scene3.add(hemi);
+  scene3=new T.Scene();cam3=new T.PerspectiveCamera(FOV,16/9,40,2600);hemi=new T.AmbientLight(0xffffff,1);scene3.add(hemi);
   sun=new T.DirectionalLight(0xffffff,1);scene3.add(sun);scene3.add(sun.target);
   if(q>0){sun.castShadow=true;const s=sun.shadow;s.mapSize.set(2048,2048);s.camera.left=-560;s.camera.right=560;s.camera.top=520;s.camera.bottom=-520;s.camera.near=80;s.camera.far=1500;s.bias=-.0012;s.normalBias=1.2}
   decM=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
@@ -237,9 +258,9 @@ const A3D=(()=>{
   cg.setAttribute('position',dy(coneP,3));cg.setAttribute('color',new T.Float32BufferAttribute(cc,4));cg.setIndex(ci);
   cone=new T.Mesh(cg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}));
   cone.frustumCulled=false;cone.renderOrder=2;cone.userData={NA,FR};scene3.add(cone)}
- function kill(){release();if(sh){sh.weg.forEach(o=>o.dispose());sh=null}if(!R)return;zaun=null;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();R.dispose();gl.remove();R=gl=scene3=null;lkey='';verl=false}
+ function kill(){release();if(sh){sh.weg.forEach(o=>o.dispose());sh=null}if(!R)return;zaun=null;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();if(tusch)tusch.dispose();if(stufB)stufB.dispose();tusch=stufB=null;R.dispose();gl.remove();R=gl=scene3=null;lkey='';verl=false}
  // Aufraeumen beim Verlassen der Arena: Welt und Texturen freigeben, Canvas verstecken (der Renderer bleibt fuer das naechste Match)
- function release(){A.on=not2=false;ld=null;if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
+ function release(){A.on=not2=false;ld=null;if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}koP=null;if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
   if(tex){tex.dispose();tex=null;texKey=''}wsig=psig='';camInit=false;HDG.clear();E=null;lastT=0;if(R)R.renderLists.dispose()}
  function hook(){if(hooked||typeof draw!=='function')return;hooked=true;const d0=draw;draw=function(){if((A.on||ld)&&!(scene==='arena'&&Wv&&Wv.v3))release();else if(scene==='select'&&typeof sel!=='undefined'&&sel&&sel.gm==='arena'&&sel.v3)vorab();return d0()}}
  // WebGL-Canvas exakt unter den Spiel-Canvas legen
@@ -269,10 +290,10 @@ const A3D=(()=>{
     box(B,ax,bx,y0,yt,az,bz,i%2?S1:S0,SS)}}
   yield;
   // Feste Waende tragen das Wahrzeichen der Welt: Koenigsstatue, Schmelzofen, Eisblock, Baumstumpf. Die Grundflaeche bleibt genau die Kollisionsflaeche
-  {const mot={};for(const w of M.walls){const g=hg(w.x,w.y),a=w.w/2,c=w.h/2*YS,x0=w.x-a,x1=w.x+a,z=w.y*YS,z0=z-c,z1=z+c,k=a+'|'+c;if(!mot[k]){mot[k]=wd===0?koenig3(1):wd===1?ofen3(a-1.5,c-1.5,w.ht):wd===2?eis3(a*.8,c*.8,w.ht):stumpf3(a*.87,c*.87,w.ht);yield}
+  let ko=null;{const mot={},k0=B.p.length;for(const w of M.walls){const g=hg(w.x,w.y),a=w.w/2,c=w.h/2*YS,x0=w.x-a,x1=w.x+a,z=w.y*YS,z0=z-c,z1=z+c,k=a+'|'+c;if(!mot[k]){mot[k]=wd===0?koenig3(1):wd===1?ofen3(a-1.5,c-1.5,w.ht):wd===2?eis3(a*.8,c*.8,w.ht):stumpf3(a*.87,c*.87,w.ht);yield}
    box(B,x0,x1,g,g+(wd===0?18:3),z0,z1,mul(WC,wd===0?1.35:1),WC,mul(WD,1.1));if(wd===0){box(B,x0-1.5,x1+1.5,g+15,g+17,z0-1.5,z1+1.5,TR,TR);box(B,x0+4,x1-4,g+18,g+22,z0+4,z1-4,mul(WC,1.5),WC)}
    setz(B,G,mot[k],w.x,g+(wd===0?22:wd===1?0:2),z,wd===0?Math.min(a,c)/27:1,wd===0?(w.x<M.w/2?1.5708:-1.5708):0);
-   if(!q)quad(D,[x0-6,g+.5,z1+7],[x1+6,g+.5,z1+7],[x1+6,g+.5,z0-5],[x0-6,g+.5,z0-5],[0,0,0,.28])}}
+   if(!q)quad(D,[x0-6,g+.5,z1+7],[x1+6,g+.5,z1+7],[x1+6,g+.5,z0-5],[x0-6,g+.5,z0-5],[0,0,0,.36])}ko=LOOK.kontur(B,k0,B.p.length,1.4)}
   yield;
   if(q){yield* bodenDetail(B,G,wd,TC,TW,TR,rng);yield}
   // Niedrige Bruestung rund um die Insel, Eckpfosten
@@ -292,17 +313,16 @@ const A3D=(()=>{
   // Grund des Abgrunds
   const g=new T.Group(),lam=LOOK.stoff(),bas=new T.MeshBasicMaterial({vertexColors:true}),aby=new T.MeshBasicMaterial({color:new T.Color(ABY[0],ABY[1],ABY[2])});
   const mB=mesh(B,lam);yield;const mG=mesh(G,bas),mD=mesh(D,decM),pl=new T.Mesh(new T.PlaneGeometry(9000,9000),aby);pl.rotation.x=-Math.PI/2;pl.position.set(WX/2,BOT,WZ/2);
-  if(mB){mB.castShadow=mB.receiveShadow=q>0;g.add(mB)}if(mG)g.add(mG);if(mD){mD.renderOrder=1;g.add(mD)}g.add(pl);g.userData={mats:[lam,bas,aby],bas};const bg=new T.Color(ABY[0],ABY[1],ABY[2]),Ud=g.userData;
+  if(mB){mB.castShadow=mB.receiveShadow=q>0;g.add(mB)}if(mG)g.add(mG);if(ko)g.add(ko);if(mD){mD.renderOrder=1;g.add(mD)}g.add(pl);g.userData={mats:[lam,bas,aby],bas};const bg=new T.Color(ABY[0],ABY[1],ABY[2]),Ud=g.userData;
   if(LB.p.length){const m=lebMat();m.uniforms.uF.value.copy(bg);m.uniforms.uN.value.set(DIST+260,DIST+1150);Ud.leb=m;Ud.mats.push(m);g.add(lebNetz(LB,m))}
   if(DU.p.length){const m=dunMat(),o=mesh(DU,m);o.renderOrder=.5;Ud.dun=o;Ud.mats.push(m);g.add(o)}
   {const o=teilchen(wd,q,rng);Ud.par=o.material;Ud.mats.push(o.material);g.add(o)}
   {const b=Ud.bu=BUSCH.netze({T,mkB,prism,an,mesh,colL,hg,hs,YS},wd,q);Ud.mats.push(b.voll,b.klar);for(const[m]of b.L)g.add(m)}scene3.add(g);wgrp=g;
   scene3.background=bg;scene3.fog=new T.Fog(bg,DIST+260,DIST+1150);
-  {const hc=mixc([1,1,1],WC,.3);hemi.color.setRGB(hc[0],hc[1],hc[2])}hemi.groundColor.setRGB(OUTC[0]*3+.02,OUTC[1]*3+.02,OUTC[2]*3+.02);hemi.intensity=LOOK.licht[q?1:0][0];
-  sun.color.set(SUNC[wd]);sun.intensity=LOOK.licht[q?1:0][1]}
+  LOOK.beleuchte(wd,q)}
  // Kisten, zerstoerbare Mauern, Faesser: nur neu bauen, wenn sich ihr Zustand aendert
- function buildProps(V,q){if(pgrp){freeGrp(pgrp);pgrp.userData.mats.forEach(m=>m.dispose())}
-  const wd=clamp(V.world|0,0,3),P=AP[wd],B=mkB(),D=mkB(1),WH=[1,1,1],MC=mul(mixc(colL(LOOK.boden[wd].w||P.w),colL('#c8b890'),.3),.8),blob=(x,g,z,r)=>{if(!q)for(let i=0;i<10;i++){const a0=i/10*6.2832,a1=(i+1)/10*6.2832;quad(D,[x,g+.5,z],[x+Math.cos(a1)*r,g+.5,z+Math.sin(a1)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[0,0,0,.3])}};
+ function buildProps(V,q){const kk=wsig+'|'+psig.replace(/f/g,'');let mK=null;if(pgrp){if(koP&&koK===kk)pgrp.remove(mK=koP);freeGrp(pgrp);pgrp.userData.mats.forEach(m=>m.dispose())}
+  const wd=clamp(V.world|0,0,3),P=AP[wd],B=mkB(),D=mkB(1),WH=[1,1,1],MC=mul(mixc(colL(LOOK.boden[wd].w||P.w),colL('#c8b890'),.3),.8),blob=(x,g,z,r)=>{if(!q)for(let i=0;i<10;i++){const a0=i/10*6.2832,a1=(i+1)/10*6.2832;quad(D,[x,g+.5,z],[x+Math.cos(a1)*r,g+.5,z+Math.sin(a1)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[0,0,0,.38])}};
   for(const c of V.cr)if(c.hp>0){const g=hg(c.x,c.y),z=c.y*YS,lo=c.hp<c.maxhp*.5,fl=c.flash>0,tp=fl?WH:colL(lo?'#8a5a2a':'#b07a40'),sd=fl?WH:colL(lo?'#6a4018':'#8a5a2a'),fr=fl?WH:colL(['#b08a3a','#5e463a','#5c7c98','#4a3824'][wd]);
    box(B,c.x-11,c.x+11,g,g+18,z-11,z+11,tp,sd,mul(sd,.8));box(B,c.x-11.7,c.x+11.7,g+15.4,g+18.3,z-11.7,z+11.7,fr,fr);box(B,c.x-11.7,c.x+11.7,g,g+2.6,z-11.7,z+11.7,fr,fr);if(!fl){if(wd!==2)box(B,c.x-9.4,c.x+9.4,g+18.3,g+18.9,z-9.4,z+9.4,tp,tp);if(wd===0){box(B,c.x-3,c.x+3,g+6,g+13,z-12.2,z+12.2,colL('#e8c868'),fr);prism(B,c.x+8,z+8,g+18,g+25,1.8,.5,5,colL('#d05a7a'),colL('#f0a0b4'))}else if(wd===1){for(const a of[-9.5,9.5])box(B,c.x+a-1.8,c.x+a+1.8,g,g+18.6,z-11.9,z+11.9,fr,fr);box(B,c.x-4,c.x+4,g+8,g+10,z-11.6,z+11.6,colL('#ff8a30'),colL('#e0601c'))}else if(wd===2){box(B,c.x-12,c.x+12,g+18.2,g+20.6,z-12,z+12,[.78,.88,.97],colL('#b4d4e6'));box(B,c.x-7,c.x+5,g+20.5,g+22,z-8,z+7,[.86,.94,1],[.78,.88,.97])}else{box(B,c.x-12,c.x+3,g+18.2,g+19.8,z-12,z-2,colL('#5c8a34'),colL('#3c5a20'));box(B,c.x-12.2,c.x-7,g+4,g+19,z+6,z+12.2,colL('#4d7a2a'),colL('#3c5a20'))}}blob(c.x+3,g,z+2,17)}
   for(const w of V.wl||[]){const g=hg(w.x,w.y),fr=w.hp/(w.maxhp||1),sg=w.hp<=0?0:fr>.66?3:fr>.33?2:1,x0=w.x-w.w/2,z0=(w.y-w.h/2)*YS,wx=w.w,wz=w.h*YS,ht=w.ht||26,id=w.id|0;
@@ -311,13 +331,13 @@ const A3D=(()=>{
    for(let iy=0;iy<by;iy++)for(let ix=0;ix<bx;ix++)for(let iz=0;iz<bz;iz++){const r=hs(ix*7+iy*31+id,iz*13+iy*5);
     if(sg===2?iy===by-1&&r<.5:sg===1?(iy===by-1?r<.9:iy===by-2&&r<.45):false)continue;
     const c=w.flash>0?WH:mul(MC,(.86+r*.26)*(sg===1?.8:sg===2?.9:1));box(B,x0+ix*sx+.4,x0+(ix+1)*sx-.4,g+iy*sy,g+(iy+1)*sy-.5,z0+iz*sz+.4,z0+(iz+1)*sz-.4,w.flash>0||iy<by-1?mul(c,1.18):wd===2?[.9,.96,1]:wd===3&&r>.4?colL('#5c8a34'):wd===0&&r>.7?colL('#b08a3a'):mul(c,1.18),c,mul(c,.8))}
-   if(!q)quad(D,[x0-4,g+.5,z0+wz+5],[x0+wx+4,g+.5,z0+wz+5],[x0+wx+4,g+.5,z0-3],[x0-4,g+.5,z0-3],[0,0,0,.25])}
+   if(!q)quad(D,[x0-4,g+.5,z0+wz+5],[x0+wx+4,g+.5,z0+wz+5],[x0+wx+4,g+.5,z0-3],[x0-4,g+.5,z0-3],[0,0,0,.34])}
   for(const b of V.bar||[])if(b.hp>0){const g=hg(b.x,b.y),z=b.y*YS,fl=b.flash>0,c=fl?WH:colL('#7a4426'),m=colL('#2c2c34'),w=colL('#d03018');
    prism(B,b.x,z,g,g+20,8,7.2,8,mul(c,.8),c,.39,mul(c,.7));prism(B,b.x,z,g+3,g+5.5,8.7,8.6,8,m,m,.39);prism(B,b.x,z,g+14,g+16.5,8.3,8.2,8,m,m,.39);prism(B,b.x,z,g+8,g+11.5,8.6,8.5,8,w,w,.39);prism(B,b.x,z,g+20,g+20.8,3,2.6,6,colL('#ffb040'),colL('#ffb040'));blob(b.x+2,g,z+2,13)}
-  const g=new T.Group(),lam=LOOK.stoff(),mB=mesh(B,lam),mD=mesh(D,decM);if(mB){mB.castShadow=mB.receiveShadow=q>0;g.add(mB)}if(mD){mD.renderOrder=1;g.add(mD)}g.userData.mats=[lam];scene3.add(g);pgrp=g}
+  const g=new T.Group(),lam=LOOK.stoff({satt:1.3}),mB=mesh(B,lam),mD=mesh(D,decM);koP=mK=mK||LOOK.kontur(B);koK=kk;if(mB){mB.castShadow=mB.receiveShadow=q>0;g.add(mB)}if(mK)g.add(mK);if(mD){mD.renderOrder=1;g.add(mD)}g.userData.mats=[lam];scene3.add(g);pgrp=g}
  function dyn(V,q,me){let s='';for(const c of V.cr){s+=c.hp>0?(c.hp<c.maxhp*.5?'b':'a')+(c.flash>0?'f':''):'0';if(c.flash>0)c.flash--}s+='|';
   for(const w of V.wl||[]){const fr=w.hp/(w.maxhp||1);s+=(w.hp<=0?0:fr>.66?3:fr>.33?2:1)+(w.flash>0?'f':'');if(w.flash>0)w.flash--}s+='|';
-  for(const b of V.bar||[]){s+=b.hp>0?(b.flash>0?'f':'1'):'0';if(b.flash>0)b.flash--}
+  for(const b of V.bar||[]){s+=b.hp>0?(b.flash>0?'1f':'1'):'0';if(b.flash>0)b.flash--}
   if(s!==psig){psig=s;buildProps(V,q)}
   if(wgrp&&wgrp.userData.bu)BUSCH.licht(wgrp.userData.bu,me);
   decM.opacity=.86+.14*Math.sin(tick*.08);
@@ -469,7 +489,7 @@ const A3D=(()=>{
  function* shader(q,pr){const Z=sh={offen:0,weg:[],nach:90},dep=Z.weg,seen=new Set(),B0=mkB(),D0=mkB(1),ab=()=>{Z.offen--},vor=o=>{Z.offen++;R.compileAsync(o,cam3,scene3).then(ab,ab)},all=[];
   if(!scene3.fog)scene3.fog=new T.Fog(0,DIST+260,DIST+1150);   // gehoert zu den Shader-Einstellungen; die Farbe setzt buildWorld
   quad(B0,[0,0,0],[1,0,0],[1,1,0],[0,1,0],[1,1,1]);quad(D0,[0,0,0],[1,0,0],[1,1,0],[0,1,0],[1,1,1,1]);
-  for(const m of[LOOK.stoff(),new T.MeshBasicMaterial({vertexColors:true}),new T.MeshBasicMaterial(),lebMat(),parMat()]){const o=mesh(B0,m);all.push(o);dep.push(m,o.geometry)}   // Stellvertreter fuer die Welt
+  for(const m of[LOOK.stoff(),LOOK.tusche(),new T.MeshBasicMaterial({vertexColors:true}),new T.MeshBasicMaterial(),lebMat(),parMat()]){const o=mesh(B0,m);all.push(o);dep.push(m,o.geometry)}   // Stellvertreter fuer die Welt
   const welt=all[0],D1=mesh(D0,decM),D2=mesh(D0,dunMat());dep.push(D1.geometry,D2.geometry,D2.material);all.push(D2);scene3.traverse(o=>{if(o.isMesh)all.push(o)});
   for(const o of all.concat(D1,pr)){const k=o.material.uuid;if(seen.has(k))continue;seen.add(k);vor(o);yield}
   // Die zwei Schatten-Shader (Welt, Figuren) legt Three.js sonst erst beim ersten Zeichnen an: gleiche Einstellungen nachstellen
