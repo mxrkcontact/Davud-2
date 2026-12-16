@@ -145,4 +145,4 @@ const RGEF=(()=>{
  EREIGNIS.raumgefahr=()=>{};
  {const r0=REISE.zeichne;REISE.zeichne=V=>{r0(V);if(!REISE.wechsel(V)||V.pt<118||V.pt>=172)return;ctx.save();ctx.globalAlpha=clamp((V.pt-118)/12,0,1);txt('ACHTUNG: '+R[V.world||0][REISE.raum(V.wave+1)].n,W/2,163,8,'#ffc850','center');ctx.restore()}}
  SFXE.raumwarn=()=>{tone(196,.3,'triangle',.08,.75);tone(147,.5,'triangle',.08,.7,.16);noise(.5,.14,240,.8,0,1.6)};SFXL.raumwarn=300;
- return{R,RG,A,info,neu,orte,los:i=>R[i>>2][i&3].los(),S}})();
+ return{R,RG,A,info,neu,orte,knall,los:i=>R[i>>2][i&3].los(),S}})();

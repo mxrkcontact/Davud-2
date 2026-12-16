@@ -7,6 +7,7 @@ const RUHE=(()=>{
  let mk='',ML=[];
  function neues(V,n=V.wave+1){const w=V.world||0,k=w+'|'+n;if(mk===k)return ML;mk=k;const L=[];
   if(n===2||n<20&&n%5===1&&n>1){const e=RGEF.R[w][REISE.raum(n)];L.push({a:'raum',n:e.n,d:e.d.split('.')[0]+'.',c:'#ffc850'})}
+  L.push(...WELTK.hinweise(w,n));
   if(n>1&&n%5)for(const T of Object.values(MT))if(T.cost&&!T.boss&&(T.w||0)===w&&T.from===n)L.push({a:'mob',t:T,n:T.n.toUpperCase(),d:ROT[T.ro]||(T.aoe?'Trifft alles um sich herum.':T.cost>=3.5?'Gross und stark. Weich aus!':'Kaempft aus der Naehe.'),c:ROLC[T.ro]||'#ffffff'});
   EIG.E.forEach((e,i)=>{if(e&&e.ab===n)L.push({a:'eig',i,n:e.n,d:e.d,c:e.c})});
   if(n===3)L.push({a:'elite',n:'ELITE',d:'Goldene Gegner: stark, aber viel Gold.',c:'#ffd040'});
