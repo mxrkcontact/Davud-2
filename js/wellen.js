@@ -682,7 +682,7 @@ function drawKraken(m,col){const x=m.x,y=m.y,t=m.at;ell(ctx,x,y,64,14,'rgba(10,4
  for(const sd of[-1,1]){circ(ctx,x+sd*11,y-28,6.5,OUT);circ(ctx,x+sd*11,y-28,5.6,'#ffd040');rc(ctx,x+sd*11,y-28,1.6,8,'#111')}
  ctx.strokeStyle=OUT;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-12,y-16);ctx.quadraticCurveTo(x,y-10,x+12,y-16);ctx.stroke()}
 function drawMon(m){const T=GLOOK.tier(m,MT[m.t]),alpha=m.act==='die'?Math.max(0,1-m.at/24):1;ctx.save();ctx.globalAlpha=alpha;
- if(!T.boss){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(m.x,m.y+1,T.r+2,3,0,0,7);ctx.fill()}
+ if(!T.boss&&m.act!=='pack'){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(m.x,m.y+1,T.r+2,3,0,0,7);ctx.fill()}
  ROLLE.unten(m,T);const tint=m.flash>0?'#fff':m.frz>0?'#a8dcff':m.ps&&tick%20<6?'#9aff9a':null;
  const hdf=typeof HDMON!=='undefined'&&HD.on&&(HDMON[m.t]||HDMON[T.dr]);
  if(hdf)hdf(m,T,tint);else switch(T.dr){
