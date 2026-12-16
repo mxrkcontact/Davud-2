@@ -56,6 +56,9 @@ In der Heldenwahl erklärt das Spiel jede Attacke mit einem Satz und einer klein
 ## Online (WLAN-Party)
 Einer klickt auf **Raum erstellen** und nennt den 4-stelligen Code. Der andere wählt **Raum beitreten** und gibt den Code ein. Für den Verbindungsaufbau brauchen beide kurz Internet.
 
+- **3 gegen 3:** bis zu 6 Spieler, höchstens 3 je Team. Der Host stellt zuerst auf **3 GEGEN 3** um, erst dann kommt ein vierter Gast in den Raum. Das Team wechselt man auf der eigenen Karte.
+- **Wellen:** bis zu 3 Spieler. **Duell:** genau 2.
+
 ## Kartenwahl (alle Modi)
 Nach der Heldenwahl kommt in jedem Modus die Kartenwahl, auch im Duell: **Atlantis**, **Aschenreich**, **Eiskrone**, **Totenwald** oder **ZUFALL**. Bei ZUFALL wird die Karte erst beim Start ausgelost. Online wählt der Host, die Gäste sehen live, welche Karte er markiert, und alle spielen auf derselben.
 
@@ -157,7 +160,7 @@ Max. 4 Bauten pro Spieler. Die Preise sind Startpreise und steigen mit der Welle
 Level 5, 10, 17 und 23, jeweils 2 Wege. Im Duell kann man unter **ENTWICKLUNGEN: AN** die Stufe und Form wählen.
 
 ## 3 gegen 3
-Im Menü **3 GEGEN 3 (BOTS)** oder online in der Party (Host: MODUS → 3 GEG. 3). Freie Plätze füllen Bots auf.
+Im Menü **3 GEGEN 3 (BOTS)** oder online in der Party mit bis zu 6 Spielern (Host: MODUS → 3 GEG. 3). Freie Plätze füllen Bots auf.
 - **Kristalle (voreingestellt):** In der Mitte springen Kristalle heraus. Wer umfällt, verliert seine. Hält ein Team mindestens 10 und mehr als der Gegner, läuft ein Countdown von 15 Sekunden. Ist er um, hat es gewonnen.
 - **Team-Deathmatch:** erstes Team mit 30 Kills
 - **Capture the Princess:** feindliche Prinzessin 3x in die eigene Basis bringen (die eigene muss dabei zuhause sein)
