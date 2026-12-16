@@ -144,7 +144,7 @@ function symbol(k,x,y,c,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.li
  ctx.restore()}
 
 // ---------------------------------------------------------- HAUPTMENUE: sechs Tafeln, zwei Reihen
-const MENU=[['WELLEN SOLO','wellen','Allein gegen Wellen, Bosse und Upgrades.'],['ONLINE-PARTY','party','Bis zu 3 Spieler: Wellen, Duell, 3 gegen 3.'],['3 GEGEN 3','team','Mit Bots: drei Spielarten, auch in 3D.'],
+const MENU=[['WELLEN SOLO','wellen','Allein gegen Wellen und Bosse, mit Karten.'],['ONLINE-PARTY','party','Bis zu 3 Spieler: Wellen, Duell, 3 gegen 3.'],['3 GEGEN 3','team','Mit Bots: drei Spielarten, auch in 3D.'],
  ['DUELL GEGEN CPU','cpu','Eins gegen eins gegen den Computer.'],['DUELL ZU ZWEIT','duell','Zwei Spieler an einer Tastatur.'],['STEUERUNG','tasten','Alle Tasten, nach Modus sortiert.']];
 const MTW=150,MTH=26,MTX=i=>W/2-231+(i%3)*156,MTY=i=>184+(i/3|0)*30;
 const ECKE={mus:()=>[W+OX-26,4],voll:()=>[-OX+4,4]};   // runde Knoepfe oben: Musik rechts, Vollbild links (je 22x20)
@@ -197,7 +197,7 @@ function drawOnline(){uiBG(.6);titel('ONLINE-PARTY');
 // ---------------------------------------------------------- STEUERUNG, nach Modus gegliedert
 let ci_=0;const CTAB=['WELLEN','3 GEGEN 3','DUELL','HANDY'],CTX=i=>W/2-230+i*116;
 const CT=[
- [[['W','A','S','D'],'Laufen'],[['F'],'Angriff'],[['G'],'Schwerer Angriff'],[['H'],'Spezial'],[['J'],'Spezial 2'],[['LEER'],'Dash (2x Richtung)'],[['B'],'Bauen, dann 1-4'],[['1','2','3'],'Upgrade waehlen']],
+ [[['W','A','S','D'],'Laufen'],[['F'],'Angriff'],[['G'],'Schwerer Angriff'],[['H'],'Spezial'],[['J'],'Spezial 2'],[['LEER'],'Dash (2x Richtung)'],[['B'],'Bauen, dann 1-4'],[['1','2','3'],'Karte waehlen']],
  [[['W','A','S','D'],'Laufen'],[['F'],'Angriff'],[['G'],'Schwerer Angriff'],[['H'],'Spezial'],[['J'],'Spezial 2'],[['R'],'ULTIMATE bei 100%'],[['LEER'],'Dash (2x Richtung)'],[['B'],'Item aufstellen'],[['1','2'],'Entwicklung']]];
 const CDU=[['Laufen',['A','D'],['<','>']],['Springen',['W'],['HOCH']],['Blocken',['S'],['RUNTER']],['Leicht',['F'],[',']],['Schwer',['G'],['.']],['Spezial',['H'],['-']],['Ultimate',['J'],['SHIFT R.']]];
 // Schlaege in Wellen und 3 gegen 3 (Werte: KF in kampf.js)

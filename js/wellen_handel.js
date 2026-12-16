@@ -1,7 +1,7 @@
 // Fallen Thrones - Wellen: Haendler, Turm-Stufen, Upgrade-Kombinationen
 // wellen.js ruft die Teile an festen Stellen auf (hitMon, killMon, updTowers, waveClear ...). Im 3 gegen 3 ist alles davon aus.
 // ---------------------------------------------------------- PREISE: steigen mit der Welle, damit Muenzen bis zum Schluss zaehlen
-const PREIS={bau:w=>1+(w-1)*.12,stufe:[0,2.2,4.5],ware:w=>50+w*16+w*w*.6,neu:w=>18+w*5,team:()=>[1,1,.75,.6][Wv.np||1]}   // team: Kills teilen sich auf, darum ist die Ware zu zweit und dritt billiger;
+const PREIS={bau:w=>1+(w-1)*.12,stufe:[0,2.2,4.5],ware:w=>45+w*13+w*w*.4,neu:w=>15+w*4,team:()=>[1,1,.75,.6][Wv.np||1]}   // team: Kills teilen sich auf, darum ist die Ware zu zweit und dritt billiger;
 const rund=v=>v<100?Math.round(v):Math.round(v/5)*5;
 const bauPreis=k=>rund(TWD0[k]*PREIS.bau(Wv?Wv.wave||1:1)),TWD0={};
 const petVon=p=>Wv&&p?Wv.al.find(a=>a.kind==='pet'&&a.o===p.slot&&a.act!=='die'):null;
@@ -16,7 +16,7 @@ const turmK=t=>STUFE.dmg[(t.lv||1)-1]*(Wv.arena||!Wv.P[t.o]||!Wv.P[t.o].it?1:1+.
 // Was kann p hier ausbauen? Naechster eigener Bau in Reichweite: Stufe hoch, auf Stufe 3 reparieren
 function ausbauZiel(p){if(!Wv||Wv.arena||!p||p.down||p.gone)return null;let t=null,bd=40;for(const o of Wv.tw)if(o.o===p.slot){const d=dist(o,p);if(d<bd){bd=d;t=o}}if(!t)return null;const lv=t.lv||1,k=t.ty||'arrow';
  if(lv<3)return{t,c:stufPreis(k,lv),n:TWD[k].n+' '+STN[lv+1],l:'AUSBAU '+STN[lv+1]};if(t.hp<t.maxhp*.9)return{t,c:rund(TWD0[k]*.8*PREIS.bau(Wv.wave)),n:'REPARIEREN',l:'REPARIEREN',rep:1};return{t,c:0,n:'VOLL AUSGEBAUT',l:'VOLL',voll:1}}
-function ausbau(p){const z=ausbauZiel(p),no=v=>ev({k:'num',x:p.x,y:p.y-56,v,c:'#ff9090'});if(!z)return p&&!p.down&&no('KEIN BAU IN DER NAEHE');if(z.voll)return no('VOLL AUSGEBAUT');if(p.coins<z.c)return no('BRAUCHE '+z.c+'$');p.coins-=z.c;const t=z.t;
+function ausbau(p){if(Wv&&!Wv.arena&&Wv.phase!=='break')return;const z=ausbauZiel(p),no=v=>ev({k:'num',x:p.x,y:p.y-56,v,c:'#ff9090'});if(!z)return p&&!p.down&&no('KEIN BAU IN DER NAEHE');if(z.voll)return no('VOLL AUSGEBAUT');if(p.coins<z.c)return no('BRAUCHE '+z.c+'$');p.coins-=z.c;const t=z.t;
  if(z.rep){t.hp=t.maxhp;ev({k:'heal',x:t.x,y:t.y-24,c:'#ffd040'})}
  else{t.lv=(t.lv||1)+1;t.maxhp=Math.round(TWD[t.ty||'arrow'].hp*STUFE.hp[t.lv-1]);t.hp=t.maxhp;ev({k:'num',x:t.x,y:t.y-78,v:'STUFE '+STN[t.lv]+'!',c:'#ffd040',b:true});ev({k:'ring',x:t.x,y:t.y,r:34+t.lv*10,c:'#ffd040'});ev({k:'puff',x:t.x,y:t.y-20,c:'#ffe080',n:26})}
  t.bl=40;ev({k:'sfx',s:'build'});ev({k:'sfx',s:'kauf'})}
@@ -38,19 +38,15 @@ function petAusbau(p,a){const c=petPreis(p),no=v=>ev({k:'num',x:p.x,y:p.y-56,v,c
 // Feuerfleck am Boden (Moerser Stufe 3, Kombination FEUERSPUR): r Radius
 function glut(o,x,y,r,dmg,z=110){if(Wv.proj.length<130)Wv.proj.push({t:'glut',x,y,vx:0,vy:0,age:110-z,o,r,dmg})}
 
-// ---------------------------------------------------------- KOMBINATIONEN: zwei bestimmte Upgrades ergeben zusammen einen eigenen Effekt
+// ---------------------------------------------------------- KOMBINATIONEN: zwei bestimmte Karten ergeben zusammen einen eigenen Effekt
+// Sieben Paare: jede normale Karte hat genau einen Partner
 const KOMBI=[{k:'splitter',a:'frost',b:'boom',n:'EISSPLITTER',c:'#bff4ff',d:'Gefrorene Gegner zerspringen in Eissplitter.'},
- {k:'giftwolke',a:'poison',b:'boom',n:'GIFTWOLKE',c:'#7dff5a',d:'Vergiftete Gegner hinterlassen eine Giftwolke.'},
- {k:'gewitter',a:'light',b:'crit',n:'GEWITTERKRIT',c:'#9fd8ff',d:'Jeder Krit schickt eine starke Blitzkette los.'},
- {k:'durst',a:'ls',b:'crit',n:'BLUTDURST',c:'#ff4060',d:'Krits heilen dich und geben kurz +25% Schaden.'},
- {k:'spur',a:'aura',b:'dashd',n:'FEUERSPUR',c:'#ff7a20',d:'Dein Dash hinterlaesst brennenden Boden.'},
- {k:'stachel',a:'thorns',b:'armor',n:'STACHELPANZER',c:'#c0d870',d:'Wirst du getroffen, schiessen Stacheln heraus.'},
- {k:'eisring',a:'orbit',b:'frost',n:'EISKLINGEN',c:'#d8f6ff',d:'Die Klingen frieren ein und treffen doppelt hart.'},
+ {k:'giftwolke',a:'poison',b:'orbit',n:'GIFTWOLKE',c:'#7dff5a',d:'Die Klingen vergiften. Vergiftete hinterlassen eine Giftwolke.'},
  {k:'falke',a:'falcon',b:'light',n:'STURMFALKE',c:'#7fffd4',d:'Jeder Falke loest eine Blitzkette aus.'},
- {k:'schatten',a:'shade',b:'poison',n:'SCHATTENGIFT',c:'#b070ff',d:'Schatten vergiften und schlagen doppelt hart.'},
- {k:'henker',a:'exec',b:'coin',n:'HENKERSLOHN',c:'#ffd040',d:'Hingerichtete Gegner geben 4x Muenzen.'},
- {k:'quelle',a:'guard',b:'regen',n:'LICHTQUELLE',c:'#fff0a0',d:'Unter dem Schutzschild heilst du sehr schnell.'},
- {k:'sturm',a:'double',b:'as',n:'KLINGENSTURM',c:'#ffe0a0',d:'Jeder 8. Treffer schlaegt alles um dich herum.'}];
+ {k:'durst',a:'ls',b:'crit',n:'BLUTDURST',c:'#ff8a9a',d:'Krits heilen dich und geben kurz +25% Schaden.'},
+ {k:'spur',a:'aura',b:'dashd',n:'FEUERSPUR',c:'#ff7a20',d:'Dein Dash hinterlaesst brennenden Boden.'},
+ {k:'stachel',a:'armor',b:'hp',n:'STACHELPANZER',c:'#c0d870',d:'Wirst du getroffen, schiessen Stacheln heraus.'},
+ {k:'sturm',a:'dmg',b:'as',n:'KLINGENSTURM',c:'#ffe0a0',d:'Jeder 8. Treffer schlaegt alles um dich herum.'}];
 const hatK=(p,k)=>!!(p&&p.kb&&p.kb.includes(k)),upgVon=k=>UPG.find(u=>u.k===k);
 let KAN=null,kanQ=[]; // KAN: laufende Ansage, kanQ: naechste
 function kombiPruef(p){if(!p.kb)p.kb=[];KOMBI.forEach(K=>{if(p.kb.includes(K.k)||!p.stk[K.a]||!p.stk[K.b])return;p.kb.push(K.k);ev({k:'kombi',s:p.slot,i:K.k});ev({k:'ring',x:p.x,y:p.y,r:70,c:K.c});ev({k:'puff',x:p.x,y:p.y-14,c:K.c,n:34});ev({k:'num',x:p.x,y:p.y-74,v:K.n+'!',c:K.c,b:true});ev({k:'sfx',s:'kombi'})})}
@@ -72,14 +68,14 @@ const WARE=[{k:'kelch',n:'BLUTKELCH',d:'Unter 40% Leben: +60% Schaden',c:'#ff406
  {k:'schmied',n:'FELDSCHMIEDE',d:'Bauten: +50% Schaden, heilen sich',c:'#d0a060',p:1.1},{k:'herz',n:'ZWEITES HERZ',d:'+35% Leben und voll geheilt',c:'#ff7a9a',p:1.2},
  {k:'uhr',n:'SANDUHR',d:'Jeder Kill laedt beide Spezial auf',c:'#f0d080',p:1},{k:'hammer',n:'DONNERHAMMER',d:'Jeder 6. Treffer ruft einen Blitz',c:'#9fb8ff',p:1.2},
  {k:'fackel',n:'SEELENFACKEL',d:'Jeder Kill heilt 2% Leben',c:'#b070ff',p:1.1},{k:'krone',n:'FROSTKRONE',d:'Friert alle 8s alles um dich ein',c:'#d8f6ff',p:1.1},
- {k:'trommel',n:'KRIEGSTROMMEL',d:'Ganzes Team: +15% Schaden',c:'#ff9a40',p:1.3},{k:'feder',n:'PHOENIXFEDER',d:'Einmal wieder auferstehen',c:'#ffb020',p:1.4},{k:'buch',n:'ALTES BUCH',d:'Sofort 2 epische Upgrades',c:'#c060ff',p:1.3}];
+ {k:'trommel',n:'KRIEGSTROMMEL',d:'Ganzes Team: +15% Schaden',c:'#ff9a40',p:1.3},{k:'feder',n:'PHOENIXFEDER',d:'Einmal wieder auferstehen',c:'#ffb020',p:1.4},{k:'buch',n:'ALTES BUCH',d:'Sofort 2 epische Karten',c:'#c060ff',p:1.3}];
 const HANDEL=(()=>{let wahl=0,auf=0;
- const da=n=>n%5===4,hat=(p,k)=>p&&p.it&&p.it[k]||0;                                                       // vor jedem Boss
+ const da=n=>n%5===0,hat=(p,k)=>p&&p.it&&p.it[k]||0;                                                       // nach jedem Boss
  const preis=(p,i)=>{const D=WARE[i];return rund(PREIS.ware(Wv.wave)*PREIS.team()*D.p*(1+.5*hat(p,D.k)))},neuPreis=p=>rund(PREIS.neu(Wv.wave)*PREIS.team()*(1+(p.sh?p.sh.r:0)));
  const ziehe=p=>[...WARE.keys()].filter(i=>hat(p,WARE[i].k)<2).sort(()=>Math.random()-.5).slice(0,3);
  function neu(V){for(const p of V.P)if(p)p.sh=da(V.wave)&&!p.gone?{a:ziehe(p),b:[0,0,0],r:0,z:0}:0;if(da(V.wave)){V.bsub='DER HAENDLER IST DA!';ev({k:'sfx',s:'haendler'})}}
  const offen=p=>!!(p.sh&&!p.sh.z);
- function kauf(p,j){const V=Wv;if(!V||V.phase!=='break'||!p||p.gone||!p.sh||p.sh.z)return false;const S=p.sh;if(j===4){S.z=1;return true}
+ function kauf(p,j){const V=Wv;if(!V||V.phase!=='break'||!p||p.gone||!p.sh||p.sh.z)return false;const S=p.sh;if(j===4||j===5&&V.rk){S.z=1;RISK.stimme(p.slot,j===5?2:1);return true}   // 4 normal weiter, 5 mit Risiko
   if(j===3){const c=neuPreis(p);if(p.coins<c)return false;p.coins-=c;S.r++;S.a=ziehe(p);S.b=[0,0,0];ev({k:'sfx',s:'kauf'});return true}
   if(!(j>=0&&j<3)||S.b[j]||S.a[j]==null)return false;const i=S.a[j],D=WARE[i],c=preis(p,i);if(p.coins<c)return false;p.coins-=c;S.b[j]=1;p.it=p.it||{};p.it[D.k]=(p.it[D.k]||0)+1;
   if(D.k==='herz'){p.st.hp*=1.35;recalcHP(p);p.hp=p.maxhp}else if(D.k==='stiefel')p.st.spd*=1.12;else if(D.k==='feder')p.st.phoenix++;
@@ -90,7 +86,7 @@ const HANDEL=(()=>{let wahl=0,auf=0;
  function treffer(p,m,crit){ // nach einem direkten Treffer (keine Kettentreffer)
   const h=hat(p,'hammer');if(h&&++p.haN>=6){p.haN=0;for(const o of Wv.M)if(o!==m&&o.act!=='die'&&dist(o,m)<46)hitMon(p,o,20*h,{chain:true,kb:2,sx:m.x,sy:m.y,col:'#9fb8ff'});ev({k:'zap',p:[[m.x+rnd(-12,12),m.y-110],[m.x,m.y-T0(m)]],c:'#9fb8ff'});ev({k:'ring',x:m.x,y:m.y,r:46,c:'#9fb8ff'});ev({k:'sfx',s:'zap'});if(m.act!=='die'&&m.hp>0)hitMon(p,m,30*h,{chain:true,col:'#9fb8ff'})}
   if(hatK(p,'sturm')&&++p.ksN>=8){p.ksN=0;for(const o of Wv.M)if(o.act!=='die'&&dist(o,p)<58+MT[o.t].r)hitMon(p,o,18,{chain:true,kb:3,col:'#ffe0a0'});ev({k:'arc',x:p.x,y:p.y-14,a:p.aim||0,r:62,w:3.1,c:'#ffe0a0'});ev({k:'sfx',s:'swing'})}
-  if(crit){if(hatK(p,'gewitter'))chainLight(p,m,2.2);if(hatK(p,'durst')){p.bdT=120;if(!(p.bdC>Wv.frame)){p.bdC=Wv.frame+18;p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.025);ev({k:'heal',x:p.x,y:p.y-24,c:'#ff5070'})}}}}
+  if(crit){if(hatK(p,'durst')){p.bdT=120;if(!(p.bdC>Wv.frame)){p.bdC=Wv.frame+18;p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.025);ev({k:'heal',x:p.x,y:p.y-24,c:'#ff5070'})}}}}
  function tod(p,m,gift,frz){const V=Wv;if(V.arena)return;const u=hat(p,'uhr'),f=hat(p,'fackel');if(u){p.cd=Math.max(0,p.cd-28*u);if(p.cd2>0)p.cd2=Math.max(0,p.cd2-28*u)}if(f)p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.02*f);
   if(hatK(p,'splitter')&&frz>0&&V.proj.length<110){const a0=Math.random()*6.28;for(let i=0;i<6;i++){const a=a0+i*Math.PI/3;V.proj.push({t:'ice',sp:1,x:m.x,y:m.y,vx:Math.cos(a)*4.4,vy:Math.sin(a)*3.5,dmg:13+V.wave*1.1,o:p.slot,age:68,frz:45,hs:[m.id]})}ev({k:'puff',x:m.x,y:m.y-12,c:'#e0faff',n:16});ev({k:'sfx',s:'freeze'})}
   if(hatK(p,'giftwolke')&&gift&&V.proj.length<110)V.proj.push({t:'gift',x:m.x,y:m.y,vx:0,vy:0,age:0,o:p.slot,r:36,dmg:5+V.wave*.7})}
@@ -98,30 +94,37 @@ const HANDEL=(()=>{let wahl=0,auf=0;
  function tickW(V){for(const p of V.P){if(!p||p.gone||p.down)continue;if(p.bdT>0)p.bdT--;if(p.stC>0)p.stC--;
    if(hat(p,'stiefel')&&p.dcd>0&&V.frame%2===0)p.dcd--;
    if(hatK(p,'spur')&&p.dash>0&&p.dash%4===0)glut(p.slot,p.x,p.y,24,p.st.aura*.5+6+V.wave*.5);
-   if(hatK(p,'quelle')&&p.shield>0)p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.0007);
    if(hat(p,'spiegel')&&!p.spR&&++p.spT>=420/hat(p,'spiegel')){p.spT=0;p.spR=1;ev({k:'ring',x:p.x,y:p.y,r:24,c:'#9fd8ff'})}
    const k=hat(p,'krone');if(k&&V.phase==='fight'&&++p.krT>=480/k){p.krT=0;let n=0;for(const m of V.M)if(m.act!=='die'&&dist(p,m)<84+MT[m.t].r){hitMon(p,m,12,{chain:true,frz:90,col:'#d8f6ff'});n++}if(n){ev({k:'ring',x:p.x,y:p.y,r:84,c:'#d8f6ff'});ev({k:'puff',x:p.x,y:p.y-12,c:'#d8f6ff',n:24});ev({k:'sfx',s:'freeze'})}else p.krT=440}}
   for(const t of V.tw){const s=hat(V.P[t.o],'schmied');if(s&&t.hp<t.maxhp)t.hp=Math.min(t.maxhp,t.hp+t.maxhp*.0004*s)}}
  // Treffer auf den Helden: Spiegelschild haelt ihn ab, Stachelpanzer schlaegt zurueck
  {const h0=hurtP;hurtP=function(p,dmg,src){if(!Wv||Wv.arena||!p||p.inv>0||p.down||p.gone)return h0(p,dmg,src);
    if(p.spR){p.spR=0;p.spT=0;p.inv=20;ev({k:'ring',x:p.x,y:p.y,r:34,c:'#9fd8ff'});ev({k:'spark',x:p.x,y:p.y-22,c:'#cfefff'});ev({k:'num',x:p.x,y:p.y-50,v:'ABGEWEHRT',c:'#9fd8ff'});ev({k:'sfx',s:'block'});return}
-   const hp=p.hp,r=h0(p,dmg,src);if(p.hp<hp&&hatK(p,'stachel')&&!(p.stC>0)){p.stC=30;ev({k:'ring',x:p.x,y:p.y,r:54,c:'#c0d870'});ev({k:'arc',x:p.x,y:p.y-12,a:0,r:54,w:3.1,c:'#e0f0a0'});ev({k:'sfx',s:'swing'});for(const m of Wv.M)if(m.act!=='die'&&dist(p,m)<54+MT[m.t].r)hitMon(p,m,14+p.st.thorns*20,{chain:true,kb:4,col:'#c0d870'})}return r}}
+   const hp=p.hp,r=h0(p,dmg,src);if(p.hp<hp&&hatK(p,'stachel')&&!(p.stC>0)){p.stC=30;ev({k:'ring',x:p.x,y:p.y,r:54,c:'#c0d870'});ev({k:'arc',x:p.x,y:p.y-12,a:0,r:54,w:3.1,c:'#e0f0a0'});ev({k:'sfx',s:'swing'});for(const m of Wv.M)if(m.act!=='die'&&dist(p,m)<54+MT[m.t].r)hitMon(p,m,24+Wv.wave*2,{chain:true,kb:4,col:'#c0d870'})}return r}}
  // ------- Fenster
- const ov=()=>{if(scene!=='waves'||!Wv||Wv.phase!=='break'||evoOverlay()||upgOverlay()||RISK.ov())return false;const p=Wv.P[mySlot()];return!!(p&&!p.gone&&p.sh&&!p.sh.z&&Wv.lkH!==Wv.wave)};
- const X=i=>44+i*136,KY=62,KH=128,BT=[[86,214,150,20],[244,214,150,20]];
- function tu(j){if(j===4)Wv.lkH=Wv.wave;const p=Wv.P[mySlot()];if(NET.role==='guest'){const c=j===3?neuPreis(p):j<3&&p.sh.a[j]!=null?preis(p,p.sh.a[j]):0;sfx(p.coins>=c&&!(j<3&&p.sh.b[j])?'select':'block');sendHost({t:'kf',i:j})}else if(!kauf(p,j))sfx('block');else if(j===4)sfx('select')}
- function step(){if(!ov()){auf=0;wahl=0;return false}if(++auf<14)return true;
-  if(anyP(['KeyA','ArrowLeft'])){wahl=wahl>2?7-wahl:(wahl+2)%3;sfx('tick')}if(anyP(['KeyD','ArrowRight'])){wahl=wahl>2?7-wahl:(wahl+1)%3;sfx('tick')}if(anyP(['KeyS','ArrowDown'])&&wahl<3){wahl=wahl<1?3:4;sfx('tick')}if(anyP(['KeyW','ArrowUp'])&&wahl>2){wahl=wahl===3?0:2;sfx('tick')}
-  let j=-1;['Digit1','Digit2','Digit3','Digit4','Digit5'].forEach((k,i)=>{if(pressed.has(k))j=i});if(anyP(['KeyF','Enter','Space']))j=wahl;
-  for(let i=0;i<3;i++)if(inR(X(i),KY,116,KH)){if(mouse.moved)wahl=i;if(mouse.click)j=i}BT.forEach((b,i)=>{if(inR(...b)){if(mouse.moved)wahl=3+i;if(mouse.click)j=3+i}});
+ const ov=()=>{if(scene!=='waves'||!Wv||Wv.phase!=='break'||Wv.pt<PAUSW.DA||REISE.zu(Wv)||evoOverlay()||upgOverlay())return false;const p=Wv.P[mySlot()];return!!(p&&!p.gone&&p.sh&&!p.sh.z&&Wv.lkH!==Wv.wave)};
+ // Ein Bild fuer die ganze Boss-Pause: oben drei Waren, unten geht es weiter, normal oder mit Risiko
+ const X=i=>44+i*136,KY=52,KH=122,NEU=[165,179,150,15],UN=[[42,199,194,51],[244,199,194,51]],rk=()=>!!Wv.rk&&!Wv.rk.v[mySlot()];
+ function tu(j){if(j>3)Wv.lkH=Wv.wave;const p=Wv.P[mySlot()];if(NET.role==='guest'){const c=j===3?neuPreis(p):j<3&&p.sh.a[j]!=null?preis(p,p.sh.a[j]):0;sfx(p.coins>=c&&!(j<3&&p.sh.b[j])?'select':'block');sendHost({t:'kf',i:j})}else if(!kauf(p,j))sfx('block');else if(j>3)sfx('select')}
+ function step(){if(!ov()){auf=0;wahl=0;return false}if(++auf<14)return true;const R=rk(),z=wahl;
+  if(anyP(['KeyA','ArrowLeft']))wahl=wahl<3?(wahl+2)%3:wahl===5?4:wahl===4&&R?5:wahl;if(anyP(['KeyD','ArrowRight']))wahl=wahl<3?(wahl+1)%3:wahl===4&&R?5:wahl===5?4:wahl;if(anyP(['KeyS','ArrowDown']))wahl=wahl<3?3:wahl===3?4:wahl;if(anyP(['KeyW','ArrowUp']))wahl=wahl>3?3:wahl===3?1:wahl;if(wahl!==z)sfx('tick');
+  let j=-1;['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6'].forEach((k,i)=>{if(pressed.has(k)&&(i<5||R))j=i});if(anyP(['KeyF','Enter','Space']))j=wahl;
+  for(let i=0;i<3;i++)if(inR(X(i),KY,116,KH)){if(mouse.moved)wahl=i;if(mouse.click)j=i}[NEU,...UN].forEach((b,i)=>{if((i<2||R)&&inR(...b)){if(mouse.moved)wahl=3+i;if(mouse.click)j=3+i}});
   if(j>=0)tu(j);return true}
- function draw(){const V=Wv,p=V.P[mySlot()],S=p.sh;ctx.fillStyle='rgba(10,8,4,.82)';ctx.fillRect(-OX,0,CW,H);
-  txt('DER HAENDLER',W/2,17,16,'#f0d080','center');txt('Seltene Ware, nur in dieser Pause. Noch '+Math.max(0,Math.ceil((V.bt-V.pt)/60))+'s',W/2,36,8,'#c8b890','center');circ(ctx,W/2-34,51,4.5,'#b08a1a');circ(ctx,W/2-34,51,3.4,'#ffd040');txt(String(p.coins),W/2-25,47,8,'#ffd040');
+ function draw(){const V=Wv,p=V.P[mySlot()],S=p.sh;ctx.fillStyle='rgba(10,8,4,.84)';ctx.fillRect(-OX,0,CW,H);
+  txt('DER HAENDLER',W/2,9,16,'#f0d080','center');txt('Er kommt nach jedem Boss. Noch '+Math.max(0,Math.ceil((V.bt-V.pt)/60))+'s',W/2,30,8,'#c8b890','center');circ(ctx,372,17,4.5,'#b08a1a');circ(ctx,372,17,3.4,'#ffd040');txt(String(p.coins),381,13,8,'#ffd040');
   for(let j=0;j<3;j++){const i=S.a[j],x=X(j),hv=j===wahl,y=KY-(hv?3:0);if(i==null)continue;const D=WARE[i],c=preis(p,i),weg=S.b[j],ok=p.coins>=c,n=hat(p,D.k);
    if(!weg){ctx.save();ctx.globalAlpha=.22+.12*Math.sin(tick*.1+j);ctx.fillStyle=D.c;ctx.fillRect(x-5,y-5,126,KH+10);ctx.restore()}ctx.fillStyle=hv?'#f0d080':weg?'#4a4436':D.c;ctx.fillRect(x-2,y-2,120,KH+4);ctx.fillStyle=hv?'#2a2110':'#17120a';ctx.fillRect(x,y,116,KH);
-   ctx.save();ctx.globalAlpha=weg?.3:1;circ(ctx,x+58,y+26,18,shade(D.c,-.65));ware(D.k,x+58,y+26,D.c);ANZ.zeile(D.n,x+58,y+50,108,'#ffffff');ANZ.zeilen(D.d,x+58,y+64,112,4,10,'#d8ccb0');ctx.restore();
-   ctx.fillStyle=weg?'#1e3a24':ok?'#4a3a10':'#3a1414';ctx.fillRect(x+4,y+KH-20,108,16);txt(weg?'GEKAUFT':c+'$',x+58,y+KH-16,8,weg?'#7dff9a':ok?'#ffd040':'#ff8080','center');if(n&&!weg)txt('HAST '+n+'x',x+58,y+5,6,'#7dff9a','center')}
-  const r=neuPreis(p);btn(...BT[0],'ANDERE WARE '+r+'$',wahl===3,p.coins<r);btn(...BT[1],'WEITER',wahl===4);txt(TOUCH.on?'Tippen zum Kaufen':'1 2 3 kaufen - 4 andere Ware - 5 weiter',W/2,241,8,'#a89870','center')}
+   ctx.save();ctx.globalAlpha=weg?.3:1;circ(ctx,x+58,y+25,18,shade(D.c,-.65));ware(D.k,x+58,y+25,D.c);ANZ.zeile(D.n,x+58,y+48,108,'#ffffff');ANZ.zeilen(D.d,x+58,y+61,112,4,10,'#d8ccb0');ctx.restore();
+   ctx.fillStyle=weg?'#1e3a24':ok?'#4a3a10':'#3a1414';ctx.fillRect(x+4,y+KH-20,108,16);txt(weg?'GEKAUFT':c+'$',x+58,y+KH-16,8,weg?'#7dff9a':ok?'#ffd040':'#ff8080','center');if(n&&!weg)txt('HAST '+n+'x',x+58,y+4,6,'#7dff9a','center')}
+  const r=neuPreis(p);btn(...NEU,'ANDERE WARE '+r+'$',wahl===3,p.coins<r);
+  const R=rk()?RISKL[V.rk.k]:null,[a,b]=R?UN:[[W/2-97,199,194,51]],N=V.P.filter(q=>q&&!q.gone);
+  const feld=([x,y,w,h],c,hv,bg)=>{ctx.fillStyle=hv?'#f0d080':c;ctx.fillRect(x-1.5,y-1.5,w+3,h+3);ctx.fillStyle=bg;ctx.fillRect(x,y,w,h)};
+  feld(a,'#7ab0c0',wahl===4,wahl===4?'#12303e':'#0a1c28');txt('WEITER',a[0]+a[2]/2,a[1]+(R?7:17),16,'#ffffff','center');
+  if(R){ANZ.zeile('Welle '+(V.wave+1)+' ganz normal',a[0]+a[2]/2,a[1]+31,a[2]-10,'#a8c4d0');feld(b,R.c,wahl===5,wahl===5?'#2c1018':'#1c0a12');RISK.symbol(V.rk.k,b[0]+17,b[1]+20,R.c);ANZ.zeile('RISIKO: '+R.n,b[0]+35,b[1]+5,b[2]-39,R.c,'left');ANZ.zeile(R.d,b[0]+35,b[1]+18,b[2]-39,'#e8e0e4','left');
+   ctx.fillStyle='rgba(255,208,64,.16)';ctx.fillRect(b[0]+2,b[1]+35,b[2]-4,14);ANZ.zeile('LOHN: '+RISK.bonus(V.wave+1,p)+'$ + SELTENE KARTE',b[0]+b[2]/2,b[1]+38,b[2]-10,'#ffe9a0');
+   if(N.length>1)N.forEach(q=>{const v=V.rk.v[q.slot];if(v){const B=v===2?b:a;circ(ctx,B[0]+B[2]-8-q.slot*12,B[1]-1,5,'#000');circ(ctx,B[0]+B[2]-8-q.slot*12,B[1]-1,4,PCOL[q.slot])}})}
+  txt(R&&N.length>1?'Risiko nur, wenn die Mehrheit es will.':TOUCH.on?'Tippen zum Kaufen':'1 2 3 kaufen - 4 andere Ware - 5 weiter'+(R?' - 6 Risiko':''),W/2,257,8,'#a89870','center')}
  // Zeichen der Waren, auch klein in der Leiste (k = Groesse)
  function ware(w,x,y,c,k=1){ctx.save();ctx.translate(x,y);ctx.scale(k,k);const P2=(a,q)=>poly(ctx,a.map(([u,v])=>({x:u,y:v})),q),d=shade(c,-.4);switch(w){
   case'kelch':P2([[-8,-9],[8,-9],[5,1],[-5,1]],c);rc(ctx,0,4,2.4,7,d);rc(ctx,0,9,11,2.6,c);ell(ctx,0,-9,8,2.2,'#8a0c1c');break;case'spiegel':P2([[-9,-9],[9,-9],[8,3],[0,11],[-8,3]],c);P2([[-6,-6],[0,-6],[-5,4]],'#ffffff');break;
@@ -133,8 +136,8 @@ const HANDEL=(()=>{let wahl=0,auf=0;
   default:rc(ctx,0,0,17,20,d);rc(ctx,1,0,14,18,c);rc(ctx,1,-3,8,1.8,'#ffffff');rc(ctx,1,1,8,1.8,'#ffffff')}ctx.restore()}
  // Er steht in der Pause oben in der Mitte mit seinem Karren
  const HC={scale:.95,helm:'hood',weapon:'staff',col:'#6a3a8a',leg:'#2a1a3a',acc:'#ffd040',pa:2.6,sex:'m',cape:'#3a1a5a'};
- const steht=V=>V.phase==='break'&&da(V.wave);
- function figurZ(){const x=240,y=118;ell(ctx,x+26,y+1,24,5,'rgba(0,0,0,.35)');rc(ctx,x+28,y-12,34,14,'#6a4826');rc(ctx,x+28,y-18,36,3,'#8a6234');for(const s of[16,40]){circ(ctx,x+s,y-3,5,OUT);circ(ctx,x+s,y-3,3.6,'#a07a44');circ(ctx,x+s,y-3,1.2,OUT)}
+ const steht=V=>V.phase==='break'&&da(V.wave)&&V.pt>=102;   // erst im neuen Raum
+ function figurZ(){const x=176,y=118;ell(ctx,x+26,y+1,24,5,'rgba(0,0,0,.35)');rc(ctx,x+28,y-12,34,14,'#6a4826');rc(ctx,x+28,y-18,36,3,'#8a6234');for(const s of[16,40]){circ(ctx,x+s,y-3,5,OUT);circ(ctx,x+s,y-3,3.6,'#a07a44');circ(ctx,x+s,y-3,1.2,OUT)}
   [['#ff4060',16],['#9fd8ff',24],['#ffd040',32],['#7dff9a',40]].forEach(([c,s])=>{circ(ctx,x+s,y-22,3.4,c);circ(ctx,x+s-1,y-23,1,'#ffffff')});rc(ctx,x+12,y-30,1.6,28,'#5a3a1e');rc(ctx,x+44,y-30,1.6,28,'#5a3a1e');for(let i=0;i<5;i++)poly(ctx,[{x:x+8+i*8,y:y-44},{x:x+16+i*8,y:y-44},{x:x+16+i*8,y:y-35},{x:x+12+i*8,y:y-32},{x:x+8+i*8,y:y-35}],i%2?'#f0e0c0':'#8a2a6a');
   drawFighter(ctx,HC,x-6,y,-1,poseOf({act:'idle',at:tick,ground:true}),1,{shadow:true,gy:y});txt('HAENDLER',x+10,y-64,8,'#ffd040','center')}
  return{neu,offen,kauf,faktor,treffer,tod,tick:tickW,ov,step,draw,ware,steht,figurZ,da,hat,preis,neuPreis}})();

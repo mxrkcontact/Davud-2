@@ -99,11 +99,11 @@ function buildWave(n){const V=Wv,D=DIFF[V.df??1],w=V.world||0,vor=V.df===2?1:0,r
  const q=G.sort(()=>Math.random()-.5).flatMap((L,i)=>{const g=Math.random()*3|0;return L.map(t=>t.k+':'+g+':'+i+(ri==='elite'?':1':''))});
  if(n%5===0)q.unshift(REISE.boss(w,n));return q}
 
-// ---------------------------------------------------------- RISIKO: vor manchen Wellen waehlt die Gruppe
-const RISKL={elite:{n:'NUR ELITE',c:'#ffd040',d:'Weniger Gegner, aber jeder ist Elite.'},doppelt:{n:'DOPPELTE MENGE',c:'#ff8a30',d:'Fast doppelt so viele Gegner.'},
- dunkel:{n:'DUNKELHEIT',c:'#9a7aff',d:'Du siehst nur, was nah bei dir ist.'},mond:{n:'BLUTMOND',c:'#ff4050',d:'Alle Gegner sind schneller und haerter.'}};
-const RISK=(()=>{let wahl=0,auf=0;
- const frage=n=>n%5!==0&&n>=3&&(n%5===3||(n>=11&&n%5===1)),bonus=(n,p)=>Math.round((40+n*9)*(p&&p.st?p.st.coin:1)*DIFF[Wv.df??1].coin);
+// ---------------------------------------------------------- RISIKO: nach jedem Boss waehlt die Gruppe beim Haendler (HANDEL malt die Frage)
+const RISKL={elite:{n:'NUR ELITE',c:'#ffd040',d:'Wenige, aber nur Elite.'},doppelt:{n:'DOPPELTE MENGE',c:'#ff8a30',d:'Fast doppelt so viele.'},
+ dunkel:{n:'DUNKELHEIT',c:'#9a7aff',d:'Du siehst nur Nahes.'},mond:{n:'BLUTMOND',c:'#ff4050',d:'Alle schneller, haerter.'}};
+const RISK=(()=>{
+ const frage=n=>n>5&&n%5===1,bonus=(n,p)=>Math.round((70+n*14)*(p&&p.st?p.st.coin:1)*DIFF[Wv.df??1].coin);
  // nach jeder Welle: gibt es vor der naechsten eine Frage?
  function neu(V){V.rk=null;const n=V.wave+1;if(!frage(n))return;const K=Object.keys(RISKL).filter(k=>k!==V.riL);V.rk={k:K[Math.random()*K.length|0],v:[0,0,0]}}
  const offen=p=>!!(Wv.rk&&!Wv.rk.v[p.slot]);
@@ -111,20 +111,6 @@ const RISK=(()=>{let wahl=0,auf=0;
  // vor dem Bau der Welle: nur eine echte Mehrheit aller Anwesenden macht es schwerer
  function zaehl(V){V.ri='';if(V.rk){const da=V.P.filter(p=>p&&!p.gone),ja=da.filter(p=>V.rk.v[p.slot]===2).length;if(ja>da.length/2)V.ri=V.riL=V.rk.k;V.rk=null}}
  function lohn(V){if(!V.ri)return false;for(const p of V.P){if(!p||p.gone)continue;const b=bonus(V.wave,p);p.coins+=b;p.earned+=b;ev({k:'num',x:p.x,y:p.y-70,v:'RISIKO +'+b+'$',c:'#ffd040',b:true})}ev({k:'sfx',s:'lvl'});return true}
- const ov=()=>{if(scene!=='waves'||!Wv||Wv.phase!=='break'||!Wv.rk||REISE.zu(Wv)||evoOverlay()||upgOverlay())return false;const p=Wv.P[mySlot()];return!!(p&&!p.gone&&!Wv.rk.v[p.slot]&&Wv.lkR!==Wv.wave)};
- const X=i=>58+i*190,Y=66,B=174,HO=128;
- function step(){if(!ov()){auf=0;wahl=0;return false}if(++auf<14)return true;if(anyP(['KeyA','ArrowLeft','KeyD','ArrowRight'])){wahl=1-wahl;sfx('tick')}let z=-1;['Digit1','Digit2'].forEach((k,i)=>{if(pressed.has(k))z=i});if(anyP(['KeyF','Enter','Space']))z=wahl;
-  for(let i=0;i<2;i++)if(inR(X(i),Y,B,HO)){if(mouse.moved)wahl=i;if(mouse.click)z=i}
-  if(z>=0){Wv.lkR=Wv.wave;if(NET.role==='guest'){sendHost({t:'rk',v:z+1});sfx('select')}else stimme(mySlot(),z+1)}return true}
- function draw(){const V=Wv,R=RISKL[V.rk.k],n=V.wave+1,me=V.P[mySlot()],N=V.P.filter(p=>p&&!p.gone);ctx.fillStyle='rgba(12,4,14,.8)';ctx.fillRect(-OX,0,CW,H);
-  txt('WELLE '+n+': WIE VIEL RISIKO?',W/2,20,16,'#f0d080','center');txt(Math.max(0,Math.ceil((V.bt-V.pt)/60))+'s - ohne Antwort: NORMAL'+(N.length>1?' - Mehrheit zaehlt':''),W/2,44,8,'#c0a8c8','center');
-  for(let i=0;i<2;i++){const x=X(i),hv=i===wahl,y=Y-(hv?3:0),c=i?R.c:'#7ab0c0';if(i){ctx.save();ctx.globalAlpha=.25+.15*Math.sin(tick*.12);ctx.fillStyle=c;ctx.fillRect(x-5,y-5,B+10,HO+10);ctx.restore()}
-   ctx.fillStyle=hv?'#f0d080':c;ctx.fillRect(x-2,y-2,B+4,HO+4);ctx.fillStyle=i?(hv?'#2c1018':'#1c0a12'):(hv?'#12303e':'#0a1c28');ctx.fillRect(x,y,B,HO);
-   const cx=x+B/2;if(i)symbol(V.rk.k,cx,y+22,c);else{circ(ctx,cx,y+22,12,shade(c,-.5));Lp(ctx,{x:cx-5,y:y+22},{x:cx-1,y:y+26},2.4,c);Lp(ctx,{x:cx-1,y:y+26},{x:cx+6,y:y+17},2.4,c)}
-   txt(i?R.n:'NORMAL',cx,y+42,8,i?c:'#ffffff','center');wrap(i?R.d:'Eine Welle wie immer.',20).slice(0,3).forEach((l,j)=>txt(l,cx,y+57+j*11,8,'#d8e0e8','center'));
-   ctx.fillStyle=i?'rgba(255,208,64,.16)':'rgba(255,255,255,.05)';ctx.fillRect(x+4,y+93,B-8,31);txt(i?'BELOHNUNG':'KEIN BONUS',cx,y+97,8,i?'#ffd040':'#8aa4b0','center');if(i){txt('+'+bonus(n,me)+'$ UND',cx,y+106,8,'#ffffff','center');txt('SELTENES UPGRADE',cx,y+115,8,'#4fa8ff','center')}
-   N.filter(p=>V.rk.v[p.slot]===i+1).forEach((p,j)=>{circ(ctx,x+10+j*13,y+10,5,'#000');circ(ctx,x+10+j*13,y+10,4,PCOL[p.slot])})}
-  txt('Tippen / 1 2',W/2,210,8,'#a890b0','center')}
  function symbol(k,x,y,c){circ(ctx,x,y,13,shade(c,-.6));if(k==='elite')drawCrown(x,y+6,1.1);else if(k==='doppelt')txt('x2',x+1,y-7,16,c,'center');else if(k==='dunkel'){circ(ctx,x,y,8,c);circ(ctx,x+4,y-3,7,shade(c,-.6))}else{circ(ctx,x,y,8,c);circ(ctx,x-2,y-2,2,shade(c,-.3));circ(ctx,x+3,y+2,1.5,shade(c,-.3))}}
  // Dunkelheit: nur um Helden, Bauten und Geschosse ist Licht, ferne Gegner zeigen gluehende Augen
  let cvD=null;
@@ -132,7 +118,7 @@ const RISK=(()=>{let wahl=0,auf=0;
   const loch=(x,y,r)=>{x=(x+90)/2;y/=2;r/=2;const g=c.createRadialGradient(x,y,r*.35,x,y,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)},H2=V.P.filter(p=>p&&!p.gone);
   for(const p of H2)loch(p.x,p.y-16,p.down?50:92+Math.sin(tick*.07)*3);for(const t of V.tw)loch(t.x,t.y-16,44);let n=0;for(const p of V.proj)if(n++<14)loch(p.x,p.y-14,26);
   ctx.drawImage(cvD,-90,0,660,270);for(const m of V.M){const T=MT[m.t];if(m.act==='die'||H2.some(p=>dist(p,m)<66))continue;const y=m.y-T.h*.78;for(const s of[-1.6,1.6])circ(ctx,m.x+m.f*1.5+s,y,1.1,ROLC[T.ro]&&T.ro!=='jagd'?ROLC[T.ro]:'#ff4040');if(m.act==='wind'&&tick%6<3)circ(ctx,m.x,m.y-T.h-2,2,'#ff4040')}}
- return{neu,offen,stimme,zaehl,lohn,ov,step,draw,dunkel,frage,symbol}})();
+ return{neu,offen,stimme,zaehl,lohn,bonus,dunkel,frage,symbol}})();
 
 // ---------------------------------------------------------- EIGENSCHAFTEN: ab Raum 3 (Welle 11) haben einige Gegner eine Besonderheit
 // m.ei: 1 teilt sich, 2 brennt, 3 kehrt einmal zurueck, 4 Schutzhuelle, 5 rast bei halbem Leben, 6 kleines Teilstueck (ohne Zeichen)

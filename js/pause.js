@@ -37,9 +37,15 @@ const PAUSE=(()=>{
 // Ein Stand ist immer eine PAUSE zwischen zwei Wellen. Wer verliert, verliert auch den Stand. Was nicht genau passt, wird verworfen
 const RUNDE=(()=>{
  const KEY='davud_runde',VER=1,ohneV=new Set(['P','M','proj','q','over','kw','tw','al','phase','banner','bsub','qn','sg','au','auN','zl']),objV=['rk','eiN'],objP=['evo','evoQ','e2','stk','st','it','kb','sh','ups','choices'];
- const fluechtig={mv:null,rush:null,buf:null,act:'idle',at:0,dash:0,flash:0,tapK:'',tapT:-99,down:false,rv:0,gone:false,inv:60};
+ const fluechtig={mv:null,rush:null,buf:null,act:'idle',at:0,dash:0,flash:0,tapK:'',tapT:-99,down:false,rv:0,gone:false,inv:60,rd:0};
  const marke=()=>[CHARS.length,UPG.length,KOMBI.length,WARE.length,DIFF.length].join('-');   // andere Anzahl = anderes Spiel: alter Stand passt nicht mehr
  let alt=null,neu=true,frisch=0;                                                          // alt: gepruefter Stand, neu: erst noch lesen
+ // Staende bis Version 10 (29 Karten, 12 Kombinationen): jede alte Karte wird zu der neuen, in der sie aufgegangen ist. Alle Werte in p.st bleiben, es geht also nichts verloren
+ const ALT='hp dashd dmg as crit crit light ls hp dmg dmg armor as aura poison frost as boom armor falcon orbit ls dmg dashd falcon armor meteor hole hp'.split(' '),ALTN='hp spd dmg as crit critd light ls regen range coin armor cdr aura poison frost double boom thorns shade orbit exec xp dashd falcon guard meteor hole phoenix'.split(' '),ALTK={gewitter:'durst',eisring:'splitter',schatten:'giftwolke',henker:'durst',quelle:'stachel'};
+ const umrechnen=o=>{if(!obj(o)||o.v!==VER||o.m!==[CHARS.length,29,12,WARE.length,DIFF.length].join('-')||!obj(o.p)||!obj(o.V))return o;
+  const p=o.p,um=c=>({i:UPG.findIndex(u=>u.k===ALT[c.i]),r:c.r}),stk={};for(const k in p.stk){const j=ALTN.indexOf(k),z=j<0?k:ALT[j];stk[z]=(stk[z]||0)+p.stk[k]}p.stk=stk;p.ups=p.ups.map(um);
+  if(p.choices){const C=[];for(const c of p.choices.map(um)){if(C.some(q=>q.i===c.i))c.i=UPG.findIndex((u,i)=>!u.leg&&!C.some(q=>q.i===i)&&!p.choices.some(q=>ALT[q.i]===u.k));C.push(c)}p.choices=C}
+  p.kb=[...new Set(p.kb.map(k=>ALTK[k]||k).concat(KOMBI.filter(K=>stk[K.a]&&stk[K.b]).map(K=>K.k)))];p.ew=p.picked&&p.evoQ.length&&!(p.sh&&!p.sh.z)?1:0;o.V.rk=null;o.m=marke();return o};
  const solo=()=>scene==='waves'&&!!Wv&&!Wv.arena&&NET.role!=='host'&&NET.role!=='guest'&&!!Wv.P[0]&&!Wv.P[1]&&!Wv.P[2];
  const prim=v=>v===null||typeof v==='string'||typeof v==='boolean'||typeof v==='number'&&isFinite(v);
  const flach=o=>{const r={};for(const k in o)if(prim(o[k]))r[k]=o[k];return r};
@@ -63,7 +69,7 @@ const RUNDE=(()=>{
   if(p.sh&&!(obj(p.sh)&&Array.isArray(p.sh.a)&&p.sh.a.every(x=>ganz(x,0,WARE.length-1))&&Array.isArray(p.sh.b)&&p.sh.b.every(prim)&&zahl(p.sh.r)))return null;
   if(!o.tw.every(t=>imFeld(t)&&TWD[t.ty]&&zahl(t.hp)&&zahl(t.maxhp)&&zahl(t.cd)&&ganz(t.lv||1,1,3))||!o.al.every(a=>imFeld(a)&&typeof a.kind==='string'&&zahl(a.life)&&zahl(a.cd)&&zahl(a.at)))return null;
   return o}catch(e){return null}}
- const lies=()=>{const s=store.get(KEY);if(!s)return null;let o=null;try{o=pruefe(JSON.parse(s))}catch(e){}if(!o)store.set(KEY,'');return o};
+ const lies=()=>{const s=store.get(KEY);if(!s)return null;let o=null;try{o=pruefe(umrechnen(JSON.parse(s)))}catch(e){}if(!o)store.set(KEY,'');return o};
  function info(){if(neu){alt=lies();neu=false}return alt&&{wave:alt.V.wave,ci:alt.p.ci,df:alt.V.df,wd:alt.V.world,lvl:alt.p.lvl,sieg:alt.sieg||alt.V.erob?1:0}}
  const da=()=>solo()?info():null;
 
