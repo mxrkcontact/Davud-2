@@ -752,8 +752,9 @@ function drawWPlayer(p){const C=lookC(p.ci,p.evo),col=Wv&&Wv.arena?arCol(p):PCOL
  ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(p.x,p.y+1,11,3.5,0,0,7);ctx.stroke();
  const pf={act:p.down?'ko':p.act,at:p.at,mv:p.mv,ground:true,stunMax:12,dashD:p.dashD||1,ci:p.ci};
  if(p.act==='dash'&&!p.down){const gd=-p.f*(p.dashD||1);for(const[o2,a2]of[[2,.14],[1,.26]])drawFighter(ctx,C,p.x+gd*o2*8,p.y,p.f,poseOf(pf),k,{alpha:a2,tint:'#9fe8ff',gy:p.y})}
- drawFighter(ctx,C,p.x,p.y,p.f,poseOf(pf),k,{trail:TRAIL['w'+p.slot]||(TRAIL['w'+p.slot]=[]),atk:isAtk(p)&&p.at>=p.mv.s-1&&p.at<p.mv.s+p.mv.a+3,shadow:true,gy:p.y,flash:p.flash,alpha:p.inv>0&&!p.down&&tick%4<2?.55:1});
- const h=50*C.scale*k;
+ const ps=poseOf(pf);KSICHT.hinten(p,C,ps,k);
+ drawFighter(ctx,C,p.x,p.y,p.f,ps,k,{trail:TRAIL['w'+p.slot]||(TRAIL['w'+p.slot]=[]),atk:isAtk(p)&&p.at>=p.mv.s-1&&p.at<p.mv.s+p.mv.a+3,shadow:true,gy:p.y,flash:p.flash,alpha:p.inv>0&&!p.down&&tick%4<2?.55:1});
+ KSICHT.vorn();const h=50*C.scale*k;
  if(vis(p,'light')>0&&!p.down&&tick%14<4){ctx.save();ctx.strokeStyle='#bfefff';ctx.lineWidth=1;for(let j=0;j<2;j++){let x=p.x+rnd(-10,10),y=p.y-rnd(8,h);ctx.beginPath();ctx.moveTo(x,y);for(let s=0;s<3;s++){x+=rnd(-5,5);y+=rnd(-5,5);ctx.lineTo(x,y)}ctx.stroke()}ctx.restore()}
  if(!(Wv&&Wv.arena))drawDrain(p);
  const ob=vis(p,'orbit');if(ob>0&&!p.down)for(let i=0;i<ob;i++){const a=tick*.08+i*Math.PI*2/ob,bx=p.x+Math.cos(a)*26,by=p.y+Math.sin(a)*14-12;ctx.save();ctx.translate(bx,by);ctx.rotate(a+Math.PI/2);rc(ctx,-1,-7,2,10,'#e8f0ff');poly(ctx,[{x:-1.5,y:-7},{x:0,y:-10},{x:1.5,y:-7}],'#ffffff');rc(ctx,-3,2,6,1.5,'#d4b050');ctx.restore()}
