@@ -26,13 +26,13 @@ const ROLLE=(()=>{
  function plan(){const V=Wv,D=V.df??1,L=V.M.filter(m=>lebt(m)&&!MT[m.t].boss),max=Math.max(1,(V.wave<3?1:2)+(V.wave>=8?1:0)+(V.wave>=14?1:0)+(V.wave>=22?1:0)+(D===2?1:0)-(D===0?1:0)),pause=D===0?20:D===2?8:13;
   for(const m of L){m.zi=monTarget(m);if(m.bf>0)m.bf--;if(m.mk>0&&--m.mk===0)m.cd=Math.max(m.cd,20)}
   for(const p of V.P){if(!p||p.down||p.gone)continue;const C=L.filter(m=>{const r=MT[m.t].ro;return m.zi===p&&r!=='schuss'&&r!=='heil'&&r!=='bombe'});let n=0,best=null,bs=1e9;
-   for(const m of C){if(m.mk>0||m.act==='wind'||m.spr){n++;continue}if(m.cd>10||m.frz>0||m.act==='hit')continue;m.wz=(m.wz||0)+1;const s=dist(m,p)-m.wz*.4;if(s<bs){bs=s;best=m}}
+   for(const m of C){if(m.mk>0||m.act==='wind'||m.act==='zwei'||m.spr){n++;continue}if(m.cd>10||m.frz>0||m.act==='hit'||m.act==='auf')continue;m.wz=(m.wz||0)+1;const s=dist(m,p)-m.wz*.4;if(s<bs){bs=s;best=m}}
    if(best&&n<max&&V.frame-(p.agT||0)>=pause){best.mk=130;best.wz=0;p.agT=V.frame}
    const J=C.filter(m=>MT[m.t].ro==='jagd').sort((a,b)=>a.id-b.id);J.forEach((m,i)=>m.wi=V.frame*.014+i*Math.PI*2/J.length)}
   const S=L.filter(m=>MT[m.t].ro==='schild'),Z=L.filter(m=>MT[m.t].ro==='schuss'||MT[m.t].ro==='heil'),n=new Map();
   for(const m of S){let b=null,bd=260;for(const z of Z){const d=dist(m,z)+(n.get(z)||0)*140-(MT[z.t].ro==='heil'?30:0)-(m.wa===z?50:0);if(d<bd){bd=d;b=z}}m.wa=b;if(b)n.set(b,(n.get(b)||0)+1)}}
  // Bewegung und Entschluss, wenn der Gegner gerade frei ist
- function lauf(m,T,tgt){const V=Wv,d=dist(m,tgt),sp=tempo(m,T),ro=T.ro;m.f=tgt.x>m.x?1:-1;
+ function lauf(m,T,tgt){const V=Wv,d=dist(m,tgt),sp=tempo(m,T),ro=T.ro;m.f=tgt.x>m.x?1:-1;if(ZWEIT.start(m,T,tgt,d))return;
   if(ro==='heil'){const p=nah(m),pd=p?dist(m,p):999,F=V.M.filter(o=>o!==m&&lebt(o)&&!MT[o.t].boss&&MT[o.t].ro!=='heil');
    if(m.cd<=0&&F.some(o=>dist(o,m)<T.range)){m.act='wind';m.at=0;return}
    if(pd<85){flieh(m,p,sp*1.15);return}
@@ -71,11 +71,12 @@ const ROLLE=(()=>{
   else if(T.ro==='schuss'){Lp(ctx,{x:-3.4,y:3.2},{x:2,y:-2},1.5,c);poly(ctx,[{x:3.8,y:-3.8},{x:-.4,y:-3},{x:3,y:.4}],c)}
   else if(T.ro==='jagd')for(const d of[-2.6,.6])poly(ctx,[{x:d*m.f,y:-3.2},{x:(d+2.8)*m.f,y:0},{x:d*m.f,y:3.2}],c);
   else{circ(ctx,-.4,.8,2.9,c);Lp(ctx,{x:1.2,y:-1.4},{x:3,y:-3.6},1.2,'#ffe08a')}ctx.restore()}
- return{plan,lauf,schlag,sprung,deckung,unten,zeichen,kraft,tempo}})();
+ return{plan,lauf,schlag,sprung,deckung,unten,zeichen,hatZeichen:T=>!!ROLC[T.ro],kraft,tempo}})();
 
 // ---------------------------------------------------------- SCHWIERIGKEIT: wie Gegner mit der Welle wachsen
+// dm ab Welle 15 etwa 5% niedriger als frueher: dafuer gibt es den zweiten Angriff und die Raumgefahren
 // Stuetzpunkte [Welle,Wert], dazwischen geradlinig, nach dem letzten geht die Linie weiter. Grundwachstum mal Kurve
-const STARK=(()=>{const K={hp:[[1,1],[5,1],[8,1.8],[12,2.5],[20,3.9],[30,5.9]],dm:[[1,1],[5,1],[8,1.35],[11,1.65],[15,2.4],[17,3],[20,3.6],[30,4.4]],menge:[[1,8.5],[5,22],[10,42],[20,64],[30,84]],bhp:[[5,.7],[10,.5],[15,1.5],[20,2.6],[30,2.8]],bdm:[[5,.75],[10,.5],[15,1.7],[20,3],[30,3.1]]};
+const STARK=(()=>{const K={hp:[[1,1],[5,1],[8,1.8],[12,2.5],[20,3.9],[30,5.9]],dm:[[1,1],[5,1],[8,1.35],[11,1.65],[15,2.3],[17,2.85],[20,3.4],[30,4.3]],menge:[[1,8.5],[5,22],[10,42],[20,64],[30,84]],bhp:[[5,.7],[10,.5],[15,1.5],[20,2.6],[30,2.8]],bdm:[[5,.75],[10,.5],[15,1.7],[20,3],[30,3.1]]};
  const an=(P,n)=>{let i=0;while(i<P.length-2&&n>P[i+1][0])i++;const[a,x]=P[i],[b,y]=P[i+1];return x+(y-x)*(n-a)/(b-a)},hp=n=>1+(n-1)*.2,dm=n=>1+(n-1)*.09;
  // Nach Teamgroesse (allein ist alles 1): tl Leben je Gegner, tb Leben der Bosse, tm Menge, td Schaden. Es zaehlt, wer noch dabei ist
  const T={tl:[1,1.7,2.5],tb:[1,2.1,3.2],tm:[1,1.45,1.85],td:[1,1.25,1.56]},team=()=>Wv?clamp(Wv.P.filter(p=>p&&!p.gone).length,1,3):1,je=(k,n=99)=>{const v=T[k][team()-1];return k==='td'?1+(v-1)*clamp((n-3)/13,0,1):v};   // mehr Schaden erst nach und nach, voll ab Welle 16
