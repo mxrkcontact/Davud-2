@@ -64,12 +64,14 @@ const ERKL=[
 function attTabs(ci){const C=CHARS[ci],du=sel.gm==='duel',E=ERKL[ci],L=[[du?'d1':'s1','SPEZIAL','#2a7ab0',C.sname.toUpperCase(),E[du?'d1':'s1']]];
  if(!du)L.push(['s2','SPEZIAL 2','#7a40b0',S2[ci].n,E.s2]);if(sel.gm!=='waves')L.push([du?'du':'u','ULTIMATE','#b06a10',du?C.uname:AU.U[ci].n,E[du?'du':'u']]);
  L.push(['p','PASSIV','#2a8a60',C.passive.toUpperCase(),du?E.p:E.q||'Wirkt nur im Duell: '+E.p]);return L}
-const ATX=154,ATY=139,ATW=n=>(314-(n-1)*3)/n;
+// Masse der Heldenwahl: links Held und Bestie bis RX, rechts die Spalte mit allem zum Lesen und Antippen. Auf breiten Bildschirmen waechst die Spalte mit (RW), gemalt und getroffen wird ueberall mit denselben Zahlen
+const RX=208,RW=()=>266+Math.min(OX,48)|0;
+const ATX=RX,ATY=139,ATW=n=>(RW()-(n-1)*3)/n;
 function stepAtt(){const L=attTabs(sel.desc),w=ATW(L.length);if(sel.tab>=L.length)sel.tab=0;let n=-1;L.forEach((_,i)=>{if(clickR(ATX+i*(w+3),135,w,18)||!sel.evoOn&&pressed.has('Digit'+(i+1)))n=i});
- if(n<0&&clickR(ATX,153,314,33))n=sel.tab<0?0:(sel.tab+1)%L.length;if(n<0)return;sel.tab=n;sel.tt=0;sfx('tick')}
+ if(n<0&&clickR(ATX,153,RW(),33))n=sel.tab<0?0:(sel.tab+1)%L.length;if(n<0)return;sel.tab=n;sel.tt=0;sfx('tick')}
 function drawAtt(ci){const L=attTabs(ci),w=ATW(L.length),ak=clamp(sel.tab??-1,0,L.length-1);
- L.forEach(([,tag,c],i)=>{const x=ATX+i*(w+3),on=i===ak;ctx.fillStyle=on?c:'#0c1c28';ctx.fillRect(x,ATY-1,w,13);ctx.strokeStyle=on?'#ffffff':c;ctx.lineWidth=1;ctx.strokeRect(x+.5,ATY-.5,w-1,12);txt(tag,x+w/2,ATY+2,8,on?'#ffffff':'#a8c4d0','center',null)});
- const[,,c,n,t]=L[ak];txt(n,ATX,155,8,'#ffe9a0');txt(sel.tab<0?TOUCH.on?'ANTIPPEN':'ANKLICKEN':'',468,155,8,tick%60<40?'#9fe8ff':'#4a7a8a','right');wrap(t,39).slice(0,2).forEach((l,i)=>txt(l,ATX,166+i*10,8,'#ffffff'))}
+ L.forEach(([,tag,c],i)=>{const x=ATX+i*(w+3),on=i===ak;ctx.fillStyle=on?c:'#0c1c28';ctx.fillRect(x,ATY-1,w,13);ctx.strokeStyle=on?'#ffffff':c;ctx.lineWidth=1;ctx.strokeRect(x+.5,ATY-.5,w-1,12);ANZ.zeile(tag,x+w/2,ATY+2,w-3,on?'#ffffff':'#a8c4d0','center')});
+ const[,,c,n,t]=L[ak];txt(n,ATX,155,8,'#ffe9a0');txt(sel.tab<0?TOUCH.on?'ANTIPPEN':'ANKLICKEN':'',ATX+RW(),155,8,tick%60<40?'#9fe8ff':'#4a7a8a','right');const Q=ANZ.passt(t,RW(),2);Q.L.forEach((l,i)=>txt(l,ATX,166+i*10,Q.g,'#ffffff'))}
 // Vorfuehrung: der Held zeigt die Attacke an einem Skelett. Alles folgt nur aus t, gemalt mit den echten Bildern aus dem Kampf. Mass: Boden y=0, Held x=30, Gegner x=122
 const DEMO=(()=>{const HX=30,EX=122,FB={slot:0,team:0,x:HX,y:0,f:1,ci:0};
  function zeichne(ci,k,T,C){const lang=['s2','u'].includes(k)&&[7,8,9,5].includes(ci)||k==='u'&&ci===2,Z=lang?210:140,t=T%Z,H={x:HX,y:0,f:1,act:'idle',at:T,a:1},E={x:EX,f:-1,act:'idle',at:T+30,tint:null,fl:0},V=[],B=[];
@@ -280,27 +282,28 @@ function stepSelect(){
  if(toast&&toast.l>0)toast.l--;
 }
 const evoArr=side=>[0,1,2,3].map(t=>t<sel.es[side]?sel.eb[side][t]:-1);
-const EVB={x:154,sy:191,lab:['BASIS','LV5','LV10','LV17','LV23']};
+const EVB={x:RX,sy:191,lab:['BASIS','LV5','LV10','LV17','LV23'],
+ tab:i=>[RX+i*(RW()+2)/5,190,(RW()+2)/5-2,14],weg:t=>[RX+(t%2)*(RW()+4)/2,207+(t>>1)*19,(RW()-4)/2,17]};   // Formen und Wege: [x, y, Breite, Hoehe]
 const evoWidget=(ci,side)=>sel.gm==='duel'&&sel.evoOn&&ci===sel.c[side];
 function stepEvoPick(side){const ci=sel.c[side];if(!evoWidget(sel.desc,side)||sel.lock[side])return;let ch=false;
- for(let i=0;i<5;i++)if(clickR(EVB.x+36+i*56,EVB.sy-1,52,13)){sel.es[side]=i;ch=true}
- for(let t=0;t<sel.es[side];t++)if(clickR(EVB.x+(t%2)*158,207+(t>>1)*17,152,14)){sel.eb[side][t]^=1;ch=true}
+ for(let i=0;i<5;i++)if(clickR(...EVB.tab(i))){sel.es[side]=i;ch=true}
+ for(let t=0;t<sel.es[side];t++)if(clickR(...EVB.weg(t))){sel.eb[side][t]^=1;ch=true}
  if(anyP(['KeyE'])){sel.es[side]=(sel.es[side]+1)%5;ch=true}
  if(ch){sfx('tick');sel.dpv=null;syncPick(side)}}
-function drawEvoPick(ci,side){const x=EVB.x,es=sel.es[side];txt('FORM',x,EVB.sy+2,8,'#c080ff');
- for(let i=0;i<5;i++){const bx=x+36+i*56,on=i===es;ctx.fillStyle=on?'#6a3aa0':'#1a1430';ctx.fillRect(bx,EVB.sy-1,52,13);ctx.strokeStyle=on?'#e0c0ff':'#4a3a6a';ctx.strokeRect(bx+.5,EVB.sy-.5,51,12);txt(EVB.lab[i],bx+26,EVB.sy+2,8,on?'#fff':'#9a8ab8','center')}
- if(!es){txt('Normale Form ohne Entwicklung',x,212,8,'#7a6a9a');txt('Hoehere Form = mehr Leben und Schaden',x,226,8,'#7a6a9a');return}
- for(let t=0;t<es;t++){const bx=x+(t%2)*158,by=207+(t>>1)*17,E=EVO[ci][t][sel.eb[side][t]],gc=E.look.glow||E.look.wg||'#c080ff';
-  ctx.fillStyle='#120c22';ctx.fillRect(bx,by,152,14);ctx.strokeStyle=gc;ctx.strokeRect(bx+.5,by+.5,151,13);
-  txt(EVB.lab[t+1],bx+4,by+3,8,'#9a8ab8');txt(E.n,bx+40,by+3,8,'#fff');if(E.n.length<12)txt('<>',bx+148,by+3,8,gc,'right')}}
+function drawEvoPick(ci,side){const x=EVB.x,es=sel.es[side];
+ for(let i=0;i<5;i++){const[bx,by,bw,bh]=EVB.tab(i),on=i===es;ctx.fillStyle=on?'#6a3aa0':'#1a1430';ctx.fillRect(bx,by,bw,bh);ctx.strokeStyle=on?'#e0c0ff':'#4a3a6a';ctx.strokeRect(bx+.5,by+.5,bw-1,bh-1);txt(EVB.lab[i],bx+bw/2,by+3,8,on?'#fff':'#9a8ab8','center')}
+ if(!es){txt('Normale Form ohne Entwicklung',x,212,8,'#7a6a9a');ANZ.zeile('Hoehere Form = mehr Leben und Schaden',x,226,RW(),'#7a6a9a','left');return}
+ for(let t=0;t<es;t++){const[bx,by,bw,bh]=EVB.weg(t),E=EVO[ci][t][sel.eb[side][t]],gc=E.look.glow||E.look.wg||'#c080ff';
+  ctx.fillStyle='#120c22';ctx.fillRect(bx,by,bw,bh);ctx.strokeStyle=gc;ctx.strokeRect(bx+.5,by+.5,bw-1,bh-1);
+  txt(EVB.lab[t+1].slice(2),bx+4,by+5,8,'#9a8ab8');const b=bw-28,g=Math.min(8,b/E.n.length|0);ANZ.zeile(E.n,bx+23,by+5,b,'#fff','left');if(E.n.length*g+18<b)txt('<>',bx+bw-3,by+5,8,gc,'right')}}
 const ARO=[192,206,220,234];
 function arCan(){return sel.ctrl!=='online'||NET.role==='host'}
 // 3D-Ansicht: waehlbar, wenn freigegeben (K3D.an); Gaeste sehen die Wahl des Hosts auch ohne Freigabe
 function k3an(){return typeof K3D!=='undefined'&&K3D.an()}
 const ar3Rows=()=>k3an()||sel.v3;
-// Reihen der 3D-Fassung: y, x, Breite (zwei halbe Spalten teilen sich eine Zeile)
-const AR3={am:[190,154,314],tm:[212,154,155],df:[212,313,155],v3:[223,154,155],gq:[223,313,155],mp:[234,154,314]};
-function stepArena3D(side){let ch=0;const hit=(k,code)=>{const[y,x,w]=AR3[k];return clickR(x,y-1,w,11)||anyP([code])},can=arCan();
+// Reihen der 3D-Fassung: y und Spalte (zwei halbe Spalten teilen sich eine Zeile)
+const AR3={am:[190,0],tm:[212,1],df:[212,2],v3:[223,1],gq:[223,2],mp:[234,0]},AR3B=k=>{const[y,s]=AR3[k],h=(RW()-4)/2;return[s===2?RX+h+4:RX,y-1,s?h:RW(),11]};   // Spalte 0 = ganze Breite, 1 = links, 2 = rechts
+function stepArena3D(side){let ch=0;const hit=(k,code)=>clickR(...AR3B(k))||anyP([code]),can=arCan();
  if(can&&hit('am','KeyQ')){sel.am=(sel.am+1)%3;ch=1}
  if(AMODES[sel.am].k!=='ffa'&&hit('tm','KeyT')){sel.tm[side]^=1;ch=1;syncPick(side)}
  if(can&&hit('df','KeyE')){sel.diff=(sel.diff+1)%3;ch=1}
@@ -309,42 +312,62 @@ function stepArena3D(side){let ch=0;const hit=(k,code)=>{const[y,x,w]=AR3[k];ret
  if(sel.v3&&hit('gq','KeyG')){K3D.setQuality(K3D.quality()?0:1);sfx('tick')}
  if(ch){sfx('tick');broadcastLobby()}}
 function drawArena3D(side){const M=AMODES[sel.am],ffa=M.k==='ffa',can=arCan(),q=K3D.quality();
- const row=(k,code,l,v,c,on,vx)=>{const[y,x,w]=AR3[k];ctx.fillStyle=on?'#10283a':'#0a1a26';ctx.fillRect(x,y-1,w,10);txt(l,x+4,y,8,'#8aa8b4');txt(v,x+vx,y,8,c);if(on)txt(TOUCH.on?'<>':'['+code+']',x+w-3,y,8,'#5a7a8a','right')};
- row('am','Q','SPIELMODUS',M.n,'#f0d080',can,92);txt(sel.v3?K3D.MAPS[sel.mp].d:M.d,158,202,6,'#9ab8c4');
- if(ffa)row('tm','T','TEAM','KEINS','#7a9aaa',false,44);else row('tm','T','TEAM',TNM[sel.tm[side]],TCOL[sel.tm[side]],true,44);
- row('df','E','BOTS',DIFF[sel.diff].n,DIFF[sel.diff].c,can,44);
+ const row=(k,code,l,v,c,on,vx)=>{const[x,Y,w]=AR3B(k),y=Y+1;ctx.fillStyle=on?'#10283a':'#0a1a26';ctx.fillRect(x,Y,w,10);txt(l,x+4,y,8,'#8aa8b4');ANZ.zeile(v,x+vx,y,w-vx-(on?22:2),c,'left');if(on)txt(TOUCH.on?'<>':'['+code+']',x+w-2,y+1,6,'#6a8a9a','right')};
+ row('am','Q','SPIELMODUS',M.n,'#f0d080',can,92);ANZ.zeile(sel.v3?K3D.MAPS[sel.mp].d:M.d,RX+4,202,RW()-6,'#9ab8c4','left',6);
+ if(ffa)row('tm','T','TEAM','KEINS','#7a9aaa',false,40);else row('tm','T','TEAM',TNM[sel.tm[side]],TCOL[sel.tm[side]],true,40);
+ row('df','E','BOTS',DIFF[sel.diff].n,DIFF[sel.diff].c,can,40);
  row('v3','V','ANSICHT',sel.v3?'3D':'2D',sel.v3?'#7dff9a':'#fff',can,68);
- if(sel.v3){row('gq','G','GRAFIK',q?'HOCH':'NIEDRIG','#9fe8ff',true,60);row('mp','K','KARTE',K3D.MAPS[sel.mp].n,'#f0d080',can,92)}}
+ if(sel.v3){row('gq','G','GRAFIK',q?'HOCH':'NIEDRIG','#9fe8ff',true,56);row('mp','K','KARTE',K3D.MAPS[sel.mp].n,'#f0d080',can,92)}}
 function stepArenaPick(side){if(sel.gm!=='arena')return;if(sel.v3&&!sel.pre3&&typeof A3D!=='undefined'&&A3D.preload){sel.pre3=1;A3D.preload()}
- if(sel.lock[side]||sel.wsel)return;if(ar3Rows())return stepArena3D(side);let ch=0;const x=154;
- if(arCan()&&(clickR(x,ARO[0]-2,314,12)||anyP(['KeyQ']))){sel.am=(sel.am+1)%3;ch=1}
- if(AMODES[sel.am].k!=='ffa'&&(clickR(x,ARO[2]-2,314,12)||anyP(['KeyT']))){sel.tm[side]^=1;ch=1;syncPick(side)}
- if(arCan()&&(clickR(x,ARO[3]-2,314,12)||anyP(['KeyE']))){sel.diff=(sel.diff+1)%3;ch=1}
+ if(sel.lock[side]||sel.wsel)return;if(ar3Rows())return stepArena3D(side);let ch=0;const x=RX;
+ if(arCan()&&(clickR(x,ARO[0]-2,RW(),12)||anyP(['KeyQ']))){sel.am=(sel.am+1)%3;ch=1}
+ if(AMODES[sel.am].k!=='ffa'&&(clickR(x,ARO[2]-2,RW(),12)||anyP(['KeyT']))){sel.tm[side]^=1;ch=1;syncPick(side)}
+ if(arCan()&&(clickR(x,ARO[3]-2,RW(),12)||anyP(['KeyE']))){sel.diff=(sel.diff+1)%3;ch=1}
  if(ch){sfx('tick');broadcastLobby()}}
-function drawArenaOpts(side){if(ar3Rows())return drawArena3D(side);const x=154,R=468,M=AMODES[sel.am],ffa=M.k==='ffa',can=arCan();
- const row=(y,l,v,c,on)=>{ctx.fillStyle=on?'#10283a':'#0a1a26';ctx.fillRect(x,y-2,R-x,12);txt(l,x+4,y,8,'#8aa8b4');txt(v,x+96,y,8,c);if(on)txt('<>',R-4,y,8,'#5a7a8a','right')};
- row(ARO[0],'SPIELMODUS',M.n,'#f0d080',can);txt(M.d,x+4,ARO[1],8,'#9ab8c4');
- if(ffa)txt('Alle 6 Helden kaempfen gegeneinander',x+4,ARO[2],8,'#7a9aaa');else row(ARO[2],'DEIN TEAM',TNM[sel.tm[side]],TCOL[sel.tm[side]],true);
+function drawArenaOpts(side){if(ar3Rows())return drawArena3D(side);const x=RX,R=RX+RW(),M=AMODES[sel.am],ffa=M.k==='ffa',can=arCan();
+ const row=(y,l,v,c,on)=>{ctx.fillStyle=on?'#10283a':'#0a1a26';ctx.fillRect(x,y-2,R-x,12);txt(l,x+4,y,8,'#8aa8b4');ANZ.zeile(v,x+88,y,R-x-110,c,'left');if(on)txt('<>',R-4,y,8,'#5a7a8a','right')};
+ row(ARO[0],'SPIELMODUS',M.n,'#f0d080',can);ANZ.zeile(M.d,x+4,ARO[1],RW()-6,'#9ab8c4','left');
+ if(ffa)ANZ.zeile('Alle 6 Helden kaempfen gegeneinander',x+4,ARO[2],RW()-6,'#7a9aaa','left');else row(ARO[2],'DEIN TEAM',TNM[sel.tm[side]],TCOL[sel.tm[side]],true);
  row(ARO[3],'BOTS',DIFF[sel.diff].n,DIFF[sel.diff].c,can)}
 function statBars(x,y,vals,col){['KRAFT','TEMPO','REICHW.','RUESTG.'].forEach((l,j)=>{const xx=x+(j%2)*164,yy=y+(j>>1)*11;txt(l,xx,yy,8,'#8aa8b4');for(let b=0;b<5;b++){ctx.fillStyle=b<vals[j]?col:'#1a2a34';ctx.fillRect(xx+66+b*11,yy,9,7)}})}
-function drawDetail(ci,side){const C=CHARS[ci],p=sel.dpv,col=PCOL[side];
- ctx.fillStyle='rgba(2,16,28,.78)';ctx.fillRect(4,62,472,184);ctx.strokeStyle='#1f4a5a';ctx.strokeRect(4.5,62.5,471,183);
- ctx.fillStyle='rgba(95,232,255,.05)';ctx.fillRect(5,63,138,182);ctx.fillStyle='#1f4a5a';ctx.fillRect(143,63,1,182);
- const g=ctx.createRadialGradient(74,200,6,74,200,70);g.addColorStop(0,'rgba(95,232,255,.2)');g.addColorStop(1,'rgba(95,232,255,0)');ctx.fillStyle=g;ctx.fillRect(5,110,138,135);
+// ---------------------------------------------------------- GROSSER HELD, dahinter seine Bestie
+// Die Bestie wird auf eine eigene Flaeche gemalt und nur jedes zweite Bild erneuert. Sie macht die Schlaege des Helden mit (beastTarget)
+const BUEHNE=(()=>{const BW=290,BH=190,FX=120,FY=176,B={cv:null,ci:-1,t:-9,st:{l:0,j:0,r:0,d:0,br:0,air:0},eye:[0,0],k:1};
+ const MASS={dragon:[1.22,-8,0],trex:[1.2,-12,0],trike:[1.42,-40,-34],serpent:[.98,44,0],wolf:[1.5,-30,0]};   // Groesse, Versatz x und y, damit Kopf und Ruecken neben dem Helden zu sehen sind
+ function bestie(ci,p,x,gy){const b=CHARS[ci].beast,[k,ox,oy]=MASS[b.type];if(!B.cv){B.cv=document.createElement('canvas');B.cv.width=BW*HDL;B.cv.height=BH*HDL;B.cv._ss=HDL}
+  if(B.ci!==ci){B.ci=ci;B.t=-9;B.st={l:-.3,j:.8,r:0,d:0,br:0,air:0}}
+  if(tick-B.t>1||tick<B.t){B.t=tick;const z=p?beastTarget(p,9):{l:0,j:0,r:0,d:0,br:0,air:0};z.br=0;z.air=0;if(!p||p.act==='idle'){z.l=.06*Math.sin(tick*.03);z.j=.12+.1*Math.sin(tick*.05)}lerpBS(B.st,z);
+   const c=B.cv.getContext('2d');c.setTransform(HDL,0,0,HDL,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,BW,BH);c.save();c.translate(FX+ox,FY+oy);c.scale(k,k);c.translate(-B.st.r*14,0);const q=BEASTFN[b.type](c,b,B.st,tick);c.restore();
+   c.globalCompositeOperation='source-atop';const g=c.createLinearGradient(0,0,0,BH);const dunkel=b.type==='serpent'||b.type==='dragon'&&!b.beak;g.addColorStop(0,dunkel?'rgba(90,150,190,.2)':'rgba(8,26,44,.22)');g.addColorStop(1,'rgba(4,14,26,.75)');c.fillStyle=g;c.fillRect(0,0,BW,BH);c.globalCompositeOperation='source-over';B.eye=[ox+(q.eye[0]-B.st.r*14)*k,oy+q.eye[1]*k];B.k=k}
+  ctx.drawImage(B.cv,x-FX,gy-FY,BW,BH);const ex=x+B.eye[0],ey=gy+B.eye[1],r=1.7*B.k;ctx.save();ctx.globalAlpha*=.35;circ(ctx,ex,ey,r*2.6,b.eye);ctx.globalAlpha=1;circ(ctx,ex,ey,r,b.eye);ctx.restore()}
+ // x0..x1 ist die Flaeche links von der Spalte
+ function zeichne(ci,C,p,side,x0,x1){const gy=234,m=(x0+x1)/2-8,w=x1-x0;ctx.save();ctx.beginPath();ctx.rect(x0,60,w,187);ctx.clip();
+  const g=ctx.createRadialGradient(m,190,8,m,190,w*.62);g.addColorStop(0,'rgba(95,232,255,.3)');g.addColorStop(1,'rgba(95,232,255,0)');ctx.fillStyle=g;ctx.fillRect(x0,60,w,187);
+  bestie(ci,p,m,gy-3);ell(ctx,m,gy+1,62,9,'rgba(2,8,16,.6)');ctx.strokeStyle=PCOL[side];ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(m,gy+1,62,9,0,0,7);ctx.stroke();
+  const k=Math.min(2.5,158/(50*C.scale+12));drawFighter(ctx,C,m-6,gy,1,poseOf(p),k,{shadow:true,gy,trail:TRAIL.sel||(TRAIL.sel=[]),atk:isAtk(p),flap:C.fly&&p.act!=='idle'?1:0});ctx.restore()}
+ return{zeichne,bestie}})();
+function drawDetail(ci,side){const C=CHARS[ci],p=sel.dpv,col=PCOL[side],x=RX,R=RX+RW(),x0=-OX,x1=RX-5,M=(x0+x1)/2;
  const EW=evoWidget(ci,side),PC=EW?lookC(ci,evoArr(side)):C;
- if(sel.tab>=0){const L=attTabs(ci);ctx.save();ctx.beginPath();ctx.rect(5,78,138,167);ctx.clip();ctx.translate(5,222);ctx.scale(.84,.84);DEMO.zeichne(ci,L[Math.min(sel.tab,L.length-1)][0],sel.tt||0,PC);ctx.restore()}
- else if(p){ctx.save();ctx.beginPath();ctx.rect(5,63,138,182);ctx.clip();drawFighter(ctx,PC,68,234,1,poseOf(p),1.42,{shadow:true,gy:234,trail:TRAIL.sel||(TRAIL.sel=[]),atk:isAtk(p),flap:C.fly&&p.act!=='idle'?1:0});ctx.restore()}
- ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(5,63,138,15);txt(sel.tab>=0?'SO GEHT ES':slotLabel(side),74,67,8,sel.tab>=0?'#ffe9a0':col,'center');
- const x=154,R=468,line=y=>{ctx.fillStyle='#1f4a5a';ctx.fillRect(x,y,R-x,1)};
- txt(C.name,x,68,16,'#f0d080');if(EW&&sel.es[side]){txt('LEBEN '+Math.round(C.hp*(1+.1*sel.es[side])),R,72,8,'#7dff9a','right');txt('SCHADEN +'+sel.es[side]*8+'%',R,86,8,'#7dff9a','right')}else txt('LEBEN '+C.hp,R,72,8,'#ff9aa0','right');
- txt(C.title,x,86,8,'#ffffff');txt(C.origin,x,97,8,'#8aa4b0');
+ if(sel.tab>=0){const L=attTabs(ci),s=1.12;ctx.fillStyle='rgba(2,16,28,.6)';ctx.fillRect(x0,62,x1-x0,184);ctx.save();ctx.beginPath();ctx.rect(x0,78,x1-x0,168);ctx.clip();ctx.translate(M-82*s,224);ctx.scale(s,s);DEMO.zeichne(ci,L[Math.min(sel.tab,L.length-1)][0],sel.tt||0,PC);ctx.restore()}
+ else if(p)BUEHNE.zeichne(ci,PC,p,side,x0,x1);
+ {const t=sel.tab>=0?'SO GEHT ES':slotLabel(side),b=t.length*8+12;ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(M-b/2,63,b,14);txt(t,M,66,8,sel.tab>=0?'#ffe9a0':col,'center');if(sel.tab<0)txt('BESTIE: '+C.beast.name,x0+6,238,6,'#c8dce6')}
+ ctx.fillStyle='rgba(2,16,28,.82)';ctx.fillRect(x-5,62,R-x+10,184);ctx.strokeStyle='#1f4a5a';ctx.lineWidth=1;ctx.strokeRect(x-4.5,62.5,R-x+9,183);
+ const line=y=>{ctx.fillStyle='#1f4a5a';ctx.fillRect(x,y,R-x,1)},es=EW?sel.es[side]:0;
+ txt(C.name,x,67,16,'#f0d080');txt(C.title,x,86,8,'#ffffff');
+ txt('LEBEN '+(es?Math.round(C.hp*(1+.1*es)):C.hp),R,86,8,es?'#7dff9a':'#ff9aa0','right');
+ if(es)txt('SCHADEN +'+es*8+'%',R,97,8,'#7dff9a','right');else txt(C.origin,x,97,8,'#8aa4b0');
  line(108);
- ['KRAFT','TEMPO','REICHWEITE','RUESTUNG'].forEach((l,j)=>{const xx=x+(j%2)*160,yy=112+(j>>1)*12;txt(l,xx,yy,8,'#8aa8b4');
-  for(let b=0;b<5;b++){ctx.fillStyle=b<STATS[ci][j]?col:'#1a2a34';ctx.fillRect(xx+88+b*12,yy,10,7)}});
+ ['KRAFT','TEMPO','REICHW.','RUESTUNG'].forEach((l,j)=>{const h=(R-x)/2,xx=x+(j%2)*h,yy=112+(j>>1)*12;txt(l,xx,yy,8,'#8aa8b4');
+  for(let b=0;b<5;b++){ctx.fillStyle=b<STATS[ci][j]?col:'#1a2a34';ctx.fillRect(xx+68+b*12,yy,10,7)}});
  line(135);
  drawAtt(ci);
  line(187);
- if(sel.gm==='arena')drawArenaOpts(side);else if(EW)drawEvoPick(ci,side);else wrap(C.lore,39).slice(0,5).forEach((l,i)=>txt(l,x,195+i*10,8,'#8aa4b0'))}
+ if(sel.gm==='arena')drawArenaOpts(side);else if(EW)drawEvoPick(ci,side);else{const Q=ANZ.passt(C.lore,RW(),5);Q.L.forEach((l,i)=>txt(l,x,195+i*10,Q.g,'#8aa4b0'))}}
+// Die elf ruhenden Bilder oben: einmal gemalt, dann nur noch kopiert (Bildpunkt fuer Bildpunkt, deshalb genauso scharf)
+const KOEPFE=(()=>{let b=null,k='',da={};const R=(x,y)=>{const s=cv.width/CW;return[Math.floor((x+OX)*s),Math.floor(y*s),Math.ceil(37*s)+1,Math.ceil(42*s)+1]};
+ const neu=()=>{const q=cv.width+'x'+cv.height+'o'+OX+(typeof HD!=='undefined'&&HD.on);if(q!==k){k=q;da={};b=b||document.createElement('canvas');b.width=cv.width;b.height=Math.ceil(62*cv.width/CW)}};
+ const kopie=(c,von,r)=>{c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.drawImage(von,...r,...r);c.restore()};
+ return{hol(i,x,y){neu();if(!da[i])return false;kopie(ctx,b,R(x,y));return true},merk(i,x,y){kopie(b.getContext('2d'),cv,R(x,y));da[i]=1}}})();
 function drawSelect(){
  if(sel.wsel){drawWorlds();meldung(150);return}
  uiBG(.6);
@@ -353,16 +376,17 @@ function drawSelect(){
  txt(title,6,3,8,'#f0d080');
  if(online){txt('CODE: '+NET.code,300,3,8,'#fff2c0','right');btn(306,0,66,15,'TEILEN',false);txt({waves:'WELLEN',duel:'DUELL',arena:'3 GEGEN 3'}[sel.gm],112,3,8,'#9fe8ff')}
  if(sel.gm==='waves'&&!online){const r=REC[sel.diff];txt('REKORD '+DIFF[sel.diff].n+': '+recTxt(r),474,3,8,'#ffd040','right')}
- for(let i=0;i<NCH();i++){const x=PX(i),y=16,C=CHARS[i],front=i===sel.c[ps];const g=ctx.createLinearGradient(0,y,0,y+42);g.addColorStop(0,front?'#1a5a74':'#0e3a50');g.addColorStop(1,'#04121c');ctx.fillStyle=g;ctx.fillRect(x,y,37,42);
-  ctx.save();ctx.beginPath();ctx.rect(x,y,37,42);ctx.clip();const k=.95,gy=y+5+50*C.scale*k;
-  if(front){const nod=Math.sin(clamp((tick-(sel.ct||0))/18,0,1)*Math.PI)*1.6;drawFront(ctx,C,x+18.5,gy,k,tick,nod)}else drawFighter(ctx,C,x+18.5,gy,1,IDLE,k);ctx.restore();
+ for(let i=0;i<NCH();i++){const x=PX(i),y=16,C=CHARS[i],front=i===sel.c[ps];
+  if(front||!KOEPFE.hol(i,x,y)){const g=ctx.createLinearGradient(0,y,0,y+42);g.addColorStop(0,front?'#1a5a74':'#0e3a50');g.addColorStop(1,'#04121c');ctx.fillStyle=g;ctx.fillRect(x,y,37,42);
+   ctx.save();ctx.beginPath();ctx.rect(x,y,37,42);ctx.clip();const k=.95,gy=y+5+50*C.scale*k;
+   if(front){const nod=Math.sin(clamp((tick-(sel.ct||0))/18,0,1)*Math.PI)*1.6;drawFront(ctx,C,x+18.5,gy,k,tick,nod)}else drawFighter(ctx,C,x+18.5,gy,1,IDLE,k);ctx.restore();if(!front)KOEPFE.merk(i,x,y)}
   ctx.strokeStyle=i===sel.desc?'#9fe8ff':'#2a5a6a';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,36,41);
   lobbySlots().forEach((s,j)=>{if(!sel.present[s]||sel.c[s]!==i)return;ctx.strokeStyle=PCOL[s];ctx.lineWidth=2;const o=j*2;ctx.strokeRect(x+1+o,y+1+o,35-o*2,40-o*2);
    if(lobbySlots().length>1)txt('P'+(s+1)+(sel.lock[s]?'+':''),x+3+o,y+3+j*9,8,PCOL[s])})}
  if(stageMode())drawStage();else drawDetail(sel.desc,ps);
  btn(6,250,80,18,'ZURUECK',false);
  const host=NET.role==='host',diffBtn=sel.gm==='waves'&&(sel.ctrl==='solo'||host);
- if(online&&host)btn(92,250,110,18,'MODUS: '+{waves:'WELLEN',duel:'DUELL',arena:'3 GEG. 3'}[sel.gm],false);
+ if(online&&host)btn(92,250,110,18,'MODUS: '+{waves:'WELLEN',duel:'DUELL',arena:'3 G. 3'}[sel.gm],false);
  if(diffBtn){const bx=online?208:150;btn(bx,250,180,18,'',false);txt('STUFE: '+DIFF[sel.diff].n,bx+90,255,8,DIFF[sel.diff].c,'center')}
  else if(online&&sel.gm==='waves')txt('STUFE: '+DIFF[sel.diff].n,W/2,255,8,DIFF[sel.diff].c,'center');
  else if(sel.gm==='arena')txt(AMODES[sel.am].s+(AMODES[sel.am].k==='ffa'?'':' - TEAM '+TNM[sel.tm[me]]),online&&host?298:W/2,255,8,'#9fe8ff','center');

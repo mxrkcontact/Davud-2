@@ -108,11 +108,11 @@
 // ---------------------------------------------------------- DER GEFALLENE KOENIG: ein Geruest (toter Koenig in Ruestung, zerrissener Umhang), vier Gestalten
 KIT.gefallen={cape:1,
  pal:C=>({au:C.F.m1,af:C.F.bone,hand:C.F.bone,lu:C.F.robe2,ll:shade(C.F.m1,-.3),ft:shade(C.F.m1,-.5)}),
- back(D){const{C,c}=D,F=C.F,w=C.wk;cape(D,{len:40,w0:13,w1:27,rag:9,col:F.cape,amp:.2});cape(D,{len:33,w0:10,w1:19,rag:6,col:F.cape2,amp:.26,ph:1.2,dx:1.6});
-  D.tf(()=>{const T=D.B.T;if(w===0)for(const[x,y,a]of[[-4,-T-2,-1],[-7,-T*.9,-1.5],[-9,-T*.7,-2]])pg(c,[x,y,x-5+a,y-11,x-8+a,y-8,x-4,y+2],'#2c8a96',.8);       // Flossenkamm
-   if(w===1)for(let i=0;i<4;i++)pg(c,[-3-i*1.8,-T+i*2.6,-11-i*1.6,-T-9+i*5,-5-i*1.8,-T+4+i*2.6],i%2?'#3c3438':'#8a1c14',.8);                                  // Obsidiandornen
-   if(w===2)for(let i=0;i<4;i++)pg(c,[-2-i*2,-T+i*2,-6-i*3.4,-T-15+i*4.4,-5.6-i*2,-T+3+i*2],i%2?'#8fd4f0':'#e4faff',.8);                                        // Eiskristalle
-   if(w===3)for(const s of[0,1]){qv(c,-3,-T+2,-14-s*5,-T-14+s*7,-20-s*3,-T-3+s*10,1.8,F.bone,.8);qv(c,-14-s*3,-T-6+s*7,-15,-T+2+s*6,-13-s,-T+9+s*5,1.2,F.bone,.7)}})},   // Knochenschwingen
+ back(D){const{C,c}=D,F=C.F,w=C.wk;const br=BRUCH.st;cape(D,{len:40-br*5,w0:13,w1:27-br*3,rag:9,col:F.cape,amp:.2});cape(D,{len:33-br*4,w0:10,w1:19-br*2,rag:6,col:F.cape2,amp:.26,ph:1.2,dx:1.6});
+  D.tf(()=>{const T=D.B.T;const ab=i=>br>[1,0,2,2][i];if(w===0)[[-4,-T-2,-1],[-7,-T*.9,-1.5],[-9,-T*.7,-2]].forEach(([x,y,a],i)=>pg(c,ab(i)?[x,y,x-2,y-3,x-3,y-1.6,x-4,y+2]:[x,y,x-5+a,y-11,x-8+a,y-8,x-4,y+2],'#2c8a96',.8));       // Flossenkamm
+   if(w===1)for(let i=0;i<4;i++)pg(c,[-3-i*1.8,-T+i*2.6,ab(i)?-6-i*1.7:-11-i*1.6,ab(i)?-T-1.4+i*3.4:-T-9+i*5,-5-i*1.8,-T+4+i*2.6],i%2?'#3c3438':'#8a1c14',.8);                                  // Obsidiandornen
+   if(w===2)for(let i=0;i<4;i++)pg(c,[-2-i*2,-T+i*2,ab(i)?-4.4-i*2.4:-6-i*3.4,ab(i)?-T-3+i*2.6:-T-15+i*4.4,-5.6-i*2,-T+3+i*2],i%2?'#8fd4f0':'#e4faff',.8);                                        // Eiskristalle
+   if(w===3)for(const s of[0,1]){if(s?br>0:br>1){qv(c,...BRUCH.kurz(br>2?.3:.5,-3,-T+2,-14-s*5,-T-14+s*7,-20-s*3,-T-3+s*10),1.8,F.bone,.8);continue}qv(c,-3,-T+2,-14-s*5,-T-14+s*7,-20-s*3,-T-3+s*10,1.8,F.bone,.8);qv(c,-14-s*3,-T-6+s*7,-15,-T+2+s*6,-13-s,-T+9+s*5,1.2,F.bone,.7)}})},   // Knochenschwingen
  body(D){const{c,B,C}=D,F=C.F,T=B.T,pu=.55+.45*Math.sin(tick*.09);torso(c,B,F.m1);pg(c,[-B.sw*.9,-T*.94,-B.sw*.1,-T*.98,-B.ww*.2,-T*.3,-B.ww*.9,-T*.42],shade(F.m1,-.35));
   pg(c,[.2,-T*.84,5.4,-T*.8,4.2,-T*.34,.6,-T*.3],'#050308');if(!TINT){const g=c.createRadialGradient(2.6,-T*.58,0,2.6,-T*.58,6);g.addColorStop(0,`rgba(255,255,255,${.9*pu})`);g.addColorStop(.35,`rgba(${F.rgb},${.8*pu})`);g.addColorStop(1,`rgba(${F.rgb},0)`);c.fillStyle=g;c.fillRect(-2,-T*.95,9,T*.8)}
   for(let i=0;i<3;i++)qv(c,.4,-T*.76+i*3.2,3.2,-T*.83+i*3.2,5.4,-T*.72+i*3.2,1.1,F.bone);ln(c,-B.sw*.9,-T*.93,B.sw*.8,-T*.93,1.4,F.m2);ln(c,-B.ww,-T*.2,B.ww+.4,-T*.2,1.6,F.m2);
@@ -126,6 +126,8 @@ KIT.gefallen={cape:1,
   dt(c,1.5,-.5,1.8,'#050308');dt(c,4.6,-.5,1.3,'#050308');dt(c,1.7,-.5,1+pu*.35,F.gc);dt(c,4.6,-.5,.8+pu*.25,F.gc);dt(c,1.7,-.5,.45,'#ffffff');pg(c,[4.2,1.2,5,2.6,3.6,2.6],'#050308');bx(c,.4,3.4,4,.8,'#050308');for(let i=0;i<4;i++)bx(c,.9+i,2.8,.35,2,'#050308');
   // Kronen: Korallen, Glut, Eiszapfen, Knochen
   const z=[[-5.6,-13],[-2.8,-10.5],[.4,-16],[3.4,-10.8],[6.2,-13.4]],kc=[F.m2,'#4a3c40','#bfeaff',F.bone][w],kl=w===1?F.gc:w===2?'#ffffff':shade(kc,.3);
+  // Zerbrochene Krone: je Stufe knicken Zacken ab
+  z.forEach((q,i)=>{if(BRUCH.st>[1,2,2,0,1][i])q[1]=-8.4});
   for(const[x,y]of z){if(w===0){qv(c,x*.8,-5,x*1.25,y*.7,x*.9,y,1.6,kc,.8);qv(c,x,y*.75,x+1.6,y*.8,x+2.2,y*.98,1,kc,.5)}else{pg(c,[x*.8-1.5,-5,x*(w===3?1.2:1.04),y,x*.8+1.5,-5],kc,.9);pg(c,[x*.8-.4,-5.6,x*(w===3?1.2:1.04),y+1.4,x*.8+.8,-5.6],kl)}}
   bx(c,-5.6,-6.4,11.8,2.8,OUT);bx(c,-5.2,-6,11,2,w===3?shade(F.bone,-.15):F.m2);dt(c,.6,-5,1.2,F.gc);dt(c,-3,-5,.7,'#ffffff');dt(c,4,-5,.7,'#ffffff')},
  front(D){const{c,S,s,f,C}=D,F=C.F,x=S.sh.x,y=S.sh.y-1*s;for(const d of[-1,1])poly(c,[{x:x+d*5.4*s,y:y+1.4*s},{x:x+d*8.6*s,y:y-(C.wk===2?11:8)*s},{x:x+d*1.4*s,y:y-3.4*s}],tc(C.wk===3?F.bone:F.m2));ocirc(c,x,y,5*s,F.m1,s);circ(c,x-.8*s,y-1*s,2.8*s,tc(shade(F.m1,.3)));circ(c,x,y,1.5*s,tc(F.gc));Lp(c,{x:x-4.4*s,y:y+3*s},{x:x+4.4*s,y:y+3*s},1.2*s,tc(F.m2))}};

@@ -47,7 +47,7 @@ function drawDrain(p){if(p.down)return;const tx=p.drain?p.drx:p.dr?p.dr[0]:null;
  for(let i=0;i<3;i++){const u=((tick*.03+i/3)%1);circ(ctx,tx+(sx-tx)*u,ty+(sy-ty)*u,1.8,'#e0ffe8')}ctx.restore()}
 
 // ---------------------------------------------------------- 3 GEGEN 3 (ARENA)
-const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 15 Kills gewinnt',goal:15},{k:'ctp',n:'CAPTURE THE PRINCESS',s:'PRINZESSIN',d:'Feindliche Prinzessin heimbringen, eigene muss zuhause sein',goal:3},
+const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 15 Kills gewinnt',goal:15},{k:'ctp',n:'CAPTURE THE PRINCESS',s:'PRINZESSIN',d:'Hol ihre Prinzessin, deine bleibt daheim',goal:3},
  {k:'ffa',n:'JEDER GEGEN JEDEN',s:'FFA',d:'Wer zuerst 10 Kills hat, gewinnt',goal:10}];
 const AW={w:960,h:620},TCOL=['#4fa8ff','#ff5050'],TNM=['BLAU','ROT'],FFAC=['#ff5a5a','#4fa8ff','#5fe070','#ffd040','#c060ff','#ff9a3a'];
 const ABASE=[{x:95,y:310},{x:865,y:310}],FFASP=[[130,130],[480,95],[830,130],[830,500],[480,535],[130,500]];
@@ -242,7 +242,7 @@ function drawArena(){const V=Wv;ctx.save();if(shake>0)ctx.translate(rnd(-shake,s
  for(const a of V.al)L.push({y:a.y,f:()=>withP(a.x,a.y,()=>a.kind==='comp'?drawComp(a):drawAlly(a))});
  for(const t of V.tw)L.push({y:t.y,f:()=>withP(t.x,t.y,()=>{drawTowerHL(t);drawTower(t);drawTowerBlink(t)})});for(const k of V.pk)L.push({y:k.y,f:()=>withP(k.x,k.y,()=>drawPickup(k))});
  for(const q of V.prin)L.push({y:q.y+.5,f:()=>withP(q.x,q.y,()=>drawPrincess(q))});for(const p of V.proj)if(!AGROUND.includes(p.t))L.push({y:p.y,f:()=>withP(p.x,p.y,()=>drawWProj(p))});
- L.sort((a,b)=>a.y-b.y).forEach(o=>o.f());drawFrontWall();
+ L.sort((a,b)=>a.y-b.y).forEach(o=>o.f());ANZ.eigen();drawFrontWall();
  for(const p of parts){const q=pj(p.x,p.y);ctx.fillStyle=p.c;ctx.fillRect(q.x|0,q.y|0,Math.max(1,p.s*q.s),Math.max(1,p.s*q.s))}
  arFX();ctx.restore();arenaHUD()}
 const fmtT=f=>{const s=Math.ceil(f/60);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
@@ -261,15 +261,12 @@ function arenaHUD(){const V=Wv,me=V.P[mySlot()];
  for(const k of V.pk)circ(ctx,mx+k.x*sx,my+k.y*sy,1.6,k.k==='egg'?'#e0b0ff':'#ffd040');for(const q of V.prin)circ(ctx,mx+q.x*sx,my+q.y*sy,2,'#ffb0d8');
  for(const p of V.P)if(p&&!p.down&&!(p.invis>0&&me&&p.team!==me.team)){circ(ctx,mx+p.x*sx,my+p.y*sy,2.2,arCol(p));if(p===me){ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(mx+p.x*sx,my+p.y*sy,3.5,0,7);ctx.stroke()}}}
  V.feed.forEach(([kc,ks,vc,vs],i)=>{const y=my+mh+3+i*10,K=V.P[ks],Vv=V.P[vs];ctx.fillStyle='rgba(2,16,28,.7)';ctx.fillRect(W-150,y-1,146,10);txt(K?arName(K):'-',W-80,y,8,K?arCol(K):'#9ab','right');txt('>',W-76,y,8,'#fff','center');txt(Vv?arName(Vv):'-',W-72,y,8,Vv?arCol(Vv):'#9ab')});
- if(me){const x=150,y=252,w=180;ctx.fillStyle='rgba(2,16,28,.8)';ctx.fillRect(x-4,y-24,w+8,36);ctx.fillStyle='#200';ctx.fillRect(x,y,w,7);ctx.fillStyle=me.hp/me.maxhp>.35?arCol(me):'#e03040';ctx.fillRect(x,y,w*Math.max(0,me.hp/me.maxhp),7);txt(Math.ceil(Math.max(0,me.hp))+'/'+me.maxhp,x+w/2,y,8,'#fff','center',null);
-  const C=CHARS[me.ci],r1v=me.cd<=0,r2v=!(me.cd2>0);ctx.fillStyle='#0a1a26';ctx.fillRect(x,y+8,w/2-2,2);ctx.fillRect(x+w/2+2,y+8,w/2-2,2);ctx.fillStyle='#bfe8ff';ctx.fillRect(x,y+8,(w/2-2)*(1-me.cd/Math.max(1,me.cdm)),2);ctx.fillStyle='#c9f0ff';ctx.fillRect(x+w/2+2,y+8,(w/2-2)*(1-(me.cd2||0)/Math.max(1,me.cd2m||1)),2);
-  txt(C.sname.toUpperCase()+(TOUCH.on?'':' [H]'),x,y-21,8,r1v?'#bfe8ff':'#4a6a7a');txt(S2[me.ci].n+(TOUCH.on?'':' [J]'),x+w,y-12,8,r2v?S2[me.ci].c:'#4a6a7a','right');
-  txt('K '+me.kills+'  T '+me.deaths,x-6,y,8,'#9ab','right');
-  if(me.item){ctx.fillStyle='rgba(60,40,8,.85)';ctx.fillRect(x+40,y-39,100,13);txt((me.item==='mortar'?'MOERSER':'BOGENTURM')+(TOUCH.on?' - ITEM':' [B]'),x+90,y-37,8,tick%40<28?'#ffd040':'#f0d080','center')}
+ if(me){if(!(me.down&&V.phase==='fight'))ANZ.kasten(me,arCol(me));
+  if(me.item){const s=(me.item==='mortar'?'MOERSER':'BOGENTURM')+(TOUCH.on?' - ITEM':' [B]'),b=s.length*8+8;ctx.fillStyle='rgba(60,40,8,.85)';ctx.fillRect(W/2-b/2,208,b,13);txt(s,W/2,210,8,tick%40<28?'#ffd040':'#f0d080','center')}
   if(me.down&&V.phase==='fight')drawKO(V,me)}
  if(V.banner&&V.phase==='intro'){const a=Math.min(1,V.pt/20);ctx.save();ctx.globalAlpha=a;txt(V.banner,W/2,96,16,'#f0d080','center','#3a2a00');txt(V.bsub,W/2,120,8,'#fff','center');
   if(me&&V.am!=='ffa')txt('DEIN TEAM: '+TNM[me.team],W/2,134,8,TCOL[me.team],'center');txt(V.pt<70?'3 GEGEN 3':'LOS!',W/2,150,8,'#9fe8ff','center');ctx.restore()}
- drawArenaEvo();if(me){ctx.fillStyle='#1a0a2a';ctx.fillRect(150,262,180,2);ctx.fillStyle='#b070ff';ctx.fillRect(150,262,180*Math.min(1,(me.xp||0)/xpNeed(me.lvl||1)),2);txt('LV'+(me.lvl||1),146,262,6,'#c9a2ff','right',null)}
+ drawArenaEvo();
  drawExit();if(V.phase==='over'&&V.pt>=0)arOver()}   // der Ausgang liegt ueber der Punktetafel, sonst sieht man NOCHMAL = VERLASSEN nicht
 let arEvoKey='';
 const AEB=i=>({x:150+i*92,y:58,w:88,h:30}),arEvoAn=(q,i)=>{const b=AEB(i);return q.x>=b.x-2-(i?0:8)&&q.x<b.x+b.w+2+(i?8:0)&&q.y>=b.y-8&&q.y<b.y+b.h+8};   // arEvoAn: Trefferflaeche, etwas groesser als die Karte
