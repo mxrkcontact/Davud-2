@@ -14,32 +14,34 @@
 //  M.walls   [{x,y,w,h,ht}]   feste Waende, x/y = Mitte, w/h = Groesse (h in Spiel-y), ht = Hoehe ueber dem Boden
 //  M.mauern  [{x,y,w,h,ht}]   zerstoerbare Mauern (Startzustand; der Spielstand liegt in Wv.wl)
 //  M.crates, M.barrels, M.eggs, M.ffa   [[x,y],...]   Kisten, Faesser, Ei-Plaetze, FFA-Startpunkte
+//  M.bush [{x0,y0,x1,y1},...]   Buesche (Regeln und Bild: arena_busch.js)
 //  M.base [{x,y},{x,y}]  Basen Blau/Rot     M.prin [[x,y],[x,y]]  Heimplatz der Prinzessinnen
 const K3D=(()=>{
  const CX=20,CY=16,LV=32,YS=1.25,WH=44,MH=26;
  const cc=([cx,cy])=>[cx*CX+CX/2,cy*CY+CY/2];
  // Angaben in Zellen. areas: [x,y,b,t,stufe]  ramps: [x,y,b,t,dir,unten,oben]  walls/mauern: [x,y,b,t]
  const RAW=[
- {id:'tempel',n:'TEMPELHOF',d:'Erhoehtes Plateau in der Mitte',nx:56,ny:44,base:0,
-  areas:[[2,13,8,18,1],[46,13,8,18,1],[19,13,18,18,1],[23,17,10,10,2]],
-  ramps:[[10,19,3,6,'w',0,1],[43,19,3,6,'e',0,1],[4,10,4,3,'s',0,1],[48,10,4,3,'s',0,1],[4,31,4,3,'n',0,1],[48,31,4,3,'n',0,1],
-   [16,19,3,6,'e',0,1],[37,19,3,6,'w',0,1],[26,14,4,3,'s',1,2],[26,27,4,3,'n',1,2]],
-  walls:[[14,5,2,2],[40,5,2,2],[14,37,2,2],[40,37,2,2]],
-  mauern:[[23,5,1,3],[32,5,1,3],[23,36,1,3],[32,36,1,3],[23,20,1,4],[32,20,1,4]],
-  crates:[[18,4],[37,4],[18,39],[37,39],[27,9],[28,34],[14,16],[41,27],[21,28],[34,15],[10,3],[45,40]],
-  barrels:[[12,8],[43,35],[28,11],[27,32]],
-  eggs:[[560,352]],base:0,bases:[[110,352],[1010,352]],prin:[[165,352],[955,352]],
-  ffa:[[130,110],[560,90],[990,110],[990,594],[560,614],[130,594]]},
- {id:'schmiede',n:'ASCHENSCHMIEDE',d:'Hohe Wehrgaenge, Grube mit Steg',nx:56,ny:44,base:1,
-  areas:[[12,2,32,5,2],[12,37,32,5,2],[18,15,20,14,0],[26,15,4,14,1]],
-  ramps:[[9,3,3,3,'e',1,2],[44,3,3,3,'w',1,2],[9,38,3,3,'e',1,2],[44,38,3,3,'w',1,2],[26,7,4,3,'n',1,2],[26,34,4,3,'s',1,2],
-   [15,19,3,6,'w',0,1],[38,19,3,6,'e',0,1]],
-  walls:[[11,14,2,3],[11,27,2,3],[43,14,2,3],[43,27,2,3]],
-  mauern:[[26,13,4,1],[26,30,4,1],[20,3,1,3],[35,3,1,3],[20,38,1,3],[35,38,1,3]],
-  crates:[[15,11],[40,11],[15,32],[40,32],[23,4],[32,4],[23,39],[32,39],[20,17],[35,26],[8,9],[47,34]],
-  barrels:[[27,21],[24,10],[31,33],[19,27],[36,16]],
-  eggs:[[450,352],[670,352]],bases:[[110,352],[1010,352]],prin:[[165,352],[955,352]],
-  ffa:[[130,110],[560,72],[990,110],[990,594],[560,632],[130,594]]}];
+ {id:'tempel',n:'TEMPELHOF',d:'Huegel in der Mitte, Treppen von allen Seiten',nx:38,ny:32,base:0,
+  areas:[[12,10,14,12,1]],
+  ramps:[[9,13,3,6,'e',0,1],[26,13,3,6,'w',0,1],[16,7,6,3,'s',0,1],[16,22,6,3,'n',0,1]],
+  walls:[[6,5,2,2],[30,5,2,2],[6,25,2,2],[30,25,2,2]],
+  mauern:[[14,4,1,3],[23,4,1,3],[14,25,1,3],[23,25,1,3],[14,14,1,4],[23,14,1,4]],
+  crates:[[10,3],[27,3],[10,28],[27,28],[3,10],[34,21]],
+  barrels:[[7,11],[30,20]],
+  bush:[[11,5,3,2],[24,5,3,2],[11,25,3,2],[24,25,3,2],[5,12,2,3],[31,17,2,3],[5,17,2,3],[31,12,2,3],[17,11,4,2],[17,19,4,2],[1,2,4,2],[33,28,4,2]],
+  eggs:[[380,256]],bases:[[66,256],[694,256]],prin:[[112,256],[648,256]],
+  ffa:[[60,90],[380,60],[700,90],[700,422],[380,452],[60,422]]},
+ {id:'schmiede',n:'ASCHENSCHMIEDE',d:'Bruecke ueber der Grube, Wehrgaenge am Rand',nx:38,ny:32,base:1,
+  areas:[[10,1,18,4,2],[10,27,18,4,2],[11,9,16,14,0],[16,9,6,14,1]],
+  ramps:[[7,1,3,4,'e',1,2],[28,1,3,4,'w',1,2],[7,27,3,4,'e',1,2],[28,27,3,4,'w',1,2],[17,5,4,3,'n',1,2],[17,24,4,3,'s',1,2],
+   [8,13,3,6,'w',0,1],[27,13,3,6,'e',0,1],[13,14,3,4,'e',0,1],[22,14,3,4,'w',0,1]],
+  walls:[[5,9,2,3],[31,9,2,3],[5,20,2,3],[31,20,2,3]],
+  mauern:[[13,2,1,2],[24,2,1,2],[13,28,1,2],[24,28,1,2]],
+  crates:[[8,7],[29,24],[29,7],[8,24],[12,10],[25,21]],
+  barrels:[[12,21],[25,10]],
+  bush:[[11,6,4,2],[23,6,4,2],[11,24,4,2],[23,24,4,2],[2,4,4,3],[32,25,4,3],[32,4,4,3],[2,25,4,3],[17,9,4,2],[17,21,4,2]],
+  eggs:[[380,256]],bases:[[66,256],[694,256]],prin:[[112,256],[648,256]],
+  ffa:[[60,60],[380,50],[700,60],[700,452],[380,462],[60,452]]}];
  function build(i){const R=RAW[i],nx=R.nx,ny=R.ny,lv=new Int8Array(nx*ny).fill(R.base),rp=new Int8Array(nx*ny).fill(-1),sol=new Uint8Array(nx*ny);
   const each=(x,y,w,h,fn)=>{for(let b=y;b<y+h;b++)for(let a=x;a<x+w;a++)fn(b*nx+a)};
   for(const[x,y,w,h,l]of R.areas)each(x,y,w,h,k=>lv[k]=l);
@@ -47,7 +49,7 @@ const K3D=(()=>{
   const box=ht=>([x,y,w,h])=>({x:(x+w/2)*CX,y:(y+h/2)*CY,w:w*CX,h:h*CY,ht});
   for(const[x,y,w,h]of R.walls)each(x,y,w,h,k=>sol[k]=1);
   return{i,id:R.id,n:R.n,d:R.d,w:nx*CX,h:ny*CY,nx,ny,lv,rp,sol,ramps,walls:R.walls.map(box(WH)),mauern:R.mauern.map(box(MH)),
-   crates:R.crates.map(cc),barrels:R.barrels.map(cc),eggs:R.eggs,ffa:R.ffa,base:R.bases.map(([x,y])=>({x,y})),prin:R.prin}}
+   bush:R.bush.map(([x,y,w,h])=>({x0:x*CX,y0:y*CY,x1:(x+w)*CX,y1:(y+h)*CY})),crates:R.crates.map(cc),barrels:R.barrels.map(cc),eggs:R.eggs,ffa:R.ffa,base:R.bases.map(([x,y])=>({x,y})),prin:R.prin}}
  const cl=(v,a,b)=>v<a?a:v>b?b:v;
  const K={CX,CY,LV,YS,M:null,
   // Freigabe-Schalter: solange false, ist der 3D-Modus nur mit ?3d=1 in der Adresse waehlbar (fuer sichere Zwischenstaende)

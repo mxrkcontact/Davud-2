@@ -285,7 +285,8 @@ const A3D=(()=>{
   if(mB){mB.castShadow=mB.receiveShadow=q>0;g.add(mB)}if(mG)g.add(mG);if(mD){mD.renderOrder=1;g.add(mD)}g.add(pl);g.userData={mats:[lam,bas,aby],bas};const bg=new T.Color(ABY[0],ABY[1],ABY[2]),Ud=g.userData;
   if(LB.p.length){const m=lebMat();m.uniforms.uF.value.copy(bg);m.uniforms.uN.value.set(DIST+260,DIST+1150);Ud.leb=m;Ud.mats.push(m);g.add(lebNetz(LB,m))}
   if(DU.p.length){const m=dunMat(),o=mesh(DU,m);o.renderOrder=.5;Ud.dun=o;Ud.mats.push(m);g.add(o)}
-  {const o=teilchen(wd,q,rng);Ud.par=o.material;Ud.mats.push(o.material);g.add(o)}scene3.add(g);wgrp=g;
+  {const o=teilchen(wd,q,rng);Ud.par=o.material;Ud.mats.push(o.material);g.add(o)}
+  {const b=Ud.bu=BUSCH.netze({T,mkB,prism,an,mesh,colL,hg,hs,YS},wd,q);Ud.mats.push(b.voll,b.klar);for(const[m]of b.L)g.add(m)}scene3.add(g);wgrp=g;
   scene3.background=bg;scene3.fog=new T.Fog(bg,DIST+260,DIST+1150);
   {const hc=mixc([1,1,1],WC,.3);hemi.color.setRGB(hc[0],hc[1],hc[2])}hemi.groundColor.setRGB(OUTC[0]*3+.02,OUTC[1]*3+.02,OUTC[2]*3+.02);hemi.intensity=q?1.9:2.15;
   sun.color.set(SUNC[wd]);sun.intensity=q?2.7:2.3}
@@ -308,6 +309,7 @@ const A3D=(()=>{
   for(const w of V.wl||[]){const fr=w.hp/(w.maxhp||1);s+=(w.hp<=0?0:fr>.66?3:fr>.33?2:1)+(w.flash>0?'f':'');if(w.flash>0)w.flash--}s+='|';
   for(const b of V.bar||[]){s+=b.hp>0?(b.flash>0?'f':'1'):'0';if(b.flash>0)b.flash--}
   if(s!==psig){psig=s;buildProps(V,q)}
+  if(wgrp&&wgrp.userData.bu)BUSCH.licht(wgrp.userData.bu,me);
   decM.opacity=.86+.14*Math.sin(tick*.08);
   // Zielkegel vor dem eigenen Helden
   const Z=STEUER.kegel();cone.visible=!!Z;if(!Z)return;   // nur beim Halten: die Richtung des starken Schlags
@@ -353,7 +355,7 @@ const A3D=(()=>{
    if(AGROUND.includes(t)&&!(t==='slam'&&p.age>=40)){const r=p.r||(t==='sanct'?54:t==='thorns'?52:60),c=t==='trap'?[16,16,10,10]:t==='slam'?[38,38,22,22]:t==='sanct'?[r+6,r+6,Math.max(r*.55+6,66),r*.55+6]:t==='thorns'?[r+8,r+8,r*.55+18,r*.55+8]:[r+4,r+4,r*.55+4,r*.55+4];
     add('proj',p,c[0],c[1],c[2],c[3],()=>drawWProj(p),{flat:true})}
    else{const c=t==='slam'?[82,82,100,22]:t==='zbolt'&&p.r>0?[44,44,50,14]:PC[t]||[24,24,44,8];add('proj',p,c[0],c[1],c[2],c[3],()=>{const vx=p.vx,vy=p.vy,fv=vw!==0&&typeof vy==='number'&&typeof vx==='number',o=p.o;if(fv){const q=K3D.toView(vw,vx,vy*YS);p.vx=q[0];p.vy=q[1]*.8}if(t==='hook')p.o=-1;try{drawWProj(p)}finally{if(fv){p.vx=vx;p.vy=vy}if(t==='hook')p.o=o}})}}
-  for(const p of V.P)if(p&&!p.gone){const C=lookC(p.ci,p.evo),sc=(C.scale||1)*.82,hw=34+24*sc+(C.wings?14:0),fr=!!me&&(p===me||(V.am!=='ffa'&&p.team===me.team)),al=p.invis>0?(fr?.5:.15):1;
+  for(const p of V.P)if(p&&!p.gone){const C=lookC(p.ci,p.evo),sc=(C.scale||1)*.82,hw=34+24*sc+(C.wings?14:0),fr=!!me&&(p===me||(V.am!=='ffa'&&p.team===me.team)),al=p.invis>0?(fr?.5:.15):BUSCH.halb(p)?.5:1;
    const it=add('hero',p,hw,hw,26+62*sc,18,faced('h'+p.slot,p,drawWPlayer),{al,fr,sil:al<.3?null:hexRGB(arCol(p)),hh:50*(C.scale||1)*.82})
    if(h3&&it){const t=h3.hero(p,p.x,it.z,p.y*YS,head('h'+p.slot,p).a,al,arCol(p));if(t){it.fig=true;it.hh=t*CP+2}}
    if(it&&al===1&&MITTE.an(p)){add('proj',p,20,20,12,12,()=>MITTE.ring(p),{flat:true});add('proj',p,22,22,48,4,()=>MITTE.pfeile(p))}

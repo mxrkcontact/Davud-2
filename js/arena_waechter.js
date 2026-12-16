@@ -14,7 +14,7 @@ const WAECHTER=(()=>{
  const ZYK=3600,ERST=900,SPAET=1950,VOR=300,WEG=3240,C='#ffb84a',CS='#ffd98a',E=.55,TAU=Math.PI*2;
  const HP=560,SEH=150,A=[null,{r:66,w:52,d:24,n:30},{r:36,w:50,d:20,n:26}],PAUSE=46;                       // Angriffe: Radius, Vorwarnung, Schaden, Nachlauf
  const SEG={t:840,je:100,min:420,max:1500,s:.15,js:.05,ms:.45,heil:.012},ZORN=.15;                                             // Segen: Dauer, je Punkt Rueckstand, mindestens, hoechstens; Schutz ebenso; Heilung je Sekunde. ZORN: so viel mehr Schaden am Waechter je Punkt Rueckstand
- const ORT={'2d':[480,310],tempel:[560,398],schmiede:[560,352]};
+ const ORT={'2d':[350,230],tempel:[380,256],schmiede:[380,256]};
  const hz=p=>typeof p.z==='number'?p.z:Wv.v3?K3D.hAt(p.x,p.y):0,eben=(p,w)=>!Wv.v3||Math.abs(hz(p)-w.gz)<=16.5;
  const lebt=p=>p&&!p.down&&!p.gone,wach=()=>Wv&&Wv.wa&&Wv.wa.da===1?Wv.wa:null,in_=(p,x,y,r)=>Math.hypot(p.x-x,(p.y-y)/.8)<=r+5;
  const rueck=t=>{const V=Wv,d=V.score[1-t]-V.score[t];return V.am==='ctp'?d*3:d};                           // Rueckstand von Team t in Kills (ein Prinzessin-Punkt zaehlt wie drei)

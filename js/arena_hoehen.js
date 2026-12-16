@@ -157,12 +157,12 @@ const H3=(()=>{
   if(key!==mk){mk=key;const q=4;mc=document.createElement('canvas');mc.width=Math.round(w*q);mc.height=Math.round(h*q);const c=mc.getContext('2d'),cs=20*s*q;
    const cell=(x,y,col)=>{const[a,b]=at(x,y);c.fillStyle=col;c.fillRect((a-X)*q-cs/2-.3,(b-Y)*q-cs/2-.3,cs+.6,cs+.6)},base=['#14323e','#2c5a66','#5a929a'];
    for(let k=0;k<M.nx*M.ny;k++){const r=M.rp[k];cell(ccx(k),ccy(k),M.sol[k]?'#c8d4d8':r<0?base[M.lv[k]]:(M.ramps[r].dir==='e'||M.ramps[r].dir==='w'?k%M.nx:k/M.nx|0)%2?'#c0a050':'#8a7038')}
-   for(const o of V.wl)if(o.hp>0)for(const g of o.sg)cell(g.x,g.y,'#b0683a')}
+   for(const b of M.bush)for(let y=b.y0+8;y<b.y1;y+=16)for(let x=b.x0+10;x<b.x1;x+=20)cell(x,y,'#3f9a58');for(const o of V.wl)if(o.hp>0)for(const g of o.sg)cell(g.x,g.y,'#b0683a')}
   ctx.fillStyle='rgba(2,16,28,.8)';ctx.fillRect(X-1,Y-1,w+2,h+2);ctx.save();ctx.globalAlpha=.9;ctx.drawImage(mc,X,Y,w,h);ctx.restore();ctx.strokeStyle='#1f4a5a';ctx.lineWidth=1;ctx.strokeRect(X-.5,Y-.5,w+1,h+1);
   const dot=(x,y,r,c)=>{const[a,b]=at(x,y);circ(ctx,a,b,r,c)};
   if(V.am!=='ffa')M.base.forEach((B,t)=>{ctx.globalAlpha=.45;dot(B.x,B.y,5,TCOL[t]);ctx.globalAlpha=1});
   for(const c of V.cr)if(c.hp>0){const[a,b]=at(c.x,c.y);ctx.fillStyle='#8a6a3c';ctx.fillRect(a-1,b-1,2,2)}for(const b of V.bar)if(b.hp>0)dot(b.x,b.y,1.3,'#ff5a20');
-  for(const k of V.pk)dot(k.x,k.y,1.6,k.k==='egg'?'#e0b0ff':k.k==='kri'?KRI.C:'#ffd040');for(const q of V.prin)dot(q.x,q.y,2,'#ffb0d8');
+  for(const k of V.pk)if(k.k!=='busch')dot(k.x,k.y,1.6,k.k==='egg'?'#e0b0ff':k.k==='kri'?KRI.C:'#ffd040');for(const q of V.prin)dot(q.x,q.y,2,'#ffb0d8');
   for(const p of V.P)if(p&&!p.down&&!(p.invis>0&&me&&p.team!==me.team)){dot(p.x,p.y,2.2,arCol(p));if(p===me){const[a,b]=at(p.x,p.y);ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(a,b,3.5,0,7);ctx.stroke()}}
   return Y+h}
  // ---------------------------------------------------------- NOTBILD ohne WebGL: Waende, Mauern, Faesser im alten Schraegbild

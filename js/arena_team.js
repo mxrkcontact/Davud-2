@@ -54,7 +54,7 @@ const TB=(()=>{
  function weg(p,A,tg,bd,tr,z0){const V=Wv,f=V.frame,h=p.hp/p.maxhp;if(tr)return null;if((V.am==='ctp'||V.am==='kri')&&z0&&z0[2])return z0;
   if(frei()){if(h<.25&&bd<150&&f>(A.rs||0)&&Z()<S([.01,.03,.05])){A.rf=f+110;A.rs=f+420}if(f<(A.rf||0)&&tg){const L=dist(p,tg)||1,M=arSz();return[clamp(p.x+(p.x-tg.x)/L*90,50,M.w-50),clamp(p.y+(p.y-tg.y)/L*90,60,M.h-50),30]}return null}
   const B=basis(p.team);
-  if(h>=E.ret)A.rw=0;else if(!A.rw&&bd<220){A.rw=1;A.ret=Z()<S(E.pr)}if(h>E.auf)A.ret=false;if(A.ret)return bd>230?[p.x,p.y,34]:[B.x,B.y,34];   // weit genug weg: stehen bleiben und heilen
+  if(h>=E.ret)A.rw=0;else if(!A.rw&&bd<220){A.rw=1;A.ret=Z()<S(E.pr)}if(h>E.auf)A.ret=false;if(A.ret){const u=BUSCH.platz(p.x,p.y)>=0&&bd>BUSCH.NAH+20?[p.x,p.y]:BUSCH.schutz(p,tg);return u?[u[0],u[1],34]:bd>230?[p.x,p.y,34]:[B.x,B.y,34]}   // weit genug weg: stehen bleiben und heilen
  
   // Nach der Rueckkehr: kurz an der Basis auf Mitspieler warten, die gleich wieder da sind
   if(p.deaths>(A.td||0)){A.td=p.deaths;A.wb=f+S([0,30,45])}
@@ -81,7 +81,7 @@ const TB=(()=>{
 
 // ---------------------------------------------------------- SCHWUNG: Wer aus der eigenen Basis kommt (nach einem K.o. oder nach dem Heilen), laeuft schneller,
 // bis ein Gegner nah ist, er zuschlaegt oder die Zeit um ist. So dauert der Weg zurueck in den Kampf kuerzer. Nicht mit der Prinzessin. Held: sw = restliche Bilder
-const SCHWUNG=(()=>{const T=240,SPD=1.6,NAH=135;
+const SCHWUNG=(()=>{const T=240,SPD=1.85,NAH=125;
  const w0=updWP;updWP=function(p,inp){const V=Wv;if(!V||!V.arena||V.am==='ffa'||p.down||p.gone)return w0(p,inp);const B=arBs(p.team);
   if(V.phase!=='fight'||V.prin.some(q=>q.car===p.slot))p.sw=0;else if(Math.hypot(p.x-B.x,p.y-B.y)<56)p.sw=T;else if(p.sw>0){p.sw--;if(isAtk(p)||V.P.some(q=>q&&!q.down&&!q.gone&&q.team!==p.team&&!(q.invis>0)&&dist(p,q)<NAH))p.sw=0}
   if(!(p.sw>0))return w0(p,inp);if(p.sw<T&&p.sw%14===0&&Math.hypot(inp.ax||0,inp.ay||0)>.3)ev({k:'dust',x:r1(p.x),y:r1(p.y),d:-p.f});

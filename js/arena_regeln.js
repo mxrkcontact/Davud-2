@@ -32,7 +32,7 @@ const TEMPO=(()=>{
  const h0=hitArena;hitArena=function(p,m,base,o){const d=h0(p,m,base,o);if(d>0&&m&&p&&(m.isHero||m.isComp)){p.ka=Wv.frame;m.ka=Wv.frame}return d};
  const heilt=p=>Wv.frame-(p.ka??-999)>REGEL.ruhe&&p.hp<p.maxhp;
  const w0=updWP;updWP=function(p,inp){const V=Wv;if(!V||!V.arena||p.down||p.gone)return w0(p,inp);if(p.hpv!=null&&p.hp<p.hpv-.01)p.ka=V.frame;
-  if(V.phase==='fight'&&heilt(p)){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*REGEL.heil/60);if(V.frame%24===0)ev({k:'heal',x:p.x,y:p.y-30,c:'#7dff9a'})}
+  if(V.phase==='fight'&&heilt(p)){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*REGEL.heil/60);if(V.frame%24===0&&!p.hm)ev({k:'heal',x:p.x,y:p.y-30,c:'#7dff9a'})}
   w0(p,inp);p.hpv=p.hp};
  // Der Schutz nach dem Wiedereinstieg endet mit dem ersten eigenen Schlag
  const s0=startWAtk;startWAtk=function(p,k){if(Wv&&Wv.arena&&p.sz>Wv.frame){p.sz=0;p.inv=0}return s0(p,k)};

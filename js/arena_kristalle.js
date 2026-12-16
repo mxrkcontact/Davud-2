@@ -14,7 +14,7 @@ const KRI=(()=>{
   V.kn=(V.kn||0)+1;V.kl.push({x:r1_(x),y:r1_(y),x0:r1_(x0),y0:r1_(y0),a:0,id:V.kn})}
  function verlier(p){const n=p.kr|0;p.kr=0;if(!n||!an())return;for(let i=0;i<n;i++)wurf(p.x,p.y,12,30+n*2.5);ev({k:'puff',x:p.x,y:p.y-30,c:C,n:14})}
  const summe=t=>Wv.P.reduce((s,p)=>s+(p&&p.team===t?p.kr|0:0),0);
- const traeger=t=>{let b=null;for(const p of Wv.P)if(lebt(p)&&p.team===t&&p.kr>0&&(!b||p.kr>b.kr))b=p;return b};
+ const traeger=(t,sicht)=>{let b=null;for(const p of Wv.P)if(lebt(p)&&p.team===t&&p.kr>0&&!(sicht&&p.invis>0)&&(!b||p.kr>b.kr))b=p;return b};
  // ---------------------------------------------------------- REGELN (nur der Host)
  const i0=startArena;startArena=function(cfg){i0(cfg);if(an()){Wv.kl=[];Wv.kc=null;Wv.kt=90;for(const p of Wv.P)p.kr=0}};
  function takt(){const V=Wv;if(V.phase!=='fight')return;const m=mitte();
@@ -37,9 +37,10 @@ const KRI=(()=>{
  // ---------------------------------------------------------- BOTS: Wegziel [x,y] oder [x,y,r] (r: dabei nur kaempfen, wer so nah ist) oder null = normal kaempfen
  // Sammeln, den Traeger schuetzen, fremde Traeger jagen, mit vielen Kristallen zurueckziehen
  function bot(p,A,tg,bd){const V=Wv,m=mitte(),B=arBs(p.team),t=p.team,S=V.score[t],G=V.score[1-t],ich=p.kr|0,kc=V.kc,lv=[.5,.8,1][V.df??1];
-  const hin=(q,u)=>[q.x+(B.x-q.x)*u,q.y+(B.y-q.y)*u],mein=traeger(t),feind=traeger(1-t);
+  const hin=(q,u)=>[q.x+(B.x-q.x)*u,q.y+(B.y-q.y)*u],mein=traeger(t),feind=traeger(1-t,1);if(feind)A.fz=[feind.x,feind.y];
   // Das andere Team gewinnt gleich: alle auf den Traeger
   if(kc&&kc.t!==t&&feind&&ich<4)return bd<70&&tg&&tg!==feind&&!(tg.kr>0)?null:[feind.x,feind.y,80];
+  if(kc&&kc.t!==t&&!feind&&A.fz&&ich<4&&bd>110){if(Math.hypot(A.fz[0]-p.x,A.fz[1]-p.y)<30)A.fz=null;else return[A.fz[0],A.fz[1],80]}   // versteckt: dort suchen, wo er zuletzt war
   // Viele Kristalle: hinter die Mitte, solange die Mehrheit steht oder Gegner draengen. Beim eigenen Countdown ganz zurueck
   if(ich>=3&&(kc&&kc.t===t||S>=ZIEL)){const[x,y]=hin(m,.55),a=p.slot*2.1+V.frame*.01;return[x+Math.cos(a)*26,y+Math.sin(a)*22,56]}
   if(ich>=5*lv+1&&bd<190&&p.hp<p.maxhp*.75){const[x,y]=hin(m,.6);return[x,y,50]}

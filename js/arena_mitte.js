@@ -9,7 +9,7 @@ const MITTE=(()=>{
  const EVERY=3600,VOR=300,LIFE=1500,CAPT=120,BUFF=1200,R=36,HZ=16.5,DMG=1.2,SPD=1.1,C='#40f0d0',E=.55,TAU=Math.PI*2;
  // Moegliche Plaetze je Karte, abwechselnd benutzt. Alle liegen gleich weit von beiden Basen und neben den festen Ei-Plaetzen:
  // Tempelhof auf dem oberen Plateau, Aschenschmiede auf dem Steg ueber der Grube
- const ORT={'2d':[[480,310],[480,252],[480,368]],tempel:[[560,306],[560,398]],schmiede:[[560,300],[560,404]]};
+ const ORT={'2d':[[350,230],[350,190],[350,270]],tempel:[[380,256]],schmiede:[[380,256]]};
  const hz=p=>typeof p.z==='number'?p.z:K3D.hAt(p.x,p.y),seite=p=>Wv.am==='ffa'?p.slot:p.team,farbe=t=>Wv.am==='ffa'?FFAC[t]:TCOL[t];
  const drin=(p,m)=>!!p&&!p.down&&!p.gone&&dist(p,m)<=R&&(!Wv.v3||Math.abs(hz(p)-K3D.hAt(m.x,m.y))<=HZ);
  function platz(){const V=Wv,L=ORT[V.v3?K3D.M.id:'2d']||ORT['2d'],n=V.mn=(V.mn||0)+1,nah=(o,d)=>q=>Math.hypot(o.x-q[0],(o.y-q[1])*1.25)<d;
