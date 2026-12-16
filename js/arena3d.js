@@ -10,7 +10,7 @@
 //  3) Der Spiel-Canvas wird geleert; darauf kommen Funken, Effekte, Namen, Lebensbalken und das HUD.
 // Achsen: Spiel-x = Welt-X, Spiel-y*K3D.YS = Welt-Z (Tiefe), Hoehe = Welt-Y.
 // Schnittstelle: A3D.preload(), A3D.ok, A3D.toScreen(x,y,z) -> {x,y,s} in Canvas-Einheiten des Spiels.
-// Testhilfe: ?v3test=0|1 (Karte) schaltet ein Bot-Match auf 3D, optional &v3world=0..3 und &v3team=1 (Team Rot).
+// Testhilfe: ?v3test=0..3 (Welt = Karte) schaltet ein Bot-Match auf 3D, optional &v3team=1 (Team Rot).
 const A3D=(()=>{
  const SRC='https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';
  const PITCH=52*Math.PI/180,SP=Math.sin(PITCH),CP=Math.cos(PITCH),FOV=26,ZOOM=.8,BOT=-70,LIFT=.8,MAXQ=320;
@@ -144,7 +144,7 @@ const A3D=(()=>{
  const kraeh3=()=>{const S=mkB(),c=colL('#15191c'),d=colL('#23292e');leib(S,[[8,.6,.4,.4],[5,.8,1.8,1.6],[0,0,2.2,2],[-7,0,.8,1.6]],5,c);for(const s of[-1,1])quad(S,[3,.8,s*1.4],[-4,.8,s*1.4],[-5,1,s*12],[0,1,s*13],d);return S};
 
  // ---------------------------------------------------------- BODEN-DETAILS: flach, knapp ueber der Bodenflaeche, nur auf ebenen Feldern einer Stufe
- const feldH=(x,y)=>{if(!K3D.inside(x,y))return-1;const k=K3D.idx(x,y);return K3D.M.rp[k]>=0||K3D.M.sol[k]?-1:K3D.M.lv[k]};
+ const feldH=(x,y)=>{if(!K3D.inside(x,y))return-1;const k=K3D.idx(x,y);return K3D.M.rp[k]>=0||K3D.M.sol[k]||KBILD.eigen(k)?-1:K3D.M.lv[k]};
  function platte3(B,P,c,hb){let l=-1;for(const[x,y]of P){const v=feldH(x,y);if(v<0||l>=0&&v!==l)return false;l=v}const h=l*LV+(hb||.3),k=[c[0]*(1+l*.08),c[1]*(1+l*.08),c[2]*(1+l*.08)];for(let i=1;i<P.length-1;i++){const[a,b,d]=[P[0],P[i+1],P[i]];B.p.push(a[0],h,a[1]*YS,b[0],h,b[1]*YS,d[0],h,d[1]*YS);for(let j=0;j<3;j++){B.n.push(0,1,0);B.c.push(k[0],k[1],k[2])}}return true}
  // wie platte, an Stufen, Treppen und Waenden aber sauber auf die ebenen Felder zugeschnitten
  function belag3(B,P,c,hb){if(platte3(B,P,c,hb))return;const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x0=Math.max(0,Math.floor(Math.min(...X)/20)),x1=Math.min(K3D.M.nx-1,Math.floor(Math.max(...X)/20)),y0=Math.max(0,Math.floor(Math.min(...Y)/16)),y1=Math.min(K3D.M.ny-1,Math.floor(Math.max(...Y)/16));
@@ -174,10 +174,10 @@ const A3D=(()=>{
   {const th=thron3(wd,R);yield;for(const s of[-1,1]){const x=s<0?-84:WX+84,y=-65+M.lv[(M.ny>>1)*M.nx+(s<0?0:M.nx-1)]*LV;prism(B,x,mz,BOT,y+1,66,58,9,F.ABY,fels,.3,mul(fels,1.15));setz(B,G,th,x,y,mz,.78,s<0?1.5708:-1.5708)}}yield;
   // Wahrzeichen: Nord- und Suedseite tauschen je nach Grundriss
   const A=wd===0?kuppel3():wd===1?vulkan3(R):wd===2?eis3(27,23,76):baum3(176,25,1,R);yield;const Z=wd===0?koenig3(0):wd===1?amboss3():wd===2?gipfel3(160,104,R):baum3(150,21,1,R);yield;
-  const no=M.i?Z:A,su=M.i?A:Z,KA=[1.1,1.02,2.3,1][wd],KZ=[4.4,2.1,1,1][wd],OA=[170,255,180,160][wd],OZ=[190,190,210,185][wd];
-  setz(B,G,no,mx,BOT-(no===Z&&wd===0?16:0),-(M.i?OZ:OA),M.i?KZ:KA,0,no===Z&&wd===0?.42:0);if(q||wd!==1)setz(B,G,su,mx,BOT-(su===Z&&wd===0?16:0),WZ+(M.i?OA:OZ)+20,(M.i?KA:KZ)*.86,3.1416,su===Z&&wd===0?-.42:0);yield;
+  const tausch=[0,1,1,0][wd],no=tausch?Z:A,su=tausch?A:Z,KA=[1.1,1.02,2.3,1][wd],KZ=[4.4,2.1,1,1][wd],OA=[170,255,180,160][wd],OZ=[190,190,210,185][wd];
+  setz(B,G,no,mx,BOT-(no===Z&&wd===0?16:0),-(tausch?OZ:OA),tausch?KZ:KA,0,no===Z&&wd===0?.42:0);if(q||wd!==1)setz(B,G,su,mx,BOT-(su===Z&&wd===0?16:0),WZ+(tausch?OA:OZ)+20,(tausch?KA:KZ)*.86,3.1416,su===Z&&wd===0?-.42:0);yield;
   // Ecken
-  for(const[i,x,z]of[[0,-118,-104],[1,WX+118,-104],[2,-124,WZ+118],[3,WX+124,WZ+118]]){const h=118+R()*26,m=wd===0?saeule3(h,i%2===M.i,R):wd===1?schlot3(h):wd===2?dorn3(h,R):baum3(h,15,0,R);setz(B,G,m,x,BOT,z,1,R()*6);if(wd===0)korall(B,x+26,BOT,z+10,2.6,colL(i%2?'#c8466a':'#e07a3a'),R);if(wd===3)setz(B,G,grab3(i%2),x+34,BOT,z+18,1.5,R()-.5,.1);yield}
+  for(const[i,x,z]of[[0,-118,-104],[1,WX+118,-104],[2,-124,WZ+118],[3,WX+124,WZ+118]]){const h=118+R()*26,m=wd===0?saeule3(h,i%2===0,R):wd===1?schlot3(h):wd===2?dorn3(h,R):baum3(h,15,0,R);setz(B,G,m,x,BOT,z,1,R()*6);if(wd===0)korall(B,x+26,BOT,z+10,2.6,colL(i%2?'#c8466a':'#e07a3a'),R);if(wd===3)setz(B,G,grab3(i%2),x+34,BOT,z+18,1.5,R()-.5,.1);yield}
   // Streuteile
   for(let i=0,n=q?34:7;i<n;i++){const off=58+R()*250,[x,z,s,t]=aus(off);if(Math.abs(t-.5)<(s<2?.24:.25)&&off<330||(t<.1||t>.9)&&off<190)continue;const hm=Math.min(150,off*.7+64),h=hm*(.5+R()*.5),a=R()*6.28,v=i%3;
    const m=wd===0?(v===0?saeule3(h,0,R):v===1?koenig3(1):null):wd===1?(v===0?schlot3(h*.9):v===1?amboss3():null):wd===2?(v===0?dorn3(h,R):v===1?eis3(16,14,46):gipfel3(h*.8,h*.5,R)):v<2?baum3(h,7+h*.06,v,R):grab3(i%2);
@@ -256,7 +256,7 @@ const A3D=(()=>{
   const CL=mixc(WD,WC,.8),CLB=mixc(WD,WC,.25);
   // Boden je Stufe, Klippen an jeder Kante zu einer tieferen Nachbar-Zelle, Zierkante oben
   for(let cy=0;cy<ny;cy++){if(cy%4===3)yield;for(let cx=0;cx<nx;cx++){const k=cy*nx+cx,l=M.lv[k],h=l*LV,x0=cx*CX,x1=x0+CX,z0=cy*CZ,z1=z0+CZ;
-   if(M.rp[k]<0){const t=(Math.floor(cx/4)+Math.floor(cy/5))&1;quad(B,[x0,h,z1],[x1,h,z1],[x1,h,z0],[x0,h,z0],mul(mixc(TC[t],TW,l*.16),1+l*.05))}
+   if(M.rp[k]<0){const t=(Math.floor(cx/4)+Math.floor(cy/5))&1;const gf=KBILD.grund(k);quad(B,[x0,h,z1],[x1,h,z1],[x1,h,z0],[x0,h,z0],gf?mul(colL(gf),HE):mul(mixc(TC[t],TW,l*.16),1+l*.05))}
    const nb=[[0,-1,x0,x1,z0],[0,1,x0,x1,z1],[1,0,z0,z1,x1],[-1,0,z0,z1,x0]];
    for(let d=0;d<4;d++){const n=nb[d],ln=lvl(cx+n[0],cy+n[1]),lo=ln===null?BOT:ln*LV;if(h<=lo)continue;
     side(B,d,n[2],n[3],n[4],lo,h,ln===null?ABY:CLB,CL);if(ln!==null&&M.rp[k]<0)side(B,d,n[2],n[3],n[4]+(d===1||d===2?.3:-.3),h-2.6,h+.05,TR)}}}
@@ -275,6 +275,8 @@ const A3D=(()=>{
    if(!q)quad(D,[x0-6,g+.5,z1+7],[x1+6,g+.5,z1+7],[x1+6,g+.5,z0-5],[x0-6,g+.5,z0-5],[0,0,0,.28])}}
   yield;
   if(q){yield* bodenDetail(B,G,wd,TC,TW,TR,rng);yield}
+  // Besonderheit der Karte (Eis, Wasser, Baender ...): karten_bild.js
+  const KT={T,LOOK,A3:A,mkB,quad,side,box,prism,oval,ring,an,mesh,colL,mul,mixc,wa,hg,hs,YS,LV,HE,q,wd,TC,WC,WD,TR,AC,decM};KBILD.boden(KT,B,G,D);yield;
   // Niedrige Bruestung rund um die Insel, Eckpfosten
   const RT=6,RH=6,RC=mul(WC,1.1);
   for(let cx=0;cx<nx;cx++)for(const[cy,za,zb]of[[0,-RT,0],[ny-1,WZ,WZ+RT]]){const h=M.lv[cy*nx+cx]*LV;box(B,cx*CX,(cx+1)*CX,h-3,h+RH,za,zb,RC,WC)}
@@ -286,7 +288,7 @@ const A3D=(()=>{
   else M.ffa.forEach(([x,y],i)=>{const c=colL(FFAC[i]);ring(D,x,y,16.5,18.5,c,.9,24);ring(D,x,y,0,16.5,c,.12,24)});
   if(V.am==='ctp')M.prin.forEach(([x,y])=>{const c=colL('#ffb0d8');ring(D,x,y,0,14,c,.14,20);ring(D,x,y,13,14.6,c,.9,20)});
   if(REGEL.ei)for(const[x,y]of M.eggs){const c=colL('#b060ff');ring(D,x,y,0,15,c,.14,24);ring(D,x,y,15,17,c,.85,24);ring(D,x,y,22,22.8,TR,.6,24)}
-  if(q){ring(D,M.w/2,M.h/2,64,66,TR,.4,40);ring(D,M.w/2,M.h/2,70,70.8,TR,.3,40)}
+  if(q&&!KBILD.eigen(K3D.idx(M.w/2+64,M.h/2))){ring(D,M.w/2,M.h/2,64,66,TR,.4,40);ring(D,M.w/2,M.h/2,70,70.8,TR,.3,40)}
   // Umgebung im Abgrund mit bewegten Teilen (LB) und Nebel (DU)
   yield* umland(B,G,LB,DU,wd,q,rng,{ABY,AC,WC,WD,TR});yield;
   // Grund des Abgrunds
@@ -296,7 +298,7 @@ const A3D=(()=>{
   if(LB.p.length){const m=lebMat();m.uniforms.uF.value.copy(bg);m.uniforms.uN.value.set(DIST+260,DIST+1150);Ud.leb=m;Ud.mats.push(m);g.add(lebNetz(LB,m))}
   if(DU.p.length){const m=dunMat(),o=mesh(DU,m);o.renderOrder=.5;Ud.dun=o;Ud.mats.push(m);g.add(o)}
   {const o=teilchen(wd,q,rng);Ud.par=o.material;Ud.mats.push(o.material);g.add(o)}
-  {const b=Ud.bu=BUSCH.netze({T,mkB,prism,an,mesh,colL,hg,hs,YS},wd,q);Ud.mats.push(b.voll,b.klar);for(const[m]of b.L)g.add(m)}scene3.add(g);wgrp=g;
+  {const b=Ud.bu=BUSCH.netze({T,mkB,prism,an,mesh,colL,hg,hs,YS},wd,q);Ud.mats.push(b.voll,b.klar);for(const[m]of b.L)g.add(m)}Ud.kb=KBILD.netze(KT,V,g);Ud.mats.push(...Ud.kb.mats);scene3.add(g);wgrp=g;
   scene3.background=bg;scene3.fog=new T.Fog(bg,DIST+260,DIST+1150);
   {const hc=mixc([1,1,1],WC,.3);hemi.color.setRGB(hc[0],hc[1],hc[2])}hemi.groundColor.setRGB(OUTC[0]*3+.02,OUTC[1]*3+.02,OUTC[2]*3+.02);hemi.intensity=LOOK.licht[q?1:0][0];
   sun.color.set(SUNC[wd]);sun.intensity=LOOK.licht[q?1:0][1]}
@@ -320,6 +322,7 @@ const A3D=(()=>{
   for(const b of V.bar||[]){s+=b.hp>0?(b.flash>0?'f':'1'):'0';if(b.flash>0)b.flash--}
   if(s!==psig){psig=s;buildProps(V,q)}
   if(wgrp&&wgrp.userData.bu)BUSCH.licht(wgrp.userData.bu,me);
+  if(wgrp&&wgrp.userData.kb)KBILD.lebe(wgrp.userData.kb,V,me);
   decM.opacity=.86+.14*Math.sin(tick*.08);
   // Zielkegel vor dem eigenen Helden
   const Z=STEUER.kegel();cone.visible=!!Z;if(!Z)return;   // nur beim Halten: die Richtung des starken Schlags
@@ -367,7 +370,7 @@ const A3D=(()=>{
    else{const c=t==='slam'?[82,82,100,22]:t==='zbolt'&&p.r>0?[44,44,50,14]:PC[t]||[24,24,44,8];add('proj',p,c[0],c[1],c[2],c[3],()=>{const vx=p.vx,vy=p.vy,fv=vw!==0&&typeof vy==='number'&&typeof vx==='number',o=p.o;if(fv){const q=K3D.toView(vw,vx,vy*YS);p.vx=q[0];p.vy=q[1]*.8}if(t==='hook')p.o=-1;try{drawWProj(p)}finally{if(fv){p.vx=vx;p.vy=vy}if(t==='hook')p.o=o}})}}
   for(const p of V.P)if(p&&!p.gone){const C=lookC(p.ci,p.evo),sc=(C.scale||1)*.82,hw=34+24*sc+(C.wings?14:0),fr=!!me&&(p===me||(V.am!=='ffa'&&p.team===me.team)),al=p.invis>0?(fr?.5:.15):BUSCH.halb(p)?.5:1;
    const it=add('hero',p,hw,hw,26+62*sc,18,faced('h'+p.slot,p,drawWPlayer),{al,fr,sil:al<.3?null:hexRGB(arCol(p)),hh:50*(C.scale||1)*.82})
-   if(h3&&it){const t=h3.hero(p,p.x,it.z,p.y*YS,head('h'+p.slot,p).a,al,arCol(p));if(t){it.fig=true;it.hh=t*CP+2}}
+   if(h3&&it){const t=h3.hero(p,p.x,it.z-LEBEN.tief(p),p.y*YS,head('h'+p.slot,p).a,al,arCol(p));if(t){it.fig=true;it.hh=t*CP+2}}
    if(it&&al===1&&MITTE.an(p)){add('proj',p,20,20,12,12,()=>MITTE.ring(p),{flat:true});add('proj',p,22,22,48,4,()=>MITTE.pfeile(p))}
    if(it&&al===1&&WAECHTER.an(p)){add('proj',p,22,22,14,14,()=>WAECHTER.ring(p),{flat:true});add('proj',p,26,26,36,6,()=>WAECHTER.schild(p))}
    if(it&&al===1&&KFZ.an(p)){add('proj',p,24,24,15,15,()=>KFZ.boden(p),{flat:true});add('proj',p,44,44,74,12,()=>KFZ.hoch(p))}
@@ -535,11 +538,10 @@ const A3D=(()=>{
  const step0=stepArena;stepArena=function(){const V=Wv,h=V.v3&&V.phase==='intro'&&NET.role==='none'&&st!==-1&&!A.on&&!A.lost;step0();if(h&&Wv===V&&V.phase==='intro'&&V.pt>40)V.pt=40};
  return A})();
 
-// ---------------------------------------------------------- TESTHILFE (nur mit ?v3test=0 oder ?v3test=1)
+// ---------------------------------------------------------- TESTHILFE (nur mit ?v3test=0..3)
 // Startet jedes Match in 3D auf der genannten Karte, ohne den Weg ueber die Lobby.
 {const tm=/[?&]v3test=(\d)/.exec(location.search);
  if(tm&&typeof startArena==='function'){const s0=startArena,qs=new URLSearchParams(location.search);
-  startArena=function(cfg){const c={...cfg,v3:1,mp:+tm[1]};
-   if(qs.get('v3world')!=null)c.wd=clamp(+qs.get('v3world')|0,0,3);
+  startArena=function(cfg){const c={...cfg,v3:1,wd:clamp(+(qs.get('v3world')??tm[1])|0,0,3)};
    if(qs.get('v3team')==='1'&&c.tm)c.tm=c.tm.map(t=>1-t);
    return s0(c)}}}

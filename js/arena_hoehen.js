@@ -13,8 +13,8 @@ const H3=(()=>{
   V.wl=M.mauern.map((w,n)=>{const o={id:3000+n,x:w.x,y:w.y,w:w.w,h:w.h,ht:w.ht,hp:WHP,maxhp:WHP,t:'mauer',isWall:true,act:'idle',flash:0,gz:K3D.hAt(w.x,w.y),sg:[]};
    for(let y=w.y-w.h/2+8;y<w.y+w.h/2;y+=16)for(let x=w.x-w.w/2+10;x<w.x+w.w/2;x+=20)o.sg.push({id:4000+n*20+o.sg.length,x,y,t:'mauer',isCrate:true,wl:o,act:'idle',gz:o.gz});return o});
   V.bar=M.barrels.map(([x,y],n)=>({id:3100+n,x,y,hp:BHP,maxhp:BHP,t:'fass',isCrate:true,isBar:true,act:'idle',flash:0,gz:K3D.hAt(x,y),fuse:0,by:-1}));
-  V.prin.forEach(q=>{const h=M.prin[q.t];q.hx=q.x=h[0];q.hy=q.y=h[1]})}
- function place(p){p.z=K3D.hAt(p.x,p.y);p.vz=0;p.lx=p.x;p.ly=p.y;p.la=p.aim=p.f>0?0:Math.PI}
+  V.prin.forEach(q=>{const h=M.prin[q.t];q.hx=q.x=h[0];q.hy=q.y=h[1]});LEBEN.init(V)}
+ function place(p){p.z=K3D.hAt(p.x,p.y);p.vz=0;p.lx=p.x;p.ly=p.y;p.la=p.aim=p.f>0?0:Math.PI;p.eisx=p.eisy=0}
  // ---------------------------------------------------------- BEWEGUNG
  const wallAt=(x,y,px,py)=>{for(const w of Wv.wl)if(w.hp>0&&Math.abs(x-w.x)<w.w/2+px&&Math.abs(y-w.y)<w.h/2+py)return w;return null};
  const sol=(x,y)=>K3D.solid(x-BR,y)||K3D.solid(x+BR,y)||K3D.solid(x,y-4)||K3D.solid(x,y+4);
@@ -36,7 +36,7 @@ const H3=(()=>{
  function fall(p){const g=K3D.hAt(p.x,p.y);if(typeof p.z!=='number'||g>=p.z||p.z-g<=5&&!(p.vz>0)){p.z=g;p.vz=0;return}
   p.vz=(p.vz||0)+.6;p.z-=p.vz;if(p.z<=g){p.z=g;if(p.vz>2.5){ev({k:'dust',x:p.x,y:p.y,d:1});ev({k:'dust',x:p.x,y:p.y,d:-1})}p.vz=0}}
  function hero(p,inp){const x0=p.lx??p.x,y0=p.ly??p.y,ax=inp.ax||0,ay=inp.ay||0,mag=Math.hypot(ax,ay);if(mag>.2)p.la=Math.atan2(ay,ax);
-  updWP(p,inp);const L=Math.hypot(p.x-x0,(p.y-y0)*YS),q=slide(p,x0,y0,p.z);
+  const kx=p.x-x0,ky=p.y-y0,frei=!(p.stp>0);updWP(p,inp);LEBEN.schritt(p,x0,y0,kx,ky,frei);const L=Math.hypot(p.x-x0,(p.y-y0)*YS),q=slide(p,x0,y0,p.z);LEBEN.stoss(p,q);
   if(q<.35&&L>1.5){if(p.dash>0){p.dash=0;p.act='idle';p.at=0}if(p.rush)p.rush.t=Math.min(p.rush.t,1);p.kvx=p.kvy=0}
   p.lx=p.x;p.ly=p.y;fall(p);
   if(mag>.2&&!p.down&&!p.rush&&!(p.dash>0)&&!isAtk(p)){let a=p.la;if(Math.abs(Math.cos(a))<=.15)a=(Math.sin(a)>0?1:-1)*(Math.PI/2-.02*p.f);else p.f=Math.cos(a)>0?1:-1;p.aim=a}}
@@ -52,7 +52,7 @@ const H3=(()=>{
  function broke(m,p){const V=Wv;m.hp=0;if(m.isBar){if(!(m.fuse>0)){m.fuse=1;m.by=p?p.slot:-1}return}
   for(const s of m.sg){ev({k:'puff',x:s.x,y:s.y-8,c:'#9a9084',n:12})}ev({k:'dust',x:m.x,y:m.y,d:1});ev({k:'dust',x:m.x,y:m.y,d:-1});ev({k:'shake',v:3});ev({k:'sfx',s:'heavy'});if(p&&p.isHero)gainXP(p,15)}
  function boom(b){const V=Wv,by=V.P[b.by]||null,inR=m=>dist(b,m)<BOOM+(MT[m.t]?MT[m.t].r:0)&&Math.abs(hz(m)-b.gz)<=HZ*1.5;
-  ev({k:'ring',x:b.x,y:b.y,r:BOOM,c:'#ff8a30'});ev({k:'ring',x:b.x,y:b.y,r:BOOM*.6,c:'#ffe080'});ev({k:'puff',x:b.x,y:b.y-10,c:'#ff9a30',n:34});ev({k:'puff',x:b.x,y:b.y-16,c:'#3a3030',n:16});ev({k:'shake',v:8});ev({k:'sfx',s:'ko'});
+  LEBEN.brich(b.x,b.y,BOOM*.6);ev({k:'ring',x:b.x,y:b.y,r:BOOM,c:'#ff8a30'});ev({k:'ring',x:b.x,y:b.y,r:BOOM*.6,c:'#ffe080'});ev({k:'puff',x:b.x,y:b.y-10,c:'#ff9a30',n:34});ev({k:'puff',x:b.x,y:b.y-16,c:'#3a3030',n:16});ev({k:'shake',v:8});ev({k:'sfx',s:'ko'});
   for(const q of V.P){if(!q||q.down||q.gone||!inR(q))continue;const h0=q.hp;V.M=V.en[q.slot]||[];hurtP(q,BDMG,null);if(q.hp===h0)continue;const foe=by&&!arFriend(by,q);if(foe)by.dmg+=h0-Math.max(0,q.hp);
    const dx=q.x-b.x,dy=q.y-b.y,L=Math.hypot(dx,dy)||1;q.kvx=dx/L*4;q.kvy=dy/L*3.2;if(q.down)arKO(q,foe?by:null)}
   for(const a of V.al)if(a.isComp&&a.act!=='die'&&inR(a)){a.hp-=BDMG;a.flash=5;if(a.hp<=0){a.act='die';a.at=0}}
@@ -99,9 +99,9 @@ const H3=(()=>{
   const free=[];for(let a=0;a<n;a++){const x=ccx(a),y=ccy(a);if(!reach[a]||M.rp[a]>=0||M.sol[a]||x<M.w*.2||x>M.w*.8||y<M.h*.12||y>M.h*.88||fw[a].length<4)continue;if(fw[a].some(b=>M.rp[b]>=0||M.lv[b]!==M.lv[a]))continue;free.push(a)}
   return N={M,V:Wv,n,rev,fw,reach,free,F:new Map(),st:-1,ob:null,fr:-1,bud:0}}
  // Hindernisse: Kiste/Fass gesperrt, neben Faessern teuer, intakte Mauer sehr teuer (muss zerschlagen werden)
- function obst(G){const V=Wv;let s=0;for(const c of V.cr)s+=c.hp>0;for(const c of V.wl)s+=c.hp>0;for(const c of V.bar)s+=c.hp>0;if(s===G.st)return;G.st=s;G.F.clear();const o=G.ob=new Int16Array(G.n),nx=K3D.M.nx;
+ function obst(G){const V=Wv;let s=0;for(const c of V.cr)s+=c.hp>0;for(const c of V.wl)s+=c.hp>0;for(const c of V.bar)s+=c.hp>0;s+=LEBEN.sig();if(s===G.st)return;G.st=s;G.F.clear();const o=G.ob=new Int16Array(G.n),nx=K3D.M.nx;
   for(const b of V.bar)if(b.hp>0){const k=K3D.idx(b.x,b.y);for(const d of[-nx-1,-nx,-nx+1,-1,1,nx-1,nx,nx+1])if(o[k+d]>=0)o[k+d]+=15;o[k]=-1}
-  for(const c of V.cr)if(c.hp>0)o[K3D.idx(c.x,c.y)]=-1;for(const w of V.wl)if(w.hp>0)for(const g of w.sg)o[K3D.idx(g.x,g.y)]=250}
+  for(const c of V.cr)if(c.hp>0)o[K3D.idx(c.x,c.y)]=-1;for(const w of V.wl)if(w.hp>0)for(const g of w.sg)o[K3D.idx(g.x,g.y)]=250;LEBEN.kosten(o)}
  // Flussfeld zum Ziel: nx[k] = naechste Zelle. Eimer-Dijkstra rueckwaerts, gemerkt je Zielzelle, hoechstens 2 neue je Runde
  function field(goal){const G=nav(),V=Wv;obst(G);let f=G.F.get(goal);if(f)return f;if(G.fr!==V.frame){G.fr=V.frame;G.bud=2}if(G.bud<=0)return null;G.bud--;
   const D=new Int32Array(G.n).fill(1e9),X=new Int16Array(G.n).fill(-1),B=[[goal]],o=G.ob;D[goal]=0;
@@ -114,9 +114,9 @@ const H3=(()=>{
  // Freie Schussbahn (Geschoss auf Hoehe z)?
  function los(x,y,z,X,Y){const n=Math.ceil(Math.hypot(X-x,(Y-y)*YS)/8);for(let i=1;i<n;i++){const a=x+(X-x)*i/n,b=y+(Y-y)*i/n,g=K3D.hAt(a,b);if(K3D.solid(a,b)||g>z+14)return false;const w=wallAt(a,b,0,0);if(w&&Math.abs(w.gz-z)<=HZ)return false;if(g>z)z=g}return true}
  // Naechster Wegpunkt von p zum Ziel: [x,y,Mauer-im-Weg]
- function way(p,gx,gy){if(walk(p.x,p.y,p.z,gx,gy))return[gx,gy,null];const G=nav();let goal=K3D.idx(gx,gy);const f=field(goal);if(!f)return null;let k=K3D.idx(p.x,p.y);
+ function way(p,gx,gy){if(walk(p.x,p.y,p.z,gx,gy)&&!LEBEN.teuer(p,gx,gy))return[gx,gy,null];const G=nav();let goal=K3D.idx(gx,gy);const f=field(goal);if(!f)return null;let k=K3D.idx(p.x,p.y);
   if(f.D[k]>=1e9){let bd=1e9,bk=-1;for(const b of G.fw[k])if(f.D[b]<bd){bd=f.D[b];bk=b}if(bk<0)return[gx,gy,null];return[ccx(bk),ccy(bk),null]}
-  let best=null,w=null;for(let i=0;i<9;i++){const n=f.X[k];if(n<0)break;k=n;if(i<2&&G.ob[k]>=250){w=wallAt(ccx(k),ccy(k),1,1);if(w&&!best)best=[ccx(k),ccy(k)];break}if(G.ob[k]>=250)break;if(!best||safe(p.x,p.y,p.z,ccx(k),ccy(k)))best=[ccx(k),ccy(k)];else if(i>3)break}
+  let best=null,w=null;for(let i=0;i<9;i++){const n=f.X[k];if(n<0)break;k=n;if(i<2&&G.ob[k]>=250){w=wallAt(ccx(k),ccy(k),1,1);if(w&&!best)best=[ccx(k),ccy(k)];break}if(G.ob[k]>=250)break;if(!best||safe(p.x,p.y,p.z,ccx(k),ccy(k))&&!LEBEN.teuer(p,ccx(k),ccy(k)))best=[ccx(k),ccy(k)];else if(i>3)break}
   return best?[best[0],best[1],w]:[gx,gy,null]}
  function free(){const G=nav(),V=Wv,M=K3D.M;for(let i=0;i<40&&G.free.length;i++){const k=G.free[Math.random()*G.free.length|0],x=ccx(k),y=ccy(k);if([...V.cr,...V.bar].every(c=>c.hp<=0||Math.hypot(c.x-x,c.y-y)>32)&&!wallAt(x,y,16,14)&&V.pk.every(c=>Math.hypot(c.x-x,c.y-y)>40))return{x,y}}return{x:M.eggs[0][0],y:M.eggs[0][1]}}
  const egg=()=>{const E=K3D.M.eggs,q=E[Math.random()*E.length|0];return{x:q[0],y:q[1]}};
@@ -148,15 +148,15 @@ const H3=(()=>{
   if(wall&&wall.hp>0&&L<36&&Math.random()<.2)o[Math.random()<.4?'heavy':'light']=true;
   // Abstand zu Faessern, sobald ein Gegner in der Naehe ist; keinen Nahkampf direkt daneben
   if(bd<200)for(const b of V.bar)if(b.hp>0&&Math.abs(b.gz-z)<=HZ){const ex=p.x-b.x,ey=(p.y-b.y)*YS,d=Math.hypot(ex,ey);if(d<62&&d>0&&walk(p.x,p.y,z,p.x+ex/d*14,p.y+ey/d*11,10)){o.ax+=ex/d*.75;o.ay+=ey/d*.75}if(d<40&&!rgd&&bd>30)o.light=o.heavy=false}
-  const m=Math.hypot(o.ax,o.ay);if(m>1){o.ax/=m;o.ay/=m}TB.weich(p,o,A);return o}
+  const m=Math.hypot(o.ax,o.ay);if(m>1){o.ax/=m;o.ay/=m}TB.weich(p,o,A);LEBEN.bot(p,o,A);return o}
  // ---------------------------------------------------------- MINIMAP (dreht sich mit der Kamera). Liefert die Unterkante fuer die Kill-Liste
  let mc=null,mk='';
  function mini(){const V=Wv,M=K3D.M,me=V.P[mySlot()],v=K3D.view(V,mySlot()),tw=v?M.h*YS:M.w,th=v?M.w:M.h*YS,s=v?84/th:98/tw,w=tw*s,h=th*s,X=W-4-w,Y=4,P=AP[V.world]||AP[0];
   const at=(x,y)=>{const[a,b]=K3D.toView(v,x-M.w/2,(y-M.h/2)*YS);return[X+w/2+a*s,Y+h/2+b*s]};
-  const al=V.wl.filter(q=>q.hp>0).length,key=[M.id,v,V.world,al].join();
+  const al=V.wl.filter(q=>q.hp>0).length,key=[M.id,v,V.world,al,LEBEN.mk()].join();
   if(key!==mk){mk=key;const q=4;mc=document.createElement('canvas');mc.width=Math.round(w*q);mc.height=Math.round(h*q);const c=mc.getContext('2d'),cs=20*s*q;
    const cell=(x,y,col)=>{const[a,b]=at(x,y);c.fillStyle=col;c.fillRect((a-X)*q-cs/2-.3,(b-Y)*q-cs/2-.3,cs+.6,cs+.6)},base=['#14323e','#2c5a66','#5a929a'];
-   for(let k=0;k<M.nx*M.ny;k++){const r=M.rp[k];cell(ccx(k),ccy(k),M.sol[k]?'#c8d4d8':r<0?base[M.lv[k]]:(M.ramps[r].dir==='e'||M.ramps[r].dir==='w'?k%M.nx:k/M.nx|0)%2?'#c0a050':'#8a7038')}
+   for(let k=0;k<M.nx*M.ny;k++){const r=M.rp[k];cell(ccx(k),ccy(k),M.sol[k]?'#c8d4d8':r<0?LEBEN.zelle(k)||base[M.lv[k]]:(M.ramps[r].dir==='e'||M.ramps[r].dir==='w'?k%M.nx:k/M.nx|0)%2?'#c0a050':'#8a7038')}
    for(const b of M.bush)for(let y=b.y0+8;y<b.y1;y+=16)for(let x=b.x0+10;x<b.x1;x+=20)cell(x,y,'#3f9a58');for(const o of V.wl)if(o.hp>0)for(const g of o.sg)cell(g.x,g.y,'#b0683a')}
   ctx.fillStyle='rgba(2,16,28,.8)';ctx.fillRect(X-1,Y-1,w+2,h+2);ctx.save();ctx.globalAlpha=.9;ctx.drawImage(mc,X,Y,w,h);ctx.restore();ctx.strokeStyle='#1f4a5a';ctx.lineWidth=1;ctx.strokeRect(X-.5,Y-.5,w+1,h+1);
   const dot=(x,y,r,c)=>{const[a,b]=at(x,y);circ(ctx,a,b,r,c)};
@@ -168,7 +168,7 @@ const H3=(()=>{
  // ---------------------------------------------------------- NOTBILD ohne WebGL: Waende, Mauern, Faesser im alten Schraegbild
  function flat(L){const V=Wv,M=K3D.M;for(const w of M.walls)L.push({y:w.y+w.h/2,f:()=>wandZ(V.world|0,w)});
   for(const w of V.wl)if(w.hp>0)L.push({y:w.y+w.h/2,f:()=>{aBox(w.x,w.y,w.w,w.h,w.ht,'#b0a494','#8a7e70','#5a5048');if(w.flash>0)w.flash--}});for(const b of V.bar)if(b.hp>0)L.push({y:b.y+6,f:()=>{aBox(b.x,b.y,14,12,20,'#d03018','#8a3a20','#5a2010');if(b.flash>0)b.flash--}})}
- function floor(){const M=K3D.M;ctx.save();for(let y=0;y<M.ny;y++){let a=0;for(let x=1;x<=M.nx;x++){const k=y*M.nx+a,c=k=>M.rp[k]>=0?9:M.lv[k];if(x<M.nx&&c(y*M.nx+x)===c(k))continue;const t=c(k);if(t){const y0=y*16,y1=y0+16,p=pj(a*20,y0),q=pj(x*20,y0),r=pj(x*20,y1),s=pj(a*20,y1);if(r.y>-5&&p.y<H+5)qd(p,q,r,s,t===9?'rgba(220,180,80,.3)':t===2?'rgba(255,255,255,.26)':'rgba(255,255,255,.12)')}a=x}}ctx.restore()}
+ function floor(){const M=K3D.M;LEBEN.boden2();ctx.save();for(let y=0;y<M.ny;y++){let a=0;for(let x=1;x<=M.nx;x++){const k=y*M.nx+a,c=k=>M.rp[k]>=0?9:M.lv[k];if(x<M.nx&&c(y*M.nx+x)===c(k))continue;const t=c(k);if(t){const y0=y*16,y1=y0+16,p=pj(a*20,y0),q=pj(x*20,y0),r=pj(x*20,y1),s=pj(a*20,y1);if(r.y>-5&&p.y<H+5)qd(p,q,r,s,t===9?'rgba(220,180,80,.3)':t===2?'rgba(255,255,255,.26)':'rgba(255,255,255,.12)')}a=x}}ctx.restore()}
  return Object.assign(ctxv,{hz,init,place,hero,fall,steer,lvl,targets,canHit,hitWall,broke,boom,world,free,egg,bot,mini,flat,floor,way,walk,los,nav,bl,objAt,field})})();
 // ---------------------------------------------------------- VON AUSSEN EINGEHAENGT (nur bei Wv.v3 wirksam)
 // Zielwahl: nichts, was zu hoch steht; Lebendes vor Mauern, Kisten und Faessern

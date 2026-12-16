@@ -12,7 +12,7 @@ function openLobby(ctrl,keep){
  if(keep&&sel&&sel.ctrl===ctrl){sel.lock=[false,false,false];sel.st=0;sel.wsel=false;sel.cpu=0;sel.mine=0;if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});return}
  const c=[0,ctrl==='cpu'?5:1,2];
  sel={ctrl,gm:ctrl==='bots'?'arena':ctrl==='cpu'||ctrl==='local'?'duel':'waves',am:3,tm:[0,1,0],present:[true,ctrl==='cpu'||ctrl==='local',false],c,lock:[false,false,false],pv:c.map(mkPrev),desc:0,st:0,cpu:0,mine:0,diff:1,lt:[0,0,0],recs:[null,null,null],ct:0,world:0,rnd:false,wsel:false,tab:-1,tt:0,v3:false,mp:0,evoOn:false,es:[0,0,0],eb:[[0,0,0,0],[0,0,0,0],[0,0,0,0]]};
- if(k3an()&&K3D.webgl()&&NET.role!=='guest'){sel.v3=store.get('davud_ar3d')!=='0';sel.mp=clamp(+store.get('davud_armp')|0,0,K3D.MAPS.length-1)}
+ if(k3an()&&K3D.webgl()&&NET.role!=='guest'){sel.v3=store.get('davud_ar3d')!=='0'}   // die Karte gehoert zur Welt, ein alter Wert in davud_armp zaehlt nicht mehr
  if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});
 }
 const PX=i=>6+i*39,NCH=()=>CHARS.length;
@@ -27,7 +27,7 @@ function arCfg(){const hum=[0,1,2].map(s=>!!sel.present[s]),c=[],tm=[],cnt=[0,0]
  const used=new Set(c.filter(v=>v!=null));
  for(let s=0;s<6;s++){if(s<3&&hum[s])continue;const free=CHARS.map((_,i)=>i).filter(i=>!used.has(i)),ci=free.length?free[Math.random()*free.length|0]:Math.random()*NCH()|0;used.add(ci);c[s]=ci;
   if(ffa)tm[s]=s;else{const t=cnt[0]<=cnt[1]?0:1;tm[s]=t;cnt[t]++}}
- return{am:sel.am,...(sel.v3?{v3:true,mp:sel.mp}:null),wd:sel.world,df:sel.diff,c,tm,hum:[...hum,false,false,false],ev:c.map((_,s)=>s<3&&hum[s]?AEVO.wahl(s):Math.random()*2|0)}}
+ return{am:sel.am,...(sel.v3?{v3:true,mp:sel.world}:null),wd:sel.world,df:sel.diff,c,tm,hum:[...hum,false,false,false],ev:c.map((_,s)=>s<3&&hum[s]?AEVO.wahl(s):Math.random()*2|0)}}
 function doStart(){if(sel.rnd)sel.world=Math.random()*4|0;   // ZUFALL: nur wer startet wuerfelt, alle bekommen dieselbe Karte
  if(sel.gm==='arena'){sel.wsel=false;const cfg=arCfg();if(NET.role==='host')sendAll({t:'start',gm:'arena',cfg});startArena(cfg);return}
  if(sel.gm==='waves'){sel.wsel=false;if(NET.role==='host')sendAll({t:'start',gm:'waves',c:sel.c,pr:sel.present,df:sel.diff,wd:sel.world});startWaves(sel.c,sel.present.slice(),sel.diff,sel.world)}
@@ -308,7 +308,7 @@ function stepArena3D(side){let ch=0;const hit=(k,code)=>clickR(...AR3B(k))||anyP
  if(AMODES[sel.am].k!=='ffa'&&hit('tm','KeyT')){sel.tm[side]^=1;ch=1;syncPick(side)}
  if(can&&hit('df','KeyE')){sel.diff=(sel.diff+1)%3;ch=1}
  if(can&&hit('v3','KeyV')){if(!sel.v3&&!K3D.webgl())say('3D geht auf diesem Geraet nicht');else{sel.v3=!sel.v3;store.set('davud_ar3d',sel.v3?'1':'0');ch=1}}
- if(sel.v3&&can&&hit('mp','KeyK')){sel.mp=(sel.mp+1)%K3D.MAPS.length;store.set('davud_armp',String(sel.mp));ch=1}
+ if(can&&hit('mp','KeyK')){const i=((sel.rnd?4:sel.world)+1)%5;sel.rnd=i===4;if(i<4)sel.world=i;ch=1}
  if(sel.v3&&hit('gq','KeyG')){K3D.setQuality(K3D.quality()?0:1);sfx('tick')}
  if(ch){sfx('tick');broadcastLobby()}}
 function drawArena3D(side){const M=AMODES[sel.am],ffa=M.k==='ffa',can=arCan(),q=K3D.quality();
@@ -317,7 +317,8 @@ function drawArena3D(side){const M=AMODES[sel.am],ffa=M.k==='ffa',can=arCan(),q=
  if(ffa)row('tm','T','TEAM','KEINS','#7a9aaa',false,40);else row('tm','T','TEAM',TNM[sel.tm[side]],TCOL[sel.tm[side]],true,40);
  row('df','E','BOTS',DIFF[sel.diff].n,DIFF[sel.diff].c,can,40);
  row('v3','V','ANSICHT',sel.v3?'3D':'2D',sel.v3?'#7dff9a':'#fff',can,68);
- if(sel.v3){row('gq','G','GRAFIK',q?'HOCH':'NIEDRIG','#9fe8ff',true,56);row('mp','K','KARTE',K3D.MAPS[sel.mp].n,'#f0d080',can,92)}}
+ if(sel.v3){row('gq','G','GRAFIK',q?'HOCH':'NIEDRIG','#9fe8ff',true,56);}
+ row('mp','K','KARTE',sel.rnd?'ZUFALL':sel.v3?K3D.MAPS[sel.world].n:WORLDS[sel.world].n,'#f0d080',can,92)}
 function stepArenaPick(side){if(sel.gm!=='arena')return;if(sel.v3&&!sel.pre3&&typeof A3D!=='undefined'&&A3D.preload){sel.pre3=1;A3D.preload()}
  if(sel.lock[side]||sel.wsel)return;if(ar3Rows())return stepArena3D(side);let ch=0;const x=RX;
  if(arCan()&&(clickR(x,ARO[0]-2,RW(),12)||anyP(['KeyQ']))){sel.am=(sel.am+1)%AMODES.length;ch=1}

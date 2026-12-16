@@ -5,6 +5,7 @@
 //  - y ist gestaucht wie ueberall im Spiel: echte Tiefe = y * K3D.YS (siehe dist() in wellen.js)
 //  - Hoehen (hAt, ht, z) sind in denselben Einheiten wie x. Eine Stufe = K3D.LV. Ein Held ist ca. 46 hoch.
 //  - Raster: Zelle = K3D.CX breit, K3D.CY tief (in echter Tiefe also quadratisch 20 x 20).
+// Jede Welt hat genau eine Karte: Karte i gehoert zu Welt i (Atlantis, Aschenreich, Eiskrone, Totenwald).
 // Aktive Karte: K3D.use(i) baut sie, danach liegt sie in K3D.M.
 //  M.id, M.n (Name), M.d (Beschreibung), M.w, M.h (Groesse in Spiel-Einheiten), M.nx, M.ny (Zellen)
 //  M.lv[cy*nx+cx]   ganze Stufe der Zelle (0,1,2). Auf Rampen: die untere Stufe.
@@ -16,11 +17,17 @@
 //  M.crates, M.barrels, M.eggs, M.ffa   [[x,y],...]   Kisten, Faesser, Ei-Plaetze, FFA-Startpunkte
 //  M.bush [{x0,y0,x1,y1},...]   Buesche (Regeln und Bild: arena_busch.js)
 //  M.mitte [x,y]  Kartenmitte: hier springen die Kristalle heraus (ohne Angabe in RAW: genau die Mitte)
+//  M.pl[cy*nx+cx]  Nummer der Eisplatte oder -1, M.platten [{x0,y0,x1,y1}]   brechendes Eis (Regeln: karten_leben.js)
 //  M.base [{x,y},{x,y}]  Basen Blau/Rot     M.prin [[x,y],[x,y]]  Heimplatz der Prinzessinnen
 const K3D=(()=>{
  const CX=20,CY=16,LV=32,YS=1.25,WH=44,MH=26;
  const cc=([cx,cy])=>[cx*CX+CX/2,cy*CY+CY/2];
- // Angaben in Zellen. areas: [x,y,b,t,stufe]  ramps: [x,y,b,t,dir,unten,oben]  walls/mauern: [x,y,b,t]
+ // Fairness: jede neue Karte ist um die Mitte gedreht gleich. DR legt zu jedem Eintrag das um 180 Grad gedrehte Gegenstueck an, beide Teams sehen also dasselbe Bild.
+ // DR = Rechtecke [x,y,b,t,...] (Richtungen drehen mit), DP = einzelne Zellen [x,y], DG = Spielpunkte [x,y]
+ const NX=38,NY=32,WEND={e:'w',w:'e',n:'s',s:'n'},gleich=(a,b)=>a.every((v,i)=>v===b[i]);
+ const doppelt=(L,f)=>{const O=[];for(const a of L){O.push(a);const b=f(a);if(!gleich(a,b))O.push(b)}return O};
+ const DR=L=>doppelt(L,([x,y,b,t,...r])=>[NX-x-b,NY-y-t,b,t,...r.map(v=>WEND[v]||v)]),DP=L=>doppelt(L,([x,y])=>[NX-1-x,NY-1-y]),DG=L=>doppelt(L,([x,y])=>[NX*CX-x,NY*CY-y]);
+ // Angaben in Zellen. eis: [x,y,b,t] (gerade Zahlen, eine Platte = 2 x 2 Zellen), land: Inseln darin. areas: [x,y,b,t,stufe]  ramps: [x,y,b,t,dir,unten,oben]  walls/mauern: [x,y,b,t]
  const RAW=[
  {id:'tempel',n:'TEMPELHOF',d:'Huegel in der Mitte, Treppen von allen Seiten',nx:38,ny:32,base:0,
   areas:[[12,10,14,12,1]],
@@ -42,14 +49,29 @@ const K3D=(()=>{
   barrels:[[12,21],[25,10]],
   bush:[[11,6,4,2],[23,6,4,2],[11,24,4,2],[23,24,4,2],[2,4,4,3],[32,25,4,3],[32,4,4,3],[2,25,4,3],[17,9,4,2],[17,21,4,2]],
   eggs:[[380,256]],bases:[[84,256],[676,256]],prin:[[112,256],[648,256]],
-  ffa:[[60,60],[380,50],[700,60],[700,452],[380,462],[60,452]]}];
+  ffa:[[60,60],[380,50],[700,60],[700,452],[380,462],[60,452]]},
+ // Eiskrone: zugefrorener See mit fester Insel, oben und unten eine hohe Schneebank
+ {id:'spiegelsee',n:'SPIEGELSEE',d:'Glattes Eis, schwere Schlaege brechen es auf',nx:38,ny:32,base:0,
+  areas:DR([[13,0,12,5,1]]),
+  ramps:DR([[10,0,3,5,'e',0,1],[25,0,3,5,'w',0,1]]),
+  eis:[[14,8,10,16],[12,10,14,12],[10,12,18,8]],land:[[16,14,6,4]],
+  walls:DR([[7,8,2,3],[29,8,2,3],[12,8,2,2],[24,8,2,2]]),
+  mauern:DR([[15,6,2,1],[21,6,2,1],[9,15,1,2]]),
+  crates:DP([[5,6],[5,25],[23,2]]),barrels:DP([[11,7],[26,7]]),
+  bush:DR([[9,5,3,2],[26,5,3,2],[17,1,4,2],[8,12,2,3],[8,17,2,3],[2,3,3,2],[33,3,3,2]]),
+  eggs:[[380,256]],bases:[[84,256],[676,256]],prin:[[112,256],[648,256]],
+  ffa:[[60,90],[380,60],[700,90],[700,422],[380,452],[60,422]]}];
+ RAW.push(RAW[0]);   // Platz fuer den Totenwald
  function build(i){const R=RAW[i],nx=R.nx,ny=R.ny,lv=new Int8Array(nx*ny).fill(R.base),rp=new Int8Array(nx*ny).fill(-1),sol=new Uint8Array(nx*ny);
   const each=(x,y,w,h,fn)=>{for(let b=y;b<y+h;b++)for(let a=x;a<x+w;a++)fn(b*nx+a)};
   for(const[x,y,w,h,l]of R.areas)each(x,y,w,h,k=>lv[k]=l);
   const ramps=R.ramps.map(([x,y,w,h,dir,lo,hi],n)=>{each(x,y,w,h,k=>{rp[k]=n;lv[k]=lo});return{x0:x*CX,y0:y*CY,x1:(x+w)*CX,y1:(y+h)*CY,dir,lo,hi}});
   const box=ht=>([x,y,w,h])=>({x:(x+w/2)*CX,y:(y+h/2)*CY,w:w*CX,h:h*CY,ht});
   for(const[x,y,w,h]of R.walls)each(x,y,w,h,k=>sol[k]=1);
-  return{i,id:R.id,n:R.n,d:R.d,w:nx*CX,h:ny*CY,nx,ny,lv,rp,sol,ramps,walls:R.walls.map(box(WH)),mauern:R.mauern.map(box(MH)),
+  const pl=new Int16Array(nx*ny).fill(-1),platten=[];for(const[x,y,w,h]of R.eis||[])each(x,y,w,h,k=>pl[k]=0);for(const[x,y,w,h]of R.land||[])each(x,y,w,h,k=>pl[k]=-1);
+  for(let y=0;y<ny;y+=2)for(let x=0;x<nx;x+=2)if(pl[y*nx+x]===0){const n=platten.length+1;platten.push({x0:x*CX,y0:y*CY,x1:(x+2)*CX,y1:(y+2)*CY});each(x,y,2,2,k=>pl[k]=n)}
+  for(let k=0;k<nx*ny;k++)if(pl[k]>0)pl[k]--;
+  return{i,pl:platten.length?pl:null,platten,id:R.id,n:R.n,d:R.d,w:nx*CX,h:ny*CY,nx,ny,lv,rp,sol,ramps,walls:R.walls.map(box(WH)),mauern:R.mauern.map(box(MH)),
    bush:R.bush.map(([x,y,w,h])=>({x0:x*CX,y0:y*CY,x1:(x+w)*CX,y1:(y+h)*CY})),crates:R.crates.map(cc),barrels:R.barrels.map(cc),eggs:R.eggs,mitte:R.mitte||[nx*CX/2,ny*CY/2],ffa:R.ffa,base:R.bases.map(([x,y])=>({x,y})),prin:R.prin}}
  const cl=(v,a,b)=>v<a?a:v>b?b:v;
  const K={CX,CY,LV,YS,M:null,
