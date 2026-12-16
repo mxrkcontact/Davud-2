@@ -40,7 +40,7 @@ const TRESOR=(()=>{
   balken3(x,y-50,s)},GH_='#fff0b0';
  const steht=V=>V.sa.map(s=>({x:s.x,y:s.y,f:mal(s)})),punkte=V=>V.sa.filter(s=>s.hp>0).map(s=>[s.x,s.y,G]);
  let not=0,alt=100,V0=null;
- function hud(V){const me=V.P[mySlot()];txt('TRESOR %',W/2,32,6,'#9ab8c4','center');
+ function hud(V){const me=V.P[mySlot()];if(!SPIEL.mb(V))txt('TRESOR %',W/2,32,6,'#9ab8c4','center');
   for(const s of V.sa){const x=W/2+(s.team?46:-46)-20;ctx.fillStyle='#0a1a26';ctx.fillRect(x,38,40,3);ctx.fillStyle=TCOL[s.team];ctx.fillRect(x,38,40*clamp(s.hp/s.maxhp,0,1),3);
    if(A3D.on&&s.hp>0){const q=A3D.toScreen(s.x,s.y,s.z+52);if(q.x>-40&&q.x<W+40&&q.y>50&&q.y<H)balken3(q.x,q.y,s)}}
   if(!me||V.phase!=='fight')return;const s=V.sa[me.team];if(V!==V0){V0=V;not=0;alt=s.hp}if(s.hp<alt)not=90;alt=s.hp;if(not>0){not--;SPIEL.schild('EUER TRESOR WIRD ANGEGRIFFEN!',tick%20<12?'#ff6060':'#ffd0d0',V.vl?57:46)}}

@@ -84,7 +84,7 @@ const BALL=(()=>{
   const m=SPIEL.mitte();gPoly(m.x,m.y,46,null,'rgba(255,255,255,.55)',2)}
  const steht=V=>{const L=[],b=V.ba;for(const t of[0,1]){const T=tor(t);for(const s of[-1,1])L.push({x:T.x,y:T.y+s*(TH+2),f:pfosten(T.x,T.y+s*(TH+2),TCOL[t])})}L.push({x:b.x,y:b.y+.6,f:mal(b)});return L};
  const kopf=(p,x,y)=>{if(traegt(p))kugel(x,y+Math.sin(tick*.12)*1.2,5,tick*.04)};
- function hud(V){const b=V.ba,me=V.P[mySlot()];kugel(W/2,36,4.4,tick*.03);if(V.phase==='fight'&&me&&traegt(me))SPIEL.schild(TOUCH.on?'ANGRIFF = SCHIESSEN':'F = SCHIESSEN',G,V.vl?57:46)}
+ function hud(V){const b=V.ba,me=V.P[mySlot()];if(!SPIEL.mb(V))kugel(W/2,36,4.4,tick*.03);if(V.phase==='fight'&&me&&traegt(me))SPIEL.schild(TOUCH.on?'ANGRIFF = SCHIESSEN':'F = SCHIESSEN',G,V.vl?57:46)}
  const punkte=V=>[[V.ba.x,V.ba.y,G]];
  // ---------------------------------------------------------- BILD 3D: Tore als Bogen mit Netz, Mittelkreis, rollender Ball
  function netz(R,V){const{K}=R,{colL,mul,wa,prism,box,quad,ring}=K;

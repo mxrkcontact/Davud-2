@@ -42,6 +42,8 @@ const SPIEL=(()=>{
  // Anzeige: Minikarte bekommt die Punkte der Spielart, in der Pause steht gross, was passiert ist
  const A0=arenaHUD;arenaHUD=function(){const V=Wv,s=S();if(!s)return A0();const pk=V.pk;V.pk=pk.filter(k=>k.k!=='sp').concat(s.punkte?s.punkte(V).map(([x,y,c])=>({k:'sp',x,y,c})):[]);try{A0()}finally{V.pk=pk}
   if(V.phase==='over'||V.phase==='intro')return;if(s.hud)s.hud(V);if(V.vl&&V.phase==='fight')schild('VERLAENGERUNG','#ffd040',44);if(V.phase==='pause'&&V.pa)meldung(V,s)};
+ // Steht gerade MATCHBALL in der Punkteanzeige (arena_team.js)? Dann bleibt die Mitte dort frei
+ const mb=V=>V.phase==='fight'&&V.score.some((s,i)=>MB.hat(i));
  function schild(t,c,y){const b=t.length*6+10;ctx.fillStyle='rgba(2,16,28,.82)';ctx.fillRect(W/2-b/2,y,b,11);txt(t,W/2,y+3,6,c,'center')}
  function meldung(V,s){const[t,u]=s.meldung?s.meldung(V):['WEITER',''],w=V.pa.w,c=w>=0?TCOL[w]:'#ffd040',vor=V.pa.n>V.pa.m,k=vor?1:Math.min(1,V.pa.n/12);ctx.save();ctx.globalAlpha=k;ctx.fillStyle='rgba(2,10,18,.62)';ctx.fillRect(-OX,78,CW,50);ctx.fillStyle=c;ctx.fillRect(-OX,78,CW,2);ctx.fillRect(-OX,126,CW,2);
   txt(vor?t:'BEREIT?',W/2,86,24,c,'center','#02101c');txt(vor?u:V.score[0]+' : '+V.score[1],W/2,114,8,'#ffffff','center');ctx.restore()}
@@ -54,4 +56,4 @@ const SPIEL=(()=>{
   const q=K.mesh(B,m);if(q){if(art==='klar')q.renderOrder=1.3;if(art==='lack')q.castShadow=K.q>0;G.add(q)}if(art==='lack'&&rand>0){const k=LOOK.kontur(B,0,B.p.length,rand);if(k)G.add(k)}G.userData.m=m;r.g.add(G);return G}
  // Kugel um den Nullpunkt, farbe(Breite 0..1, Laenge 0..1)
  function kugel(B,K,r,farbe,n=14,h=9){const P=(i,j)=>{const a=j/h*Math.PI,b=i/n*6.2832;return[Math.sin(a)*Math.cos(b)*r,Math.cos(a)*r,Math.sin(a)*Math.sin(b)*r]};for(let j=0;j<h;j++)for(let i=0;i<n;i++)K.quad(B,P(i+1,j+1),P(i,j+1),P(i,j),P(i+1,j),farbe((j+.5)/h,(i+.5)/n))}
- return{neu,S,an:k=>!!(Wv&&Wv.arena&&Wv.am===k),lebt,mitte,hAt,weit,pause,frei,aufstellen,verlaengern,bot,ziel,wert,kopf,schild,teil,kugel,YS,hat:i=>{const s=S();return s&&s.hat?s.hat(i):null},schluss:()=>{const s=S();return s&&s.schluss||''}}})();
+ return{mb,neu,S,an:k=>!!(Wv&&Wv.arena&&Wv.am===k),lebt,mitte,hAt,weit,pause,frei,aufstellen,verlaengern,bot,ziel,wert,kopf,schild,teil,kugel,YS,hat:i=>{const s=S();return s&&s.hat?s.hat(i):null},schluss:()=>{const s=S();return s&&s.schluss||''}}})();
