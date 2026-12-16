@@ -11,7 +11,7 @@ function openLobby(ctrl,keep){
  scene='select';G=null;parts=[];texts=[];fxs=[];
  if(keep&&sel&&sel.ctrl===ctrl){sel.lock=[false,false,false];sel.st=0;sel.wsel=false;sel.cpu=0;sel.mine=0;if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});return}
  const c=[0,ctrl==='cpu'?5:1,2];
- sel={ctrl,gm:ctrl==='bots'?'arena':ctrl==='cpu'||ctrl==='local'?'duel':'waves',am:0,tm:[0,1,0],present:[true,ctrl==='cpu'||ctrl==='local',false],c,lock:[false,false,false],pv:c.map(mkPrev),desc:0,st:0,cpu:0,mine:0,diff:1,lt:[0,0,0],recs:[null,null,null],ct:0,world:0,rnd:false,wsel:false,tab:-1,tt:0,v3:false,mp:0,evoOn:false,es:[0,0,0],eb:[[0,0,0,0],[0,0,0,0],[0,0,0,0]]};
+ sel={ctrl,gm:ctrl==='bots'?'arena':ctrl==='cpu'||ctrl==='local'?'duel':'waves',am:3,tm:[0,1,0],present:[true,ctrl==='cpu'||ctrl==='local',false],c,lock:[false,false,false],pv:c.map(mkPrev),desc:0,st:0,cpu:0,mine:0,diff:1,lt:[0,0,0],recs:[null,null,null],ct:0,world:0,rnd:false,wsel:false,tab:-1,tt:0,v3:false,mp:0,evoOn:false,es:[0,0,0],eb:[[0,0,0,0],[0,0,0,0],[0,0,0,0]]};
  if(k3an()&&K3D.webgl()&&NET.role!=='guest'){sel.v3=store.get('davud_ar3d')==='1';sel.mp=clamp(+store.get('davud_armp')|0,0,K3D.MAPS.length-1)}
  if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});
 }
@@ -304,7 +304,7 @@ const ar3Rows=()=>k3an()||sel.v3;
 // Reihen der 3D-Fassung: y und Spalte (zwei halbe Spalten teilen sich eine Zeile)
 const AR3={am:[190,0],tm:[212,1],df:[212,2],v3:[223,1],gq:[223,2],mp:[234,0]},AR3B=k=>{const[y,s]=AR3[k],h=(RW()-4)/2;return[s===2?RX+h+4:RX,y-1,s?h:RW(),11]};   // Spalte 0 = ganze Breite, 1 = links, 2 = rechts
 function stepArena3D(side){let ch=0;const hit=(k,code)=>clickR(...AR3B(k))||anyP([code]),can=arCan();
- if(can&&hit('am','KeyQ')){sel.am=(sel.am+1)%3;ch=1}
+ if(can&&hit('am','KeyQ')){sel.am=(sel.am+1)%AMODES.length;ch=1}
  if(AMODES[sel.am].k!=='ffa'&&hit('tm','KeyT')){sel.tm[side]^=1;ch=1;syncPick(side)}
  if(can&&hit('df','KeyE')){sel.diff=(sel.diff+1)%3;ch=1}
  if(can&&hit('v3','KeyV')){if(!sel.v3&&!K3D.webgl())say('3D geht auf diesem Geraet nicht');else{sel.v3=!sel.v3;store.set('davud_ar3d',sel.v3?'1':'0');ch=1}}
@@ -320,7 +320,7 @@ function drawArena3D(side){const M=AMODES[sel.am],ffa=M.k==='ffa',can=arCan(),q=
  if(sel.v3){row('gq','G','GRAFIK',q?'HOCH':'NIEDRIG','#9fe8ff',true,56);row('mp','K','KARTE',K3D.MAPS[sel.mp].n,'#f0d080',can,92)}}
 function stepArenaPick(side){if(sel.gm!=='arena')return;if(sel.v3&&!sel.pre3&&typeof A3D!=='undefined'&&A3D.preload){sel.pre3=1;A3D.preload()}
  if(sel.lock[side]||sel.wsel)return;if(ar3Rows())return stepArena3D(side);let ch=0;const x=RX;
- if(arCan()&&(clickR(x,ARO[0]-2,RW(),12)||anyP(['KeyQ']))){sel.am=(sel.am+1)%3;ch=1}
+ if(arCan()&&(clickR(x,ARO[0]-2,RW(),12)||anyP(['KeyQ']))){sel.am=(sel.am+1)%AMODES.length;ch=1}
  if(AMODES[sel.am].k!=='ffa'&&(clickR(x,ARO[2]-2,RW(),12)||anyP(['KeyT']))){sel.tm[side]^=1;ch=1;syncPick(side)}
  if(arCan()&&(clickR(x,ARO[3]-2,RW(),12)||anyP(['KeyE']))){sel.diff=(sel.diff+1)%3;ch=1}
  if(ch){sfx('tick');broadcastLobby()}}

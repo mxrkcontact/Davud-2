@@ -363,6 +363,7 @@ const A3D=(()=>{
   let ai=0;for(const a of V.al){const key='a'+(a.id!=null?a.id:a.kind+(a.o??'')+'_'+ai++);a.kind==='comp'?add('al',a,28,28,46,8,faced(key,a,drawComp)):add('al',a,a.kind==='giant'?44:32,a.kind==='giant'?44:32,a.kind==='giant'?92:66,10,faced(key,a,drawAlly))}
   for(const t of V.tw)add('tw',t,28,28,84,10,()=>{drawTowerHL(t);drawTower(t);drawTowerBlink(t)});
   for(const k of V.pk)add('pk',k,26,26,42,8,()=>drawPickup(k));
+  if(KRI.an()){const q=KRI.mitte();add('proj',q,30,30,17,17,()=>KRI.boden(q),{flat:true});for(const k of V.kl||[])add('pk',{x:k.x,y:k.y},k.a<26?64:14,k.a<26?64:14,k.a<26?90:34,k.a<26?40:6,()=>KRI.liegt(k))}
   for(const q of V.prin){const it=add('prin',q,30,30,78,10,()=>drawPrincess(q),{sil:hexRGB('#ffb0d8')});if(!h3||!it)continue;const c=q.st==='carried'&&V.P[q.car],t=h3.princess(q,q.x,it.z,q.y*YS,c?head('h'+c.slot,c).a+1.57:q.t?Math.PI:0);if(!t)continue;it.fig=true;
    if(c&&tick%40<26)it.tx.push(['HILFE!',0,-t*CP-12,8,'#ffb0d0','center']);if(q.st==='drop')it.tx.push([String(Math.ceil((q.dt||0)/60)),0,-t*CP-12,8,'#ffd0f0','center'])}
   if(h3)h3.end();
@@ -426,6 +427,7 @@ const A3D=(()=>{
     ctx.save();ctx.globalAlpha=it.al*(p.down?.6:1)*np.a;ctx.translate(S.x,top);ctx.scale(k,k);
     if(!p.down)hpBar(0,0,mine?36:28,mine?5:4,p,mine&&p.hp/p.maxhp<=.35?'#e03040':c,mine);if(mine&&!p.down)STEUER.striche(0,7.4,36,p,2.8);
     txt(arName(p)+' L'+(p.lvl||1),0,-11,8,mine?'#ffffff':c,'center');
+    if(p.kr>0)KRI.kopf(p,0,mine?-26:-18);
     if(p.sr>=3&&!p.down)AU.schild(AU.dx(p),-7,p.sr);if(MITTE.an(p))MITTE.zeichen(-AU.dx(p),-8);
     if(mine&&!p.down){const b=Math.sin(tick*.15)*1.5;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-4,-19+b);ctx.lineTo(4,-19+b);ctx.lineTo(0,-14+b);ctx.closePath();ctx.fill()}
     ctx.restore()}}
