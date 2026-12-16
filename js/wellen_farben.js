@@ -47,5 +47,8 @@ const FARB=(()=>{
    const y=m.y-T.h*(m.el?1.2:1)-11;ctx.fillStyle='#1a0208';ctx.fillRect(m.x-2.6,y-8,5.2,12);ctx.fillStyle=`rgb(${ROT})`;ctx.fillRect(m.x-1.5,y-7,3,6);ctx.fillRect(m.x-1.5,y+.4,3,2.6)}
   ctx.restore()}
  function zahlen(){const f=fxs;fxs=[];try{drawFX()}finally{fxs=f}}
+ // ---------------------------------------------------------- DER EIGENE HELD: heller Rand, Mitspieler duenner und blasser in ihrer Farbe; grosse Gegner davor werden durchsichtig
+ {const w0=drawWPlayer;drawWPlayer=function(p){if(!an())return w0(p);const ich=p.slot===mySlot();return UMRISS.mit(ich?'#ffffff':PCOL[p.slot],()=>w0(p),ich?1.7:1,ich?1:.6)};
+  const m0=drawMon;drawMon=function(m){if(!an())return m0(m);const k=BLICK.schleier(m);if(k>.98)m0(m);else blass(k,()=>m0(m))}}
  {const w0=drawWaves;drawWaves=p1(w0);const s0=drawStats;drawStats=p1(s0)}
  return{an,blass,merkmal,unten,oben,zahlen,ICH,ROT,muenz:()=>an()?clamp(1-(tick-muenz)/14,0,1):0}})();

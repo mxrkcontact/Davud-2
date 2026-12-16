@@ -12,13 +12,18 @@ const REISE=(()=>{
  const extra=V=>V.wave%5===0?ENDE:0;                                               // um so viel laenger dauert diese Pause
 
  // ---------------------------------------------------------- BILDER: nur der aktuelle und der naechste Raum liegen im Speicher
+ // Ruhiger Boden: Muster weichzeichnen und mit einer hellen Farbe je Raum ueberziehen. Die Figuren sind dunkel (Helligkeit um 70), der Boden liegt danach klar darueber (um 130 bis 175) und hat kaum noch Unruhe.
+ // Rueckwand, Seitenwaende und Tore bleiben, wie sie sind, daran erkennt man den Raum. Farben sind so gewaehlt, dass mit den Resten des alten Bodens der gewuenschte Ton entsteht
+ const BODEN=[['151,207,196','126,194,219','187,171,211','138,204,216'],['200,179,169','230,196,138','200,161,141','198,188,196'],['215,239,255','152,216,239','195,188,215','175,223,244'],['185,200,145','187,177,212','174,190,136','198,182,173']];let KL=null;
+ function ruhig(b,w,r){const g=b.getContext('2d'),k=b._ss||1,c=BODEN[w][r];if(!KL){KL=document.createElement('canvas');KL.width=120;KL.height=43}const q=KL.getContext('2d');q.clearRect(0,0,120,43);q.drawImage(b,90*k,97*k,480*k,173*k,0,0,120,43);
+  g.save();g.beginPath();[[0,98],[480,98],[480,135],[461,137],[461,219],[480,221],[480,270],[0,270],[0,221],[19,219],[19,137],[0,135]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.clip();g.globalAlpha=.5;g.drawImage(KL,0,0,120,43,0,97,480,173);g.globalAlpha=1;
+  const v=g.createLinearGradient(0,97,0,120);v.addColorStop(0,`rgba(${c},.3)`);v.addColorStop(1,`rgba(${c},.64)`);g.fillStyle=v;g.fillRect(0,97,480,173);g.restore()}
  const L=new Map();                                                                // Schluessel -> {b:Ebene, it:Rest der Zeichnung oder null}
  const key=(w,r)=>w*4+r;
- function beginn(w,r){const k=key(w,r),R=RAEUME[w][r];let e=L.get(k);if(e)return e;if(R.alt)e={b:ARNS[w],it:null,alt:1};
-  else{let it;const b=mkLayer(g=>{it=R.karte(g)});e={b,it}}L.set(k,e);return e}
- const schritt=e=>{if(e.it&&e.it.next().done)e.it=null;return!e.it};
+ function beginn(w,r){const k=key(w,r),R=RAEUME[w][r];let e=L.get(k);if(e)return e;let it;const b=mkLayer(g=>{it=R.alt?(function*(){g.drawImage(ARNS[w],-90,0,660,H)})():R.karte(g)});e={b,it,w,r};L.set(k,e);return e}   // alt: eigene Kopie, denn ARNS malt auch das 3 gegen 3
+ const schritt=e=>{if(e.it&&e.it.next().done){e.it=null;ruhig(e.b,e.w,e.r)}return!e.it};
  function ganz(w,r){const e=beginn(w,r);while(!schritt(e));return e.b}
- function weg(a,b){for(const[k,e]of L)if(k!==a&&k!==b){if(!e.alt)e.b.width=e.b.height=0;L.delete(k)}}
+ function weg(a,b){for(const[k,e]of L)if(k!==a&&k!==b){e.b.width=e.b.height=0;L.delete(k)}}
  function bild(V){const w=V.world||0,r=nr(V),n=raum(V.wave+(V.wave%5===0?1:5)),b=ganz(w,r);
   // vorzeichnen: ein kleines Stueck je Bild, in der Pause vor dem Boss und (falls noch noetig) bis zum Raumwechsel
   if(n!==r&&V.phase==='break'&&V.wave%5>=3||wechsel(V)){const e=beginn(w,n);schritt(e)}

@@ -13,14 +13,17 @@ const BLICK=(()=>{
   const st=(a,z)=>a+clamp(z-a,-.06*n,.12*n);
   if(p&&!p.down){deck=st(deck,V.M.some(m=>huellt(m,p))?1:0);eng=st(eng,L.filter(m=>dist(m,p)<60).length+V.P.filter(q=>q&&q!==p&&!q.gone&&dist(q,p)<40).length*2>=3||V.M.some(m=>MT[m.t].boss&&lebt(m)&&dist(m,p)<90)?1:0)}else deck=eng=0}
  const g=m=>{if(!Wv||Wv.arena||MT[m.t].boss)return 1;lauf();return m.zg===undefined?1:m.zg};
+ // Steht ein grosser Gegner vor dem eigenen Helden, wird er durchsichtig (1 = ganz da, DURCH = durchsichtig), weich ein und aus
+ const GROSS=42,DURCH=.62;
+ function schleier(m){const p=ich(),T=MT[m.t],z=p&&!p.down&&(T.boss||T.h*(m.el?1.2:1)>=GROSS)&&huellt(m,p)?1:0;if(m.dkt!==tick){m.dkt=tick;m.dk=clamp((m.dk||0)+(z?.14:-.07),0,1)}return 1-(1-DURCH)*m.dk}
  // Nach den Figuren: Raender der Warnflaechen noch einmal fein obenauf, dann der eigene Held
  const ROT='rgba(255,70,90,';
  function raender(V){ctx.save();ctx.lineWidth=1.3;const b=.45+.25*Math.sin(tick*.35);
   for(const p of V.proj){if(p.t==='slam'&&p.age<40){ctx.strokeStyle=ROT+b+')';ctx.beginPath();ctx.ellipse(p.x,p.y,30,16.5,0,0,7);ctx.stroke()}
    else if(p.t==='gf_feuer'){ctx.strokeStyle=ROT+b*.8+')';ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.5,0,0,7);ctx.stroke()}
    else if(p.t.startsWith('bp_')&&p.age<p.r)BP.rand(p)}ctx.restore()}
- function held(p){if(p.down||overlayUp())return;const C=lookC(p.ci,p.evo),col=PCOL[p.slot],k=.82,h=50*C.scale*k;
-  if(deck>.02){drawFighter(ctx,C,p.x,p.y,p.f,poseOf({act:p.act,at:p.at,mv:p.mv,ground:true,stunMax:12,dashD:p.dashD||1,ci:p.ci}),k,{tint:col,alpha:.5*deck,gy:p.y})}
+ function held(p){if(p.down||overlayUp())return;const C=lookC(p.ci,p.evo),k=.82,h=50*C.scale*k;
+  if(deck>.02){drawFighter(ctx,C,p.x,p.y,p.f,poseOf({act:p.act,at:p.at,mv:p.mv,ground:true,stunMax:12,dashD:p.dashD||1,ci:p.ci}),k,{alpha:.45*deck,gy:p.y})}
   const a=Math.max(deck,eng);if(a<.02)return;ctx.save();ctx.globalAlpha=a;for(const[w,c]of[[3.4,'rgba(2,10,18,.6)'],[1.6,'#ffffff']]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.ellipse(p.x,p.y+1,13.5,4.6,0,0,7);ctx.stroke()}
   pfeil(p.x,p.y-h-22);ctx.restore()}
  function pfeil(x,y){y+=Math.sin(tick*.15)*1.5;poly(ctx,[{x:x-6.4,y:y-7},{x:x+6.4,y:y-7},{x,y:y+1.6}],'#06121c');poly(ctx,[{x:x-4.4,y:y-5.8},{x:x+4.4,y:y-5.8},{x,y}],'#ffffff')}
@@ -37,5 +40,5 @@ const BLICK=(()=>{
  function leiste(k){if(AUFTRITT.an())return;const T=MT[k.t],c=T.bar||'#d040a0',r=BP.raged(k),{x,y,w}=ort(k);ctx.fillStyle='#200';ctx.fillRect(x,y,w,11);ctx.fillStyle=shade(c,-.25);ctx.fillRect(x,y,w*clamp(k.hp/k.maxhp,0,1),11);ctx.strokeStyle='#f0d080';ctx.lineWidth=1;ctx.strokeRect(x-.5,y-.5,w+1,12);BP.balken(k,x,y,w);
   const wut=r&&tick%200<60,s=wut?BP.stufe(k)>1?'RASEND':'WUETEND':T.n.toUpperCase(),g=s.length*8>w-4?6:8;txt(s,x+w/2,y+(g===8?2:3),g,wut?tick%20<12?'#ffffff':'#ff9aa4':'#ffffff','center','#100408')}
  // Gast: jeder Schnappschuss bringt neue Gegner-Objekte, die Groesse der Zeichen wandert mit
- const s0=applyWaveSnap;applyWaveSnap=function(d){const A=Wv?Wv.M:[];s0(d);if(Wv)for(const m of Wv.M){const o=A.find(q=>q.t===m.t&&q.zg!==undefined&&Math.abs(q.x-m.x)<16&&Math.abs(q.y-m.y)<16);if(o)m.zg=o.zg}};
- return{g,ueber,leiste,frei,ort,kraft:()=>[deck,eng]}})();
+ const s0=applyWaveSnap;applyWaveSnap=function(d){const A=Wv?Wv.M:[];s0(d);if(Wv)for(const m of Wv.M){const o=A.find(q=>q.t===m.t&&q.zg!==undefined&&Math.abs(q.x-m.x)<16&&Math.abs(q.y-m.y)<16);if(o){m.zg=o.zg;m.dk=o.dk}}};
+ return{g,ueber,leiste,frei,ort,kraft:()=>[deck,eng],schleier}})();
