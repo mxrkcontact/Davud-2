@@ -4,8 +4,8 @@
 const BUCH=(()=>{let auf=false,wahl=0,sperre=0;
  const ICH=()=>Wv&&!Wv.arena?Wv.P[mySlot()]:null,darf=()=>{const p=ICH();return scene==='waves'&&!!p&&!p.gone&&Wv.phase==='break'&&!REISE.zu(Wv)};
  const ov=()=>{if(auf&&!darf())auf=false;return auf};
- // Knoepfe unter den Karten, in der Pause unter der Tafel (dort nur mit Maus, auf dem Handy ein runder Knopf)
- const KB=[86,249,150,17],KN=[244,249,150,17],KM=[165,249,150,17],KP=[W-236,103,232,14],X=i=>12+(i/6|0)*230,Y=i=>44+i%6*33,BR=226,HO=31,ZU=[428,9,40,18];
+ // Knoepfe unter den Karten, in der Pause links unter den eigenen Karten (dort nur mit Maus, auf dem Handy ein runder Knopf)
+ const KB=[86,249,150,17],KN=[244,249,150,17],KM=[165,249,150,17],KP=[4,112,124,14],X=i=>12+(i/6|0)*230,Y=i=>44+i%6*33,BR=226,HO=31,ZU=[428,9,40,18];
  const frei=()=>darf()&&!ov()&&!evoOverlay()&&!upgOverlay()&&!RISK.ov()&&!HANDEL.ov()&&Wv.pt>110;
  const oeffne=()=>{auf=true;BM.open=false;sfx('select')},zu=()=>{auf=false;sfx('tick')};
  // ------- neue Karten: je Held einmal in der ganzen Runde (Host entscheidet)
@@ -33,7 +33,7 @@ const BUCH=(()=>{let auf=false,wahl=0,sperre=0;
  const s0=stepUpgInput;stepUpgInput=function(){if(!BUCH.step())s0()};
  const k0=drawKombi;drawKombi=function(){k0();if(Wv&&!Wv.arena)BUCH.zeichne()};
  const e0=exitCheck;exitCheck=function(){if(BUCH.ov()){if(pressed.has('Escape')){pressed.delete('Escape');BUCH.zu()}return false}return e0()};
- const b0=btnLayout;btnLayout=function(){const L=b0();if(scene==='waves'&&BUCH.frei())L.push({id:'buch',x:446+OX,y:122,r:13,l:'BUCH'});return L};
+ const b0=btnLayout;btnLayout=function(){const L=b0();if(scene==='waves'&&BUCH.frei())L.push({id:'buch',x:24-OX,y:126,r:13,l:'BUCH'});return L};
  const t0=readTouch;readTouch=function(){TOUCH.buch=TOUCH.edge.has('buch');return t0()};
  const h0=onHostData;onHostData=function(slot,d){if(d.t==='nk'){if(Wv&&!Wv.arena)BUCH.neu(Wv.P[slot])}else h0(slot,d)}}
 {const x0=drawExit;drawExit=function(){if(!(Wv&&!Wv.arena&&BUCH.ov()))x0()}}   // der Ausgang-Knopf wirkt bei offenem Buch nicht, also auch nicht zeigen

@@ -20,7 +20,7 @@ const PAUSE=(()=>{
   for(let i=0;i<3;i++)if(inR(X,Y(i),BW,BH)){if(mouse.moved)wahl=i;if(mouse.click){los(i);return true}}
   if(anyP(['Enter','Space','KeyF']))los(wahl);return true}
  function draw(){if(z){const n=Math.ceil(z/ZAHL),u=(z%ZAHL||ZAHL)/ZAHL;ctx.save();ctx.globalAlpha=.4+.6*u;circ(ctx,W/2,H/2-6,24,'rgba(2,10,18,.75)');txt(String(n),W/2,H/2-18,24,'#ffe080','center','#2a1a00');ctx.restore();return}
-  if(!an)return;if(sicht){drawControls();return}ctx.save();ctx.fillStyle='rgba(2,8,16,.72)';ctx.fillRect(-OX,0,CW,H);tafel(W/2-130,66,260,162);titel('PAUSE',80);
+  if(!an)return;if(sicht){drawControls();return}ctx.save();ctx.fillStyle='rgba(2,8,16,.72)';ctx.fillRect(-OX,0,CW,H);if(wellen()&&!Wv.arena)RUHE.menue(Wv.P[mySlot()]);tafel(W/2-130,66,260,162);titel('PAUSE',80);
   punkte().forEach((t,i)=>btn(X,Y(i),BW,BH,t,i===wahl));
   const r=wellen()&&RUNDE.da();txt(wellen()?r?'GESICHERT: NACH WELLE '+r.wave:'GESICHERT WIRD NACH JEDER WELLE':TOUCH.on?'DAS SPIEL WARTET AUF DICH':'P = WEITERSPIELEN',W/2,204,8,'#9fd8ff','center');
   if(wellen()&&r&&Wv.phase!=='break')txt('WELLE '+Wv.wave+' BEGINNT DANN NEU',W/2,216,8,'#8aa4b0','center');ctx.restore()}

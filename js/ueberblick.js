@@ -27,12 +27,12 @@ const BLICK=(()=>{
  // 3 gegen 3 in 2D: Pfeil ueber dem eigenen Namen (3D hat ihn schon)
  const w0=drawWPlayer;drawWPlayer=function(p){w0(p);if(Wv&&Wv.arena&&!A3D.on&&p.slot===mySlot()&&!p.down)pfeil(p.x,p.y-50*lookC(p.ci,p.evo).scale*.82-22)};
  function ueber(V){lauf();raender(V);const p=ich();if(p)held(p)}
- // Boss-Leiste oben: Name steht in der Leiste; beim Auftritt ist sie weg. Kommt der Kopf des Bosses darunter, gleitet sie nach rechts unter TOP SCHADEN
- const rechts=()=>({x:W-133.5,y:4+14+Math.min(3,Wv.P.filter(Boolean).length)*11+5,w:129});let lu=0,lt=-9,lz=0;
+ // Boss-Leiste oben: Name steht in der Leiste; beim Auftritt ist sie weg. Kommt der Kopf des Bosses darunter, gleitet sie nach rechts oben
+ const rechts=()=>({x:W-129.5,y:5,w:125});let lu=0,lt=-9,lz=0;
  function ort(k){const T=MT[k.t],o=k.y-T.h+3,kopf=o<31&&o>-T.h*.4,nah=(a,b)=>k.x>a-28&&k.x<b+28;
   if(tick-lt>30)lu=lz=kopf&&nah(162,318)?1:0;else{if(lz?!kopf||!nah(162,318)||nah(W-100,W)&&!nah(180,300):kopf&&nah(168,312))lz=1-lz;lu=clamp(lu+(lz?1:-1)*.07*Math.min(5,tick-lt),0,1)}lt=tick;
   const r=rechts(),u=ease(lu);return{x:lerp(162,r.x,u),y:lerp(16,r.y,u),w:lerp(156,r.w,u)}}
- // Erste freie Zeile unter TOP SCHADEN (und unter der Boss-Leiste, wenn sie dort steht)
+ // Erste freie Zeile unter dem Kopf (und unter der Boss-Leiste, wenn sie rechts steht)
  const frei=()=>Math.max(42,rechts().y+(lu>0&&tick-lt<3?16:-1));
  function leiste(k){if(AUFTRITT.an())return;const T=MT[k.t],c=T.bar||'#d040a0',r=BP.raged(k),{x,y,w}=ort(k);ctx.fillStyle='#200';ctx.fillRect(x,y,w,11);ctx.fillStyle=shade(c,-.25);ctx.fillRect(x,y,w*clamp(k.hp/k.maxhp,0,1),11);ctx.strokeStyle='#f0d080';ctx.lineWidth=1;ctx.strokeRect(x-.5,y-.5,w+1,12);BP.balken(k,x,y,w);
   const wut=r&&tick%200<60,s=wut?BP.stufe(k)>1?'RASEND':'WUETEND':T.n.toUpperCase(),g=s.length*8>w-4?6:8;txt(s,x+w/2,y+(g===8?2:3),g,wut?tick%20<12?'#ffffff':'#ff9aa4':'#ffffff','center','#100408')}

@@ -822,22 +822,12 @@ function drawWaves(){const V=Wv;
  else if(upgOverlay())drawUpg();
  else if(RISK.ov())RISK.draw();
  else if(HANDEL.ov())HANDEL.draw();
- else{if(V.phase==='break'&&V.pt>110)drawPause(V);
+ else{if(V.phase==='break'&&V.pt>110&&!REISE.torZu(V))drawPause(V);
   if(V.banner&&!REISE.torZu(V)&&!AUFTRITT.an()&&!AUFTRITT.todAn()){txt(V.banner,W/2,96,V.banner.length<10?24:16,V.banner==='GAME OVER'?'#ff5050':V.over&&V.over.sieg?'#ffe080':'#f0d060','center','#012');if(V.bsub)txt(V.bsub,W/2,124,8,V.bsub.startsWith('UPGRADE')?'#ffd040':'#e8f4f8','center')}}
  EIG.zeichne();AUFTRITT.zeichne();REISE.zeichne(V);drawKombi();drawExit();
 }
-function wavesHUD(){const V=Wv,me=V.P[mySlot()];
- ctx.fillStyle='rgba(2,16,28,.75)';ctx.fillRect(4,4,150,30);ctx.strokeStyle='#b08a3a';ctx.strokeRect(4.5,4.5,149,29);
- txt('WELLE '+V.wave,10,8,8,'#f0d080');txt(DIFF[V.df??1].n,148,8,8,DIFF[V.df??1].c,'right');
- const left=V.M.filter(m=>m.act!=='die').length+(NET.role==='guest'?V.qn:V.q.length);txt(V.phase==='break'?'PAUSE':V.phase==='intro'?'MACHT EUCH BEREIT':'GEGNER: '+left,10,21,8,'#9fd8ff');if(V.ri&&RISKL[V.ri]){ctx.fillStyle='rgba(30,6,14,.8)';ctx.fillRect(158,4,60,11);txt('RISIKO',188,6,8,RISKL[V.ri].c,'center')}
- if(me&&me.stk){let i=0;for(const U of UPG){const n=me.stk[U.k];if(!n)continue;const x=10+(i%8)*28,y=42+(i/8|0)*14;circ(ctx,x,y,5.5,shade(U.c,-.5));circ(ctx,x,y,4.5,U.c);txt(U.sym.slice(0,1),x,y-3,6,'#081018','center',null);txt('x'+n,x+7,y-3,6,'#fff','left');i++}
-  // Kombinationen und Waren des Haendlers
-  let y=42+Math.ceil(i/8)*14+(i?2:0);(me.kb||[]).forEach((k,j)=>{const K=KOMBI.find(q=>q.k===k),A=upgVon(K.a),B=upgVon(K.b),x=11+j%6*21,Y=y+(j/6|0)*14;ctx.strokeStyle='#ffd040';ctx.lineWidth=1;ctx.strokeRect(x-6.5,Y-5.5,18,11);circ(ctx,x-1,Y,3.4,A.c);circ(ctx,x+6,Y,3.4,B.c)});y+=Math.ceil((me.kb||[]).length/6)*14;
-  let j=0;for(const D of WARE){const n=me.it&&me.it[D.k];if(!n)continue;const x=12+j%8*18,Y=y+2+(j/8|0)*16;circ(ctx,x,Y,7,'rgba(10,8,4,.8)');HANDEL.ware(D.k,x,Y,D.c,.48);if(n>1)txt(String(n),x+5,Y+1,6,'#fff');j++}}
- const rows=V.P.filter(Boolean).slice().sort((a,b)=>b.dmg-a.dmg).slice(0,3);
- ctx.fillStyle='rgba(2,16,28,.75)';ctx.fillRect(W-134,4,130,14+rows.length*11);ctx.strokeStyle='#b08a3a';ctx.strokeRect(W-133.5,4.5,129,13+rows.length*11);
- txt('TOP SCHADEN',W-69,7,8,'#f0d080','center');
- rows.forEach((p,i)=>{const y=19+i*11;if(i===0&&p.dmg>0)drawCrown(W-122,y+6,.55);else txt((i+1)+'.',W-128,y,8,'#9ab');circ(ctx,W-108,y+3,3,PCOL[p.slot]);txt(CHARS[p.ci].short.slice(0,8),W-102,y,8,'#fff');txt(fmt(p.dmg),W-8,y,8,'#ffd040','right')});
+// Im Kampf nur Welle, Gegner, Boss und der Kasten unten; alles andere zeigt RUHE in der Pause
+function wavesHUD(){const V=Wv,me=V.P[mySlot()];RUHE.kopf(V,me);
  const k=V.M.find(m=>MT[m.t].boss&&m.act!=='die');
  if(k)BLICK.leiste(k);
  if(me){ANZ.kasten(me,'#3ad0b0');if(!TOUCH.on&&BM.open)drawBuildMenu(me)}

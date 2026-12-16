@@ -89,7 +89,7 @@ function drawPause(V){const P=V.P.filter(p=>p&&!p.gone),fertig=p=>!wahlOffen(p),
  txt('NAECHSTE: WELLE '+n,x+8,y+6,8,'#ffffff');txt(rest>0?Math.ceil(rest/60)+'s':'JETZT',x+w-8,y+6,8,GOLDF,'right');
  txt(boss?'BOSS: '+MT[REISE.boss(V.world||0,n)].sn:V.rk&&!off.length?'Eure Wahl steht.':off.length||rest>30?'Du kannst jetzt bauen.':'Macht euch bereit!',x+8,y+18,8,boss?(tick%30<20?'#ff7060':'#ffb0a0'):'#a8c4d0');
  if(off.length)P.forEach((p,i)=>{const X=x+8+i*74,o=fertig(p);circ(ctx,X+3,y+34,3.5,PCOL[p.slot]);txt(o?'OK':'WAEHLT',X+10,y+30,8,o?'#7dff9a':'#ffd060')});
- ctx.fillStyle=boss?'#ff7050':GOLDF;ctx.fillRect(x+1,y+h-3,(w-2)*clamp(rest/(off.length?V.bt-110:100),0,1),2)}
+ ctx.fillStyle=boss?'#ff7050':GOLDF;ctx.fillRect(x+1,y+h-3,(w-2)*clamp(rest/(off.length?V.bt-110:100),0,1),2);RUHE.hinweise(V,x,y+h+3,w)}
 
 // ---------------------------------------------------------- 3 GEGEN 3: BESIEGT, WARTEN AUF DIE RUECKKEHR
 // Links der Gegner in Pose, in der Mitte wer, womit und wie knapp es war, rechts die Zeit bis zur Rueckkehr, darunter ein Tipp

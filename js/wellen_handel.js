@@ -142,7 +142,7 @@ const HANDEL=(()=>{let wahl=0,auf=0;
 // ---------------------------------------------------------- BEDIENUNG: Ausbauen (Taste E oder 5, Klick auf das Schild, Knopf auf dem Handy)
 const ausSchild=z=>[z.t.x-44,Math.max(40,z.t.y-(z.t.ty==='mortar'?62:z.t.ty==='spawn'?80:96)),88,14];
 function ausTaste(me){const z=ausbauZiel(me);if(!z)return false;return pressed.has('KeyE')||TOUCH.aus||(!TOUCH.on&&!BM.open&&!z.voll&&clickR(...ausSchild(z)))}
-function drawAusSchild(me){if(BM.open||(Wv.phase!=='fight'&&Wv.phase!=='break'&&Wv.phase!=='intro'))return;const z=ausbauZiel(me);if(!z||z.voll)return;const[x,y,w,h]=ausSchild(z),ok=me.coins>=z.c;ctx.fillStyle=ok?'rgba(60,44,8,.9)':'rgba(30,14,14,.85)';ctx.fillRect(x,y,w,h);ctx.strokeStyle=ok?'#f0d080':'#7a4a4a';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);txt((TOUCH.on?'':'E ')+(z.rep?'REP.':STN[(z.t.lv||1)+1])+' '+z.c+'$',x+w/2,y+3,8,ok?'#ffe9a0':'#c07a7a','center')}
+function drawAusSchild(me){if(BM.open||Wv.phase!=='break')return;const z=ausbauZiel(me);if(!z||z.voll)return;const[x,y,w,h]=ausSchild(z),ok=me.coins>=z.c;ctx.fillStyle=ok?'rgba(60,44,8,.9)':'rgba(30,14,14,.85)';ctx.fillRect(x,y,w,h);ctx.strokeStyle=ok?'#f0d080':'#7a4a4a';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);txt((TOUCH.on?'':'E ')+(z.rep?'REP.':STN[(z.t.lv||1)+1])+' '+z.c+'$',x+w/2,y+3,8,ok?'#ffe9a0':'#c07a7a','center')}
 {const b0=btnLayout;btnLayout=function(){const L=b0();if(scene==='waves'&&Wv&&!BM.open){const me=Wv.P[mySlot()],z=me&&ausbauZiel(me);if(z&&!z.voll)L.push({id:'auf',x:364+OX,y:217,r:12,l:z.rep?'REP.':'AUSBAU',s:z.c+'$'})}return L};
  const t0=readTouch;readTouch=function(){TOUCH.aus=TOUCH.edge.has('auf');return t0()}}
 

@@ -176,7 +176,6 @@ const EIG=(()=>{
  function fleck(p){const k=p.age-WARN,r=p.r;ctx.save();if(k<0){const q=p.age/WARN;ctx.strokeStyle='rgba(255,90,60,.9)';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.5,0,0,7);ctx.stroke();ell(ctx,p.x,p.y,r*q,r*q*.5,'rgba(255,90,30,.35)')}
   else{ctx.globalAlpha=clamp((AUS-p.age)/20,0,1);ell(ctx,p.x,p.y,r+1,(r+1)*.5,'#2a0c04');ell(ctx,p.x,p.y,r-1,(r-1)*.5,'#b03a0c');ell(ctx,p.x,p.y,r*.55,r*.27,'#ffae3a');for(let i=0;i<4;i++)flamme(p.x+(i-1.5)*r*.45,p.y+(i%2?3:-1),8+Math.sin(tick*.3+i+p.x)*2.5,i*2+p.x)}ctx.restore()}
  function seele(m){const u=clamp(m.at/WART,0,1),r=MT[m.t].r+10,c=E[3];ctx.save();hdGlow(m.x,m.y-10,26+u*16,c.rgb,.3+.4*u);ctx.strokeStyle=c.c;ctx.globalAlpha=.9;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(m.x,m.y+1,r,r*.42,0,-1.57,-1.57+6.28*u);ctx.stroke();for(let i=0;i<6;i++){const a=i*1.047+tick*.06,q=(1-u)*26+4;circ(ctx,m.x+Math.cos(a)*q,m.y-8-u*MT[m.t].h*.4+Math.sin(a)*q*.4,1.7,'#e6d8ff')}ctx.restore();marke(3,m.x,m.y-20-u*MT[m.t].h*.6)}
- // ------- beim ersten Auftauchen einer Eigenschaft: kurzer Hinweis
- let NEU=null;EREIGNIS.eigneu=e=>{NEU={i:e.i,t0:tick,V:Wv}};
- function zeichne(){if(!NEU)return;if(AUFTRITT.an())NEU.t0=tick;const t=tick-NEU.t0;if(NEU.V!==Wv||t<0||t>240){NEU=null;return}if(overlayUp()||AUFTRITT.an()||Wv.phase!=='fight')return;const e=E[NEU.i],q=ease(clamp(t/14,0,1))*clamp((240-t)/18,0,1),w=Math.max(e.d.length*8,e.n.length*8+40)+52,x=W/2-w/2,y=BLICK.frei()-(1-q)*20;ctx.save();ctx.globalAlpha=q;ctx.fillStyle='rgba(4,10,20,.92)';ctx.fillRect(x,y,w,28);ctx.fillStyle=e.c;ctx.fillRect(x,y,w,1.6);ctx.fillRect(x,y+26.4,w,1.6);marke(NEU.i,x+18,y+14,1.25);txt('NEU: '+e.n,x+38,y+5,8,e.c);txt(e.d,x+38,y+16,8,'#e8f0f4');ctx.restore()}
- return{E,zeichne,marke,neu:()=>NEU&&NEU.V===Wv&&tick-NEU.t0<240?NEU.i:0}})();
+ // Neue Eigenschaften kuendigt die Pause an (RUHE.neues); zeichne bleibt als Haken fuer andere Dateien
+ EREIGNIS.eigneu=()=>{};const zeichne=()=>{};
+ return{E,zeichne,marke,neu:()=>0}})();
