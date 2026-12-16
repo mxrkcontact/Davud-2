@@ -32,18 +32,31 @@ function drawJoining(){const J=joinStand();uiBG(.58);titel('RAUM BEITRETEN',8);c
  else{txt('Das dauert nur ein paar Sekunden.',W/2,176,8,'#d8e8ee','center');txt('Klappt es nicht: VPN ausschalten.',W/2,192,8,'#a8c4d0','center');btn(W/2-60,222,120,22,'ABBRECHEN',false);djZeile(W/2-200,254)}}
 
 // ---------------------------------------------------------- LOBBY-BUEHNE: alle, die schon gewaehlt haben
-const PLX=i=>W/2-234+i*122,PLY=92,PLW=118,PLH=141,TEILB=s=>[PLX(s)+9,PLY+96,100,22];   // drei feste Plaetze, Teilen-Knopf im freien Platz
-const freieSlots=()=>sel.ctrl==='online'?[1,2].filter(s=>!sel.present[s]):[];
-function buehneText(){const host=NET.role==='host',da=[0,1,2].filter(s=>sel.present[s]),off=da.filter(s=>!sel.lock[s]),n=da.length;
+const PLX=i=>W/2-234+i*122,PLY=92,PLW=118,PLH=141,sechs=()=>sel.gm==='arena';   // drei Plaetze nebeneinander, im 3 gegen 3 sechs in zwei Reihen
+const P6H=69,P6=s=>[PLX(s%3),PLY+(s/3|0)*(P6H+3)],TEILB=s=>{if(!sechs())return[PLX(s)+9,PLY+96,100,22];const[x,y]=P6(s);return[x+9,y+40,100,22]};   // Teilen-Knopf im freien Platz
+const TEAMB=s=>{const[x,y]=P6(s);return[x+44,y+43,71,22]},teamKnopf=()=>sechs()&&AMODES[sel.am].k!=='ffa';   // eigenes Team wechseln, auch wenn man schon bereit ist
+const freieSlots=()=>sel.ctrl==='online'?lobbySlots().filter(s=>s&&!sel.present[s]):[];
+function buehneText(){const host=NET.role==='host',da=PLAETZE.filter(s=>sel.present[s]),voll=zuVoll(),off=da.filter(s=>!sel.lock[s]),n=da.length;
  if(off.length)return['WARTE AUF '+off.map(s=>s===0?'P1 (HOST)':'P'+(s+1)).join(' UND '),off.length>1?'Sie waehlen noch ihren Helden.':'Dieser Spieler waehlt noch seinen Helden.',0];
  if(sel.gm==='duel'&&n<2)return['WARTE AUF EINEN GEGNER','Teile den Code '+NET.code+' oder schick den Link.',0];
  if(sel.gm==='duel'&&n>2)return['DUELL GEHT NUR ZU ZWEIT',host?'Waehle unten einen anderen Modus.':'Der Host muss den Modus wechseln.',0];
+ if(voll>=0)return['TEAM '+TNM[voll]+' HAT MEHR ALS 3 SPIELER','Einer muss das Team wechseln: Knopf auf der eigenen Karte.',0];
+ if(host&&sechs())return n<6?['DU KANNST STARTEN','Noch '+(6-n)+(n===5?' Platz frei, dort spielt ein Bot.':' Plaetze frei, dort spielen Bots.'),1]:['ALLE BEREIT: TIPPE START','Danach waehlst du die Karte.',1];
  if(host)return n<3?['DU KANNST STARTEN','Oder warte: noch '+(3-n)+(n===2?' Platz frei.':' Plaetze frei.'),1]:['ALLE BEREIT: TIPPE START','Danach waehlst du die Karte.',1];
  return['ALLE BEREIT: DER HOST STARTET','Du musst nichts tun.',1]}
+// Ein Platz im 3 gegen 3: links der Held, rechts Name, Stand und Team. Der Rahmen hat die Teamfarbe
+function platz6(s,pu){const[x,y]=P6(s),cx=x+PLW/2,tx=x+80,da=sel.present[s],lo=sel.lock[s],ffa=!teamKnopf(),c=ffa?PCOL[s]:TCOL[sel.tm[s]],gy=y+P6H-6;
+ tafel(x,y,PLW,P6H,{c:da?c:'#33505e',ecke:da?c:'#33505e',bg:da?'rgba(8,22,34,.82)':'rgba(4,10,18,.7)'});
+ if(!da){txt('PLATZ '+(s+1)+' FREI',cx,y+9,8,'#c4e4f0','center');txt('sonst ein Bot',cx,y+24,6,'#8aa4b0','center');btn(...TEILB(s),'TEILEN',true);return}
+ const ci=sel.c[s];ctx.save();ctx.beginPath();ctx.rect(x+1,y+1,PLW-2,P6H-2);ctx.clip();ell(ctx,x+23,gy+1,17,4,lo?'rgba(255,215,120,.22)':'rgba(0,0,0,.4)');
+ if(lo)drawWaitChar(ci,x+21,gy,tick-(sel.lt[s]||0),passK(ci,44,.9));else figur(ci,x+23,gy,1,44,{alpha:.45});ctx.restore();
+ ctx.fillStyle='rgba(2,8,16,.6)';ctx.fillRect(x+43,y+2,PLW-45,P6H-4);if(s===0)txt('HOST',x+5,y+5,6,GOLDF);
+ ANZ.zeile(slotLabel(s),tx,y+7,70,PCOL[s]);ANZ.zeile(CHARS[ci].short,tx,y+19,70,'#ffffff');ANZ.zeile(lo?'BEREIT':'WAEHLT',tx,y+31,70,lo?'#7dff9a':tick%40<28?'#ffd060':'#a88a40');
+ if(ffa)ANZ.zeile('KEIN TEAM',tx,y+50,70,'#8aa4b0');else if(s===mySlot()){btn(...TEAMB(s),'',false);txt(TNM[sel.tm[s]]+' <>',tx,y+50,8,c,'center')}else ANZ.zeile('TEAM '+TNM[sel.tm[s]],tx,y+50,70,c)}
 function drawStage(){if(sel.ctrl!=='online')return drawAufmarsch();
  tafel(W/2-236,62,472,184,{bg:'rgba(2,12,22,.5)'});const[t,u,ok]=buehneText(),pu=.5+.5*Math.sin(tick*.1);
  ctx.fillStyle=ok?`rgba(40,110,60,${.55+.2*pu})`:`rgba(90,66,20,${.5+.2*pu})`;ctx.fillRect(W/2-234,64,468,25);txt(t,W/2,67,8,ok?'#a8ffc0':'#ffe9a0','center');txt(u,W/2,79,8,'#ffffff','center');
- for(let s=0;s<3;s++){const x=PLX(s),cx=x+PLW/2,da=sel.present[s],lo=sel.lock[s],gy=PLY+88;
+ if(sechs())for(const s of PLAETZE)platz6(s,pu);else for(let s=0;s<3;s++){const x=PLX(s),cx=x+PLW/2,da=sel.present[s],lo=sel.lock[s],gy=PLY+88;
   tafel(x,PLY,PLW,PLH,{c:da?PCOL[s]:'#33505e',ecke:da?PCOL[s]:'#33505e',bg:da?'rgba(8,22,34,.82)':'rgba(4,10,18,.7)'});
   if(!da){ctx.save();ctx.globalAlpha=.16+.08*pu;circ(ctx,cx,PLY+22,8,'#9fe8ff');ctx.fillStyle='#9fe8ff';ctx.beginPath();ctx.arc(cx,PLY+50,17,Math.PI,0);ctx.fill();ctx.restore();
    txt('FREI',cx,PLY+26,16,'#c4e4f0','center');txt('CODE',cx,PLY+58,8,'#8aa4b0','center');txt(NET.code,cx,PLY+71,16,'#fff2c0','center');const[a,b,w,h]=TEILB(s);btn(a,b,w,h,'TEILEN',true);txt('Platz '+(s+1),cx,PLY+126,8,'#6a8a9a','center');continue}

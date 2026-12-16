@@ -144,7 +144,7 @@ function symbol(k,x,y,c,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.li
  ctx.restore()}
 
 // ---------------------------------------------------------- HAUPTMENUE: sechs Tafeln, zwei Reihen
-const MENU=[['WELLEN SOLO','wellen','Allein gegen Wellen und Bosse, mit Karten.'],['ONLINE-PARTY','party','Bis zu 3 Spieler: Wellen, Duell, 3 gegen 3.'],['3 GEGEN 3','team','Mit Bots: drei Spielarten, auch in 3D.'],
+const MENU=[['WELLEN SOLO','wellen','Allein gegen Wellen und Bosse, mit Karten.'],['ONLINE-PARTY','party','Wellen und Duell, 3 gegen 3 mit bis zu 6.'],['3 GEGEN 3','team','Mit Bots: drei Spielarten, auch in 3D.'],
  ['DUELL GEGEN CPU','cpu','Eins gegen eins gegen den Computer.'],['DUELL ZU ZWEIT','duell','Zwei Spieler an einer Tastatur.'],['STEUERUNG','tasten','Alle Tasten, nach Modus sortiert.']];
 const MTW=150,MTH=26,MTX=i=>W/2-231+(i%3)*156,MTY=i=>184+(i/3|0)*30;
 const ECKE={mus:()=>[W+OX-26,4],voll:()=>[-OX+4,4]};   // runde Knoepfe oben: Musik rechts, Vollbild links (je 22x20)
@@ -192,7 +192,7 @@ function drawOnline(){uiBG(.6);titel('ONLINE-PARTY');
   symbol(k,x+OKW-20,OKY+20,s?'#fff2c0':'#8fb4c4',1.25);txt(n,x+OKW/2,OKY+88,8,s?'#fff2c0':'#ffffff','center');txt(a,x+OKW/2,OKY+104,8,'#a8c4d0','center');txt(b,x+OKW/2,OKY+116,8,'#a8c4d0','center')});
  tafel(W/2-222,180,444,58);
  [['1','Einer erstellt den Raum.'],['2','Alle anderen geben den Code ein.'],['3','Keine Verbindung? VPN ausschalten.']].forEach(([n,t],i)=>{const y=188+i*16;circ(ctx,W/2-206,y+4,6.5,'#b08a3a');txt(n,W/2-205.5,y,8,'#140c02','center',null);txt(t,W/2-190,y,8,i===2?'#ffc0a0':'#d8e8ee')});
- btn(6,246,90,20,'ZURUECK',oi===2);txt('Bis zu 3 Spieler, Handy und PC.',W/2+50,252,8,'#8aa4b0','center');meldung(160,true)}
+ btn(6,246,90,20,'ZURUECK',oi===2);txt('Bis zu 6 Spieler, Handy und PC.',W/2+50,252,8,'#8aa4b0','center');meldung(160,true)}
 
 // ---------------------------------------------------------- STEUERUNG, nach Modus gegliedert
 let ci_=0;const CTAB=['WELLEN','3 GEGEN 3','DUELL','HANDY'],CTX=i=>W/2-230+i*116;
@@ -225,7 +225,7 @@ const wIdx=()=>sel.rnd?4:clamp(sel.world|0,0,3),wKann=()=>sel.ctrl!=='online'||N
 const DVOR=[null,null,null,null];
 function duellVorschau(){const i=DVOR.indexOf(null);if(i<0)return;ctx.save();drawDuelBG(i,null);ctx.restore();const c=document.createElement('canvas');c.width=110*HDL;c.height=60*HDL;const s=cv.height/H;c.getContext('2d').drawImage(cv,(OX+10)*s,24*s,460*s,232*s,0,0,c.width,c.height);DVOR[i]=c}
 function waehleWelt(i){if(i===wIdx())return;sel.rnd=i===4;if(i<4)sel.world=i;sfx('tick');broadcastLobby()}
-const wTeil=()=>[0,1,2].filter(s=>sel.present[s]);
+const wTeil=()=>PLAETZE.filter(s=>sel.present[s]);
 function drawWorlds(){const du=sel.gm==='duel',can=wKann(),ix=wIdx(),w=uiWelt();if(du)duellVorschau();
  blende(w,v=>{if(du)drawDuelBG(v,null);else ctx.drawImage(ARNS[v],-90,0)});
  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(2,8,16,.9)');g.addColorStop(.6,'rgba(2,8,16,.72)');g.addColorStop(1,'rgba(2,8,16,.5)');ctx.fillStyle=g;ctx.fillRect(-OX,0,CW,H);
@@ -242,7 +242,8 @@ function drawWorlds(){const du=sel.gm==='duel',can=wKann(),ix=wIdx(),w=uiWelt();
  if(du){const a=S[0],b=S.find(s=>s!==a)??1,A=sel.c[a],B=sel.c[b];ell(ctx,W/2,gy+1,190,7,'rgba(0,0,0,.4)');const h=60;
   figur(A,W/2-150-OX*.3,gy,1,h);figur(B,W/2+150+OX*.3,gy,-1,h,{v:40});tafel(W/2-98,178,196,52,{bg:'rgba(4,10,18,.82)'});txt(CHARS[A].short,W/2-90,186,8,PCOL[a]);txt(CHARS[B].short,W/2+90,186,8,PCOL[b],'right');txt('VS',W/2,194,16,GOLDF,'center','#2a1a00');
   txt(slotLabel(a),W/2-90,216,8,'#a8c4d0');txt(slotLabel(b),W/2+90,216,8,'#a8c4d0','right')}
- else{S.forEach((s,i)=>figur(sel.c[s],W/2-196-OX*.4+i*(60+OX*.1),gy,1,58,{v:s*33}));const x=W/2-16,wb=254;tafel(x,172,wb,66,{bg:'rgba(4,10,18,.84)'});
+ else{const eng=S.length>3,sch=eng?(120+OX*.2)/(S.length-1):60+OX*.1;   // ab vier Spielern in zwei Reihen
+  S.map((s,i)=>[s,i]).sort((a,b)=>b[1]%2-a[1]%2).forEach(([s,i])=>figur(sel.c[s],W/2-196-OX*.4+i*sch,eng&&i%2?gy-16:gy,1,eng?46:58,{v:s*33}));const x=W/2-16,wb=254;tafel(x,172,wb,66,{bg:'rgba(4,10,18,.84)'});
   const L=sel.gm==='waves'?[[ix===4?'ZUFALL':WORLDS[ix].n,ix===4?GOLDF:WORLDS[ix].c],['BOSSE ALLE 5 WELLEN:','#a8c4d0'],[ix===4?'LASS DICH UEBERRASCHEN':WORLDS[ix].boss.map(b=>MT[b].sn).join(' + '),'#ffb0a0'],['STUFE: '+DIFF[sel.diff].n,DIFF[sel.diff].c]]
    :[[ix===4?'ZUFALL':WORLDS[ix].n,ix===4?GOLDF:WORLDS[ix].c],[AMODES[sel.am].n,'#ffffff'],[sel.v3?ix===4?'3D-ANSICHT':K3D.MAPS[ix].n:'ANSICHT: 2D','#9fe8ff'],['BOTS: '+DIFF[sel.diff].n,DIFF[sel.diff].c]];
   L.forEach(([t,c],i)=>txt(t,x+10,180+i*14,8,c))}
@@ -250,7 +251,7 @@ function drawWorlds(){const du=sel.gm==='duel',can=wKann(),ix=wIdx(),w=uiWelt();
  if(sel.gm==='waves'&&can){btn(150,250,180,18,'',false);txt('STUFE: '+DIFF[sel.diff].n,240,255,8,DIFF[sel.diff].c,'center')}
  else if(!can)txt(tick%60<40?'WARTE AUF DEN HOST':'',W/2+50,255,8,GOLDF,'center');else if(!TOUCH.on)txt('A / D waehlen, ENTER startet',W/2,255,8,'#a8c4d0','center')}
 function stepWorlds(online){const can=wKann();
- if(clickR(6,248,90,22)||anyP(['Escape'])){if(online&&!can){quitToMenu();return}sel.wsel=false;if(!online)sel.lock=[false,false,false];sfx('tick');broadcastLobby();return}
+ if(clickR(6,248,90,22)||anyP(['Escape'])){if(online&&!can){quitToMenu();return}sel.wsel=false;if(!online)sel.lock=keiner();sfx('tick');broadcastLobby();return}
  if(!can)return;const ix=wIdx();
  if(anyP(['KeyA','ArrowLeft']))waehleWelt((ix+4)%5);if(anyP(['KeyD','ArrowRight']))waehleWelt((ix+1)%5);if(anyP(['KeyS','ArrowDown']))waehleWelt(4);if(anyP(['KeyW','ArrowUp'])&&ix===4)waehleWelt(sel.world);
  for(let i=0;i<4;i++)if(clickR(WX(i),WCY,WCW,WCH)){if(ix===i)return doStart();waehleWelt(i)}

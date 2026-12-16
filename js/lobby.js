@@ -7,30 +7,33 @@ let sel=null;
 const PBS=[0,1,2].map(()=>({l:0,j:0,r:0,d:0,br:0,air:0}));
 function mkPrev(ci){return{ci,act:'idle',at:0,mv:null,ground:true,demo:0}}
 const mySlot=()=>NET.role==='guest'?NET.slot:0;
+const keiner=()=>PLAETZE.map(()=>false);
 function openLobby(ctrl,keep){
  scene='select';G=null;parts=[];texts=[];fxs=[];
- if(keep&&sel&&sel.ctrl===ctrl){sel.lock=[false,false,false];sel.st=0;sel.wsel=false;sel.cpu=0;sel.mine=0;if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});return}
- const c=[0,ctrl==='cpu'?5:1,2];
- sel={ctrl,gm:ctrl==='bots'?'arena':ctrl==='cpu'||ctrl==='local'?'duel':'waves',am:3,tm:[0,1,0],present:[true,ctrl==='cpu'||ctrl==='local',false],c,lock:[false,false,false],pv:c.map(mkPrev),desc:0,st:0,cpu:0,mine:0,diff:1,lt:[0,0,0],recs:[null,null,null],ct:0,world:0,rnd:false,wsel:false,tab:-1,tt:0,v3:false,mp:0,evoOn:false,es:[0,0,0],eb:[[0,0,0,0],[0,0,0,0],[0,0,0,0]]};
+ if(keep&&sel&&sel.ctrl===ctrl){sel.lock=keiner();sel.st=0;sel.wsel=false;sel.cpu=0;sel.mine=0;if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});return}
+ const c=[0,ctrl==='cpu'?5:1,2,3,4,5];
+ sel={ctrl,gm:ctrl==='bots'?'arena':ctrl==='cpu'||ctrl==='local'?'duel':'waves',am:3,tm:[0,1,0,1,0,1],present:PLAETZE.map(s=>!s||s===1&&(ctrl==='cpu'||ctrl==='local')),c,lock:keiner(),pv:c.map(mkPrev),desc:0,st:0,cpu:0,mine:0,diff:1,lt:PLAETZE.map(()=>0),recs:PLAETZE.map(()=>null),ct:0,world:0,rnd:false,wsel:false,tab:-1,tt:0,v3:false,mp:0,evoOn:false,es:PLAETZE.map(()=>0),eb:PLAETZE.map(()=>[0,0,0,0])};
  if(k3an()&&K3D.webgl()&&NET.role!=='guest'){sel.v3=store.get('davud_ar3d')!=='0'}   // die Karte gehoert zur Welt, ein alter Wert in davud_armp zaehlt nicht mehr
  if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});
 }
 const PX=i=>6+i*39,NCH=()=>CHARS.length;
-function lobbySlots(){return sel.ctrl==='solo'||sel.ctrl==='bots'?[0]:sel.ctrl==='online'?[0,1,2]:[0,1]}
+function lobbySlots(){return sel.ctrl==='solo'||sel.ctrl==='bots'?[0]:sel.ctrl==='online'?PLAETZE.slice(0,maxPl()):[0,1]}
 function slotLabel(s){if(sel.ctrl==='cpu')return s?'CPU':'DU';if(sel.ctrl==='local')return'SPIELER '+(s+1);if(sel.ctrl==='solo'||sel.ctrl==='bots')return'DU';return(s===mySlot()?'DU - P':'P')+(s+1)}
 function setCur(side,i){if(sel.lock[side]||sel.c[side]===i)return;sel.c[side]=i;sel.ct=tick;sel.pv[side]=mkPrev(i);sel.desc=i;sfx('tick');syncPick(side)}
 function lockCur(side,v=true){if(sel.lock[side]===v)return;sel.lock[side]=v;sfx(v?'select':'tick');if(v){const p=sel.pv[side];p.mv=getMove(p.ci,'special');p.act='special';p.at=0;sel.lt[side]=tick;charSfx(sel.c[side]);if(Math.random()<.55)djSay(DJ_LOCK[Math.random()*DJ_LOCK.length|0])}syncPick(side)}
 function syncPick(side){if(NET.role==='guest'&&side===NET.slot){sel.mine=20;sendHost({t:'pick',c:sel.c[side],l:sel.lock[side],es:sel.es[side],eb:sel.eb[side],tm:sel.tm[side]})}else if(NET.role==='host')broadcastLobby()}
-function canStart(){const pr=[0,1,2].filter(s=>sel.present[s]);if(sel.gm==='duel'&&pr.length!==2)return false;return pr.every(s=>sel.lock[s])}
-function arCfg(){const hum=[0,1,2].map(s=>!!sel.present[s]),c=[],tm=[],cnt=[0,0],ffa=AMODES[sel.am].k==='ffa';
- for(let s=0;s<3;s++)if(hum[s]){c[s]=sel.c[s];tm[s]=ffa?s:sel.tm[s];if(!ffa)cnt[tm[s]]++}
+// Team mit mehr als drei Spielern (0 blau, 1 rot), sonst -1. Wechseln darf jeder frei, damit zwei auch tauschen koennen; erst der Start verlangt 3 gegen 3
+function zuVoll(){if(sel.gm!=='arena'||AMODES[sel.am].k==='ffa')return-1;return[0,1].findIndex(t=>PLAETZE.filter(s=>sel.present[s]&&sel.tm[s]===t).length>3)}
+function canStart(){const pr=PLAETZE.filter(s=>sel.present[s]);if(sel.gm==='duel'&&pr.length!==2||zuVoll()>=0)return false;return pr.every(s=>sel.lock[s])}
+function arCfg(){const hum=PLAETZE.map(s=>!!sel.present[s]),c=[],tm=[],cnt=[0,0],ffa=AMODES[sel.am].k==='ffa';
+ for(let s=0;s<6;s++)if(hum[s]){c[s]=sel.c[s];tm[s]=ffa?s:cnt[sel.tm[s]]>2?1-sel.tm[s]:sel.tm[s];if(!ffa)cnt[tm[s]]++}
  const used=new Set(c.filter(v=>v!=null));
- for(let s=0;s<6;s++){if(s<3&&hum[s])continue;const free=CHARS.map((_,i)=>i).filter(i=>!used.has(i)),ci=free.length?free[Math.random()*free.length|0]:Math.random()*NCH()|0;used.add(ci);c[s]=ci;
+ for(let s=0;s<6;s++){if(hum[s])continue;const free=CHARS.map((_,i)=>i).filter(i=>!used.has(i)),ci=free.length?free[Math.random()*free.length|0]:Math.random()*NCH()|0;used.add(ci);c[s]=ci;
   if(ffa)tm[s]=s;else{const t=cnt[0]<=cnt[1]?0:1;tm[s]=t;cnt[t]++}}
- return{am:sel.am,...(sel.v3?{v3:true,mp:sel.world}:null),wd:sel.world,df:sel.diff,c,tm,hum:[...hum,false,false,false],ev:c.map((_,s)=>s<3&&hum[s]?AEVO.wahl(s):Math.random()*2|0)}}
+ return{am:sel.am,...(sel.v3?{v3:true,mp:sel.world}:null),wd:sel.world,df:sel.diff,c,tm,hum,ev:c.map((_,s)=>hum[s]?AEVO.wahl(s):Math.random()*2|0)}}
 function doStart(){if(sel.rnd)sel.world=Math.random()*4|0;   // ZUFALL: nur wer startet wuerfelt, alle bekommen dieselbe Karte
  if(sel.gm==='arena'){sel.wsel=false;const cfg=arCfg();if(NET.role==='host')sendAll({t:'start',gm:'arena',cfg});startArena(cfg);return}
- if(sel.gm==='waves'){sel.wsel=false;if(NET.role==='host')sendAll({t:'start',gm:'waves',c:sel.c,pr:sel.present,df:sel.diff,wd:sel.world});startWaves(sel.c,sel.present.slice(),sel.diff,sel.world)}
+ if(sel.gm==='waves'){sel.wsel=false;const c=sel.c.slice(0,3),pr=sel.present.slice(0,3);if(NET.role==='host')sendAll({t:'start',gm:'waves',c,pr,df:sel.diff,wd:sel.world});startWaves(c,pr,sel.diff,sel.world)}
  else{const opp=sel.ctrl==='online'?[1,2].find(s=>sel.present[s]):1;
   if(sel.evoOn&&sel.ctrl==='cpu'){sel.es[1]=sel.es[0];sel.eb[1]=[0,1,2,3].map(()=>Math.random()*2|0)}
   const ea=sel.evoOn?evoArr(0):null,eb=sel.evoOn?evoArr(opp):null;
@@ -260,7 +263,8 @@ function stepSelect(){
  const me=mySlot(),online=sel.ctrl==='online';
  if(sel.wsel){stepWorlds(online);if(toast&&toast.l>0)toast.l--;return}
  if(online&&clickR(302,0,74,18)){shareRoom();return}
- if(stageMode())for(const s of freieSlots())if(clickR(...TEILB(s))){shareRoom();return}
+ if(stageMode()){for(const s of freieSlots())if(clickR(...TEILB(s))){shareRoom();return}
+  if(online&&teamKnopf()&&(clickR(...TEAMB(me))||anyP(['KeyT']))){sel.tm[me]^=1;sfx('tick');syncPick(me)}}
  const ctl=sel.ctrl==='local'?[[0,'p1'],[1,'p2']]:[[me,'p1'],[me,'p2']];
  for(const[side,set]of ctl){const nav=set==='p1'?['KeyA','KeyD']:['ArrowLeft','ArrowRight'];
   if(anyP([nav[0]]))setCur(side,(sel.c[side]+NCH()-1)%NCH());if(anyP([nav[1]]))setCur(side,(sel.c[side]+1)%NCH());
@@ -269,12 +273,12 @@ function stepSelect(){
  const mside=pickerSide();stepEvoPick(mside);AEVO.step(mside);stepArenaPick(mside);if(!stageMode())stepAtt();
  for(let i=0;i<NCH();i++){if(inR(PX(i),16,37,42)){if(mouse.moved&&!sel.lock[mside])sel.desc=i;if(mouse.click){if(sel.c[mside]===i&&!sel.lock[mside])lockCur(mside);else{setCur(mside,i);sel.desc=i}}}}
  if(clickR(6,248,80,22)||anyP(['Escape'])){if(online){quitToMenu();return}
-  if(sel.lock[1]&&sel.ctrl==='local')lockCur(1,false);else if(sel.lock[0])sel.lock=[false,false,false];else{scene='menu';return}}
- if(online&&NET.role==='host'&&clickR(92,248,110,22)){sel.gm={waves:'duel',duel:'arena',arena:'waves'}[sel.gm];sfx('tick');broadcastLobby()}
+  if(sel.lock[1]&&sel.ctrl==='local')lockCur(1,false);else if(sel.lock[0])sel.lock=keiner();else{scene='menu';return}}
+ if(online&&NET.role==='host'&&clickR(92,248,110,22)){if(sel.gm==='arena'&&Object.keys(NET.conns).length>2){sfx('block');say('Mehr als 3 Spieler: nur 3 GEGEN 3')}else{sel.gm={waves:'duel',duel:'arena',arena:'waves'}[sel.gm];rueckeAuf();sfx('tick');broadcastLobby()}}
  if(sel.gm==='waves'&&(sel.ctrl==='solo'||NET.role==='host')&&(clickR(online?208:150,248,180,22)||anyP(['KeyQ']))){sel.diff=(sel.diff+1)%3;sfx('tick');broadcastLobby();if(sel.diff===2)djSay('Albtraum-Modus? Mutig. Ich hol Popcorn.')}
- if(sel.gm==='duel'&&(!online||NET.role==='host')&&(clickR(online?208:150,248,180,22)||anyP(['KeyQ']))){sel.evoOn=!sel.evoOn;if(sel.evoOn&&sel.es.every(v=>!v))sel.es=[2,2,2];sfx('tick');broadcastLobby();if(sel.evoOn)djSay('Entwicklungen im Duell? Jetzt wird es wild.')}
+ if(sel.gm==='duel'&&(!online||NET.role==='host')&&(clickR(online?208:150,248,180,22)||anyP(['KeyQ']))){sel.evoOn=!sel.evoOn;if(sel.evoOn&&sel.es.every(v=>!v))sel.es=PLAETZE.map(()=>2);sfx('tick');broadcastLobby();if(sel.evoOn)djSay('Entwicklungen im Duell? Jetzt wird es wild.')}
  if(clickR(394,248,80,22)){
-  if(online&&NET.role==='host'&&sel.lock[0]){if(canStart())goStart();else say(sel.gm==='duel'?'Duell braucht genau 2 Spieler':'Alle muessen BEREIT sein')}
+  if(online&&NET.role==='host'&&sel.lock[0]){if(canStart())goStart();else say(sel.gm==='duel'?'Duell braucht genau 2 Spieler':zuVoll()>=0?'Team '+TNM[zuVoll()]+' hat mehr als 3 Spieler':'Alle muessen BEREIT sein')}
   else if(sel.ctrl==='local'){if(!sel.lock[0])lockCur(0);else if(!sel.lock[1])lockCur(1)}
   else lockCur(me,!sel.lock[me])}
  if(sel.ctrl==='cpu'&&sel.lock[0]&&!sel.lock[1]){sel.cpu++;if(sel.cpu%4===0){const i=Math.random()*NCH()|0;if(i!==sel.c[1]){sel.c[1]=i;sel.pv[1]=mkPrev(i);sfx('tick')}}if(sel.cpu>40)lockCur(1)}
@@ -382,8 +386,8 @@ function drawSelect(){
    ctx.save();ctx.beginPath();ctx.rect(x,y,37,42);ctx.clip();const k=.95,gy=y+5+50*C.scale*k;
    if(front){const nod=Math.sin(clamp((tick-(sel.ct||0))/18,0,1)*Math.PI)*1.6;drawFront(ctx,C,x+18.5,gy,k,tick,nod)}else drawFighter(ctx,C,x+18.5,gy,1,IDLE,k);ctx.restore();if(!front)KOEPFE.merk(i,x,y)}
   ctx.strokeStyle=i===sel.desc?'#9fe8ff':'#2a5a6a';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,36,41);
-  lobbySlots().forEach((s,j)=>{if(!sel.present[s]||sel.c[s]!==i)return;ctx.strokeStyle=PCOL[s];ctx.lineWidth=2;const o=j*2;ctx.strokeRect(x+1+o,y+1+o,35-o*2,40-o*2);
-   if(lobbySlots().length>1)txt('P'+(s+1)+(sel.lock[s]?'+':''),x+3+o,y+3+j*9,8,PCOL[s])})}
+  const hier=lobbySlots().filter(s=>sel.present[s]&&sel.c[s]===i),eng=hier.length>4;hier.forEach((s,j)=>{ctx.strokeStyle=PCOL[s];ctx.lineWidth=2;const o=j*2;ctx.strokeRect(x+1+o,y+1+o,35-o*2,40-o*2);
+   if(lobbySlots().length>1)txt('P'+(s+1)+(sel.lock[s]?'+':''),x+3+(eng?0:o),y+3+j*(eng?6:9),eng?6:8,PCOL[s])})}
  if(stageMode())drawStage();else drawDetail(sel.desc,ps);
  btn(6,250,80,18,'ZURUECK',false);
  const host=NET.role==='host',diffBtn=sel.gm==='waves'&&(sel.ctrl==='solo'||host);

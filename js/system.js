@@ -49,14 +49,20 @@ const EXR=()=>[EXX()-16,0,68,28],exitHit=q=>{const[x,y,w,h]=EXR();return(scene==
 function exitCheck(){if(exitArm>0)exitArm--;if(anyP(['Escape']))return true;if(clickR(...EXR())){if(exitArm>0){exitArm=0;return true}exitArm=180;sfx('tick')}return false}
 function drawExit(){btn(EXX()-4,1,44,15,'X',exitArm>0);if(exitArm>0){const x=EXX()+18;ctx.fillStyle='rgba(40,4,8,.94)';ctx.fillRect(x-82,18,164,15);ctx.strokeStyle='#ff6060';ctx.lineWidth=1;ctx.strokeRect(x-81.5,18.5,163,14);txt('NOCHMAL = VERLASSEN',x,22,8,'#ffb0b0','center')}}
 
-// ---------------------------------------------------------- NETZWERK (PeerJS / WebRTC, bis 3 Spieler)
+// ---------------------------------------------------------- NETZWERK (PeerJS / WebRTC, bis 3 Spieler, im 3 gegen 3 bis 6)
+// Plaetze 0 bis 5, Platz 0 ist der Host. Wellen und Duell kennen nur 0 bis 2, erst im 3 gegen 3 gehen 3 bis 5 auf
+const PLAETZE=[0,1,2,3,4,5],maxPl=()=>sel&&sel.gm==='arena'?6:3;
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
  {urls:'turn:eu-0.turn.peerjs.com:3478',username:'peerjs',credential:'peerjsp'},{urls:'turn:us-0.turn.peerjs.com:3478',username:'peerjs',credential:'peerjsp'}]};
 const NET={role:'none',peer:null,conns:{},host:null,slot:0,code:'',status:'',rin:{},spect:false};
 let outEv=[],toast=null;
 function say(t){toast={t,l:240}}
 function genCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.random()*a.length|0];return s}
-function sendAll(o){for(const s in NET.conns){const c=NET.conns[s];if(c&&c.open)try{c.send(o)}catch(e){}}}
+// Haengt eine Leitung nach, laesst sie Kampfbilder aus, statt sie anzustauen. Die Ereignisse daraus kommen mit dem naechsten Bild
+const STAU=96e3;
+function sendAll(o){for(const s in NET.conns){const c=NET.conns[s];if(!c||!c.open)continue;let m=o;
+ if(o.t==='as'){if(c.dataChannel&&c.dataChannel.bufferedAmount>STAU){c.nach=(c.nach||[]).concat(o.e||[]).slice(-60);continue}if(c.nach){m={...o,e:c.nach.concat(o.e||[])};c.nach=null}}
+ try{c.send(m)}catch(e){}}}
 function sendHost(o){const c=NET.host;if(c&&c.open)try{c.send(o)}catch(e){}else if(c&&o.t!=='in'){(NET.q||(NET.q=[])).push(o)}}
 function netReset(){try{for(const s in NET.conns)NET.conns[s].close()}catch(e){}try{NET.host&&NET.host.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}
  Object.assign(NET,{role:'none',peer:null,conns:{},host:null,slot:0,code:'',status:'',rin:{},spect:false,q:[]})}
@@ -68,15 +74,22 @@ function hostRoom(){
  const p=new Peer('davud-'+NET.code,{config:ICE,debug:0});NET.peer=p;
  p.on('open',()=>{NET.status='Raum offen - warte auf Spieler'});
  p.on('connection',c=>{
-  const slot=[1,2].find(s=>!NET.conns[s]);
-  if(!slot||scene==='fight'||scene==='waves'||scene==='arena'||scene==='stats'){c.on('open',()=>{try{c.send({t:'full'})}catch(e){}setTimeout(()=>c.close(),400)});return}
-  NET.conns[slot]=c;
-  c.on('open',()=>{c.send({t:'welcome',slot,code:NET.code});sel.present[slot]=true;sel.lock[slot]=false;sel.c[slot]=[1,2][slot-1]===sel.c[0]?3:slot;sel.pv[slot]=mkPrev(sel.c[slot]);sfx('select');djSay('Neuer Gast! Mehr Leute, mehr Party!');broadcastLobby()});
-  c.on('data',d=>onHostData(slot,d));c.on('close',()=>dropGuest(slot,c));c.on('error',()=>dropGuest(slot,c))});
+  const slot=PLAETZE.slice(1,maxPl()).find(s=>!NET.conns[s]),spielt=scene==='fight'||scene==='waves'||scene==='arena'||scene==='stats';
+  if(!slot||spielt){const nur3=!spielt&&maxPl()<6?1:0;c.on('open',()=>{try{c.send({t:'full',nur3})}catch(e){}setTimeout(()=>c.close(),400)});return}
+  NET.conns[slot]=c;c.pl=slot;   // pl: der Platz, er kann sich beim Moduswechsel aendern (rueckeAuf)
+  c.on('open',()=>{const s=c.pl;c.send({t:'welcome',slot:s,code:NET.code});neuerGast(s);sfx('select');djSay('Neuer Gast! Mehr Leute, mehr Party!');broadcastLobby()});
+  c.on('data',d=>onHostData(c.pl,d));c.on('close',()=>dropGuest(c.pl,c));c.on('error',()=>dropGuest(c.pl,c))});
  p.on('error',e=>{if(e.type==='unavailable-id'){try{p.destroy()}catch(_){}hostRoom();return}NET.status='Fehler: '+e.type+' (Internet?)'});
  p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
  openLobby('online');
 }
+// Neuer Gast: ein Held, den noch keiner hat, und das Team mit weniger Spielern
+function neuerGast(s){const da=PLAETZE.filter(q=>q!==s&&sel.present[q]),frei=i=>!da.some(q=>sel.c[q]===i);sel.present[s]=true;sel.lock[s]=false;
+ sel.c[s]=frei(s)?s:Math.max(0,CHARS.findIndex((_,i)=>i>2&&frei(i)));sel.pv[s]=mkPrev(sel.c[s]);const rot=da.filter(q=>sel.tm[q]).length;sel.tm[s]=rot<da.length-rot?1:0}
+function tauschePlatz(a,b){for(const k of['c','lock','pv','tm','present','lt','recs','es','eb'])[sel[k][a],sel[k][b]]=[sel[k][b],sel[k][a]]}
+// Vor Wellen und Duell: wer auf Platz 4 bis 6 sitzt, rueckt auf einen freien Platz 2 oder 3
+function rueckeAuf(){for(const a of PLAETZE.slice(3)){const c=NET.conns[a],b=[1,2].find(s=>!NET.conns[s]);if(!c||!b)continue;
+ delete NET.conns[a];NET.conns[b]=c;c.pl=b;delete NET.rin[a];delete NET.rin[b];tauschePlatz(a,b);if(c.open)try{c.send({t:'platz',slot:b})}catch(e){}}}
 function joinRoom(code){
  netReset();if(typeof Peer==='undefined'){say('Online geht nicht: kein Internet?');return}
  NET.role='guest';NET.code=code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);NET.status='Verbinde mit Server...';scene='joining';
@@ -92,7 +105,7 @@ function dropGuest(slot,c){if(NET.conns[slot]!==c)return;delete NET.conns[slot];
  if(scene==='arena'&&Wv&&Wv.P[slot])Wv.P[slot].bot=true;
  if(scene==='fight'&&G&&G.opp===slot){sendAll({t:'sel'});openLobby('online',true)}
  broadcastLobby()}
-function broadcastLobby(){if(NET.role==='host'&&sel)sendAll({t:'lobby',pr:sel.present,c:sel.c,l:sel.lock,gm:sel.gm,df:sel.diff,am:sel.am,tm:sel.tm,eo:sel.evoOn,es:sel.es,eb:sel.eb,ws:sel.wsel,v3:sel.v3?1:0,mp:sel.mp|0,wd:sel.world,rw:sel.rnd?1:0,rc:[REC,sel.recs?sel.recs[1]:null,sel.recs?sel.recs[2]:null]})}
+function broadcastLobby(){if(NET.role==='host'&&sel)sendAll({t:'lobby',pr:sel.present,c:sel.c,l:sel.lock,gm:sel.gm,df:sel.diff,am:sel.am,tm:sel.tm,eo:sel.evoOn,es:sel.es,eb:sel.eb,ws:sel.wsel,v3:sel.v3?1:0,mp:sel.mp|0,wd:sel.world,rw:sel.rnd?1:0,rc:PLAETZE.map(s=>s?sel.recs&&sel.recs[s]||null:REC)})}
 function onHostData(slot,d){
  if(d.t==='pick'&&sel&&scene==='select'){if(d.l&&!sel.lock[slot]){sel.lt[slot]=tick;charSfx(d.c)}sel.c[slot]=d.c;sel.lock[slot]=d.l;if(d.es!=null){sel.es[slot]=d.es;sel.eb[slot]=d.eb}if(d.tm!=null)sel.tm[slot]=d.tm;if(sel.pv[slot].ci!==d.c)sel.pv[slot]=mkPrev(d.c);broadcastLobby()}
  else if(d.t==='rec'&&sel){sel.recs[slot]=d.r;broadcastLobby()}
@@ -103,10 +116,11 @@ function onHostData(slot,d){
  else if(d.t==='bye'){const c=NET.conns[slot];if(c){dropGuest(slot,c);try{c.close()}catch(e){}}}}
 function onGuestData(d){
  if(d.t==='welcome'){NET.slot=d.slot;NET.code=d.code;openLobby('online')}
- else if(d.t==='full')leaveNet('Raum ist voll oder Spiel laeuft schon');
- else if(d.t==='lobby'){if(scene!=='select')openLobby('online');const me=NET.slot;for(const s of[0,1,2]){if(s===me&&sel.mine>0)continue;if(s===me&&(!sel.dz||sel.c[s]!==d.c[s])){sel.dz=1;sel.desc=d.c[s]}sel.c[s]=d.c[s];if(sel.pv[s].ci!==d.c[s])sel.pv[s]=mkPrev(d.c[s])}
-  for(const s of[0,1,2])if(s!==me&&d.l[s]&&!sel.lock[s]){sel.lt[s]=tick;charSfx(d.c[s])}
-  sel.present=d.pr;sel.lock=d.l.map((v,s)=>s===me&&sel.mine>0?sel.lock[s]:v);sel.gm=d.gm;sel.diff=d.df??1;sel.am=d.am||0;if(d.tm)for(const s of[0,1,2]){if(s===me&&sel.mine>0)continue;sel.tm[s]=d.tm[s]}sel.evoOn=!!d.eo;if(d.es)for(const s of[0,1,2]){if(s===me&&sel.mine>0)continue;sel.es[s]=d.es[s];sel.eb[s]=d.eb[s]}sel.wsel=!!d.ws;sel.v3=!!d.v3&&typeof K3D!=='undefined';sel.mp=d.mp|0;sel.world=d.wd||0;sel.rnd=!!d.rw;if(d.rc)sel.recs=d.rc;if(!sel.recSent){sel.recSent=1;sendHost({t:'rec',r:REC})}}
+ else if(d.t==='full')leaveNet(d.nur3?'Raum voll. 6 Spieler: nur im 3 GEGEN 3':'Raum ist voll oder Spiel laeuft schon');
+ else if(d.t==='platz'){if(sel)tauschePlatz(NET.slot,d.slot);NET.slot=d.slot}
+ else if(d.t==='lobby'){if(scene!=='select')openLobby('online');const me=NET.slot;for(const s of PLAETZE){if(s===me&&sel.mine>0)continue;if(s===me&&(!sel.dz||sel.c[s]!==d.c[s])){sel.dz=1;sel.desc=d.c[s]}sel.c[s]=d.c[s];if(sel.pv[s].ci!==d.c[s])sel.pv[s]=mkPrev(d.c[s])}
+  for(const s of PLAETZE)if(s!==me&&d.l[s]&&!sel.lock[s]){sel.lt[s]=tick;charSfx(d.c[s])}
+  sel.present=d.pr;sel.lock=d.l.map((v,s)=>s===me&&sel.mine>0?sel.lock[s]:v);sel.gm=d.gm;sel.diff=d.df??1;sel.am=d.am||0;if(d.tm)for(const s of PLAETZE){if(s===me&&sel.mine>0)continue;sel.tm[s]=d.tm[s]}sel.evoOn=!!d.eo;if(d.es)for(const s of PLAETZE){if(s===me&&sel.mine>0)continue;sel.es[s]=d.es[s];sel.eb[s]=d.eb[s]}sel.wsel=!!d.ws;sel.v3=!!d.v3&&typeof K3D!=='undefined';sel.mp=d.mp|0;sel.world=d.wd||0;sel.rnd=!!d.rw;if(d.rc)sel.recs=d.rc;if(!sel.recSent){sel.recSent=1;sendHost({t:'rec',r:REC})}}
  else if(d.t==='start'){if(d.gm==='duel'){mode='guest';NET.spect=NET.slot!==d.opp;startMatch(d.a,d.b,d.ea,d.eb,d.wd)}else if(d.gm==='arena')startArena(d.cfg);else startWaves(d.c,d.pr,d.df,d.wd)}
  else if(d.t==='st'){if(scene==='fight'||scene==='select')applySnap(d)}
  else if(d.t==='ws'){applyWaveSnap(d)}
