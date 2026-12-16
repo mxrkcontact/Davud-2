@@ -107,9 +107,9 @@ const KBILD=(()=>{
  // ---------------------------------------------------------- ANSCHLUSS AN arena3d.js
  function boden(K,B,G,D){const M=K3D.M;if(M.pl)eisBoden(K,B);if(M.flut)sandBoden(K,B);if(M.band)bandBoden(K,B);if(M.gleis)gleisBoden(K,B,G);if(M.latern.length)laternen(K,B);if(M.sprung.length)platten(K,B);if(M.portal.length)portale(K,B)}
  // Bewegliches: R.g haengt in der Welt-Gruppe, R.mats raeumt arena3d.js mit auf
- function netze(K,V,grp){const R={K,g:new K.T.Group(),mats:[K.LOOK.stoff(),new K.T.MeshBasicMaterial({vertexColors:true})],k:'',eis:null};grp.add(R.g);const M=K3D.M;if(M.flut)wasser(R);if(M.band)pfeile(R);if(M.gleis)wagen(R);if(M.nebel)dunst(R);if(M.sprung.length)sprungNetz(R);if(M.portal.length)portalNetz(R);return R}
+ function netze(K,V,grp){const R={K,g:new K.T.Group(),mats:[K.LOOK.stoff(),new K.T.MeshBasicMaterial({vertexColors:true})],k:'',eis:null};grp.add(R.g);const M=K3D.M;if(M.flut)wasser(R);if(M.band)pfeile(R);if(M.gleis)wagen(R);if(M.nebel)dunst(R);if(M.sprung.length)sprungNetz(R);if(M.portal.length)portalNetz(R);R.bs=SPUREN.netz(K);R.g.add(R.bs.m);R.mats.push(R.bs.mat);return R}
  const weg=(R,o)=>{if(!o)return;for(const m of o){R.g.remove(m);m.geometry.dispose()}};
  const setz=(R,S,schatten)=>S.map((B,i)=>{const m=R.K.mesh(B,R.mats[i]);if(m){if(schatten&&!i)m.receiveShadow=R.K.q>0;R.g.add(m)}return m}).filter(Boolean);
- function lebe(R,V){const L=V.lb;if(!L)return;SPRUNG.mit();if(R.wa)wasserLebt(R);if(R.pf)for(const[m,vx,vy]of R.pf){const u=tick*LEBEN.SCHUB%PS;m.position.set(vx*u,0,vy*u)}if(R.lo)wagenLebt(R,L);if(R.du)dunstLebt(R,L);if(R.sp)sprungLebt(R);if(R.po)portalLebt(R);
+ function lebe(R,V){const L=V.lb;if(!L)return;SPRUNG.mit();SPUREN.lebe(R.bs,V);if(R.wa)wasserLebt(R);if(R.pf)for(const[m,vx,vy]of R.pf){const u=tick*LEBEN.SCHUB%PS;m.position.set(vx*u,0,vy*u)}if(R.lo)wagenLebt(R,L);if(R.du)dunstLebt(R,L);if(R.sp)sprungLebt(R);if(R.po)portalLebt(R);
   if(L.pl){let k='';for(let i=0;i<L.pl.length;i++){const v=L.pl[i];if(v>0)k+=i+(v<LEBEN.DUENN?'abcd'[Math.ceil(v/LEBEN.DUENN*4)-1]:'o')}if(k!==R.k){R.k=k;weg(R,R.eis);R.eis=k?setz(R,eisOffen(R.K,V),1):null}}}
  return{eigen,grund,boden,netze,lebe,feld,recht}})();
