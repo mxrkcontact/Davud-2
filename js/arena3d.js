@@ -307,8 +307,8 @@ const A3D=(()=>{
   const wd=clamp(V.world|0,0,3),P=AP[wd],B=mkB(),D=mkB(1),WH=[1,1,1],MC=mul(mixc(colL(LOOK.boden[wd].w||P.w),colL('#c8b890'),.3),.8),blob=(x,g,z,r)=>{if(!q)for(let i=0;i<10;i++){const a0=i/10*6.2832,a1=(i+1)/10*6.2832;quad(D,[x,g+.5,z],[x+Math.cos(a1)*r,g+.5,z+Math.sin(a1)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[0,0,0,.3])}};
   for(const c of V.cr)if(c.hp>0){const g=hg(c.x,c.y),z=c.y*YS,lo=c.hp<c.maxhp*.5,fl=c.flash>0,tp=fl?WH:colL(lo?'#8a5a2a':'#b07a40'),sd=fl?WH:colL(lo?'#6a4018':'#8a5a2a'),fr=fl?WH:colL(['#b08a3a','#5e463a','#5c7c98','#4a3824'][wd]);
    box(B,c.x-11,c.x+11,g,g+18,z-11,z+11,tp,sd,mul(sd,.8));box(B,c.x-11.7,c.x+11.7,g+15.4,g+18.3,z-11.7,z+11.7,fr,fr);box(B,c.x-11.7,c.x+11.7,g,g+2.6,z-11.7,z+11.7,fr,fr);if(!fl){if(wd!==2)box(B,c.x-9.4,c.x+9.4,g+18.3,g+18.9,z-9.4,z+9.4,tp,tp);if(wd===0){box(B,c.x-3,c.x+3,g+6,g+13,z-12.2,z+12.2,colL('#e8c868'),fr);prism(B,c.x+8,z+8,g+18,g+25,1.8,.5,5,colL('#d05a7a'),colL('#f0a0b4'))}else if(wd===1){for(const a of[-9.5,9.5])box(B,c.x+a-1.8,c.x+a+1.8,g,g+18.6,z-11.9,z+11.9,fr,fr);box(B,c.x-4,c.x+4,g+8,g+10,z-11.6,z+11.6,colL('#ff8a30'),colL('#e0601c'))}else if(wd===2){box(B,c.x-12,c.x+12,g+18.2,g+20.6,z-12,z+12,[.78,.88,.97],colL('#b4d4e6'));box(B,c.x-7,c.x+5,g+20.5,g+22,z-8,z+7,[.86,.94,1],[.78,.88,.97])}else{box(B,c.x-12,c.x+3,g+18.2,g+19.8,z-12,z-2,colL('#5c8a34'),colL('#3c5a20'));box(B,c.x-12.2,c.x-7,g+4,g+19,z+6,z+12.2,colL('#4d7a2a'),colL('#3c5a20'))}}blob(c.x+3,g,z+2,17)}
-  for(const w of V.wl||[]){const g=hg(w.x,w.y),fr=w.hp/(w.maxhp||1),sg=w.hp<=0?0:fr>.66?3:fr>.33?2:1,x0=w.x-w.w/2,z0=(w.y-w.h/2)*YS,wx=w.w,wz=w.h*YS,ht=w.ht||26,id=w.id|0;
-   if(!sg){for(let i=0;i<8;i++){const rx=x0+hs(id,i)*wx,rz=z0+hs(id+9,i)*wz,s=2+hs(id+5,i)*3.5;box(B,rx-s,rx+s,g,g+1.5+hs(i,id)*3.5,rz-s,rz+s,mul(MC,.7+hs(i,7)*.2),mul(MC,.55))}continue}
+  for(const w of V.wl||[]){const g=hg(w.x,w.y),fr=w.hp/(w.maxhp||1),sg=w.hp<=0||LEBEN.weg(w)?0:fr>.66?3:fr>.33?2:1,x0=w.x-w.w/2,z0=(w.y-w.h/2)*YS,wx=w.w,wz=w.h*YS,ht=w.ht||26,id=w.id|0;
+   if(LEBEN.weg(w))continue;if(!sg){for(let i=0;i<8;i++){const rx=x0+hs(id,i)*wx,rz=z0+hs(id+9,i)*wz,s=2+hs(id+5,i)*3.5;box(B,rx-s,rx+s,g,g+1.5+hs(i,id)*3.5,rz-s,rz+s,mul(MC,.7+hs(i,7)*.2),mul(MC,.55))}continue}
    const bx=Math.max(1,Math.round(wx/10)),bz=Math.max(1,Math.round(wz/10)),by=3,sx=wx/bx,sz=wz/bz,sy=ht/by;
    for(let iy=0;iy<by;iy++)for(let ix=0;ix<bx;ix++)for(let iz=0;iz<bz;iz++){const r=hs(ix*7+iy*31+id,iz*13+iy*5);
     if(sg===2?iy===by-1&&r<.5:sg===1?(iy===by-1?r<.9:iy===by-2&&r<.45):false)continue;
@@ -318,7 +318,7 @@ const A3D=(()=>{
    prism(B,b.x,z,g,g+20,8,7.2,8,mul(c,.8),c,.39,mul(c,.7));prism(B,b.x,z,g+3,g+5.5,8.7,8.6,8,m,m,.39);prism(B,b.x,z,g+14,g+16.5,8.3,8.2,8,m,m,.39);prism(B,b.x,z,g+8,g+11.5,8.6,8.5,8,w,w,.39);prism(B,b.x,z,g+20,g+20.8,3,2.6,6,colL('#ffb040'),colL('#ffb040'));blob(b.x+2,g,z+2,13)}
   const g=new T.Group(),lam=LOOK.stoff(),mB=mesh(B,lam),mD=mesh(D,decM);if(mB){mB.castShadow=mB.receiveShadow=q>0;g.add(mB)}if(mD){mD.renderOrder=1;g.add(mD)}g.userData.mats=[lam];scene3.add(g);pgrp=g}
  function dyn(V,q,me){let s='';for(const c of V.cr){s+=c.hp>0?(c.hp<c.maxhp*.5?'b':'a')+(c.flash>0?'f':''):'0';if(c.flash>0)c.flash--}s+='|';
-  for(const w of V.wl||[]){const fr=w.hp/(w.maxhp||1);s+=(w.hp<=0?0:fr>.66?3:fr>.33?2:1)+(w.flash>0?'f':'');if(w.flash>0)w.flash--}s+='|';
+  for(const w of V.wl||[]){const fr=w.hp/(w.maxhp||1);s+=LEBEN.weg(w)?'w':(w.hp<=0?0:fr>.66?3:fr>.33?2:1)+(w.flash>0?'f':'');if(w.flash>0)w.flash--}s+='|';
   for(const b of V.bar||[]){s+=b.hp>0?(b.flash>0?'f':'1'):'0';if(b.flash>0)b.flash--}
   if(s!==psig){psig=s;buildProps(V,q)}
   if(wgrp&&wgrp.userData.bu)BUSCH.licht(wgrp.userData.bu,me);

@@ -6,26 +6,26 @@
 const BUSCH=(()=>{
  const NAH=62,ZEIG=48,F=[['#0d4a3a','#1f8f66','#63d6a0'],['#5a1c0c','#b04a1c','#ffa050'],['#1f5a80','#4a9cc8','#e4f8ff'],['#22400f','#4f8a26','#a4d65a']];
  const liste=()=>arV3()?K3D.M.bush||[]:ABUSCH,an=()=>!!(Wv&&Wv.arena);
- const platz=(x,y)=>liste().findIndex(b=>x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1),lebt=q=>q&&!q.down&&!q.gone;
+ const platz=(x,y)=>liste().findIndex(b=>x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1&&!LEBEN.weg(b)),lebt=q=>q&&!q.down&&!q.gone;
  // ---------------------------------------------------------- REGEL (nur der Host, einmal je Bild vor allen Helden)
- function rechne(){const V=Wv;for(const p of V.P){if(!p)continue;p.hm=0;if(V.phase!=='fight'||!lebt(p)||platz(p.x,p.y)<0||isAtk(p)||p.drain||V.frame-(p.ka??-999)<ZEIG)continue;
-  const auge=new Set();for(const q of V.P)if(lebt(q)&&q.team!==p.team&&dist(p,q)<NAH)auge.add(q.team);for(const q of V.P)if(q&&q.team!==p.team&&!auge.has(q.team))p.hm|=1<<q.slot}}
+ function rechne(){const V=Wv;for(const p of V.P){if(!p)continue;p.hm=0;if(V.phase!=='fight'||!lebt(p))continue;const R=platz(p.x,p.y)>=0?NAH:LEBEN.nebel(p)?LEBEN.NAH:0;if(!R||isAtk(p)||p.drain||V.frame-(p.ka??-999)<ZEIG)continue;
+  const auge=new Set();for(const q of V.P)if(lebt(q)&&q.team!==p.team&&dist(p,q)<R)auge.add(q.team);for(const q of V.P)if(q&&q.team!==p.team&&!auge.has(q.team))p.hm|=1<<q.slot}}
  const e0=arEnemies;arEnemies=function(){rechne();e0()};
  // fn aus der Sicht von p ausfuehren: wen p nicht sieht, der gilt solange als unsichtbar (invis). So sehen Bots und Zielhilfe nicht hindurch
  const MARKE=.5;function fuer(p,fn){const L=[];for(const q of Wv.P)if(q&&q.hm>>p.slot&1&&!(q.invis>0)){q.invis=MARKE;L.push(q)}try{return fn()}finally{for(const q of L)if(q.invis===MARKE)q.invis=0}}
  const b0=botIn;botIn=function(p){return fuer(p,()=>b0(p))};
  const w0=updWP;updWP=function(p,inp){return an()?fuer(p,()=>w0(p,inp)):w0(p,inp)};
  // Naechster Busch fuer einen Bot auf dem Rueckzug: nicht weiter als R und nicht naeher am Verfolger
- function schutz(p,tg,R=230){let b=null,bd=R;for(const q of liste()){const x=(q.x0+q.x1)/2,y=(q.y0+q.y1)/2,d=Math.hypot(x-p.x,(y-p.y)*1.25);if(d<bd&&!(tg&&Math.hypot(x-tg.x,(y-tg.y)*1.25)<d+30)){bd=d;b=[x,y]}}return b}
+ function schutz(p,tg,R=230){let b=null,bd=R;for(const q of liste()){if(LEBEN.weg(q))continue;const x=(q.x0+q.x1)/2,y=(q.y0+q.y1)/2,d=Math.hypot(x-p.x,(y-p.y)*1.25);if(d<bd&&!(tg&&Math.hypot(x-tg.x,(y-tg.y)*1.25)<d+30)){bd=d;b=[x,y]}}return b}
  // ---------------------------------------------------------- ONLINE
  const s0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&Wv&&Wv.P&&Wv.P.some(p=>p&&p.hm))o.bm=Wv.P.map(p=>p&&p.hm|0);return s0(o)};
  const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);if(an())Wv.P.forEach((p,i)=>{if(p)p.hm=d.bm?d.bm[i]:0})};
  // ---------------------------------------------------------- BILD
- const weg=p=>!!(p&&p.hm>>mySlot()&1),halb=p=>!!(p&&p.hm&&!weg(p));
+ const weg=p=>!!(p&&p.hm>>mySlot()&1),halb=p=>!!(p&&p.hm&&!weg(p)&&platz(p.x,p.y)>=0);
  // Versteckte Gegner gibt es fuer dieses Bild nicht: weder Figur noch Balken, Name oder Punkt auf der Karte
  function ohne(fn){const L=[];if(an()&&Wv.phase==='fight')for(const p of Wv.P)if(p&&!p.gone&&weg(p)){p.gone=true;L.push(p)}try{return fn()}finally{for(const p of L)p.gone=false}}
  const d0=drawArena;drawArena=function(){const V=Wv;if(!an())return d0();if(A3D.on)return ohne(d0);
-  const pk=V.pk,X=[];liste().forEach((b,i)=>{const n=Math.max(2,Math.round((b.y1-b.y0)/15));for(let j=0;j<n;j++)X.push({k:'busch',x:(b.x0+b.x1)/2,y:b.y0+(j+.8)*(b.y1-b.y0)/n,b,i,j})});V.pk=pk.concat(X);try{ohne(d0)}finally{V.pk=pk}};
+  const pk=V.pk,X=[];liste().forEach((b,i)=>{if(LEBEN.weg(b))return;const n=Math.max(2,Math.round((b.y1-b.y0)/15));for(let j=0;j<n;j++)X.push({k:'busch',x:(b.x0+b.x1)/2,y:b.y0+(j+.8)*(b.y1-b.y0)/n,b,i,j})});V.pk=pk.concat(X);try{ohne(d0)}finally{V.pk=pk}};
  // Eine Reihe Halme als vorgemaltes Bild. Drei Muster je Breite reichen
  let bw=-1,B={};function reihe(wd,w,m){if(bw!==wd){bw=wd;B={}}const k=w+'|'+m;if(B[k])return B[k];const s=2,c=document.createElement('canvas');c.width=(w+24)*s;c.height=46*s;const g=c.getContext('2d');g.scale(s,s);g.translate(12,42);const[D,M,L]=F[wd],r=KU.rng(31+m*7+w);
   for(const lage of[0,1])for(let x=-2;x<=w+2;x+=lage?9:7){const X=x+r()*4-2,h=(lage?21:27)+r()*8,n=r()*8-4,b=4.6+r()*1.6;KU.pg(g,[[X-b,0],[X-b*.7+n*.4,-h*.55],[X+n,-h],[X+b*.7+n*.4,-h*.5],[X+b,0]],lage?M:KU.lg(g,0,-h,0,0,[M,D]),'rgba(4,14,12,.55)',1);KU.pg(g,[[X-b*.2+n*.4,-h*.5],[X+n,-h],[X+b*.5+n*.4,-h*.46]],L)}
@@ -36,5 +36,5 @@ const BUSCH=(()=>{
   liste().forEach((b,i)=>{const G=mkB(),st=q?13:17;let n=0;for(let z=b.y0*YS+6;z<b.y1*YS-2;z+=st)for(let x=b.x0+6;x<b.x1-2;x+=st){n++;const X=x+(hs(n,i)-.5)*7,Z=z+(hs(i,n+50)-.5)*7,g=hg(X,Z/YS);
     for(let j=0;j<(q?5:3);j++){const Q=mkB(),h=19+hs(n*5+j,i+9)*13,a=hs(n+j*3,i+20)*6.28;prism(Q,0,0,0,h*.55,5.6,4.4,4,D,M,a);prism(Q,0,0,h*.55,h,4.4,0,4,M,L,a);setz(G,Q,X+Math.cos(a)*3,g,Z+Math.sin(a)*3,1,a,.12+j*.07)}}
    const m=mesh(G,voll);if(m){m.receiveShadow=m.castShadow=q>0;m.renderOrder=.8;R.L.push([m,i])}});return R}
- function licht(R,me){const i=me&&!me.down?platz(me.x,me.y):-1;for(const[m,n]of R.L){const z=n===i?R.klar:R.voll;if(m.material!==z)m.material=z}}
+ function licht(R,me){const i=me&&!me.down?platz(me.x,me.y):-1;for(const[m,n]of R.L){m.visible=!LEBEN.weg(liste()[n]);const z=n===i?R.klar:R.voll;if(m.material!==z)m.material=z}}
  return{NAH,F,liste,platz,fuer,schutz,weg,halb,netze,licht}})();

@@ -10,16 +10,16 @@ const H3=(()=>{
  // ---------------------------------------------------------- AUFBAU
  function init(V,mp){const M=K3D.use(mp);V.v3=true;V.map3d=M.i;ARENA.x0=8;ARENA.x1=M.w-8;ARENA.y0=8;ARENA.y1=M.h-8;
   V.cr=M.crates.map(([x,y],i)=>({x,y,hp:60,maxhp:60,t:'crate',isCrate:true,id:2000+i,act:'idle',flash:0,gz:K3D.hAt(x,y)}));
-  V.wl=M.mauern.map((w,n)=>{const o={id:3000+n,x:w.x,y:w.y,w:w.w,h:w.h,ht:w.ht,hp:WHP,maxhp:WHP,t:'mauer',isWall:true,act:'idle',flash:0,gz:K3D.hAt(w.x,w.y),sg:[]};
+  V.wl=M.mauern.map((w,n)=>{const o={id:3000+n,x:w.x,y:w.y,w:w.w,h:w.h,ht:w.ht,flut:w.flut,hp:WHP,maxhp:WHP,t:'mauer',isWall:true,act:'idle',flash:0,gz:K3D.hAt(w.x,w.y),sg:[]};
    for(let y=w.y-w.h/2+8;y<w.y+w.h/2;y+=16)for(let x=w.x-w.w/2+10;x<w.x+w.w/2;x+=20)o.sg.push({id:4000+n*20+o.sg.length,x,y,t:'mauer',isCrate:true,wl:o,act:'idle',gz:o.gz});return o});
   V.bar=M.barrels.map(([x,y],n)=>({id:3100+n,x,y,hp:BHP,maxhp:BHP,t:'fass',isCrate:true,isBar:true,act:'idle',flash:0,gz:K3D.hAt(x,y),fuse:0,by:-1}));
   V.prin.forEach(q=>{const h=M.prin[q.t];q.hx=q.x=h[0];q.hy=q.y=h[1]});LEBEN.init(V)}
  function place(p){p.z=K3D.hAt(p.x,p.y);p.vz=0;p.lx=p.x;p.ly=p.y;p.la=p.aim=p.f>0?0:Math.PI;p.eisx=p.eisy=0}
  // ---------------------------------------------------------- BEWEGUNG
- const wallAt=(x,y,px,py)=>{for(const w of Wv.wl)if(w.hp>0&&Math.abs(x-w.x)<w.w/2+px&&Math.abs(y-w.y)<w.h/2+py)return w;return null};
+ const wallAt=(x,y,px,py)=>{for(const w of Wv.wl)if(w.hp>0&&!LEBEN.weg(w)&&Math.abs(x-w.x)<w.w/2+px&&Math.abs(y-w.y)<w.h/2+py)return w;return null};
  const sol=(x,y)=>K3D.solid(x-BR,y)||K3D.solid(x+BR,y)||K3D.solid(x,y-4)||K3D.solid(x,y+4);
  const bl=(x,y,z)=>sol(x,y)||K3D.hAt(x,y)>z+SU||!!wallAt(x,y,BR,4);
- const objAt=(x,y)=>{for(const c of Wv.cr)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<17)return{c,R:17};for(const c of Wv.bar)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<14)return{c,R:14};return null};
+ const objAt=(x,y)=>{for(const c of Wv.cr)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<17)return{c,R:17};for(const c of Wv.bar)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<14)return{c,R:14};return LEBEN.hind(x,y)};
  // naechster freier Punkt um (x,y)
  function near(x,y,zm=1e9){for(let r=0;r<200;r+=10)for(let i=0;i<(r?12:1);i++){const a=i*Math.PI/6,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r*.8;if(!bl(X,Y,zm)&&!objAt(X,Y))return[X,Y]}return[x,y]}
  // Schiebt e von (x0,y0) zu seiner Wunschposition (e.x,e.y): an Hindernissen entlang, nie eine Kante hoch. Liefert den geschafften Anteil 0..1
@@ -35,7 +35,7 @@ const H3=(()=>{
   e.x=x;e.y=y;return L<.001?1:Math.hypot(x-x0,(y-y0)*YS)/L}
  function fall(p){const g=K3D.hAt(p.x,p.y);if(typeof p.z!=='number'||g>=p.z||p.z-g<=5&&!(p.vz>0)){p.z=g;p.vz=0;return}
   p.vz=(p.vz||0)+.6;p.z-=p.vz;if(p.z<=g){p.z=g;if(p.vz>2.5){ev({k:'dust',x:p.x,y:p.y,d:1});ev({k:'dust',x:p.x,y:p.y,d:-1})}p.vz=0}}
- function hero(p,inp){const x0=p.lx??p.x,y0=p.ly??p.y,ax=inp.ax||0,ay=inp.ay||0,mag=Math.hypot(ax,ay);if(mag>.2)p.la=Math.atan2(ay,ax);
+ function hero(p,inp){const x0=p.lx??p.x,y0=p.ly??p.y;LEBEN.trage(p);const ax=inp.ax||0,ay=inp.ay||0,mag=Math.hypot(ax,ay);if(mag>.2)p.la=Math.atan2(ay,ax);
   const kx=p.x-x0,ky=p.y-y0,frei=!(p.stp>0);updWP(p,inp);LEBEN.schritt(p,x0,y0,kx,ky,frei);const L=Math.hypot(p.x-x0,(p.y-y0)*YS),q=slide(p,x0,y0,p.z);LEBEN.stoss(p,q);
   if(q<.35&&L>1.5){if(p.dash>0){p.dash=0;p.act='idle';p.at=0}if(p.rush)p.rush.t=Math.min(p.rush.t,1);p.kvx=p.kvy=0}
   p.lx=p.x;p.ly=p.y;fall(p);
@@ -45,7 +45,7 @@ const H3=(()=>{
   const{rp,lp,up,dp,r,l,uh,block}=i;if(v===1)Object.assign(i,{rp:up,dp:rp,lp:dp,up:lp,r:uh,block:r,l:block,uh:l});else Object.assign(i,{rp:dp,up:rp,lp:up,dp:lp,r:block,uh:r,l:uh,block:l})}
  // ---------------------------------------------------------- KAMPF
  const lvl=(p,x,y)=>Math.abs(hz(p)-K3D.hAt(x,y))<=HZ;
- function targets(L){const V=Wv;for(const w of V.wl)if(w.hp>0)for(const s of w.sg)L.push(s);for(const b of V.bar)if(b.hp>0)L.push(b)}
+ function targets(L){const V=Wv;for(const w of V.wl)if(w.hp>0&&!LEBEN.weg(w))for(const s of w.sg)L.push(s);for(const b of V.bar)if(b.hp>0)L.push(b);L.push(...V.lat)}
  // Darf der Schlag von p (oder von der Stelle o.sx/o.sy) das Ziel m treffen?
  function canHit(p,m,o){if(ctxv.pc)return true;const d=hz(m)-(o.sx!=null?K3D.hAt(o.sx,o.sy):hz(p));return d<=HZ&&(d>=-HZ||ctxv.down||!!(p.drain&&p.drain.tg===m))}
  function hitWall(w,p){const V=Wv;if(w.hp<=0||w.hf===V.frame&&w.hb===p.slot)return false;w.hf=V.frame;w.hb=p.slot;return true}
@@ -93,15 +93,15 @@ const H3=(()=>{
  function nav(){const M=K3D.M;if(N&&N.M===M&&N.V===Wv)return N;const nx=M.nx,ny=M.ny,n=nx*ny,E=new Map(),rev=Array.from({length:n},()=>[]),fw=Array.from({length:n},()=>[]);
   const ok=(a,dx,dy)=>{const x=a%nx,y=(a-x)/nx,X=x+dx,Y=y+dy;if(X<0||Y<0||X>=nx||Y>=ny)return-1;const b=Y*nx+X;if(M.sol[a]||M.sol[b])return-1;
    const mx=(x+.5+dx/2)*K3D.CX,my=(y+.5+dy/2)*K3D.CY,r=K3D.hAt(mx+dx*.5,my+dy*.5)-K3D.hAt(mx-dx*.5,my-dy*.5);return r>4?-1:b};
-  for(let a=0;a<n;a++)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const b=ok(a,dx,dy);if(b>=0){const c=10+(K3D.hAt(ccx(a),ccy(a))-K3D.hAt(ccx(b),ccy(b))>20?6:0);fw[a].push(b);rev[b].push([a,c,-1,-1])}}
-  for(let a=0;a<n;a++)for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1]]){const c=ok(a,dx,0),d=ok(a,0,dy);if(c<0||d<0)continue;const b=ok(c,0,dy);if(b<0||ok(d,dx,0)!==b)continue;rev[b].push([a,14,c,d])}
+  for(let a=0;a<n;a++)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const b=ok(a,dx,dy);if(b>=0){const c=10+(K3D.hAt(ccx(a),ccy(a))-K3D.hAt(ccx(b),ccy(b))>20?6:0)+LEBEN.kante(ccx(a),ccy(a),dx,dy);fw[a].push(b);rev[b].push([a,c,-1,-1])}}
+  for(let a=0;a<n;a++)for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1]]){const c=ok(a,dx,0),d=ok(a,0,dy);if(c<0||d<0)continue;const b=ok(c,0,dy);if(b<0||ok(d,dx,0)!==b)continue;rev[b].push([a,14+LEBEN.kante(ccx(a),ccy(a),dx,dy),c,d])}
   const reach=new Uint8Array(n),q=[K3D.idx(M.base[0].x,M.base[0].y)];reach[q[0]]=1;while(q.length){const a=q.pop();for(const b of fw[a])if(!reach[b]){reach[b]=1;q.push(b)}}
   const free=[];for(let a=0;a<n;a++){const x=ccx(a),y=ccy(a);if(!reach[a]||M.rp[a]>=0||M.sol[a]||x<M.w*.2||x>M.w*.8||y<M.h*.12||y>M.h*.88||fw[a].length<4)continue;if(fw[a].some(b=>M.rp[b]>=0||M.lv[b]!==M.lv[a]))continue;free.push(a)}
   return N={M,V:Wv,n,rev,fw,reach,free,F:new Map(),st:-1,ob:null,fr:-1,bud:0}}
  // Hindernisse: Kiste/Fass gesperrt, neben Faessern teuer, intakte Mauer sehr teuer (muss zerschlagen werden)
  function obst(G){const V=Wv;let s=0;for(const c of V.cr)s+=c.hp>0;for(const c of V.wl)s+=c.hp>0;for(const c of V.bar)s+=c.hp>0;s+=LEBEN.sig();if(s===G.st)return;G.st=s;G.F.clear();const o=G.ob=new Int16Array(G.n),nx=K3D.M.nx;
   for(const b of V.bar)if(b.hp>0){const k=K3D.idx(b.x,b.y);for(const d of[-nx-1,-nx,-nx+1,-1,1,nx-1,nx,nx+1])if(o[k+d]>=0)o[k+d]+=15;o[k]=-1}
-  for(const c of V.cr)if(c.hp>0)o[K3D.idx(c.x,c.y)]=-1;for(const w of V.wl)if(w.hp>0)for(const g of w.sg)o[K3D.idx(g.x,g.y)]=250;LEBEN.kosten(o)}
+  for(const c of V.cr)if(c.hp>0)o[K3D.idx(c.x,c.y)]=-1;for(const w of V.wl)if(w.hp>0&&!LEBEN.weg(w))for(const g of w.sg)o[K3D.idx(g.x,g.y)]=250;LEBEN.kosten(o)}
  // Flussfeld zum Ziel: nx[k] = naechste Zelle. Eimer-Dijkstra rueckwaerts, gemerkt je Zielzelle, hoechstens 2 neue je Runde
  function field(goal){const G=nav(),V=Wv;obst(G);let f=G.F.get(goal);if(f)return f;if(G.fr!==V.frame){G.fr=V.frame;G.bud=2}if(G.bud<=0)return null;G.bud--;
   const D=new Int32Array(G.n).fill(1e9),X=new Int16Array(G.n).fill(-1),B=[[goal]],o=G.ob;D[goal]=0;
@@ -130,6 +130,7 @@ const H3=(()=>{
   if(!carrying&&!hilf&&bd>110){let pd=190;for(const k of V.pk){const d=dist(k,p)+(lvl(p,k.x,k.y)?0:60);if(d<pd&&(k.k==='egg'||!p.item)){pd=d;gx=k.x;gy=k.y}}}
   if(!carrying&&!hilf){const z=MITTE.ziel(p);if(z){gx=z.x;gy=z.y}}   // Kraftfeld in der Mitte (arena_mitte.js)
   const rz=TB.weg(p,A,tg,bd,carrying,z0);if(rz){gx=rz[0];gy=rz[1]}
+  if(gx===null&&!(tg&&bd<260)){const l=LEBEN.wunsch(p);if(l){gx=l.x;gy=l.y}}
   const fight=tg&&(rz?bd<rz[2]:bd<(gx===null?480:90)&&!(carrying&&bd>40)),dz=tg?tg.z-z:0,can=tg&&dz<=HZ&&(dz>=-HZ||rgd)&&(bd<26||los(p.x,p.y,z,tg.x,tg.y));
   let still=false;
   if(fight){const reach=rgd?TB.SCHUSS:C.reach*1.05*p.st.range,want=reach*.75;
@@ -148,26 +149,27 @@ const H3=(()=>{
   if(wall&&wall.hp>0&&L<36&&Math.random()<.2)o[Math.random()<.4?'heavy':'light']=true;
   // Abstand zu Faessern, sobald ein Gegner in der Naehe ist; keinen Nahkampf direkt daneben
   if(bd<200)for(const b of V.bar)if(b.hp>0&&Math.abs(b.gz-z)<=HZ){const ex=p.x-b.x,ey=(p.y-b.y)*YS,d=Math.hypot(ex,ey);if(d<62&&d>0&&walk(p.x,p.y,z,p.x+ex/d*14,p.y+ey/d*11,10)){o.ax+=ex/d*.75;o.ay+=ey/d*.75}if(d<40&&!rgd&&bd>30)o.light=o.heavy=false}
-  const m=Math.hypot(o.ax,o.ay);if(m>1){o.ax/=m;o.ay/=m}TB.weich(p,o,A);LEBEN.bot(p,o,A);return o}
+  const m=Math.hypot(o.ax,o.ay);if(m>1){o.ax/=m;o.ay/=m}TB.weich(p,o,A);LEBEN.bot(p,o,A,tg,bd);return o}
  // ---------------------------------------------------------- MINIMAP (dreht sich mit der Kamera). Liefert die Unterkante fuer die Kill-Liste
  let mc=null,mk='';
  function mini(){const V=Wv,M=K3D.M,me=V.P[mySlot()],v=K3D.view(V,mySlot()),tw=v?M.h*YS:M.w,th=v?M.w:M.h*YS,s=v?84/th:98/tw,w=tw*s,h=th*s,X=W-4-w,Y=4,P=AP[V.world]||AP[0];
   const at=(x,y)=>{const[a,b]=K3D.toView(v,x-M.w/2,(y-M.h/2)*YS);return[X+w/2+a*s,Y+h/2+b*s]};
-  const al=V.wl.filter(q=>q.hp>0).length,key=[M.id,v,V.world,al,LEBEN.mk()].join();
+  const al=V.wl.filter(q=>q.hp>0&&!LEBEN.weg(q)).length,key=[M.id,v,V.world,al,LEBEN.mk()].join();
   if(key!==mk){mk=key;const q=4;mc=document.createElement('canvas');mc.width=Math.round(w*q);mc.height=Math.round(h*q);const c=mc.getContext('2d'),cs=20*s*q;
    const cell=(x,y,col)=>{const[a,b]=at(x,y);c.fillStyle=col;c.fillRect((a-X)*q-cs/2-.3,(b-Y)*q-cs/2-.3,cs+.6,cs+.6)},base=['#14323e','#2c5a66','#5a929a'];
    for(let k=0;k<M.nx*M.ny;k++){const r=M.rp[k];cell(ccx(k),ccy(k),M.sol[k]?'#c8d4d8':r<0?LEBEN.zelle(k)||base[M.lv[k]]:(M.ramps[r].dir==='e'||M.ramps[r].dir==='w'?k%M.nx:k/M.nx|0)%2?'#c0a050':'#8a7038')}
-   for(const b of M.bush)for(let y=b.y0+8;y<b.y1;y+=16)for(let x=b.x0+10;x<b.x1;x+=20)cell(x,y,'#3f9a58');for(const o of V.wl)if(o.hp>0)for(const g of o.sg)cell(g.x,g.y,'#b0683a')}
+   for(const b of M.bush)if(!LEBEN.weg(b))for(let y=b.y0+8;y<b.y1;y+=16)for(let x=b.x0+10;x<b.x1;x+=20)cell(x,y,'#3f9a58');for(const o of V.wl)if(o.hp>0&&!LEBEN.weg(o))for(const g of o.sg)cell(g.x,g.y,'#b0683a')}
   ctx.fillStyle='rgba(2,16,28,.8)';ctx.fillRect(X-1,Y-1,w+2,h+2);ctx.save();ctx.globalAlpha=.9;ctx.drawImage(mc,X,Y,w,h);ctx.restore();ctx.strokeStyle='#1f4a5a';ctx.lineWidth=1;ctx.strokeRect(X-.5,Y-.5,w+1,h+1);
   const dot=(x,y,r,c)=>{const[a,b]=at(x,y);circ(ctx,a,b,r,c)};
   if(V.am!=='ffa')M.base.forEach((B,t)=>{ctx.globalAlpha=.45;dot(B.x,B.y,5,TCOL[t]);ctx.globalAlpha=1});
   for(const c of V.cr)if(c.hp>0){const[a,b]=at(c.x,c.y);ctx.fillStyle='#8a6a3c';ctx.fillRect(a-1,b-1,2,2)}for(const b of V.bar)if(b.hp>0)dot(b.x,b.y,1.3,'#ff5a20');
+  LEBEN.punkte(dot);
   for(const k of V.pk)if(k.k!=='busch')dot(k.x,k.y,1.6,k.k==='egg'?'#e0b0ff':k.k==='kri'?KRI.C:'#ffd040');for(const q of V.prin)dot(q.x,q.y,2,'#ffb0d8');
   for(const p of V.P)if(p&&!p.down&&!(p.invis>0&&me&&p.team!==me.team)){dot(p.x,p.y,2.2,arCol(p));if(p===me){const[a,b]=at(p.x,p.y);ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(a,b,3.5,0,7);ctx.stroke()}}
   return Y+h}
  // ---------------------------------------------------------- NOTBILD ohne WebGL: Waende, Mauern, Faesser im alten Schraegbild
  function flat(L){const V=Wv,M=K3D.M;for(const w of M.walls)L.push({y:w.y+w.h/2,f:()=>wandZ(V.world|0,w)});
-  for(const w of V.wl)if(w.hp>0)L.push({y:w.y+w.h/2,f:()=>{aBox(w.x,w.y,w.w,w.h,w.ht,'#b0a494','#8a7e70','#5a5048');if(w.flash>0)w.flash--}});for(const b of V.bar)if(b.hp>0)L.push({y:b.y+6,f:()=>{aBox(b.x,b.y,14,12,20,'#d03018','#8a3a20','#5a2010');if(b.flash>0)b.flash--}})}
+  LEBEN.flach(L);for(const w of V.wl)if(w.hp>0&&!LEBEN.weg(w))L.push({y:w.y+w.h/2,f:()=>{aBox(w.x,w.y,w.w,w.h,w.ht,'#b0a494','#8a7e70','#5a5048');if(w.flash>0)w.flash--}});for(const b of V.bar)if(b.hp>0)L.push({y:b.y+6,f:()=>{aBox(b.x,b.y,14,12,20,'#d03018','#8a3a20','#5a2010');if(b.flash>0)b.flash--}})}
  function floor(){const M=K3D.M;LEBEN.boden2();ctx.save();for(let y=0;y<M.ny;y++){let a=0;for(let x=1;x<=M.nx;x++){const k=y*M.nx+a,c=k=>M.rp[k]>=0?9:M.lv[k];if(x<M.nx&&c(y*M.nx+x)===c(k))continue;const t=c(k);if(t){const y0=y*16,y1=y0+16,p=pj(a*20,y0),q=pj(x*20,y0),r=pj(x*20,y1),s=pj(a*20,y1);if(r.y>-5&&p.y<H+5)qd(p,q,r,s,t===9?'rgba(220,180,80,.3)':t===2?'rgba(255,255,255,.26)':'rgba(255,255,255,.12)')}a=x}}ctx.restore()}
  return Object.assign(ctxv,{hz,init,place,hero,fall,steer,lvl,targets,canHit,hitWall,broke,boom,world,free,egg,bot,mini,flat,floor,way,walk,los,nav,bl,objAt,field})})();
 // ---------------------------------------------------------- VON AUSSEN EINGEHAENGT (nur bei Wv.v3 wirksam)
