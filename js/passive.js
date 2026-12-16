@@ -33,7 +33,7 @@ const PASSIV=(()=>{
   if(Wv.phase==='fight'&&p.pvS>0)p.pvS--;if(p.pvF>0)p.pvF--;
   if(c===10){const wind=p.pvF>0&&!(p.dash>0),st=p.st,f=k(PW.wind),a=st.spd,b=st.spd=wind?a*f:a;try{u0(p,inp)}finally{if(wind)st.spd=st.spd===b?a:st.spd/f}
    if(p.dash>0&&p.pvD!==p.dT){p.pvD=p.dT;p.dash+=PW.wind.n;p.inv=Math.max(p.inv,14+PW.wind.n);ev({k:'puff',x:p.x,y:p.y-10,c:'#e0f8ff',n:10})}if(p.dash>0)p.pvF=PW.wind.t+1}
-  else{u0(p,inp);if(c===3&&p.act==='dash'&&!p.rush&&!p.down)schnitt(p)}
+  else{u0(p,inp);if(c===3&&p.act==='dash'&&!p.rush&&!p.luft&&!p.down)schnitt(p)}
   p.pv=c===0?p.pvS>0?0:1:c===7||c===10?p.pvF|0:0};
  // Wurzeln und Fallen halten im 3 gegen 3 auch fest: wer gerade losschwebt, bleibt frei
  const w0=updWProj;updWProj=function(){w0();for(const p of Wv.P)if(p&&p.pvB!==undefined){if(p.stun>p.pvB)p.stun=p.pvB;p.pvB=undefined}};

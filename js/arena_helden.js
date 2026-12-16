@@ -1,0 +1,27 @@
+// Fallen Thrones - 3 gegen 3: WERTE DER HELDEN. Nur Zahlen und Formen, alles an einer Stelle. CHARS (Wellen, Duell) bleibt davon unberuehrt.
+// Wie die Attacken wirken und aussehen: arena_attacken.js. Zielen: arena_steuer.js. Bots: arena_bots.js. Texte und Vorfuehrung: arena_wahl.js
+// =====================================================================================
+const AH=(()=>{
+ // 100 Prozent Schaden sind EINS Punkte auf dem Balken des Gegners (REGEL.schaden ist schon drin).
+ // Gerechnet, nicht gemessen: vorher nahm ein Held im Schnitt 16,8 Punkte je Sekunde bei 156 Leben (9,3 s), jetzt sind es 16,4 bei 153 (9,3 s)
+ const EINS=25,LEBEN=1.4,LAUF=.8;   // LEBEN: Leben im Kampf = hp * LEBEN. LAUF: so schnell laeuft man waehrend einer Attacke (vorher .35)
+ // Formen: faecher {r Laenge, w halber Winkel}, linie {r, b halbe Breite, n Anzahl, sp Winkel dazwischen}, wurf und sprung {r Weite, k Wirkkreis}, kreis {k um den Helden}
+ // hp Leben, d Schaden einer Ladung in Prozent, lade Bilder je Ladung, a Angriff, s Spezial (d Schaden), u Ultimate, ab Abstand, den ein Bot haelt (Anteil der Reichweite)
+ const W=[
+  {hp:135,d:78, lade:60,ab:.7, a:{f:'faecher',r:58,w:.95},      s:{f:'linie',r:165,b:16,d:105},       u:{f:'wurf',r:210,k:48}},             // Morvak
+  {hp:170,d:100,lade:78,ab:.7, a:{f:'faecher',r:62,w:1.05},     s:{f:'linie',r:150,b:22,d:120},       u:{f:'sprung',r:190,k:74}},           // Brakk
+  {hp:150,d:92, lade:66,ab:.6, a:{f:'faecher',r:50,w:Math.PI},  s:{f:'sprung',r:120,k:50,d:60,w:22},  u:{f:'kreis',k:58}},                  // Vorgath
+  {hp:95, d:80, lade:42,ab:.6, a:{f:'faecher',r:44,w:.6},       s:{f:'sprung',r:150,k:34,d:130},      u:{f:'linie',r:170,b:14}},            // Kael
+  {hp:78, d:62, lade:90,ab:.85,a:{f:'linie',r:225,b:6,nah:.55}, s:{f:'linie',r:215,b:8,d:90},         u:{f:'linie',r:300,b:14,n:3,sp:.4}},  // Ulric
+  {hp:82, d:55, lade:90,ab:.8, a:{f:'wurf',r:185,k:32},         s:{f:'wurf',r:90,k:20,d:0},           u:{f:'wurf',r:220,k:46}},             // Malachar
+  {hp:95, d:85, lade:60,ab:.5, a:{f:'faecher',r:110,w:.46},     s:{f:'linie',r:140,b:18,d:24},        u:{f:'linie',r:225,b:34}},            // Lyra
+  {hp:90, d:66, lade:66,ab:.8, a:{f:'linie',r:175,b:6,n:3,sp:.15},s:{f:'wurf',r:165,k:46,d:90},       u:{f:'wurf',r:220,k:62}},             // Seraphine
+  {hp:88, d:58, lade:60,ab:.8, a:{f:'linie',r:190,b:6},         s:{f:'linie',r:200,b:10,d:110},       u:{f:'wurf',r:210,k:88}},             // Voltar
+  {hp:80, d:66, lade:90,ab:.8, a:{f:'wurf',r:185,k:34},         s:{f:'wurf',r:170,k:40,d:70},         u:{f:'wurf',r:200,k:80}},             // Sylva
+  {hp:88, d:64, lade:54,ab:.75,a:{f:'linie',r:165,b:11},        s:{f:'linie',r:190,b:24,d:60},        u:{f:'linie',r:280,b:24,n:3,sp:.3}},  // Zephira
+  {hp:160,d:92, lade:72,ab:.7, a:{f:'faecher',r:55,w:.85},      s:{f:'linie',r:175,b:18,d:110},       u:{f:'kreis',k:116}}];                // Ogruk
+ const KURZ={light:'a',special:'s',ulti:'u',ult:'u'},DASH={f:'linie',r:57,b:9},DASHZ={f:'linie',r:78,b:9};
+ // Form einer Aktion (light, special, ulti, dash) fuer genau diesen Helden, die gewaehlte Entwicklung eingerechnet
+ const evo=(p,i)=>!!(p.evo&&p.evo[0]===i);
+ const form=(p,k)=>k==='dash'?p.ci===10?DASHZ:DASH:W[p.ci][KURZ[k]];
+ return{EINS,LEBEN,LAUF,W,form,evo,reich:(p,k)=>{const F=form(p,k);return F.r||F.k},lade:p=>W[p.ci].lade,fern:ci=>W[ci].a.f!=='faecher'||W[ci].a.r>80,bogen:F=>F.f==='wurf'||F.f==='sprung'}})();

@@ -18,7 +18,7 @@ function perfekt(p,src){if(!pfOk(p)||p.down)return;const V=Wv;p.pfS=V.frame+KF.P
  ev({k:'num',x:p.x,y:p.y-60,v:'PERFEKT!',c:'#7df4ff',b:true});ev({k:'ring',x:p.x,y:p.y,r:46,c:'#7df4ff'});ev({k:'ring',x:p.x,y:p.y,r:26,c:'#ffffff'});ev({k:'puff',x:p.dX,y:p.dY-14,c:'#7df4ff',n:14});ev({k:'sfx',s:'perfect'});
  if(V.arena){p.zl=KF.ZA;if(src&&src.isHero&&dist(p,src)<150)src.zl=KF.ZA}else V.zl=KF.ZW}
 // Schlag unterbrechen (nur 3 gegen 3). Danach KF.TSCH Bilder Schutz; Ultimates, Stuermen und unaufhaltsame Schlaege laufen weiter
-function taumel(m,n){const t=Wv.frame;if(!m.isHero||m.down||!(n>0)||t<(m.tauS||0)||m.stun>0||m.act==='ult'||m.ua||m.rush||(isAtk(m)&&m.act==='heavy'&&m.mv.armor))return false;
+function taumel(m,n){const t=Wv.frame;if(!m.isHero||m.down||!(n>0)||t<(m.tauS||0)||m.stun>0||m.act==='ult'||m.luft||m.rush||(isAtk(m)&&m.act==='heavy'&&m.mv.armor))return false;
  m.mv=null;m.act='hit';m.at=0;m.lad=0;m.ko=m.koT=0;m.dash=0;m.stun=n;m.tauS=t+n+KF.TSCH;ev({k:'sfx',s:'stagger'});ev({k:'spark',x:m.x,y:m.y-30,c:'#ffe080'});return true}
 function hurtP(p,dmg,src){if(p.inv>0&&!p.down&&!p.gone)perfekt(p,src);if(p.inv>0||p.down||p.gone)return;dmg*=(1-p.st.armor);if(p.shield>0)dmg*=.4;p.hp-=dmg;p.flash=6;p.inv=12;p.buf=null;
  ev({k:'blood',x:p.x,y:p.y-22,d:Math.random()<.5?-1:1,gy:p.y+2});ev({k:'num',x:p.x,y:p.y-46,v:'-'+Math.round(dmg),c:'#ff6060'});ev({k:'sfx',s:'hit'});
@@ -93,7 +93,7 @@ function updWP(p,inp){
   const B=p.stun>0?null:p.buf,bk=B?B.k:'';let dA=null,dS=5.2,dD=1;
   if(bk==='dash'&&p.dcd<=0){if(B.a!=null){dA=B.a;dS=B.s;dD=B.d}else dA=mag>.2?Math.atan2(ny,nx):(p.f>0?0:Math.PI)}
   if(dA!==null){p.buf=null;p.dF=Wv.frame-(p.dT??-999)>=KF.PFRI?1:0;p.dT=Wv.frame;p.dX=p.x;p.dY=p.y;p.lad=0;p.dash=dD<0?9:11;p.dashA=dA;p.dashS=dS;p.dashD=dD;p.inv=14;p.dcd=32;p.at=0;p.act='dash';p.mv=null;if(dD>0&&Math.abs(Math.cos(dA))>.5)p.f=Math.cos(dA)>0?1:-1;ev({k:'sfx',s:'dash'});ev({k:'dust',x:p.x,y:p.y,d:Math.cos(p.dashA)>0?1:-1})}
-  else{const atk=isAtk(p),mul=p.lad>0&&p.mv&&!p.mv.lad?.5:atk?.35:1;
+  else{const atk=isAtk(p),mul=p.lad>0&&p.mv&&!p.mv.lad?.5:atk?Wv.arena?AH.LAUF:.35:1;
    p.x+=nx*spd*mul;p.y+=ny*spd*.8*mul;
    if(!atk){if(mag>.2){if(p.act!=='walk')p.act='walk';if(Math.abs(nx)>.15)p.f=nx>0?1:-1}else if(p.act==='walk'||p.act==='dash'||p.act==='hit'&&!(p.stun>0))p.act='idle'}
    if(p.spin>0){p.spin--;const rr=p.evo[1]===0?62:44;
