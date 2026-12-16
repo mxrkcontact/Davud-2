@@ -9,12 +9,15 @@ const BRUCH=(()=>{
    koenig0:['#d4b050','#2c8a96','#e0d6b8'],koenig1:['#4a3c40','#8a1c14','#c8503a'],koenig2:['#bfeaff','#e4faff','#8fd4f0'],koenig3:['#e6dcc0','#b8a890','#5a2028']};
  // ------- Zeichenhilfen. c Flaeche, x,y Mitte, r Groesse, n feste Nummer
  const zack=(x,y,a,l,n)=>{const p=[[x,y]];for(let i=1;i<=4;i++){a+=(z(n,i)-.5)*1.3;x+=Math.cos(a)*l/4;y+=Math.sin(a)*l/4;p.push([x,y])}return p};
- const zug=(c,p,w,f)=>{c.strokeStyle=f;c.lineWidth=w;c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()};
- // Ein Riss: dunkle Kerbe mit heller Bruchkante darunter. u = Strichmass
- function riss(c,x,y,a,l,n,u=1){if(TINT)return;const p=zack(x,y,a,l,n),q=p[2],s=zack(q[0],q[1],a+(z(n,9)>.5?1:-1),l*.45,n+31);c.save();c.lineCap='round';c.lineJoin='round';for(const t of[p,s])zug(c,t.map(([x,y])=>[x+.5*u,y+.7*u]),1*u,'rgba(255,255,255,.35)');zug(c,p,1.7*u,'#08040c');zug(c,s,1.1*u,'#08040c');c.restore()}
+ // Formen werden gemerkt und alle Risse einer Stelle in einem Zug gezogen: das haelt die Bildrate
+ const MERK=new Map(),form=(k,f)=>{let p=MERK.get(k);if(!p){if(MERK.size>400)MERK.clear();MERK.set(k,p=f())}return p};
+ const bau=(x,y,a,l,n,d)=>{const p=zack(x,y,a,l,n),q=p[2],s=zack(q[0],q[1],a+(z(n,9)>.5?1:-1),l*.45,n+31);for(const t of[p,s])t.forEach(([x,y],i)=>i?d.lineTo(x,y):d.moveTo(x,y))};
+ const ritz=(c,P,u)=>{c.save();c.lineCap='round';c.lineJoin='round';c.translate(.5*u,.7*u);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=u;c.stroke(P);c.translate(-.5*u,-.7*u);c.strokeStyle='#08040c';c.lineWidth=1.5*u;c.stroke(P);c.restore()};
+ // Ein Riss: dunkle Kerbe mit heller Bruchkante darunter. u = Strichmass. Die Form haengt nur an a, l, n, der Ort kommt per Verschiebung
+ function riss(c,x,y,a,l,n,u=1){if(TINT)return;const g=Math.round(a*20)/20,m=Math.round(l*4)/4;c.save();c.translate(x,y);ritz(c,form('r'+g+'_'+m+'_'+n,()=>{const d=new Path2D();bau(0,0,g,m,n,d);return d}),u);c.restore()}
  // Ein Loch im Panzer: gezackter Rand, Fleisch oder Glut darunter, Risse nach aussen
- function wunde(c,x,y,r,n,u=1,f=B.fl){if(TINT)return;for(let i=0;i<4;i++)riss(c,x,y,i*1.6+z(n,i)*1.2,r*2.3,n+i*7,u*.8);c.save();c.lineJoin='round';c.beginPath();for(let i=0;i<9;i++){const a=i*.698,d=r*(i%2?.62:1)*(.85+z(n,i+20)*.3);i?c.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d*.86):c.moveTo(x+d,y)}c.closePath();c.strokeStyle='#08040c';c.lineWidth=1.8*u;c.stroke();c.fillStyle=f;c.fill();
-  c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(x-r*.12,y-r*.22,r*.5,r*.32,0,0,7);c.fill();c.restore()}
+ function wunde(c,x,y,r,n,u=1,f=B.fl){if(TINT)return;const R=Math.round(r*4)/4,[K,O]=form('w'+R+'_'+n,()=>{const k=new Path2D(),o=new Path2D();for(let i=0;i<4;i++)bau(0,0,i*1.6+z(n,i)*1.2,R*2.3,n+i*7,k);for(let i=0;i<9;i++){const a=i*.698,d=R*(i%2?.62:1)*(.85+z(n,i+20)*.3);i?o.lineTo(Math.cos(a)*d,Math.sin(a)*d*.86):o.moveTo(d,0)}o.closePath();return[k,o]});
+  c.save();c.translate(x,y);ritz(c,K,u*.8);c.lineJoin='round';c.strokeStyle='#08040c';c.lineWidth=1.8*u;c.stroke(O);c.fillStyle=f;c.fill(O);c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(-R*.12,-R*.22,R*.5,R*.32,0,0,7);c.fill();c.restore()}
  // Horn aus zwei Boegen b1-c1-Spitze-c2-b2 als Pfad; q<1 = bei q abgebrochen, mit gezackter Kante
  const L2=(a,b,q)=>[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q],qb=(a,b,d,q)=>L2(L2(a,b,q),L2(b,d,q),q);
  function horn(c,b1,c1,t,c2,b2,q=1){c.beginPath();c.moveTo(...b1);if(q>=1){c.quadraticCurveTo(...c1,...t);c.quadraticCurveTo(...c2,...b2)}

@@ -386,7 +386,7 @@ function drawSelect(){
  if(stageMode())drawStage();else drawDetail(sel.desc,ps);
  btn(6,250,80,18,'ZURUECK',false);
  const host=NET.role==='host',diffBtn=sel.gm==='waves'&&(sel.ctrl==='solo'||host);
- if(online&&host)btn(92,250,110,18,'MODUS: '+{waves:'WELLEN',duel:'DUELL',arena:'3 GEG. 3'}[sel.gm],false);
+ if(online&&host)btn(92,250,110,18,'MODUS: '+{waves:'WELLEN',duel:'DUELL',arena:'3 G. 3'}[sel.gm],false);
  if(diffBtn){const bx=online?208:150;btn(bx,250,180,18,'',false);txt('STUFE: '+DIFF[sel.diff].n,bx+90,255,8,DIFF[sel.diff].c,'center')}
  else if(online&&sel.gm==='waves')txt('STUFE: '+DIFF[sel.diff].n,W/2,255,8,DIFF[sel.diff].c,'center');
  else if(sel.gm==='arena')txt(AMODES[sel.am].s+(AMODES[sel.am].k==='ffa'?'':' - TEAM '+TNM[sel.tm[me]]),online&&host?298:W/2,255,8,'#9fe8ff','center');
