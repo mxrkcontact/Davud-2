@@ -30,10 +30,10 @@ const SPUREN=(()=>{
  // Einschlag: Risse im festen Boden, im Wasser ein grosser Ring, bei Feuer ein Brandfleck
  function schlag(R,x,y,r,feuer){if(R.W.some(w=>tick-w[2]<24&&Math.hypot(w[0]-x,w[1]-y)<14))return;const b=boden(x,y);if(!b)return;R.W.push([x,y,tick]);if(R.W.length>12)R.W.shift();if(b==='wasser'){ring(R,x,y,r*1.3,1);return}
   if(feuer)leg(R,'brand',x,y,0,'#1c1210',{r});else leg(R,'riss',x,y,x*.7+y,b==='eis'?'#eafaff':b==='sand'?'#8a6c38':RISS[Wv.world|0]||RISS[0],{r})}
- const FEUER=new Set(['meteor','shell','u_licht','u_blitz']),WANN={u_schwert:[42,30],u_beben:[1,40],u_wogen:[12,30],u_blut:[1,26],u_schnitt:[54,28],u_hand:[34,32],u_licht:[26,30],u_blitz:[14,26],u_wurz:[36,30],meteor:[30,30],slam:[1,24]};
+ const FEUER=new Set(['meteor','shell','u_licht','u_blitz','a_siegel']),WANN={u_schwert:[42,30],u_beben:[1,40],u_wogen:[12,30],u_blut:[1,26],u_hand:[34,32],u_licht:[26,30],u_blitz:[14,26],u_wurz:[36,30],meteor:[30,30],slam:[1,24],a_samen:[AH.FLUG+AH.ZUND,22],a_knochen:[AH.FLUG,18],a_wurz:[20,24],a_siegel:[22,24],a_spalt:[1,16],a_wirbel:[1,26]};
  function schritte(R,V){V.P.forEach((p,i)=>{const h=R.H[i]||(R.H[i]={x:0,y:0,s:1,n:-999,mk:0,at:0});if(!p||p.gone||p.down||p.flug>0||Math.abs((p.z||0)-K3D.hAt(p.x,p.y))>5){h.x=p?p.x:0;h.y=p?p.y:0;h.mk=0;return}
-   // schwerer Schlag: genau im Bild, in dem er trifft
-   const m=p.mv,mk=m&&m.kind==='heavy'?1:0;if(mk&&p.at>=m.s&&(!h.mk||h.at<m.s)&&p.at<m.s+8){const r=Math.min(46,CHARS[p.ci].reach*.8),a=p.aim||0;schlag(R,p.x+Math.cos(a)*r,p.y+Math.sin(a)*r/YS,15+(p.lad||0)*11,false)}h.mk=mk;h.at=p.at;
+   // Hammer und Axt (Brakk, Ogruk): genau im Bild, in dem der Schlag trifft
+   const m=p.mv,mk=m&&m.kind==='light'&&(p.ci===1||p.ci===11)?1:0;if(mk&&p.at>=m.s&&(!h.mk||h.at<m.s)&&p.at<m.s+8){const r=Math.min(46,CHARS[p.ci].reach*.8),a=p.aim||0;schlag(R,p.x+Math.cos(a)*r,p.y+Math.sin(a)*r/YS,15,false)}h.mk=mk;h.at=p.at;
    const dx=p.x-h.x,dy=(p.y-h.y)*YS,d=Math.hypot(dx,dy);if(d<15)return;h.x=p.x;h.y=p.y;if(d>60)return;const a=Math.atan2(dy,dx),b=boden(p.x,p.y),q=CHARS[p.ci].scale||1;h.s=-h.s;if(b==='wasser'){h.n=tick;ring(R,p.x,p.y,15*q,.8);return}if(!b)return;
    const x=p.x-Math.sin(a)*3.6*h.s*q,y=p.y+Math.cos(a)*3.6*h.s*q/YS;if(b==='eis'){leg(R,'kufe',x,y,a,'#ffffff');return}
    const f=b==='sand'?SAND:b==='welt'?F[V.world|0]:null,n=1-(tick-h.n)/420;if(n>0)leg(R,'nass',x,y,a,(V.world|0)===2?'#4a7fae':'#2f6672',{k:.4+.6*n});else if(f)leg(R,'fuss',x,y,a,f)})}

@@ -64,6 +64,8 @@ const A3D=(()=>{
  function ts(x,y,z){const Z=y*YS,vz=-(E[2]*x+E[6]*z+E[10]*Z+E[14]);if(!(vz>1))return{x:-9999,y:-9999,s:0};const s=KS/vz;
   return{x:W/2+(E[0]*x+E[4]*z+E[8]*Z+E[12])*s,y:H/2-(E[1]*x+E[5]*z+E[9]*Z+E[13])*s,s}}
  const pj3=(x,y)=>ts(x,y,hg(x,y));
+ // Umkehrung fuer die Maus: Bildpunkt -> Stelle auf dem Boden in Hoehe h [x,y] oder null
+ A.toBoden=(X,Y,h)=>{if(!E)return null;const a=(X-W/2)/KS,b=-(Y-H/2)/KS,dx=E[0]*a+E[1]*b-E[2],dy=E[4]*a+E[5]*b-E[6],dz=E[8]*a+E[9]*b-E[10];if(!(dy<-.01))return null;const c=cam3.position,n=(h-c.y)/dy;return n>0?[c.x+dx*n,(c.z+dz*n)/YS]:null};
  A.toScreen=(x,y,z)=>E?ts(x,y,typeof z==='number'?z:hg(x,y)):pj(x,y);
 
  // ---------------------------------------------------------- FARBEN UND FORMEN
@@ -257,7 +259,7 @@ const A3D=(()=>{
   for(let j=0;j<FR.length-1;j++)for(let i=0;i<NA;i++){const a=j*(NA+1)+i,b=a+NA+1;ci.push(a,b,b+1,a,b+1,a+1)}
   cg.setAttribute('position',dy(coneP,3));cg.setAttribute('color',new T.Float32BufferAttribute(cc,4));cg.setIndex(ci);
   cone=new T.Mesh(cg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}));
-  cone.frustumCulled=false;cone.renderOrder=2;cone.userData={NA,FR};scene3.add(cone)}
+  cone.frustumCulled=false;cone.renderOrder=2;cone.userData={NA,FR};scene3.add(cone)}   // Form und Punkte kommen aus STEUER (arena_steuer.js)
  function kill(){release();if(sh){sh.weg.forEach(o=>o.dispose());sh=null}if(!R)return;zaun=null;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();if(tusch)tusch.dispose();if(stufB)stufB.dispose();tusch=stufB=null;R.dispose();gl.remove();R=gl=scene3=null;lkey='';verl=false}
  // Aufraeumen beim Verlassen der Arena: Welt und Texturen freigeben, Canvas verstecken (der Renderer bleibt fuer das naechste Match)
  function release(){A.on=not2=false;ld=null;if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}koP=null;if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
@@ -345,16 +347,17 @@ const A3D=(()=>{
   if(wgrp&&wgrp.userData.kb)KBILD.lebe(wgrp.userData.kb,V,me);
   decM.opacity=.86+.14*Math.sin(tick*.08);
   // Zielkegel vor dem eigenen Helden
-  const Z=STEUER.kegel();cone.visible=!!Z;if(!Z)return;   // nur beim Halten: die Richtung des starken Schlags
-  const rr=Z.r,aim=Z.a,{NA,FR}=cone.userData,mz=gz(me);let o=0;
-  for(let j=0;j<FR.length;j++)for(let i=0;i<=NA;i++){const a=aim+(i/NA-.5)*2*Z.w,x=me.x+Math.cos(a)*rr*FR[j],z=me.y*YS+Math.sin(a)*rr*FR[j];coneP[o++]=x;coneP[o++]=Math.max(mz-LV*.6,hg(x,z/YS))+1.2;coneP[o++]=z}
-  cone.geometry.attributes.position.needsUpdate=true;cone.material.color.set(Z.v>=1?'#ff8a00':'#1f6dff')}
+  const Z=zk=STEUER.kegel();cone.visible=!!Z;if(!Z)return;   // nur beim Zielen: Reichweite und Form der Attacke
+  const{NA,FR}=cone.userData,mz=gz(me),frei=Z.R>0;let o=0;
+  for(let j=0;j<FR.length;j++)for(let i=0;i<=NA;i++){const[x,y]=STEUER.punkt(Z,i/NA,FR[j]);coneP[o++]=x;coneP[o++]=(frei?hg(x,y):Math.max(mz-LV*.6,hg(x,y)))+1.2;coneP[o++]=y*YS}
+  cone.geometry.attributes.position.needsUpdate=true;cone.material.color.set(Z.c)}
+ let zk=null;   // laufende Zielform
 
  // ---------------------------------------------------------- KAMERA
  // Blickrichtung: K3D.view liefert 1 Blau (schaut nach +x), -1 Rot (nach -x), 0 FFA. R = Bild-rechts, T = zur Kamera hin (Welt-X/Z).
  // m0/m1 = Abstand zum Kartenrand quer zum Bild bzw. davor/dahinter
  function setView(v){vw=v;[RX,RZ]=K3D.toWorld(v,1,0);[TX,TZ]=K3D.toWorld(v,0,1)}
- function camUpd(me,dt){const M=K3D.M;me=KAM.zug(MB.blick()||me);let tx=M.w/2,ty=M.h/2,tz=0;
+ function camUpd(me,dt){const M=K3D.M;me=KAM.zug(MB.blick()||STEUER.blick(me));let tx=M.w/2,ty=M.h/2,tz=0;
   if(me&&isFinite(me.x+me.y)){const ax=TX>0?[120,105]:TX<0?[105,120]:[170,170],ay=TZ?[96,84]:[136,136];tx=clamp(me.x-TX*17,ax[0],M.w-ax[1]);ty=clamp(me.y-TZ*14,ay[0],M.h-ay[1]);tz=gz(me)||0}
   let k=camInit?1-Math.exp(-dt*.0077):1;if(Math.abs(tx-fcx)+Math.abs(ty-fcy)>460)k=1;fcx+=(tx-fcx)*k;fcy+=(ty-fcy)*k;fcz+=(tz-fcz)*(k===1?1:k*.6);camInit=true;
   let sx=0,sy=0;if(shake>0){sx=rnd(-shake,shake);sy=rnd(-shake,shake)*.7}
@@ -385,14 +388,18 @@ const A3D=(()=>{
    add('waechter',m,50,50,118,12,()=>{const f=m.f;if(vw){const q=K3D.toView(vw,m.ak?m.tx-m.x:m.f*9,m.ak?(m.ty-m.y)*YS:4)[0];if(q)m.f=q<0?-1:1}try{WAECHTER.hoch(m,1)}finally{m.f=f}})}
   for(const p of V.proj){const t=p.t;
    if(t.startsWith('u_')){const b=AU.box(p),F=b.f*.55+4;if(b.f)add('proj',p,b.f+4,b.f+4,F,F,()=>AU.boden(p),{flat:true});if(!b.h)continue;PC[t]=b.h}
+   if(AA.ist(p)){const b=AA.box(p),e=AA.einschlag(p);if(e)add('proj',{x:e.x,y:e.y},p.r+4,p.r+4,p.r*.55+4,p.r*.55+4,e.f,{flat:true});if(b.f)add('proj',p,b.f+4,b.f+4,b.f*.55+4,b.f*.55+4,()=>AA.boden(p),{flat:true});if(!b.h)continue;PC[t]=b.h}
    if(AGROUND.includes(t)&&!(t==='slam'&&p.age>=40)){const r=p.r||(t==='sanct'?54:t==='thorns'?52:60),c=t==='trap'?[16,16,10,10]:t==='slam'?[38,38,22,22]:t==='sanct'?[r+6,r+6,Math.max(r*.55+6,66),r*.55+6]:t==='thorns'?[r+8,r+8,r*.55+18,r*.55+8]:[r+4,r+4,r*.55+4,r*.55+4];
     add('proj',p,c[0],c[1],c[2],c[3],()=>drawWProj(p),{flat:true})}
    else{const c=t==='slam'?[82,82,100,22]:t==='zbolt'&&p.r>0?[44,44,50,14]:PC[t]||[24,24,44,8];add('proj',p,c[0],c[1],c[2],c[3],()=>{const vx=p.vx,vy=p.vy,fv=vw!==0&&typeof vy==='number'&&typeof vx==='number',o=p.o;if(fv){const q=K3D.toView(vw,vx,vy*YS);p.vx=q[0];p.vy=q[1]*.8}if(t==='hook')p.o=-1;try{drawWProj(p)}finally{if(fv){p.vx=vx;p.vy=vy}if(t==='hook')p.o=o}})}}
+  const zm=STEUER.marke();
   for(const p of V.P)if(p&&!p.gone){const C=lookC(p.ci,p.evo),sc=(C.scale||1)*.82,hw=34+24*sc+(C.wings?14:0),fr=!!me&&(p===me||(V.am!=='ffa'&&p.team===me.team)),al=p.invis>0?(fr?.5:.15):BUSCH.halb(p)?.5:1;
    const it=add('hero',p,hw,hw,26+62*sc,18,faced('h'+p.slot,p,drawWPlayer),{al,fr,sil:al<.3?null:hexRGB(arCol(p)),hh:50*(C.scale||1)*.82})
    if(h3&&it){const t=h3.hero(p,p.x,it.z-LEBEN.tief(p),p.y*YS,head('h'+p.slot,p).a,al,arCol(p));if(t){it.fig=true;it.hh=t*CP+2}}
    if(it&&al===1&&MITTE.an(p)){add('proj',p,20,20,12,12,()=>MITTE.ring(p),{flat:true});add('proj',p,22,22,48,4,()=>MITTE.pfeile(p))}
    if(it&&al===1&&WAECHTER.an(p)){add('proj',p,22,22,14,14,()=>WAECHTER.ring(p),{flat:true});add('proj',p,26,26,36,6,()=>WAECHTER.schild(p))}
+   if(it&&p===zm)add('proj',p,24,24,15,15,()=>STEUER.markeBild(p),{flat:true});
+   if(it&&al===1&&AA.zeichen(p)){add('proj',p,21,21,13,13,()=>AA.amBoden(p),{flat:true});add('proj',p,16,16,24,8,()=>AA.amHeld(p))}
    if(it&&al===1&&KFZ.an(p)){add('proj',p,24,24,15,15,()=>KFZ.boden(p),{flat:true});add('proj',p,44,44,74,12,()=>KFZ.hoch(p))}
    if(it&&al===1&&PASSIV.an(p)){add('proj',p,26,26,15,15,()=>PASSIV.boden(p),{flat:true});add('proj',p,60,60,74,12,()=>PASSIV.hoch(p))}}
   let ai=0;for(const a of V.al){const key='a'+(a.id!=null?a.id:a.kind+(a.o??'')+'_'+ai++);a.kind==='comp'?add('al',a,28,28,46,8,faced(key,a,drawComp)):add('al',a,a.kind==='giant'?44:32,a.kind==='giant'?44:32,a.kind==='giant'?92:66,10,faced(key,a,drawAlly))}
@@ -450,6 +457,7 @@ const A3D=(()=>{
     else if(p.t==='hook'){const o=V.P[p.o];if(o){const a=ts(o.x,o.y,gz(o)),b=ts(p.x,p.y,gz(p));if(a.s&&b.s)for(let i=1;i<9;i++){const u=i/9,ay=a.y-24*a.s,by=b.y-16*b.s;circ(ctx,a.x+(b.x-a.x)*u,ay+(by-ay)*u,1.4*b.s,i%2?'#a0a0a8':'#d0d0d8')}}}}
    for(const p of V.P)if(p&&!p.gone&&!p.down&&(p.drain||p.dr)){const tx=p.drain?p.drx:p.dr[0],ty=p.drain?p.dry:p.dr[1],a=ts(p.x,p.y,gz(p)),b=pj3(tx,ty+20);if(!a.s||!b.s)continue;
     ctx.save();if(sim(p.x+p.f*6,p.y-30,tx,ty,a.x+head('h'+p.slot,p).s*6*a.s,a.y-30*a.s,b.x,b.y-20*b.s))drawDrain(p);ctx.restore()}
+   if(zk){if(zk.R){ctx.save();ctx.globalAlpha=.6;gPoly(zk.p.x,zk.p.y,zk.R,null,zk.c,1.4);ctx.restore()}STEUER.bogen(zk,(x,y,h)=>ts(x,y,hg(x,y)+h))}
    arFX();
    for(const it of L)if(!it.skip&&it.tx.length){const S=it.S;ctx.save();ctx.translate(S.x,S.y);ctx.scale(S.s,S.s);if(it.al<1)ctx.globalAlpha=it.al;for(const t of it.tx)txt(t[0],t[1],t[2],t[3],t[4],t[5],t[6]);ctx.restore()}
    // Aura der 3D-Figuren (bei Tafeln steckt sie in der Zeichnung)

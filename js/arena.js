@@ -142,9 +142,9 @@ function botIn(p){if(Wv.v3)return H3.bot(p);const V=Wv,o={ax:0,ay:0};if(p.down)r
  if(!carrying&&!hilf){const z=MITTE.ziel(p);if(z){gx=z.x;gy=z.y}}   // Kraftfeld in der Mitte (arena_mitte.js)
  const rz=TB.weg(p,A,tg,bd,carrying,z0);if(rz){gx=rz[0];gy=rz[1]}        // Rueckzug, Sammeln, schwer verletzt
  const fight=tg&&(rz?bd<rz[2]:bd<(gx===null?420:75)&&!(carrying&&bd>40));
- if(fight){const reach=CHARS[p.ci].ranged?TB.SCHUSS:CHARS[p.ci].reach*1.05*p.st.range,want=reach*.75;
-  if(!rz){if(bd>want+8){gx=tg.x;gy=tg.y}else{A.st+=.035;gx=p.x+Math.cos(A.st)*24;gy=p.y+Math.sin(A.st*1.3)*24}}
-  TB.hand(p,o,A,tg,bd,reach,!rz)}else A.hl=0;
+ if(fight){const reach=TB.reich(p),want=reach*AH.W[p.ci].ab;
+  if(!rz){if(bd>want+8){gx=tg.x;gy=tg.y}else[gx,gy]=TB.platz(p,A,tg,bd,want)}
+  TB.hand(p,o,A,tg,bd,reach,!rz)}else if(tg&&!carrying)TB.hand(p,o,A,tg,bd,TB.reich(p),false);
  if(gx===null){if(--A.wt<=0||Math.hypot(A.wx-p.x,A.wy-p.y)<20){A.wt=240;const q=arFree();A.wx=q.x;A.wy=q.y}gx=A.wx;gy=A.wy}
  if(p.item&&tg&&bd<170&&Math.random()<.02)o.build=true;
  const dx=gx-p.x,dy=gy-p.y,L=Math.hypot(dx,dy);if(L>6){o.ax=dx/L;o.ay=dy/L}
@@ -173,7 +173,7 @@ function stepArena(){const I=inputsAll();if(exitCheck()){quitToMenu();return}ste
   if(REGEL.basis&&V.am!=='ffa'&&V.frame%30===0&&p.hp<p.maxhp){const B=arBs(p.team);if(Math.hypot(p.x-B.x,p.y-B.y)<56&&!V.prin.some(q=>q.car===p.slot)&&(!V.v3||H3.lvl(p,B.x,B.y))){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.08);ev({k:'heal',x:p.x,y:p.y-30,c:'#7dff9a'})}}}
  if(V.v3)H3.world();else{updTowers();updAllies();updWProj()}arPickups();if(V.am==='ctp'&&V.phase!=='over')arPrincess();V.M=[];
  sendArenaSnap();arCam()}
-function arCam(){const p=KAM.zug(MB.blick()||Wv.P[mySlot()]);if(!p)return;CAM.x+=(clamp(p.x,160,arSz().w-160)-CAM.x)*.12;CAM.y+=(clamp(p.y-14,150,arSz().h-90)-CAM.y)*.12}
+function arCam(){const p=KAM.zug(MB.blick()||STEUER.blick(Wv.P[mySlot()]));if(!p)return;CAM.x+=(clamp(p.x,160,arSz().w-160)-CAM.x)*.12;CAM.y+=(clamp(p.y-14,150,arSz().h-90)-CAM.y)*.12}
 function sendArenaSnap(){const V=Wv;if(NET.role!=='host'||(V.frame%2&&V.phase!=='over'))return;
  sendAll({t:'as',ph:V.phase,pt:V.pt,tm:V.timer,sc:V.score,win:V.win,fh:V.fh,fd:V.feed,b:V.banner,bs:V.bsub,
   P:V.P.map(p=>p&&{ci:p.ci,x:r1(p.x),y:r1(p.y),f:p.f,act:p.act,at:r1(p.at),mk:p.mv?p.mv.kind:0,hp:Math.ceil(p.hp),maxhp:p.maxhp,cd:p.cd,cdm:p.cdm,cd2:p.cd2,cd2m:p.cd2m,dcd:p.dcd,down:p.down,rsp:p.rsp,

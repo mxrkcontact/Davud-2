@@ -194,8 +194,8 @@ const H3D=(()=>{
  // ---------------------------------------------------------- AUFRUFE AUS arena3d.js
  // o: key (Aussehen), C, p (Pose), x,y,z (Welt), a (Blickwinkel), k (Groesse), al, flash, ring (Farbe oder null), sil (Farbe oder null)
  function fig(id,o){const C=o.C,s=slot(id);if(s.ph===undefined)s.ph=pool.size*1.7;if(s.key!==o.key){let g=geos.get(o.key);if(!g){g=build(C);geos.set(o.key,g)}s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=o.key}
-  const k=C.scale*o.k*FS;R.x=o.x;R.y=o.y;R.z=o.z;R.c=Math.cos(o.a);R.s=Math.sin(o.a);R.k=k;const r=pose(s,C,o.p);s.fr=fr;
-  const m=o.al<1?s.matT:s.mat;s.mesh.material=m;if(o.al<1)m.opacity=o.al;if(o.flash)m.emissive.setRGB(.75,.75,.75);else if(o.hell)m.emissive.setRGB(o.hell,o.hell,o.hell);else if(C.glow){const g=col(C.glow);m.emissive.setRGB(g[0]*.14,g[1]*.14,g[2]*.14)}else m.emissive.setRGB(0,0,0);
+  const k=C.scale*o.k*FS*(1+.09*(o.flash||0));R.x=o.x;R.y=o.y;R.z=o.z;R.c=Math.cos(o.a);R.s=Math.sin(o.a);R.k=k;const r=pose(s,C,o.p);s.fr=fr;
+  const m=o.al<1?s.matT:s.mat;s.mesh.material=m;if(o.al<1)m.opacity=o.al;if(o.flash){const f=.5+1.3*o.flash;m.emissive.setRGB(f,f,f)}else if(o.hell)m.emissive.setRGB(o.hell,o.hell,o.hell);else if(C.glow){const g=col(C.glow);m.emissive.setRGB(g[0]*.14,g[1]*.14,g[2]*.14)}else m.emissive.setRGB(0,0,0);
   s.mesh.visible=true;s.mesh.castShadow=qual>0&&o.al>=1;s.mesh.receiveShadow=false;s.sil.visible=!!o.sil;if(o.sil)s.silM.color.set(o.sil);
   s.rnd3.visible=!!o.rand&&o.al>=.5;if(o.rand){s.randM.color.set(o.rand);s.uW.value=(o.rb||1.5)+STRICH*.6}s.kon.visible=o.al>=.9;
   s.ring.visible=!!o.ring;if(o.ring){s.ringM.color.set(o.ring);s.ringM.opacity=.9*Math.min(1,o.al+.1);s.ring.position.set(o.x,o.y+.8,o.z)}
@@ -212,7 +212,7 @@ const H3D=(()=>{
  // Held. Rueckgabe: Hoehe ueber dem Fusspunkt (fuer Name und Balken) oder 0 = bitte Bildtafel
  A.hero=function(p,x,y,z,a,al,tc){if(OFF||bad.has(p.ci))return 0;
   try{const C=lookC(p.ci,p.evo),pf={act:p.down?'ko':p.act,at:p.at,mv:p.mv,ground:true,stunMax:12,dashD:p.dashD||1,ci:p.ci},ps=poseOf(pf),hell=p.inv>0&&!p.down&&al>=1?.2+.15*Math.sin(tick*.55):0;   // Schutz: hell pulsieren statt durchsichtig werden, sonst scheint der farbige Rand durch den Koerper
-   const r=fig('h'+p.slot,{key:p.ci+':'+(p.evo?p.evo.join():''),C,p:ps,x,y,z,a,k:.82,al,hell,flash:p.flash>0,ring:KLAR3.ich(p)?'#ffffff':tc,sil:al<.3||p.down?null:tc,rand:p.down||al<1?null:KLAR3.rand(p),rb:KLAR3.ich(p)?2.9:2.1}),s=r.s,h=r.top;
+   const r=fig('h'+p.slot,{key:p.ci+':'+(p.evo?p.evo.join():''),C,p:ps,x,y,z,a,k:.82,al,hell,flash:p.flash>0?Math.min(1,p.flash/7):0,ring:KLAR3.ich(p)?'#ffffff':tc,sil:al<.3||p.down?null:tc,rand:p.down||al<1?null:KLAR3.rand(p),rb:KLAR3.ich(p)?2.9:2.1}),s=r.s,h=r.top;
    if(p.stun>0&&!p.down){const e=extra(s,'st',sh.star,sh.bas);e.position.set(x,y+h+3,z);e.rotation.y=tick*.12}
    if(p.shield>0&&!p.down){const e=extra(s,'bub',sh.bub,sh.bubM);e.position.set(x,y+h*.5,z);const f=1+.04*Math.sin(tick*.3);e.scale.set(h*.42*f,h*.6*f,h*.42*f)}
    if(!p.down){const ob=vis(p,'orbit')|0,fa=vis(p,'falcon')|0;for(let i=0;i<ob;i++){const t=tick*.08+i*6.2832/ob,e=extra(s,'ob'+i,sh.blade,sh.bas);e.position.set(x+Math.cos(t)*27,y+20,z+Math.sin(t)*27);e.rotation.set(Math.PI/2,0,t)}

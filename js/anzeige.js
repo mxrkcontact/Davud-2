@@ -43,7 +43,7 @@ const ANZ=(()=>{
   if(u<1){ctx.globalAlpha=(1-u)*.8;circ(ctx,x,y,r,'#ffffff');ctx.globalAlpha=1-u;ctx.strokeStyle=c;ctx.lineWidth=3*(1-u)+.5;ctx.beginPath();ctx.arc(x,y,r+u*11,0,T);ctx.stroke()}ctx.restore()}
  const GOLD='#ffd040',HELL='#8fd8ff',DASHC='#9fe8c8',sek=f=>f>0?Math.ceil(f/60):0;
  // Was der eigene Held gerade kann: [Symbol, Ladung, Farbe, Restsekunden, Taste, Name]
- function liste(p){const L=[['s1',1-p.cd/Math.max(1,p.cdm),HELL,sek(p.cd),'H',CHARS[p.ci].sname.toUpperCase()],...(Wv.arena&&!REGEL.zweit?[]:[['s2',1-(p.cd2||0)/Math.max(1,p.cd2m||1),S2[p.ci].c,sek(p.cd2||0),'J',S2[p.ci].n]]),['dash',1-(p.dcd||0)/60,DASHC,0,'LEER','']];
+ function liste(p){const L=[['s1',1-p.cd/Math.max(1,p.cdm),HELL,sek(p.cd),'H',Wv.arena?AH.NAME[p.ci][1]:CHARS[p.ci].sname.toUpperCase()],...(Wv.arena&&!REGEL.zweit?[]:[['s2',1-(p.cd2||0)/Math.max(1,p.cd2m||1),S2[p.ci].c,sek(p.cd2||0),'J',S2[p.ci].n]]),['dash',1-(p.dcd||0)/60,DASHC,0,'LEER','']];
   if(Wv.arena)L.push(['ulti',AU.ladung(p),GOLD,0,'R',AU.U[p.ci].n]);for(const e of L){e[1]=clamp(e[1],0,1);e[6]=blitz(e[0],e[1],e[5],e[2])}return L}
  // Dieselben Symbole auf den Tippknoepfen am Handy: id des Knopfs -> Symbol
  const KN={special:'s1',ult:'s2',ulti:'ulti',dash:'dash'};

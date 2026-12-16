@@ -51,7 +51,7 @@ const K3D=(()=>{
   eggs:[[380,256]],bases:[[84,256],[676,256]],prin:[[112,256],[648,256]],
   ffa:[[60,100],[340,90],[700,100],[700,412],[420,422],[60,412]]},
  // Eiskrone: zugefrorener See mit fester Insel, oben und unten eine hohe Schneebank
- {id:'spiegelsee',n:'SPIEGELSEE',d:'Glattes Eis, schwere Schlaege brechen es auf',nx:38,ny:32,base:0,
+ {id:'spiegelsee',n:'SPIEGELSEE',d:'Glattes Eis, wuchtige Schlaege brechen es auf',nx:38,ny:32,base:0,
   areas:DR([[13,0,12,5,1]]),
   sprung:[[4,9,16,3],[33,9,21,3],[33,22,21,28],[4,22,16,28]],
   ramps:DR([[10,0,3,5,'e',0,1],[25,0,3,5,'w',0,1]]),

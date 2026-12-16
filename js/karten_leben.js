@@ -3,7 +3,7 @@
 // =====================================================================================
 // Atlantis:    fester Takt aus Ebbe und Flut. Bei Flut watet man in den tiefen Wegen langsam, Seetang und Riffe dort fallen weg. Schaden macht das Wasser nie
 // Aschenreich: Foerderbaender schieben Figuren und liegende Kristalle; eine Lore faehrt mit Ansage auf dem Gleis durch die Mitte und stoesst weg (ohne Schaden)
-// Eiskrone:    auf Eis rutscht man; schwere Schlaege, Ultimates und Faesser brechen Platten auf, offenes Wasser bremst und friert wieder zu
+// Eiskrone:    auf Eis rutscht man; wuchtige Attacken, Ultimates und Faesser brechen Platten auf, offenes Wasser bremst und friert wieder zu
 // Totenwald:   im Nebel sieht man Gegner erst aus der Naehe; brennende Laternen zeigen alle, ein Schlag loescht oder entzuendet sie
 // Wv.lb = Zustand der Karte. t = Bilder seit Kampfbeginn (daraus folgen Wasserstand und Lore), pl[i] = Bilder bis Eisplatte i wieder zu ist (0 = fest), la[i] = 1 Laterne brennt
 // Nur der Host rechnet, Gaeste bekommen den Zustand im Schnappschuss (lb). Held: eisx, eisy = Schwung auf dem Eis (Punkte je Bild)
@@ -69,9 +69,8 @@ const LEBEN=(()=>{
   if(m.band){for(const k of V.kl||[])if(!(k.a<26))schiebe(k);for(const k of V.pk)schiebe(k);for(const q of V.prin)if(q.st==='drop')schiebe(q)}
   if(m.gleis){const u=L.t%LT;if(u>=LOS-VOR&&u<LOS&&(u-LOS+VOR)%60===0)ev({k:'sfx',s:'tick'});if(u===LOS){z1('fahrt');ev({k:'sfx',s:'charge'})}rempel()}}
  const e0=arEnemies;arEnemies=function(){if(an())takt();e0()};
- // Wer das Eis bricht: schwere Schlaege vorn am Schlag, Ultimates in ihrem Kreis, Faesser (H3.boom)
- const d0=doStrike;doStrike=function(p,kind){d0(p,kind);if(kind==='heavy'&&an()&&Wv.lb.pl){const C=CHARS[p.ci],r=Math.min(46,C.reach*.8),lad=p.mv&&p.mv.lad||0,a=p.aim;brich(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r/YS,4+lad*34)}};
- const WANN={u_schwert:[42],u_beben:[1,14],u_wogen:[12,38,64],u_blut:[1],u_schnitt:[54],u_hand:[34],u_licht:[26],u_blitz:[14],u_wurz:[36]},BAHN=['u_mond','u_sturm','u_wolf'];
+ // Wer das Eis bricht: Ultimates in ihrem Kreis (hier), Faesser (H3.boom) und die wuchtigen Attacken: Hammer, Axt, Erdriss, Axtsprung, Bomben und Wurzeln (AA.eis in arena_attacken.js)
+ const WANN={u_schwert:[42],u_beben:[1,14],u_wogen:[12,38,64],u_blut:[1],u_hand:[34],u_licht:[26],u_blitz:[14],u_wurz:[36]},BAHN=['u_mond','u_sturm','u_wolf'];
  const w0=updWProj;updWProj=function(){if(!an()||!Wv.lb.pl)return w0();const L=Wv.proj.filter(q=>q.t.startsWith('u_')&&!q.dead).map(q=>[q,q.age]);w0();
   for(const[q,a]of L){if(q.age===a)continue;if(WANN[q.t]&&WANN[q.t].includes(q.age))brich(q.x,q.y,(q.r||30)*.8);else if(BAHN.includes(q.t)&&q.age%8===0)brich(q.x,q.y,q.t==='u_mond'?20:8)}};
  // ---------------------------------------------------------- BOTS

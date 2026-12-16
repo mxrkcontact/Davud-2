@@ -3,7 +3,7 @@
 // sendAll und applyArenaSnap. Ausgeloest wird ueber inp.ulti (Taste R, Touch-Knopf, Bots entscheiden hier selbst).
 // =====================================================================================
 // Felder am Helden: uc Aufladung 0..100, sr Serie ohne Tod, mn/mT Mehrfach-Kill, ast Assists, hb letzte Treffer {slot:Bild},
-//                   br Blutrausch-Bilder, ua laufender Teil (sprung, jagd, schnitt), uS Schaden dieses Einsatzes je Ziel
+//                   br Blutrausch-Bilder, uS Schaden dieses Einsatzes je Ziel
 // Der Tastendruck liegt wie jeder andere im Puffer p.buf (k:'ulti') und wird hier ausgewertet, nicht in updWP selbst.
 // Alles Sichtbare sind Geschosse mit t='u_...': t,x,y,vx,vy,age,r,col,o stehen schon im Schnappschuss, Gaeste sehen also alles.
 const AU=(()=>{
@@ -23,11 +23,11 @@ const AU=(()=>{
  // ---------------------------------------------------------- ZIELEN
  const ok=(p,q)=>!q.down&&!q.gone&&!(q.invis>0)&&(!Wv.v3||hz(q)-hz(p)<=16.5);
  function ziele(p,R){const L=[];for(const q of Wv.P)if(q&&!arFriend(p,q)&&ok(p,q)){const d=dist(p,q);if(d<R)L.push([d,q])}return L.sort((a,b)=>a[0]-b[0]).map(a=>a[1])}
- const winkel=(p,t)=>t?Math.atan2((t.y-p.y)/.8,t.x-p.x):typeof p.aim==='number'?p.aim:p.f>0?0:Math.PI;
+ // Richtung und Stelle kommen aus der Steuerung (von Hand gezogen oder Zielhilfe): p.aim und p.zL, siehe STEUER.ziele in arena_steuer.js
+ const winkel=p=>typeof p.aim==='number'?p.aim:p.f>0?0:Math.PI,ort=p=>AA.punkt(p);
  // Ist von (x,y) aus der Weg um L Punkte in Richtung (ux,uy) frei? 2D: Rand und Saeulen, 3D: Mauern, Felsen und Stufen
  function frei(x,y,ux,uy,L){const A=arSz(),X=x+ux*L,Y=y+uy*L;if(X<14||Y<14||X>A.w-14||Y>A.h-14)return false;
   if(Wv.v3)return H3.los(x,y,K3D.hAt(x,y),X,Y);return!APIL.some(([a,b])=>Math.hypot(a-X,b-Y)<16)}
- function ort(p,R,d){const t=ziele(p,R)[0];if(t)return{x:t.x,y:t.y};const a=winkel(p),ux=Math.cos(a),uy=Math.sin(a)*.8;let x=p.x,y=p.y;for(let s=0;s<d;s+=8){if(!frei(x,y,ux,uy,17))break;x+=ux*8;y+=uy*8}return{x,y}}
  function neu(p,t,x,y,o){const q=Object.assign({t:'u_'+t,x,y,vx:0,vy:0,age:0,r:0,o:p.slot,S:p.uS||(p.uS=[]),hs:[]},o);Wv.proj.push(q);return q}
  // Ein Treffer: nie kritisch, loest keine Extras aus, und je Einsatz hoechstens CAP vom vollen Leben
  function hau(p,q,m,base,o){const S=q.S;if(m.isHero){const st=p.st||{},f=REGEL.schaden*(st.dmg||1)*arKraft(p)*(p.br>0?1.35:1),rest=m.maxhp*CAP-(S[m.slot]||0);base*=.75/REGEL.schaden;if(rest<1)base=.01;else base=Math.min(base,rest/f)}
@@ -38,26 +38,33 @@ const AU=(()=>{
 
  // ---------------------------------------------------------- DIE 12 ULTIMATES (R = Reichweite, in der Bots sie einsetzen)
  const lauf=(p,t,a,v,o)=>neu(p,t,p.x+Math.cos(a)*10,p.y+Math.sin(a)*8,Object.assign({vx:Math.cos(a)*v,vy:Math.sin(a)*v*.8},o));
- function satz(p,ua,R,step){const t=ziele(p,R)[0],a=winkel(p,t),d=t?dist(p,t):R*.6;p.ua=ua;p.rush={t:Math.max(6,Math.ceil(Math.max(0,d-6)/step)),a,hs:[],dmg:0,kb:0,step,w:-999,inv:true};p.act='dash';p.mv=null;p.at=0;p.f=Math.cos(a)>=0?1:-1;p.dashD=1}
- const folge=(p,t,n,R,gap,o)=>{const L=ziele(p,R),F=L.length?null:ort(p,R,90);for(let i=0;i<n;i++){const z=L.length?L[i%L.length]:null,x=z?z.x:F.x+(i-(n-1)/2)*34,y=z?z.y:F.y;neu(p,t,x,y,Object.assign({age:-(L.length?Math.floor(i/L.length):i)*gap,z2:z},o))}};
+ // Brakk: weiter Sprung ueber Mauern. Die Landung zerschlaegt zerstoerbare Mauern im Umkreis
+ function satz(p){const a=ort(p);AA.sprung(p,a.x,a.y,32,86,()=>{p.inv=Math.max(p.inv,8);neu(p,'beben',p.x,p.y,{r:74});if(Wv.v3)for(const w of Wv.wl)if(w.hp>0&&!LEBEN.weg(w)&&w.sg.some(s=>dist(p,s)<74)){w.hp=0;H3.broke(w,p)}})}
+ // Kael: springt fuenfmal von Gegner zu Gegner, zuerst entlang der gezielten Linie
+ function jagd(p){const S=p.uS,L=p.zL||0,a=p.aim,hs=[];let n=0;const C=Math.cos(a),I=Math.sin(a);
+  const wahl=()=>{let b=null,bs=1e9;for(const m of Wv.P){if(!m||!ok(p,m)||m.luft||arFriend(p,m))continue;const dx=m.x-p.x,dy=(m.y-p.y)/.8,d=Math.hypot(dx,dy);if(d>(n?130:AH.W[3].u.r+20))continue;if(!n&&(dx*C+dy*I<-12||Math.abs(dy*C-dx*I)>34))continue;const s=d+hs.filter(h=>h===m).length*200;if(s<bs){bs=s;b=m}}return b};
+  const los=()=>{const m=n<5?wahl():null;if(!m){if(!n){n=9;const R=AH.W[3].u.r;AA.sprung(p,p.x+C*R,p.y+I*R*.8,12,4,()=>{p.inv=Math.max(p.inv,6)})}else p.inv=Math.max(p.inv,10);return}
+   n++;hs.push(m);const w=Math.atan2((m.y-p.y)/.8,m.x-p.x),x0=p.x,y0=p.y;AA.sprung(p,m.x+Math.cos(w)*15,m.y+Math.sin(w)*12,7,6,()=>{const q={x:p.x,y:p.y,S};if(!m.down&&dist(p,m)<46){hau(p,q,m,24,{frz:40,kb:n===5?5:0,sx:x0,sy:y0,col:'#d0a0ff',ur:'u'});ev({k:'slash',x:m.x,y:m.y-20})}ev({k:'puff',x:r1(p.x),y:r1(p.y-14),c:'#5b2a8c',n:8});p.f=m.x>=p.x?1:-1;p.aim=Math.atan2((m.y-p.y)/.8,m.x-p.x);if(Wv.phase==='fight')los()})};los()}
+ // n Einschlaege nacheinander um die gezielte Stelle F: zuerst auf Gegner, die dort im Umkreis R stehen, sonst verteilt
+ const folge=(p,t,n,R,gap,o)=>{const F=ort(p),L=Wv.P.filter(q=>q&&!arFriend(p,q)&&ok(p,q)&&!q.luft&&dist(F,q)<R+9);for(let i=0;i<n;i++){const z=L.length?L[i%L.length]:null,a=i*2.4,x=z?z.x:F.x+(i?Math.cos(a)*R*.6:0),y=z?z.y:F.y+(i?Math.sin(a)*R*.48:0);neu(p,t,x,y,Object.assign({age:-(L.length?Math.floor(i/L.length):i*.5)*gap|0,z2:z},o))}};
  const U=[
-  {n:'FALL DES ORDENS',R:190,f:p=>{const a=ort(p,210,100);neu(p,'schwert',a.x,a.y,{r:48})}},
-  {n:'BERGSTURZ',R:150,weg:1,f:p=>satz(p,'sprung',175,7)},
+  {n:'FALL DES ORDENS',R:190,f:p=>{const a=ort(p);neu(p,'schwert',a.x,a.y,{r:48})}},
+  {n:'BERGSTURZ',R:150,weg:1,f:satz},
   {n:'BLUTRAUSCH',R:85,f:p=>{p.br=300;neu(p,'blut',p.x,p.y,{r:58})}},
-  {n:'TAUSEND SCHNITTE',R:135,weg:1,f:p=>satz(p,'jagd',160,9)},
-  {n:'FENRISKS JAGD',R:210,weg:1,f:p=>{const a=winkel(p,ziele(p,260)[0]);for(const d of[-.4,0,.4])lauf(p,'wolf',a+d,4.6,{r:14})}},
-  {n:'SEELENERNTE',R:200,f:p=>folge(p,'hand',3,230,24,{r:27})},
-  {n:'ROTE MONDSICHEL',R:170,weg:1,f:p=>lauf(p,'mond',winkel(p,ziele(p,240)[0]),5.6,{r:34})},
-  {n:'URTEIL DES HIMMELS',R:210,f:p=>{folge(p,'licht',5,240,24,{r:28});for(const q of Wv.P)if(q&&!q.down&&!q.gone&&arFriend(p,q)&&dist(p,q)<110){q.hp=Math.min(q.maxhp,q.hp+q.maxhp*.15);ev({k:'heal',x:q.x,y:q.y-30,c:'#7dff9a'})}}},
-  {n:'GEWITTERZORN',R:190,f:p=>{const a=ort(p,210,100);neu(p,'wolke',a.x,a.y,{r:88})}},
-  {n:'WURZELGRIFF',R:180,f:p=>{const a=ort(p,200,90);neu(p,'wurz',a.x,a.y,{r:80})}},
-  {n:'STURMSICHEL',R:180,weg:1,f:p=>{const a=winkel(p,ziele(p,240)[0]);for(const d of[-.3,0,.3])lauf(p,'sturm',a+d,7.2,{r:24})}},
+  {n:'TAUSEND SCHNITTE',R:135,weg:1,f:jagd},
+  {n:'FENRISKS JAGD',R:210,weg:1,f:p=>{const a=winkel(p);for(const d of[-.4,0,.4])lauf(p,'wolf',a+d,4.6,{r:14})}},
+  {n:'SEELENERNTE',R:200,f:p=>folge(p,'hand',3,AH.W[5].u.k,24,{r:27})},
+  {n:'ROTE MONDSICHEL',R:170,weg:1,f:p=>lauf(p,'mond',winkel(p),5.6,{r:34})},
+  {n:'URTEIL DES HIMMELS',R:210,f:p=>{folge(p,'licht',5,AH.W[7].u.k,24,{r:28});const F=ort(p);for(const q of Wv.P)if(q&&!q.down&&!q.gone&&arFriend(p,q)&&(dist(p,q)<110||dist(F,q)<90)){q.hp=Math.min(q.maxhp,q.hp+q.maxhp*.15);ev({k:'heal',x:q.x,y:q.y-30,c:'#7dff9a'})}}},
+  {n:'GEWITTERZORN',R:190,f:p=>{const a=ort(p);neu(p,'wolke',a.x,a.y,{r:88})}},
+  {n:'WURZELGRIFF',R:180,f:p=>{const a=ort(p);neu(p,'wurz',a.x,a.y,{r:80})}},
+  {n:'STURMSICHEL',R:180,weg:1,f:p=>{const a=winkel(p);for(const d of[-.3,0,.3])lauf(p,'sturm',a+d,7.2,{r:24})}},
   {n:'BESTIENBEBEN',R:75,f:p=>neu(p,'wogen',p.x,p.y,{r:116})}];
 
- function start(p){const m=getMove(p.ci,'ult'),t=ziele(p,240)[0];m.a=Math.min(m.a,10);m.r=Math.min(m.r,18);p.mv=m;p.act='ult';p.at=0;p.hitC=false;p.aid=(p.aid||0)+1;p.buf=null;
-  if(t){p.aim=winkel(p,t);p.f=t.x>=p.x?1:-1}ev({k:'sfx',s:'magic'});ev({k:'ring',x:p.x,y:p.y,r:34,c:GOLD})}
- function feuer(p){const u=U[p.ci];p.uc=0;p.uS=[];ev({k:'puff',x:p.x,y:p.y-24,c:GOLD,n:18});ev({k:'sfx',s:'ult'});ev({k:'kam',x:r1(p.x),y:r1(p.y),z:1.16,t:42,wer:[p.slot],kl:1});u.f(p)}
- function ende(p){p.ua=null;p.br=0}
+ function start(p){const m=getMove(p.ci,'ult');m.a=Math.min(m.a,10);m.r=Math.min(m.r,18);p.mv=m;p.act='ult';p.at=0;p.hitC=false;p.aid=(p.aid||0)+1;p.buf=null;
+  STEUER.ziele(p,'ulti');ev({k:'sfx',s:'magic'});ev({k:'ring',x:p.x,y:p.y,r:34,c:GOLD})}
+ function feuer(p){const u=U[p.ci];AA.nach(p,'ulti');p.uc=0;p.uS=[];ev({k:'puff',x:p.x,y:p.y-24,c:GOLD,n:18});ev({k:'sfx',s:'ult'});ev({k:'kam',x:r1(p.x),y:r1(p.y),z:1.16,t:42,wer:[p.slot],kl:1});u.f(p)}
+ function ende(p){p.br=0}
  // Bots: nur mit passendem Ziel, freiem Weg und nicht auf fast Besiegte oder gerade Geschuetzte
  function botWill(p){const u=U[p.ci],L=ziele(p,u.R),t=L[0];if(!t||t.inv>15)return false;if(L.length<2&&t.hp<t.maxhp*.2)return false;
   if(u.weg&&Wv.v3&&!H3.los(p.x,p.y,hz(p),t.x,t.y))return false;if(p.ci===2&&p.hp<p.maxhp*.25)return false;return Math.random()<[.02,.035,.05][Wv.df??1]*(L.length>1?2:1)}
@@ -67,15 +74,10 @@ const AU=(()=>{
   if(p.br>0)p.br--;
   // Ohne volle Ladung zaehlt die Taste nicht (sie wuerde sonst einen gemerkten Schlag verdraengen). Waehrend Dash und Sturmlauf bleibt ein Druck gemerkt
   if(inp&&inp.ulti&&!(p.uc>=100))inp.ulti=false;const B=p.buf&&p.buf.k==='ulti'?p.buf:null;if(B&&(p.dash>0||p.rush))B.t=BUFN;
-  const fr=V.phase==='fight'&&p.uc>=100&&!p.ua&&!p.rush&&!(p.dash>0)&&!(p.stp>0)&&!(p.stun>0)&&(!isAtk(p)||(p.act!=='ult'&&p.at>=p.mv.s+p.mv.a));
+  const fr=V.phase==='fight'&&p.uc>=100&&!p.rush&&!(p.dash>0)&&!(p.stp>0)&&!(p.stun>0)&&(!isAtk(p)||(p.act!=='ult'&&p.at>=p.mv.s+p.mv.a));
   if(fr&&(inp&&inp.ulti||B||(p.bot&&botWill(p)))){start(p);if(inp)inp.ulti=false}
-  // Dash: im Ausholen bricht er die Ultimate ab, die Ladung bleibt (sie geht erst mit feuer() weg). Waehrend Sprung und Schnitten ist er gesperrt
-  if(p.ua==='schnitt'){inp={ax:0,ay:0};p.buf=null}
-  if(p.br>0){const s=p.st,a=s.spd,b=s.as,A=s.spd=a*1.3,B=s.as=b*1.35;try{w0(p,inp)}finally{s.spd=s.spd===A?a:s.spd/1.3;s.as=s.as===B?b:s.as/1.35}}else w0(p,inp);
-  if(p.ua==='schnitt'){p.inv=Math.max(p.inv,4);if(!isAtk(p))p.ua=null}
-  else if(p.ua&&!p.rush){const u=p.ua;p.ua=null;
-   if(u==='sprung'){p.inv=Math.max(p.inv,8);neu(p,'beben',p.x,p.y,{r:74})}
-   else if(u==='jagd'){p.ua='schnitt';p.mv=getMove(p.ci,'ult');p.act='ult';p.at=p.mv.s;p.buf=null;neu(p,'schnitt',p.x,p.y,{r:46})}}};
+  // Dash: im Ausholen bricht er die Ultimate ab, die Ladung bleibt (sie geht erst mit feuer() weg)
+  if(p.br>0){const s=p.st,a=s.spd,b=s.as,A=s.spd=a*1.3,B=s.as=b*1.35;try{w0(p,inp)}finally{s.spd=s.spd===A?a:s.spd/1.3;s.as=s.as===B?b:s.as/1.35}}else w0(p,inp)};
  const d0=doStrike;doStrike=function(p,kind){if(kind==='ult'&&Wv&&Wv.arena)return feuer(p);return d0(p,kind)};
 
  // ---------------------------------------------------------- GESCHOSSE
@@ -86,8 +88,6 @@ const AU=(()=>{
    if(k===14){alle(q,q.r+44,m=>{if(!q.hs.includes(m))hau(o,q,m,34,{kb:5,sx:q.x,sy:q.y})});ev({k:'ring',x:q.x,y:q.y,r:q.r+44,c:'#d8a060'})}if(k>44)q.dead=true;return;
   case'u_wogen':for(let i=0;i<3;i++)if(k===12+i*26){const r=[54,86,116][i];alle(q,r,m=>hau(o,q,m,44,{kb:3,frz:40,sx:q.x,sy:q.y}));wumm(q,r,'#c8a070',6)}if(k>92)q.dead=true;return;
   case'u_blut':if(o.down||!(o.br>0)){q.dead=true;return}q.x=o.x;q.y=o.y;if(k===1){alle(q,q.r,m=>hau(o,q,m,24,{kb:6}));wumm(q,q.r,'#ff3040',5)}if(k%40===0)ev({k:'ring',x:q.x,y:q.y,r:20,c:'#ff3040'});return;
-  case'u_schnitt':if(o.down){q.dead=true;return}if(k<=48&&k%6===0){if(alle(q,q.r,m=>hau(o,q,m,11,{frz:40,dt:true,col:'#d0a0ff'})))ev({k:'slash',x:q.x+rnd(-20,20),y:q.y-rnd(10,34)});ev({k:'sfx',s:'dash'})}
-   if(k===54){alle(q,q.r,m=>hau(o,q,m,18,{kb:6,sx:q.x,sy:q.y}));wumm(q,q.r,'#b060ff',5)}if(k>62)q.dead=true;return;
   case'u_wolf':{const v=4.6,t=ziele({x:q.x,y:q.y,team:o.team,slot:o.slot,z:hz(o)},120).find(m=>m!==o&&!q.hs.includes(m));let a=Math.atan2(q.vy/.8,q.vx);if(t){const d=Math.atan2((t.y-q.y)/.8,t.x-q.x)-a;a+=clamp(Math.atan2(Math.sin(d),Math.cos(d)),-.07,.07)}
    q.vx=Math.cos(a)*v;q.vy=Math.sin(a)*v*.8;if(!flug(q))return;alle(q,q.r,m=>{if(q.hs.includes(m))return;q.hs.push(m);if(hau(o,q,m,42,{kb:3,frz:50,sx:q.x-q.vx*3,sy:q.y-q.vy*3}))ev({k:'slash',x:m.x,y:m.y-20})});if(k%7===0)ev({k:'dust',x:q.x,y:q.y,d:q.vx>0?-1:1});if(k>80)aus(q,'#bfe8ff');return}
   case'u_hand':case'u_licht':{const h=q.t==='u_hand',T=h?34:26;if(k<=0){if(q.z2&&!q.z2.down&&!(q.z2.invis>0)){q.x=q.z2.x;q.y=q.z2.y}return}
