@@ -13,7 +13,7 @@
 // Testhilfe: ?v3test=0|1 (Karte) schaltet ein Bot-Match auf 3D, optional &v3world=0..3 und &v3team=1 (Team Rot).
 const A3D=(()=>{
  const SRC='https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';
- const PITCH=52*Math.PI/180,SP=Math.sin(PITCH),CP=Math.cos(PITCH),FOV=26,ZOOM=.8,BOT=-70,LIFT=.8,MAXQ=320;
+ const PITCH=52*Math.PI/180,SP=Math.sin(PITCH),CP=Math.cos(PITCH),FOV=26,ZOOM=.89,BOT=-70,LIFT=.8,MAXQ=320;
  const KS=135/Math.tan(FOV*Math.PI/360),DIST=KS/ZOOM;   // KS/Abstand = Bildschirm-Einheiten je Welt-Einheit
  // ---------------------------------------------------------- AUSSEHEN: Farben, Licht und Material der 3D-Karten, alles hier. Reihenfolge der Welten: Atlantis, Aschenreich, Eiskrone, Totenwald
  const LOOK={

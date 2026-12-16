@@ -6,7 +6,9 @@
 // denselben Posen wie im 2D-Bild. Liefert eine Funktion false, zeichnet arena3d.js die Bildtafel. ?fig=2d = immer Tafeln.
 // Figuren-Raum: x = vorn, y = oben, z = rechte Seite (Waffenhand), Einheit = 1 Figuren-Pixel, Fuesse auf 0.
 const H3D=(()=>{
- const OFF=/[?&]fig=2d/.test(location.search),FS=1.35,WK=1.16,STRICH=1.2;
+ const OFF=/[?&]fig=2d/.test(location.search),FS=1.5,WK=1.16,STRICH=1.2,
+  // Comic-Figur: Kopf, Haende, Waffen und Schild groesser als natuerlich, damit man jeden Helden am Handy an der Form erkennt. Nur Bild: Treffer und Reichweite rechnet das Spiel ohne diese Masse
+  KOPF=1.36,HAND=1.26,WAFFE=[1.26,1.1,1.5],SCHILD=1.2;
  const TOR=0,HED=1,UAR=2,FAR=3,HAR=4,UAL=5,FAL=6,HAL=7,THR=8,SHR=9,FTR=10,THL=11,SHL=12,FTL=13,WPR=14,WPL=15,SHD=16,CAP=17,CP2=18,WGR=19,WGL=20,SKT=21,GND=22,ORB=23,NB=24;
  let T=null,sc=null,qual=1,fr=0,sh=null;const geos=new Map(),pool=new Map(),bad=new Set(),CC={};
  const A={FS,on:!OFF};
@@ -117,7 +119,7 @@ const H3D=(()=>{
   if(C.mark==='halo')for(let i=0;i<12;i++){const a=i/12*6.2832,b=(i+1)/12*6.2832;tube([Math.cos(a)*6,12.5,Math.sin(a)*6],[Math.cos(b)*6,12.5,Math.sin(b)*6],.6,.6,hot(gc,2),4)}
   if(C.mark==='flames')for(let i=-1;i<=1;i++)lathe(i*2.2-1,i,[[5,1.5],[8,1.3],[12-Math.abs(i)*2,.1]],4,hot(i?gc:'#fff2a0',1.8));
   if(C.mark==='eyes')for(const s of[-1,1])tube([5,.4,s*1.8],[1,1.6,s*6],.95,.1,hot(gc,2.4),4);
-  for(let i=0;i<G.p.length/3;i++)if(G.i[i*4]===HED)for(let j=0;j<3;j++)G.p[i*3+j]*=hk*1.12;
+  for(let i=0;i<G.p.length/3;i++)if(G.i[i*4]===HED){for(let j=0;j<3;j++)G.p[i*3+j]*=hk*KOPF;G.p[i*3+1]+=B.hr*(KOPF-1.12)*.7}
   // Waffen: C.wg (Entwicklung) laesst die Klinge leuchten
   const m=c=>C.wg?mixh(c,C.wg,.55).map(v=>v*1.7):col(c),wv=C.weapon==='none'?'none':C.wv||C.weapon,wf=W3[wv]||W3[WAL[wv]]||W3.none;K=WPR;wf(C,m);if(C.weapon==='daggers'||C.weapon==='twin'){K=WPL;wf(C,m)}
   if(C.shield){K=SHD;if(C.shield==='kite'){const P=[[8,-5.4],[8.6,0],[8,5.4],[1.6,6.6],[-5,4],[-10,0],[-5,-4],[1.6,-6.6]];plate(P,1.5,sd(C.col,-.1),sd(C.col,-.25));box(-.9,.9,-7,7.4,1,1.9,C.acc);box(-4.4,4.4,2,3.8,1,1.9,C.acc)}
@@ -128,6 +130,8 @@ const H3D=(()=>{
   if(C.wings)for(const bn of[WGR,WGL]){K=bn;const c0=kit==='seraphine'?'#b9c6ee':C.glow||'#e8eaf4';for(let i=0;i<6;i++){const t=i*4.2,l=20-Math.abs(i-2)*2.6+(i>3?-2:0),y2=t+7+i*1.6;quad([-2-i*.9,t,i*.12],[-2-i*.9,t+5,i*.12],[l,y2+3,i*.25],[l*.82,y2-2,i*.25],col(i%2?c0:sd(c0,kit==='seraphine'?.45:-.14)))}bend([[0,0,0],[-5,10,0],[-6.4,24,0]],1.5,.6,sd(c0,-.08),5)}
   if(C.sigil){K=GND;for(const[r0,r1]of[[11.4,12.3],[16.4,17.5]])for(let i=0;i<20;i++){const a=i/20*6.2832,b=(i+1)/20*6.2832,k=hot(C.sigil,1.6),P=(t,r)=>[Math.cos(t)*r,.9,Math.sin(t)*r];quad(P(b,r1),P(a,r1),P(a,r0),P(b,r0),k)}}
   if(C.orbs){K=ORB;for(let i=0;i<3;i++){const a=i*2.094;ball(Math.cos(a)*15,0,Math.sin(a)*15,2.1,hot(C.orbs,2))}}
+  const GR={[HAR]:[HAND,HAND,HAND],[HAL]:[HAND,HAND,HAND],[WPR]:WAFFE,[WPL]:WAFFE,[SHD]:[SCHILD,SCHILD,SCHILD]};
+  for(let i=0;i<G.p.length;i+=3){const f=GR[G.i[i/3*4]];if(!f)continue;let l=0;for(let j=0;j<3;j++){G.p[i+j]*=f[j];l+=(G.n[i+j]/=f[j])**2}l=Math.sqrt(l)||1;for(let j=0;j<3;j++)G.n[i+j]/=l}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(G.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(G.n,3));g.setAttribute('color',new T.Float32BufferAttribute(G.c,3));
   g.setAttribute('gn',new T.Float32BufferAttribute(glatt(G),3));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(G.i,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(G.w,4));G=null;return g}
  // Normalen aller Dreiecke, die sich am selben Knochen einen Punkt teilen, gemittelt: damit reisst die Kontur an Kanten nicht auf
@@ -138,7 +142,7 @@ const H3D=(()=>{
 
  // ---------------------------------------------------------- FIGUREN-VORRAT
  function shared(){if(sh)return;const ring=new T.BufferGeometry(),rp=[],rc=[],an=(i,r,y=0)=>{const a=i/28*6.2832;return[Math.cos(a)*r,y,Math.sin(a)*r]},v=(p,c,a)=>{rp.push(...p);rc.push(c,c,c,a)};
-  for(let i=0;i<28;i++){if(!qual){v([0,-.25,0],0,.46);v(an(i+1,12.2,-.25),0,.46);v(an(i,12.2,-.25),0,.46)}for(const[j,r]of[[i,12.2],[i+1,12.2],[i+1,14.4],[i,12.2],[i+1,14.4],[i,14.4]])v(an(j,r),1,1)}
+  for(let i=0;i<28;i++){if(!qual){v([0,-.25,0],0,.46);v(an(i+1,13.2,-.25),0,.46);v(an(i,13.2,-.25),0,.46)}for(const[j,r]of[[i,13.2],[i+1,13.2],[i+1,15.6],[i,13.2],[i+1,15.6],[i,15.6]])v(an(j,r),1,1)}
   ring.setAttribute('position',new T.Float32BufferAttribute(rp,3));ring.setAttribute('color',new T.Float32BufferAttribute(rc,4));
   const mk=fn=>{G={p:[],n:[],c:[],i:[],w:[]};K=0;fn();const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(G.p,3));g.setAttribute('color',new T.Float32BufferAttribute(G.c,3));G=null;return g};
   sh={ring,star:mk(()=>{for(let i=0;i<3;i++){const a=i*2.094;ball(Math.cos(a)*8,0,Math.sin(a)*8,1.8,'#ffe060',1.8,1.8,4)}}),bub:new T.IcosahedronGeometry(1,2),
@@ -185,7 +189,7 @@ const H3D=(()=>{
    bk=[nk[0]-Xt[0]*B.sw*.62-Yt[0]*1.4,nk[1]-Xt[1]*B.sw*.62-Yt[1]*1.4,0],d1=dn(a1),d2=dn(a2);axisB(b[CAP],d1,[0,0,1],bk);axisB(b[CP2],d2,[0,0,1],[bk[0]+d1[0]*13,bk[1]+d1[1]*13,0]);
   const sY=low?[-Yt[0],-Yt[1],0]:nrm([-Yt[0]*.5-wd*.18,-1,0]);axisB(b[SKT],sY,[0,0,-1],[hip[0],hip[1]+1,0]);
   const wf=.45+Math.sin(tick*.16+s.ph)*.22+(p.act==='dash'?.4:0);for(const[bn,sg]of[[WGR,1],[WGL,-1]]){const Y=nrm([-.5,Math.sin(wf),sg*Math.cos(wf)]),X=nrm([-.25,-1,sg*.35]),Z=nrm(crs(X,Y));put(b[bn],crs(Y,Z),Y,Z,[nk[0]-Xt[0]*B.sw*.6,nk[1]-2,sg*B.sw*.4])}
-  put(b[GND],[1,0,0],[0,1,0],[0,0,1],[0,0,0]);const oa=tick*.06;put(b[ORB],[Math.cos(oa),0,Math.sin(oa)],[0,1,0],[-Math.sin(oa),0,Math.cos(oa)],[0,26+Math.sin(tick*.08)*2.5,0]);return{top:Math.max(-S.head.y+8,16)}}
+  put(b[GND],[1,0,0],[0,1,0],[0,0,1],[0,0,0]);const oa=tick*.06;put(b[ORB],[Math.cos(oa),0,Math.sin(oa)],[0,1,0],[-Math.sin(oa),0,Math.cos(oa)],[0,26+Math.sin(tick*.08)*2.5,0]);return{top:Math.max(-S.head.y+11,16)}}
 
  // ---------------------------------------------------------- AUFRUFE AUS arena3d.js
  // o: key (Aussehen), C, p (Pose), x,y,z (Welt), a (Blickwinkel), k (Groesse), al, flash, ring (Farbe oder null), sil (Farbe oder null)
@@ -217,7 +221,7 @@ const H3D=(()=>{
  // Prinzessin: steht zu Hause oder am Boden, wird getragen quer ueber der Schulter gehalten
  A.princess=function(q,x,y,z,a){if(OFF||bad.has('pr'))return 0;
   try{const C=PRC[q.t],car=q.st==='carried',ps=poseOf(car?{act:'hit',at:tick%12,ground:false,stunMax:12}:{act:'idle',at:tick,ground:true});
-   return fig('q'+q.t,{key:'pr'+q.t,C,p:ps,x,y:y+(car?26:0),z,a,k:.85,al:1,flash:false,ring:car?null:'#ffb0d8',sil:'#ffb0d8'}).top+(car?26:0)}catch(e){bad.add('pr');console.error('3D-Prinzessin faellt auf die Bildtafel zurueck',e);return 0}};
+   return fig('q'+q.t,{key:'pr'+q.t,C,p:ps,x,y:y+(car?29:0),z,a,k:.85,al:1,flash:false,ring:car?null:'#ffb0d8',sil:'#ffb0d8'}).top+(car?29:0)}catch(e){bad.add('pr');console.error('3D-Prinzessin faellt auf die Bildtafel zurueck',e);return 0}};
  A.release=function(){if(!T)return;for(const s of pool.values()){sc.remove(s.mesh,s.sil,s.rnd3,s.kon,s.ring);for(const k in s.ex)sc.remove(s.ex[k]);s.sk.dispose();for(const m of[s.mat,s.matT,s.silM,s.randM,s.konM,s.ringM])m.dispose()}pool.clear();for(const g of geos.values())g.dispose();geos.clear();
   if(sh){for(const k in sh)sh[k].dispose();sh=null}};
  A.info=()=>({figuren:pool.size,formen:geos.size,tafel:[...bad],dreiecke:[...geos.entries()].map(([k,g])=>k+'='+g.attributes.position.count/3).join(' ')});
