@@ -33,6 +33,4 @@ const KLAR3=(()=>{
  const w0=drawWPlayer;drawWPlayer=function(p){if(!an()||A3D.on||p.down)return w0(p);if(ich(p))scheibe(p.x,p.y);UMRISS.mit(rand(p),()=>w0(p),ich(p)?2.4:1.7)};
  // Der eigene Held steht auf einer hellen Scheibe mit weissem, atmendem Ring
  function scheibe(x,y){const r=17+Math.sin(tick*.1)*.8;ctx.save();ctx.beginPath();ctx.ellipse(x,y,r,r*.5,0,0,7);ctx.fillStyle='rgba(31,109,255,.45)';ctx.fill();ctx.lineWidth=3.4;ctx.strokeStyle='#0b2a66';ctx.stroke();ctx.lineWidth=1.8;ctx.strokeStyle='#ffffff';ctx.stroke();ctx.restore()}
- // ---------------------------------------------------------- BODEN je Welt: hell und ruhig. a, b = die zwei leisen Plattenfarben, w = Waende in 3D (null = Weltfarbe)
- const BODEN=[{a:'#a9d3cd',b:'#a0cbc6',w:null},{a:'#ddb48f',b:'#d5ab86',w:'#5a382c'},{a:'#d3e6f2',b:'#c9dfed',w:'#4f86b4'},{a:'#b3cc84',b:'#aac47b',w:'#54402c'}];
- return{an,frisch,tasten,rand,ich,BODEN}})();
+ return{an,frisch,tasten,rand,ich}})();

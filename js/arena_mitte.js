@@ -9,10 +9,10 @@ const MITTE=(()=>{
  const EVERY=3600,VOR=300,LIFE=1500,CAPT=120,BUFF=1200,R=36,HZ=16.5,DMG=1.2,SPD=1.1,C='#40f0d0',E=.55,TAU=Math.PI*2;
  // Moegliche Plaetze je Karte, abwechselnd benutzt. Alle liegen gleich weit von beiden Basen und neben den festen Ei-Plaetzen:
  // Tempelhof auf dem oberen Plateau, Aschenschmiede auf dem Steg ueber der Grube
- const ORT={'2d':[[350,230],[350,190],[350,270]],tempel:[[380,256]],schmiede:[[380,256]]};
+ const ORT=[[350,230],[350,190],[350,270]];   // 2D; in 3D gilt K3D.M.mitte
  const hz=p=>typeof p.z==='number'?p.z:K3D.hAt(p.x,p.y),seite=p=>Wv.am==='ffa'?p.slot:p.team,farbe=t=>Wv.am==='ffa'?FFAC[t]:TCOL[t];
  const drin=(p,m)=>!!p&&!p.down&&!p.gone&&dist(p,m)<=R&&(!Wv.v3||Math.abs(hz(p)-K3D.hAt(m.x,m.y))<=HZ);
- function platz(){const V=Wv,L=ORT[V.v3?K3D.M.id:'2d']||ORT['2d'],n=V.mn=(V.mn||0)+1,nah=(o,d)=>q=>Math.hypot(o.x-q[0],(o.y-q[1])*1.25)<d;
+ function platz(){const V=Wv,L=V.v3?[K3D.M.mitte]:ORT,n=V.mn=(V.mn||0)+1,nah=(o,d)=>q=>Math.hypot(o.x-q[0],(o.y-q[1])*1.25)<d;
   for(let i=0;i<L.length;i++){const q=L[(n-1+i)%L.length];if(V.pk.some(k=>nah(k,R+22)(q))||V.prin.some(k=>k.st!=='carried'&&nah(k,R+10)(q)))continue;return q}return L[(n-1)%L.length]}
  function takt(){const V=Wv;if(!REGEL.kraftfeld)return;if(V.phase!=='fight'){if(V.phase==='over')V.mi=null;return}
   for(const p of V.P)if(p&&p.mb>0)p.mb--;

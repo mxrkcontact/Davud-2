@@ -6,7 +6,7 @@
 // Held: kr = getragene Kristalle. V.score wird in jedem Bild daraus gezaehlt, deshalb stimmen Anzeige und Sieg immer ueberein
 const KRI=(()=>{
  const ZIEL=10,HALT=15*60,ALLE=410,MAX=14,FLUG=26,NAH=19,C='#ff5ad0',CD='#a81c84',CH='#ffd0f4',TAU=Math.PI*2,r1_=v=>Math.round(v*10)/10;
- const an=()=>!!(Wv&&Wv.arena&&Wv.am==='kri'),mitte=()=>{const M=arSz();return{x:M.w/2,y:M.h/2}},lebt=q=>q&&!q.down&&!q.gone;
+ const an=()=>!!(Wv&&Wv.arena&&Wv.am==='kri'),mitte=()=>{if(Wv.v3){const[x,y]=K3D.M.mitte;return{x,y}}const M=arSz();return{x:M.w/2,y:M.h/2}},lebt=q=>q&&!q.down&&!q.gone;
  const frei=(x0,y0,x,y)=>{const V=Wv,M=arSz();if(x<40||y<44||x>M.w-40||y>M.h-34)return false;if(V.v3)return H3.walk(x0,y0,K3D.hAt(x0,y0),x,y,10);
   return APIL.every(q=>Math.hypot(q[0]-x,q[1]-y)>30)&&V.cr.every(c=>c.hp<=0||Math.hypot(c.x-x,c.y-y)>28)};
  // Kristall von x0,y0 an einen freien Platz im Abstand r0 bis r1 springen lassen

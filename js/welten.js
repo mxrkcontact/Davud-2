@@ -373,7 +373,7 @@ const wandX=(wd,w)=>{const L=[],n=Math.round(w/(wd===3?170:150));for(let i=0;i<n
 // Bilder der Welt anlegen (beim ersten Bild eines Kampfes oder wenn Welt oder Groesse wechseln), die alten werden frei
 function arenaBilder(wd,w,h){const k=wd+'|'+w;if(A2.k===k)return A2;for(const q of['boden','uml','wand'])if(A2[q])A2[q].width=A2[q].height=0;A2.k=k;A2.t={};const s=HDL>2?2:1.5;
  A2.s=s;A2.boden=flaeche(w+12,h+12,s,g=>{g.translate(6,6);ABODEN[wd](g,w,h,KU.rng(71+wd));if(h<640){g.save();g.translate(w/2,h/2);g.scale(.84,.67);g.globalAlpha=.42;ZEICHEN[wd](g);g.restore()}
-  g.globalAlpha=.84;g.fillStyle=KLAR3.BODEN[wd].a;g.fillRect(-6,-6,w+12,h+12);g.globalAlpha=1});   // Muster nur noch leise unter der hellen Flaeche
+  g.globalAlpha=.84;g.fillStyle=A3D.LOOK.boden[wd].a;g.fillRect(-6,-6,w+12,h+12);g.globalAlpha=1});   // Muster nur noch leise unter der hellen Flaeche
  A2.uml=flaeche(w+2*UMX,h+UMY,.6,g=>AUML[wd](g,w+2*UMX,h+UMY,KU.rng(83+wd)));A2.wand=flaeche(w,A2R+8,s,g=>{g.translate(0,A2R);AWAND[wd](g,w,KU.rng(97+wd))});return A2}
 // Bild t (Ursprung x0/y0 in Spiel-Einheiten, s Pixel je Einheit) in Streifen ab Bildzeile Y0 zeichnen; a..b = Ausschnitt in Spiel-x
 function streifen(t,s,x0,y0,Y0,n,a,b){const st=n*Math.max(1,Math.round(HD.sy))/HD.sy,q=CAM.y+AD0,f=1/(AFY-AHZ),th=t.height/s;

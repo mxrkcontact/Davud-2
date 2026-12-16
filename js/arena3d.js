@@ -15,8 +15,17 @@ const A3D=(()=>{
  const SRC='https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';
  const PITCH=52*Math.PI/180,SP=Math.sin(PITCH),CP=Math.cos(PITCH),FOV=26,ZOOM=.8,BOT=-70,LIFT=.8,MAXQ=320;
  const KS=135/Math.tan(FOV*Math.PI/360),DIST=KS/ZOOM;   // KS/Abstand = Bildschirm-Einheiten je Welt-Einheit
- const ACC=['#5fe8ff','#ff7a20','#bfefff','#9ae04a'],SUNC=['#e4f6ff','#ffd8b0','#f0f8ff','#e0f4d0'];
- const A={ok:false,on:false,ms:0,dt:0,prof:[0,0,0,0]};   // prof: Welt/Kamera, Atlas, Rendern, Anzeige+HUD (ms, geglaettet)
+ // ---------------------------------------------------------- AUSSEHEN: Farben, Licht und Material der 3D-Karten, alles hier. Reihenfolge der Welten: Atlantis, Aschenreich, Eiskrone, Totenwald
+ const LOOK={
+  // Boden hell und ruhig: a, b = die zwei leisen Plattenfarben, w = Waende (null = Weltfarbe). a gilt auch fuer den 2D-Boden (welten.js)
+  boden:[{a:'#a9d3cd',b:'#a0cbc6',w:null},{a:'#ddb48f',b:'#d5ab86',w:'#5a382c'},{a:'#d3e6f2',b:'#c9dfed',w:'#4f86b4'},{a:'#b3cc84',b:'#aac47b',w:'#54402c'}],
+  acc:['#5fe8ff','#ff7a20','#bfefff','#9ae04a'],            // Leuchtfarbe je Welt
+  sonne:['#e4f6ff','#ffd8b0','#f0f8ff','#e0f4d0'],          // Sonnenfarbe je Welt
+  hell:[[.86,.86,.86,1.075],[.8,.8,.8,1]],                  // Bodenhelligkeit [Grafik NIEDRIG, HOCH][Welt], gleicht das Licht aus
+  licht:[[2.15,2.3],[1.9,2.7]],                             // [Grafik NIEDRIG, HOCH]: [Grundlicht, Sonne]
+  stoff:()=>new T.MeshLambertMaterial({vertexColors:true})}; // Material von Boden, Waenden, Mauern und Kisten
+ const ACC=LOOK.acc,SUNC=LOOK.sonne;
+ const A={LOOK,ok:false,on:false,ms:0,dt:0,prof:[0,0,0,0]};   // prof: Welt/Kamera, Atlas, Rendern, Anzeige+HUD (ms, geglaettet)
  let T=null,st=0,hooked=false,R=null,gl=null,rq=-1,scene3=null,cam3=null,sun=null,hemi=null,
   wgrp=null,wsig='',pgrp=null,psig='',decM=null,tex=null,texKey='',bbGeo=null,bbP,bbU,bbC,matBB=null,matSil=null,
   cone=null,coneP=null,lkey='',E=null,vw=0,RX=1,RZ=0,TX=0,TZ=1,fcx=0,fcy=0,fcz=0,camInit=false,lastT=0,erred=false,
@@ -241,7 +250,7 @@ const A3D=(()=>{
  // Generator: gibt nach jedem Stueck ab, damit der Aufbau ueber mehrere Bilder laufen kann
  function* buildWorld(V,q){if(wgrp){freeGrp(wgrp);wgrp.userData.mats.forEach(m=>m.dispose());wgrp=null}
   const M=K3D.M,wd=clamp(V.world|0,0,3),P=AP[wd],nx=M.nx,ny=M.ny,CX=K3D.CX,CZ=K3D.CY*YS,WX=M.w,WZ=M.h*YS;
-  const HB=KLAR3.BODEN[wd],HE=(q?.8:.86)*(wd===3?1.25:1),TC=[mul(colL(HB.a),HE),mul(colL(HB.b),HE)],WC=colL(HB.w||P.w),TW=mul([1,1,1],HE),WD=colL(P.wd),TR=colL(P.tr),OUTC=colL(P.out),AC=colL(ACC[wd]),ABY=wd===2?colL('#4a7698'):mul(mixc(OUTC,AC,.1),wd===3?.5:1);
+  const HB=LOOK.boden[wd],HE=LOOK.hell[q?1:0][wd],TC=[mul(colL(HB.a),HE),mul(colL(HB.b),HE)],WC=colL(HB.w||P.w),TW=mul([1,1,1],HE),WD=colL(P.wd),TR=colL(P.tr),OUTC=colL(P.out),AC=colL(ACC[wd]),ABY=wd===2?colL('#4a7698'):mul(mixc(OUTC,AC,.1),wd===3?.5:1);
   // Boden (TC, TW) hell und ruhig, Waende und Klippen deutlich dunkler: so heben sich Figuren und Hindernisse ab. HE gleicht das Licht aus
   const B=mkB(),G=mkB(),D=mkB(1),LB=mkL(),DU=mkB(1),seed=(M.i*7+wd*13+3)|0;let rs=0;const rng=()=>hs(seed,++rs),lvl=(cx,cy)=>cx<0||cy<0||cx>=nx||cy>=ny?null:M.lv[cy*nx+cx];
   const CL=mixc(WD,WC,.8),CLB=mixc(WD,WC,.25);
@@ -281,7 +290,7 @@ const A3D=(()=>{
   // Umgebung im Abgrund mit bewegten Teilen (LB) und Nebel (DU)
   yield* umland(B,G,LB,DU,wd,q,rng,{ABY,AC,WC,WD,TR});yield;
   // Grund des Abgrunds
-  const g=new T.Group(),lam=new T.MeshLambertMaterial({vertexColors:true}),bas=new T.MeshBasicMaterial({vertexColors:true}),aby=new T.MeshBasicMaterial({color:new T.Color(ABY[0],ABY[1],ABY[2])});
+  const g=new T.Group(),lam=LOOK.stoff(),bas=new T.MeshBasicMaterial({vertexColors:true}),aby=new T.MeshBasicMaterial({color:new T.Color(ABY[0],ABY[1],ABY[2])});
   const mB=mesh(B,lam);yield;const mG=mesh(G,bas),mD=mesh(D,decM),pl=new T.Mesh(new T.PlaneGeometry(9000,9000),aby);pl.rotation.x=-Math.PI/2;pl.position.set(WX/2,BOT,WZ/2);
   if(mB){mB.castShadow=mB.receiveShadow=q>0;g.add(mB)}if(mG)g.add(mG);if(mD){mD.renderOrder=1;g.add(mD)}g.add(pl);g.userData={mats:[lam,bas,aby],bas};const bg=new T.Color(ABY[0],ABY[1],ABY[2]),Ud=g.userData;
   if(LB.p.length){const m=lebMat();m.uniforms.uF.value.copy(bg);m.uniforms.uN.value.set(DIST+260,DIST+1150);Ud.leb=m;Ud.mats.push(m);g.add(lebNetz(LB,m))}
@@ -289,11 +298,11 @@ const A3D=(()=>{
   {const o=teilchen(wd,q,rng);Ud.par=o.material;Ud.mats.push(o.material);g.add(o)}
   {const b=Ud.bu=BUSCH.netze({T,mkB,prism,an,mesh,colL,hg,hs,YS},wd,q);Ud.mats.push(b.voll,b.klar);for(const[m]of b.L)g.add(m)}scene3.add(g);wgrp=g;
   scene3.background=bg;scene3.fog=new T.Fog(bg,DIST+260,DIST+1150);
-  {const hc=mixc([1,1,1],WC,.3);hemi.color.setRGB(hc[0],hc[1],hc[2])}hemi.groundColor.setRGB(OUTC[0]*3+.02,OUTC[1]*3+.02,OUTC[2]*3+.02);hemi.intensity=q?1.9:2.15;
-  sun.color.set(SUNC[wd]);sun.intensity=q?2.7:2.3}
+  {const hc=mixc([1,1,1],WC,.3);hemi.color.setRGB(hc[0],hc[1],hc[2])}hemi.groundColor.setRGB(OUTC[0]*3+.02,OUTC[1]*3+.02,OUTC[2]*3+.02);hemi.intensity=LOOK.licht[q?1:0][0];
+  sun.color.set(SUNC[wd]);sun.intensity=LOOK.licht[q?1:0][1]}
  // Kisten, zerstoerbare Mauern, Faesser: nur neu bauen, wenn sich ihr Zustand aendert
  function buildProps(V,q){if(pgrp){freeGrp(pgrp);pgrp.userData.mats.forEach(m=>m.dispose())}
-  const wd=clamp(V.world|0,0,3),P=AP[wd],B=mkB(),D=mkB(1),WH=[1,1,1],MC=mul(mixc(colL(KLAR3.BODEN[wd].w||P.w),colL('#c8b890'),.3),.8),blob=(x,g,z,r)=>{if(!q)for(let i=0;i<10;i++){const a0=i/10*6.2832,a1=(i+1)/10*6.2832;quad(D,[x,g+.5,z],[x+Math.cos(a1)*r,g+.5,z+Math.sin(a1)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[0,0,0,.3])}};
+  const wd=clamp(V.world|0,0,3),P=AP[wd],B=mkB(),D=mkB(1),WH=[1,1,1],MC=mul(mixc(colL(LOOK.boden[wd].w||P.w),colL('#c8b890'),.3),.8),blob=(x,g,z,r)=>{if(!q)for(let i=0;i<10;i++){const a0=i/10*6.2832,a1=(i+1)/10*6.2832;quad(D,[x,g+.5,z],[x+Math.cos(a1)*r,g+.5,z+Math.sin(a1)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[0,0,0,.3])}};
   for(const c of V.cr)if(c.hp>0){const g=hg(c.x,c.y),z=c.y*YS,lo=c.hp<c.maxhp*.5,fl=c.flash>0,tp=fl?WH:colL(lo?'#8a5a2a':'#b07a40'),sd=fl?WH:colL(lo?'#6a4018':'#8a5a2a'),fr=fl?WH:colL(['#b08a3a','#5e463a','#5c7c98','#4a3824'][wd]);
    box(B,c.x-11,c.x+11,g,g+18,z-11,z+11,tp,sd,mul(sd,.8));box(B,c.x-11.7,c.x+11.7,g+15.4,g+18.3,z-11.7,z+11.7,fr,fr);box(B,c.x-11.7,c.x+11.7,g,g+2.6,z-11.7,z+11.7,fr,fr);if(!fl){if(wd!==2)box(B,c.x-9.4,c.x+9.4,g+18.3,g+18.9,z-9.4,z+9.4,tp,tp);if(wd===0){box(B,c.x-3,c.x+3,g+6,g+13,z-12.2,z+12.2,colL('#e8c868'),fr);prism(B,c.x+8,z+8,g+18,g+25,1.8,.5,5,colL('#d05a7a'),colL('#f0a0b4'))}else if(wd===1){for(const a of[-9.5,9.5])box(B,c.x+a-1.8,c.x+a+1.8,g,g+18.6,z-11.9,z+11.9,fr,fr);box(B,c.x-4,c.x+4,g+8,g+10,z-11.6,z+11.6,colL('#ff8a30'),colL('#e0601c'))}else if(wd===2){box(B,c.x-12,c.x+12,g+18.2,g+20.6,z-12,z+12,[.78,.88,.97],colL('#b4d4e6'));box(B,c.x-7,c.x+5,g+20.5,g+22,z-8,z+7,[.86,.94,1],[.78,.88,.97])}else{box(B,c.x-12,c.x+3,g+18.2,g+19.8,z-12,z-2,colL('#5c8a34'),colL('#3c5a20'));box(B,c.x-12.2,c.x-7,g+4,g+19,z+6,z+12.2,colL('#4d7a2a'),colL('#3c5a20'))}}blob(c.x+3,g,z+2,17)}
   for(const w of V.wl||[]){const g=hg(w.x,w.y),fr=w.hp/(w.maxhp||1),sg=w.hp<=0?0:fr>.66?3:fr>.33?2:1,x0=w.x-w.w/2,z0=(w.y-w.h/2)*YS,wx=w.w,wz=w.h*YS,ht=w.ht||26,id=w.id|0;
@@ -305,7 +314,7 @@ const A3D=(()=>{
    if(!q)quad(D,[x0-4,g+.5,z0+wz+5],[x0+wx+4,g+.5,z0+wz+5],[x0+wx+4,g+.5,z0-3],[x0-4,g+.5,z0-3],[0,0,0,.25])}
   for(const b of V.bar||[])if(b.hp>0){const g=hg(b.x,b.y),z=b.y*YS,fl=b.flash>0,c=fl?WH:colL('#7a4426'),m=colL('#2c2c34'),w=colL('#d03018');
    prism(B,b.x,z,g,g+20,8,7.2,8,mul(c,.8),c,.39,mul(c,.7));prism(B,b.x,z,g+3,g+5.5,8.7,8.6,8,m,m,.39);prism(B,b.x,z,g+14,g+16.5,8.3,8.2,8,m,m,.39);prism(B,b.x,z,g+8,g+11.5,8.6,8.5,8,w,w,.39);prism(B,b.x,z,g+20,g+20.8,3,2.6,6,colL('#ffb040'),colL('#ffb040'));blob(b.x+2,g,z+2,13)}
-  const g=new T.Group(),lam=new T.MeshLambertMaterial({vertexColors:true}),mB=mesh(B,lam),mD=mesh(D,decM);if(mB){mB.castShadow=mB.receiveShadow=q>0;g.add(mB)}if(mD){mD.renderOrder=1;g.add(mD)}g.userData.mats=[lam];scene3.add(g);pgrp=g}
+  const g=new T.Group(),lam=LOOK.stoff(),mB=mesh(B,lam),mD=mesh(D,decM);if(mB){mB.castShadow=mB.receiveShadow=q>0;g.add(mB)}if(mD){mD.renderOrder=1;g.add(mD)}g.userData.mats=[lam];scene3.add(g);pgrp=g}
  function dyn(V,q,me){let s='';for(const c of V.cr){s+=c.hp>0?(c.hp<c.maxhp*.5?'b':'a')+(c.flash>0?'f':''):'0';if(c.flash>0)c.flash--}s+='|';
   for(const w of V.wl||[]){const fr=w.hp/(w.maxhp||1);s+=(w.hp<=0?0:fr>.66?3:fr>.33?2:1)+(w.flash>0?'f':'');if(w.flash>0)w.flash--}s+='|';
   for(const b of V.bar||[]){s+=b.hp>0?(b.flash>0?'f':'1'):'0';if(b.flash>0)b.flash--}
@@ -460,7 +469,7 @@ const A3D=(()=>{
  function* shader(q,pr){const Z=sh={offen:0,weg:[],nach:90},dep=Z.weg,seen=new Set(),B0=mkB(),D0=mkB(1),ab=()=>{Z.offen--},vor=o=>{Z.offen++;R.compileAsync(o,cam3,scene3).then(ab,ab)},all=[];
   if(!scene3.fog)scene3.fog=new T.Fog(0,DIST+260,DIST+1150);   // gehoert zu den Shader-Einstellungen; die Farbe setzt buildWorld
   quad(B0,[0,0,0],[1,0,0],[1,1,0],[0,1,0],[1,1,1]);quad(D0,[0,0,0],[1,0,0],[1,1,0],[0,1,0],[1,1,1,1]);
-  for(const m of[new T.MeshLambertMaterial({vertexColors:true}),new T.MeshBasicMaterial({vertexColors:true}),new T.MeshBasicMaterial(),lebMat(),parMat()]){const o=mesh(B0,m);all.push(o);dep.push(m,o.geometry)}   // Stellvertreter fuer die Welt
+  for(const m of[LOOK.stoff(),new T.MeshBasicMaterial({vertexColors:true}),new T.MeshBasicMaterial(),lebMat(),parMat()]){const o=mesh(B0,m);all.push(o);dep.push(m,o.geometry)}   // Stellvertreter fuer die Welt
   const welt=all[0],D1=mesh(D0,decM),D2=mesh(D0,dunMat());dep.push(D1.geometry,D2.geometry,D2.material);all.push(D2);scene3.traverse(o=>{if(o.isMesh)all.push(o)});
   for(const o of all.concat(D1,pr)){const k=o.material.uuid;if(seen.has(k))continue;seen.add(k);vor(o);yield}
   // Die zwei Schatten-Shader (Welt, Figuren) legt Three.js sonst erst beim ersten Zeichnen an: gleiche Einstellungen nachstellen

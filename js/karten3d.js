@@ -15,6 +15,7 @@
 //  M.mauern  [{x,y,w,h,ht}]   zerstoerbare Mauern (Startzustand; der Spielstand liegt in Wv.wl)
 //  M.crates, M.barrels, M.eggs, M.ffa   [[x,y],...]   Kisten, Faesser, Ei-Plaetze, FFA-Startpunkte
 //  M.bush [{x0,y0,x1,y1},...]   Buesche (Regeln und Bild: arena_busch.js)
+//  M.mitte [x,y]  Kartenmitte: hier springen die Kristalle heraus (ohne Angabe in RAW: genau die Mitte)
 //  M.base [{x,y},{x,y}]  Basen Blau/Rot     M.prin [[x,y],[x,y]]  Heimplatz der Prinzessinnen
 const K3D=(()=>{
  const CX=20,CY=16,LV=32,YS=1.25,WH=44,MH=26;
@@ -49,7 +50,7 @@ const K3D=(()=>{
   const box=ht=>([x,y,w,h])=>({x:(x+w/2)*CX,y:(y+h/2)*CY,w:w*CX,h:h*CY,ht});
   for(const[x,y,w,h]of R.walls)each(x,y,w,h,k=>sol[k]=1);
   return{i,id:R.id,n:R.n,d:R.d,w:nx*CX,h:ny*CY,nx,ny,lv,rp,sol,ramps,walls:R.walls.map(box(WH)),mauern:R.mauern.map(box(MH)),
-   bush:R.bush.map(([x,y,w,h])=>({x0:x*CX,y0:y*CY,x1:(x+w)*CX,y1:(y+h)*CY})),crates:R.crates.map(cc),barrels:R.barrels.map(cc),eggs:R.eggs,ffa:R.ffa,base:R.bases.map(([x,y])=>({x,y})),prin:R.prin}}
+   bush:R.bush.map(([x,y,w,h])=>({x0:x*CX,y0:y*CY,x1:(x+w)*CX,y1:(y+h)*CY})),crates:R.crates.map(cc),barrels:R.barrels.map(cc),eggs:R.eggs,mitte:R.mitte||[nx*CX/2,ny*CY/2],ffa:R.ffa,base:R.bases.map(([x,y])=>({x,y})),prin:R.prin}}
  const cl=(v,a,b)=>v<a?a:v>b?b:v;
  const K={CX,CY,LV,YS,M:null,
   // Freigabe-Schalter: solange false, ist der 3D-Modus nur mit ?3d=1 in der Adresse waehlbar (fuer sichere Zwischenstaende)

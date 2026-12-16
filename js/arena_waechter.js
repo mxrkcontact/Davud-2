@@ -14,7 +14,7 @@ const WAECHTER=(()=>{
  const ZYK=3600,ERST=900,SPAET=1950,VOR=300,WEG=3240,C='#ffb84a',CS='#ffd98a',E=.55,TAU=Math.PI*2;
  const HP=560,SEH=150,A=[null,{r:66,w:52,d:24,n:30},{r:36,w:50,d:20,n:26}],PAUSE=46;                       // Angriffe: Radius, Vorwarnung, Schaden, Nachlauf
  const SEG={t:840,je:100,min:420,max:1500,s:.15,js:.05,ms:.45,heil:.012},ZORN=.15;                                             // Segen: Dauer, je Punkt Rueckstand, mindestens, hoechstens; Schutz ebenso; Heilung je Sekunde. ZORN: so viel mehr Schaden am Waechter je Punkt Rueckstand
- const ORT={'2d':[350,230],tempel:[380,256],schmiede:[380,256]};
+ const ORT=[350,230];   // 2D; in 3D gilt K3D.M.mitte
  const hz=p=>typeof p.z==='number'?p.z:Wv.v3?K3D.hAt(p.x,p.y):0,eben=(p,w)=>!Wv.v3||Math.abs(hz(p)-w.gz)<=16.5;
  const lebt=p=>p&&!p.down&&!p.gone,wach=()=>Wv&&Wv.wa&&Wv.wa.da===1?Wv.wa:null,in_=(p,x,y,r)=>Math.hypot(p.x-x,(p.y-y)/.8)<=r+5;
  const rueck=t=>{const V=Wv,d=V.score[1-t]-V.score[t];return V.am==='ctp'?d*3:d};                           // Rueckstand von Team t in Kills (ein Prinzessin-Punkt zaehlt wie drei)
@@ -22,7 +22,7 @@ const WAECHTER=(()=>{
  function takt(){const V=Wv;if(!REGEL.waechter||V.am==='ffa')return;for(const p of V.P)if(p&&p.ws>0){p.ws--;if(!p.down&&p.ws%30===0&&p.hp<p.maxhp){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*SEG.heil*.5*(1+p.wq));if(p.ws%60===0)ev({k:'heal',x:p.x,y:p.y-30,c:C})}}
   const w=V.wa;if(V.phase!=='fight'){if(w&&w.da===1){w.ak=0;w.k=0}return}
   const c=(V.mt||0)%ZYK,n=V.mt<ZYK?ERST:SPAET;
-  if(!w){if(c===n&&V.timer>VOR+900){const q=ORT[V.v3?K3D.M.id:'2d']||ORT['2d'],g=V.v3?K3D.hAt(q[0],q[1]):0;V.wa={t:'waechter',rt:VOR,x:q[0],y:q[1],gz:g,z:g,da:0,hp:1,maxhp:1,f:1,ak:0,k:0,tx:0,ty:0,cd:60,flash:0};
+  if(!w){if(c===n&&V.timer>VOR+900){const q=V.v3?K3D.M.mitte:ORT,g=V.v3?K3D.hAt(q[0],q[1]):0;V.wa={t:'waechter',rt:VOR,x:q[0],y:q[1],gz:g,z:g,da:0,hp:1,maxhp:1,f:1,ak:0,k:0,tx:0,ty:0,cd:60,flash:0};
     AU.ansage('DER WAECHTER ERWACHT IN 5',C,1);ev({k:'sfx',s:'waechter'})}return}
   if(w.da===0){if(w.rt>60||!V.mi)w.rt--;if(w.rt%60===0&&w.rt>0)ev({k:'shake',v:2});if(w.rt<=0)erwache(w);return}
   if(w.da>1){if(--w.rt<=0)V.wa=null;return}
