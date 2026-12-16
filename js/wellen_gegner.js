@@ -78,10 +78,10 @@ const ROLLE=(()=>{
 // ---------------------------------------------------------- SCHWIERIGKEIT: wie Gegner mit der Welle wachsen
 // dm ab Welle 15 etwa 5% niedriger als frueher: dafuer gibt es den zweiten Angriff und die Raumgefahren
 // Stuetzpunkte [Welle,Wert], dazwischen geradlinig, nach dem letzten geht die Linie weiter. Grundwachstum mal Kurve
-const STARK=(()=>{const K={hp:[[1,1.25],[5,1.6],[8,3],[12,4.4],[20,6.8],[30,10.5]],dm:[[1,1.1],[5,1.25],[8,1.8],[11,2.25],[15,3.1],[17,3.8],[20,4.5],[30,5.8]],menge:[[1,6.5],[5,14],[10,22],[20,32],[30,40]],bhp:[[5,.7],[10,.5],[15,1.5],[20,2.6],[30,2.8]],bdm:[[5,.75],[10,.5],[15,1.7],[20,3],[30,3.1]]};
+const STARK=(()=>{const K={hp:[[1,1.25],[5,1.6],[8,3],[12,4.4],[20,6.8],[30,10.5]],dm:[[1,1.1],[5,1.25],[8,1.85],[11,2.32],[15,3.2],[17,3.92],[20,4.65],[30,5.8]],menge:[[1,6.5],[5,14],[10,22],[20,32],[30,40]],bhp:[[5,.7],[10,.5],[15,1.5],[20,2.6],[30,2.8]],bdm:[[5,.75],[10,.5],[15,1.7],[20,3],[30,3.1]]};
  const an=(P,n)=>{let i=0;while(i<P.length-2&&n>P[i+1][0])i++;const[a,x]=P[i],[b,y]=P[i+1];return x+(y-x)*(n-a)/(b-a)},hp=n=>1+(n-1)*.2,dm=n=>1+(n-1)*.09;
  // Nach Teamgroesse (allein ist alles 1): tl Leben je Gegner, tb Leben der Bosse, tm Menge, td Schaden. Es zaehlt, wer noch dabei ist
- const T={tl:[1,1.7,2.5],tb:[1,2.1,3.2],tm:[1,1.45,1.85],td:[1,1.25,1.56]},team=()=>Wv?clamp(Wv.P.filter(p=>p&&!p.gone).length,1,3):1,je=(k,n=99)=>{const v=T[k][team()-1];return k==='td'?1+(v-1)*clamp((n-3)/13,0,1):v};   // mehr Schaden erst nach und nach, voll ab Welle 16
+ const T={tl:[1,1.65,2.1],tb:[1,2.1,3.2],tm:[1,1.15,1.3],td:[1,1.34,1.73]},team=()=>Wv?clamp(Wv.P.filter(p=>p&&!p.gone).length,1,3):1,je=(k,n=99)=>{const v=T[k][team()-1];return k==='td'?1+(v-1)*clamp((n-3)/13,0,1):v};   // mehr Schaden erst nach und nach, voll ab Welle 16
  // Nie mehr als MAX Gegner zugleich, egal wie viele Spieler; der Rest wartet in V.q und rueckt nach. ruf: ein Boss holt Helfer, solange nicht genug warten
  // lohn: weniger Gegner, also gibt jeder so viel Gold und Erfahrung mehr, wie frueher mehr kamen
  const MAX=8,ALT=[[1,8.5],[5,22],[10,42],[20,64],[30,84]],lohn=n=>an(ALT,n)/an(K.menge,n),ruf=L=>{const q=Wv.q;for(const t of L)if(q.length<3||!q.some(e=>e===t)&&q.length<5)q.push(t)};
