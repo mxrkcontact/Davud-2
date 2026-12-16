@@ -32,7 +32,7 @@ const BUSCH=(()=>{
   return B[k]=c}
  const p0=drawPickup;drawPickup=function(k){if(k.k!=='busch')return p0(k);const b=k.b,w=Math.round(b.x1-b.x0),me=Wv.P[mySlot()],drin=me&&!me.down&&platz(me.x,me.y)===k.i,sw=Math.sin(tick*.03+k.i+k.j)*.8;ctx.save();if(drin)ctx.globalAlpha*=.5;ctx.drawImage(reihe(Wv.world|0,w,(k.i+k.j)%3),b.x0-12+sw,k.y-42,w+24,46);ctx.restore()};
  // 3D: je Busch ein Netz aus schraegen Halmen; steht der eigene Held darin, wird genau dieser Busch durchscheinend. K = Bauteile aus arena3d.js
- function netze(K,wd,q){const{T,mkB,prism,an:setz,mesh,colL,hg,hs,YS}=K,[D,M,L]=F[wd].map(colL),mat=o=>new T.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:o,side:T.DoubleSide}),voll=mat(1),klar=mat(.42),R={voll,klar,L:[]};
+ function netze(K,wd,q){const{T,mkB,prism,an:setz,mesh,colL,hg,hs,YS}=K,[D,M,L]=F[wd].map(colL),mat=o=>A3D.LOOK.stoff({satt:1.25,transparent:true,opacity:o,side:T.DoubleSide}),voll=mat(1),klar=mat(.42),R={voll,klar,L:[]};
   liste().forEach((b,i)=>{const G=mkB(),st=q?13:17;let n=0;for(let z=b.y0*YS+6;z<b.y1*YS-2;z+=st)for(let x=b.x0+6;x<b.x1-2;x+=st){n++;const X=x+(hs(n,i)-.5)*7,Z=z+(hs(i,n+50)-.5)*7,g=hg(X,Z/YS);
     for(let j=0;j<(q?5:3);j++){const Q=mkB(),h=19+hs(n*5+j,i+9)*13,a=hs(n+j*3,i+20)*6.28;prism(Q,0,0,0,h*.55,5.6,4.4,4,D,M,a);prism(Q,0,0,h*.55,h,4.4,0,4,M,L,a);setz(G,Q,X+Math.cos(a)*3,g,Z+Math.sin(a)*3,1,a,.12+j*.07)}}
    const m=mesh(G,voll);if(m){m.receiveShadow=m.castShadow=q>0;m.renderOrder=.8;R.L.push([m,i])}});return R}
