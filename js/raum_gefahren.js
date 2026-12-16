@@ -43,7 +43,7 @@ const RGEF=(()=>{
  // ---------------------------------------------------------- HOST: Treffer
  const mobs=p=>Wv.M.filter(m=>m.act!=='die'&&!MT[m.t].boss&&!(m.nt>Wv.frame)&&FLUR.innen(p,m,MT[m.t].r*.45));
  // Wer den Gegner hineingelockt hat, bekommt ihn gutgeschrieben: der naechste Held
- function weh(m,k,st){const T=MT[m.t];let d=m.maxhp*k*(m.el?RG.elite:1);if(m.ei===4&&m.ez>0)d*=.3;m.hp-=d;m.flash=5;ev({k:'num',x:m.x,y:m.y-T.h-4,v:Math.round(d),c:'#ffc860'});
+ function weh(m,k,st){const T=MT[m.t];let d=m.maxhp*k*(m.el?RG.elite:1);if(m.ei===4&&m.ez>0)d*=.3;m.hp-=d;m.flash=5;ev({k:'num',i:m.id,x:r1(m.x+T.r+7),y:r1(m.y-T.h*.62),v:Math.round(d),c:'#ffc860'});
   if(m.hp<=0){let b=null,bd=1e9;for(const p of Wv.P)if(p&&!p.gone){const e=dist(p,m)+(p.down?900:0);if(e<bd){bd=e;b=p}}if(b)killMon(b,m);return}
   if(st&&!ZWEIT.fest(m,4)){m.act='hit';m.at=0;m.spr=null;m.vx=m.vy=0}}
  function knall(p,kH=1,kM=RG.mob,boden=true){FLUR.helden(p,kH,boden);for(const m of mobs(p))weh(m,kM,1)}
@@ -141,12 +141,8 @@ const RGEF=(()=>{
  {const w0=drawWProj;drawWProj=function(p){A[p.t]?oben(p):w0(p)};
   const a0=arenaFX;arenaFX=function(){a0();if(scene==='waves'&&Wv&&!Wv.arena)for(const p of Wv.proj)if(A[p.t])boden(p)}}
 
- // ---------------------------------------------------------- HINWEIS beim ersten Mal je Raum, Zeile auf dem Tor beim Raumwechsel
- let NEU=null;EREIGNIS.raumgefahr=e=>{const V=Wv;if(!V)return;const S=V.rgS||(V.rgS={});if(S[e.i])return;S[e.i]=1;NEU={i:e.i,t0:tick,V}};
- function hinweis(){if(!NEU)return;if(AUFTRITT.an()||EIG.neu())NEU.t0=tick;const t=tick-NEU.t0;if(NEU.V!==Wv||t<0||t>230||Wv.phase!=='fight'){NEU=null;return}if(overlayUp()||AUFTRITT.an()||EIG.neu())return;
-  const e=R[NEU.i>>2][NEU.i&3],q=ease(clamp(t/14,0,1))*clamp((230-t)/18,0,1),w=Math.max(e.d.length*8,e.n.length*8+40)+44,x=W/2-w/2,y=BLICK.frei()-(1-q)*20;ctx.save();ctx.globalAlpha=q;ctx.fillStyle='rgba(14,10,4,.92)';ctx.fillRect(x,y,w,28);ctx.fillStyle='#ffb228';ctx.fillRect(x,y,w,1.6);ctx.fillRect(x,y+26.4,w,1.6);
-  poly(ctx,[{x:x+17,y:y+4},{x:x+28,y:y+23},{x:x+6,y:y+23}],'#ffb228');ctx.fillStyle='#1a1004';ctx.fillRect(x+15.8,y+10,2.4,6.5);ctx.fillRect(x+15.8,y+18.4,2.4,2.4);txt(e.n,x+36,y+5,8,'#ffc850');txt(e.d,x+36,y+16,8,'#f0ece0');ctx.restore()}
- {const z0=EIG.zeichne;EIG.zeichne=()=>{z0();hinweis()};
-  const r0=REISE.zeichne;REISE.zeichne=V=>{r0(V);if(!REISE.wechsel(V)||V.pt<118||V.pt>=172)return;ctx.save();ctx.globalAlpha=clamp((V.pt-118)/12,0,1);txt('ACHTUNG: '+R[V.world||0][REISE.raum(V.wave+1)].n,W/2,163,8,'#ffc850','center');ctx.restore()}}
+ // ---------------------------------------------------------- Zeile auf dem Tor beim Raumwechsel; was die Gefahr tut, steht in der Pause davor (RUHE.neues)
+ EREIGNIS.raumgefahr=()=>{};
+ {const r0=REISE.zeichne;REISE.zeichne=V=>{r0(V);if(!REISE.wechsel(V)||V.pt<118||V.pt>=172)return;ctx.save();ctx.globalAlpha=clamp((V.pt-118)/12,0,1);txt('ACHTUNG: '+R[V.world||0][REISE.raum(V.wave+1)].n,W/2,163,8,'#ffc850','center');ctx.restore()}}
  SFXE.raumwarn=()=>{tone(196,.3,'triangle',.08,.75);tone(147,.5,'triangle',.08,.7,.16);noise(.5,.14,240,.8,0,1.6)};SFXL.raumwarn=300;
  return{R,RG,A,info,neu,orte,los:i=>R[i>>2][i&3].los(),S}})();

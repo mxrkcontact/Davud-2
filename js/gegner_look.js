@@ -88,8 +88,8 @@ const ELITE=(()=>{
  // ------- Bild an der Figur
  function hinten(m,T){const R=T.r+9,auf=m.act==='auf'?1-m.at/DA:0;KU.gl(ctx,m.x,m.y-T.h*.5,T.h*(.72+auf*.3),'255,196,60',.3+.06*Math.sin(tick*.1)+auf*.5);ctx.save();ctx.globalAlpha=.22;ell(ctx,m.x,m.y+1,R,R*.42,'#ffd040');ctx.globalAlpha=1;
   for(const[w,c]of[[3.6,'rgba(50,28,0,.8)'],[1.9,'#ffd040']]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.ellipse(m.x,m.y+1,R,R*.42,0,0,7);ctx.stroke()}for(let i=0;i<4;i++){const a=i*1.571,x=m.x+Math.cos(a)*R,y=m.y+1+Math.sin(a)*R*.42;circ(ctx,x,y,1.9,'#4a2c00');circ(ctx,x,y,1.2,'#fff2b0')}ctx.restore()}
- // Name nur nah oder beim Auftritt, sonst wird es im Getuemmel zu viel
- function schild(m,T){if(m.act==='zwei')return;const auf=m.act==='auf',g=BLICK.g(m),a=auf?Math.min(1,m.at/8):clamp((g-.6)/.35,0,1)*.95;if(a<.05)return;const s=name(m),w=s.length*6+8,x=clamp(m.x,w/2-OX+2,W+OX-w/2-2),y=m.y-T.h*(T.dr==='f'?1.2:1.12)-(ROLLE.hatZeichen(T)?42:30)-(T.dr==='f'?0:4);
+ // Name nur beim Auftritt, im Kampf reicht der Goldring
+ function schild(m,T){if(m.act!=='auf')return;const a=Math.min(1,m.at/8);if(a<.05)return;const s=name(m),w=s.length*6+8,x=clamp(m.x,w/2-OX+2,W+OX-w/2-2),y=m.y-T.h*(T.dr==='f'?1.2:1.12)-(ROLLE.hatZeichen(T)?42:30)-(T.dr==='f'?0:4);
   ctx.save();ctx.globalAlpha=a;ctx.fillStyle='rgba(20,10,0,.78)';ctx.fillRect(x-w/2,y,w,10);ctx.fillStyle='#ffd040';ctx.fillRect(x-w/2,y+9,w,1);txt(s,x+.5,y+2,6,'#ffe89a','center');ctx.restore()}
  SFXE.elite=()=>{tone(294,.5,'sawtooth',.045);tone(370,.5,'sawtooth',.035,0,.05);tone(440,.7,'sawtooth',.045,0,.12);tone(880,.6,'sine',.04,0,.14);wumms(98,.4,.26,.12);noise(.3,.12,2600,.8,.1)};SFXL.elite=400;
  {const d0=drawMon;drawMon=function(m){const T=MT[m.t];if(!m.el||T.boss||Wv.arena||!lebt(m))return d0(m);hinten(m,T);if(T.dr==='f'){d0(m)}else{ctx.save();ctx.translate(m.x,m.y);ctx.scale(1.2,1.2);ctx.translate(-m.x,-m.y);try{d0(m)}finally{ctx.restore()}}schild(m,T)}}

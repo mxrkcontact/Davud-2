@@ -1,7 +1,7 @@
 // Fallen Thrones - Wartebildschirme: Beitreten, Lobby-Buehne, 3D-Ladebild, Wellen-Pause, K.o., Ergebnisse (gehoert dem Chat MENUE)
 // Jeder Bildschirm sagt: Worauf warte ich? Wer ist schon bereit? Was kann ich tun?
 // ---------------------------------------------------------- TIPPS (nur, was im Spiel wirklich so ist)
-const TIPPS={wellen:['Kills geben Muenzen. Damit baust du Tuerme und Truppen.','Mitspieler am Boden? Stell dich neben ihn.','Wuetender Boss: Meide die roten Flaechen am Boden.','Jede fuenfte Welle bringt einen Boss.','Upgrades gibt es nach jeder zweiten Welle.','Gruenes Kreuz: Der Heiler muss zuerst weg.','Der Haendler kommt vor jedem Boss.','Bauten kannst du zweimal ausbauen.','Zwei passende Upgrades ergeben eine Kombination.'],
+const TIPPS={wellen:['Kills geben Muenzen. Damit baust du in der Pause.','Mitspieler am Boden? Stell dich neben ihn.','Wuetender Boss: Meide die roten Flaechen am Boden.','Jede fuenfte Welle bringt einen Boss.','Nach jeder Welle waehlst du genau eine Sache.','Gruenes Kreuz: Der Heiler muss zuerst weg.','Der Haendler kommt nach jedem Boss.','Bauten kannst du zweimal ausbauen.','Jede Karte hat einen Partner. Zusammen koennen sie mehr.'],
  arena:['Ultimate laedt durch Treffer, Kills und Vorlagen.','Deine Entwicklung waehlst du vor dem Kampf in der Heldenwahl.','Bleib bei deinem Team: Zu zweit seid ihr viel staerker.'],
  hoch:['Hoch nur ueber Treppen, runter springst du ueberall.','Fernangriffe nach unten fliegen weiter.','Nahkampf trifft nur auf etwa gleicher Hoehe.','Mauern stoppen Geschosse. Stell dich dahinter.','Faesser explodieren und verletzen auch dein Team.'],
  duell:['2x nach vorn: Sprint. 2x zurueck: Ausweichen.','Ist die Block-Leiste leer, bist du kurz wehrlos.','Ein Druck waehrend eines Schlags wird kurz gemerkt.']};
@@ -84,12 +84,11 @@ function drawLade3D(V,u,G,acc){const MP=K3D.MAPS[V.map3d|0]||K3D.MAPS[0],me=V.P[
  drawExit()}
 
 // ---------------------------------------------------------- PAUSE ZWISCHEN DEN WELLEN: Tafel rechts oben an der Wand, der Boden bleibt frei
-function drawPause(V){const P=V.P.filter(p=>p&&!p.gone),fertig=p=>!wahlOffen(p),off=P.filter(p=>!fertig(p)),rest=Math.max(0,V.bt-V.pt),n=V.wave+1,boss=n%5===0,x=W-236,y=54,w=232,h=off.length?45:32;
+function drawPause(V){const P=V.P.filter(p=>p&&!p.gone),off=P.filter(p=>wahlOffen(p)),rest=Math.max(0,V.bt-V.pt),n=V.wave+1,boss=n%5===0,x=W-236,y=54,w=232,h=57;
  tafel(x,y,w,h,{c:boss?'#ff5040':'#2a4a5a',ecke:boss?'#ff5040':'#b08a3a',bg:'rgba(4,12,22,.86)'});
  txt('NAECHSTE: WELLE '+n,x+8,y+6,8,'#ffffff');txt(rest>0?Math.ceil(rest/60)+'s':'JETZT',x+w-8,y+6,8,GOLDF,'right');
- txt(boss?'BOSS: '+MT[REISE.boss(V.world||0,n)].sn:V.rk&&!off.length?'Eure Wahl steht.':off.length||rest>30?'Du kannst jetzt bauen.':'Macht euch bereit!',x+8,y+18,8,boss?(tick%30<20?'#ff7060':'#ffb0a0'):'#a8c4d0');
- if(off.length)P.forEach((p,i)=>{const X=x+8+i*74,o=fertig(p);circ(ctx,X+3,y+34,3.5,PCOL[p.slot]);txt(o?'OK':'WAEHLT',X+10,y+30,8,o?'#7dff9a':'#ffd060')});
- ctx.fillStyle=boss?'#ff7050':GOLDF;ctx.fillRect(x+1,y+h-3,(w-2)*clamp(rest/(off.length?V.bt-110:100),0,1),2)}
+ ANZ.zeile(off.length?'WARTE AUF '+off.map(p=>p.slot===mySlot()?'DICH':'P'+(p.slot+1)).join(' UND '):boss?'BOSS: '+MT[REISE.boss(V.world||0,n)].sn:rest>30?'Jetzt kannst du bauen.':'Macht euch bereit!',x+8,y+19,w-16,off.length?'#ffd060':boss?(tick%30<20?'#ff7060':'#ffb0a0'):'#a8c4d0','left');
+ PAUSW.knoepfe();ctx.fillStyle=boss?'#ff7050':GOLDF;ctx.fillRect(x+1,y+h-3,(w-2)*clamp(rest/Math.max(1,off.length?BREAK:720),0,1),2);RUHE.hinweise(V,x,y+h+3,w)}
 
 // ---------------------------------------------------------- 3 GEGEN 3: BESIEGT, WARTEN AUF DIE RUECKKEHR
 // Kleine Leiste unten in der Mitte: links der Gegner in Pose, daneben sein Name, rechts die Sekunden bis zur Rueckkehr. Das Feld bleibt frei
@@ -135,6 +134,5 @@ function drawStats(){const o=Wv&&Wv.over;if(!o){scene='menu';return}const df=o.d
  o.rows.slice().sort((a,b)=>b.dmg-a.dmg).forEach((r,i)=>{const y=86+i*31;ctx.fillStyle=r.s===o.mvp?'rgba(255,210,80,.15)':'rgba(255,255,255,.04)';ctx.fillRect(171,y-2,302,28);ctx.fillStyle=PCOL[r.s];ctx.fillRect(171,y-2,3,28);
   txt(CHARS[r.ci].short,180,y+2,8,'#ffffff');txt('P'+(r.s+1)+' LV '+(r.lvl||1),180,y+14,8,PCOL[r.s]);txt('REKORD '+recTxt(recFor(r.s,df)),468,y+14,8,'#c8a050','right');
   txt(fmt(r.dmg*prog),322,y+2,8,'#ffd040','right');txt(String(Math.round(r.kills*prog)),368,y+2,8,'#ffffff','right');txt(String(Math.round(r.coins*prog)),418,y+2,8,'#ffd040','right');txt(String(r.tw),468,y+2,8,'#ffffff','right')});
- const host=NET.role!=='guest';tafel(x0,190,308,44,{c:host?'#2a4a5a':GOLDF});txt(host?'WIE GEHT ES WEITER?':'WARTE AUF DEN HOST'+'.'.repeat((tick/20|0)%4),x0+12,198,8,GOLDF);
- txt(host?o.sieg?'WEITER: gleiche Runde, ohne Ende.':'NOCHMAL bringt '+(NET.role==='host'?'alle ':'dich ')+'zur Heldenwahl.':o.sieg?'Er entscheidet, ob ihr weiterspielt.':'Er startet die naechste Runde.',x0+12,214,8,'#ffffff');
+ const host=NET.role!=='guest';POKALE.ende(x0,187,308);if(!host)txt('WARTE AUF DEN HOST'+'.'.repeat((tick/20|0)%4),x0+4,251,8,GOLDF);
  if(o.sieg){if(host){btn(...SBT[0],'WEITER',true);btn(...SBT[1],'NOCHMAL',false)}btn(...SBT[2],'MENUE',false)}else{if(host)btn(...SB[0],'NOCHMAL',true);btn(...SB[1],'MENUE',false)}}

@@ -44,7 +44,7 @@
 
  // EIER: wer drauftritt, zerdrueckt sie. Sonst schluepft eine Spinne. vx Radius des Einschlags
  A.bp_ei={upd(p,k){if(k===0){hurt(p,q=>dist(p,q)<p.vx,.7);ev({k:'dust',x:p.x,y:p.y,d:1});ev({k:'sfx',s:'summon'})}if(k>14&&k<150)held(q=>{if(!p.dead&&dist(p,q)<17){p.dead=true;ev({k:'puff',x:p.x,y:p.y-6,c:'#d4ff8a',n:18});ev({k:'num',x:p.x,y:p.y-22,v:'ZERTRETEN',c:'#d4ff8a'});ev({k:'sfx',s:'hit'})}});
-   if(k>=150&&!p.dead){p.dead=true;const V=Wv;if(V.M.filter(m=>m.act!=='die').length<30){spawnMon('spinne');const s=V.M[V.M.length-1];s.x=p.x;s.y=p.y}ev({k:'puff',x:p.x,y:p.y-8,c:'#9aff6a',n:20})}},
+   if(k>=150&&!p.dead){p.dead=true;const V=Wv;if(V.M.filter(m=>m.act!=='die').length<STARK.MAX){spawnMon('spinne');const s=V.M[V.M.length-1];s.x=p.x;s.y=p.y}ev({k:'puff',x:p.x,y:p.y-8,c:'#9aff6a',n:20})}},
   ground(p,k){if(k<0)warn(p,()=>circle(p,p.vx),q=>circle(p,p.vx*q));else{const u=k/150;ctx.strokeStyle=u>.7&&tick%10<5?'#ff5060':'#d4ff8a';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(p.x,p.y,17,17*BY,0,-1.57,-1.57+6.28*(1-u));ctx.stroke()}},
   top(p,k){const d=k<0?clamp((p.r-p.age)/24,0,1):0;if(k<0&&p.age<p.r-24)return;const y=p.y-d*150,w=k>90?Math.sin(tick*.8)*((k-90)/40):0,s=1+Math.max(0,k)/500;hdGlow(p.x,y-8,18,'170,255,90',.35);ell(ctx,p.x+w,y-8*s,8.6*s,10.6*s,OUT);ell(ctx,p.x+w,y-8*s,7.4*s,9.4*s,'#b8d878');ell(ctx,p.x-2+w,y-11*s,2.6,3.6,'#f4ffdc');if(k>100)for(const q of[-3,0,3])Lp(ctx,{x:p.x+q+w,y:y-13},{x:p.x+q*1.6+w,y:y-6},1,'#2a3a10')}};
  const eier=(m,n)=>{const L=alive();for(let i=0;i<n;i++){const p=L[i%L.length];add(m,'bp_ei',{x:clamp(p.x+(i?rnd(-130,130):0),34,446),y:clamp(p.y+(i?rnd(-60,60):0),ARENA.y0+12,ARENA.y1-8),vx:20,r:T0(56)})}};

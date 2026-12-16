@@ -43,7 +43,7 @@ function inputsAll(){const k1=readKeys(SETS.p1),k2=readKeys(SETS.p2),kt=readTouc
 const inR=(x,y,w,h)=>mouse.x>=x&&mouse.x<x+w&&mouse.y>=y&&mouse.y<y+h;
 const clickR=(x,y,w,h)=>mouse.click&&inR(x,y,w,h);
 let exitArm=0;
-const EXX=()=>scene==='waves'?305:222;   // in den Wellen bleibt die Mitte oben frei (Boss-Leiste, Koenig auf dem Thron)
+const EXX=()=>scene==='waves'?Wv&&!Wv.arena&&(HANDEL.ov()||evoOverlay())?W+OX-44:305:222;   // in den Wellen bleibt die Mitte oben frei (Boss-Leiste, Koenig auf dem Thron), beim Haendler und bei der Entwicklung auch die Ueberschrift
 // Knopf oben: gemalt 44x15, getroffen wird er auch ein gutes Stueck daneben
 const EXR=()=>[EXX()-16,0,68,28],exitHit=q=>{const[x,y,w,h]=EXR();return(scene==='waves'||scene==='arena'||scene==='fight')&&!overlayUp()&&q.x>=x&&q.x<x+w&&q.y>=y&&q.y<y+h};
 function exitCheck(){if(exitArm>0)exitArm--;if(anyP(['Escape']))return true;if(clickR(...EXR())){if(exitArm>0){exitArm=0;return true}exitArm=180;sfx('tick')}return false}

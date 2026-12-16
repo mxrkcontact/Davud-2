@@ -17,13 +17,13 @@ Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht 
 - **Spezial** lädt sich mit der Zeit wieder auf. Die **Ultimate-Leiste** (gold, unter dem Leben) füllt sich durch Treffer.
 
 - **Tasten merken (alle Modi):** Ein Druck während eines Schlags wird kurz gemerkt und danach ausgeführt.
-- **Schlagfolge (Wellen und 3 gegen 3):** Drei leichte Schläge hintereinander, der dritte ist stärker und reicht weiter.
-- **Aufladen (Wellen und 3 gegen 3):** Den schweren Schlag halten. Voll geladen macht er etwa doppelt so viel Schaden.
+- **Schlagfolge (Wellen und 3 gegen 3):** Drei leichte Schläge hintereinander, der dritte ist stärker und reicht weiter. Im 3 gegen 3 gibt es drei Ladungen, siehe unten.
+- **Aufladen (Wellen):** Den schweren Schlag halten. Voll geladen macht er etwa doppelt so viel Schaden.
 - **Perfektes Ausweichen (Wellen und 3 gegen 3):** Ganz knapp vor dem Treffer dashen. Das gibt eine kurze Zeitlupe und einen starken Konter. Dauerndes Dashen zählt nicht.
 - **Dash-Abbruch:** Im Duell bricht ein Dash den Schlag ab, wenn er getroffen hat. In Wellen und 3 gegen 3 geht der Dash jederzeit.
 - **Block-Leiste (Duell):** Geblockte Treffer leeren die Leiste unter dem Leben. Ist sie leer, bricht die Deckung und du bist kurz wehrlos.
 
-- **Runde Symbole unten (Wellen und 3 gegen 3):** Sie laden sich auf und zeigen, wann Spezial, zweites Spezial und Dash bereit sind, im 3 gegen 3 auch das Ultimate.
+- **Runde Symbole unten (Wellen und 3 gegen 3):** Sie laden sich auf und zeigen, wann Spezial und Dash bereit sind, in den Wellen auch das zweite Spezial, im 3 gegen 3 das Ultimate.
 - **Pause (ohne Online-Mitspieler):** **P**, Escape oder der Knopf oben. Versteckt man den Tab, pausiert das Spiel von selbst.
 
 ## Kämpfer
@@ -114,18 +114,22 @@ Nach der Heldenwahl kommt in jedem Modus die Kartenwahl, auch im Duell: **Atlant
 | Schutzhülle | Die ersten 5 Treffer prallen fast ab |
 | Jähzorn | Wird unter halbem Leben rasend |
 
-**Risiko:** Vor manchen Wellen darf man eine schwerere Variante wählen: Nur Elite, Doppelte Menge, Dunkelheit oder Blutmond. Wer sie schafft, bekommt Münzen und ein seltenes Upgrade. Online zählt die Mehrheit, ohne Antwort bleibt es normal.
+**Risiko:** Nach einem Boss darf man für die nächste Welle eine schwerere Variante wählen: Nur Elite, Doppelte Menge, Dunkelheit oder Blutmond. Wer sie schafft, bekommt Münzen und eine seltene Karte. Online zählt die Mehrheit, ohne Antwort bleibt es normal.
 
-**Händler:** Vor jedem Boss verkauft er drei von 13 seltenen Waren.
+**Pause:** Nach jeder Welle trifft man genau eine Entscheidung: eine Karte, eine Entwicklung oder nach einem Boss der Händler. Danach wird gebaut, mit **WEITER** (Enter) geht es los. Online startet die Welle, sobald alle bereit sind.
 
-**Kombinationen:** Zwei passende Upgrades ergeben zusammen einen eigenen Effekt, zum Beispiel Frostschlag und Explosion = Eissplitter. Das Band unter der Karte zeigt, was zusammenpasst. Das **Kombi-Buch** (**K**) zeigt alle zwölf.
+**Händler:** Nach jedem Boss verkauft er drei von 13 seltenen Waren.
+
+**Karten und Kombinationen:** Es gibt 16 Karten, 14 davon haben genau einen Partner. Wer beide hat, bekommt einen eigenen Effekt, zum Beispiel Frostschlag und Explosion = Eissplitter. Das **Kombi-Buch** (**K**) zeigt alle sieben. Die zwei legendären Karten wirken allein.
+
+**Höchstens 8 Gegner:** Mehr sind nie zugleich im Bild, der Rest rückt nach. Rot heißt Gefahr für dich.
 
 **Karten am Helden:** Gesammelte Karten verändern Waffe und Rüstung sichtbar, mehr Stapel wirken stärker.
 
-**Neue Karten:** Mit **C** tauscht man die drei Upgrade-Karten einmal pro Runde gegen andere.
+**Neue Karten:** Mit **C** tauscht man die drei Karten einmal pro Runde gegen andere.
 
 ## Bauen (Wellen-Modus)
-**B** (bzw. Knopf **BAUEN**) öffnet das Baumenü, dann 1–4 wählen:
+Gebaut und ausgebaut wird nur in der Pause. **B** (bzw. Knopf **BAUEN**) öffnet das Baumenü, dann 1–4 wählen:
 
 | Bau | Kosten | Was er macht |
 |---|---|---|
@@ -143,34 +147,47 @@ Level 5, 10, 17 und 23, jeweils 2 Wege. Im Duell kann man unter **ENTWICKLUNGEN:
 
 ## 3 gegen 3
 Im Menü **3 GEGEN 3 (BOTS)** oder online in der Party (Host: MODUS → 3 GEG. 3). Freie Plätze füllen Bots auf.
-- **Team-Deathmatch:** erstes Team mit 15 Kills
+- **Kristalle (voreingestellt):** In der Mitte springen Kristalle heraus. Wer umfällt, verliert seine. Hält ein Team mindestens 10 und mehr als der Gegner, läuft ein Countdown von 15 Sekunden. Ist er um, hat es gewonnen.
+- **Team-Deathmatch:** erstes Team mit 30 Kills
 - **Capture the Princess:** feindliche Prinzessin 3x in die eigene Basis bringen (die eigene muss dabei zuhause sein)
 - **Jeder gegen jeden:** wer zuerst 10 Kills hat
 
-Schräge 3D-Kamera, zerstörbare Kisten, magisches Ei (gibt einen kleinen Begleiter), Items für Mörser und Bogenturm (**B** zum Aufstellen).
+Jeder Modus hat genau ein Ziel. Dein Team ist immer blau, der Gegner rot, du stehst auf einem weißen Ring.
 
-- **Ultimate (R):** lädt durch Treffer, Kills und Vorlagen. Am Handy Knopf **ULTI**.
-- **Serien und Kopfgeld:** Wer 3 Kills ohne Tod schafft, trägt ein Kopfgeld. Wer ihn besiegt, bekommt Erfahrung und Ulti-Ladung, aber keine Extrapunkte.
+- **Vier Aktionen:** Angriff (**F**), Spezial (**H**), Dash (**Leertaste**), Ultimate (**R**).
+- **Drei Ladungen:** Angriff antippen kostet eine, halten schlägt stark zu und kostet zwei. Am Handy zielt man, indem man den Knopf in eine Richtung zieht.
+- **Entwicklung:** Man wählt sie vor dem Kampf in der Heldenwahl (**X**), sie gilt die ganze Runde.
+- **Heilung:** Wer 3 Sekunden weder trifft noch getroffen wird, heilt von selbst.
+- **Büsche:** Darin ist man unsichtbar, bis ein Gegner nah kommt, man angreift oder getroffen wird.
+- **Ultimate:** lädt durch Treffer, Kills und Vorlagen.
 - **Matchball:** Fehlt einer Seite nur noch ein Punkt, kommen Ansage, leuchtender Rand und schnellere Musik. Der letzte Treffer läuft in Zeitlupe.
-- **Kraftfeld:** Jede Minute erscheint eines in der Kartenmitte. Etwa 2 Sekunden ohne Gegner darin stehen gibt dem Team 20 Sekunden lang +20 % Schaden und +10 % Tempo.
-
-- **Wächter:** Im Team-Deathmatch und bei der Prinzessin erwacht zwischendurch ein Ungeheuer in der Mitte. Wer ihm den letzten Schlag gibt, holt seinem Team den **Segen**: weniger Schaden und etwas Heilung. Wer hinten liegt, bekommt ihn stärker und länger.
 - **Schwung:** Wer aus der eigenen Basis kommt, läuft kurz viel schneller, bis ein Gegner nah ist oder er zuschlägt.
-- **Besiegt-Tafel:** Nach einem K.o. steht da, wer dich womit besiegt hat.
 
 ### 3D-Ansicht
-In den 3-gegen-3-Optionen **ANSICHT** auf **3D** stellen (Taste **V**), dann **KARTE** (**K**) und **GRAFIK** (**G**) wählen. Online legt der Host Ansicht und Karte fest.
+Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mit **ANSICHT** (Taste **V**) auf 2D um und wählt **KARTE** (**K**) und **GRAFIK** (**G**). Online legt der Host Ansicht und Karte fest.
 
 | Karte | Aufbau |
 |---|---|
-| Tempelhof | Erhöhte Mitte mit vier Treppen, das Ei liegt oben auf dem Plateau |
-| Aschenschmiede | Zwei hohe Wehrgänge, dazwischen eine Grube mit Steg, die Eier liegen unten |
+| Tempelhof | Erhöhte Mitte mit vier Treppen, oben kommen die Kristalle heraus |
+| Aschenschmiede | Zwei hohe Wehrgänge, dazwischen eine Grube mit Steg |
 
 - **Höhen:** Hoch geht es nur über Treppen, runterspringen geht überall. Nahkampf trifft nur auf etwa gleicher Höhe, Fernangriffe nach unten fliegen 15 % weiter.
-- **Deckung:** Mauern halten Geschosse auf und lassen sich zerstören. Der Mörser schießt darüber.
+- **Deckung:** Mauern halten Geschosse auf und lassen sich zerstören.
 - **Fässer** explodieren und verletzen alle in der Nähe, auch das eigene Team.
 
-## Zweite Spezialattacke (J)
+## Pokale und Tagesaufgabe
+Jeder Held sammelt in Wellen und 3 gegen 3 eigene Pokale. Dafür gibt es nur Aussehen, nie Stärke: Titel, Rahmen und drei Farben für die Wellen.
+
+| Stufe | Pokale |
+|---|---|
+| Bronze | 25 |
+| Silber | 80 |
+| Gold | 200 |
+| Legende | 450 |
+
+Im Hauptmenü steht jeden Tag eine neue Aufgabe. Sie bringt 15 Pokale.
+
+## Zweite Spezialattacke (J, nur Wellen)
 Morvak: Heiliger Sprung · Brakk: Felswurf · Vorgath: Kettenhaken · Kael: Rauchbombe · Ulric: Frostfalle · Malachar: Seelensauger · Lyra: Dolchfächer · Seraphine: Zuflucht
 
 ## Neue Helden
