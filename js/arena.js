@@ -47,7 +47,7 @@ function drawDrain(p){if(p.down)return;const tx=p.drain?p.drx:p.dr?p.dr[0]:null;
  for(let i=0;i<3;i++){const u=((tick*.03+i/3)%1);circ(ctx,tx+(sx-tx)*u,ty+(sy-ty)*u,1.8,'#e0ffe8')}ctx.restore()}
 
 // ---------------------------------------------------------- 3 GEGEN 3 (ARENA)
-const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 15 Kills gewinnt',goal:15},{k:'ctp',n:'CAPTURE THE PRINCESS',s:'PRINZESSIN',d:'Feindliche Prinzessin heimbringen, eigene muss zuhause sein',goal:3},
+const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 15 Kills gewinnt',goal:15},{k:'ctp',n:'CAPTURE THE PRINCESS',s:'PRINZESSIN',d:'Hol ihre Prinzessin, deine bleibt daheim',goal:3},
  {k:'ffa',n:'JEDER GEGEN JEDEN',s:'FFA',d:'Wer zuerst 10 Kills hat, gewinnt',goal:10}];
 const AW={w:960,h:620},TCOL=['#4fa8ff','#ff5050'],TNM=['BLAU','ROT'],FFAC=['#ff5a5a','#4fa8ff','#5fe070','#ffd040','#c060ff','#ff9a3a'];
 const ABASE=[{x:95,y:310},{x:865,y:310}],FFASP=[[130,130],[480,95],[830,130],[830,500],[480,535],[130,500]];
