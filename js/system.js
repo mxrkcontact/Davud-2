@@ -22,7 +22,7 @@ function cpos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*
 function btnLayout(){
  const R=OX;if(scene==='waves')return[{id:'light',x:438+R,y:228,r:21,l:'ANGRIFF'},{id:'heavy',x:394+R,y:244,r:14,l:'SCHWER'},{id:'special',x:446+R,y:181,r:15,l:'SPEZIAL'},{id:'dash',x:398+R,y:203,r:13,l:'DASH'},{id:'ult',x:418+R,y:150,r:13,l:'SPEZ2'},{id:'build',x:352+R,y:252,r:12,l:BM.open?'ZU':'BAUEN'}].concat(BM.open?[[318,236],[310,206],[332,178],[366,164]].map(([x,y],i)=>({id:'b'+i,x:x+R,y,r:12,l:['BOGEN','MOERS.','BEGL.','KASERN'][i],s:TWD[TWK[i]].c+'$'})):[]);
  if(scene==='arena')return[{id:'light',x:438+R,y:228,r:21,l:'ANGRIFF'},{id:'heavy',x:394+R,y:244,r:14,l:'SCHWER'},{id:'special',x:446+R,y:181,r:15,l:'SPEZIAL'},{id:'ult',x:418+R,y:148,r:13,l:'SPEZ2'},{id:'dash',x:398+R,y:203,r:13,l:'DASH'},{id:'build',x:352+R,y:252,r:12,l:'ITEM'},{id:'ulti',x:452+R,y:146,r:15,l:'ULTI'}];
- if(scene==='fight')return[{id:'light',x:438+R,y:228,r:21,l:'LEICHT'},{id:'heavy',x:394+R,y:244,r:14,l:'SCHWER'},{id:'special',x:446+R,y:181,r:15,l:'SPEZIAL'},{id:'ult',x:398+R,y:200,r:14,l:'ULTI'}];return[]}
+ if(scene==='fight')return[{id:'light',x:438+R,y:228,r:21,l:'LEICHT'},{id:'heavy',x:394+R,y:244,r:14,l:'SCHWER'},{id:'special',x:446+R,y:181,r:15,l:'SPEZIAL'},{id:'ult',x:398+R,y:200,r:14,l:'ULTI'},{id:'dash',x:355+R,y:222,r:16,l:'DASH'}];return[]}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();const p=cpos(e);mouse.x=p.x;mouse.y=p.y;if(e.pointerType==='touch'){TOUCH.on=true;if(!fullTried){fullTried=true;if(!IOS)goFull()}}
  let used=false;
  const karte=scene==='arena'&&arEvoHit(p);   // Auswahl im 3 gegen 3: der Tipp gehoert der Karte, nicht dem Steuerkreis
@@ -38,7 +38,9 @@ document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 function readTouch(){const T=TOUCH,o={ax:0,ay:0};if(!T.on)return o;
  if(T.stick!==null){o.ax=clamp((T.x-T.ox)/24,-1,1);o.ay=clamp((T.y-T.oy)/24,-1,1)}
  o.l=o.ax<-.35;o.r=o.ax>.35;o.uh=o.ay<-.55;o.block=o.ay>.6;const up=o.ay<-.55;o.up=up&&!T.prevUp;T.prevUp=up;
- for(const k of['light','heavy','special','ult','ulti','dash','build'])o[k]=T.edge.has(k);for(let i=0;i<4;i++)if(T.edge.has('b'+i))o.bsel=i+1;o.hh=T.btn.heavy!==undefined;T.edge.clear();return o}
+ for(const k of['light','heavy','special','ult','ulti','dash','build'])o[k]=T.edge.has(k);for(let i=0;i<4;i++)if(T.edge.has('b'+i))o.bsel=i+1;o.hh=T.btn.heavy!==undefined;
+ if(o.dash&&scene==='fight'){o.lp=!o.r;o.rp=!o.l}   // Duell: Knopf mit Richtung vom Steuerkreis, ohne Richtung beide = vom Gegner weg (bufDuel)
+ T.edge.clear();return o}
 function inputsAll(){const k1=readKeys(SETS.p1),k2=readKeys(SETS.p2),kt=readTouch();return{k1,k2,kt,all:mergeIn(k1,k2,kt)}}
 const inR=(x,y,w,h)=>mouse.x>=x&&mouse.x<x+w&&mouse.y>=y&&mouse.y<y+h;
 const clickR=(x,y,w,h)=>mouse.click&&inR(x,y,w,h);

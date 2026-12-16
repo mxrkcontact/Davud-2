@@ -28,10 +28,10 @@ const TB=(()=>{
  const carr=t=>{const q=Wv.prin[1-t];return q&&q.st==='carried'?Wv.P[q.car]:null};   // Traeger aus Team t (er traegt die Prinzessin des anderen Teams)
  // Gemeinsames Ziel je Team, alle 25 Bilder neu: nah an der Gruppe und schwach. Wer gerade Ziel ist, bleibt es eher
  function fokus(t){const V=Wv,F=V.tb||(V.tb=[{f:-99,s:-1},{f:-99,s:-1}]),T=F[t];if(V.frame-T.f<25)return T.s;T.f=V.frame;const L=V.P.filter(q=>lebt(q)&&q.team===t);let b=1e9,s=-1;
-  for(const q of V.P){if(!lebt(q)||q.team===t||q.invis>0)continue;const d=L.map(a=>dist(a,q)).sort((a,b)=>a-b),w=(d[0]??999)+(d[1]??d[0]??999)*.5+170*q.hp/q.maxhp-(T.s===q.slot?60:0)-(V.am==='ctp'&&carr(q.team)===q?160:0)-Math.min(160,(q.kr|0)*22);if(w<b){b=w;s=q.slot}}return T.s=s}
+  for(const q of V.P){if(!lebt(q)||q.team===t||q.invis>0)continue;const d=L.map(a=>dist(a,q)).sort((a,b)=>a-b),w=(d[0]??999)+(d[1]??d[0]??999)*.5+170*q.hp/q.maxhp-(T.s===q.slot?60:0)-(V.am==='ctp'&&carr(q.team)===q?160:0)-Math.min(160,(q.kr|0)*22)-SPIEL.wert(q);if(w<b){b=w;s=q.slot}}return T.s=s}
  // Zuschlag zur Entfernung bei der Zielwahl (kleiner = lieber)
  function wert(p,q,A){let w=A.tg===q.slot?-40:0;if(q.inv>25)w+=60;if(frei())return w+60*q.hp/q.maxhp;
-  if(fokus(p.team)===q.slot)w-=S([25,75,120]);return w-(Wv.am==='ctp'&&carr(q.team)===q?80:0)-Math.min(110,(q.kr|0)*16)}
+  if(fokus(p.team)===q.slot)w-=S([25,75,120]);return w-(Wv.am==='ctp'&&carr(q.team)===q?80:0)-Math.min(110,(q.kr|0)*16)-SPIEL.wert(q)*.7}
  // Wer greift einen verletzten Mitspieler an? Dann dorthin
  function hilf(p,A,tr){if(frei()||tr||p.hp<p.maxhp*.35)return null;const V=Wv;if(V.frame<(A.hn||0)){const q=V.P[A.hq];return lebt(q)&&!(q.invis>0)?q:(A.hn=0,null)}
   if(V.frame%20!==p.slot*3)return null;for(const a of V.P){if(!lebt(a)||a===p||a.team!==p.team||a.hp>a.maxhp*.6||!a.hb||dist(a,p)>S([160,300,400]))continue;
@@ -51,7 +51,7 @@ const TB=(()=>{
   if(p.hp>p.maxhp*.3&&d<S(E.lauf)&&!T.some(q=>q!==p&&lebt(q)&&dist(q,en)<d))return[en.x,en.y,44];
   return[en.x,en.y]}
  // Rueckzug: [x,y,r], gekaempft wird dabei nur gegen Verfolger innerhalb von r. Danach 5 Sekunden Pause
- function weg(p,A,tg,bd,tr,z0){const V=Wv,f=V.frame,h=p.hp/p.maxhp;if(tr)return null;if((V.am==='ctp'||V.am==='kri')&&z0&&z0[2])return z0;
+ function weg(p,A,tg,bd,tr,z0){const V=Wv,f=V.frame,h=p.hp/p.maxhp;if(tr)return null;if((V.am==='ctp'||V.am==='kri'||SPIEL.S())&&z0&&z0[2])return z0;
   if(frei()){if(h<.25&&bd<150&&f>(A.rs||0)&&Z()<S([.01,.03,.05])){A.rf=f+110;A.rs=f+420}if(f<(A.rf||0)&&tg){const L=dist(p,tg)||1,M=arSz();return[clamp(p.x+(p.x-tg.x)/L*90,50,M.w-50),clamp(p.y+(p.y-tg.y)/L*90,60,M.h-50),30]}return null}
   const B=basis(p.team);
   if(h>=E.ret)A.rw=0;else if(!A.rw&&bd<220){A.rw=1;A.ret=Z()<S(E.pr)}if(h>E.auf)A.ret=false;if(A.ret){const u=BUSCH.platz(p.x,p.y)>=0&&bd>BUSCH.NAH+20?[p.x,p.y]:BUSCH.schutz(p,tg);return u?[u[0],u[1],34]:bd>230?[p.x,p.y,34]:[B.x,B.y,34]}   // weit genug weg: stehen bleiben und heilen
@@ -78,7 +78,7 @@ const SCHWUNG=(()=>{const T=240,SPD=1.85,NAH=125;
 // ---------------------------------------------------------- MATCHBALL: einer Seite (oder einem Spieler) fehlt noch ein Punkt. Letzter Treffer in Zeitlupe
 // Der Stand steht in V.score, darum rechnet auch der Gast alles selbst aus. V.matchball schaltet die Musik um (klang.js). V.fh: Ort des letzten Treffers
 const MB=(()=>{const DAUER=78,GOLD='#ffd040';
- const ziel=()=>AMODES[Wv.ami].goal,hat=i=>Wv.phase==='fight'&&Wv.score[i]===ziel()-1,farbe=i=>Wv.am==='ffa'?FFAC[i]:TCOL[i];
+ const ziel=()=>AMODES[Wv.ami].goal,hat=i=>(Wv.phase==='fight'||Wv.phase==='pause')&&(SPIEL.hat(i)??Wv.score[i]===ziel()-1),farbe=i=>Wv.am==='ffa'?FFAC[i]:TCOL[i];
  const lupe=()=>Wv.phase==='over'&&Wv.pt<0;
  function schluss(){const V=Wv;V.pt=-DAUER;V.matchball=false;if(V.am==='ctp'||!V.fh){const B=V.am==='ffa'?V.P[V.win]:arBs(V.win);V.fh=[r1(B.x),r1(B.y),r1(B.z||0)]}for(const p of V.P)if(p)p.zl=0;ev({k:'sfx',s:'finalhit'});ev({k:'kam',x:V.fh[0],y:V.fh[1],z:1.4,t:DAUER+20})}
  const blick=()=>{const V=Wv;return lupe()&&V.fh?{x:V.fh[0],y:V.fh[1],z:V.fh[2]}:null};
@@ -89,10 +89,10 @@ const MB=(()=>{const DAUER=78,GOLD='#ffd040';
  function rand(c,a,d){ctx.save();for(const[x,y,w,h,gx,gy]of[[0,0,d,H,1,0],[W-d,0,d,H,-1,0],[0,H-d,W,d,0,-1]]){const g=ctx.createLinearGradient(gx<0?W:0,gy<0?H:0,gx<0?W-d:gx>0?d:0,gy<0?H-d:0);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(x,y,w,h)}ctx.restore()}
  function zeichne(){const V=Wv,L=V.score.map((s,i)=>i).filter(hat);if(!L.length)return;const p=.5+.5*Math.sin(tick*.14),ffa=V.am==='ffa',ich=mySlot();
   L.forEach((i,j)=>{const c=farbe(i);if(L.length===1||ffa)j||rand(c,.2+.22*p,26);else{ctx.save();ctx.beginPath();ctx.rect(i?W/2:0,0,W/2,H);ctx.clip();rand(c,.2+.22*p,26);ctx.restore()}
-   const x=W/2+(ffa?i===ich?-50:50:i?46:-46);ctx.save();ctx.globalAlpha=.35+.65*p;ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.strokeRect(x-18.5,18.5,37,ffa?26:20);ctx.restore()});
+   const x=W/2+(ffa?i===ich?-50:50:i?46:-46);ctx.save();ctx.globalAlpha=.35+.65*p;ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.strokeRect(x-18.5,18.5,37,ffa?26:SPIEL.S()?17.5:20);ctx.restore()});
   ctx.fillStyle='#02101c';ctx.fillRect(W/2-27,30,54,11);txt('MATCHBALL',W/2,32,6,p>.4?GOLD:'#fff6d0','center')}
  function letzter(){const V=Wv,d=V.pt+DAUER,h=Math.min(1,d/10)*26;ctx.save();if(d<7){ctx.globalAlpha=.55*(1-d/7);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,h);ctx.fillRect(0,H-h,W,h);const w=V.win,c=w>=0?farbe(w):GOLD;ctx.globalAlpha=clamp((d-8)/10,0,1);
-  txt(V.am==='kri'?'KRISTALLE GEHALTEN!':V.am==='ctp'?'ENTSCHEIDENDER PUNKT!':'LETZTER TREFFER!',W/2,H-19,16,GOLD,'center','#3a2a00');if(w>=0)txt(V.am==='ffa'?(w===mySlot()?'DU GEWINNST':CHARS[V.P[w].ci].name+' GEWINNT'):'TEAM '+TNM[w]+' GEWINNT',W/2,9,8,c,'center');ctx.restore()}
+  txt(SPIEL.schluss()||V.am==='kri'&&'KRISTALLE GEHALTEN!'||(V.am==='ctp'?'ENTSCHEIDENDER PUNKT!':'LETZTER TREFFER!'),W/2,H-19,16,GOLD,'center','#3a2a00');if(w>=0)txt(V.am==='ffa'?(w===mySlot()?'DU GEWINNST':CHARS[V.P[w].ci].name+' GEWINNT'):'TEAM '+TNM[w]+' GEWINNT',W/2,9,8,c,'center');ctx.restore()}
  const h0=arenaHUD;arenaHUD=function(){if(lupe())return letzter();h0();if(Wv.phase==='fight')zeichne()};
- return{schluss,blick}})();
+ return{schluss,blick,hat}})();

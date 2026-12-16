@@ -308,7 +308,7 @@ const ar3Rows=()=>k3an()||sel.v3;
 // Reihen der 3D-Fassung: y und Spalte (zwei halbe Spalten teilen sich eine Zeile)
 const AR3={am:[190,0],tm:[212,1],df:[212,2],v3:[223,1],gq:[223,2],mp:[234,0]},AR3B=k=>{const[y,s]=AR3[k],h=(RW()-4)/2;return[s===2?RX+h+4:RX,y-1,s?h:RW(),11]};   // Spalte 0 = ganze Breite, 1 = links, 2 = rechts
 function stepArena3D(side){let ch=0;const hit=(k,code)=>clickR(...AR3B(k))||anyP([code]),can=arCan();
- if(can&&hit('am','KeyQ')){sel.am=(sel.am+1)%AMODES.length;ch=1}
+ if(can&&(clickR(RX,188,RW(),22)||anyP(['KeyQ'])))return SPIELART.auf();
  if(AMODES[sel.am].k!=='ffa'&&hit('tm','KeyT')){sel.tm[side]^=1;ch=1;syncPick(side)}
  if(can&&hit('df','KeyE')){sel.diff=(sel.diff+1)%3;ch=1}
  if(can&&hit('v3','KeyV')){if(!sel.v3&&!K3D.webgl())say('3D geht auf diesem Geraet nicht');else{sel.v3=!sel.v3;store.set('davud_ar3d',sel.v3?'1':'0');ch=1}}
@@ -325,7 +325,7 @@ function drawArena3D(side){const M=AMODES[sel.am],ffa=M.k==='ffa',can=arCan(),q=
  row('mp','K','KARTE',sel.rnd?'ZUFALL':sel.v3?K3D.MAPS[sel.world].n:WORLDS[sel.world].n,'#f0d080',can,92)}
 function stepArenaPick(side){if(sel.gm!=='arena')return;if(sel.v3&&!sel.pre3&&typeof A3D!=='undefined'&&A3D.preload){sel.pre3=1;A3D.preload()}
  if(sel.lock[side]||sel.wsel)return;if(ar3Rows())return stepArena3D(side);let ch=0;const x=RX;
- if(arCan()&&(clickR(x,ARO[0]-2,RW(),12)||anyP(['KeyQ']))){sel.am=(sel.am+1)%AMODES.length;ch=1}
+ if(arCan()&&(clickR(x,ARO[0]-2,RW(),24)||anyP(['KeyQ'])))return SPIELART.auf();
  if(AMODES[sel.am].k!=='ffa'&&(clickR(x,ARO[2]-2,RW(),12)||anyP(['KeyT']))){sel.tm[side]^=1;ch=1;syncPick(side)}
  if(arCan()&&(clickR(x,ARO[3]-2,RW(),12)||anyP(['KeyE']))){sel.diff=(sel.diff+1)%3;ch=1}
  if(ch){sfx('tick');broadcastLobby()}}

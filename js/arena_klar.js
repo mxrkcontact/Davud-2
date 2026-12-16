@@ -30,7 +30,10 @@ const KLAR3=(()=>{
  // ---------------------------------------------------------- RAND um Figuren (2D; in 3D macht es helden3d.js mit denselben Farben)
  const RAND=['#1f6dff','#ff2436'],rand=p=>{const me=Wv.P[mySlot()];return p===me||Wv.am!=='ffa'&&me&&p.team===me.team?RAND[0]:RAND[1]};
  const ich=p=>p&&p.slot===mySlot();
- const w0=drawWPlayer;drawWPlayer=function(p){if(!an()||A3D.on||p.down)return w0(p);if(ich(p))scheibe(p.x,p.y);UMRISS.mit(rand(p),()=>w0(p),ich(p)?2.4:1.7)};
+ // Im Getuemmel werden die Raender duenner, sonst verschmelzen sie: 1 = frei, bis .45 im dichten Haufen (eigener Held bis .7). Gleitet, damit nichts springt
+ const ENG=58,DU=[];let duT=-1;
+ function duenn(p){if(duT!==tick){duT=tick;const L=Wv.P.filter(q=>q&&!q.down&&!q.gone);for(const q of L){let n=0;for(const o of L)if(o!==q)n+=clamp((ENG-Math.hypot(o.x-q.x,(o.y-q.y)*1.25))/(ENG*.45),0,1);const z=1-clamp(n/2.5,0,1)*(ich(q)?.3:.55),a=DU[q.slot]??1;DU[q.slot]=a+(z-a)*.12}}return DU[p.slot]??1}
+ const w0=drawWPlayer;drawWPlayer=function(p){if(!an()||A3D.on||p.down)return w0(p);if(ich(p))scheibe(p.x,p.y);UMRISS.mit(rand(p),()=>w0(p),(ich(p)?2.4:1.7)*duenn(p))};
  // Der eigene Held steht auf einer hellen Scheibe mit weissem, atmendem Ring
  function scheibe(x,y){const r=17+Math.sin(tick*.1)*.8;ctx.save();ctx.beginPath();ctx.ellipse(x,y,r,r*.5,0,0,7);ctx.fillStyle='rgba(31,109,255,.45)';ctx.fill();ctx.lineWidth=3.4;ctx.strokeStyle='#0b2a66';ctx.stroke();ctx.lineWidth=1.8;ctx.strokeStyle='#ffffff';ctx.stroke();ctx.restore()}
- return{an,frisch,tasten,rand,ich}})();
+ return{an,frisch,tasten,rand,ich,duenn}})();

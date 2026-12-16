@@ -67,6 +67,7 @@ function updMinions(){
 }
 // Gemerkte Tasten eines Spielers: der letzte Angriff/Dash (F.buf) und ein Sprung aus angehaltenen Bildern (F.jp)
 function bufDuel(F,inp){if(!inp)return;const k=bufKey(inp);if(k)F.buf={k,v:inp[k],t:BUFN};if(inp.up)F.jp=BUFN;
+ if(inp.dash&&(inp.lp||inp.rp)){F.buf={k:'dash',w:inp.lp&&inp.rp?-F.f:inp.rp?1:-1,v:true,t:BUFN};F.tapD=0;return}   // DASH-Knopf am Handy
  const tap=inp.rp?1:inp.lp?-1:0;if(tap){if(F.tapD===tap&&G.tk-F.tapT<15){F.buf={k:'dash',w:tap,v:true,t:BUFN};F.tapD=0}else{F.tapD=tap;F.tapT=G.tk}}}
 function bufAge(F){if(F.buf&&--F.buf.t<0)F.buf=null;if(F.jp>0)F.jp--}
 function bufRead(F,inp){const o=Object.assign({},inp);for(const k of BUFK)o[k]=false;if(F.buf){o[F.buf.k]=F.buf.v;o.w=F.buf.w}o.up=F.jp>0;F.jp=0;return o}

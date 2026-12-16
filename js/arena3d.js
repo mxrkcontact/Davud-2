@@ -469,7 +469,7 @@ const A3D=(()=>{
    for(const it of HL){const p=it.e,S=it.S,mine=p===me,c=arCol(p),k=NK(it),np=NP[p.slot],top=NT(it)+np.d;
     ctx.save();ctx.globalAlpha=it.al*(p.down?.6:1)*np.a;ctx.translate(S.x,top);ctx.scale(k,k);
     if(!p.down)hpBar(0,0,mine?36:28,mine?5:4,p,mine&&p.hp/p.maxhp<=.35?'#e03040':c,mine);if(mine&&!p.down)STEUER.striche(0,7.4,36,p,2.8);
-    if(p.kr>0)KRI.kopf(p,0,mine?-18:-9);
+    if(p.kr>0)KRI.kopf(p,0,mine?-18:-9);SPIEL.kopf(p,0,mine?-18:-9);
     if(p.sr>=3&&!p.down)AU.schild(AU.dx(p),-7,p.sr);if(MITTE.an(p))MITTE.zeichen(-AU.dx(p),-8);
     if(mine&&!p.down){const b=Math.sin(tick*.15)*1.5;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-4,-9+b);ctx.lineTo(4,-9+b);ctx.lineTo(0,-4+b);ctx.closePath();ctx.fill()}
     ctx.restore()}}
