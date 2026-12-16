@@ -3,6 +3,7 @@
 // ---------------------------------------------------------- TIPPS (nur, was im Spiel wirklich so ist)
 const TIPPS={wellen:['Kills geben Muenzen. Damit baust du in der Pause.','Mitspieler am Boden? Stell dich neben ihn.','Wuetender Boss: Meide die roten Flaechen am Boden.','Jede fuenfte Welle bringt einen Boss.','Nach jeder Welle waehlst du genau eine Sache.','Gruenes Kreuz: Der Heiler muss zuerst weg.','Der Haendler kommt nach jedem Boss.','Bauten kannst du zweimal ausbauen.','Jede Karte hat einen Partner. Zusammen koennen sie mehr.'],
  arena:['Ultimate laedt durch Treffer, Kills und Vorlagen.','Deine Entwicklung waehlst du vor dem Kampf in der Heldenwahl.','Bleib bei deinem Team: Zu zweit seid ihr viel staerker.'],
+ ball:['Mit dem Ball kannst du nicht zuschlagen: ANGRIFF schiesst.','Wer springt oder besiegt wird, verliert den Ball.','Schiess den Ball zu deinen Mitspielern, wenn es eng wird.'],
  hoch:['Hoch nur ueber Treppen, runter springst du ueberall.','Fernangriffe nach unten fliegen weiter.','Nahkampf trifft nur auf etwa gleicher Hoehe.','Mauern stoppen Geschosse. Stell dich dahinter.','Faesser explodieren und verletzen auch dein Team.'],
  duell:['2x nach vorn: Sprint. 2x zurueck: Ausweichen.','Ist die Block-Leiste leer, bist du kurz wehrlos.','Ein Druck waehrend eines Schlags wird kurz gemerkt.']};
 const tipp=(arten,n)=>{const L=arten.flatMap(a=>TIPPS[a]);return L[((n%L.length)+L.length)%L.length]};
@@ -93,7 +94,7 @@ function drawLade3D(V,u,G,acc){const MP=K3D.MAPS[V.map3d|0]||K3D.MAPS[0],me=V.P[
  const gy=170,dx=152+OX*.3;for(const[p,sd]of[[me,-1],[wen,1]]){if(!p)continue;const X=W/2+sd*dx;ell(ctx,X,gy+1,30,5,'rgba(0,0,0,.45)');figur(p.ci,X,gy,-sd,66,{p:laufPose(p.ci,sd*12)});txt(CHARS[p.ci].short,X,gy+8,8,arCol(p),'center');
   for(let i=0;i<4;i++){const q=((tick*2+i*23)%90)/90;ctx.fillStyle=`rgba(255,255,255,${.25*(1-q)})`;ctx.fillRect(X+sd*(8+q*46),gy-3-i*4,9,1)}}
  const by=y+h+14;balken(W/2-110,by,220,6,u);txt('KARTE WIRD AUFGEBAUT '+Math.round(u*100)+'%',W/2,by+12,8,'#ffffff','center');
- tafel(W/2-230,by+28,460,30);txt('TIPP',W/2-220,by+39,8,'#ffd040');const L=wrap(tipp(['hoch','arena'],tick/280|0),50);L.slice(0,2).forEach((l,i)=>txt(l,W/2-178,by+(L.length>1?34:39)+i*11,8,'#ffffff'));
+ tafel(W/2-230,by+28,460,30);txt('TIPP',W/2-220,by+39,8,'#ffd040');const L=wrap(tipp([...(TIPPS[V.am]?[V.am]:[]),'hoch','arena'],tick/280|0),50);L.slice(0,2).forEach((l,i)=>txt(l,W/2-178,by+(L.length>1?34:39)+i*11,8,'#ffffff'));
  drawExit()}
 
 // ---------------------------------------------------------- PAUSE ZWISCHEN DEN WELLEN: Tafel rechts oben an der Wand, der Boden bleibt frei

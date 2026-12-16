@@ -127,7 +127,7 @@ const H3=(()=>{
   const C=CHARS[p.ci],rgd=!!C.ranged,z=p.z;let tg=null,bd=1e9,bs=1e9;
   for(const q of V.P){if(!q||q.down||q.gone||q.team===p.team||q.invis>0||q.flug>0)continue;const d=dist(p,q),dz=q.z-z,s=d+(dz>HZ||dz<-HZ&&!rgd?90:0)+TB.wert(p,q,A);if(s<bs){bs=s;bd=d;tg=q}}A.tg=tg?tg.slot:-1;
   let gx=null,gy=null;const carrying=V.prin.some(q=>q.car===p.slot),hilf=TB.hilf(p,A,carrying);if(hilf){tg=hilf;bd=dist(p,tg);A.tg=tg.slot}
-  const z0=hilf?null:V.am==='ctp'?TB.prinz(p,A,carrying):V.am==='kri'?KRI.bot(p,A,tg,bd):null;if(z0){gx=z0[0];gy=z0[1]}
+  const z0=hilf?null:V.am==='ctp'?TB.prinz(p,A,carrying):V.am==='kri'?KRI.bot(p,A,tg,bd):SPIEL.bot(p,A,tg,bd);if(z0){gx=z0[0];gy=z0[1]}
   if(!carrying&&!hilf&&bd>110){let pd=190;for(const k of V.pk){const d=dist(k,p)+(lvl(p,k.x,k.y)?0:60);if(d<pd&&(k.k==='egg'||!p.item)){pd=d;gx=k.x;gy=k.y}}}
   if(!carrying&&!hilf){const z=MITTE.ziel(p);if(z){gx=z.x;gy=z.y}}   // Kraftfeld in der Mitte (arena_mitte.js)
   const rz=TB.weg(p,A,tg,bd,carrying,z0);if(rz){gx=rz[0];gy=rz[1]}
@@ -165,7 +165,7 @@ const H3=(()=>{
   if(V.am!=='ffa')M.base.forEach((B,t)=>{ctx.globalAlpha=.45;dot(B.x,B.y,5,TCOL[t]);ctx.globalAlpha=1});
   for(const c of V.cr)if(c.hp>0){const[a,b]=at(c.x,c.y);ctx.fillStyle='#8a6a3c';ctx.fillRect(a-1,b-1,2,2)}for(const b of V.bar)if(b.hp>0)dot(b.x,b.y,1.3,'#ff5a20');
   LEBEN.punkte(dot);SPRUNG.punkte(dot);
-  for(const k of V.pk)if(k.k!=='busch')dot(k.x,k.y,1.6,k.k==='egg'?'#e0b0ff':k.k==='kri'?KRI.C:'#ffd040');for(const q of V.prin)dot(q.x,q.y,2,'#ffb0d8');
+  for(const k of V.pk)if(k.k!=='busch')dot(k.x,k.y,1.6,k.k==='egg'?'#e0b0ff':k.k==='kri'?KRI.C:k.c||'#ffd040');for(const q of V.prin)dot(q.x,q.y,2,'#ffb0d8');
   for(const p of V.P)if(p&&!p.down&&!(p.invis>0&&me&&p.team!==me.team)){dot(p.x,p.y,2.2,arCol(p));if(p===me){const[a,b]=at(p.x,p.y);ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(a,b,3.5,0,7);ctx.stroke()}}
   return Y+h}
  // ---------------------------------------------------------- NOTBILD ohne WebGL: Waende, Mauern, Faesser im alten Schraegbild

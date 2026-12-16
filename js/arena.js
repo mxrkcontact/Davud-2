@@ -49,7 +49,9 @@ function drawDrain(p){if(p.down)return;const tx=p.drain?p.drx:p.dr?p.dr[0]:null;
 // ---------------------------------------------------------- 3 GEGEN 3 (ARENA)
 const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 30 K.o. gewinnt',goal:30},{k:'ctp',n:'CAPTURE THE PRINCESS',s:'PRINZESSIN',d:'Hol ihre Prinzessin, deine bleibt daheim',goal:3},
  {k:'ffa',n:'JEDER GEGEN JEDEN',s:'FFA',d:'Wer zuerst 14 K.o. hat, gewinnt',goal:14},
- {k:'kri',n:'KRISTALLE',s:'KRISTALLE',d:'Haltet 10 Kristalle, bis der Countdown ablaeuft',goal:999}];   // Regeln und Sieg: arena_kristalle.js
+ {k:'kri',n:'KRISTALLE',s:'KRISTALLE',d:'Haltet 10 Kristalle, bis der Countdown ablaeuft',goal:999},   // Regeln und Sieg: arena_kristalle.js
+ // Neue Spielarten immer HINTEN anhaengen: die Auswahl merkt sich den Platz in der Liste. Geruest: arena_spiele.js
+ {k:'ball',n:'BALL',s:'BALL',d:'2 Tore gewinnen. Mit Ball: ANGRIFF schiesst',goal:2}];
 const AW={w:700,h:460},TCOL=['#4fa8ff','#ff5050'],TNM=['BLAU','ROT'],FFAC=['#ff5a5a','#4fa8ff','#5fe070','#ffd040','#c060ff','#ff9a3a'];
 const ABASE=[{x:96,y:230},{x:604,y:230}],FFASP=[[85,85],[350,65],[615,85],[615,375],[350,395],[85,375]];
 const APIL=[[230,120],[470,120],[230,340],[470,340]],ACRT=[[350,145],[350,315],[265,230],[435,230],[155,75],[545,385],[155,385],[545,75]];
@@ -137,7 +139,7 @@ function arCollide(e,r=9){for(const[cx,cy]of arPl()){const dx=e.x-cx,dy=e.y-cy,d
 function botIn(p){if(Wv.v3)return H3.bot(p);const V=Wv,o={ax:0,ay:0};if(p.down)return o;const A=p.ai||(p.ai={wx:350,wy:230,wt:0,role:V.P.filter(q=>q&&q.team===p.team&&q.slot<p.slot).length,st:p.slot});
  let tg=null,bd=1e9,bs=1e9;for(const q of V.P){if(!q||q.down||q.gone||q.team===p.team||q.invis>0)continue;const d=dist(p,q),s=d+TB.wert(p,q,A);if(s<bs){bs=s;bd=d;tg=q}}A.tg=tg?tg.slot:-1;
  let gx=null,gy=null;const carrying=V.prin.some(q=>q.car===p.slot),hilf=TB.hilf(p,A,carrying);if(hilf){tg=hilf;bd=dist(p,tg)}
- const z0=hilf?null:V.am==='ctp'?TB.prinz(p,A,carrying):V.am==='kri'?KRI.bot(p,A,tg,bd):null;if(z0){gx=z0[0];gy=z0[1]}
+ const z0=hilf?null:V.am==='ctp'?TB.prinz(p,A,carrying):V.am==='kri'?KRI.bot(p,A,tg,bd):SPIEL.bot(p,A,tg,bd);if(z0){gx=z0[0];gy=z0[1]}
  if(!carrying&&!hilf&&bd>110){let pk=null,pd=170;for(const k of V.pk){const d=Math.hypot(k.x-p.x,k.y-p.y);if(d<pd&&(k.k==='egg'||!p.item)){pd=d;pk=k}}if(pk){gx=pk.x;gy=pk.y}}
  if(!carrying&&!hilf){const z=MITTE.ziel(p);if(z){gx=z.x;gy=z.y}}   // Kraftfeld in der Mitte (arena_mitte.js)
  const rz=TB.weg(p,A,tg,bd,carrying,z0);if(rz){gx=rz[0];gy=rz[1]}        // Rueckzug, Sammeln, schwer verletzt
@@ -261,7 +263,7 @@ function arenaHUD(){const V=Wv,me=V.P[mySlot()];
  const my=4;let mh=64;if(V.v3)mh=H3.mini()-my;else{const mx=W-102,mw=98,sx=mw/AW.w,sy=mh/AW.h;ctx.fillStyle='rgba(2,16,28,.8)';ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle='#1f4a5a';ctx.strokeRect(mx+.5,my+.5,mw-1,mh-1);
  if(V.am!=='ffa')ABASE.forEach((B,t)=>{ctx.globalAlpha=.4;circ(ctx,mx+B.x*sx,my+B.y*sy,5,TCOL[t]);ctx.globalAlpha=1});
  ctx.fillStyle='#6a5030';for(const c of V.cr)if(c.hp>0)ctx.fillRect(mx+c.x*sx-1,my+c.y*sy-1,2,2);ctx.fillStyle='#8a9aa0';for(const[x,y]of APIL)ctx.fillRect(mx+x*sx-1.5,my+y*sy-1.5,3,3);
- ctx.fillStyle='#3f9a58';for(const b of ABUSCH)ctx.fillRect(mx+b.x0*sx,my+b.y0*sy,(b.x1-b.x0)*sx,(b.y1-b.y0)*sy);for(const k of V.pk)if(k.k!=='busch')circ(ctx,mx+k.x*sx,my+k.y*sy,1.6,k.k==='egg'?'#e0b0ff':k.k==='kri'?KRI.C:'#ffd040');for(const q of V.prin)circ(ctx,mx+q.x*sx,my+q.y*sy,2,'#ffb0d8');
+ ctx.fillStyle='#3f9a58';for(const b of ABUSCH)ctx.fillRect(mx+b.x0*sx,my+b.y0*sy,(b.x1-b.x0)*sx,(b.y1-b.y0)*sy);for(const k of V.pk)if(k.k!=='busch')circ(ctx,mx+k.x*sx,my+k.y*sy,1.6,k.k==='egg'?'#e0b0ff':k.k==='kri'?KRI.C:k.c||'#ffd040');for(const q of V.prin)circ(ctx,mx+q.x*sx,my+q.y*sy,2,'#ffb0d8');
  for(const p of V.P)if(p&&!p.down&&!(p.invis>0&&me&&p.team!==me.team)){circ(ctx,mx+p.x*sx,my+p.y*sy,2.2,arCol(p));if(p===me){ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(mx+p.x*sx,my+p.y*sy,3.5,0,7);ctx.stroke()}}}
  V.feed.filter(KLAR3.frisch).forEach(([kc,ks,vc,vs],i)=>{const y=my+mh+4+i*11,K=V.P[ks],Vv=V.P[vs],b=(K?arName(K):'').length*6,c=(Vv?arName(Vv):'').length*6,x=W-4-c-4;ctx.fillStyle='rgba(2,16,28,.7)';ctx.fillRect(x-b-16,y-2,b+c+24,10);if(K)txt(arName(K),x-13,y,6,arCol(K),'right');poly(ctx,[{x:x-10,y:y},{x:x-4,y:y+3},{x:x-10,y:y+6}],'#fff');if(Vv)txt(arName(Vv),x,y,6,arCol(Vv))});
  if(me){if(!(me.down&&V.phase==='fight'))ANZ.kasten(me,arCol(me));
