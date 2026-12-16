@@ -244,7 +244,7 @@ function drawWorlds(){const du=sel.gm==='duel',can=wKann(),ix=wIdx(),w=uiWelt();
   txt(slotLabel(a),W/2-90,216,8,'#a8c4d0');txt(slotLabel(b),W/2+90,216,8,'#a8c4d0','right')}
  else{S.forEach((s,i)=>figur(sel.c[s],W/2-196-OX*.4+i*(60+OX*.1),gy,1,58,{v:s*33}));const x=W/2-16,wb=254;tafel(x,172,wb,66,{bg:'rgba(4,10,18,.84)'});
   const L=sel.gm==='waves'?[[ix===4?'ZUFALL':WORLDS[ix].n,ix===4?GOLDF:WORLDS[ix].c],['BOSSE ALLE 5 WELLEN:','#a8c4d0'],[ix===4?'LASS DICH UEBERRASCHEN':WORLDS[ix].boss.map(b=>MT[b].sn).join(' + '),'#ffb0a0'],['STUFE: '+DIFF[sel.diff].n,DIFF[sel.diff].c]]
-   :[[ix===4?'ZUFALL':WORLDS[ix].n,ix===4?GOLDF:WORLDS[ix].c],[AMODES[sel.am].n,'#ffffff'],[sel.v3?'3D-KARTE: '+K3D.MAPS[sel.mp].n:'ANSICHT: 2D','#9fe8ff'],['BOTS: '+DIFF[sel.diff].n,DIFF[sel.diff].c]];
+   :[[ix===4?'ZUFALL':WORLDS[ix].n,ix===4?GOLDF:WORLDS[ix].c],[AMODES[sel.am].n,'#ffffff'],[sel.v3?ix===4?'3D-ANSICHT':K3D.MAPS[ix].n:'ANSICHT: 2D','#9fe8ff'],['BOTS: '+DIFF[sel.diff].n,DIFF[sel.diff].c]];
   L.forEach(([t,c],i)=>txt(t,x+10,180+i*14,8,c))}
  btn(6,250,90,18,can?'ZURUECK':'VERLASSEN',false);if(can)btn(W-96,250,90,18,'START',true);
  if(sel.gm==='waves'&&can){btn(150,250,180,18,'',false);txt('STUFE: '+DIFF[sel.diff].n,240,255,8,DIFF[sel.diff].c,'center')}

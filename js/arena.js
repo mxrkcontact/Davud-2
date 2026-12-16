@@ -71,7 +71,7 @@ function startArena(cfg){arEvoKey='';   // sonst fehlt die erste Auswahl, wenn d
   timer:150*60,score:am==='ffa'?[0,0,0,0,0,0]:[0,0],feed:[],pk:[],pkT:600,egT:900,win:-1,en:[],banner:AMODES[cfg.am].n,bsub:AMODES[cfg.am].d,
   cr:ACRT.map(([x,y],i)=>({x,y,hp:60,maxhp:60,t:'crate',isCrate:true,id:2000+i,act:'idle',flash:0})),
   prin:am==='ctp'?[0,1].map(t=>({t,hx:t?586:114,hy:230,x:t?586:114,y:230,car:-1,st:'home',dt:0})):[]};
- if(cfg.v3)H3.init(Wv,cfg.mp);
+ if(cfg.v3)H3.init(Wv,Wv.world);   // jede Welt hat genau eine 3D-Karte
  for(let s=0;s<6;s++){const p=mkWP(s,cfg.c[s]);Object.assign(p,{team:am==='ffa'?s:cfg.tm[s],bot:!cfg.hum[s],t:'hero',isHero:true,id:900+s,deaths:0,cd2:0,cd2m:1,rsp:0,item:null,stun:0,kvx:0,kvy:0,invis:0});
   p.base=Math.round(CHARS[p.ci].hp*1.4*AT.hpf(p.ci));p.maxhp=p.hp=p.base;Wv.P.push(p)}
  for(const p of Wv.P)arSpawnPos(p);
