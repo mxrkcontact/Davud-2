@@ -143,9 +143,12 @@ const H3D=(()=>{
    // Umriss hinter Waenden: vor der Figur, nach der Welt gezeichnet, nur wo schon etwas davor liegt
    silM=new T.MeshBasicMaterial({side:T.DoubleSide,depthFunc:T.GreaterDepth,depthWrite:false,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,opacity:.55,fog:false}),
    ringM=new T.MeshBasicMaterial({transparent:true,opacity:.9,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}),g0=new T.BufferGeometry(),
-   mesh=new T.SkinnedMesh(g0,mat),sil=new T.SkinnedMesh(g0,silM),ring=new T.Mesh(sh.ring,ringM);
-  for(const m of[mesh,sil]){m.bind(sk,new T.Matrix4());m.frustumCulled=false;sc.add(m)}mesh.renderOrder=2;sil.renderOrder=1;ring.renderOrder=2;ring.frustumCulled=false;sc.add(ring);
-  s={mesh,sil,ring,bones,sk,mat,matT,silM,ringM,ex:{},key:'',fr:0};pool.set(id,s);return s}
+   // Leuchtrand: dieselbe Form, im Bild nach aussen geschoben und ein Stueck nach hinten gerueckt, so bleibt nur der Saum sichtbar
+   randM=new T.MeshBasicMaterial({side:T.DoubleSide,fog:false}),uW={value:1},
+   mesh=new T.SkinnedMesh(g0,mat),sil=new T.SkinnedMesh(g0,silM),rnd3=new T.SkinnedMesh(g0,randM),ring=new T.Mesh(sh.ring,ringM);
+  randM.onBeforeCompile=o=>{o.uniforms.uW=uW;o.vertexShader='uniform float uW;\n'+o.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec3 q=normalize(transformedNormal);vec2 r=length(q.xy)>.001?normalize(q.xy):vec2(0.);vec4 m=mvPosition;m.xy+=r*uW;m.z-=7.;gl_Position=projectionMatrix*m;}')};randM.customProgramCacheKey=()=>'rand3';
+  for(const m of[mesh,sil,rnd3]){m.bind(sk,new T.Matrix4());m.frustumCulled=false;sc.add(m)}mesh.renderOrder=2;sil.renderOrder=1;rnd3.renderOrder=1.5;rnd3.visible=false;ring.renderOrder=2;ring.frustumCulled=false;sc.add(ring);
+  s={mesh,sil,rnd3,randM,uW,ring,bones,sk,mat,matT,silM,ringM,ex:{},key:'',fr:0};pool.set(id,s);return s}
  // Zusatz-Netze je Figur (Sterne, Schutzblase, Schwerter, Falken), erst bei Bedarf
  function extra(s,k,g,m){let e=s.ex[k];if(!e){e=s.ex[k]=new T.Mesh(g,m);e.frustumCulled=false;e.renderOrder=4;sc.add(e)}e.visible=true;e.userData.fr=fr;return e}
 
@@ -178,25 +181,26 @@ const H3D=(()=>{
 
  // ---------------------------------------------------------- AUFRUFE AUS arena3d.js
  // o: key (Aussehen), C, p (Pose), x,y,z (Welt), a (Blickwinkel), k (Groesse), al, flash, ring (Farbe oder null), sil (Farbe oder null)
- function fig(id,o){const C=o.C,s=slot(id);if(s.ph===undefined)s.ph=pool.size*1.7;if(s.key!==o.key){let g=geos.get(o.key);if(!g){g=build(C);geos.set(o.key,g)}s.mesh.geometry=s.sil.geometry=g;s.key=o.key}
+ function fig(id,o){const C=o.C,s=slot(id);if(s.ph===undefined)s.ph=pool.size*1.7;if(s.key!==o.key){let g=geos.get(o.key);if(!g){g=build(C);geos.set(o.key,g)}s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=g;s.key=o.key}
   const k=C.scale*o.k*FS;R.x=o.x;R.y=o.y;R.z=o.z;R.c=Math.cos(o.a);R.s=Math.sin(o.a);R.k=k;const r=pose(s,C,o.p);s.fr=fr;
   const m=o.al<1?s.matT:s.mat;s.mesh.material=m;if(o.al<1)m.opacity=o.al;if(o.flash)m.emissive.setRGB(.75,.75,.75);else if(C.glow){const g=col(C.glow);m.emissive.setRGB(g[0]*.14,g[1]*.14,g[2]*.14)}else m.emissive.setRGB(0,0,0);
   s.mesh.visible=true;s.mesh.castShadow=qual>0&&o.al>=1;s.mesh.receiveShadow=false;s.sil.visible=!!o.sil;if(o.sil)s.silM.color.set(o.sil);
+  s.rnd3.visible=!!o.rand&&o.al>=.5;if(o.rand){s.randM.color.set(o.rand);s.uW.value=o.rb||1.5}
   s.ring.visible=!!o.ring;if(o.ring){s.ringM.color.set(o.ring);s.ringM.opacity=.9*Math.min(1,o.al+.1);s.ring.position.set(o.x,o.y+.8,o.z)}
   return{s,k,top:r.top*k}}
  // Vorbauen waehrend des Ladebilds (Generator, eine Figur je Stueck). proben = Netze, deren Shader erst im Kampf gebraucht werden
  A.proben=[];
  A.vor=function*(T3,scene3,q,V){T=T3;sc=scene3;qual=q;A.proben=[];let s=null;
-  const eine=(id,key,C,b)=>{if(bad.has(b))return;try{let g=geos.get(key);if(!g){g=build(C);geos.set(key,g)}s=slot(id);s.mesh.geometry=s.sil.geometry=g;s.key=key;s.mesh.castShadow=q>0}catch(e){bad.add(b);console.error('3D-Figur '+b+' faellt auf die Bildtafel zurueck',e)}};
+  const eine=(id,key,C,b)=>{if(bad.has(b))return;try{let g=geos.get(key);if(!g){g=build(C);geos.set(key,g)}s=slot(id);s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=g;s.key=key;s.mesh.castShadow=q>0}catch(e){bad.add(b);console.error('3D-Figur '+b+' faellt auf die Bildtafel zurueck',e)}};
   for(const p of V.P)if(p&&!p.gone){eine('h'+p.slot,p.ci+':'+(p.evo?p.evo.join():''),lookC(p.ci,p.evo),p.ci);yield}
   for(const p of V.prin){eine('q'+p.t,'pr'+p.t,PRC[p.t],'pr');yield}
   if(s){const m=new T.SkinnedMesh(s.mesh.geometry,s.matT);m.bind(s.sk,new T.Matrix4());A.proben=[m,new T.Mesh(sh.star,sh.bas),new T.Mesh(sh.bub,sh.bubM)]}};
  A.begin=function(T3,scene3,q){T=T3;sc=scene3;qual=q;fr++};
- A.end=function(){for(const s of pool.values()){const v=s.fr===fr;if(!v)s.mesh.visible=s.sil.visible=s.ring.visible=false;for(const k in s.ex)if(s.ex[k].userData.fr!==fr)s.ex[k].visible=false}};
+ A.end=function(){for(const s of pool.values()){const v=s.fr===fr;if(!v)s.mesh.visible=s.sil.visible=s.rnd3.visible=s.ring.visible=false;for(const k in s.ex)if(s.ex[k].userData.fr!==fr)s.ex[k].visible=false}};
  // Held. Rueckgabe: Hoehe ueber dem Fusspunkt (fuer Name und Balken) oder 0 = bitte Bildtafel
  A.hero=function(p,x,y,z,a,al,tc){if(OFF||bad.has(p.ci))return 0;
   try{const C=lookC(p.ci,p.evo),pf={act:p.down?'ko':p.act,at:p.at,mv:p.mv,ground:true,stunMax:12,dashD:p.dashD||1,ci:p.ci},ps=poseOf(pf),bl=p.inv>0&&!p.down&&tick%4<2;
-   const r=fig('h'+p.slot,{key:p.ci+':'+(p.evo?p.evo.join():''),C,p:ps,x,y,z,a,k:.82,al:bl?Math.min(al,.55):al,flash:p.flash>0,ring:tc,sil:al<.3||p.down?null:tc}),s=r.s,h=r.top;
+   const r=fig('h'+p.slot,{key:p.ci+':'+(p.evo?p.evo.join():''),C,p:ps,x,y,z,a,k:.82,al:bl?Math.min(al,.55):al,flash:p.flash>0,ring:KLAR3.ich(p)?'#ffffff':tc,sil:al<.3||p.down?null:tc,rand:p.down||al<1?null:KLAR3.rand(p),rb:KLAR3.ich(p)?2.9:2.1}),s=r.s,h=r.top;
    if(p.stun>0&&!p.down){const e=extra(s,'st',sh.star,sh.bas);e.position.set(x,y+h+3,z);e.rotation.y=tick*.12}
    if(p.shield>0&&!p.down){const e=extra(s,'bub',sh.bub,sh.bubM);e.position.set(x,y+h*.5,z);const f=1+.04*Math.sin(tick*.3);e.scale.set(h*.42*f,h*.6*f,h*.42*f)}
    if(!p.down){const ob=vis(p,'orbit')|0,fa=vis(p,'falcon')|0;for(let i=0;i<ob;i++){const t=tick*.08+i*6.2832/ob,e=extra(s,'ob'+i,sh.blade,sh.bas);e.position.set(x+Math.cos(t)*27,y+20,z+Math.sin(t)*27);e.rotation.set(Math.PI/2,0,t)}
@@ -206,7 +210,7 @@ const H3D=(()=>{
  A.princess=function(q,x,y,z,a){if(OFF||bad.has('pr'))return 0;
   try{const C=PRC[q.t],car=q.st==='carried',ps=poseOf(car?{act:'hit',at:tick%12,ground:false,stunMax:12}:{act:'idle',at:tick,ground:true});
    return fig('q'+q.t,{key:'pr'+q.t,C,p:ps,x,y:y+(car?26:0),z,a,k:.85,al:1,flash:false,ring:car?null:'#ffb0d8',sil:'#ffb0d8'}).top+(car?26:0)}catch(e){bad.add('pr');console.error('3D-Prinzessin faellt auf die Bildtafel zurueck',e);return 0}};
- A.release=function(){if(!T)return;for(const s of pool.values()){sc.remove(s.mesh,s.sil,s.ring);for(const k in s.ex)sc.remove(s.ex[k]);s.sk.dispose();for(const m of[s.mat,s.matT,s.silM,s.ringM])m.dispose()}pool.clear();for(const g of geos.values())g.dispose();geos.clear();
+ A.release=function(){if(!T)return;for(const s of pool.values()){sc.remove(s.mesh,s.sil,s.rnd3,s.ring);for(const k in s.ex)sc.remove(s.ex[k]);s.sk.dispose();for(const m of[s.mat,s.matT,s.silM,s.randM,s.ringM])m.dispose()}pool.clear();for(const g of geos.values())g.dispose();geos.clear();
   if(sh){for(const k in sh)sh[k].dispose();sh=null}};
  A.info=()=>({figuren:pool.size,formen:geos.size,tafel:[...bad],dreiecke:[...geos.entries()].map(([k,g])=>k+'='+g.attributes.position.count/3).join(' ')});
  return A})();

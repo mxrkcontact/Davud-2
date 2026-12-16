@@ -19,4 +19,20 @@ const KLAR3=(()=>{
  const frisch=f=>f[4]===undefined||Math.abs(f[4]-Wv.timer)<DA;
  // Tastennamen unter den Symbolen nur am Anfang der Runde, danach kennt man sie
  const tasten=()=>!an()||Wv.phase==='intro'||Wv.frame<900;
- return{an,frisch,tasten}})();
+ // ---------------------------------------------------------- FARBEN: Blau ist immer das eigene Team, Rot der Gegner, auch fuer Spieler aus Team ROT
+ const FB=['#2f8dff','#ff4a4a'],NB=['BLAU','ROT'],rot=t=>{const V=Wv,p=scene==='arena'&&V&&V.arena&&V.am!=='ffa'&&V.P&&V.P[mySlot()];return p&&p.team===1?1-t:t};
+ const AB=[...TCOL];   // ausserhalb des Kampfs bleiben die alten Farben
+ for(const t of[0,1]){Object.defineProperty(TCOL,t,{get:()=>(scene==='arena'?FB:AB)[rot(t)],enumerable:true,configurable:true});Object.defineProperty(TNM,t,{get:()=>NB[rot(t)],enumerable:true,configurable:true})}
+ // Ereignisse und Ansagen kommen fertig gefaerbt vom Host. Sieht der Host die Farben andersherum, wird beim Gast getauscht
+ const anders=()=>{const V=Wv;if(!V||!V.arena||V.am==='ffa'||NET.role!=='guest')return false;const a=V.P[0],b=V.P[mySlot()];return!!(a&&b&&a.team!==b.team)};
+ const tf=c=>c===FB[0]?FB[1]:c===FB[1]?FB[0]:c,tt=s=>typeof s==='string'?s.replace(/\b(BLAU|ROT)\b/g,w=>w==='ROT'?'BLAU':'ROT'):s;
+ const g0=applyArenaSnap;applyArenaSnap=function(d){if(anders()){for(const e of d.e||[]){if(e.c)e.c=tf(e.c);if(e.v)e.v=tt(e.v)}for(const a of d.an||[]){a[0]=tt(a[0]);a[1]=tf(a[1])}}g0(d)};
+ // ---------------------------------------------------------- RAND um Figuren (2D; in 3D macht es helden3d.js mit denselben Farben)
+ const RAND=['#1f6dff','#ff2436'],rand=p=>{const me=Wv.P[mySlot()];return p===me||Wv.am!=='ffa'&&me&&p.team===me.team?RAND[0]:RAND[1]};
+ const ich=p=>p&&p.slot===mySlot();
+ const w0=drawWPlayer;drawWPlayer=function(p){if(!an()||A3D.on||p.down)return w0(p);if(ich(p))scheibe(p.x,p.y);UMRISS.mit(rand(p),()=>w0(p),ich(p)?2.4:1.7)};
+ // Der eigene Held steht auf einer hellen Scheibe mit weissem, atmendem Ring
+ function scheibe(x,y){const r=17+Math.sin(tick*.1)*.8;ctx.save();ctx.beginPath();ctx.ellipse(x,y,r,r*.5,0,0,7);ctx.fillStyle='rgba(31,109,255,.45)';ctx.fill();ctx.lineWidth=3.4;ctx.strokeStyle='#0b2a66';ctx.stroke();ctx.lineWidth=1.8;ctx.strokeStyle='#ffffff';ctx.stroke();ctx.restore()}
+ // ---------------------------------------------------------- BODEN je Welt: hell und ruhig. a, b = die zwei leisen Plattenfarben, w = Waende in 3D (null = Weltfarbe)
+ const BODEN=[{a:'#a9d3cd',b:'#a0cbc6',w:null},{a:'#ddb48f',b:'#d5ab86',w:'#5a382c'},{a:'#d3e6f2',b:'#c9dfed',w:'#4f86b4'},{a:'#b3cc84',b:'#aac47b',w:'#54402c'}];
+ return{an,frisch,tasten,rand,ich,BODEN}})();

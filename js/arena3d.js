@@ -136,14 +136,15 @@ const A3D=(()=>{
 
  // ---------------------------------------------------------- BODEN-DETAILS: flach, knapp ueber der Bodenflaeche, nur auf ebenen Feldern einer Stufe
  const feldH=(x,y)=>{if(!K3D.inside(x,y))return-1;const k=K3D.idx(x,y);return K3D.M.rp[k]>=0||K3D.M.sol[k]?-1:K3D.M.lv[k]};
- function platte(B,P,c,hb){let l=-1;for(const[x,y]of P){const v=feldH(x,y);if(v<0||l>=0&&v!==l)return false;l=v}const h=l*LV+(hb||.3),k=[c[0]*(1+l*.13),c[1]*(1+l*.13),c[2]*(1+l*.13)];for(let i=1;i<P.length-1;i++){const[a,b,d]=[P[0],P[i+1],P[i]];B.p.push(a[0],h,a[1]*YS,b[0],h,b[1]*YS,d[0],h,d[1]*YS);for(let j=0;j<3;j++){B.n.push(0,1,0);B.c.push(k[0],k[1],k[2])}}return true}
+ function platte3(B,P,c,hb){let l=-1;for(const[x,y]of P){const v=feldH(x,y);if(v<0||l>=0&&v!==l)return false;l=v}const h=l*LV+(hb||.3),k=[c[0]*(1+l*.08),c[1]*(1+l*.08),c[2]*(1+l*.08)];for(let i=1;i<P.length-1;i++){const[a,b,d]=[P[0],P[i+1],P[i]];B.p.push(a[0],h,a[1]*YS,b[0],h,b[1]*YS,d[0],h,d[1]*YS);for(let j=0;j<3;j++){B.n.push(0,1,0);B.c.push(k[0],k[1],k[2])}}return true}
  // wie platte, an Stufen, Treppen und Waenden aber sauber auf die ebenen Felder zugeschnitten
- function belag(B,P,c,hb){if(platte(B,P,c,hb))return;const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x0=Math.max(0,Math.floor(Math.min(...X)/20)),x1=Math.min(K3D.M.nx-1,Math.floor(Math.max(...X)/20)),y0=Math.max(0,Math.floor(Math.min(...Y)/16)),y1=Math.min(K3D.M.ny-1,Math.floor(Math.max(...Y)/16));
+ function belag3(B,P,c,hb){if(platte3(B,P,c,hb))return;const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x0=Math.max(0,Math.floor(Math.min(...X)/20)),x1=Math.min(K3D.M.nx-1,Math.floor(Math.max(...X)/20)),y0=Math.max(0,Math.floor(Math.min(...Y)/16)),y1=Math.min(K3D.M.ny-1,Math.floor(Math.max(...Y)/16));
   const ab=(Q,a,g,s)=>{const O=[];for(let i=0;i<Q.length;i++){const p=Q[i],q=Q[(i+1)%Q.length],u=(p[a]-g)*s,v=(q[a]-g)*s;if(u>=0)O.push(p);if(u*v<0){const t=u/(u-v);O.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}}return O};
-  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){let Q=ab(P,0,i*20+.01,1);Q=ab(Q,0,i*20+19.99,-1);Q=ab(Q,1,j*16+.01,1);Q=ab(Q,1,j*16+15.99,-1);if(Q.length>2)platte(B,Q,c,hb)}}
+  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){let Q=ab(P,0,i*20+.01,1);Q=ab(Q,0,i*20+19.99,-1);Q=ab(Q,1,j*16+.01,1);Q=ab(Q,1,j*16+15.99,-1);if(Q.length>2)platte3(B,Q,c,hb)}}
  // schmaler Strich auf dem Boden
- const strich=(B,x0,y0,x1,y1,w,c,hb)=>{const dx=x1-x0,dy=(y1-y0)*YS,L=Math.hypot(dx,dy)||1,nx=-dy/L*w,ny=dx/L*w/YS;return platte(B,[[x0-nx,y0-ny],[x1-nx,y1-ny],[x1+nx,y1+ny],[x0+nx,y0+ny]],c,hb)};
- function* bodenDetail(B,G,wd,TC,WC,TR,rng){const M=K3D.M,w=M.w,h=M.h,rand=(x,y)=>Math.min(x,w-x,(y)*YS,(h-y)*YS);let n=0;
+ const strich3=(B,x0,y0,x1,y1,w,c,hb)=>{const dx=x1-x0,dy=(y1-y0)*YS,L=Math.hypot(dx,dy)||1,nx=-dy/L*w,ny=dx/L*w/YS;return platte3(B,[[x0-nx,y0-ny],[x1-nx,y1-ny],[x1+nx,y1+ny],[x0+nx,y0+ny]],c,hb)};
+ // Alles im Boden bleibt leise: jede Farbe wird zu einem kleinen Teil in die Grundfarbe gemischt
+ function* bodenDetail(B,G,wd,TC,WC,TR,rng){const leise=(c,k)=>mixc(TC[0],mul(c,1),k),belag0=belag3,strich0=strich3,belag=(B,P,c,hb)=>belag0(B,P,leise(c,.13),hb),strich=(Z,x0,y0,x1,y1,w,c,hb)=>strich0(B,x0,y0,x1,y1,w,leise(c,.2),hb),platte=(B,P,c,hb)=>platte3(B,P,leise(c,.2),hb),M=K3D.M,w=M.w,h=M.h,rand=(x,y)=>Math.min(x,w-x,(y)*YS,(h-y)*YS);let n=0;
   if(wd===0){for(let y=0;y<M.ny;y+=2){for(let x=0;x<M.nx;x+=2){const X=x*20,Y=y*16,c=mul(TC[(x/2+y/2)&1],1.05+rng()*.16);belag(B,[[X+1.4,Y+1.2],[X+38.6,Y+1.2],[X+38.6,Y+30.8],[X+1.4,Y+30.8]],c);if((x/2+y)%6===0)platte(B,[[X+20,Y+7],[X+30,Y+16],[X+20,Y+25],[X+10,Y+16]],mixc(TC[0],TR,.34),.4)}if(y%8===6)yield}
    for(let i=0;i<60;i++){const s=rng()*4|0,q=10+rng()*34,x=s<2?rng()*w:s<3?q:w-q,y=s===0?q:s===1?h-q:rng()*h,r=8+rng()*16,P=[];for(let j=0;j<7;j++){const a=j*.8976;P.push([x+Math.cos(a)*r*(.7+rng()*.5),y+Math.sin(a)*r*.5*(.7+rng()*.5)])}belag(B,P,mixc(TC[0],colL('#b8a678'),.42+rng()*.2),.45+i*.001)}}
   else if(wd===1){const R0=20;for(let j=0;j*R0*1.2<h+R0;j++){for(let i=0;i*R0*1.732<w+R0;i++){const x=i*R0*1.732+(j%2)*R0*.866,y=j*R0*1.2,P=q=>[0,1,2,3,4,5].map(k=>{const a=k*1.0472+.5236;return[x+Math.cos(a)*R0*q,y+Math.sin(a)*R0*q/YS]});belag(B,P(.94),mul(TC[(i+j)&1],1.16+rng()*.34));if(rand(x,y)<46&&rng()<.5){const V=P(1),k=rng()*6|0;strich(G,V[k][0],V[k][1],V[(k+1)%6][0],V[(k+1)%6][1],.9,colL('#8a300a'),.34);strich(G,V[(k+1)%6][0],V[(k+1)%6][1],V[(k+2)%6][0],V[(k+2)%6][1],.9,colL('#8a300a'),.34)}}if(j%7===6)yield}}
@@ -240,13 +241,13 @@ const A3D=(()=>{
  // Generator: gibt nach jedem Stueck ab, damit der Aufbau ueber mehrere Bilder laufen kann
  function* buildWorld(V,q){if(wgrp){freeGrp(wgrp);wgrp.userData.mats.forEach(m=>m.dispose());wgrp=null}
   const M=K3D.M,wd=clamp(V.world|0,0,3),P=AP[wd],nx=M.nx,ny=M.ny,CX=K3D.CX,CZ=K3D.CY*YS,WX=M.w,WZ=M.h*YS;
-  const EI=wd===2?.5:1,TC=[mul(colL(P.t[0]),EI),mul(colL(P.t[1]),EI)],WC=colL(P.w),TW=mul(WC,EI),WD=colL(P.wd),TR=colL(P.tr),OUTC=colL(P.out),AC=colL(ACC[wd]),ABY=wd===2?colL('#4a7698'):mul(mixc(OUTC,AC,.1),wd===3?.5:1);
-  // Eiskrone: Boden (TC, TW) dunkler als die Waende, damit Teamkreise und Zielkegel zu sehen sind
+  const HB=KLAR3.BODEN[wd],HE=(q?.8:.86)*(wd===3?1.25:1),TC=[mul(colL(HB.a),HE),mul(colL(HB.b),HE)],WC=colL(HB.w||P.w),TW=mul([1,1,1],HE),WD=colL(P.wd),TR=colL(P.tr),OUTC=colL(P.out),AC=colL(ACC[wd]),ABY=wd===2?colL('#4a7698'):mul(mixc(OUTC,AC,.1),wd===3?.5:1);
+  // Boden (TC, TW) hell und ruhig, Waende und Klippen deutlich dunkler: so heben sich Figuren und Hindernisse ab. HE gleicht das Licht aus
   const B=mkB(),G=mkB(),D=mkB(1),LB=mkL(),DU=mkB(1),seed=(M.i*7+wd*13+3)|0;let rs=0;const rng=()=>hs(seed,++rs),lvl=(cx,cy)=>cx<0||cy<0||cx>=nx||cy>=ny?null:M.lv[cy*nx+cx];
   const CL=mixc(WD,WC,.8),CLB=mixc(WD,WC,.25);
   // Boden je Stufe, Klippen an jeder Kante zu einer tieferen Nachbar-Zelle, Zierkante oben
   for(let cy=0;cy<ny;cy++){if(cy%4===3)yield;for(let cx=0;cx<nx;cx++){const k=cy*nx+cx,l=M.lv[k],h=l*LV,x0=cx*CX,x1=x0+CX,z0=cy*CZ,z1=z0+CZ;
-   if(M.rp[k]<0){const t=(Math.floor(cx/4)+Math.floor(cy/5))&1;quad(B,[x0,h,z1],[x1,h,z1],[x1,h,z0],[x0,h,z0],mul(mixc(TC[t],TW,l*(wd===2?.08:.3)),(q?.74:.9+hs(cx,cy)*.08)+l*.26))}
+   if(M.rp[k]<0){const t=(Math.floor(cx/4)+Math.floor(cy/5))&1;quad(B,[x0,h,z1],[x1,h,z1],[x1,h,z0],[x0,h,z0],mul(mixc(TC[t],TW,l*.16),1+l*.05))}
    const nb=[[0,-1,x0,x1,z0],[0,1,x0,x1,z1],[1,0,z0,z1,x1],[-1,0,z0,z1,x0]];
    for(let d=0;d<4;d++){const n=nb[d],ln=lvl(cx+n[0],cy+n[1]),lo=ln===null?BOT:ln*LV;if(h<=lo)continue;
     side(B,d,n[2],n[3],n[4],lo,h,ln===null?ABY:CLB,CL);if(ln!==null&&M.rp[k]<0)side(B,d,n[2],n[3],n[4]+(d===1||d===2?.3:-.3),h-2.6,h+.05,TR)}}}
@@ -292,7 +293,7 @@ const A3D=(()=>{
   sun.color.set(SUNC[wd]);sun.intensity=q?2.7:2.3}
  // Kisten, zerstoerbare Mauern, Faesser: nur neu bauen, wenn sich ihr Zustand aendert
  function buildProps(V,q){if(pgrp){freeGrp(pgrp);pgrp.userData.mats.forEach(m=>m.dispose())}
-  const wd=clamp(V.world|0,0,3),P=AP[wd],B=mkB(),D=mkB(1),WH=[1,1,1],MC=mixc(colL(P.w),colL('#c8b890'),.42),blob=(x,g,z,r)=>{if(!q)for(let i=0;i<10;i++){const a0=i/10*6.2832,a1=(i+1)/10*6.2832;quad(D,[x,g+.5,z],[x+Math.cos(a1)*r,g+.5,z+Math.sin(a1)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[0,0,0,.3])}};
+  const wd=clamp(V.world|0,0,3),P=AP[wd],B=mkB(),D=mkB(1),WH=[1,1,1],MC=mul(mixc(colL(KLAR3.BODEN[wd].w||P.w),colL('#c8b890'),.3),.8),blob=(x,g,z,r)=>{if(!q)for(let i=0;i<10;i++){const a0=i/10*6.2832,a1=(i+1)/10*6.2832;quad(D,[x,g+.5,z],[x+Math.cos(a1)*r,g+.5,z+Math.sin(a1)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[0,0,0,.3])}};
   for(const c of V.cr)if(c.hp>0){const g=hg(c.x,c.y),z=c.y*YS,lo=c.hp<c.maxhp*.5,fl=c.flash>0,tp=fl?WH:colL(lo?'#8a5a2a':'#b07a40'),sd=fl?WH:colL(lo?'#6a4018':'#8a5a2a'),fr=fl?WH:colL(['#b08a3a','#5e463a','#5c7c98','#4a3824'][wd]);
    box(B,c.x-11,c.x+11,g,g+18,z-11,z+11,tp,sd,mul(sd,.8));box(B,c.x-11.7,c.x+11.7,g+15.4,g+18.3,z-11.7,z+11.7,fr,fr);box(B,c.x-11.7,c.x+11.7,g,g+2.6,z-11.7,z+11.7,fr,fr);if(!fl){if(wd!==2)box(B,c.x-9.4,c.x+9.4,g+18.3,g+18.9,z-9.4,z+9.4,tp,tp);if(wd===0){box(B,c.x-3,c.x+3,g+6,g+13,z-12.2,z+12.2,colL('#e8c868'),fr);prism(B,c.x+8,z+8,g+18,g+25,1.8,.5,5,colL('#d05a7a'),colL('#f0a0b4'))}else if(wd===1){for(const a of[-9.5,9.5])box(B,c.x+a-1.8,c.x+a+1.8,g,g+18.6,z-11.9,z+11.9,fr,fr);box(B,c.x-4,c.x+4,g+8,g+10,z-11.6,z+11.6,colL('#ff8a30'),colL('#e0601c'))}else if(wd===2){box(B,c.x-12,c.x+12,g+18.2,g+20.6,z-12,z+12,[.78,.88,.97],colL('#b4d4e6'));box(B,c.x-7,c.x+5,g+20.5,g+22,z-8,z+7,[.86,.94,1],[.78,.88,.97])}else{box(B,c.x-12,c.x+3,g+18.2,g+19.8,z-12,z-2,colL('#5c8a34'),colL('#3c5a20'));box(B,c.x-12.2,c.x-7,g+4,g+19,z+6,z+12.2,colL('#4d7a2a'),colL('#3c5a20'))}}blob(c.x+3,g,z+2,17)}
   for(const w of V.wl||[]){const g=hg(w.x,w.y),fr=w.hp/(w.maxhp||1),sg=w.hp<=0?0:fr>.66?3:fr>.33?2:1,x0=w.x-w.w/2,z0=(w.y-w.h/2)*YS,wx=w.w,wz=w.h*YS,ht=w.ht||26,id=w.id|0;

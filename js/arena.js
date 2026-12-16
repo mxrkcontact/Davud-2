@@ -205,7 +205,7 @@ function drawArenaBG(){const V=Wv,wd=V.world|0,P=AP[wd],AW=arSz();ctx.fillStyle=
  const b0=pj(0,0),topY=b0.y-64*b0.s,par=(CAM.x-480)*.25;
  ctx.drawImage(ARNS[wd],0,0,660,98,-OX-70-par,topY-150,CW+140,154);
  arenaBoden(wd,AW.w,AW.h);if(V.v3)H3.floor();
- if(V.am!=='ffa')[0,1].map(arBs).forEach((B,t)=>{const pu=.15+.06*Math.sin(tick*.08);gPoly(B.x,B.y,56,TCOL[t]==='#4fa8ff'?`rgba(79,168,255,${pu})`:`rgba(255,80,80,${pu})`,TCOL[t],2);gPoly(B.x,B.y,40,null,TCOL[t],1)});
+ if(V.am!=='ffa')[0,1].map(arBs).forEach((B,t)=>{gPoly(B.x,B.y,56,TCOL[t]+(50+15*Math.sin(tick*.08)|0).toString(16),TCOL[t],2);gPoly(B.x,B.y,40,null,TCOL[t],1)});
  else(V.v3?K3D.M.ffa:FFASP).forEach(([x,y],i)=>gPoly(x,y,18,null,FFAC[i],1));
  for(const q of V.prin)if(q.st!=='home')gPoly(q.hx,q.hy,14,'rgba(255,200,230,.12)','#ffb0d8',1);
  arenaRueckwand(wd,AW.w);arenaSeiten(wd,AW.w,AW.h);arenaLuft(wd,AW.w,AW.h)}
