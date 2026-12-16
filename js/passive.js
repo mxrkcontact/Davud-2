@@ -11,7 +11,7 @@ const PASSIV=(()=>{
   schweb:{w:600,a:840,t:90},                             // Seraphine: Pause bis zum naechsten Schweben, t Dauer
   wind:{n:4,t:50,w:1.22,a:1.12}};                        // Zephira: Bilder laenger im Dash, danach t Bilder Rueckenwind
  const IN=()=>Wv&&Wv.P&&(scene==='waves'||scene==='arena'||NET.role==='host'),k=o=>Wv.arena?o.a:o.w,da=p=>p&&p.st&&!p.down&&!p.gone;
- const BODEN=new Set(['slam','gf_feuer','bp_feld','bp_bahn','bp_spalt','bp_ring','bp_netz','bp_komet','bp_ei','bp_strudel','waechter','root','trap','thorns','crack','glut','gift','smoke']);
+ const BODEN=new Set(['slam','gf_feuer','bp_feld','bp_bahn','bp_spalt','bp_ring','bp_netz','bp_komet','bp_ei','bp_strudel','waechter','root','trap','thorns','crack','glut','gift','smoke','a_gift','a_wurz','a_spalt','a_riss','a_siegel']);
  const traegt=p=>!!(Wv.prin&&Wv.prin.some(q=>q.car===p.slot));
  const zornig=p=>p.ci===2&&!p.down&&p.hp>0&&p.hp<p.maxhp*PW.zorn.ab;
 

@@ -20,8 +20,23 @@ const AH=(()=>{
   {hp:80, d:66, lade:90,ab:.8, a:{f:'wurf',r:185,k:34},         s:{f:'wurf',r:170,k:40,d:70},         u:{f:'wurf',r:200,k:80}},             // Sylva
   {hp:88, d:64, lade:54,ab:.75,a:{f:'linie',r:165,b:11},        s:{f:'linie',r:190,b:24,d:60},        u:{f:'linie',r:280,b:24,n:3,sp:.3}},  // Zephira
   {hp:160,d:92, lade:72,ab:.7, a:{f:'faecher',r:55,w:.85},      s:{f:'linie',r:175,b:18,d:110},       u:{f:'kreis',k:116}}];                // Ogruk
+ // ENTWICKLUNG (vor dem Kampf gewaehlt, p.evo[0] = 0 oder 1): veraendert die Spezialattacke. e = andere Masse, n/d = Karte in der Heldenwahl. Das Aussehen kommt weiter aus EVO
+ const EV=[
+  [{n:'STURMBRECHER',d:'Der Sturm reicht weiter und wirft Gegner weg.',e:{r:215}},{n:'BOLLWERK',d:'Nach dem Sturm schuetzt dich kurz ein Schild.'}],
+  [{n:'NACHBEBEN',d:'Der Erdriss bricht kurz danach noch einmal auf.'},{n:'WEITES BEBEN',d:'Der Riss ist breiter und bremst laenger.',e:{b:32}}],
+  [{n:'WIRBELSTURM',d:'Du wirbelst laenger und laeufst dabei schneller.'},{n:'BLUTKLINGE',d:'Jeder Treffer im Wirbel heilt dich.'}],
+  [{n:'DOPPELSCHATTEN',d:'Danach kannst du sofort noch einmal springen.'},{n:'GIFTKLINGE',d:'Getroffene verlieren noch kurz Leben.'}],
+  [{n:'DREIZACK',d:'Du wirfst drei Frostspeere im Faecher.',e:{n:3,sp:.2}},{n:'PERMAFROST',d:'Der Speer fliegt durch Gegner und bremst sie danach.'}],
+  [{n:'LEGION',d:'Du rufst zwei Knechte statt einem.'},{n:'KNOCHENRITTER',d:'Du rufst einen Ritter, der viel mehr Schaden macht.'}],
+  [{n:'BLUTRAUSCH',d:'Du wirbelst viel weiter.',e:{r:195}},{n:'VAMPIRKUSS',d:'Der Wirbel heilt dich doppelt.'}],
+  [{n:'LICHTREGEN',d:'Das Siegel leuchtet noch ein zweites Mal auf.'},{n:'HEILIGES FEUER',d:'Das Siegel brennt zwei Sekunden weiter.'}],
+  [{n:'STURMKUGELN',d:'Der Kugelblitz springt fuenfmal statt dreimal.'},{n:'EXPLOSIVLADUNG',d:'Der erste Treffer explodiert im Umkreis.'}],
+  [{n:'WURZELNETZ',d:'Der Wurzelkreis ist viel groesser.',e:{k:56}},{n:'EISENWURZEL',d:'Die Wurzeln halten laenger und verletzen mehr.'}],
+  [{n:'ORKAN',d:'Der Sturm ist groesser und weht weiter.',e:{r:225,b:33}},{n:'ZWILLINGSSTURM',d:'Zwei Wirbelstuerme statt einem.',e:{n:2,sp:.36}}],
+  [{n:'STAMPEDE',d:'Du stuermst weiter und schneller.',e:{r:235}},{n:'PANZERHORN',d:'Im Sturm nimmst du viel weniger Schaden.'}]];
+ W.forEach((w,i)=>EV[i].forEach(v=>v.s=Object.assign({},w.s,v.e)));
  const KURZ={light:'a',special:'s',ulti:'u',ult:'u'},DASH={f:'linie',r:57,b:9},DASHZ={f:'linie',r:78,b:9};
  // Form einer Aktion (light, special, ulti, dash) fuer genau diesen Helden, die gewaehlte Entwicklung eingerechnet
  const evo=(p,i)=>!!(p.evo&&p.evo[0]===i);
- const form=(p,k)=>k==='dash'?p.ci===10?DASHZ:DASH:W[p.ci][KURZ[k]];
- return{EINS,LEBEN,LAUF,W,form,evo,reich:(p,k)=>{const F=form(p,k);return F.r||F.k},lade:p=>W[p.ci].lade,fern:ci=>W[ci].a.f!=='faecher'||W[ci].a.r>80,bogen:F=>F.f==='wurf'||F.f==='sprung'}})();
+ const form=(p,k)=>k==='dash'?p.ci===10?DASHZ:DASH:k==='special'&&p.evo&&EV[p.ci][p.evo[0]]?EV[p.ci][p.evo[0]].s:W[p.ci][KURZ[k]];
+ return{EINS,LEBEN,LAUF,W,EV,form,evo,reich:(p,k)=>{const F=form(p,k);return F.r||F.k},lade:p=>W[p.ci].lade,fern:ci=>W[ci].a.f!=='faecher'||W[ci].a.r>80,bogen:F=>F.f==='wurf'||F.f==='sprung'}})();
