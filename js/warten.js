@@ -139,6 +139,5 @@ function drawStats(){const o=Wv&&Wv.over;if(!o){scene='menu';return}const df=o.d
  o.rows.slice().sort((a,b)=>b.dmg-a.dmg).forEach((r,i)=>{const y=86+i*31;ctx.fillStyle=r.s===o.mvp?'rgba(255,210,80,.15)':'rgba(255,255,255,.04)';ctx.fillRect(171,y-2,302,28);ctx.fillStyle=PCOL[r.s];ctx.fillRect(171,y-2,3,28);
   txt(CHARS[r.ci].short,180,y+2,8,'#ffffff');txt('P'+(r.s+1)+' LV '+(r.lvl||1),180,y+14,8,PCOL[r.s]);txt('REKORD '+recTxt(recFor(r.s,df)),468,y+14,8,'#c8a050','right');
   txt(fmt(r.dmg*prog),322,y+2,8,'#ffd040','right');txt(String(Math.round(r.kills*prog)),368,y+2,8,'#ffffff','right');txt(String(Math.round(r.coins*prog)),418,y+2,8,'#ffd040','right');txt(String(r.tw),468,y+2,8,'#ffffff','right')});
- const host=NET.role!=='guest';tafel(x0,190,308,44,{c:host?'#2a4a5a':GOLDF});txt(host?'WIE GEHT ES WEITER?':'WARTE AUF DEN HOST'+'.'.repeat((tick/20|0)%4),x0+12,198,8,GOLDF);
- txt(host?o.sieg?'WEITER: gleiche Runde, ohne Ende.':'NOCHMAL bringt '+(NET.role==='host'?'alle ':'dich ')+'zur Heldenwahl.':o.sieg?'Er entscheidet, ob ihr weiterspielt.':'Er startet die naechste Runde.',x0+12,214,8,'#ffffff');
+ const host=NET.role!=='guest';POKALE.ende(x0,187,308);if(!host)txt('WARTE AUF DEN HOST'+'.'.repeat((tick/20|0)%4),x0+4,251,8,GOLDF);
  if(o.sieg){if(host){btn(...SBT[0],'WEITER',true);btn(...SBT[1],'NOCHMAL',false)}btn(...SBT[2],'MENUE',false)}else{if(host)btn(...SB[0],'NOCHMAL',true);btn(...SB[1],'MENUE',false)}}
