@@ -132,7 +132,7 @@ function arPrincess(){const V=Wv;for(const q of V.prin){
  if(q.st==='carried'){const c=V.P[q.car];if(!c||c.down||c.gone){q.st='drop';q.dt=480;q.car=-1;continue}
   q.x=c.x-c.f*10;q.y=c.y-2;const B=arBs(c.team);
   if(Math.hypot(c.x-B.x,c.y-B.y)<48&&V.prin[c.team].st!=='home'){if(V.frame%90===0)ev({k:'num',x:c.x,y:c.y-64,v:'EIGENE PRINZESSIN ZURUECKHOLEN!',c:'#ffb0d8'})}
-  else if(Math.hypot(c.x-B.x,c.y-B.y)<48){V.score[c.team]++;c.st.spd/=.9;q.car=-1;q.st='home';q.x=q.hx;q.y=q.hy;ev({k:'num',x:c.x,y:c.y-64,v:'PUNKT FUER '+TNM[c.team]+'!',c:TCOL[c.team],b:true});ev({k:'ring',x:c.x,y:c.y,r:60,c:TCOL[c.team]});ev({k:'sfx',s:'ult'});ev({k:'shake',v:6});arCheckWin()}continue}
+  else if(Math.hypot(c.x-B.x,c.y-B.y)<48){V.score[c.team]++;c.pkt=(c.pkt||0)+1;c.st.spd/=.9;q.car=-1;q.st='home';q.x=q.hx;q.y=q.hy;ev({k:'num',x:c.x,y:c.y-64,v:'PUNKT FUER '+TNM[c.team]+'!',c:TCOL[c.team],b:true});ev({k:'ring',x:c.x,y:c.y,r:60,c:TCOL[c.team]});ev({k:'sfx',s:'ult'});ev({k:'shake',v:6});arCheckWin()}continue}
  if(q.st==='drop'&&--q.dt<=0){q.st='home';q.x=q.hx;q.y=q.hy;ev({k:'puff',x:q.x,y:q.y-14,c:'#ffd0f0',n:16})}
  for(const p of V.P){if(!p||p.down||p.gone||Math.hypot(p.x-q.x,p.y-q.y)>16||V.v3&&!H3.lvl(p,q.x,q.y))continue;
   if(p.team!==q.t){if(V.prin.some(o=>o.car===p.slot))continue;q.st='carried';q.car=p.slot;p.st.spd*=.9;ev({k:'num',x:p.x,y:p.y-64,v:'PRINZESSIN GESCHNAPPT!',c:'#ffb0e0',b:true});ev({k:'sfx',s:'select'});break}
@@ -161,10 +161,11 @@ function updComp(a,p){const V=Wv,K=COMPS[a.ct];if(a.flash>0)a.flash--;if(!p||p.g
  let gx=p.x-p.f*20,gy=p.y+10;if(t&&dist(a,p)<170){if(dist(a,t)<K.rg+MT[t.t].r){a.f=t.x>a.x?1:-1;if(a.cd<=0){a.act='atk';a.at=0;a.cd=K.cd;return}gx=a.x;gy=a.y}else{gx=t.x;gy=t.y}}
  const dx=gx-a.x,dy=gy-a.y,L=Math.hypot(dx,dy);if(L>4){a.x+=dx/L*Math.min(K.sp,L*.12);a.y+=dy/L*Math.min(K.sp*.8,L*.12);a.act='walk';if(Math.abs(dx)>2)a.f=dx>0?1:-1}else a.act='idle';
  a.x=clamp(a.x,ARENA.x0,ARENA.x1);a.y=clamp(a.y,ARENA.y0,ARENA.y1);arCollide(a,6)}
+const ARENDE=480;   // Bilder vom Ende bis zurueck in die Lobby: erst die Auszeichnungen (arena_ehrung.js), dann die Tabelle
 function arEnd(){if(NET.role==='host'){sendAll({t:'sel'});openLobby('online',true)}else if(NET.role==='guest'){}else openLobby(sel&&sel.ctrl?sel.ctrl:'bots',true)}
 function stepArena(){const I=inputsAll();if(exitCheck()){quitToMenu();return}stepArenaEvo();
  const V=Wv;if(V.v3)H3.steer(I.all);if(NET.role==='guest'){sendIn(I.all);arCam();return}
- V.frame++;if(V.phase==='over'){V.pt++;if(V.pt>=330){arEnd();return}if(V.pt>=0||V.pt%3){sendArenaSnap();arCam();return}}   // pt<0: Zeitlupe nach dem letzten Treffer (MB in arena_team.js)
+ V.frame++;if(V.phase==='over'){V.pt++;if(V.pt>=ARENDE){arEnd();return}if(V.pt>=0||V.pt%3){sendArenaSnap();arCam();return}}   // pt<0: Zeitlupe nach dem letzten Treffer (MB in arena_team.js)
  if(V.phase==='intro'){if(++V.pt>=130){V.phase='fight';V.banner='';V.bsub='';ev({k:'sfx',s:'wave'})}}else if(V.phase==='fight'&&--V.timer<=0){V.timer=0;arCheckWin()}
  arEnemies();
  for(const p of V.P){if(!p)continue;const rem=!p.bot&&p.slot!==mySlot()?remoteIn(p.slot):null;if(p.down){if(p.stp>0)p.stp--;else p.at++;if(V.v3)H3.fall(p);if(--p.rsp<=0)arRespawn(p);continue}
@@ -272,8 +273,7 @@ function arenaHUD(){const V=Wv,me=V.P[mySlot()];
  if(me){if(!(me.down&&V.phase==='fight'))ANZ.kasten(me,arCol(me));
   if(me.item){const s=(me.item==='mortar'?'MOERSER':'BOGENTURM')+(TOUCH.on?' - ITEM':' [B]'),b=s.length*8+8;ctx.fillStyle='rgba(60,40,8,.85)';ctx.fillRect(W/2-b/2,208,b,13);txt(s,W/2,210,8,tick%40<28?'#ffd040':'#f0d080','center')}
   if(me.down&&V.phase==='fight')drawKO(V,me)}
- if(V.banner&&V.phase==='intro'){const a=Math.min(1,V.pt/20);ctx.save();ctx.globalAlpha=a;txt(V.banner,W/2,96,16,'#f0d080','center','#3a2a00');txt(V.bsub,W/2,120,8,'#fff','center');
-  if(me&&V.am!=='ffa')txt('DEIN TEAM: '+TNM[me.team],W/2,134,8,TCOL[me.team],'center');txt(V.pt<70?'3 GEGEN 3':'LOS!',W/2,150,8,'#9fe8ff','center');ctx.restore()}
+ if(V.phase==='intro')ANFANG.zeichne(V);   // Auftritt beider Teams (arena_auftritt.js)
  drawArenaEvo();
  drawExit();if(V.phase==='over'&&V.pt>=0)arOver()}   // der Ausgang liegt ueber der Punktetafel, sonst sieht man NOCHMAL = VERLASSEN nicht
 let arEvoKey='';

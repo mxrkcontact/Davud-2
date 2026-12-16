@@ -13,7 +13,8 @@ const RUNDEN=(()=>{
  function neu(V){V.au.n++;V.au.g=0;V.timer=ZEIT;for(const c of V.cr)c.hp=c.maxhp;if(V.v3){for(const w of V.wl)w.hp=w.maxhp;for(const b of V.bar){b.hp=b.maxhp;b.fuse=0}}for(const p of V.P)if(p)SPIEL.frei(p)}
  function gift(p,d){p.hp-=d;p.flash=4;ev({k:'num',x:r1(p.x),y:r1(p.y-46),v:'-'+Math.round(d),c:C});if(p.hp>0)return;
   Object.assign(p,{hp:0,down:true,act:'ko',at:0,mv:null,rush:null,spin:0,buf:null,stp:0,lad:0,kt:0,ko:0,koT:0,zl:0,rv:0});ev({k:'sfx',s:'ko'});ev({k:'shake',v:6});arKO(p,null);p.wm=null}
- function takt(V){const A=V.au;if(V.timer===600)AU.ansage('GIFT IN 10 SEKUNDEN',C,1);
+ function takt(V){const A=V.au;for(const p of V.P)if(lebt(p))p.pkt=(p.pkt||0)+1;   // Bilder am Leben, fuer die Auszeichnung
+  if(V.timer===600)AU.ansage('GIFT IN 10 SEKUNDEN',C,1);
   if(V.timer<=0){if(!A.g++){AU.ansage('DAS GIFT KOMMT: AB IN DIE MITTE!',C,1);ev({k:'sfx',s:'matchball'});ev({k:'shake',v:4})}
    if(A.g%TAKT===0)for(const p of V.P)if(lebt(p)&&imGift(p))gift(p,p.maxhp*(.05+.06*frei().f));
    if(A.g%5===0){const q=frei(),s=Math.random()*4|0,u=rnd(-1,1);ev({k:'puff',x:r1(q.x+(s<2?u:s===2?-1:1)*q.w),y:r1(q.y+(s<2?(s?1:-1):u)*q.h),c:C,n:5})}}

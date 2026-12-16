@@ -41,7 +41,7 @@ const SPIEL=(()=>{
  const w0=drawWPlayer;drawWPlayer=function(p){w0(p);if(!A3D.on&&S())kopf(p,p.x,p.y-50*lookC(p.ci,p.evo).scale*.82-(p.slot===mySlot()?25:17)+ANZ.dy(p))};
  // Anzeige: Minikarte bekommt die Punkte der Spielart, in der Pause steht gross, was passiert ist
  const A0=arenaHUD;arenaHUD=function(){const V=Wv,s=S();if(!s)return A0();const pk=V.pk;V.pk=pk.filter(k=>k.k!=='sp').concat(s.punkte?s.punkte(V).map(([x,y,c])=>({k:'sp',x,y,c})):[]);try{A0()}finally{V.pk=pk}
-  if(V.phase==='over')return;if(s.hud)s.hud(V);if(V.vl&&V.phase==='fight')schild('VERLAENGERUNG','#ffd040',44);if(V.phase==='pause'&&V.pa)meldung(V,s)};
+  if(V.phase==='over'||V.phase==='intro')return;if(s.hud)s.hud(V);if(V.vl&&V.phase==='fight')schild('VERLAENGERUNG','#ffd040',44);if(V.phase==='pause'&&V.pa)meldung(V,s)};
  function schild(t,c,y){const b=t.length*6+10;ctx.fillStyle='rgba(2,16,28,.82)';ctx.fillRect(W/2-b/2,y,b,11);txt(t,W/2,y+3,6,c,'center')}
  function meldung(V,s){const[t,u]=s.meldung?s.meldung(V):['WEITER',''],w=V.pa.w,c=w>=0?TCOL[w]:'#ffd040',vor=V.pa.n>V.pa.m,k=vor?1:Math.min(1,V.pa.n/12);ctx.save();ctx.globalAlpha=k;ctx.fillStyle='rgba(2,10,18,.62)';ctx.fillRect(-OX,78,CW,50);ctx.fillStyle=c;ctx.fillRect(-OX,78,CW,2);ctx.fillRect(-OX,126,CW,2);
   txt(vor?t:'BEREIT?',W/2,86,24,c,'center','#02101c');txt(vor?u:V.score[0]+' : '+V.score[1],W/2,114,8,'#ffffff','center');ctx.restore()}

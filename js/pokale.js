@@ -50,9 +50,10 @@ const POKALE=(()=>{
  // Zeile der Tagesaufgabe, mittig in der Breite w
  function tagZeile(x,y,w){const A=aufgabe(),f=fertig();ANZ.zeile((f?'GESCHAFFT: ':'HEUTE: ')+A.t,x+w/2,y,w,f?'#7dff9a':'#c8dce6')}
  // Ergebnis: Pokale mit Balken, neue Stufe, Tagesaufgabe. Hoehe 52 (schmal: 25, fuer das 3 gegen 3)
- function ende(x,y,w,schmal){if(!E)return;const u=ease(clamp((E.t-20)/60,0,1)),n=Math.round(lerp(E.vor,E.nach,u)),s=stufeVon(n),Z=ziel(n),c=ST[Math.max(1,s)].c,plus='+'+(E.n+E.tag)+' POKALE',zs=Z?n+'/'+Z.ab:String(n);
-  const neu=E.auf&&E.t>80,sE=stufeVon(E.nach),txtN=neu?'NEU: '+ST[sE].n+(FA[sE-1]&&sE>1?' - FARBE '+FA[sE-1].n:' - TITEL UND RAHMEN'):Z?'NOCH '+(Z.ab-n)+' BIS '+Z.n:'HOECHSTE STUFE ERREICHT';
-  if(schmal){ctx.fillStyle='rgba(4,12,22,.84)';ctx.fillRect(x,y,w,25);ctx.fillStyle=c;ctx.fillRect(x,y,3,25);pokal(x+14,y+8,c,.9);txt(plus,x+24,y+3,8,'#ffe9a0');const bx=x+28+plus.length*8;balken(bx,y+5,60,4,Z?(n-ST[s].ab)/(Z.ab-ST[s].ab):1,c);txt(zs,bx+66,y+3,8,'#ffffff');
+ // Im 3 gegen 3 zaehlen die Pokale erst hoch, wenn die Tabelle zu sehen ist (davor kommen die Auszeichnungen). E.z = erstes Bild der Anzeige
+ function ende(x,y,w,schmal){if(!E||schmal&&EHRUNG.offen(Wv))return;if(schmal&&E.z===undefined){E.z=tick;E.k=E.vor}const zt=schmal?tick-E.z:E.t,u=ease(clamp((zt-20)/60,0,1)),n=Math.round(lerp(E.vor,E.nach,u)),s=stufeVon(n),Z=ziel(n),c=ST[Math.max(1,s)].c,plus='+'+(E.n+E.tag)+' POKALE',zs=Z?n+'/'+Z.ab:String(n);
+  if(schmal&&n!==E.k){E.k=n;sfx('coin')}const neu=E.auf&&zt>80,sE=stufeVon(E.nach),txtN=neu?'NEU: '+ST[sE].n+(FA[sE-1]&&sE>1?' - FARBE '+FA[sE-1].n:' - TITEL UND RAHMEN'):Z?'NOCH '+(Z.ab-n)+' BIS '+Z.n:'HOECHSTE STUFE ERREICHT';
+  if(schmal){ctx.fillStyle='rgba(4,12,22,.84)';ctx.fillRect(x,y,w,25);ctx.fillStyle=c;ctx.fillRect(x,y,3,25);pokal(x+14,y+8,c,.9+(zt>20&&zt<84?.25*Math.abs(Math.sin(zt*.35)):0));txt(plus,x+24,y+3,8,'#ffe9a0');const bx=x+28+plus.length*8;balken(bx,y+5,60,4,Z?(n-ST[s].ab)/(Z.ab-ST[s].ab):1,c);txt(zs,bx+66,y+3,8,'#ffffff');
    if(neu)ANZ.zeile(txtN,x+w/2,y+14,w-10,E.t%30<20?ST[sE].c:'#ffffff');else tagZeile(x+5,y+14,w-10);return}
   tafel(x,y,w,52,{c:neu?ST[sE].c:'#2a4a5a'});pokal(x+15,y+12,c,1.15);txt(plus,x+27,y+7,8,'#ffe9a0');txt(CHARS[E.ci].short+' '+zs,x+w-10,y+7,8,'#ffffff','right');balken(x+10,y+19,w-20,4,Z?(n-ST[s].ab)/(Z.ab-ST[s].ab):1,c);
   ANZ.zeile(txtN,x+w/2,y+27,w-16,neu?E.t%30<20?ST[sE].c:'#ffffff':'#8aa4b0');tagZeile(x+8,y+39,w-16)}

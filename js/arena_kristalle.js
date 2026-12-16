@@ -21,7 +21,7 @@ const KRI=(()=>{
   if(V.kl.length+summe(0)+summe(1)<MAX*2&&--V.kt<=0&&V.kl.length<MAX){V.kt=ALLE;wurf(m.x,m.y,26,58);ev({k:'ring',x:m.x,y:m.y,r:26,c:C});ev({k:'sfx',s:'magic'})}
   for(const p of V.P)if(p&&(p.down||p.gone)&&p.kr>0)verlier(p);
   for(const k of V.kl){k.a++;if(k.a<FLUG)continue;let b=null,bd=NAH;for(const p of V.P){if(!lebt(p)||V.v3&&!H3.lvl(p,k.x,k.y))continue;const d=Math.hypot(p.x-k.x,(p.y-k.y)*1.25);if(d<bd){bd=d;b=p}}
-   if(b){b.kr=(b.kr|0)+1;k.weg=1;ev({k:'ring',x:b.x,y:b.y-20,r:14,c:C});ev({k:'sfx',s:'select'})}}
+   if(b){b.kr=(b.kr|0)+1;b.pkt=(b.pkt||0)+1;k.weg=1;ev({k:'ring',x:b.x,y:b.y-20,r:14,c:C});ev({k:'sfx',s:'select'})}}
   V.kl=V.kl.filter(k=>!k.weg);V.score[0]=summe(0);V.score[1]=summe(1);
   const[a,b]=V.score,t=a>=ZIEL&&a>b?0:b>=ZIEL&&b>a?1:-1;
   if(t<0){if(V.kc){AU.ansage('GESTOPPT!','#ffffff',1);ev({k:'sfx',s:'hit'})}V.kc=null}
