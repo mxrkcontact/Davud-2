@@ -109,7 +109,7 @@ const AU=(()=>{
  const SER={3:'MACHT JAGD',5:'BRINGT DEN STURM',7:'BEHERRSCHT DIE TIEFE'};
  const k0=arKO;arKO=function(v,k){const V=Wv,S=v.sr||0,hb=v.hb||{};k0(v,k);ende(v);v.sr=0;v.mn=0;v.hb=null;v.stun=0;
   const kk=k&&k.isHero&&k!==v?k:null;
-  if(kk){laden(kk,KILL);kk.sr=(kk.sr||0)+1;kk.mn=kk.mn&&V.frame-kk.mT<=MT_?kk.mn+1:1;kk.mT=V.frame;
+  if(kk)laden(kk,KILL);if(kk&&REGEL.kopfgeld){kk.sr=(kk.sr||0)+1;kk.mn=kk.mn&&V.frame-kk.mT<=MT_?kk.mn+1:1;kk.mT=V.frame;
    if(S>=3){gainXP(kk,XB+30*Math.min(4,S-3));laden(kk,BOUNTY);ansage('KOPFGELD: '+nm(kk)+' HOLT '+nm(v),GOLD,1);ev({k:'num',x:kk.x,y:kk.y-78,v:'KOPFGELD!',c:GOLD,b:true})}
    if(kk.mn>1)ansage(nm(kk)+': '+(kk.mn===2?'DOPPEL-KILL':kk.mn===3?'DREIFACH-KILL':'MEGA-KILL'),arCol(kk),1);
    if(SER[kk.sr])ansage(nm(kk)+' '+SER[kk.sr],arCol(kk),1)}

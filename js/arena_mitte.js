@@ -14,7 +14,7 @@ const MITTE=(()=>{
  const drin=(p,m)=>!!p&&!p.down&&!p.gone&&dist(p,m)<=R&&(!Wv.v3||Math.abs(hz(p)-K3D.hAt(m.x,m.y))<=HZ);
  function platz(){const V=Wv,L=ORT[V.v3?K3D.M.id:'2d']||ORT['2d'],n=V.mn=(V.mn||0)+1,nah=(o,d)=>q=>Math.hypot(o.x-q[0],(o.y-q[1])*1.25)<d;
   for(let i=0;i<L.length;i++){const q=L[(n-1+i)%L.length];if(V.pk.some(k=>nah(k,R+22)(q))||V.prin.some(k=>k.st!=='carried'&&nah(k,R+10)(q)))continue;return q}return L[(n-1)%L.length]}
- function takt(){const V=Wv;if(V.phase!=='fight'){if(V.phase==='over')V.mi=null;return}
+ function takt(){const V=Wv;if(!REGEL.kraftfeld)return;if(V.phase!=='fight'){if(V.phase==='over')V.mi=null;return}
   for(const p of V.P)if(p&&p.mb>0)p.mb--;
   V.mt=(V.mt||0)+1;const m=V.mi;
   if(!m){if(V.mt%EVERY===EVERY-VOR&&V.timer>VOR+600){const q=platz();V.mi={x:q[0],y:q[1],da:0,t:VOR,pr:0,tm:-1,cf:0};AU.ansage('KRAFTFELD IN DER MITTE IN 5',C,1);ev({k:'sfx',s:'magic'})}return}

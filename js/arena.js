@@ -104,15 +104,15 @@ function arCheckWin(){const V=Wv;if(V.phase!=='fight')return;const g=AMODES[V.am
  if(w<0&&V.timer>0)return;if(w<0){const mx=Math.max(...V.score),ws=V.score.map((s,i)=>s===mx?i:-1).filter(i=>i>=0);w=ws.length===1?ws[0]:-2}
  V.win=w;V.phase='over';V.pt=0;if(V.score.some(s=>s>=g))MB.schluss();else ev({k:'sfx',s:'ult'});ev({k:'shake',v:8})}
 function arBreak(c){ev({k:'puff',x:c.x,y:c.y-8,c:'#a8743a',n:24});ev({k:'dust',x:c.x,y:c.y,d:1});ev({k:'dust',x:c.x,y:c.y,d:-1});ev({k:'sfx',s:'heavy'});
- const V=Wv;if(Math.random()<.35&&V.pk.filter(k=>k.k!=='egg').length<4)V.pk.push({k:Math.random()<.5?'mortar':'arrow',x:c.x,y:c.y})}
+ const V=Wv;if(REGEL.tuerme&&Math.random()<.35&&V.pk.filter(k=>k.k!=='egg').length<4)V.pk.push({k:Math.random()<.5?'mortar':'arrow',x:c.x,y:c.y})}
 function arFree(){if(Wv.v3)return H3.free();for(let i=0;i<30;i++){const x=rnd(260,700),y=rnd(140,480);if([...ACRT,...APIL].every(([a,b])=>Math.hypot(a-x,b-y)>34))return{x,y}}return{x:480,y:310}}
 function hatchComp(p,k){const V=Wv;for(const a of V.al)if(a.isComp&&a.o===p.slot&&a.act!=='die'){a.act='die';a.at=0}
  const ct=COMPK[Math.random()*COMPK.length|0],K=COMPS[ct],hp=Math.round(p.maxhp*K.hp);
  V.al.push({o:p.slot,x:k.x,y:k.y,f:p.f,act:'walk',at:0,cd:30,life:1e9,kind:'comp',ct,isComp:true,t:'comp',id:++V.mid,hp,maxhp:hp,flash:0});
  ev({k:'ring',x:k.x,y:k.y,r:36,c:K.col});ev({k:'puff',x:k.x,y:k.y-8,c:'#fff0c0',n:26});ev({k:'num',x:k.x,y:k.y-50,v:K.n+'!',c:K.col,b:true});ev({k:'sfx',s:'ult'})}
 function arPickups(){const V=Wv;
- if(--V.egT<=0){V.egT=1500;if(!V.pk.some(k=>k.k==='egg')){const q=V.v3?H3.egg():arFree();V.pk.push({k:'egg',x:q.x,y:q.y});ev({k:'num',x:q.x,y:q.y-40,v:'MAGISCHES EI!',c:'#e0b0ff',b:true});ev({k:'sfx',s:'magic'})}}
- if(--V.pkT<=0){V.pkT=900;if(V.pk.filter(k=>k.k!=='egg').length<2){const q=arFree();V.pk.push({k:Math.random()<.5?'mortar':'arrow',x:q.x,y:q.y})}}
+ if(REGEL.ei&&--V.egT<=0){V.egT=1500;if(!V.pk.some(k=>k.k==='egg')){const q=V.v3?H3.egg():arFree();V.pk.push({k:'egg',x:q.x,y:q.y});ev({k:'num',x:q.x,y:q.y-40,v:'MAGISCHES EI!',c:'#e0b0ff',b:true});ev({k:'sfx',s:'magic'})}}
+ if(REGEL.tuerme&&--V.pkT<=0){V.pkT=900;if(V.pk.filter(k=>k.k!=='egg').length<2){const q=arFree();V.pk.push({k:Math.random()<.5?'mortar':'arrow',x:q.x,y:q.y})}}
  for(const k of V.pk){if(k.dead)continue;for(const p of V.P){if(!p||p.down||p.gone||Math.hypot(p.x-k.x,p.y-k.y)>16||V.v3&&!H3.lvl(p,k.x,k.y))continue;
   if(k.k==='egg'){hatchComp(p,k);k.dead=true;break}
   if(!p.item){p.item=k.k;k.dead=true;ev({k:'num',x:p.x,y:p.y-56,v:(k.k==='mortar'?'MOERSER':'BOGENTURM')+' [B]',c:'#ffd040'});ev({k:'sfx',s:'select'});break}}}

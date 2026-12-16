@@ -19,7 +19,7 @@ const WAECHTER=(()=>{
  const lebt=p=>p&&!p.down&&!p.gone,wach=()=>Wv&&Wv.wa&&Wv.wa.da===1?Wv.wa:null,in_=(p,x,y,r)=>Math.hypot(p.x-x,(p.y-y)/.8)<=r+5;
  const rueck=t=>{const V=Wv,d=V.score[1-t]-V.score[t];return V.am==='ctp'?d*3:d};                           // Rueckstand von Team t in Kills (ein Prinzessin-Punkt zaehlt wie drei)
 
- function takt(){const V=Wv;if(V.am==='ffa')return;for(const p of V.P)if(p&&p.ws>0){p.ws--;if(!p.down&&p.ws%30===0&&p.hp<p.maxhp){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*SEG.heil*.5*(1+p.wq));if(p.ws%60===0)ev({k:'heal',x:p.x,y:p.y-30,c:C})}}
+ function takt(){const V=Wv;if(!REGEL.waechter||V.am==='ffa')return;for(const p of V.P)if(p&&p.ws>0){p.ws--;if(!p.down&&p.ws%30===0&&p.hp<p.maxhp){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*SEG.heil*.5*(1+p.wq));if(p.ws%60===0)ev({k:'heal',x:p.x,y:p.y-30,c:C})}}
   const w=V.wa;if(V.phase!=='fight'){if(w&&w.da===1){w.ak=0;w.k=0}return}
   const c=(V.mt||0)%ZYK,n=V.mt<ZYK?ERST:SPAET;
   if(!w){if(c===n&&V.timer>VOR+900){const q=ORT[V.v3?K3D.M.id:'2d']||ORT['2d'],g=V.v3?K3D.hAt(q[0],q[1]):0;V.wa={t:'waechter',rt:VOR,x:q[0],y:q[1],gz:g,z:g,da:0,hp:1,maxhp:1,f:1,ak:0,k:0,tx:0,ty:0,cd:60,flash:0};

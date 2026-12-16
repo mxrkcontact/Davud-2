@@ -2,8 +2,8 @@
 // Jeder Bildschirm sagt: Worauf warte ich? Wer ist schon bereit? Was kann ich tun?
 // ---------------------------------------------------------- TIPPS (nur, was im Spiel wirklich so ist)
 const TIPPS={wellen:['Kills geben Muenzen. Damit baust du Tuerme und Truppen.','Mitspieler am Boden? Stell dich neben ihn.','Wuetender Boss: Meide die roten Flaechen am Boden.','Jede fuenfte Welle bringt einen Boss.','Upgrades gibt es nach jeder zweiten Welle.','Gruenes Kreuz: Der Heiler muss zuerst weg.','Der Haendler kommt vor jedem Boss.','Bauten kannst du zweimal ausbauen.','Zwei passende Upgrades ergeben eine Kombination.'],
- arena:['Ultimate laedt durch Treffer, Kills und Vorlagen.','Ab 3 Kills ohne Tod traegst du ein Kopfgeld.','Das Kraftfeld in der Mitte staerkt dein ganzes Team.','Das magische Ei gibt dir einen kleinen Begleiter.'],
- hoch:['Hoch nur ueber Treppen, runter springst du ueberall.','Fernangriffe nach unten fliegen weiter.','Nahkampf trifft nur auf etwa gleicher Hoehe.','Mauern stoppen Geschosse. Der Moerser schiesst darueber.','Faesser explodieren und verletzen auch dein Team.'],
+ arena:['Ultimate laedt durch Treffer, Kills und Vorlagen.','Deine Entwicklung waehlst du vor dem Kampf in der Heldenwahl.','Bleib bei deinem Team: Zu zweit seid ihr viel staerker.'],
+ hoch:['Hoch nur ueber Treppen, runter springst du ueberall.','Fernangriffe nach unten fliegen weiter.','Nahkampf trifft nur auf etwa gleicher Hoehe.','Mauern stoppen Geschosse. Stell dich dahinter.','Faesser explodieren und verletzen auch dein Team.'],
  duell:['2x nach vorn: Sprint. 2x zurueck: Ausweichen.','Ist die Block-Leiste leer, bist du kurz wehrlos.','Ein Druck waehrend eines Schlags wird kurz gemerkt.']};
 const tipp=(arten,n)=>{const L=arten.flatMap(a=>TIPPS[a]);return L[((n%L.length)+L.length)%L.length]};
 // DJ-Zauberer ohne Sprechblase: sein Spruch steht in einer eigenen Zeile und verdeckt nichts

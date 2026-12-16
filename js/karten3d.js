@@ -20,7 +20,7 @@ const K3D=(()=>{
  const cc=([cx,cy])=>[cx*CX+CX/2,cy*CY+CY/2];
  // Angaben in Zellen. areas: [x,y,b,t,stufe]  ramps: [x,y,b,t,dir,unten,oben]  walls/mauern: [x,y,b,t]
  const RAW=[
- {id:'tempel',n:'TEMPELHOF',d:'Erhoehte Mitte, Ei oben auf dem Plateau',nx:56,ny:44,base:0,
+ {id:'tempel',n:'TEMPELHOF',d:'Erhoehtes Plateau in der Mitte',nx:56,ny:44,base:0,
   areas:[[2,13,8,18,1],[46,13,8,18,1],[19,13,18,18,1],[23,17,10,10,2]],
   ramps:[[10,19,3,6,'w',0,1],[43,19,3,6,'e',0,1],[4,10,4,3,'s',0,1],[48,10,4,3,'s',0,1],[4,31,4,3,'n',0,1],[48,31,4,3,'n',0,1],
    [16,19,3,6,'e',0,1],[37,19,3,6,'w',0,1],[26,14,4,3,'s',1,2],[26,27,4,3,'n',1,2]],
@@ -30,7 +30,7 @@ const K3D=(()=>{
   barrels:[[12,8],[43,35],[28,11],[27,32]],
   eggs:[[560,352]],base:0,bases:[[110,352],[1010,352]],prin:[[165,352],[955,352]],
   ffa:[[130,110],[560,90],[990,110],[990,594],[560,614],[130,594]]},
- {id:'schmiede',n:'ASCHENSCHMIEDE',d:'Hohe Wehrgaenge, Grube mit Steg, Eier unten',nx:56,ny:44,base:1,
+ {id:'schmiede',n:'ASCHENSCHMIEDE',d:'Hohe Wehrgaenge, Grube mit Steg',nx:56,ny:44,base:1,
   areas:[[12,2,32,5,2],[12,37,32,5,2],[18,15,20,14,0],[26,15,4,14,1]],
   ramps:[[9,3,3,3,'e',1,2],[44,3,3,3,'w',1,2],[9,38,3,3,'e',1,2],[44,38,3,3,'w',1,2],[26,7,4,3,'n',1,2],[26,34,4,3,'s',1,2],
    [15,19,3,6,'w',0,1],[38,19,3,6,'e',0,1]],

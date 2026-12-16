@@ -27,7 +27,7 @@ function arCfg(){const hum=[0,1,2].map(s=>!!sel.present[s]),c=[],tm=[],cnt=[0,0]
  const used=new Set(c.filter(v=>v!=null));
  for(let s=0;s<6;s++){if(s<3&&hum[s])continue;const free=CHARS.map((_,i)=>i).filter(i=>!used.has(i)),ci=free.length?free[Math.random()*free.length|0]:Math.random()*NCH()|0;used.add(ci);c[s]=ci;
   if(ffa)tm[s]=s;else{const t=cnt[0]<=cnt[1]?0:1;tm[s]=t;cnt[t]++}}
- return{am:sel.am,...(sel.v3?{v3:true,mp:sel.mp}:null),wd:sel.world,df:sel.diff,c,tm,hum:[...hum,false,false,false]}}
+ return{am:sel.am,...(sel.v3?{v3:true,mp:sel.mp}:null),wd:sel.world,df:sel.diff,c,tm,hum:[...hum,false,false,false],ev:c.map((_,s)=>s<3&&hum[s]?AEVO.wahl(s):Math.random()*2|0)}}
 function doStart(){if(sel.rnd)sel.world=Math.random()*4|0;   // ZUFALL: nur wer startet wuerfelt, alle bekommen dieselbe Karte
  if(sel.gm==='arena'){sel.wsel=false;const cfg=arCfg();if(NET.role==='host')sendAll({t:'start',gm:'arena',cfg});startArena(cfg);return}
  if(sel.gm==='waves'){sel.wsel=false;if(NET.role==='host')sendAll({t:'start',gm:'waves',c:sel.c,pr:sel.present,df:sel.diff,wd:sel.world});startWaves(sel.c,sel.present.slice(),sel.diff,sel.world)}
@@ -266,7 +266,7 @@ function stepSelect(){
   if(anyP([nav[0]]))setCur(side,(sel.c[side]+NCH()-1)%NCH());if(anyP([nav[1]]))setCur(side,(sel.c[side]+1)%NCH());
   const ok=set==='p1'?['KeyF','Space']:['Comma','Numpad1'];if(sel.ctrl!=='local')ok.push('Enter');else if(set==='p2')ok.push('Enter');
   if(anyP(ok)){if(!sel.lock[side])lockCur(side);else if(online&&NET.role==='host'&&side===0&&canStart())goStart()}}
- const mside=pickerSide();stepEvoPick(mside);stepArenaPick(mside);if(!stageMode())stepAtt();
+ const mside=pickerSide();stepEvoPick(mside);AEVO.step(mside);stepArenaPick(mside);if(!stageMode())stepAtt();
  for(let i=0;i<NCH();i++){if(inR(PX(i),16,37,42)){if(mouse.moved&&!sel.lock[mside])sel.desc=i;if(mouse.click){if(sel.c[mside]===i&&!sel.lock[mside])lockCur(mside);else{setCur(mside,i);sel.desc=i}}}}
  if(clickR(6,248,80,22)||anyP(['Escape'])){if(online){quitToMenu();return}
   if(sel.lock[1]&&sel.ctrl==='local')lockCur(1,false);else if(sel.lock[0])sel.lock=[false,false,false];else{scene='menu';return}}
@@ -347,7 +347,7 @@ const BUEHNE=(()=>{const BW=290,BH=190,FX=120,FY=176,B={cv:null,ci:-1,t:-9,st:{l
   const k=Math.min(2.5,158/(50*C.scale+12));drawFighter(ctx,C,m-6,gy,1,poseOf(p),k,{shadow:true,gy,trail:TRAIL.sel||(TRAIL.sel=[]),atk:isAtk(p),flap:C.fly&&p.act!=='idle'?1:0});ctx.restore()}
  return{zeichne,bestie}})();
 function drawDetail(ci,side){const C=CHARS[ci],p=sel.dpv,col=PCOL[side],x=RX,R=RX+RW(),x0=-OX,x1=RX-5,M=(x0+x1)/2;
- const EW=evoWidget(ci,side),PC=EW?lookC(ci,evoArr(side)):C;
+ const EW=evoWidget(ci,side),AE=AEVO.an(),PC=EW?lookC(ci,evoArr(side)):AE?lookC(ci,AEVO.arr(side)):C;
  if(sel.tab>=0){const L=attTabs(ci),s=1.12;ctx.fillStyle='rgba(2,16,28,.6)';ctx.fillRect(x0,62,x1-x0,184);ctx.save();ctx.beginPath();ctx.rect(x0,78,x1-x0,168);ctx.clip();ctx.translate(M-82*s,224);ctx.scale(s,s);DEMO.zeichne(ci,L[Math.min(sel.tab,L.length-1)][0],sel.tt||0,PC);ctx.restore()}
  else if(p)BUEHNE.zeichne(ci,PC,p,side,x0,x1);
  {const t=sel.tab>=0?'SO GEHT ES':slotLabel(side),b=t.length*8+12;ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(M-b/2,63,b,14);txt(t,M,66,8,sel.tab>=0?'#ffe9a0':col,'center');if(sel.tab<0)txt('BESTIE: '+C.beast.name,x0+6,238,6,'#c8dce6')}
@@ -355,10 +355,10 @@ function drawDetail(ci,side){const C=CHARS[ci],p=sel.dpv,col=PCOL[side],x=RX,R=R
  const line=y=>{ctx.fillStyle='#1f4a5a';ctx.fillRect(x,y,R-x,1)},es=EW?sel.es[side]:0;
  txt(C.name,x,67,16,'#f0d080');txt(C.title,x,86,8,'#ffffff');
  txt('LEBEN '+(es?Math.round(C.hp*(1+.1*es)):C.hp),R,86,8,es?'#7dff9a':'#ff9aa0','right');
- if(es)txt('SCHADEN +'+es*8+'%',R,97,8,'#7dff9a','right');else txt(C.origin,x,97,8,'#8aa4b0');
- line(108);
+ if(es)txt('SCHADEN +'+es*8+'%',R,97,8,'#7dff9a','right');else if(!AE)txt(C.origin,x,97,8,'#8aa4b0');
+ if(AE)AEVO.draw(ci,side);else{line(108);
  ['KRAFT','TEMPO','REICHW.','RUESTUNG'].forEach((l,j)=>{const h=(R-x)/2,xx=x+(j%2)*h,yy=112+(j>>1)*12;txt(l,xx,yy,8,'#8aa8b4');
-  for(let b=0;b<5;b++){ctx.fillStyle=b<STATS[ci][j]?col:'#1a2a34';ctx.fillRect(xx+68+b*12,yy,10,7)}});
+  for(let b=0;b<5;b++){ctx.fillStyle=b<STATS[ci][j]?col:'#1a2a34';ctx.fillRect(xx+68+b*12,yy,10,7)}})}
  line(135);
  drawAtt(ci);
  line(187);
