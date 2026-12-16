@@ -92,6 +92,17 @@ Nach der Heldenwahl kommt in jedem Modus die Kartenwahl, auch im Duell: **Atlant
 
 **Zweiter Angriff:** Schwere Gegner haben ab Welle 3 einen zweiten, rot angekündigten Angriff. Frost oder ein schwerer Treffer beim Ausholen bricht ihn ab.
 
+**Jede Welt kämpft anders (ab Welle 2 oder 3):**
+
+| Welt | Eigenart | Was hilft |
+|---|---|---|
+| Atlantis | Fischkrieger tauchen ab, eine rote Pfütze zeigt, wo sie herausspringen | Aus der Pfütze gehen, danach sind sie kurz offen |
+| Aschenreich | Tote Imps glühen und platzen, das trifft auch Gegner | Weggehen und andere mitreißen lassen |
+| Eiskrone | Frostskelette zerfallen und stehen einmal wieder auf | Den Knochenhaufen zerschlagen |
+| Totenwald | Giftspinnen spinnen Netze, die bremsen | Mit Dash oder Schlag zerreißen |
+
+**Gegner im Team:** Ab Welle 7 stellen sich Schildträger als Wall vor ihre Schützen. Von hinten oder mit schweren Schlägen bricht er. Ab Welle 8 werfen große Gegner kleine nach dir, ein roter Kreis zeigt den Landeplatz. Ein harter Treffer bricht den Wurf ab.
+
 **Tiefer heißt stärker gerüstet:** In jedem Raum tragen die Gegner mehr Rüstung und schwerere Waffen. **Elite-Gegner** tragen Gold und einen eigenen Namen.
 
 **Gegner mit Aufgaben:** Ein Zeichen über dem Kopf zeigt die Rolle.
@@ -164,15 +175,19 @@ Jeder Modus hat genau ein Ziel. Dein Team ist immer blau, der Gegner rot, du ste
 - **Schwung:** Wer aus der eigenen Basis kommt, läuft kurz viel schneller, bis ein Gegner nah ist oder er zuschlägt.
 
 ### 3D-Ansicht
-Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mit **ANSICHT** (Taste **V**) auf 2D um und wählt **KARTE** (**K**) und **GRAFIK** (**G**). Online legt der Host Ansicht und Karte fest.
+Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mit **ANSICHT** (Taste **V**) auf 2D um und wählt **KARTE** (**K**) und **GRAFIK** (**G**). Jede Welt hat ihre eigene 3D-Karte. Online legt der Host Ansicht und Karte fest.
 
 | Karte | Aufbau |
 |---|---|
-| Tempelhof | Erhöhte Mitte mit vier Treppen, oben kommen die Kristalle heraus |
-| Aschenschmiede | Zwei hohe Wehrgänge, dazwischen eine Grube mit Steg |
+| Gezeitenhof (Atlantis) | Die Seitenwege laufen alle 20 Sekunden voll Wasser und wieder leer. Vier Sprungplatten |
+| Lorenwerk (Aschenreich) | Förderbänder schieben, eine Lore fährt durch die Mitte und stößt jeden weg |
+| Spiegelsee (Eiskrone) | Auf dem Eis rutscht man, schwere Schläge brechen es auf. Vier Sprungplatten |
+| Laternenhain (Totenwald) | Im Nebel sieht man Gegner nur nah oder im Laternenlicht. Ein Portalpaar |
 
 - **Höhen:** Hoch geht es nur über Treppen, runterspringen geht überall. Nahkampf trifft nur auf etwa gleicher Höhe, Fernangriffe nach unten fliegen 15 % weiter.
 - **Deckung:** Mauern halten Geschosse auf und lassen sich zerstören.
+- **Sprungplatten und Portale** bringen dich an einen festen Platz, unterwegs kann dich nichts treffen.
+- **Der Boden reagiert:** Fußspuren, nasse Spuren, Risse und Brandflecken verblassen nach einigen Sekunden.
 - **Fässer** explodieren und verletzen alle in der Nähe, auch das eigene Team.
 
 ## Pokale und Tagesaufgabe
