@@ -3,7 +3,7 @@
 const RUHE=(()=>{
  const wellen=()=>scene==='waves'&&!!Wv&&!Wv.arena,kampf=()=>wellen()&&Wv.phase!=='break';
  // ---------------------------------------------------------- NEU IN DER NAECHSTEN WELLE: jedes Geraet weiss das aus Welt und Nummer, online muss nichts gesendet werden
- const ROT={heil:'Heilt die anderen. Triff ihn zuerst!',schuss:'Schiesst von weitem. Lauf hin!',bombe:'Platzt bei dir. Schnell weg!',jagd:'Sehr schnell. Springt dich an.',schild:'Haelt viel aus und schuetzt andere.'};
+ const ROT={heil:'Heilt andere. Triff ihn zuerst!',schuss:'Schiesst von weitem. Lauf hin!',bombe:'Platzt bei dir. Schnell weg!',jagd:'Sehr schnell. Springt dich an.',schild:'Haelt viel aus und schuetzt andere.'};
  let mk='',ML=[];
  function neues(V,n=V.wave+1){const w=V.world||0,k=w+'|'+n;if(mk===k)return ML;mk=k;const L=[];
   if(n===2||n<20&&n%5===1&&n>1){const e=RGEF.R[w][REISE.raum(n)];L.push({a:'raum',n:e.n,d:e.d.split('.')[0]+'.',c:'#ffc850'})}

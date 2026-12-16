@@ -71,7 +71,7 @@ const POKALE=(()=>{
    if(s&&sel.tab<0){const t=ST[s].t,b=t.length*8+12;ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(M-b/2,78,b,13);txt(t,M,81,8,ST[s].c,'center')}
    if(farbig())FA.forEach((f,i)=>{const[x,y,w,h]=FX(i),an=farbe(ci)===i,da=frei(ci,i);ctx.fillStyle='rgba(2,10,18,.85)';ctx.fillRect(x,y,w,h);ctx.globalAlpha=da?1:.28;circ(ctx,x+w/2,y+h/2,6.2,f.c);ctx.globalAlpha=1;ctx.strokeStyle=an?'#ffffff':'#2a5a6a';ctx.lineWidth=an?1.8:1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);
     if(!da){ctx.fillStyle='#c8d4dc';ctx.fillRect(x+w/2-3.5,y+h/2-.5,7,5.5);ctx.strokeStyle='#c8d4dc';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x+w/2,y+h/2-1,2.4,Math.PI,0);ctx.stroke()}})};
-  const s0=stepSelect;stepSelect=function(){if(farbig())for(let i=0;i<FA.length;i++)if(clickR(...FX(i))){const ci=sel.desc;if(frei(ci,i)){S.f[ci]=i;sichern();sfx('select');melde()}else{say(FA[i].n+': AB '+ST[i+1].n+' ('+ST[i+1].ab+' POKALE)');sfx('tick')}return}s0()}}
+  const s0=stepSelect;stepSelect=function(){if(farbig())for(let i=0;i<FA.length;i++)if(clickR(-OX,FX(i)[1]-2,32,25)){const ci=sel.desc;if(frei(ci,i)){S.f[ci]=i;sichern();sfx('select');melde()}else{say(FA[i].n+': AB '+ST[i+1].n+' ('+ST[i+1].ab+' POKALE)');sfx('tick')}return}s0()}}
 
  // ---------------------------------------------------------- FARBE AUF DER FIGUR: im Licht-Puffer, nur Bild (Wellen, Heldenwahl, Ergebnis)
  let FB=0,MK=null;
