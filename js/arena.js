@@ -51,7 +51,8 @@ const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 30 K.o. ge
  {k:'ffa',n:'JEDER GEGEN JEDEN',s:'FFA',d:'Wer zuerst 14 K.o. hat, gewinnt',goal:14},
  {k:'kri',n:'KRISTALLE',s:'KRISTALLE',d:'Haltet 10 Kristalle, bis der Countdown ablaeuft',goal:999},   // Regeln und Sieg: arena_kristalle.js
  // Neue Spielarten immer HINTEN anhaengen: die Auswahl merkt sich den Platz in der Liste. Geruest: arena_spiele.js
- {k:'ball',n:'BALL',s:'BALL',d:'2 Tore gewinnen. Mit Ball: ANGRIFF schiesst',goal:2}];
+ {k:'ball',n:'BALL',s:'BALL',d:'2 Tore gewinnen. Mit Ball: ANGRIFF schiesst',goal:2},
+ {k:'aus',n:'AUSSCHEIDEN',s:'AUSSCHEIDEN',d:'2 Runden gewinnen. Wer besiegt ist, wartet',goal:2}];
 const AW={w:700,h:460},TCOL=['#4fa8ff','#ff5050'],TNM=['BLAU','ROT'],FFAC=['#ff5a5a','#4fa8ff','#5fe070','#ffd040','#c060ff','#ff9a3a'];
 const ABASE=[{x:96,y:230},{x:604,y:230}],FFASP=[[85,85],[350,65],[615,85],[615,375],[350,395],[85,375]];
 const APIL=[[230,120],[470,120],[230,340],[470,340]],ACRT=[[350,145],[350,315],[265,230],[435,230],[155,75],[545,385],[155,385],[545,75]];
@@ -138,7 +139,7 @@ function arCollide(e,r=9){for(const[cx,cy]of arPl()){const dx=e.x-cx,dy=e.y-cy,d
  for(const c of Wv.cr)if(c.hp>0){const dx=e.x-c.x,dy=e.y-c.y,d=Math.hypot(dx,dy),R=12+r;if(d<R&&d>0){e.x=c.x+dx/d*R;e.y=c.y+dy/d*R}}}
 function botIn(p){if(Wv.v3)return H3.bot(p);const V=Wv,o={ax:0,ay:0};if(p.down)return o;const A=p.ai||(p.ai={wx:350,wy:230,wt:0,role:V.P.filter(q=>q&&q.team===p.team&&q.slot<p.slot).length,st:p.slot});
  let tg=null,bd=1e9,bs=1e9;for(const q of V.P){if(!q||q.down||q.gone||q.team===p.team||q.invis>0)continue;const d=dist(p,q),s=d+TB.wert(p,q,A);if(s<bs){bs=s;bd=d;tg=q}}A.tg=tg?tg.slot:-1;
- let gx=null,gy=null;const carrying=V.prin.some(q=>q.car===p.slot),hilf=TB.hilf(p,A,carrying);if(hilf){tg=hilf;bd=dist(p,tg)}
+ let gx=null,gy=null;const carrying=V.prin.some(q=>q.car===p.slot),hilf=TB.hilf(p,A,carrying);if(hilf){tg=hilf;bd=dist(p,tg)}else if(!carrying){const z=SPIEL.ziel(p,A,tg,bd);if(z){tg=z;bd=dist(p,z)-MT[z.t].r}}
  const z0=hilf?null:V.am==='ctp'?TB.prinz(p,A,carrying):V.am==='kri'?KRI.bot(p,A,tg,bd):SPIEL.bot(p,A,tg,bd);if(z0){gx=z0[0];gy=z0[1]}
  if(!carrying&&!hilf&&bd>110){let pk=null,pd=170;for(const k of V.pk){const d=Math.hypot(k.x-p.x,k.y-p.y);if(d<pd&&(k.k==='egg'||!p.item)){pd=d;pk=k}}if(pk){gx=pk.x;gy=pk.y}}
  if(!carrying&&!hilf){const z=MITTE.ziel(p);if(z){gx=z.x;gy=z.y}}   // Kraftfeld in der Mitte (arena_mitte.js)

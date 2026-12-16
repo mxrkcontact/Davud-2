@@ -2,7 +2,7 @@
 // SPIELART.auf() oeffnet sie ueber der Heldenwahl, solange sie offen ist, gehoert jede Eingabe ihr. SPIELART.bild(k,x,y,r) malt das Zeichen einer Spielart
 // =====================================================================================
 const SPIELART=(()=>{
- const FA={tdm:'#ff7060',ctp:'#ffb0d8',ffa:'#ffe070',kri:'#7be8ff',ball:'#ffc93a',aus:'#b8ff6a',zone:'#c89aff',tresor:'#ffa060'};let offen=null,cur=0;
+ const FA={tdm:'#ff7060',ctp:'#ffb0d8',ffa:'#ffe070',kri:'#7be8ff',ball:'#ffc93a',aus:'#c070ff',zone:'#5fe8c0',tresor:'#ffa060'};let offen=null,cur=0;
  const N=4,kw=112,kh=78,feld=i=>[W/2-(N*(kw+5)-5)/2+(i%N)*(kw+5),60+(i/N|0)*(kh+6),kw,kh];
  const poly=(P,f,s)=>{ctx.beginPath();P.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=f;ctx.fill();if(s){ctx.strokeStyle=s;ctx.lineWidth=1.5;ctx.stroke()}};
  const Z={

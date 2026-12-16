@@ -126,7 +126,7 @@ const H3=(()=>{
   const A=p.ai||(p.ai={wt:0,wx:M.w/2,wy:M.h/2,role:V.P.filter(q=>q&&q.team===p.team&&q.slot<p.slot).length,st:p.slot,cx:p.x,cy:p.y,sn:0,esc:0,mv:0,way:null,wf:0});
   const C=CHARS[p.ci],rgd=!!C.ranged,z=p.z;let tg=null,bd=1e9,bs=1e9;
   for(const q of V.P){if(!q||q.down||q.gone||q.team===p.team||q.invis>0||q.flug>0)continue;const d=dist(p,q),dz=q.z-z,s=d+(dz>HZ||dz<-HZ&&!rgd?90:0)+TB.wert(p,q,A);if(s<bs){bs=s;bd=d;tg=q}}A.tg=tg?tg.slot:-1;
-  let gx=null,gy=null;const carrying=V.prin.some(q=>q.car===p.slot),hilf=TB.hilf(p,A,carrying);if(hilf){tg=hilf;bd=dist(p,tg);A.tg=tg.slot}
+  let gx=null,gy=null;const carrying=V.prin.some(q=>q.car===p.slot),hilf=TB.hilf(p,A,carrying);if(hilf){tg=hilf;bd=dist(p,tg);A.tg=tg.slot}else if(!carrying){const z=SPIEL.ziel(p,A,tg,bd);if(z){tg=z;bd=dist(p,z)-MT[z.t].r}}
   const z0=hilf?null:V.am==='ctp'?TB.prinz(p,A,carrying):V.am==='kri'?KRI.bot(p,A,tg,bd):SPIEL.bot(p,A,tg,bd);if(z0){gx=z0[0];gy=z0[1]}
   if(!carrying&&!hilf&&bd>110){let pd=190;for(const k of V.pk){const d=dist(k,p)+(lvl(p,k.x,k.y)?0:60);if(d<pd&&(k.k==='egg'||!p.item)){pd=d;gx=k.x;gy=k.y}}}
   if(!carrying&&!hilf){const z=MITTE.ziel(p);if(z){gx=z.x;gy=z.y}}   // Kraftfeld in der Mitte (arena_mitte.js)
