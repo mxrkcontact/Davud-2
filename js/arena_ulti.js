@@ -16,8 +16,9 @@ const AU=(()=>{
  const hz=m=>typeof m.z==='number'?m.z:K3D.hAt(m.x,m.y);
  const laden=(p,v)=>{if(p&&p.isHero&&!p.gone)p.uc=Math.min(100,(p.uc||0)+v)};
  const nm=p=>CHARS[p.ci].short;
- function ansage(s,c,w){const V=Wv,a=[s,c||GOLD,w|0];out.push(a);zeige(V,a)}
- function zeige(V,a){const Q=V.an||(V.an=[]);Q.push({s:a[0],c:a[1],w:a[2],t:-1});while(Q.length>4){const i=Q.findIndex((q,j)=>j&&!q.w);Q.splice(i<0?1:i,1)}}
+ function ansage(s,c,w,nur){const V=Wv,a=[s,c||GOLD,w|0];if(nur!==undefined)a.push(nur);   // nur = Platz, der die Ansage allein sieht
+  out.push(a);zeige(V,a)}
+ function zeige(V,a){if(a[3]!==undefined&&a[3]!==mySlot())return;const Q=V.an||(V.an=[]);Q.push({s:a[0],c:a[1],w:a[2],t:-1});while(Q.length>4){const i=Q.findIndex((q,j)=>j&&!q.w);Q.splice(i<0?1:i,1)}}
 
  // ---------------------------------------------------------- ZIELEN
  const ok=(p,q)=>!q.down&&!q.gone&&!(q.invis>0)&&(!Wv.v3||hz(q)-hz(p)<=16.5);
@@ -55,7 +56,7 @@ const AU=(()=>{
 
  function start(p){const m=getMove(p.ci,'ult'),t=ziele(p,240)[0];m.a=Math.min(m.a,10);m.r=Math.min(m.r,18);p.mv=m;p.act='ult';p.at=0;p.hitC=false;p.aid=(p.aid||0)+1;p.buf=null;
   if(t){p.aim=winkel(p,t);p.f=t.x>=p.x?1:-1}ev({k:'sfx',s:'magic'});ev({k:'ring',x:p.x,y:p.y,r:34,c:GOLD})}
- function feuer(p){const u=U[p.ci];p.uc=0;p.uS=[];ansage(nm(p)+': '+u.n,arCol(p));ev({k:'puff',x:p.x,y:p.y-24,c:GOLD,n:18});ev({k:'sfx',s:'ult'});ev({k:'kam',x:r1(p.x),y:r1(p.y),z:1.16,t:42,wer:[p.slot],kl:1});u.f(p)}
+ function feuer(p){const u=U[p.ci];p.uc=0;p.uS=[];ev({k:'puff',x:p.x,y:p.y-24,c:GOLD,n:18});ev({k:'sfx',s:'ult'});ev({k:'kam',x:r1(p.x),y:r1(p.y),z:1.16,t:42,wer:[p.slot],kl:1});u.f(p)}
  function ende(p){p.ua=null;p.br=0}
  // Bots: nur mit passendem Ziel, freiem Weg und nicht auf fast Besiegte oder gerade Geschuetzte
  function botWill(p){const u=U[p.ci],L=ziele(p,u.R),t=L[0];if(!t||t.inv>15)return false;if(L.length<2&&t.hp<t.maxhp*.2)return false;
@@ -111,8 +112,8 @@ const AU=(()=>{
   const kk=k&&k.isHero&&k!==v?k:null;
   if(kk)laden(kk,KILL);if(kk&&REGEL.kopfgeld){kk.sr=(kk.sr||0)+1;kk.mn=kk.mn&&V.frame-kk.mT<=MT_?kk.mn+1:1;kk.mT=V.frame;
    if(S>=3){gainXP(kk,XB+30*Math.min(4,S-3));laden(kk,BOUNTY);ansage('KOPFGELD: '+nm(kk)+' HOLT '+nm(v),GOLD,1);ev({k:'num',x:kk.x,y:kk.y-78,v:'KOPFGELD!',c:GOLD,b:true})}
-   if(kk.mn>1)ansage(nm(kk)+': '+(kk.mn===2?'DOPPEL-KILL':kk.mn===3?'DREIFACH-KILL':'MEGA-KILL'),arCol(kk),1);
-   if(SER[kk.sr])ansage(nm(kk)+' '+SER[kk.sr],arCol(kk),1)}
+   if(kk.mn>1)ansage(nm(kk)+': '+(kk.mn===2?'DOPPEL-KILL':kk.mn===3?'DREIFACH-KILL':'MEGA-KILL'),arCol(kk),1,kk.slot);
+   if(SER[kk.sr]&&!(kk.mn>1))ansage(nm(kk)+' '+SER[kk.sr],arCol(kk),1,kk.slot)}
   for(const s in hb){const q=V.P[s];if(!q||q===kk||q===v||q.gone||arFriend(q,v)||V.frame-hb[s]>AT)continue;q.ast=(q.ast||0)+1;gainXP(q,XA);laden(q,ASSIST);if(!q.down)ev({k:'num',x:q.x,y:q.y-64,v:'ASSIST',c:'#9fe8ff'})}};
 
  // ---------------------------------------------------------- ONLINE: Zusatzfelder am Arena-Schnappschuss (u je Held, an neue Ansagen)
@@ -170,7 +171,7 @@ const AU=(()=>{
   return{f:(n==='hand'||n==='licht')&&k<=0?0:r,h:h?n==='schwert'&&k>=42?[46,46,112,8]:n==='schwert'?[26,26,112+150*(1-(k-28)/14),8]:H:null}}
  // Kopfgeld-Zeichen: Goldmuenze mit Totenkopf, Mitte bei (x,y)
  function schild(x,y,n){const b=Math.sin(tick*.12)*.6;circ(ctx,x,y+b,5.4,'#3a2400');circ(ctx,x,y+b,4.5,n>=7?'#ff9030':n>=5?'#ffb838':GOLD);circ(ctx,x,y-.6+b,2.7,'#fff8e0');ctx.fillStyle='#fff8e0';ctx.fillRect(x-1.4,y+1.2+b,2.8,1.8);ctx.fillStyle='#3a2400';ctx.fillRect(x-1.7,y-1+b,1.3,1.4);ctx.fillRect(x+.5,y-1+b,1.3,1.4)}
- const dx=p=>-(arName(p)+' L'+(p.lvl||1)).length*4-8;
+ const dx=p=>-26;
  const v0=drawWPlayer;drawWPlayer=function(p){v0(p);const V=Wv;if(!V||!V.arena||A3D.on||!(p.sr>=3)||p.down)return;schild(p.x+dx(p),p.y-(50*lookC(p.ci,p.evo).scale*.82+8)-6+ANZ.dy(p),p.sr)};
 
  // ---------------------------------------------------------- HUD: goldene Leiste, Assists, Ansagen

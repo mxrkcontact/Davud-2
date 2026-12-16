@@ -92,19 +92,14 @@ function drawPause(V){const P=V.P.filter(p=>p&&!p.gone),fertig=p=>!wahlOffen(p),
  ctx.fillStyle=boss?'#ff7050':GOLDF;ctx.fillRect(x+1,y+h-3,(w-2)*clamp(rest/(off.length?V.bt-110:100),0,1),2)}
 
 // ---------------------------------------------------------- 3 GEGEN 3: BESIEGT, WARTEN AUF DIE RUECKKEHR
-// Links der Gegner in Pose, in der Mitte wer, womit und wie knapp es war, rechts die Zeit bis zur Rueckkehr, darunter ein Tipp
-function drawKO(V,me){const ges=REGEL.rsp,q=clamp(me.rsp/ges,0,1),t=ges-me.rsp,x=W/2-165,y=100,w=330,m=me.wm,k=m&&V.P[m[0]],wa=m&&m[1]==='w',cx=x+w-25,tx=x+78,c=k?arCol(k):wa?WORLDS[V.world||0].c||'#ffa060':'#ffa060',L=wrap(tipp(V.v3?['hoch','arena']:['arena'],me.deaths|0),38).slice(0,2);
- tafel(x,y,w,64+L.length*11+5,{c:'#a03040',ecke:'#ff6060',bg:'rgba(28,6,12,.9)'});
- ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,70,60);ctx.clip();const g=ctx.createRadialGradient(x+36,y+36,3,x+36,y+36,40);g.addColorStop(0,'rgba(255,90,70,.4)');g.addColorStop(1,'rgba(255,90,70,0)');ctx.fillStyle=g;ctx.fillRect(x+2,y+2,70,60);
- if(k)drawFighter(ctx,lookC(k.ci,k.evo),x+33,y+60,1,WOMIT.pose(k.ci,m[1],t),passK(k.ci,48),{shadow:true,gy:y+60});
- else if(wa&&WAECHTER.bild)WAECHTER.bild(x+36,y+59,.62,t);
- else{const b=1+.05*Math.sin(t*.4);ctx.save();ctx.translate(x+36,y+38);ctx.scale(b,b);ctx.fillStyle=OUT;ctx.fillRect(-13,-18,26,37);ctx.fillStyle='#a8542a';ctx.fillRect(-11.5,-16.5,23,34);ctx.fillStyle='#3a2a20';for(const v of[-11,0,11])ctx.fillRect(-11.5,v-1,23,3);circ(ctx,0,-20,3+Math.sin(t*.5),'#ffd060');ctx.restore()}
- ctx.restore();ctx.fillStyle='#a03040';ctx.fillRect(x+72,y+6,1,52);
- txt(k?'BESIEGT VON '+(k.bot?'':'P'+(k.slot+1)+' ')+CHARS[k.ci].short:wa?'BESIEGT VOM WAECHTER':'BESIEGT',tx,y+8,8,c);
- wrap(k?'MIT '+WOMIT.womit(k.ci,m[1]):wa?'ER WAR STAERKER. GEHT ZUSAMMEN HIN.':'EIN FASS IST EXPLODIERT.',25).slice(0,2).forEach((l,i)=>txt(l,tx,y+21+i*10,8,'#ffffff'));
- if(k){const h=m[2]/100;txt(h<.2?'NUR NOCH':'HATTE NOCH',tx,y+45,8,h<.2?'#ffe080':'#c8a0a8');balken(tx+86,y+46,60,6,h,h<.35?'#ff5050':'#7dff9a');txt(m[2]+'%',tx+152,y+45,8,'#ffffff')}
- ctx.strokeStyle='#3a1018';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,y+22,14,0,7);ctx.stroke();ctx.strokeStyle='#ff6060';ctx.beginPath();ctx.arc(cx,y+22,14,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-q));ctx.stroke();txt(String(Math.max(1,Math.ceil(me.rsp/60))),cx+1,y+15,16,'#ffffff','center');
- ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(x+1,y+63,w-2,L.length*11+5);L.forEach((l,i)=>txt(l,x+9,y+67+i*11,8,'#ffd8a0'))}
+// Kleine Leiste unten in der Mitte: links der Gegner in Pose, daneben sein Name, rechts die Sekunden bis zur Rueckkehr. Das Feld bleibt frei
+function drawKO(V,me){const ges=REGEL.rsp,q=clamp(me.rsp/ges,0,1),t=ges-me.rsp,w=196,h=36,x=W/2-w/2,y=H-h-5,m=me.wm,k=m&&V.P[m[0]],c=k?arCol(k):'#ffa060',cx=x+w-20,cy=y+h/2;
+ tafel(x,y,w,h,{c:'#a03040',ecke:'#ff6060',bg:'rgba(28,6,12,.86)'});
+ ctx.save();ctx.beginPath();ctx.rect(x+2,y-16,52,h+14);ctx.clip();
+ if(k)drawFighter(ctx,lookC(k.ci,k.evo),x+26,y+h-3,1,WOMIT.pose(k.ci,m[1],t),passK(k.ci,44),{shadow:false,gy:y+h-3});
+ else{ctx.translate(x+26,y+20);ctx.fillStyle=OUT;ctx.fillRect(-9,-13,18,27);ctx.fillStyle='#a8542a';ctx.fillRect(-7.5,-11.5,15,24);ctx.fillStyle='#3a2a20';for(const v of[-7,0,7])ctx.fillRect(-7.5,v-1,15,2)}
+ ctx.restore();ANZ.zeile(k?'VON '+(k.bot?'':'P'+(k.slot+1)+' ')+CHARS[k.ci].short:'FASS',x+58,y+h/2-4,w-102,c,'left');
+ ctx.strokeStyle='#3a1018';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,12,0,7);ctx.stroke();ctx.strokeStyle='#ff6060';ctx.beginPath();ctx.arc(cx,cy,12,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-q));ctx.stroke();txt(String(Math.max(1,Math.ceil(me.rsp/60))),cx+.5,cy-4,8,'#ffffff','center')}
 
 // ---------------------------------------------------------- 3 GEGEN 3: ERGEBNIS
 function arOver(){const V=Wv,me=V.P[mySlot()],ffa=V.am==='ffa',un=V.win===-2;weltBild(V.world,.78);
