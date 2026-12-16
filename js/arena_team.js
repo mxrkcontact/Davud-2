@@ -90,7 +90,7 @@ const SCHWUNG=(()=>{const T=240,SPD=1.85,NAH=125;
 // ---------------------------------------------------------- MATCHBALL: einer Seite (oder einem Spieler) fehlt noch ein Punkt. Letzter Treffer in Zeitlupe
 // Der Stand steht in V.score, darum rechnet auch der Gast alles selbst aus. V.matchball schaltet die Musik um (klang.js). V.fh: Ort des letzten Treffers
 const MB=(()=>{const DAUER=78,GOLD='#ffd040';
- const ziel=()=>AMODES[Wv.ami].goal,hat=i=>(Wv.phase==='fight'||Wv.phase==='pause')&&Wv.score[i]===ziel()-1,farbe=i=>Wv.am==='ffa'?FFAC[i]:TCOL[i];
+ const ziel=()=>AMODES[Wv.ami].goal,hat=i=>(Wv.phase==='fight'||Wv.phase==='pause')&&(SPIEL.hat(i)??Wv.score[i]===ziel()-1),farbe=i=>Wv.am==='ffa'?FFAC[i]:TCOL[i];
  const lupe=()=>Wv.phase==='over'&&Wv.pt<0;
  function schluss(){const V=Wv;V.pt=-DAUER;V.matchball=false;if(V.am==='ctp'||!V.fh){const B=V.am==='ffa'?V.P[V.win]:arBs(V.win);V.fh=[r1(B.x),r1(B.y),r1(B.z||0)]}for(const p of V.P)if(p)p.zl=0;ev({k:'sfx',s:'finalhit'});ev({k:'kam',x:V.fh[0],y:V.fh[1],z:1.4,t:DAUER+20})}
  const blick=()=>{const V=Wv;return lupe()&&V.fh?{x:V.fh[0],y:V.fh[1],z:V.fh[2]}:null};

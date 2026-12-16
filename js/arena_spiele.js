@@ -5,7 +5,7 @@
 //                     sieg(V) liefert Sieger 0/1, -2 unentschieden, -1 geht weiter. Gerufen nach jedem K.o., bei Punkten und in jedem Bild nach Ablauf der Zeit
 //  BOTS               bot(p,A,tg,bd) Wegziel [x,y] oder [x,y,r] oder null | ziel(p,A,tg,bd) anderes Angriffsziel oder null | hand(p,o) letzte Aenderung der Eingabe | wert(q) wie wichtig ist Gegner q (0..200)
 //  ONLINE             snap(V) liefert ein kleines Objekt, lies(V,d) liest es beim Gast
-//  BILD               boden(V) flach in 2D | steht(V) [{x,y,f}] aufrecht in 2D | kopf(p,x,y) ueber dem Kopf | hud(V) | punkte(V) [[x,y,Farbe]] Minikarte | netz(R,V), lebt(R,V) eigene 3D-Teile | schluss Text beim Sieg
+//  BILD               boden(V) flach in 2D | steht(V) [{x,y,f}] aufrecht in 2D | kopf(p,x,y) ueber dem Kopf | hud(V) | punkte(V) [[x,y,Farbe]] Minikarte | netz(R,V), lebt(R,V) eigene 3D-Teile | schluss Text beim Sieg | hat(i) fehlt Seite i nur noch wenig (MATCHBALL)
 // Pause: Wv.phase==='pause' haelt alle Helden an und nimmt jeden Schaden weg. Wv.pa = {n Bilder bis es weitergeht, m Bild des Neustarts, w Team mit dem Punkt oder -1}
 // Wv.vl = Bilder seit Beginn der Verlaengerung (0 = keine). Held: pkt = Punkte der Spielart (Tore, Zonenbilder, Tresorschaden, Kristalle), nur fuer Auszeichnungen
 const SPIEL=(()=>{
@@ -54,4 +54,4 @@ const SPIEL=(()=>{
   const q=K.mesh(B,m);if(q){if(art==='klar')q.renderOrder=1.3;if(art==='lack')q.castShadow=K.q>0;G.add(q)}if(art==='lack'&&rand>0){const k=LOOK.kontur(B,0,B.p.length,rand);if(k)G.add(k)}G.userData.m=m;r.g.add(G);return G}
  // Kugel um den Nullpunkt, farbe(Breite 0..1, Laenge 0..1)
  function kugel(B,K,r,farbe,n=14,h=9){const P=(i,j)=>{const a=j/h*Math.PI,b=i/n*6.2832;return[Math.sin(a)*Math.cos(b)*r,Math.cos(a)*r,Math.sin(a)*Math.sin(b)*r]};for(let j=0;j<h;j++)for(let i=0;i<n;i++)K.quad(B,P(i+1,j+1),P(i,j+1),P(i,j),P(i+1,j),farbe((j+.5)/h,(i+.5)/n))}
- return{neu,S,an:k=>!!(Wv&&Wv.arena&&Wv.am===k),lebt,mitte,hAt,weit,pause,frei,aufstellen,verlaengern,bot,ziel,wert,kopf,schild,teil,kugel,YS,schluss:()=>{const s=S();return s&&s.schluss||''}}})();
+ return{neu,S,an:k=>!!(Wv&&Wv.arena&&Wv.am===k),lebt,mitte,hAt,weit,pause,frei,aufstellen,verlaengern,bot,ziel,wert,kopf,schild,teil,kugel,YS,hat:i=>{const s=S();return s&&s.hat?s.hat(i):null},schluss:()=>{const s=S();return s&&s.schluss||''}}})();
