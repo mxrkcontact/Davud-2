@@ -17,10 +17,10 @@ Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht 
 - **Spezial** lädt sich mit der Zeit wieder auf. Die **Ultimate-Leiste** (gold, unter dem Leben) füllt sich durch Treffer.
 
 - **Tasten merken (alle Modi):** Ein Druck während eines Schlags wird kurz gemerkt und danach ausgeführt.
-- **Schlagfolge (Wellen und 3 gegen 3):** Drei leichte Schläge hintereinander, der dritte ist stärker und reicht weiter. Im 3 gegen 3 gibt es drei Ladungen, siehe unten.
+- **Schlagfolge (Wellen):** Drei leichte Schläge hintereinander, der dritte ist stärker und reicht weiter.
 - **Aufladen (Wellen):** Den schweren Schlag halten. Voll geladen macht er etwa doppelt so viel Schaden.
 - **Perfektes Ausweichen (Wellen und 3 gegen 3):** Ganz knapp vor dem Treffer dashen. Das gibt eine kurze Zeitlupe und einen starken Konter. Dauerndes Dashen zählt nicht.
-- **Dash-Abbruch:** Im Duell bricht ein Dash den Schlag ab, wenn er getroffen hat. In Wellen und 3 gegen 3 geht der Dash jederzeit.
+- **Dash-Abbruch:** Im Duell bricht ein Dash den Schlag ab, wenn er getroffen hat. Am Handy gibt es dafür den Knopf **DASH**. In Wellen und 3 gegen 3 geht der Dash jederzeit.
 - **Block-Leiste (Duell):** Geblockte Treffer leeren die Leiste unter dem Leben. Ist sie leer, bricht die Deckung und du bist kurz wehrlos.
 
 - **Runde Symbole unten (Wellen und 3 gegen 3):** Sie laden sich auf und zeigen, wann Spezial und Dash bereit sind, in den Wellen auch das zweite Spezial, im 3 gegen 3 das Ultimate.
@@ -164,18 +164,41 @@ Im Menü **3 GEGEN 3 (BOTS)** oder online in der Party mit bis zu 6 Spielern (Ho
 - **Kristalle (voreingestellt):** In der Mitte springen Kristalle heraus. Wer umfällt, verliert seine. Hält ein Team mindestens 10 und mehr als der Gegner, läuft ein Countdown von 15 Sekunden. Ist er um, hat es gewonnen.
 - **Team-Deathmatch:** erstes Team mit 30 Kills
 - **Capture the Princess:** feindliche Prinzessin 3x in die eigene Basis bringen (die eigene muss dabei zuhause sein)
-- **Jeder gegen jeden:** wer zuerst 10 Kills hat
+- **Jeder gegen jeden:** wer zuerst 14 Kills hat
+- **Ball:** Wer zuerst 2 Tore hat, gewinnt. Wer den Ball trägt, kann nicht angreifen, sein **ANGRIFF** schießt.
+- **Ausscheiden:** 2 Runden gewinnen. Wer fällt, wartet bis zur nächsten Runde. Nach 60 Sekunden kommt Gift vom Rand.
+- **Zone:** Das Team mit mehr Leuten im Kreis bekommt 1 Punkt je Sekunde, 60 gewinnen.
+- **Tresor:** den gegnerischen Tresor zerstören. Ist die Zeit um, zählt, welcher mehr Leben übrig hat.
 
 Jeder Modus hat genau ein Ziel. Dein Team ist immer blau, der Gegner rot, du stehst auf einem weißen Ring.
 
 - **Vier Aktionen:** Angriff (**F**), Spezial (**H**), Dash (**Leertaste**), Ultimate (**R**).
-- **Drei Ladungen:** Angriff antippen kostet eine, halten schlägt stark zu und kostet zwei. Am Handy zielt man, indem man den Knopf in eine Richtung zieht.
+- **Zielen:** Antippen zielt von selbst. Ziehen zielt genau, Loslassen löst aus, zurück zur Mitte bricht ab. Das gilt für alle vier Aktionen. Am PC zielt die Maus. Am Boden sieht man dabei Form und Reichweite.
+- **Drei Ladungen:** Jeder Angriff kostet eine. Wie schnell sie nachladen, hängt vom Helden ab.
 - **Entwicklung:** Man wählt sie vor dem Kampf in der Heldenwahl (**X**), sie gilt die ganze Runde.
 - **Heilung:** Wer 3 Sekunden weder trifft noch getroffen wird, heilt von selbst.
 - **Büsche:** Darin ist man unsichtbar, bis ein Gegner nah kommt, man angreift oder getroffen wird.
 - **Ultimate:** lädt durch Treffer, Kills und Vorlagen.
 - **Matchball:** Fehlt einer Seite nur noch ein Punkt, kommen Ansage, leuchtender Rand und schnellere Musik. Der letzte Treffer läuft in Zeitlupe.
 - **Schwung:** Wer aus der eigenen Basis kommt, läuft kurz viel schneller, bis ein Gegner nah ist oder er zuschlägt.
+
+### Helden im 3 gegen 3
+Hier hat jeder Held eigene Attacken. In Wellen und Duell gelten die Tabellen weiter oben und unten. Mauern stoppen Schüsse und Stürme, Würfe und Sprünge gehen darüber.
+
+| Held | Rolle | Angriff | Spezial |
+|---|---|---|---|
+| Morvak | Tank | Schwertbogen | Schildsturm, fängt Schüsse von vorn ab |
+| Brakk | Tank | Breiter Hammerschlag | Erdriss nach vorn, verlangsamt |
+| Vorgath | Tank | Rundschlag | Axtsprung über Mauern |
+| Ogruk | Tank | Axtschlag | Stieransturm, Getroffene taumeln |
+| Kael | Jäger | Schnelle Doppelstiche | Schattensprung an eine gewählte Stelle |
+| Lyra | Jägerin | Blutsplitter, nah stark | Blutwirbel, heilt sie |
+| Zephira | Schützin | Windsichel fliegt hin und zurück | Wirbelsturm schiebt Gegner weg |
+| Voltar | Schütze | Blitzschuss | Kugelblitz springt auf andere über |
+| Ulric | Schütze | Speerwurf, größte Reichweite | Frostspeer friert ein |
+| Seraphine | Helferin | Drei Lichtfedern | Lichtsiegel verletzt Gegner, heilt Freunde |
+| Sylva | Werferin | Samenbombe | Wurzelkreis hält Gegner fest |
+| Malachar | Werfer | Knochenbombe mit Giftpfütze | Ruft Knechte |
 
 ### 3D-Ansicht
 Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mit **ANSICHT** (Taste **V**) auf 2D um und wählt **KARTE** (**K**) und **GRAFIK** (**G**). Jede Welt hat ihre eigene 3D-Karte. Online legt der Host Ansicht und Karte fest.
@@ -184,7 +207,7 @@ Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mi
 |---|---|
 | Gezeitenhof (Atlantis) | Die Seitenwege laufen alle 20 Sekunden voll Wasser und wieder leer. Vier Sprungplatten |
 | Lorenwerk (Aschenreich) | Förderbänder schieben, eine Lore fährt durch die Mitte und stößt jeden weg |
-| Spiegelsee (Eiskrone) | Auf dem Eis rutscht man, schwere Schläge brechen es auf. Vier Sprungplatten |
+| Spiegelsee (Eiskrone) | Auf dem Eis rutscht man, wuchtige Attacken brechen es auf. Vier Sprungplatten |
 | Laternenhain (Totenwald) | Im Nebel sieht man Gegner nur nah oder im Laternenlicht. Ein Portalpaar |
 
 - **Höhen:** Hoch geht es nur über Treppen, runterspringen geht überall. Nahkampf trifft nur auf etwa gleicher Höhe, Fernangriffe nach unten fliegen 15 % weiter.
