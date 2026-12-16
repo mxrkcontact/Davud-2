@@ -233,7 +233,7 @@ const A3D=(()=>{
  // ---------------------------------------------------------- RENDERER
  function* mkR(q){gl=document.createElement('canvas');gl.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;touch-action:none;z-index:0;display:none;image-rendering:auto';
   document.body.insertBefore(gl,cv);
-  R=new T.WebGLRenderer({canvas:gl,antialias:true,alpha:false,powerPreference:'high-performance'});rq=q;R.shadowMap.enabled=q>0;R.shadowMap.type=T.PCFShadowMap;yield;
+  R=new T.WebGLRenderer({canvas:gl,antialias:q>0,alpha:false,powerPreference:'high-performance'});rq=q;R.shadowMap.enabled=q>0;R.shadowMap.type=T.PCFShadowMap;yield;
   gl.addEventListener('webglcontextlost',e=>{e.preventDefault();verl=true});gl.addEventListener('webglcontextrestored',()=>{verl=false});
   scene3=new T.Scene();cam3=new T.PerspectiveCamera(FOV,16/9,40,2600);hemi=new T.AmbientLight(0xffffff,1);scene3.add(hemi);
   sun=new T.DirectionalLight(0xffffff,1);scene3.add(sun);scene3.add(sun.target);
