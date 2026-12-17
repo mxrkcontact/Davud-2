@@ -6,7 +6,9 @@
 const W=480,H=270,GROUND=236,GRAV=0.32,FONT='"Press Start 2P", monospace';
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let CW=480,OX=0;
-function fit(){const iw=window.innerWidth,ih=window.innerHeight,a=iw/ih;let cw=480;if(a>16/9+.02)cw=Math.min(660,Math.round(270*a/2)*2);
+// Am Handy endet das Bild ueber der Wischleiste unten (sicherer Rand von iOS), sonst loest ein Daumen dort den Wechsel zum Startbildschirm aus
+const RAND=(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none';(document.body||document.documentElement).appendChild(d);return()=>Math.min(40,d.offsetHeight|0)})();
+function fit(){const u=RAND(),iw=window.innerWidth,ih=window.innerHeight-u,a=iw/ih;cv.style.marginBottom=u?u+'px':'';let cw=480;if(a>16/9+.02)cw=Math.min(660,Math.round(270*a/2)*2);
  if(cw!==CW){CW=cw;OX=(CW-480)/2;cv.width=CW;cv.height=270}
  const sc=Math.min(iw/CW,ih/270);cv.style.width=Math.floor(CW*sc)+'px';cv.style.height=Math.floor(270*sc)+'px'}
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();

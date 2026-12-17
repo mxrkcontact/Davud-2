@@ -17,6 +17,8 @@ addEventListener('keydown',e=>{audio();if(['ArrowUp','ArrowDown','ArrowLeft','Ar
  held.add(e.code);if(!e.repeat)pressed.add(e.code);if(e.code==='KeyM'&&!e.repeat)toggleMusic()});
 addEventListener('keyup',e=>held.delete(e.code));
 addEventListener('blur',()=>{held.clear();TOUCH.stick=null;TOUCH.btn={}});
+// Holt das System den Finger weg (Wischen vom Rand, App-Wechsel), kommt manchmal kein pointerup: dann bleibt nichts gedrueckt
+for(const a of['visibilitychange','pagehide'])(a==='pagehide'?window:document).addEventListener(a,()=>{held.clear();TOUCH.stick=null;TOUCH.btn={}});
 const TOUCH={on:false,stick:null,ox:0,oy:0,x:0,y:0,btn:{},edge:new Set(),prevUp:false};
 function cpos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*CW/r.width-OX,y:(e.clientY-r.top)*H/r.height}}
 function btnLayout(){

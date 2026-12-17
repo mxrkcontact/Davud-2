@@ -246,7 +246,7 @@ const A3D=(()=>{
   gl.addEventListener('webglcontextlost',e=>{e.preventDefault();verl=true});gl.addEventListener('webglcontextrestored',()=>{verl=false});
   scene3=new T.Scene();cam3=new T.PerspectiveCamera(FOV,16/9,40,2600);hemi=new T.AmbientLight(0xffffff,1);scene3.add(hemi);
   sun=new T.DirectionalLight(0xffffff,1);scene3.add(sun);scene3.add(sun.target);
-  if(q>0){sun.castShadow=true;const s=sun.shadow;s.mapSize.set(2048,2048);s.camera.left=-560;s.camera.right=560;s.camera.top=520;s.camera.bottom=-520;s.camera.near=80;s.camera.far=1500;s.bias=-.0012;s.normalBias=1.2}
+  if(q>0){sun.castShadow=true;const s=sun.shadow;s.mapSize.set(K3D.handy()?1024:2048,K3D.handy()?1024:2048);s.camera.left=-560;s.camera.right=560;s.camera.top=520;s.camera.bottom=-520;s.camera.near=80;s.camera.far=1500;s.bias=-.0012;s.normalBias=1.2}
   decM=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   // Bildtafeln: ein Netz fuer alle, Textur = Spiel-Canvas (Farben unveraendert, Alpha vormultipliziert)
   bbGeo=new T.BufferGeometry();bbP=new Float32Array(MAXQ*12);bbU=new Float32Array(MAXQ*8);bbC=new Float32Array(MAXQ*16);const ix=new Uint16Array(MAXQ*6);
@@ -281,7 +281,7 @@ const A3D=(()=>{
   if(m>21.5){aG=0;if(++aL<2)return;aL=0;if(aS<3)aS++;else if(q){store.set('k3da','0');store.set('k3db','1')}}
   else{aL=0;if(!q&&!aS&&m<17.6&&A.ms<5&&++aG===12&&store.get('k3db')!=='1')store.set('k3da','1')}}
  A.stufe=()=>aS;
- function layout(q){const r=cv.getBoundingClientRect(),pr=(q?Math.min(2,window.devicePixelRatio||1):1)*(K3D.auto()?PRF[aS]:1),k=r.left+','+r.top+','+r.width+','+r.height+','+pr+','+CW;if(k===lkey||r.width<2)return;lkey=k;
+ function layout(q){const r=cv.getBoundingClientRect(),pr=(q?Math.min(K3D.handy()?1.5:2,window.devicePixelRatio||1):1)*(K3D.auto()?PRF[aS]:1),k=r.left+','+r.top+','+r.width+','+r.height+','+pr+','+CW;if(k===lkey||r.width<2)return;lkey=k;
   const s=gl.style;s.left=r.left+'px';s.top=r.top+'px';s.width=r.width+'px';s.height=r.height+'px';R.setPixelRatio(pr);R.setSize(r.width,r.height,false);cam3.aspect=CW/H;cam3.updateProjectionMatrix()}
 
  // ---------------------------------------------------------- WELT (einmal je Karte/Welt/Grafik-Stufe)

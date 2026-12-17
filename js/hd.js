@@ -20,7 +20,7 @@ function hdFit(){const sc=Math.min(innerWidth/CW,innerHeight/270),s=HD.on?clamp(
 // werden die Figuren-Puffer eine Stufe groeber gezeichnet (HD.qs 1 -> .75 -> .5). Hoch geht es erst wieder nach einem Neuladen.
 HD.qs=1;let hdPT=0,hdPA=0,hdPN=0,hdPS=0;
 function hdPace(){const t=performance.now(),d=t-hdPT;hdPT=t;if(d<=0||d>250||document.hidden){hdPA=hdPN=0;return}hdPA+=d;hdPN++;
- if(hdPN>=90){const avg=hdPA/hdPN;hdPA=hdPN=0;if(avg>23){if(++hdPS>=2&&HD.qs>.5){HD.qs=Math.max(.5,HD.qs-.25);hdPS=0}}else hdPS=0}}
+ if(hdPN>=90){const avg=hdPA/hdPN;hdPA=hdPN=0;if(avg>23){if(++hdPS>=2&&HD.qs>.5){HD.qs=Math.max(.5,HD.qs-.25);hdPS=0;if(HD.cap>2)HD.cap=2}}else hdPS=0}}   // am Handy wird dann auch die 2D-Flaeche kleiner (cap 3 -> 2)
 function hdFrame(){hdPace();
  if(!HD.inst){HD.inst=true;hdInstall()}
  hdFit();HD.n=0;HD.light=HDLIGHT[(scene==='waves'||scene==='arena'||scene==='stats')&&Wv?Wv.world||0:scene==='fight'&&G?G.wd||0:uiWelt()];
