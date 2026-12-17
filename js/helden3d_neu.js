@@ -90,18 +90,20 @@ const H3N=(()=>{
    if(!s.n3||tk<s.n3.t||tk-s.n3.t>40||s.n3.ci!==ci)s.n3={ci,t:tk-1,x:o.x,z:o.z,a:o.a,vx:0,vz:0,ph:0,le:[0,0],se:[0,0],sq:[0,0],st:[0,0],nk:[0,0],von:null,vt:0,vd:1,v:null,act:'',at:0,nr:0,kette:null,tuch:null,fl:0,flT:-99,wfl:null,ko:0,idle:0};
    const S=s.n3,dt=Math.max(0,Math.min(5,tk-S.t)),k=R.k;
    // Tempo im Figuren-Raum (vorn, rechts)
-   if(dt>0){const dx=(o.x-S.x)/dt,dz=(o.z-S.z)/dt,w=Math.hypot(dx,dz);const f=w>14?0:1;S.vx=mix(S.vx,dx*f,.45);S.vz=mix(S.vz,dz*f,.45);S.x=o.x;S.z=o.z}
+   if(dt>0){const dx=(o.x-S.x)/dt,dz=(o.z-S.z)/dt,w=Math.hypot(dx,dz);const f=w>14?0:1;const g=1-Math.pow(.74,dt);S.vx=mix(S.vx,dx*f,g);S.vz=mix(S.vz,dz*f,g);S.x=o.x;S.z=o.z}
    const vf=S.vx*R.c+S.vz*R.s,vs=-S.vx*R.s+S.vz*R.c,v=Math.hypot(vf,vs);let dre=Math.atan2(Math.sin(o.a-S.a),Math.cos(o.a-S.a));if(dt>0){S.a=o.a}else dre=0;
    // Welche Bewegung
    const atk=!!p.mv&&(p.act==='light'||p.act==='heavy'||p.act==='special'||p.act==='ult'),sieg=typeof Wv!=='undefined'&&Wv&&Wv.arena&&Wv.phase==='over'&&!p.down;
    let art=p.down||p.act==='ko'?'ko':sieg?(Wv.win===p.team||Wv.win===p.slot&&Wv.am==='ffa'?'sieg':'verloren'):p.act==='dash'?(p.stu||S.act==='special'||S.act==='sturm'?'sturm':'dash'):atk?p.act:p.act==='hit'?'hit':p.act==='walk'||v>.35?'lauf':'steh';
    if(B.art)art=B.art(p,art,S)||art;                              // eigene Zustaende je Held: Sprung, Wirbel ...
    if(art!==S.act||p.at<S.at&&art!=='lauf'&&art!=='steh'){if(S.v){S.von=S.v;S.vt=tk;S.vd=art==='ko'?3:art==='light'||art==='special'||art==='ult'?2:art==='dash'||art==='sturm'||art==='hit'?3:S.act==='light'||S.act==='ult'||S.act==='sturm'?11:8}if(art==='light')S.nr++;if(art==='ko')S.ko=tk;S.act=art;S.t0=tk}S.at=p.at;
-   S.ph+=dt*Math.max(v*B.schritt,art==='lauf'?.05:0);S.idle=art==='steh'?S.idle+dt:0;
+   // Schritttempo: B.takt Schritte je Sekunde beim normalen Lauftempo des Helden, schneller oder langsamer nur gedaempft. sp = Weg je Schritt, damit die Fuesse nicht rutschen
+   const v0=typeof AH!=='undefined'&&AH.W[ci]?AH.W[ci].v:.9,takt=v<.05?(art==='lauf'?1:0):klemm(Math.pow(v/v0,.6),art==='lauf'?.6:0,1.35);S.gTakt=S.gTakt===undefined?takt:mix(S.gTakt,takt,1-Math.pow(.8,dt));const rate=(B.takt||2.3)/120*S.gTakt;S.ph+=dt*rate;
+   {const z=v>.25?k*rate/v:.028;S.gWeg=S.gWeg===undefined?z:mix(S.gWeg,z,1-Math.pow(.85,dt))}S.idle=art==='steh'?S.idle+dt:0;
    // Treffer spueren: kurzer weisser Blitz, dann federt der Koerper nach
    const fl=p.flash|0;if(fl>S.fl){S.flT=tk;S.st[1]-=.13;S.nk[1]-=.12;S.sq[1]-=.05;S.seite=S.seite===1?-1:1;S.se[1]+=.1*S.seite}S.fl=fl;const fa=tk-S.flT;s.bl=fa<2?.56:fa<7?.3*(1-(fa-2)/5):0;
    for(let i=0;i<dt;i++){federn(S.le,klemm(vf*.1,-.16,.34),.07,.82);federn(S.se,klemm(vs*.09+dre*1.2,-.3,.3),.08,.82);federn(S.sq,0,.2,.76);federn(S.st,0,.12,.78);federn(S.nk,0,.1,.8)}
-   let Z=BEW[ci](art,p,S,{v,vf,vs,tk,k});
+   let Z=BEW[ci](art,p,S,{v,vf,vs,tk,k,sp:S.gWeg});
    if(S.von){const u=(tk-S.vt)/S.vd;if(u<1)Z=mi(S.von,Z,auf(klemm(u,0,1)));else S.von=null}S.v=Z;
    const[H,y,c,n,Rh,Lh,Wd,Ed,Nd,Fa,Fb,sq]=FE.map(q=>hol(Z,q)),b=s.bones,lieg=Math.abs(sq[1])>.5;
    // Grundlage: Stauchen, Kippen (K.o.), dann Ort und Blickrichtung in der Welt
@@ -151,11 +153,15 @@ const H3N=(()=>{
 
  // ---------------------------------------------------------- BEWEGUNGEN JE HELD: BEW[ci](art, p, S, {v,vf,vs,tk}) -> flache Pose
  const BEW={};
- // Laufschritt: Fuss steht und schiebt, dann hebt er ab. g = Weite, h = Hoehe, fx/fz = Richtung
- const schritt=(ph,g,h,fx,fz)=>{const u=((ph%1)+1)%1,st=u<.5,t=st?u*2:(u-.5)*2,x=st?mix(1,-1,t):mix(-1,1,weich(t));return[x*g*fx,st?0:Math.sin(t*Math.PI)*h,x*g*fz,st?(t>.7?(t-.7)*1.6:0):mix(.75,-.35,t)]};
+ // Laufschritt: Fuss setzt auf, steht und schiebt, hebt ab und schwingt weich nach vorn. g = Weite, h = Hoehe, fx/fz = Richtung, sp = Weg je Schritt (aus pose):
+ // der Fuss steht genau so lange, dass er am Boden haftet. Mitte des Stehens ist immer ph .25, so passen Arme und Koerper dazu
+ const schritt=(ph,g,h,fx,fz,sp)=>{const st=sp?klemm(2*g*sp,.34,.6):.5,u=(((ph-.25+st/2)%1)+1)%1;let x,y=0,a;
+  if(u<st){const t=u/st;x=1-2*t;a=t<.2?-.22*(1-t/.2):t>.65?(t-.65)*1.4:0}
+  else{const t=(u-st)/(1-st),m=-1.3*(1-st)/st,q=t*t;x=-1+2*weich(t)+m*(2*q*t-3*q+t);y=Math.pow(Math.sin(t*Math.PI),1.35)*h;a=mix(.49,-.22,weich(t))+.4*Math.sin(t*Math.PI)*(1-t)}
+  return[x*g*fx,y,x*g*fz,a]};
 
  // 0 MORVAK: schwerer Ordensritter. Schild vorn, Schwert hoch und hell, jeder Schritt hat Gewicht.
- D[0]={kk:.86,bl:1.12,hh:14.2,ta:3,ha:12.4,kh:19,sh:[9.2,8],bm:6,oa:7.2,ua:7.4,hw:3.5,os:6.9,us:7,kn:2.4,ro:4.9,kl:34,wirf:34,schritt:.0215,zier:{kr:[11.2,6.6,6.4],au:[6.2,6.2,2.4],fl:[-1,12.4],hs:23,ho:[0,9.8,4.4],pe:0},
+ D[0]={kk:.86,bl:1.12,hh:14.2,ta:3,ha:12.4,kh:19,sh:[9.2,8],bm:6,oa:7.2,ua:7.4,hw:3.5,os:6.9,us:7,kn:2.4,ro:4.9,kl:34,wirf:34,takt:2.4,zier:{kr:[11.2,6.6,6.4],au:[6.2,6.2,2.4],fl:[-1,12.4],hs:23,ho:[0,9.8,4.4],pe:0},
   tuch:{x:-4.2,y:10.4,b:6.4,w:.95,l:6.1,d:5.2}};
  {const ST={H:[0,-.4,0],y:[-.42,.06,0],c:[-.16,.06,0],n:[0,.02,0],R:[2,-5.4,12],L:[9.4,-1.4,-4.6],W:[.42,.82,.34],E:[1,-.4,0],N:[.93,.04,-.34],A:[-4.6,0,6,0],B:[5.2,0,-4.6,0],s:[1,0,0]},m=o=>flach(Object.assign({},ST,o)),IDL=m({});
   const G1a=m({H:[-2.4,-2,1],y:[-.75,-.04,.06],c:[-.95,-.06,.1],n:[0,.06,-.08],R:[-6,4,11],L:[10,1.5,-3],W:[-.78,.5,.45],E:[.5,.8,0],N:[.95,.1,-.1],A:[-7,0,6,0],B:[5.5,0,-5,0],s:[.93,0,0]}),
@@ -177,9 +183,9 @@ const H3N=(()=>{
    K2=m({H:[-2,-2,0],y:[.1,0,.06],c:[.1,-.1,.05],n:[.5,-.1,.1],R:[-2,-2,16],L:[0,1,-15.5],W:[.1,.1,1],N:[.9,.1,-.1],A:[1,0,7,-.3],B:[3,3,-5,-.5],s:[.9,1.5,4.4]}),K3=m({H:[-2,-1,0],y:[.1,0,.05],c:[.06,-.06,.04],n:[.5,-.1,.1],R:[-2,-3,15],L:[0,0,-15],W:[.1,.1,1],N:[.9,.1,-.1],A:[.5,0,7,-.3],B:[2,0,-6,-.5],s:[1,1.52,4.2]}),
    SI=m({H:[0,1,0],y:[-.25,-.1,0],c:[-.1,-.14,0],n:[0,-.28,0],R:[2,14,9.5],L:[7,-5,-9],W:[.1,1,.16],E:[1,0,0],N:[.7,.1,-.7],A:[-4,0,6.4,0],B:[5,0,-5.4,0],s:[1.04,0,0]}),
    VE=m({H:[-1,-6.6,0],y:[0,.35,0],c:[0,.3,0],n:[0,.5,0],R:[9,-5,2],L:[9,-5,-1],W:[.05,-1,0],E:[1,0,0],N:[.3,.2,-1],A:[-8,0,4.5,.9],B:[5,0,-5,0]});
-  const beine=(Z,ph,g,h,w)=>{const l=w.v>.05?1/w.v:0,fx=l?w.vf*l:1,fz=l?w.vs*l:0,a=schritt(ph,g,h,fx,fz),b=schritt(ph+.5,g,h,fx,fz);Z=Z.slice();const A=OFS.A,B=OFS.B;Z[A]=a[0]-.5;Z[A+1]=a[1];Z[A+2]=4.4+a[2];Z[A+3]=a[3]*(fx<-.2?-.6:1);Z[B]=b[0]-.5;Z[B+1]=b[1];Z[B+2]=-4.4+b[2];Z[B+3]=b[3]*(fx<-.2?-.6:1);return Z};
-  const lauf=(S,w)=>{const ph=S.ph,c=Math.cos(ph*6.28318),s2=Math.cos(ph*12.566),Z=IDL.slice(),O=OFS;let P=beine(Z,ph,8.2,5,w);P[O.H]=1.2;P[O.H+1]=-1.2-1.35*s2;P[O.y]=-.2-.24*c;P[O.y+1]=.16;P[O.y+2]=.07*Math.sin(ph*6.28318);P[O.c]=-.1+.34*c;P[O.c+1]=.08+.03*s2;P[O.c+2]=-.06*Math.sin(ph*6.28318);P[O.n+1]=-.04+.05*s2;P[O.n+2]=.03*c;
-   P[O.R]=-1-3*c;P[O.R+1]=-5+.9*s2;P[O.R+2]=12.4;P[O.W]=-.2-.16*c;P[O.W+1]=.86;P[O.W+2]=.46;P[O.L]=9+1.8*c;P[O.L+1]=-.8+.8*s2;P[O.s]=1+.035*s2;return P};
+  const beine=(Z,ph,g,h,w)=>{const l=w.v>.05?1/w.v:0,fx=l?w.vf*l:1,fz=l?w.vs*l:0,a=schritt(ph,g,h,fx,fz,w.sp),b=schritt(ph+.5,g,h,fx,fz,w.sp);Z=Z.slice();const A=OFS.A,B=OFS.B;Z[A]=a[0]-.5;Z[A+1]=a[1];Z[A+2]=4.4+a[2];Z[A+3]=a[3]*(klemm(fx*3+.4,-.6,1));Z[B]=b[0]-.5;Z[B+1]=b[1];Z[B+2]=-4.4+b[2];Z[B+3]=b[3]*(klemm(fx*3+.4,-.6,1));return Z};
+  const lauf=(S,w)=>{const ph=S.ph,c=Math.cos(ph*6.28318),s2=Math.cos(ph*12.566),Z=IDL.slice(),O=OFS;let P=beine(Z,ph,8.4,4.2,w);const s=Math.sin(ph*6.28318);P[O.H]=1;P[O.H+1]=-1.4+.75*s2;P[O.y]=-.2-.15*c;P[O.y+1]=.12;P[O.y+2]=.04*s;P[O.c]=-.1+.22*c;P[O.c+1]=.07;P[O.c+2]=-.035*s;P[O.n+1]=-.03+.02*s2;P[O.n+2]=.02*c;
+   P[O.R]=-1-2*c;P[O.R+1]=-5+.4*s2;P[O.R+2]=12.4;P[O.W]=-.2-.1*c;P[O.W+1]=.86;P[O.W+2]=.46;P[O.L]=9+1.2*c;P[O.L+1]=-.8+.35*s2;P[O.s]=1+.015*s2;return P};
   BEW[0]=(art,p,S,w)=>{const k=p.at,O=OFS,m=p.mv||{s:5,a:4,r:9},e=m.s+m.a+m.r;let Z;
    if(art==='lauf')return lauf(S,w);
    if(art==='steh'){Z=IDL.slice();const b=Math.sin(w.tk*.055+S.ci),c=Math.sin(w.tk*.0275);Z[O.H+1]+=.45*b;Z[O.H+2]+=.7*c;Z[O.c+1]+=.03*b;Z[O.R+1]+=.5*b;Z[O.L+1]+=.4*b;Z[O.W]+=.05*b;Z[O.n]+=.16*Math.sin(w.tk*.017);Z[O.s]+=.012*b;

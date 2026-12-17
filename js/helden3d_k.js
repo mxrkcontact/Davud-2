@@ -6,13 +6,13 @@
  const W=H3N.W,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,SHD,TAB,Q,add,mul,ap,rot,orte,dr,farb,dreh,kug,rohr,flach,mi,klemm,auf,ab,weich,spur,OFS:O,schritt,D,BEW,FIG}=W,TAU=6.28318,sin=Math.sin,cos=Math.cos,SEI=[1,-1];
  const an=(b,g=0)=>{W.K=b;W.GL=g},satz=ST=>o=>flach(Object.assign({},ST,o)),AR=[[UAR,FAR,HAR,1],[UAL,FAL,HAL,-1]],BE=[[THR,SHR,FTR,1],[THL,SHL,FTL,-1]];
  const plus=(Z,o)=>{Z=Z.slice();for(const k in o)for(let i=0;i<o[k].length;i++)Z[O[k]+i]+=o[k][i];return Z};
- const beine=(Z,ph,g,h,b,w)=>{const l=w.v>.05?1/w.v:0,fx=l?w.vf*l:1,fz=l?w.vs*l:0,r=schritt(ph,g,h,fx,fz),q=schritt(ph+.5,g,h,fx,fz),u=fx<-.2?-.6:1;Z=Z.slice();const A=O.A,B=O.B;Z[A]=r[0]-.5;Z[A+1]=r[1];Z[A+2]=b+r[2];Z[A+3]=r[3]*u;Z[B]=q[0]-.5;Z[B+1]=q[1];Z[B+2]=-b+q[2];Z[B+3]=q[3]*u;return Z};
+ const beine=(Z,ph,g,h,b,w)=>{const l=w.v>.05?1/w.v:0,fx=l?w.vf*l:1,fz=l?w.vs*l:0,r=schritt(ph,g,h,fx,fz,w.sp),q=schritt(ph+.5,g,h,fx,fz,w.sp),u=klemm(fx*3+.4,-.6,1);Z=Z.slice();const A=O.A,B=O.B;Z[A]=r[0]-.5;Z[A+1]=r[1];Z[A+2]=b+r[2];Z[A+3]=r[3]*u;Z[B]=q[0]-.5;Z[B+1]=q[1];Z[B+2]=-b+q[2];Z[B+3]=q[3]*u;return Z};
  const zacke=(a,b,c,r,f,n=5)=>rohr([a,b,c],[r,r*.72,.05],f,n);
  // ---------------------------------------------------------- MASSE
  const art=(p,a)=>p.steigt?'steigt':a;
- D.skel={hh:15,ta:2.2,ha:11.4,kh:13,sh:[9,5.8],bm:5.6,oa:6.8,ua:7.2,hw:2.3,os:7,us:7.2,kn:2,ro:3.2,kl:21,schritt:.024,kk:.86,zier:false,fx:false,art};
- D.knight={hh:16,ta:2.6,ha:13,kh:16,sh:[10,8.2],bm:6.4,oa:7.4,ua:7.6,hw:3.2,os:7.6,us:7.8,kn:2.4,ro:5,kl:32,schritt:.021,kk:.84,zier:false,fx:false,art,tuch:{x:-4.6,y:11,b:6.8,w:1,l:6.2,d:5.6}};
- D.giant={hh:14.6,ta:2.6,ha:12.4,kh:15,sh:[11.6,11],bm:7,oa:9.4,ua:9.8,hw:4.4,os:6.8,us:7,kn:2.6,ro:6,kl:30,schritt:.016,kk:.84,zier:false,fx:false,art};
+ D.skel={hh:15,ta:2.2,ha:11.4,kh:13,sh:[9,5.8],bm:5.6,oa:6.8,ua:7.2,hw:2.3,os:7,us:7.2,kn:2,ro:3.2,kl:21,takt:2.5,kk:.86,zier:false,fx:false,art};
+ D.knight={hh:16,ta:2.6,ha:13,kh:16,sh:[10,8.2],bm:6.4,oa:7.4,ua:7.6,hw:3.2,os:7.6,us:7.8,kn:2.4,ro:5,kl:32,takt:2.2,kk:.84,zier:false,fx:false,art,tuch:{x:-4.6,y:11,b:6.8,w:1,l:6.2,d:5.6}};
+ D.giant={hh:14.6,ta:2.6,ha:12.4,kh:15,sh:[11.6,11],bm:7,oa:9.4,ua:9.8,hw:4.4,os:6.8,us:7,kn:2.6,ro:6,kl:30,takt:1.8,kk:.84,zier:false,fx:false,art};
  // ---------------------------------------------------------- BEWEGUNGEN: gleiche Spuren, je Knecht eigene Haltung
  const bew=(ci,ST,o)=>{const m=satz(Object.assign({H:[0,0,0],y:[0,0,0],c:[0,0,0],n:[0,0,0],R:[4,-5,9],L:[4,-5,-9],W:[.6,.6,.3],E:[.8,-.5,0],N:[.6,.1,-.8],A:[-2,0,4,0],B:[2,0,-4,0],s:[1,0,0]},ST)),I=m({}),f=o.f;
   const G0=m({H:[-2.4,-1.4,0],y:[-.6,-.12,0],c:[-.7,-.2,0],n:[.2,.1,0],R:[-3*f,10*f,8*f],L:[8*f,0,-6*f],W:[-.6,.75,.25],E:[.7,.6,0],A:[-6*f,0,o.b+1,0],B:[4*f,0,-o.b-1,0],s:[1.03,0,0]}),
@@ -25,7 +25,7 @@
    SI=m({H:[0,1,0],c:[0,-.24,0],n:[0,-.5,0],R:[2,14*f,8*f],L:[6*f,4*f,-10*f],W:[.1,1,.1],s:[1.04,0,0]}),VE=m({H:[-1,-4,0],y:[0,.3,0],c:[0,.5,0],n:[0,.6,0],R:[7*f,-6*f,5*f],L:[6*f,-7*f,-5*f],W:[.6,-.7,.2],s:[.95,0,0]});
   BEW[ci]=(a,p,S,w)=>{const k=p.at,t=w.tk,b=sin(t*o.t),q=p.mv||{s:14,a:3,r:13},e=q.s+q.a+q.r;
    if(a==='steigt'){const u=klemm(k/24,0,1);return plus(spur([[0,E0],[16,plus(E0,{L:[2,1,0],n:[0,-.2,0]})],[25,E1,auf],[30,I]],k),{s:[0,0,-(1-auf(u))*o.h],H:[0,0,.5*sin(k*1.3)*(1-u)],c:[0,0,.1*sin(k*.7)*(1-u)]})}   // graebt sich mit der Waffe voran aus dem Boden
-   if(a==='lauf'){const f=S.ph*TAU,c=cos(f),d=sin(f);return plus(beine(I,S.ph,o.w,o.w*.6,o.b,w),{H:[1,-1+Math.abs(d)*1.2,0],y:[-.16*c,.08,.06*d],c:[.26*c,.1,-.1*d],n:[0,-.1,.05*d],R:[-1.6*c*f1(o),.6*d,0],L:[2*c*f1(o),.6*d,0]})}
+   if(a==='lauf'){const f=S.ph*TAU,c=cos(f),d=sin(f);return plus(beine(I,S.ph,o.w,o.w*.6,o.b,w),{H:[1,-.5+.6*cos(f*2),0],y:[-.13*c,.08,.04*d],c:[.2*c,.09,-.06*d],n:[0,-.1,.05*d],R:[-1.6*c*f1(o),.6*d,0],L:[2*c*f1(o),.6*d,0]})}
    if(a==='steh'){let Z=plus(I,{H:[0,.35*b,0],c:[0,.04*b,0],R:[0,.4*b,0],L:[0,.5*b,0],n:[.18*sin(t*.021),0,.06*sin(t*.033)]});const i=S.idle%300-190;if(i>0&&i<16)Z[O.n+2]+=.5*sin(i*.2)*(i%4<2?1:.5);return Z}   // Kopf zuckt
    if(a==='light'||a==='special'||a==='ult'){const L=S.nr%2||o.nur?[G0,G1]:[H0,H1];return spur([[0,S.von||I],[q.s-2,L[0],auf],[q.s+.5,L[1],ab],[q.s+5,plus(L[1],{H:[.6,.4,0]}),auf],[e,mi(L[1],I,.6)]],k)}
    if(a==='hit')return spur([[0,TR,auf],[5,TR],[12,I]],k);
