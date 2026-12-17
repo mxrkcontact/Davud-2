@@ -8,7 +8,7 @@
  const ton=(c,f)=>farb(Q.col(c),f);   // heller oder dunkler, geht auch mit gemischten Farben (Q.mixh liefert Zahlen, Q.sd will #rrggbb)
  const satz=ST=>o=>flach(Object.assign({},ST,o)),AR=[[UAR,FAR,HAR,1],[UAL,FAL,HAL,-1]],BE=[[THR,SHR,FTR,1],[THL,SHL,FTL,-1]];
  // Beine im Laufschritt: ph Takt, g Weite, h Hoehe, b halber Fussabstand
- const beine=(Z,ph,g,h,b,w)=>{const l=w.v>.05?1/w.v:0,fx=l?w.vf*l:1,fz=l?w.vs*l:0,r=schritt(ph,g,h,fx,fz),q=schritt(ph+.5,g,h,fx,fz),u=fx<-.2?-.6:1;Z=Z.slice();const A=O.A,B=O.B;Z[A]=r[0]-.5;Z[A+1]=r[1];Z[A+2]=b+r[2];Z[A+3]=r[3]*u;Z[B]=q[0]-.5;Z[B+1]=q[1];Z[B+2]=-b+q[2];Z[B+3]=q[3]*u;return Z};
+ const beine=(Z,ph,g,h,b,w)=>{const l=w.v>.05?1/w.v:0,fx=l?w.vf*l:1,fz=l?w.vs*l:0,r=schritt(ph,g,h,fx,fz,w.sp),q=schritt(ph+.5,g,h,fx,fz,w.sp),u=klemm(fx*3+.4,-.6,1);Z=Z.slice();const A=O.A,B=O.B;Z[A]=r[0]-.5;Z[A+1]=r[1];Z[A+2]=b+r[2];Z[A+3]=r[3]*u;Z[B]=q[0]-.5;Z[B+1]=q[1];Z[B+2]=-b+q[2];Z[B+3]=q[3]*u;return Z};
  const plus=(Z,o)=>{Z=Z.slice();for(const k in o)for(let i=0;i<o[k].length;i++)Z[O[k]+i]+=o[k][i];return Z};
  // Haengt an einem Punkt und schwingt (Kette, Zopf, Schal): n Glieder der Laenge L ab Knochen b0. Gerechnet in der Welt, je Schritt
  function pendel(c,id,an,b0,n,L,o={}){const{S,dt,welt,k,R}=c,g=(o.g??.34)*k,d=o.d??.9,l=L*k;let P=S[id];if(!P){P=S[id]=[];for(let i=0;i<=n;i++){const q=[an[0]-(o.h||0)*R.c*i*l,an[1]-i*l*.8,an[2]-(o.h||0)*R.s*i*l];P.push([q,q.slice()])}}
@@ -32,7 +32,7 @@
  const tot=(c,x,y,z,r)=>{G(.15);kug(x,y,z,r*.9,r,r*.92,c,{n:7,m:4});kug(x+r*.35,y-r*.8,z,r*.6,r*.45,r*.62,c,{n:5,m:2,e:.7});G(0);for(const s of[-1,1])kug(x+r*.72,y-.05*r,z+s*r*.38,r*.28,r*.32,r*.26,'#120c0c',{n:4,m:2})};   // kleiner Schaedel als Schmuck, schaut nach vorn
 
  // ============================================================ 1 BRAKK: Grubenboss. Breit wie hoch, Glatze und Riesenbart, Felsschulter links, gesprengte Ketten, Steinhammer
- D[1]={hh:11.4,ta:2.6,ha:12.6,kh:13,sh:[8.8,10.8],bm:6,oa:8.6,ua:8.8,hw:4.7,os:5.4,us:5.6,kn:2.6,ro:7.4,kl:27,wirf:27,schritt:.0165,zwei:-8,art:landet(15),
+ D[1]={hh:11.4,ta:2.6,ha:12.6,kh:13,sh:[8.8,10.8],bm:6,oa:8.6,ua:8.8,hw:4.7,os:5.4,us:5.6,kn:2.6,ro:7.4,kl:27,wirf:27,takt:2.1,zwei:-8,art:landet(15),
   zier:{kr:[9.9,5.9,5.8],au:[6.2,6,2.8],fl:[-.5,11],ho:[0,8.4,5.2],st:[-4,5.8],pe:[9.6,8.4,11,-.6],rue:[-8,7,4]},
   zusatz(c){for(const[w,b,i]of[[c.wr,ZUS,0],[c.wl,ZUS+2,1]])pendel(c,'ke'+i,c.we(add(w,[-.5,-1.6,0])),b,2,3.4,{d:.93});pendel(c,'bt',c.we(add(c.ko,ap(c.Mk,[6.6,-.9,0]))),ZUS+4,2,4.2,{d:.86,weg:c.lieg?null:rund(c,10.4,11.6)})}};
  {const m=satz({H:[0,0,0],y:[-.22,.1,0],c:[-.1,.12,0],n:[0,0,0],R:[7.5,-4.4,10.4],L:[4.6,-9.4,-14.4],W:[-.8,.54,.24],E:[-.55,-.8,0],N:[.4,.1,-1],A:[-3,0,7,0],B:[3.4,0,-6.6,0],s:[1,0,0]}),I=m({}),
@@ -53,7 +53,7 @@
    VE=m({H:[-5,-7.8,0],y:[0,.16,0],c:[0,.34,0],n:[0,.4,0],R:[9.6,-7,7],L:[8,-9,-8],W:[.2,-.98,.1],E:[0,0,1],N:[.4,-.2,-1],A:[8,1,7.4,-.7],B:[8,1,-7.4,-.7]}),
    BR=m({n:[0,-.3,0],c:[-.1,-.16,0],L:[7.6,1,-3],N:[-1,0,0]});
   BEW[1]=(art,p,S,w)=>{const k=p.at,q=p.mv||{s:6,a:4,r:11},e=q.s+q.a+q.r;let Z;S.frei=art==='light'||art==='special'||art==='ult'||art==='landung'||art==='sprung'?0:1;
-   if(art==='lauf'){const f=S.ph*TAU,c=cos(f),d=sin(f),a=Math.abs(d);Z=beine(I,S.ph,6.4,4.6,5.8,w);return plus(Z,{H:[.8,-1.2+1.5*a,1.5*d],y:[-.2*c,.1,.1*d],c:[.3*c,.06,-.14*d],n:[0,-.08,.04*d],R:[0,.9*a,0],L:[6*c,1.2-1.6*c,-.6],s:[.03*a,0,0]})}
+   if(art==='lauf'){const f=S.ph*TAU,c=cos(f),d=sin(f),h=cos(f*2);Z=beine(I,S.ph,7.4,3.8,5.6,w);return plus(Z,{H:[.8,-.9+.6*h,1.1*d],y:[-.14*c,.08,.06*d],c:[.2*c,.05,-.09*d],n:[0,-.06,.03*d],R:[0,.3*h,0],L:[4*c,1-1.1*c,-.6],s:[.015*h,0,0]})}
    if(art==='steh'){const b=sin(w.tk*.045);Z=plus(I,{H:[0,.4*b,0],c:[0,.035*b,0],R:[0,.5*b,0],L:[0,.7*b,-.3*b],s:[.014*b,0,0],n:[.14*sin(w.tk*.013),0,0]});const i=S.idle%440-250;if(i>0&&i<96){const u=weich(klemm(Math.min(i/14,(96-i)/18),0,1)),B=BR.slice(),h=Math.max(0,sin(i*.42));B[O.L]+=5*h;B[O.L+2]-=6*h;B[O.s]+=.03*(1-h);Z=mi(Z,B,u)}return Z}   // trommelt sich auf die Brust
    if(art==='light'){const L=S.nr%2?[HO,NI]:[H2,N2];Z=spur([[0,S.von||I],[q.s-1.5,L[0],auf],[q.s+.4,L[1],ab],[q.s+3,plus(L[1],{H:[0,.9,0],s:[.05,0,0]}),auf],[q.s+6,L[1]],[e,mi(L[1],I,.35)]],k);return w.v>.6?beine(Z,S.ph,6,3.4,5.8,w):Z}
    if(art==='special'){Z=spur([[0,S.von||I],[3,TI,auf],[q.s-2,plus(HO,{s:[.06,0,7]}),auf],[q.s+.3,LA,ab],[q.s+5,LA],[e,mi(LA,I,.4)]],k);return Z}
@@ -101,7 +101,7 @@
   G(2);for(const s of[-1,1])for(const x of[-3.9,3.9])rohr([[x-1.2,22.6,s*7],[x+.7,25,s*7.2],[x-.7,26,s*7.2],[x+1.2,28.6,s*7]],.62,g0,4)};
  W.neu(1);
  // ============================================================ 2 VORGATH: Minotaurus. Stierkopf mit Riesenhoernern und Nasenring, Maehne, breite Brust, Hufe, Doppelaxt
- D[2]={kk:.95,hh:13.4,ta:2.6,ha:12.8,kh:17,busch:[[-3,12,0],[-8.4,12.4,0],[-12.6,8,0],[-14.4,1.6,0]],sh:[9.6,9.4],bm:6.4,oa:7.8,ua:8.2,hw:3.6,os:6.8,us:6.9,kn:2.4,ro:5.2,kl:31,wirf:30,schritt:.0165,zwei:-9.5,
+ D[2]={kk:.95,hh:13.4,ta:2.6,ha:12.8,kh:17,busch:[[-3,12,0],[-8.4,12.4,0],[-12.6,8,0],[-14.4,1.6,0]],sh:[9.6,9.4],bm:6.4,oa:7.8,ua:8.2,hw:3.6,os:6.8,us:6.9,kn:2.4,ro:5.2,kl:31,wirf:30,takt:2.15,zwei:-9.5,
   tuch:{x:-5.2,y:10.8,b:7,w:.7,l:3.9,d:5.6},zier:{kr:[11.6,5.6,5.2],hs:22,au:[5,7.2,3.1],fl:[-1,12.4],ho:[-2.6,11,3],st:[-3.8,5],pe:0,rue:[-6,8,3]},
   art:(p,art,S)=>{if(p.down||p.act==='ko')return;if(p.spin>0)return'wirbel';return D[2].lt(p,art,S)},lt:landet(12)};
  {const m=satz({H:[.4,-1.4,0],y:[-.34,.08,0],c:[-.2,.02,0],n:[0,.02,0],R:[7.4,-3.4,8.6],L:[6,-8,-3],W:[.1,.8,.6],E:[.95,0,-.3],N:[.4,.1,-1],A:[-5.4,0,5.6,.05],B:[5,0,-4.8,0],s:[1,0,0]}),I=m({}),
@@ -122,7 +122,7 @@
    S1=m({H:[0,-3,0],y:[0,.2,0],c:[0,.1,0],n:[0,-.2,0],R:[9,2,8],L:[6,-6,-11],W:[.5,.4,.7],A:[-2,0,7,0],B:[2,0,-7,0],s:[.9,0,0]}),S2=m({H:[0,.4,0],y:[0,-.1,0],c:[0,-.2,0],n:[0,-.5,0],R:[1.4,19.4,5],L:[7,-1,-11],W:[0,.1,1],E:[1,0,0],A:[-2,0,7,0],B:[2,0,-7,0],s:[1.05,0,0]}),
    VE=m({H:[-1,-7.2,0],y:[.1,.5,0],c:[.1,.3,0],n:[0,.35,0],R:[6,-4,9.4],L:[11,-1,-6],W:[.5,-.2,.9],E:[0,-1,0],A:[-7,0,5.6,1.1],B:[6,0,-5.6,0]}),VF=plus(VE,{L:[1,-9,0],c:[-.1,.1,0],H:[0,-.4,0]});
   BEW[2]=(art,p,S,w)=>{const k=p.at,q=p.mv||{s:6,a:4,r:11},e=q.s+q.a+q.r;let Z;ent(S);S.frei=art==='steh'&&S.ruf||art==='lauf'||art==='dash'||art==='ult'||art==='hit'||art==='sieg'||art==='verloren'?1:0;S.vorn=1;S.auf=33;
-   if(art==='lauf'){const f=S.ph*TAU,c=cos(f),d=sin(f),a=Math.abs(d);Z=beine(I,S.ph,9.2,6.2,4.6,w);return plus(Z,{H:[2.4,-.6+2.2*a,.8*d],y:[-.1-.3*c,.22,.06*d],c:[.36*c,.12,-.08*d],n:[0,-.22,0],R:[-14-1.6*c,-3.4,3],L:[1+7.5*c,5.4-2*c,-7.6],W:[-.75,-1.02,.1],s:[.05*a-.02,0,0]})}   // vorgebeugt, die Axt schleift hinterher
+   if(art==='lauf'){const f=S.ph*TAU,c=cos(f),d=sin(f),h=cos(f*2);Z=beine(I,S.ph,9.2,4.8,4.6,w);return plus(Z,{H:[2,.2+.8*h,.6*d],y:[-.1-.18*c,.18,.04*d],c:[.23*c,.1,-.05*d],n:[0,-.18,0],R:[-14-1*c,-3.4,3],L:[1+4.8*c,5.2-1.3*c,-7.6],W:[-.75,-1.02,.1],s:[.015*h,0,0]})}   // vorgebeugt, die Axt schleift hinterher
    if(art==='steh'){const b=sin(w.tk*.075),d=sin(w.tk*.0375);Z=plus(I,{H:[.7*d,.7*b,1.1*d],c:[.05*d,.05*b,0],R:[0,.8*b,0],W:[.06*b,0,.05*d],s:[.022*b,0,0],n:[.2*d,0,0]});const i=S.idle%400-210;S.ruf=0;if(i>0&&i<100){const u=weich(klemm(Math.min(i/12,(100-i)/18),0,1)),B=BR.slice();S.ruf=1;B[O.n]=.35*sin(i*.5)*klemm(i/20-.6,0,1);B[O.H+1]+=.4*sin(i*1.9);B[O.L+1]+=.6*sin(i*1.7);Z=mi(Z,B,u)}return Z}   // reckt die Brust und bruellt
    if(art==='light'){const r=S.nr%2,A=r?C1:C2,g=r?1:-1,y0=A[O.y],u=k<q.s-1?0:klemm((k-q.s+1)/7,0,1),dr=y0+g*(TAU+(r?.6:.5))*(1-(1-u)*(1-u));if(k<q.s-1)return spur([[0,S.von||I],[q.s-1,A,auf]],k);
      Z=spur([[q.s-1,A],[q.s+.6,SW,ab],[q.s+5,SW],[e,mi(ENDE,I,.4)]],k).slice();Z[O.y]=u<1?dr:y0+g*(TAU+(r?.6:.5));if(u>=1)Z[O.y]=mix(Z[O.y],g*TAU+I[O.y],weich(klemm((k-q.s-6)/(e-q.s-6),0,1)));Z[O.c+2]*=g;if(!r)Z[O.E+2]=1;const s=u*TAU;Z[O.A]=-5*cos(s);Z[O.A+1]=Math.max(0,sin(s))*3;Z[O.B]=5*cos(s);Z[O.B+1]=Math.max(0,-sin(s))*3;Z[O.H+1]+=1.4*sin(u*3.14);return Z}   // ganze Drehung, die Axt trifft rundum
@@ -172,7 +172,7 @@
   W.umhang(cape,Q.sd(cape,-.4),C.cape?kf:pelz2)};
  W.neu(2);
  // ============================================================ 3 KAEL: Ronin. Schmal, tief geduckt, weisser Haarschweif, rote Daemonen-Halbmaske, zwei Krisdolche, lange Schalenden
- D[3]={kk:.95,bl:1.1,hh:13.2,ta:2.4,ha:10.6,kh:17,busch:[[-3.4,12.8,0],[-8.4,13.6,0],[-11.6,8,0],[-12.4,.6,0]],sh:[8.6,6.3],bm:5,oa:6.6,ua:6.9,hw:2.8,os:6.6,us:6.8,kn:2,ro:3.6,kl:19,wirf:17,schritt:.0225,
+ D[3]={kk:.95,bl:1.1,hh:13.2,ta:2.4,ha:10.6,kh:17,busch:[[-3.4,12.8,0],[-8.4,13.6,0],[-11.6,8,0],[-12.4,.6,0]],sh:[8.6,6.3],bm:5,oa:6.6,ua:6.9,hw:2.8,os:6.6,us:6.8,kn:2,ro:3.6,kl:19,wirf:17,takt:2.7,
   zier:{kr:[10.6,5.8,5.4],hs:22,au:[5.9,6.1,2.4],fl:[-1.2,12.4],ho:[-.4,10,3.8],st:[-2.6,3.6],pe:[9.4,5,7.2,-.6],rue:[-4,7,2]},art:landet(9),
   zusatz(c){const{S,setz,wr,wl,Yw,Xw,Zs,Mc,lieg}=c,wi=c.v*.12,g={g:.2-.08*klemm(c.v,0,1),d:.9,h:.7+wi*8,w:.08,weg:lieg?null:vorn(c,7.4,-1)},n=c.we(add(c.cb,ap(Mc,[-4.6,10,-1.8]))),m=c.we(add(c.cb,ap(Mc,[-4.6,9.8,1.4])));pendel(c,'sa',n,ZUS,3,7.8,g);pendel(c,'sb',m,ZUS+3,2,8,Object.assign({},g,{w:-.09}));
    const dreh2=(X,Y,f)=>[add(mul(X,cos(f)),mul(Y,sin(f))),sub(mul(Y,cos(f)),mul(X,sin(f)))],setzW=(b,X,Y,o,u)=>{if(u>0&&u<1){const f=u*TAU*2,q=dreh2(X,Y,f);X=q[0];Y=q[1];o=add(o,[0,sin(u*3.1416)*15,0])}setz(b,[X,Y,crs(X,Y)],o)};
@@ -193,7 +193,7 @@
    K2=m({H:[0,-2,0],y:[7.85,.25,0],c:[.1,.4,0],n:[.2,.3,0],R:[8,-2,4],L:[8,0,-4],W:[.5,.1,.8],N:[.8,.2,-.4],A:[5,1,5,.4],B:[7,1,-1,.3],s:[.94,1.5,4.4]}),
    VE=m({H:[-3,-8.6,0],y:[0,.34,0],c:[0,.5,0],n:[0,.5,0],R:[8,-6.6,4.6],L:[8,-6.8,-4.6],W:[.2,-.6,-.8],E:[1,0,0],N:[.2,-.6,.8],A:[4.6,0,3.6,0],B:[5.4,0,-3.4,0]});
   BEW[3]=(art,p,S,w)=>{const k=p.at,q=p.mv||{s:4,a:4,r:7},e=q.s+q.a+q.r;let Z;ent(S);S.auf=20;S.wurf=S.wurl=0;
-   if(art==='lauf'){const f=S.ph*TAU,c=cos(f),d=sin(f);Z=beine(I,S.ph,9.4,6,3.2,w);return plus(Z,{H:[3.4,1.6+1.5*Math.abs(d),.5*d],y:[.5-.22*c,.34,.05*d],c:[.2+.26*c,.14,-.05*d],n:[0,-.34,0],R:[-9,-5.4+.6*c,-2.4],L:[-17.6,-3-.6*c,-5.4],W:[-.45,-.1,-.5],N:[-.95,-.95,-1.4]})}   // Arme nach hinten, Nase voraus
+   if(art==='lauf'){const f=S.ph*TAU,c=cos(f),d=sin(f),h=cos(f*2);Z=beine(I,S.ph,9.4,4.8,3,w);return plus(Z,{H:[2.8,1.7+.6*h,.3*d],y:[.42-.13*c,.26,.04*d],c:[.17+.16*c,.11,-.03*d],n:[0,-.26,0],R:[-9,-5.4+.4*c,-2.4],L:[-17.6,-3-.4*c,-5.4],W:[-.45,-.1,-.5],N:[-.95,-.95,-1.4]})}   // Arme nach hinten, Nase voraus
    if(art==='steh'){const b=sin(w.tk*.1),d=sin(w.tk*.041);Z=plus(I,{H:[1.2*d,.55*b,.8*d],y:[.12*d,0,0],R:[0,.5*b,0],L:[.5*d,-.4*b,0],n:[-.2*d+.3*Math.sign(sin(w.tk*.013))*weich(klemm(Math.abs(sin(w.tk*.013))*3-1.4,0,1)),0,0]});const i=S.idle%380-190;if(i>0&&i<104){const u=weich(klemm(Math.min(i/14,(104-i)/16),0,1)),v=((i-16)%24)/24;Z=mi(Z,PO,u);if(i>16&&i<88){S.wurf=v;Z[O.R+1]+=v<.16?2.4*sin(v/.16*3.14):v>.86?-1.4:0;Z[O.n+1]-=.25*sin(v*3.14)*u}}return Z}   // wirft den Dolch hoch und faengt ihn
    if(art==='light'){const r=S.nr%2;Z=spur([[0,S.von||I],[q.s-1,A0,auf],[q.s+.4,A1,ab],[q.s+3,plus(A1,{H:[.6,0,0]})],[q.s+5.6,mi(A1,A2,.25),auf],[q.s+7.4,A2,ab],[e,mi(A2,I,.35)]],k);return w.v>.8?beine(Z,S.ph,8,4,3.6,w):Z}
    if(art==='special'||art==='ult')return plus(spur([[0,S.von||I],[4,TI,auf],[e,TI]],k),{H:[0,0,k>4?.4*sin(k*2.2):0]});
@@ -239,7 +239,7 @@
   for(const b of[WPN,ZUS+5]){K(b);G(0);dreh([[-4,1],[1.4,1.05]],{c:nacht,n:6});G(1);kug(0,-4.8,0,1.5,1.4,1.5,sil,{n:6,m:4});rohr([[-3.6,3,0],[-1.6,1.6,0],[0,1.5,0],[1.6,1.6,0],[3.6,.4,0]],[.35,.9,1.1,.9,.35],sil,5);G(.9);dreh([[2.2,2.1,.75],[5.2,1.75,.7,.7],[8.4,1.9,.65,-.6],[11.6,1.5,.6,.6],[14.6,1.3,.5,-.4],[19.4,.05,.05,.2]],{c:C.wg?Q.mixh(stahl,C.wg,.3):stahl,n:4,sh:[.9,1.15]});G(2);for(const z of[-1,1])rohr([[0,3.2,z*.75],[.7,5.4,z*.72],[-.5,8.6,z*.66],[.5,11.4,z*.55]],[.5,.55,.45,.1],g0,4)}};
  W.neu(3);
  // ============================================================ 4 ULRIC: Wolfsjarl. Wolfskopf als Haube, grauer Zopfbart, Krallenkette, Wolfspelz, Rundschild, langer Speer
- D[4]={kk:.9,bl:1.08,hh:13.6,ta:2.8,ha:11.9,kh:18,sh:[9,8],bm:6,oa:7,ua:7.2,hw:3.4,os:6.7,us:6.8,kn:2.3,ro:4.8,kl:25,wirf:25,schritt:.0215,
+ D[4]={kk:.9,bl:1.08,hh:13.6,ta:2.8,ha:11.9,kh:18,sh:[9,8],bm:6,oa:7,ua:7.2,hw:3.4,os:6.7,us:6.8,kn:2.3,ro:4.8,kl:25,wirf:25,takt:2.35,
   tuch:{x:-4.4,y:10.2,b:6.2,w:.9,l:5.2,d:5.2},zier:{kr:[14.4,5,5.2],hs:26,au:[5.9,5.2,2.4],fl:[-2,15],ho:[-2.6,11.6,5],st:[-3.4,4.8],pe:0,rue:[-5,8,2.6]},
   zusatz(c){const{S,setz,wr,Yw,Xw}=c;pendel(c,'ba',c.we(add(c.ko,ap(c.Mk,[6.2,-.2,0]))),ZUS,2,3.4,{d:.86,weg:c.lieg?null:rund(c,8.8,9.4)});
    // nach dem Wurf ist die Hand leer, dann waechst ein neuer Speer aus Frost
@@ -260,7 +260,7 @@
    S2=m({H:[0,.6,0],y:[0,-.1,0],c:[0,-.16,0],n:[0,-.4,0],R:[2,14.6,8.6],L:[2,12,-10],W:[.1,1,.1],E:[1,0,0],N:[.75,.3,-.6],A:[-3,0,6.4,0],B:[3,0,-6,0],s:[1.05,0,0]}),
    VE=m({H:[-2,-3.4,0],y:[0,.3,0],c:[0,.36,0],n:[0,.5,0],R:[10.4,2,2.4],L:[10.6,-1.6,1],W:[-.28,.95,-.1],E:[1,0,0],N:[.2,-.2,-1],A:[-5.4,0,5,.2],B:[3,0,-5,0]});
   BEW[4]=(art,p,S,w)=>{const k=p.at,q=p.mv||{s:5,a:4,r:9},e=q.s+q.a+q.r;let Z;S.da=1;S.dx=0;S.vorn=1;S.auf=24;if(S.von&&S.von[O.s+1]>3.2){S.von=S.von.slice();S.von[O.s+1]-=TAU}
-   if(art==='lauf'){const f=S.ph*TAU,c=cos(f),d=sin(f),a=Math.abs(d);Z=beine(I,S.ph,8.2,5.4,4.2,w);return plus(Z,{H:[1.2,-.8+1.5*a,.4*d],y:[-.18-.2*c,.12,.05*d],c:[.1+.26*c,.08,-.05*d],n:[0,-.08,0],R:[-3.4-1.4*c,-2.4+.7*a,-.6],W:[.94,-.68+.05*c,.02],E:[-1,1,0],L:[.4+1.2*c,1.6+.5*a,1.4],s:[.03*a,0,0]})}   // Speer waagrecht an der Huefte
+   if(art==='lauf'){const f=S.ph*TAU,c=cos(f),d=sin(f),h=cos(f*2);Z=beine(I,S.ph,8.6,4.4,4,w);return plus(Z,{H:[1,-.2+.7*h,.3*d],y:[-.18-.13*c,.1,.035*d],c:[.1+.17*c,.07,-.035*d],n:[0,-.07,0],R:[-3.4-.9*c,-2.1+.2*h,-.6],W:[.94,-.68+.03*c,.02],E:[-1,1,0],L:[.4+.8*c,1.8+.2*h,1.4],s:[.012*h,0,0]})}   // Speer waagrecht an der Huefte
    if(art==='steh'){const b=sin(w.tk*.05),d=sin(w.tk*.025);Z=plus(I,{H:[0,.35*b,.9*d],y:[0,0,.03*d],c:[0,.03*b,0],L:[0,.5*b,0],R:[0,.1*b,-.3*d],n:[.22*sin(w.tk*.015),0,0],s:[.01*b,0,0]});const i=S.idle%400-220;if(i>0&&i<90){const u=weich(klemm(Math.min(i/10,(90-i)/14),0,1)),h=Math.max(0,sin(i*.2));Z=mi(Z,plus(I,{R:[.6,7*h,0],H:[0,.8*h-.4,0],n:[0,-.2,0],c:[0,-.08*h,0],L:[1,3,1]}),u)}return Z}   // stampft mit dem Speer auf
    if(art==='light'){if(k>=q.s)S.da=k<e-5?0:klemm((k-e+6)/5,0,1);Z=spur([[0,S.von||I],[q.s-1.4,W0,auf],[q.s+.4,W1,ab],[q.s+4,plus(W1,{H:[.6,0,0]})],[e,mi(W1,I,.7)]],k);return w.v>.6?beine(Z,S.ph,7,4,4.2,w):Z}
    if(art==='special'){if(k>=q.s)S.da=k<e-5?0:klemm((k-e+6)/5,0,1);return spur([[0,S.von||I],[2,P0,auf],[q.s-.6,P1,auf],[q.s+1.4,P2,ab],[q.s+6,P2],[e,mi(P2,I,.6)]],k)}
@@ -316,7 +316,7 @@
 
  // ============================================================ 5 MALACHAR: Waldtotengeist. Hirschschaedel mit Riesengeweih, schwebt, zerfetzte Robe, Sense, Seelenflamme in der linken Hand
  const BAHN=6;                                                       // Robe: sechs Bahnen rund um die Huefte (ZUS bis ZUS+5), jede schwingt fuer sich
- D[5]={kk:.95,hh:15.4,ta:2.6,ha:13,kh:20,sh:[9.2,6.6],bm:6,oa:7,ua:7.4,hw:2.2,os:6.2,us:6.6,kn:2.2,ro:4.6,kl:23,wirf:19,schritt:.0185,zwei:-9,
+ D[5]={kk:.95,hh:15.4,ta:2.6,ha:13,kh:20,sh:[9.2,6.6],bm:6,oa:7,ua:7.4,hw:2.2,os:6.2,us:6.6,kn:2.2,ro:4.6,kl:23,wirf:19,takt:1.3,zwei:-9,
   tuch:{x:-4.6,y:10.4,b:6.4,w:1.1,l:5.4,d:5.8},zier:{kr:[11.2,5.3,5.1],hs:22,au:[4.8,8.1,3.2],fl:[-1,12.6],ho:[2.4,10.6,3.4],st:[-3,5],pe:0,rue:[-5.4,8,2.6]},
   zusatz(c){const{S,art,tk,dt,setz,Mk,ko,wl,vf,s}=c,t=tk-S.ko,tot_=art==='ko'?klemm((t-6)/11,0,1):0;
    bahnen(c,BAHN,tot_*1.05+(S.weit||0));
@@ -386,7 +386,7 @@
   W.umhang(cape,ton(cape,.5),gr)};
  W.neu(5);
  // ============================================================ PRINZESSIN (Spielart Prinzessin, D.pr). Ballkleid in der Teamfarbe, langer Zopf, Krone. Zu Hause, getragen, am Boden
- D.pr={hh:12.4,ta:2.2,ha:9.4,kh:18,sh:[7.4,4.7],bm:4.8,oa:5.2,ua:5.4,hw:1.9,os:5,us:5.2,kn:1.9,ro:4,kl:1,schritt:.02,zier:false,fx:false,
+ D.pr={hh:12.4,ta:2.2,ha:9.4,kh:18,sh:[7.4,4.7],bm:4.8,oa:5.2,ua:5.4,hw:1.9,os:5,us:5.2,kn:1.9,ro:4,kl:1,takt:2.2,zier:false,fx:false,
   art:(p,art)=>p.getr?'getragen':p.liegt?'boden':art==='sieg'||art==='verloren'?art:'steh',
   zusatz(c){const{S,art}=c;bahnen(c,4,art==='boden'?.62:art==='getragen'?.1:0);pendel(c,'zo',c.we(add(c.ko,ap(c.Mk,[-5,2.4,0]))),ZUS+4,3,4.6,{d:.88,weg:c.lieg||art==='boden'?null:vorn(c,6.6,-1)})}};
  {const m=satz({H:[0,0,0],y:[0,.02,0],c:[0,-.04,0],n:[0,-.22,0],R:[4.6,-4.6,4.2],L:[4.6,-4.6,-4.2],W:[0,1,0],E:[1,0,0],N:[0,0,-1],A:[.4,0,2,0],B:[-.8,0,-2,0],s:[1,0,0]}),I=m({}),

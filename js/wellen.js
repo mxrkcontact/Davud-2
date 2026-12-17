@@ -198,7 +198,9 @@ function updPassive(p,C){if(p.echo>0&&--p.echo===0&&!p.down)coopSpecial(p);
  if(p.pas==='storm'&&p.pasT>=180){p.pasT=0;const al=Wv.M.filter(m=>m.act!=='die'&&dist(p,m)<190).sort(()=>Math.random()-.5).slice(0,3);
   for(const m of al){hitMon(p,m,26*C.str,{chain:true,col,kb:1});ev({k:'zap',p:[[m.x+rnd(-10,10),m.y-90],[m.x,m.y-T0(m)]],c:col})}if(al.length)ev({k:'sfx',s:'zap'})}}
 const T0=m=>MT[m.t].h*.5;
-function lookC(ci,evo){const C=CHARS[ci];if(!evo||evo.every(v=>v<0))return C;const c=Object.assign({},C);
+// GEZEIGTE Groesse je Held (Wellen, 3 gegen 3, Menue): die Riesen nur ein Stueck groesser als die anderen. CHARS.scale bleibt fuers Duell, dort haengen Treffer und Reichweite daran
+const GROESSE=[1.03,1.18,1.15,1.09,1.05,1.02,1.03,1.02,1.05,1.02,1.04,1.15],LC0=[];
+function lookC(ci,evo){const C=LC0[ci]||(LC0[ci]=Object.assign({},CHARS[ci],{scale:GROESSE[ci]}));if(!evo||evo.every(v=>v<0))return C;const c=Object.assign({},C);
  for(let t=0;t<evo.length;t++)if(evo[t]>=0){const L=EVO[ci][t][evo[t]].look;for(const k in L){if(k==='sc')c.scale*=L.sc;else c[k]=L[k]}}return c}
 const SKELK={scale:.95,helm:'skull',weapon:'sword',shield:'kite',col:'#5a5448',acc:'#3ddc84',pa:2.4,sex:'m',skin:'#d6cfb5',spikes:true};
 const SKELG={scale:1.3,helm:'skull',weapon:'axe',col:'#3a3a34',acc:'#3ddc84',pa:3.6,sex:'m',skin:'#e0d8c0',spikes:true,glow:'#3ddc84'};
