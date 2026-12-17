@@ -169,11 +169,44 @@ const FX3B=(()=>{
  ENDE.a_kugel=e=>knall(e.x,e.y,e.z,30,e.y-19);
  // Gewitterzorn: Wolkenbank am hinteren Rand, dunkler Boden, Regen. Vorn bleibt es offen, damit man den Kampf sieht
  WEG.u_wolke=true;PROJ.u_wolke=(p,f,g,z)=>{const k=p.age,a=kl(Math.min(k/12,(176-k)/14),0,1),r=p.r;if(a<=0)return;hier(p,f,p.x,g,z);const c=feind(p)?'#ff4058':'#59c2ff';mal(5,p.x,g+1.3,z,r,k*.012,a,'#142a58',c,0);
-  const wo=u=>Math.PI*(.94+u*1.12);for(let i=0;i<17;i++){const u=i/16,w=wo(u)+Math.sin(k*.03+i)*.02,q=i%2?1:.93,s=(i%2?9:12.5)*a*(1-Math.abs(u-.5)*.7)*(1+.07*Math.sin(k*.1+i*2)),y=g+62+(i%2?5:0)+Math.sin(k*.05+i)*1.2;zeig('kugel',p.x+Math.cos(w)*r*q,y,z+Math.sin(w)*r*q,[0,1,0],[1,0,0],s*1.5,s*.8,s*1.1,['#40558a','#2f4168','#5d74aa'][i%3])}
-  const bl=(tick>>1)%7;if(bl<2)for(let i=0;i<2;i++){const u=zu((tick>>3)+i*7)*.8,w=wo(u),e=wo(u+.2);blitz([p.x+Math.cos(w)*r*.92,g+58,z+Math.sin(w)*r*.92+6],[p.x+Math.cos(e)*r*.92,g+60,z+Math.sin(e)*r*.92+6],1.5,6,BLI,6,i)}
+  const vw=K3D.view(Wv,mySlot()),wo=u=>(vw?vw>0?0:Math.PI:-Math.PI/2)+(u-.5)*3.3;   // hinten = weg von der Kamera
+  for(let i=0;i<17;i++){const u=i/16,w=wo(u)+Math.sin(k*.03+i)*.02,q=i%2?1:.93,s=(i%2?9:12.5)*a*(1-Math.abs(u-.5)*.7)*(1+.07*Math.sin(k*.1+i*2)),y=g+62+(i%2?5:0)+Math.sin(k*.05+i)*1.2;zeig('kugel',p.x+Math.cos(w)*r*q,y,z+Math.sin(w)*r*q,[0,1,0],[1,0,0],s*1.5,s*.8,s*1.1,['#40558a','#2f4168','#5d74aa'][i%3])}
+  const bl=(tick>>1)%7;if(bl<2)for(let i=0;i<2;i++){const u=zu((tick>>3)+i*7)*.8,w=wo(u),e=wo(u+.2);blitz([p.x+Math.cos(w)*r*.92,g+58,z+Math.sin(w)*r*.92],[p.x+Math.cos(e)*r*.92,g+60,z+Math.sin(e)*r*.92],1.5,6,BLI,6,i)}
   for(let i=0;i<16;i++){const u=(k*.09+zu(i*3.3))%1,w=zu(i*7.1+Math.floor(k*.09+zu(i*3.3)))*TAU,q=Math.sqrt(zu(i*5.7+Math.floor(k*.09+zu(i*3.3))))*r*.92;zeig('stab',p.x+Math.cos(w)*q,g+(1-u)*62,z+Math.sin(w)*q,[.1,1,0],[1,0,0],.42*a,8,.42*a,'#bfeaff')}};
  // Blitzeinschlag: erst der Warnkreis, bei Bild 14 faehrt er herab
  WEG.u_blitz=true;PROJ.u_blitz=(p,f,g,z)=>{const k=p.age,r=p.r;hier(p,f,p.x,g,z);if(k<14){warnt(p,p.x,g+1.5,z,r,k/14);if(k>6)blitz([p.x,g+70,z],[p.x+Math.sin(k)*3,g+70-(k-6)*8,z],.8,5,BLIH,4,3);return}const u=(k-14)/10;mal(2,p.x,g+1.5,z,r*1.15,kl((k-12)/4,0,1),kl(1.3-u,0,1),BLI,WEI);
   if(u<.75){blitz([p.x+6,g+96,z-4],[p.x,g+2,z],3.4*(1-u),10,BLI,8,1);blitz([p.x+4,g+60,z-2],[p.x+r*.8,g+2,z+r*.5],1.5*(1-u),7,BLI,6,4);blitz([p.x+3,g+46,z],[p.x-r*.8,g+2,z-r*.2],1.5*(1-u),7,BLI,5,9)}
   if(!f.a){f.a=1;stern(p.x,g+8,z,30,BLI,9);bogen(1,p.x,g+1.6,z,{w:3.1416,r0:4,r1:r*1.2,l:13,c:BLI,c2:WEI});funk(p.x,g+6,z,14,4);brocken(p.x,g+3,z,5,STEIN(),1.8)}};
+
+ // ============================================================ 9 SYLVA: Holz und Laub. Samen, die zu Dornen aufgehen, Wurzeln aus dem Boden
+ const LAUB='#62c23c',LAUBH='#c4f25a',HOLZ='#7a4e2c',HOLZD='#54331c',laub=(x,y,z,n,v,o)=>streu('blatt',x,y,z,n,v,Object.assign({c:[LAUB,LAUBH,'#2f8a3a'],s:4.4,g:.05,vy:1.7,l:56,leicht:1,boden:1},o)),
+  erde=(x,y,z,n,v)=>{brocken(x,y+2,z,n,STEIN(),v);FX3.staub(x,y,z,Math.ceil(n*.7),ERDE(),1)},
+  // Eine Wurzel: waechst mit u aus dem Boden, neigt sich nach aussen (w) und greift. h Hoehe
+  wurzel=(x,g,z,w,h,u,nei,di=1)=>{if(u<=.02)return;const n=nrm([Math.cos(w)*nei,1,Math.sin(w)*nei]);zeig('dorn',x,g-1,z,n,[-Math.cos(w),0,-Math.sin(w)],h*.62*di*(.5+.5*u),h*u,h*.62*di*(.5+.5*u),zu(x*3+z)<.5?HOLZ:'#8a5a34')};
+ HELD[9]=(p,s,S,art,o)=>{const g=o.y,k=p.at,m=p.mv,c=Math.cos(o.a),d=Math.sin(o.a);
+  if(art==='lauf'){const h=Math.floor(S.ph*2);if(h!==S.gs){S.gs=h;for(let i=0;i<2;i++)flocke('blatt',o.x+rn(-5,5),g+1,o.z+rn(-5,5),{vy:rn(.3,.7),g:.03,s:rn(2,3.2),c:i?LAUB:LAUBH,l:40,leicht:1,boden:1})}}
+  if(art==='dash'){if(tick%2===0){const q=tick%4?5:-5,x=o.x-c*6-d*q,z=o.z-d*6+c*q;(S.wz||(S.wz=[])).push([x,z,o.a+3.14+rn(-.5,.5),tick])}if(tick%3===0)laub(o.x-c*8,g+6,o.z-d*8,1,.8)}
+  if(S.wz&&S.wz.length){S.wz=S.wz.filter(q=>tick-q[3]<24&&tick>=q[3]);for(const q of S.wz){const t=tick-q[3];wurzel(q[0],g,q[1],q[2],16,kl(t/4,0,1)*kl((24-t)/9,0,1),.7,1.2)}}
+  if(art==='light'&&m){if(einmal(S,'sl',k>=m.s)){laub(o.x+c*14,g+24,o.z+d*14,6,2.2,{a:o.a,weit:.8});if(S.nr%2)bogen(0,o.x,g,o.z,{a:o.a,w:.55,r0:12,r1:42,h:30,ki:2,st:26,d:1,l:10,c:LAUB,c2:'#1c4a20'})}}
+  if(art==='special'&&m){if(einmal(S,'s1',k>=m.s)){bogen(1,o.x+c*10,g+1.4,o.z+d*10,{w:3.1416,r0:4,r1:34,l:16,c:LAUB,c2:LAUBH});erde(o.x+c*10,g,o.z+d*10,5,1.4)}if(k>=m.s&&k<m.s+16)for(let i=0;i<4;i++){const w=o.a+i*1.57+.78;wurzel(o.x+c*10+Math.cos(w)*6,g,o.z+d*10+Math.sin(w)*6,w,14,kl((k-m.s)/4,0,1)*kl((m.s+16-k)/5,0,1),.8)}}
+  if(art==='ult'&&m){const u=k<m.s?kl((k-5)/9,0,1):kl((m.s+20-k)/10,0,1);if(k>4&&u>0)mal(1,o.x,g+1.3,o.z,38,u,kl(u*2,0,1),HOLZ,'#2a5a1a',.4);if(k>6&&k<m.s&&tick%2===0){const a=rn(0,TAU),r=rn(10,34);flocke('kugel',o.x+Math.cos(a)*r,g+2,o.z+Math.sin(a)*r,{vy:rn(.5,1.2),g:0,d:1,l:22,s:rn(1,1.8),c:LAUBH})}
+   if(k>=m.s&&u>0)for(let i=0;i<9;i++){const w=i*.698+.2;wurzel(o.x+Math.cos(w)*21,g,o.z+Math.sin(w)*21,w+3.14,30+i%3*8,kl((k-m.s-i%3)/5,0,1)*u,.35)}
+   if(einmal(S,'u1',k>=m.s)){bogen(1,o.x,g+1.4,o.z,{w:3.1416,r0:6,r1:56,l:20,c:LAUB,c2:LAUBH});erde(o.x,g,o.z,10,2);laub(o.x,g+20,o.z,14,3,{l:80})}}
+  if(art==='ko'){const t=tick-S.ko;if(s.stab&&t>6){const u=kl((t-6)/20,0,1);for(let i=0;i<4;i++){const w=i*1.57+.5;wurzel(s.stab[0]+Math.cos(w)*2,g,s.stab[1]+Math.sin(w)*2,w,9,u,1.6)}if(t%26===0)laub(s.stab[0],g+30,s.stab[1],2,.6)}if(einmal(S,'k1',t>=27)){FX3.staub(o.x-c*16,g,o.z-d*16,12,ERDE(),1.5);laub(o.x-c*18,g+6,o.z-d*18,14,2.4,{l:90})}}
+  if(art==='sieg'){const t=tick-S.t0;if(einmal(S,'v1',t>=20)){laub(o.x,g+36,o.z,14,2.6,{l:90});S.bl=tick}if(t>=20){const u=kl((t-20)/16,0,1);for(let i=0;i<6;i++){const w=i*1.047+.3,r=17+i%2*6,x=o.x+Math.cos(w)*r,z=o.z+Math.sin(w)*r,h=(7+i%3*2)*u;zeig('stabh',x,g,z,[0,1,0],[1,0,0],.8,h,.8,'#2f8a3a');for(let j=0;j<4;j++){const a=j*1.57+i;zeig('blatt',x,g+h,z,nrm([Math.cos(a),.35,Math.sin(a)]),[0,1,0],5*u,4.6*u,5*u,['#ff7ab0','#ffd84a','#ffffff'][i%3])}}}if(tick%14===0)flocke('blatt',o.x+rn(-26,26),g+rn(50,66),o.z+rn(-20,20),{vy:-.3,g:.01,leicht:1,l:100,s:rn(3,4.6),c:rn(0,1)<.5?LAUB:'#ff9ac0',boden:1})}
+  if(art==='verloren'&&tick%16===0)flocke('blatt',o.x+rn(-10,10),g+rn(20,34),o.z+rn(-10,10),{vy:-.2,g:.012,leicht:1,l:120,s:rn(3,4),c:'#a8742e',boden:1})};
+ // Samen: fliegt im Bogen, waechst zur dicken Knolle, platzt in Dornen auf
+ const FL9=34,ZU9=14;BOX.a_samen=nurBoden;PROJ.a_samen=(p,f,g,z)=>{const k=p.age,r=p.r;if(f.g0===undefined)f.g0=g;f.g0+=(g-f.g0)*.2;hier(p,f,p.x,g,z);
+  if(k<FL9){const u=k/FL9,h=14*(1-u)+280*u*(1-u),y=f.g0+h+4,a=k*.33;zeig('kugel',p.x,y,z,[Math.sin(a),Math.cos(a),0],[0,0,1],5.6,6.6,5.6,'#8a5a2c');for(let i=0;i<3;i++){const w=i*2.094+a;zeig('blatt',p.x+Math.sin(a)*5,y+Math.cos(a)*5,z,nrm([Math.sin(a)+Math.cos(w)*.6,Math.cos(a),Math.sin(w)*.6]),[0,0,1],7,7,7,i?LAUB:LAUBH)}if(f.m!==tick){f.m=tick;if(tick%3===0)flocke('blatt',p.x,y,z,{vy:.1,g:.03,s:rn(2,3),c:LAUB,l:26,leicht:1})}return}
+  if(k<FL9+ZU9){const u=(k-FL9)/ZU9,q=1+u*.7+Math.sin(k*1.5)*.1*u;zeig('kugel',p.x,g+5*q,z,[0,1,0],[1,0,0],6.6*q,6*q,6.6*q,u>.6&&k%4<2?LAUBH:'#8a5a2c');for(let i=0;i<5;i++){const w=i*1.257;zeig('blatt',p.x+Math.cos(w)*4,g+3,z+Math.sin(w)*4,nrm([Math.cos(w),.5+u,Math.sin(w)]),[0,1,0],7*q,8*q,7*q,i%2?LAUB:'#2f8a3a')}if(!f.l){f.l=1;FX3.staub(p.x,g,z,5,ERDE(),.8)}return}
+  const t=k-FL9-ZU9,u=kl((t+1)/3,0,1)*kl((15-t)/6,0,1);for(let i=0;i<12;i++){const w=i*.5236,q=i%2?.72:.34;wurzel(p.x+Math.cos(w)*r*q,g,z+Math.sin(w)*r*q,w,i%2?22:28,u,i%2?.75:.3)}
+  if(!f.a){f.a=1;stern(p.x,g+9,z,r*.95,'#8ad43a',9);bogen(1,p.x,g+1.5,z,{w:3.1416,r0:5,r1:r*1.1,l:15,c:LAUB,c2:LAUBH});laub(p.x,g+8,z,10,3.2,{vy:2.4});erde(p.x,g,z,7,1.9)}};
+ // Wurzelfalle und Wurzelgriff: Warnkreis, dann brechen Wurzeln heraus und halten fest
+ const griff9=(p,f,g,z,T,E,n,h)=>{const k=p.age,r=p.r;hier(p,f,p.x,g,z);if(k<T){warnt(p,p.x,g+1.3,z,r,k/T);mal(1,p.x,g+1.6,z,r*.96,kl(k/T,0,1),.9,HOLZ,'#2a5a1a',p.x);if(f.m!==tick){f.m=tick;if(tick%3===0){const w=rn(0,TAU),q=rn(0,r);FX3.staub(p.x+Math.cos(w)*q,g,z+Math.sin(w)*q,1,ERDE(),.6)}}return}
+  const a=kl((E-k)/14,0,1);mal(1,p.x,g+1.4,z,r,1,a,HOLZ,'#2a5a1a',p.x);mal(6,p.x,g+1.6,z,r,.93,a,LAUB,LAUBH);
+  for(let i=0;i<n;i++){const w=i*2.399963+.5,q=Math.sqrt((i+.6)/n)*.92,v=kl((k-T-(i%4))/4,0,1)*a,x=p.x+Math.cos(w)*r*q,y=z+Math.sin(w)*r*q,wa=Math.sin(k*.11+i)*.16;wurzel(x,g,y,w+3.14+wa,h*(.75+.5*zu(i*3.1)),v,.28+q*.45+wa*.4,.9);if(i%3===0&&v>.8)zeig('blatt',x,g+2,y,nrm([Math.cos(w),.6,Math.sin(w)]),[0,1,0],6*v,7*v,6*v,i%2?LAUB:LAUBH)}
+  if(!f.a&&k<T+12){f.a=1;bogen(1,p.x,g+1.5,z,{w:3.1416,r0:6,r1:r*1.12,l:18,c:LAUB,c2:LAUBH});stern(p.x,g+10,z,Math.min(44,r*.8),'#8ad43a',9);erde(p.x,g,z,Math.round(6+r*.12),2.2);laub(p.x,g+12,z,Math.round(6+r*.1),3.4,{vy:2.6,l:74})}
+  if(f.m!==tick){f.m=tick;if(tick%12===0){const w=rn(0,TAU),q=rn(0,r*.9);flocke('blatt',p.x+Math.cos(w)*q,g+rn(8,22),z+Math.sin(w)*q,{vy:.3,g:.02,leicht:1,l:60,s:rn(2.6,4),c:rn(0,1)<.5?LAUB:LAUBH,boden:1})}if(T===36&&k>T&&k<=132&&(k-T)%24===0&&f.p!==k){f.p=k;bogen(1,p.x,g+1.5,z,{w:3.1416,r0:r*.4,r1:r*1.02,l:14,c:LAUB,c2:LAUBH})}}};
+ WEG.a_wurz=true;PROJ.a_wurz=(p,f,g,z)=>griff9(p,f,g,z,20,p.col===1?145:100,p.r>48?13:10,20);
+ WEG.u_wurz=true;PROJ.u_wurz=(p,f,g,z)=>griff9(p,f,g,z,36,150,22,32);
  return{zeig,mal,hose,flocke,streu,blitz,info:()=>({fl:FL.length,leb:LEB.size,da:!!N})}})();

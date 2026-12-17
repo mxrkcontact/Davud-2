@@ -52,6 +52,8 @@ const H3B=(()=>{
  function handR(x){const e=x.s.bones[FAR].matrixWorld.elements,h=x.s.bones[HAR].matrixWorld.elements;for(let i=0;i<12;i++)h[i]=e[i]}
  // Linke Hand am Schaft oder frei
  function handG(x){if(hol(x.S.v,'N')[0]>.5)x.setz(HAL,[x.Xw,x.Yw,crs(x.Xw,x.Yw)],x.wl);else handL(x)}
+ // Langer Schaft: rutscht in der Hand nach oben, statt unten im Boden zu stecken
+ function schaft(x,l){if(x.lieg||x.art==='ko')return;const u=x.wr[1]-l*x.Yw[1];if(u<.2&&x.Yw[1]>.25)x.setz(WPN,[x.Xw,x.Yw,crs(x.Xw,x.Yw)],add(x.wr,mul(x.Yw,(.2-u)/x.Yw[1])))}
  // Vier Rock-Schwenker: Beine schieben, Tempo und Drehung lassen ihn fliegen
  function rockS(x,b,o={}){const S=x.S,A=hol(S.v,'A'),B=hol(S.v,'B'),H=hol(S.v,'H'),hh=x.B.hh;if(!S.rk)S.rk=[0,0,0,0,0,0,0,0];const r=S.rk,vo=f=>Math.atan2(f[0]-H[0],hh*.95),se=f=>Math.atan2(Math.abs(f[2])-(x.B.hw+1.5),hh*.95),a=Math.max(vo(A),vo(B)),z=Math.min(vo(A),vo(B)),y=hol(S.v,'y'),dr=Math.abs(wrap(y[0]-(S.yv??y[0])));S.yv=y[0];const fl=klemm((x.dt?dr/x.dt:0)*1.3,0,.95),tr=(o.t??1),zi=[Math.max(.02,a*.8)-klemm(x.vf*.1,-.35,.3)*tr+fl+y[1]*.5,Math.max(0,se(A)*.6)+fl-klemm(x.vs*.12,-.35,.35)*tr,Math.max(.04,-z*.85)+klemm(x.vf*.13,-.2,.5)*tr+fl-y[1]*.5,Math.max(0,se(B)*.6)+fl+klemm(x.vs*.12,-.35,.35)*tr];
   for(let t=0;t<x.dt;t++)for(let i=0;i<4;i++){r[i+4]+=(zi[i]+Math.sin(x.tk*.07+i*1.7)*.02-r[i])*.11;r[i+4]*=.8;r[i]+=r[i+4]}if(x.lieg)for(let i=0;i<4;i++)r[i]=Math.min(r[i],.3);
@@ -148,7 +150,7 @@ const H3B=(()=>{
   for(const sg of SEI){const i=CAP+(sg>0?0:2),o=[-3.2,8.2,sg*1.9],Xi=nrm([mix(-.8,-.42,sp)+vo*.9,mix(.75,.3,sp)+h*.9,sg*mix(.3,.95,sp)]),Yi=quer([.5,1,0],Xi),A=mm(R,[Xi,Yi,crs(Xi,Yi)]),p=add(x.cb,ap(R,o)),Xo=nrm([mix(-.42,-.3,sp)+vo*1.3,mix(-.95,.12,sp)+h2*1.1*klemm(sp+.2,0,1),sg*mix(.12,1,sp)]),Yo=quer([mix(1,.2,sp),mix(.25,1,sp),0],Xo),B=mm(R,[Xo,Yo,crs(Xo,Yo)]);x.setz(i,A,p);x.setz(i+1,B,add(p,ap(R,mul(Xi,11))))}}
  D[7]={zier:false,hh:15.4,ta:2.6,ha:11.2,kh:19,sh:[8.6,5.9],bm:5.2,oa:6.7,ua:6.9,hw:2.7,os:7.6,us:7.7,kn:2.2,ro:4,kl:35,wirf:36,schritt:.0215,griff:-9,
   busch:[[-4.6,9.4,0],[-7.4,4,0],[-8.4,-2.4,0],[-8.8,-9,0]],
-  zusatz(x){schwingen(x);handG(x);rockS(x,ZUS+1,{t:1.3});lid(x,6.2)}};
+  zusatz(x){schwingen(x);schaft(x,23);handG(x);rockS(x,ZUS+1,{t:1.3});lid(x,6.2)}};
  {const m=satz({H:[0,0,0],y:[-.2,.02,0],c:[-.1,-.02,0],n:[0,.04,0],R:[2.4,-3.4,11.6],L:[7.4,-2.4,-6.6],W:[.02,1,.26],E:[1,0,0],N:[0,0,.05],A:[-1.6,0,2.2,.55],B:[1.6,2.2,-2,.35],s:[1,0,3.4]}),I=m({}),
    FI=[.72,.26,0,.17,.085],
    // Angriff 1: von hinten rechts oben quer durch, Schwingen schlagen nach vorn
@@ -286,4 +288,79 @@ const H3B=(()=>{
   an(HD);dreh([[9,6.5,6.6],[10.2,5.9,6]],{c:leder2,n:16,auf:1});for(const s of SEI)orte(auf3(E,s*2.6,9.9,.2),rot(-s*.32,-1.06,0),()=>{W.GL=1;dreh([[-.6,2.5],[1.5,2.3]],{c:kupfer,n:8});W.GL=2;dreh([[1.3,1.7],[1.75,1.6]],{c:hell(blitz,1.15),n:10});W.GL=0});
   zier(C,{k:13,r:7.2,s:[9.6,9]})};
  W.neu(8);
+
+ // ============================================================ 9 SYLVA: Wurzelhexe. Geweih aus Aesten, Blaetterrock, Wurzelstab. Schleicht gebueckt, wiegt sich wie ein Baum
+ D[9]={zier:false,hh:13.8,ta:2.5,ha:10.6,kh:19,sh:[8,5.5],bm:4.9,oa:6.8,ua:7.1,hw:2.7,os:6.8,us:7,kn:2,ro:4,kl:24,schritt:.0195,griff:-8,
+  busch:[[-4.8,8,0],[-7.2,2.6,0],[-7.8,-4,0],[-8.4,-10.4,0]],
+  zusatz(x){schaft(x,17);handG(x);rockS(x,ZUS+1,{t:.8});lid(x,5.9);const S=x.S;   // beim K.o. bleibt der Stab stehen und schlaegt Wurzeln
+   if(x.art==='ko'){if(!S.stab||S.stab.t!==S.ko)S.stab={t:S.ko,o:x.we(x.wr)};const t=x.tk-S.ko,u=klemm(t/9,0,1),a=.16*Math.sin(t*.5)*Math.exp(-t*.06),o=S.stab.o,X=x.wd([1,0,0]),Z=x.wd([0,0,1]),Y=nrm([X[0]*a,1,X[2]*a]),Xq=quer([x.R.c,0,x.R.s],Y);x.welt(WPN,Xq,Y,crs(Xq,Y),[o[0],mix(o[1],x.R.y+x.k*15.4,u),o[2]]);x.s.stab=[o[0],o[2]]}}};
+ {const m=satz({H:[0,-2,0],y:[-.34,.2,0],c:[-.14,.2,0],n:[0,-.1,.05],R:[6.4,.6,9.6],L:[6.4,3.4,-8],W:[.14,1,.34],E:[1,0,0],N:[0,0,.05],A:[-4.4,0,3.6,0],B:[4.6,0,-3.4,0]}),I=m({}),
+   // Angriff 1: Stab ueber die Schulter zurueck, dann wie ein Katapult
+   CA=m({H:[-3,-1.2,0],y:[-.2,-.2,.04],c:[-.2,-.26,.06],n:[0,.1,0],R:[-1.4,8.4,7],L:[8,4,-5],W:[-.82,.5,.2],E:[0,1,0],A:[-6,0,3.8,0],B:[4.4,1,-3.4,-.3],s:[1.03,0,0]}),
+   CB=m({H:[4,-2.6,0],y:[.1,.34,0],c:[.14,.3,0],n:[0,-.3,0],R:[11,3.6,4.6],L:[-2.6,-2,-10],W:[.8,.72,0],E:[0,-1,0],A:[-5.6,0,3.8,.5],B:[8.4,0,-3.6,0],s:[.96,0,0]}),
+   CC2=m({H:[4,-3.4,0],y:[.16,.42,0],c:[.16,.36,0],n:[0,-.4,0],R:[10.8,-.4,4.4],L:[-3.4,-1.4,-10.4],W:[.9,.5,0],E:[0,-1,0],A:[-5.6,0,3.8,.6],B:[8.4,0,-3.6,0],s:[.94,0,0]}),
+   // Angriff 2: linke Hand schleudert von unten
+   TA=m({H:[-2.4,-4,-1],y:[.5,.34,-.08],c:[.46,.26,-.08],n:[0,-.2,0],R:[6.6,.6,8.6],L:[-5,-6,-9],W:[.1,1,.2],A:[4.4,0,3.8,0],B:[-5.4,0,-3.6,.2],s:[.9,0,0]}),
+   TB=m({H:[3,-.4,0],y:[-.36,-.04,.04],c:[-.4,-.08,.04],n:[0,-.12,0],R:[5,1.6,9.4],L:[11.6,7,-4],W:[.04,1,.3],A:[6.4,0,3.8,0],B:[-5.6,0,-3.6,.6],s:[1.08,0,0]}),
+   TC=m({H:[2.8,0,0],y:[-.5,-.12,.06],c:[-.5,-.14,.06],n:[0,-.16,0],R:[5,1.6,9.4],L:[7.4,12,-4],W:[.04,1,.3],A:[6.4,0,3.8,0],B:[-5.6,0,-3.6,.6],s:[1.05,0,0]}),
+   // Wurzelfalle: Stab in den Boden rammen, dann die Krallenhand hochreissen
+   SA=m({H:[-.6,.6,0],y:[0,-.12,0],c:[0,-.14,0],n:[0,-.1,0],R:[7,10.4,3.4],W:[.06,1,0],E:[0,0,1],N:[1,0,.05],s:[1.08,0,1]}),
+   SB=m({H:[1,-4.8,0],y:[0,.36,0],c:[0,.3,0],n:[0,-.4,0],R:[9.8,1.6,2.8],W:[-.6,1,0],E:[0,0,1],N:[1,0,.05],A:[-5,0,4.4,0],B:[5.6,0,-4.2,0],s:[.88,0,0]}),
+   SC=m({H:[.4,-2,0],y:[.3,.06,0],c:[.2,.02,0],n:[0,-.16,0],R:[9,1,7.6],L:[9,9.4,-7],W:[.06,1,.16],E:[0,0,1],A:[-5,0,4.4,0],B:[5.6,0,-4.2,0],s:[1.03,0,0]}),
+   // Dash: reitet seitlich auf einer Wurzelwelle
+   DV=m({H:[-1,-5,0],y:[-1.2,.1,-.34],c:[-.1,.1,-.2],n:[0,.1,.1],R:[-1.4,3.6,11],L:[1,5.4,-12],W:[-.3,-.24,.92],E:[0,1,0],A:[-7.4,1.6,2.4,0],B:[7.4,1.6,-2,0],s:[.92,0,2.4]}),
+   DR=m({H:[-2,-4,0],y:[-.2,-.24,0],c:[0,-.1,0],n:[0,.24,0],R:[9.4,2.4,5],L:[9.4,4,-5.4],W:[.1,1,-.2],A:[6,1,3.4,-.4],B:[-6,1,-3.4,.3],s:[.94,0,1.4]}),
+   UA=m({H:[0,-8,0],y:[0,.44,0],c:[0,.4,0],n:[0,-.1,0],R:[6.4,-1.4,9.4],L:[10,-6.4,-5],W:[-.8,.9,.4],E:[0,0,1],A:[-6.6,0,4,.9],B:[5,0,-4,0],s:[.9,0,0]}),
+   UB=m({H:[0,-7.4,0],y:[0,.5,0],c:[0,.44,0],n:[0,.2,0],R:[6.8,-2.4,9.4],L:[11,-7,-4],W:[-.9,.9,.4],E:[0,0,1],A:[-6.6,0,4,.9],B:[5,0,-4,0],s:[.86,0,0]}),
+   UC=m({H:[.6,1.2,0],y:[0,-.22,0],c:[0,-.26,0],n:[0,-.34,0],R:[2.4,13,8],L:[2.4,13.4,-8.4],W:[-.1,.94,.34],E:[1,0,0],A:[-3.4,0,5,.2],B:[3.6,0,-5,.2],s:[1.14,0,2.4]}),
+   UD=m({H:[.4,.4,0],y:[0,-.14,0],c:[0,-.2,0],n:[0,-.2,0],R:[4,11,9.4],L:[4.6,10.4,-9.8],W:[0,.94,.34],E:[1,0,0],A:[-3.4,0,5,0],B:[3.6,0,-5,0],s:[1.04,0,0]}),
+   TR=m({H:[-3,-3,0],y:[.4,.3,.14],c:[.3,.34,.1],n:[.2,.3,.2],R:[6,5.4,3],L:[7,6.4,1.4],W:[-.5,.8,-.4],E:[1,0,0],A:[-5,0,3.6,.2],B:[2.4,0,-3.4,-.2],s:[.9,0,0]}),
+   // K.o.: wird stocksteif und kippt wie ein gefaellter Baum
+   K1=m({H:[0,0,0],y:[0,0,0],c:[0,-.06,0],n:[0,-.1,0],R:[1.4,11.4,10],L:[1.4,11.4,-10],W:[0,1,0],A:[0,0,2.6,0],B:[0,0,-2.6,0],s:[1.1,-.07,0]}),
+   K2=m({H:[0,0,0],y:[0,0,.04],c:[0,-.06,0],n:[0,-.14,0],R:[1.4,11.4,10],L:[1.4,11.4,-10],W:[0,1,0],A:[0,0,2.6,0],B:[0,0,-2.6,0],s:[1.06,.1,0]}),
+   K3=m({H:[0,0,0],y:[0,0,0],c:[0,-.06,0],n:[0,0,0],R:[1.4,11.4,10.4],L:[1.4,11,-10.4],W:[0,1,0],A:[0,0,2.6,0],B:[0,0,-2.6,0],s:[1,1.54,4.4]}),
+   // Sieg: Baumhaltung auf einem Bein, Stab ueber dem Kopf
+   SI=m({H:[0,.6,1.6],y:[.2,-.06,0],c:[0,-.08,0],n:[-.1,-.12,0],R:[1,13.4,5.4],L:[1,13.4,-5.4],W:[0,.24,-.97],E:[0,1,0],A:[0,0,1.8,0],B:[2.6,8.4,-.6,.5],s:[1.05,0,0]}),
+   VE=m({H:[-1,-6,0],y:[.1,.42,.06],c:[.06,.56,.06],n:[0,.6,.1],R:[7,.4,7.4],L:[6,-7.4,-5.4],W:[-1,.86,.3],A:[-3.6,0,4,.2],B:[3.4,0,-4,0],s:[.94,0,0]});
+  bew(9,I,{
+   steh(k,m0,S,w){const Z=I.slice(),a=Math.sin(w.tk*.036),b=Math.sin(w.tk*.036-.7),c=Math.sin(w.tk*.09);Z[O.H+2]+=1.5*a;Z[O.y+2]+=.09*a;Z[O.c+2]+=.1*b;Z[O.n+2]-=.14*b;Z[O.L]+=1.6*Math.sin(w.tk*.06);Z[O.L+1]+=1.8*c;Z[O.L+2]+=1.2*Math.cos(w.tk*.06);Z[O.H+1]+=.4*c;Z[O.W+2]+=.05*a;Z[O.R+2]-=.5*a;
+    return warte(S,180,120,(i,u)=>{const q=I.slice(),s=Math.sin(i*.11);q[O.y]=.1;q[O.y+1]=.34;q[O.c+1]=.4;q[O.n+1]=.16;q[O.H+1]=-4.6;q[O.L]=10+1.4*Math.cos(i*.11);q[O.L+1]=-2+4*weich(klemm((i-30)/60,0,1));q[O.L+2]=-3+1.4*s;return mi(Z,q,u)})||Z},   // beugt sich vor und lockt eine Ranke aus dem Boden
+   lauf(k,m0,S,w){const ph=S.ph,c=Math.cos(ph*TAU),s=Math.sin(ph*TAU),d=Math.cos(ph*TAU*2),P=beine(I,ph,8,7.4,w,3.2);P[O.H]=1.6;P[O.H+1]=-3.6-1.1*d;P[O.H+2]=1.1*s;P[O.y]=-.26*c;P[O.y+1]=.42;P[O.y+2]=.08*s;P[O.c]=.2*c;P[O.c+1]=.3;P[O.c+2]=.08*s;P[O.n+1]=-.36;P[O.n+2]=-.1*s;P[O.R]=8.4+4*c;P[O.R+1]=5+1.6*Math.max(0,s);P[O.R+2]=6.6;P[O.W]=-.5-.2*c;P[O.W+1]=1;P[O.W+2]=.22;P[O.L]=7.4-2.4*c;P[O.L+1]=5.4+1.2*d;P[O.L+2]=-7;return P},
+   light(k,m0,S,w,p,v){const L=S.nr%2?[CA,CB,CC2]:[TA,TB,TC],Z=spur([[0,v],[m0.s-1,L[0],auf],[m0.s+.8,L[1],ab],[m0.s+3,L[2],auf],[m0.e,mi(L[2],I,.4)]],k);return w.v>.5?beine(Z,S.ph,6.4,5,w,3.2):Z},
+   special(k,m0,S,w,p,v){return spur([[0,v],[m0.s-3,SA,auf],[m0.s,SB,ab],[m0.s+4,SB],[m0.s+9,SC,auf],[m0.e,SC],[m0.e+8,I]],k)},
+   dash(k,m0,S,w,p){const r=p.dashD<0,Z=(r?DR:DV).slice(),u=auf(klemm(k/5,0,1)),b=Math.sin(k*.55);Z[O.s]*=mix(.84,1,u);Z[O.s+2]+=b*1.1;Z[O.y+2]+=.1*b;Z[O.L+1]+=1.4*b;return Z},
+   ult(k,m0,S,w,p,v){const Z=spur([[0,v],[6,UA,auf],[m0.s-3,UB,weich],[m0.s+2,UC,auf],[m0.s+6,UC],[m0.e-2,UD],[m0.e+8,I]],k).slice();if(k>5&&k<m0.s-1){const z=Math.sin(k*2.7)*.3;Z[O.L+2]+=z;Z[O.H+2]+=z*.5}if(k>m0.s+2){const a=Math.sin(k*.22);Z[O.R+2]+=a*klemm((m0.e+4-k)/8,0,1);Z[O.L+2]+=a*klemm((m0.e+4-k)/8,0,1)}return Z},
+   hit(k){return spur([[0,TR,auf],[6,TR],[13,I]],k)},
+   ko(k,m0,S,w,p,v){return spur([[0,v],[6,K1,auf],[12,K2,weich],[27,K3,ab],[30,mi(K3,K2,.06)],[34,K3],[36,mi(K3,K2,.02)],[38,K3]],k)},
+   sieg(k){const Z=spur([[0,I],[9,UA,auf],[24,SI,weich]],k).slice();if(k>9&&k<26)Z[O.y]+=(1-weich(klemm((k-9)/17,0,1)))*6.28;if(k>22){const a=Math.sin(k*.06);Z[O.y+2]+=.09*a;Z[O.c+2]+=.1*a;Z[O.n+2]-=.1*a;Z[O.R+2]+=1.6*a;Z[O.L+2]+=1.6*a;Z[O.s]+=.012*Math.sin(k*.12)}return Z},
+   verloren(k){const Z=spur([[0,I],[10,UD,weich],[40,VE,weich]],k).slice();Z[O.c+1]+=.04*Math.sin(k*.05);Z[O.L+2]+=.7*Math.sin(k*.05);return Z}})}   // welkt dahin
+ FIG[9]=C=>{const herbst=C.col==='#5a4a2a',glut=herbst?'#ffb43a':C.wg||'#9ae04a',bl1=herbst?'#b8742a':'#58b83a',bl2=herbst?'#8a4a1e':'#2a7a3a',bl3=herbst?'#e0a83a':'#9ae04a',rinde='#7a4e2c',rinde2='#4c2f1c',haar=herbst?'#5a2a1a':'#17524a',haar2=herbst?'#c0602a':'#37a070',haut=dk(Q.mixh(C.skin,'#f2e2bc',.5),1.04);
+  // Blatt: zweifarbig mit Mittelrippe, Wurzel bei o, zeigt nach d, flache Seite nach q
+  const blatt=(o,d,q,l,w,c,c2)=>{const Y=nrm(d),Z=quer(q,Y);orte(o,[crs(Y,Z),Y,Z],()=>klinge([[0,-w*.2,w*.2,.12],[l*.4,-w,w,.5],[l*.72,-w*.72,w*.72,.4],[l,0,.05,.05]],c,c2||dk(c,1.25),{m:.5}))};
+  // Huefte, zwei Lagen Blaetterrock
+  an(HIP);dreh([[-3,3.2,3.8],[.4,3.6,4.3],[3.2,2.8,3.3]],{c:rinde2,n:11});
+  rock(ZUS+1,[[1,3.8,4.5,0],[-3,5.4,6.2,.4],[-7,6.8,7.8,.85],[-9,7.4,8.4,1]],bl2,{n:20,innen:rinde2,fal:.5,zack:(u,i)=>i%4===2?-4.4:i%2?-1.6:1.2});
+  rock(ZUS+1,[[2.4,3.5,4.2,0],[-1,5.2,6,.3],[-3.4,6.1,7,.6]],dk(bl1,1.18),{n:16,fal:.5,zack:(u,i)=>i%4===2?-3.6:i%2?-1.2:1});
+  an(HIP);for(let i=0;i<5;i++){const a=i*1.257+.4;rohr([[Math.cos(a)*3.7,2.4,Math.sin(a)*4.4],[Math.cos(a+.6)*4.3,1.2,Math.sin(a+.6)*5],[Math.cos(a+1.3)*3.9,2.8,Math.sin(a+1.3)*4.6]],.7,rinde,5)}an(HIP,2);kug(4.6,1.6,0,.8,1.3,1.3,hell(glut,1.1),{n:7,m:4});
+  // Mieder aus Rinde, Blattkragen
+  an(CH);dreh([[-1,2.7,3.3],[2,2.8,3.4],[5.4,3.9,4.6],[7.6,4,5],[9.4,3.2,4.3],[10.6,2,2.3]],{c:rinde,n:11,e:.95});dreh([[9.6,1.8,1.9],[12.4,1.6,1.7]],{c:haut,n:8});for(const s of SEI)rohr([[3.2,-.6,s*.8],[4.2,3.4,s*2.2],[3.6,8.6,s*2.8]],.5,rinde2,5);
+  for(let i=0;i<9;i++){const a=i/9*TAU+.35,c=Math.cos(a),s=Math.sin(a);blatt([c*2.6,10.2,s*3.4],[c*.95,-.28,s*1.1],[0,1,0],5.6+(i%2),1.9,i%2?bl1:bl2)}an(CH,2);kug(4.2,8,0,.8,1.1,1.1,hell(glut,1.15),{n:7,m:4});
+  // Arme: duenn, Ranken darum, Holzfinger
+  for(const[a,f,h,s]of[[UAR,FAR,HAR,1],[UAL,FAL,HAL,-1]]){an(a);dreh([[-.6,2],[2,2.1],[6.8,1.6]],{c:haut,n:8});blatt([0,-1.2,s*1],[-.1,.75,s*.7],[0,-.6,s],5.4,2.2,bl1);an(f);dreh([[-.5,1.7],[3,1.9],[7,1.5]],{c:rinde,n:8});rohr([[1.7,.4,0],[0,2,1.9],[-1.8,3.6,0],[0,5.2,-1.8],[1.6,6.4,0]],.5,bl2,4);blatt([0,3,s*1.6],[.2,-.6,s],[1,0,0],3.4,1.2,bl3);an(h);kug(0,.4,0,1.9,1.9,1.9,rinde,{n:8,m:4});for(let i=0;i<3;i++)rohr([[.4,1.2,(i-1)*1.2],[1.2,3.2,(i-1)*1.7],[.4,5.2,(i-1)*1.5]],[.75,.6,.08],rinde2,4)}
+  // Beine: Wurzeln mit drei Zehen
+  for(const[t,s,f]of[[THR,SHR,FTR],[THL,SHL,FTL]]){an(t);dreh([[-.8,2.3],[2,2.4],[7,1.8]],{c:rinde2,n:8});an(s);dreh([[-.8,2.1],[3,2],[7.4,1.5]],{c:rinde,n:8});an(f);kug(.2,.4,0,2.1,1.8,2,rinde,{n:8,m:4});for(const z of[-1,0,1])rohr([[.6,.4,z*1.1],[3,0,z*2.4],[5.4-Math.abs(z),-1.7,z*3.2]],[1.2,.9,.1],rinde,5);rohr([[-.8,.4,0],[-3.4,-1.6,0]],[1.1,.1],rinde2,5)}
+  // Kopf: Moosspuren, leuchtende Augen, Haar aus Laub
+  const E={x:.3,y:6,z:0,rx:6,ry:6.2,rz:6.1};an(HD);kug(E.x,E.y,0,E.rx,E.ry,E.rz,haut,{n:17,m:10,sh:[.97,1.03]});
+  an(AUG);for(const s of SEI)auge(E,s,{z:2.6,y:5.9,w:1.6,h:2,iris:herbst?'#ffa41e':'#5fd02a',schraeg:.34,lid:'#20361a'});an(HD);for(const s of SEI){braue(E,s,2.7,8.8,1.5,.45,.3,haar,.35);for(const[z,y]of[[3.6,3.6],[4.5,4.2],[4.2,2.8]])fleck(E,ov(s*z,y,.42,.42,6),.18,bl2);rohr([[-.2,6,s*5.4],[-1.2,7.2,s*8],[-2.6,8.6,s*10.2]],[1.5,1.2,.1],haut,6)}mund(E,2.6,1.2,.4,'#7a3a3a',.4);kug(E.x+E.rx-.1,4.3,0,.5,.5,.5,dk(haut,.9),{n:6,m:4});
+  kappe(E,[[-1.4,1,2],[2,1.3,1.5],[5.4,1.3,1.14],[8.4,1.2,.82],[10.8,1,.4],[12.2,.9,0],[13,.2,0]],haar,{n:18});for(const s of SEI)rohr([[1,12,s*1],[4.4,9.6,s*4],[3.4,5,s*6.2],[3,0,s*6.2],[3.8,-4.6,s*5.2]],[1,1.8,1.6,1.4,.1],haar2,6);
+  strang(haar,haar2,[2.4,5.4],v=>(.6+.6*Math.sin(Math.min(1,v+.08)*2.9))*(v>.95?.2:1),{welle:.16});
+  for(const[y,z,d]of[[11.6,-1.6,-.5],[12,1.8,.55],[11,4.2,1.1],[10.8,-4.2,-1.1]])blatt([2.4,y,z],[.75,.35,d],[0,1,-.2],4.6,1.7,y>11.5?bl1:bl3);
+  // Geweih aus Aesten mit Knospen
+  for(const s of SEI){an(HD);rohr([[-.6,10.6,s*3.4],[-1.2,14.6,s*6],[-.4,18.6,s*8.2],[-2.2,22.6,s*8.8]],[1.35,1.1,.85,.1],rinde,6);rohr([[-1.1,14.4,s*5.9],[1.8,16.4,s*8.6],[2.6,19.4,s*11]],[.9,.7,.08],rinde,5);rohr([[-.5,18.2,s*8],[2,20.4,s*7.6],[3,23,s*6.6]],[.75,.55,.08],rinde,5);blatt([-1,16.4,s*7],[-.5,.5,s*.9],[0,1,0],4,1.5,bl1);blatt([-.4,19,s*8.3],[-.7,.6,s*.2],[0,0,1],3.6,1.3,bl3);an(HD,2);kug(2.6,19.6,s*11,.95,.95,.95,hell(glut,1.15),{n:6,m:4});kug(-2.2,22.6,s*8.8,.85,.85,.85,hell(glut,1.15),{n:6,m:4})}
+  // Wurzelstab: verdreht, oben eingerollt um eine Samenkugel
+  an(WPN);rohr([[.6,-17,0],[-.6,-11,.4],[.5,-5,-.3],[-.5,1,.3],[.4,7,-.3],[-.6,12,0]],[.5,1.3,1.1,1.25,1.2,1.6],rinde,7);rohr([[-.6,11,0],[-4.6,14.4,0],[-5.4,19.6,0],[-1.6,24,0],[3.6,23.4,0],[5.2,19.4,0],[3.4,17,0]],[1.6,1.7,1.6,1.4,1.1,.8,.1],rinde,7);rohr([[-.4,11,.4],[3,13.4,1.6],[5.6,13,1.4]],[1.2,.8,.08],rinde2,5);rohr([[-.6,9,0],[-3.4,10.4,-1.6],[-6.6,9.4,-1.4]],[1,.7,.08],rinde2,5);rohr([[1.4,-9,0],[0,-6,1.6],[-1.5,-3,0],[0,0,-1.7],[1.6,3,0],[0,6,1.7],[-1.6,9,0]],.45,bl2,4);blatt([-5.2,18.6,0],[-.9,.5,0],[0,0,1],5,1.9,bl1);blatt([-1.4,24,0],[-.2,1,.1],[0,0,1],4.6,1.7,bl3);blatt([1.2,4,0],[1,.3,0],[0,0,1],3.6,1.3,bl1);
+  an(WPN,2);kug(0,18.4,0,3.1,3.1,3.1,hell(glut,1.2),{n:9,m:6});
+  if(C.fur){an(CH);for(const s of SEI)for(const[x,y,z,r]of[[0,10.2,6,2.4],[-2.6,9.4,5,2],[2.2,9.4,5.4,1.8]])kug(x,y,z*s,r,r*.8,r,x?'#6a7a30':'#82943a',{n:6,m:4})}
+  zier(Object.assign({},C,{fur:false}),{k:12.8,r:6.8,s:[9,5.8]})};
+ W.neu(9);
  return{bew,satz,AUG}})();
