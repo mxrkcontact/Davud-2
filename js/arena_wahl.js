@@ -23,7 +23,7 @@ const SPIELART=(()=>{
   const z=[[['KeyA','ArrowLeft'],-1],[['KeyD','ArrowRight','KeyQ'],1],[['KeyW','ArrowUp'],-N],[['KeyS','ArrowDown'],N]].find(q=>anyP(q[0]));if(z){cur=(cur+z[1]+n)%n;sfx('tick')}
   if(anyP(['KeyF','Space','Enter','Comma','Numpad1']))return nimm(cur);
   for(let i=0;i<n;i++){const f=feld(i);if(mouse.moved&&inR(...f))cur=i;if(clickR(...f))return nimm(i)}};
- const d0=drawSelect;drawSelect=function(){d0();if(!an())return;ctx.fillStyle='rgba(2,8,16,.86)';ctx.fillRect(-OX,0,CW,H);ST.gross('SPIELART WAEHLEN',W/2,18,16);txt('3 gegen 3: Was wollt ihr spielen?',W/2,42,8,'#d8e8ee','center');
+ const d0=drawSelect;drawSelect=function(){d0();if(!an())return;ctx.fillStyle='rgba(2,8,16,.86)';ctx.fillRect(-OX,0,CW,H);ST.gross('MODUS WAEHLEN',W/2,18,16);txt('Was wollt ihr spielen?',W/2,42,8,'#d8e8ee','center');
   AMODES.forEach((M,i)=>{const[x,y,w,h]=feld(i),jetzt=i===sel.am,c=FA[M.k]||GOLDF,da=i===cur;ST.tafel(x,y,w,h,{c:jetzt?'#7dff9a':da?'#ffffff':c,bg:da?'rgba(26,60,80,.95)':'rgba(8,24,38,.92)',lw:jetzt||da?1.8:1.2});
    bild(M.k,x+w/2,y+20,12);ANZ.zeile(M.n.length>17?M.s:M.n,x+w/2,y+38,w-8,jetzt?'#7dff9a':'#ffffff');const Q=ANZ.passt(M.d,w-10,3,6);Q.L.forEach((l,j)=>txt(l,x+w/2,y+51+j*(Q.g+2),Q.g,'#a8c4d0','center'))});
   btn(W/2-50,234,100,20,'ZURUECK',false)};

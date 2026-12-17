@@ -16,10 +16,14 @@ const H3=(()=>{
   V.prin.forEach(q=>{const h=M.prin[q.t];q.hx=q.x=h[0];q.hy=q.y=h[1]});LEBEN.init(V);SPRUNG.init(V)}
  function place(p){p.z=K3D.hAt(p.x,p.y);p.vz=0;p.lx=p.x;p.ly=p.y;p.la=p.aim=p.f>0?0:Math.PI;p.eisx=p.eisy=0}
  // ---------------------------------------------------------- BEWEGUNG
- const wallAt=(x,y,px,py)=>{for(const w of Wv.wl)if(w.hp>0&&!LEBEN.weg(w)&&Math.abs(x-w.x)<w.w/2+px&&Math.abs(y-w.y)<w.h/2+py)return w;return null};
+ // Grosse Karten (SHOWDOWN): Mauern, Kisten und Faesser stehen in Feldern von 80 Einheiten, gesucht wird nur im eigenen Feld. Gleiche Reihenfolge, gleiches Ergebnis
+ const LEER=[[],[],[]];let RV=null,RC=null,RF=null,RB=0;
+ function raster(V){RV=V.bar;RC=V.cr;RB=Math.ceil(K3D.M.w/80)+2;RF=new Map();[V.wl,V.cr,V.bar].forEach((L,n)=>{for(const q of L){const a=(n?18:q.w/2+20),b=(n?18:q.h/2+20);for(let j=Math.floor((q.y-b)/80);j<=Math.floor((q.y+b)/80);j++)for(let i=Math.floor((q.x-a)/80);i<=Math.floor((q.x+a)/80);i++){const k=(j+1)*RB+i+1;let f=RF.get(k);if(!f)RF.set(k,f=[[],[],[]]);f[n].push(q)}}})}
+ const im=(x,y)=>{const V=Wv;if(K3D.M.w<=1000)return null;if(RV!==V.bar||RC!==V.cr)raster(V);return RF.get((Math.floor(y/80)+1)*RB+Math.floor(x/80)+1)||LEER};
+ const wallAt=(x,y,px,py)=>{const f=im(x,y);for(const w of f?f[0]:Wv.wl)if(w.hp>0&&!LEBEN.weg(w)&&Math.abs(x-w.x)<w.w/2+px&&Math.abs(y-w.y)<w.h/2+py)return w;return null};
  const sol=(x,y)=>K3D.solid(x-BR,y)||K3D.solid(x+BR,y)||K3D.solid(x,y-4)||K3D.solid(x,y+4);
  const bl=(x,y,z)=>sol(x,y)||K3D.hAt(x,y)>z+SU||!!wallAt(x,y,BR,4);
- const objAt=(x,y)=>{for(const c of Wv.cr)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<17)return{c,R:17};for(const c of Wv.bar)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<14)return{c,R:14};return LEBEN.hind(x,y)};
+ const objAt=(x,y)=>{const f=im(x,y);for(const c of f?f[1]:Wv.cr)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<17)return{c,R:17};for(const c of f?f[2]:Wv.bar)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<14)return{c,R:14};return LEBEN.hind(x,y)};
  // naechster freier Punkt um (x,y)
  function near(x,y,zm=1e9){for(let r=0;r<200;r+=10)for(let i=0;i<(r?12:1);i++){const a=i*Math.PI/6,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r*.8;if(!bl(X,Y,zm)&&!objAt(X,Y))return[X,Y]}return[x,y]}
  // Schiebt e von (x0,y0) zu seiner Wunschposition (e.x,e.y): an Hindernissen entlang, nie eine Kante hoch. Liefert den geschafften Anteil 0..1
@@ -104,10 +108,12 @@ const H3=(()=>{
   for(const b of V.bar)if(b.hp>0){const k=K3D.idx(b.x,b.y);for(const d of[-nx-1,-nx,-nx+1,-1,1,nx-1,nx,nx+1])if(o[k+d]>=0)o[k+d]+=15;o[k]=-1}
   for(const c of V.cr)if(c.hp>0)o[K3D.idx(c.x,c.y)]=-1;for(const w of V.wl)if(w.hp>0&&!LEBEN.weg(w))for(const g of w.sg)o[K3D.idx(g.x,g.y)]=250;LEBEN.kosten(o)}
  // Flussfeld zum Ziel: nx[k] = naechste Zelle. Eimer-Dijkstra rueckwaerts, gemerkt je Zielzelle, hoechstens 2 neue je Runde
- function field(goal){const G=nav(),V=Wv;obst(G);let f=G.F.get(goal);if(f)return f;if(G.fr!==V.frame){G.fr=V.frame;G.bud=2}if(G.bud<=0)return null;G.bud--;
-  const D=new Int32Array(G.n).fill(1e9),X=new Int16Array(G.n).fill(-1),B=[[goal]],o=G.ob;D[goal]=0;
-  for(let c=0;c<B.length;c++){const L=B[c];if(!L)continue;for(const b of L){if(D[b]!==c)continue;const add=b===goal?0:o[b];for(const[a,w,s,t]of G.rev[b]){if(o[a]<0&&a!==goal)continue;if(s>=0&&(o[s]<0||o[t]<0||o[s]>=250||o[t]>=250))continue;const d=c+w+add;if(d<D[a]){D[a]=d;X[a]=b;(B[d]||(B[d]=[])).push(a)}}}}
-  f={D,X};if(G.F.size>40)G.F.delete(G.F.keys().next().value);G.F.set(goal,f);return f}
+ function field(goal,von=-1){const G=nav(),V=Wv;obst(G);let f=G.F.get(goal);if(f)return bis(G,f,von);if(G.fr!==V.frame){G.fr=V.frame;G.bud=2}if(G.bud<=0)return null;G.bud--;
+  const D=new Int32Array(G.n).fill(1e9),X=new Int16Array(G.n).fill(-1),B=[[goal]];D[goal]=0;
+  f={D,X,B,c:0,goal};if(G.F.size>40)G.F.delete(G.F.keys().next().value);G.F.set(goal,f);return bis(G,f,von)}
+ // Rechnet nur so weit, bis der Weg von der Zelle von feststeht, und beim naechsten Frager dort weiter (grosse Karten). von -1 = ganz
+ function bis(G,f,von){const{D,X,B,goal}=f,o=G.ob;for(;f.c<B.length&&(von<0||D[von]>f.c);f.c++){const c=f.c,L=B[c];if(!L)continue;for(const b of L){if(D[b]!==c)continue;const add=b===goal?0:o[b];for(const[a,w,s,t]of G.rev[b]){if(o[a]<0&&a!==goal)continue;if(s>=0&&(o[s]<0||o[t]<0||o[s]>=250||o[t]>=250))continue;const d=c+w+add;if(d<D[a]){D[a]=d;X[a]=b;(B[d]||(B[d]=[])).push(a)}}}B[c]=null}
+  return f}
  // Gerade Strecke begehbar?
  function walk(x,y,z,X,Y,up=1e9){const L=Math.hypot(X-x,(Y-y)*YS),n=Math.max(1,Math.ceil(L/5));if(L>240)return false;for(let i=1;i<=n;i++){const a=x+(X-x)*i/n,b=y+(Y-y)*i/n;if(bl(a,b,z)||objAt(a,b))return false;const g=K3D.hAt(a,b);if(z-g>up)return false;z=g}return true}
  // wie walk, aber ohne Absprung und mit Abstand zu Kanten (fuer Abkuerzungen zwischen Wegpunkten)
@@ -115,7 +121,7 @@ const H3=(()=>{
  // Freie Schussbahn (Geschoss auf Hoehe z)?
  function los(x,y,z,X,Y){const n=Math.ceil(Math.hypot(X-x,(Y-y)*YS)/8);for(let i=1;i<n;i++){const a=x+(X-x)*i/n,b=y+(Y-y)*i/n,g=K3D.hAt(a,b);if(K3D.solid(a,b)||g>z+14)return false;const w=wallAt(a,b,0,0);if(w&&Math.abs(w.gz-z)<=HZ)return false;if(g>z)z=g}return true}
  // Naechster Wegpunkt von p zum Ziel: [x,y,Mauer-im-Weg]
- function way(p,gx,gy){if(walk(p.x,p.y,p.z,gx,gy)&&!LEBEN.teuer(p,gx,gy))return[gx,gy,null];const G=nav();let goal=K3D.idx(gx,gy);const f=field(goal);if(!f)return null;let k=K3D.idx(p.x,p.y);
+ function way(p,gx,gy){if(walk(p.x,p.y,p.z,gx,gy)&&!LEBEN.teuer(p,gx,gy))return[gx,gy,null];const G=nav();let goal=K3D.idx(gx,gy),k=K3D.idx(p.x,p.y);const f=field(goal,k);if(!f)return null;
   if(f.D[k]>=1e9){let bd=1e9,bk=-1;for(const b of G.fw[k])if(f.D[b]<bd){bd=f.D[b];bk=b}if(bk<0)return[gx,gy,null];return[ccx(bk),ccy(bk),null]}
   let best=null,w=null;for(let i=0;i<9;i++){const n=f.X[k];if(n<0)break;k=n;if(i<2&&G.ob[k]>=250){w=wallAt(ccx(k),ccy(k),1,1);if(w&&!best)best=[ccx(k),ccy(k)];break}if(G.ob[k]>=250)break;if(!best||safe(p.x,p.y,p.z,ccx(k),ccy(k))&&!LEBEN.teuer(p,ccx(k),ccy(k)))best=[ccx(k),ccy(k)];else if(i>3)break}
   return best?[best[0],best[1],w]:[gx,gy,null]}
@@ -153,7 +159,7 @@ const H3=(()=>{
   const m=Math.hypot(o.ax,o.ay);if(m>1){o.ax/=m;o.ay/=m}TB.weich(p,o,A);LEBEN.bot(p,o,A,tg,bd);return o}
  // ---------------------------------------------------------- MINIMAP (dreht sich mit der Kamera). Liefert die Unterkante fuer die Kill-Liste
  let mc=null,mk='';
- function mini(){const V=Wv,M=K3D.M,me=V.P[mySlot()],v=K3D.view(V,mySlot()),tw=v?M.h*YS:M.w,th=v?M.w:M.h*YS,s=(v?84/th:98/tw)*(TOUCH.on?.8:1),w=tw*s,h=th*s,X=W-4-w,Y=4,P=AP[V.world]||AP[0];
+ function mini(){const V=Wv,M=K3D.M,me=V.P[mySlot()],v=K3D.view(V,mySlot()),tw=v?M.h*YS:M.w,th=v?M.w:M.h*YS,s=(v?84/th:(V.am==='ffa'?84:98)/tw)*(TOUCH.on?.8:1),w=tw*s,h=th*s,X=W-4-w,Y=4,P=AP[V.world]||AP[0];
   const at=(x,y)=>{const[a,b]=K3D.toView(v,x-M.w/2,(y-M.h/2)*YS);return[X+w/2+a*s,Y+h/2+b*s]};
   const al=V.wl.filter(q=>q.hp>0&&!LEBEN.weg(q)).length,key=[M.id,v,V.world,al,LEBEN.mk()].join();
   if(key!==mk){mk=key;const q=4;mc=document.createElement('canvas');mc.width=Math.round(w*q);mc.height=Math.round(h*q);const c=mc.getContext('2d'),cs=20*s*q;
@@ -166,7 +172,8 @@ const H3=(()=>{
   for(const c of V.cr)if(c.hp>0){const[a,b]=at(c.x,c.y);ctx.fillStyle='#8a6a3c';ctx.fillRect(a-1,b-1,2,2)}for(const b of V.bar)if(b.hp>0)dot(b.x,b.y,1.3,'#ff5a20');
   LEBEN.punkte(dot);SPRUNG.punkte(dot);
   for(const k of V.pk)if(k.k!=='busch')dot(k.x,k.y,1.6,k.k==='egg'?'#e0b0ff':k.k==='kri'?KRI.C:k.c||'#ffd040');for(const q of V.prin)dot(q.x,q.y,2,'#ffb0d8');
-  for(const p of V.P)if(p&&!p.down&&!(p.invis>0&&me&&p.team!==me.team)){dot(p.x,p.y,2.2,arCol(p));if(p===me){const[a,b]=at(p.x,p.y);ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(a,b,3.5,0,7);ctx.stroke()}}
+  SPIEL.mini(at);   // SHOWDOWN: nur wer nah ist, steht auf der Karte
+  for(const p of V.P)if(p&&!p.down&&!(p.invis>0&&me&&p.team!==me.team)&&!(V.am==='ffa'&&p!==me&&(!me||dist(p,me)>300||p.hm>>me.slot&1))){dot(p.x,p.y,2.2,arCol(p));if(p===me){const[a,b]=at(p.x,p.y);ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(a,b,3.5,0,7);ctx.stroke()}}
   return Y+h}
  // ---------------------------------------------------------- NOTBILD ohne WebGL: Waende, Mauern, Faesser im alten Schraegbild
  function flat(L){const V=Wv,M=K3D.M;for(const w of M.walls)L.push({y:w.y+w.h/2,f:()=>wandZ(V.world|0,w)});

@@ -41,7 +41,7 @@ const A3D=(()=>{
     .replace('#include <project_vertex>','#include <project_vertex>\n{vec3 q=normalize(transformedNormal);vec2 r=length(q.xy)>.001?normalize(q.xy):vec2(0.);vec4 m=mvPosition;m.xy+=r*uW;m.z-=uZ;gl_Position=projectionMatrix*m;}')};m.customProgramCacheKey=()=>'saum';return m},
   // Licht der Karte einstellen: wd Welt, q Grafikstufe
   beleuchte(wd,q,u=0){const[g,s]=this.licht[q?1:0];hemi.color.set(this.schatten[wd]);hemi.intensity=g*(1-.42*u);sun.color.set(this.sonne[wd]);sun.intensity=s*(1-.62*u)}};
- let tusch=null,stufB=null,koP=null,koK='';   // koP/koK: Kontur der Kisten und Mauern und fuer welchen Zustand sie gilt
+ let tusch=null,stufB=null;
  // Treppe von dunkel nach hell als winziges Bild, ohne Glaettung: das macht die harten Stufen
  function stufenBild(){if(stufB)return stufB;const n=64,d=new Uint8Array(n);for(let i=0;i<n;i++){const c=(i+.5)/n*2-1;for(const[ab,v]of LOOK.stufen)if(c>=ab)d[i]=Math.round(v*255)}
   stufB=new T.DataTexture(d,n,1,T.RedFormat);stufB.minFilter=stufB.magFilter=T.NearestFilter;stufB.generateMipmaps=false;stufB.unpackAlignment=1;stufB.needsUpdate=true;return stufB}
@@ -92,6 +92,12 @@ const A3D=(()=>{
   for(let i=0;i<n;i++){const a0=i/n*6.2832,a1=(i+1)/n*6.2832;quad(B,pt(a1,r1),pt(a0,r1),pt(a0,r0),pt(a1,r0),k)}}
  function mesh(B,mat){if(!B.p.length)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(B.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(B.n,3));
   g.setAttribute('color',new T.Float32BufferAttribute(B.c,B.al?4:3));const m=new T.Mesh(g,mat);m.frustumCulled=false;return m}
+ // Grosse Karten (SHOWDOWN): ein festes Netz in Felder von 300 Einheiten teilen. Gezeichnet wird nur, was im Bild oder im Schattenbild liegt
+ const gross=()=>!!K3D.M&&K3D.M.w>1000,spanne=g=>{g.computeBoundingSphere();g.boundingSphere.radius+=24};
+ function stuecke(m){if(!m||!gross())return m?[m]:[];const G=m.geometry,A=Object.entries(G.attributes),P=G.attributes.position.array,F=new Map(),R=[];
+  for(let t=0;t<P.length;t+=9){const k=Math.floor((P[t]+P[t+3]+P[t+6])/900)*1000+Math.floor((P[t+2]+P[t+5]+P[t+8])/900);let L=F.get(k);if(!L)F.set(k,L=[]);L.push(t/3)}
+  for(const L of F.values()){const g=new T.BufferGeometry();for(const[n,a]of A){const s=a.itemSize*3,z=new Float32Array(L.length*s);L.forEach((v,i)=>{const o=v*a.itemSize;for(let j=0;j<s;j++)z[i*s+j]=a.array[o+j]});g.setAttribute(n,new T.BufferAttribute(z,a.itemSize))}
+   spanne(g);const q=new T.Mesh(g,m.material);q.castShadow=m.castShadow;q.receiveShadow=m.receiveShadow;q.renderOrder=m.renderOrder;R.push(q)}G.dispose();return R}
  function freeGrp(g){if(!g)return;scene3.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
 
  // ---------------------------------------------------------- MOTIVE JE WELT
@@ -262,9 +268,10 @@ const A3D=(()=>{
   cone.frustumCulled=false;cone.renderOrder=2;cone.userData={NA,FR};scene3.add(cone)}   // Form und Punkte kommen aus STEUER (arena_steuer.js)
  function kill(){release();if(sh){sh.weg.forEach(o=>o.dispose());sh=null}if(!R)return;zaun=null;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();if(tusch)tusch.dispose();if(stufB)stufB.dispose();tusch=stufB=null;R.dispose();gl.remove();R=gl=scene3=null;lkey='';verl=false}
  // Aufraeumen beim Verlassen der Arena: Welt und Texturen freigeben, Canvas verstecken (der Renderer bleibt fuer das naechste Match)
- function release(){A.on=not2=false;ld=null;if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}koP=null;if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
+ function release(){A.on=not2=false;ld=null;if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
   if(tex){tex.dispose();tex=null;texKey=''}wsig=psig='';camInit=false;HDG.clear();E=null;lastT=0;if(R)R.renderLists.dispose()}
- function hook(){if(hooked||typeof draw!=='function')return;hooked=true;const d0=draw;draw=function(){if((A.on||ld)&&!(scene==='arena'&&Wv&&Wv.v3))release();else if(scene==='select'&&typeof sel!=='undefined'&&sel&&sel.gm==='arena'&&sel.v3)vorab();return d0()}}
+ function hook(){if(hooked||typeof draw!=='function')return;hooked=true;const d0=draw;draw=function(){if((A.on||ld)&&!(scene==='arena'&&Wv&&Wv.v3)){release();if(typeof B3D!=='undefined'&&B3D.an)B3D.aus()}   // die Buehne nutzt dieselbe Flaeche: neu anfangen lassen, sonst bleibt sie unsichtbar
+  else if(scene==='select'&&typeof sel!=='undefined'&&sel&&sel.gm==='arena'&&sel.v3)vorab();return d0()}}
  // WebGL-Canvas exakt unter den Spiel-Canvas legen
  // Grafik AUTOMATISCH: ruckelt es, wird das 3D-Bild in kleinen Schritten groeber (PRF, sofort, ohne Neuaufbau). Reicht das nicht, startet die naechste Runde auf NIEDRIG.
  // Laeuft NIEDRIG eine ganze Runde lang spielend leicht, probiert die naechste Runde HOCH, aber nur, solange das nicht schon einmal zu viel war (k3db)
@@ -315,7 +322,7 @@ const A3D=(()=>{
   yield;
   // Boden-Zeichen: Basen, FFA-Startpunkte, Heimplaetze der Prinzessinnen, Ei-Plaetze
   if(V.am!=='ffa')M.base.forEach((b,t)=>{const c=colL(TCOL[t]);ring(D,b.x,b.y,0,56,c,.1,36);ring(D,b.x,b.y,54.4,56,c,.5,36)});
-  else M.ffa.forEach(([x,y],i)=>{const c=colL(FFAC[i]);ring(D,x,y,16.5,18.5,c,.9,24);ring(D,x,y,0,16.5,c,.12,24)});
+  else M.ffa.forEach(([x,y])=>{const c=colL('#cfe0e8');ring(D,x,y,16.5,18.5,c,.9,24);ring(D,x,y,0,16.5,c,.12,24)});
   if(V.am==='ctp')M.prin.forEach(([x,y])=>{const c=colL('#ffb0d8');ring(D,x,y,0,14,c,.14,20);ring(D,x,y,13,14.6,c,.9,20)});
   if(REGEL.ei)for(const[x,y]of M.eggs){const c=colL('#b060ff');ring(D,x,y,0,15,c,.14,24);ring(D,x,y,15,17,c,.85,24);ring(D,x,y,22,22.8,TR,.6,24)}
   if(q&&!KBILD.eigen(K3D.idx(M.w/2+64,M.h/2))){ring(D,M.w/2,M.h/2,64,66,TR,.4,40);ring(D,M.w/2,M.h/2,70,70.8,TR,.3,40)}
@@ -325,18 +332,24 @@ const A3D=(()=>{
   // Grund des Abgrunds
   const g=new T.Group(),lam=LOOK.stoff(),bas=new T.MeshBasicMaterial({vertexColors:true}),aby=new T.MeshBasicMaterial({color:new T.Color(ABY[0],ABY[1],ABY[2])});
   const mB=mesh(B,lam);yield;const mG=mesh(G,bas),mD=mesh(D,decM),pl=new T.Mesh(new T.PlaneGeometry(9000,9000),aby);pl.rotation.x=-Math.PI/2;pl.position.set(WX/2,BOT,WZ/2);
-  if(mB){mB.castShadow=mB.receiveShadow=q>0;g.add(mB)}if(mG)g.add(mG);if(ko)g.add(ko);if(mD){mD.renderOrder=1;g.add(mD)}g.add(pl);g.userData={mats:[lam,bas,aby],bas};const bg=new T.Color(ABY[0],ABY[1],ABY[2]),Ud=g.userData;
+  if(mB){mB.castShadow=mB.receiveShadow=q>0;for(const o of stuecke(mB))g.add(o)}yield;if(mG)g.add(mG);for(const o of stuecke(ko))g.add(o);if(mD){mD.renderOrder=1;for(const o of stuecke(mD))g.add(o)}g.add(pl);g.userData={mats:[lam,bas,aby],bas};const bg=new T.Color(ABY[0],ABY[1],ABY[2]),Ud=g.userData;
   if(LB.p.length){const m=lebMat();m.uniforms.uF.value.copy(bg);m.uniforms.uN.value.set(DIST+260,DIST+1150);Ud.leb=m;Ud.mats.push(m);g.add(lebNetz(LB,m))}
   if(DU.p.length){const m=dunMat(),o=mesh(DU,m);o.renderOrder=.5;Ud.dun=o;Ud.mats.push(m);g.add(o)}
   {const o=teilchen(wd,q,rng);Ud.par=o.material;Ud.mats.push(o.material);g.add(o)}
-  {const b=Ud.bu=BUSCH.netze({T,mkB,prism,an,mesh,colL,hg,hs,YS},wd,q);Ud.mats.push(b.voll,b.klar);for(const[m]of b.L)g.add(m)}Ud.kb=KBILD.netze(KT,V,g);Ud.mats.push(...Ud.kb.mats);scene3.add(g);wgrp=g;
+  {const b=Ud.bu=BUSCH.netze({T,mkB,prism,an,mesh,colL,hg,hs,YS},wd,q);Ud.mats.push(b.voll,b.klar);for(const[m]of b.L){if(gross()){spanne(m.geometry);m.frustumCulled=true}g.add(m)}}Ud.kb=KBILD.netze(KT,V,g);Ud.mats.push(...Ud.kb.mats);scene3.add(g);wgrp=g;
   scene3.background=bg;scene3.fog=new T.Fog(bg,DIST+260,DIST+1150);
   LOOK.beleuchte(wd,q)}
  // Kisten, zerstoerbare Mauern, Faesser: nur neu bauen, wenn sich ihr Zustand aendert
- function buildProps(V,q){const kk=wsig+'|'+psig.replace(/f/g,'');let mK=null;if(pgrp){if(koP&&koK===kk)pgrp.remove(mK=koP);freeGrp(pgrp);pgrp.userData.mats.forEach(m=>m.dispose())}
+ // Auf den grossen Karten in Feldern: ein Treffer baut nur sein eigenes Feld neu. F: Feld -> {s Zustand, g Netze, ko Kontur, kk wofuer sie gilt}
+ function buildProps(V,q){const F=new Map(),big=gross(),rein=n=>o=>{const k=big?Math.floor(o.x/380)*100+Math.floor(o.y/300):0;let f=F.get(k);if(!f)F.set(k,f={world:V.world,cr:[],wl:[],bar:[],s:wsig+'|'});f[n].push(o);f.s+=n+o.sw+','};
+  V.cr.forEach(rein('cr'));(V.wl||[]).forEach(rein('wl'));(V.bar||[]).forEach(rein('bar'));
+  if(!pgrp){pgrp=new T.Group();pgrp.userData={mats:[LOOK.stoff({satt:1.3})],F:new Map()};scene3.add(pgrp)}
+  const A=pgrp.userData.F;for(const[k,f]of F){const a=A.get(k);if(!a||a.s!==f.s)A.set(k,propFeld(f,q,a,big))}}
+ function propFeld(V,q,alt,big){const kk=V.s.replace(/([abw0-9])f/g,'$1');let mK=null;if(alt){if(alt.ko&&alt.kk===kk)alt.g.remove(mK=alt.ko);pgrp.remove(alt.g);alt.g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
   const wd=clamp(V.world|0,0,3),P=AP[wd],B=mkB(),D=mkB(1),WH=[1,1,1],MC=mul(mixc(colL(LOOK.boden[wd].w||P.w),colL('#c8b890'),.3),.8),blob=(x,g,z,r)=>{if(!q)for(let i=0;i<10;i++){const a0=i/10*6.2832,a1=(i+1)/10*6.2832;quad(D,[x,g+.5,z],[x+Math.cos(a1)*r,g+.5,z+Math.sin(a1)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[x+Math.cos(a0)*r,g+.5,z+Math.sin(a0)*r],[0,0,0,.38])}};
-  for(const c of V.cr)if(c.hp>0){const g=hg(c.x,c.y),z=c.y*YS,lo=c.hp<c.maxhp*.5,fl=c.flash>0,tp=fl?WH:colL(lo?'#8a5a2a':'#b07a40'),sd=fl?WH:colL(lo?'#6a4018':'#8a5a2a'),fr=fl?WH:colL(['#b08a3a','#5e463a','#5c7c98','#4a3824'][wd]);
-   box(B,c.x-11,c.x+11,g,g+18,z-11,z+11,tp,sd,mul(sd,.8));box(B,c.x-11.7,c.x+11.7,g+15.4,g+18.3,z-11.7,z+11.7,fr,fr);box(B,c.x-11.7,c.x+11.7,g,g+2.6,z-11.7,z+11.7,fr,fr);if(!fl){if(wd!==2)box(B,c.x-9.4,c.x+9.4,g+18.3,g+18.9,z-9.4,z+9.4,tp,tp);if(wd===0){box(B,c.x-3,c.x+3,g+6,g+13,z-12.2,z+12.2,colL('#e8c868'),fr);prism(B,c.x+8,z+8,g+18,g+25,1.8,.5,5,colL('#d05a7a'),colL('#f0a0b4'))}else if(wd===1){for(const a of[-9.5,9.5])box(B,c.x+a-1.8,c.x+a+1.8,g,g+18.6,z-11.9,z+11.9,fr,fr);box(B,c.x-4,c.x+4,g+8,g+10,z-11.6,z+11.6,colL('#ff8a30'),colL('#e0601c'))}else if(wd===2){box(B,c.x-12,c.x+12,g+18.2,g+20.6,z-12,z+12,[.78,.88,.97],colL('#b4d4e6'));box(B,c.x-7,c.x+5,g+20.5,g+22,z-8,z+7,[.86,.94,1],[.78,.88,.97])}else{box(B,c.x-12,c.x+3,g+18.2,g+19.8,z-12,z-2,colL('#5c8a34'),colL('#3c5a20'));box(B,c.x-12.2,c.x-7,g+4,g+19,z+6,z+12.2,colL('#4d7a2a'),colL('#3c5a20'))}}blob(c.x+3,g,z+2,17)}
+  for(const c of V.cr)if(c.hp>0){const g=hg(c.x,c.y),z=c.y*YS,lo=c.hp<c.maxhp*.5,fl=c.flash>0,tp=fl?WH:colL(lo?'#8a5a2a':'#b07a40'),sd=fl?WH:colL(lo?'#6a4018':'#8a5a2a'),fr=fl?WH:colL(Wv.am==='ffa'?'#35c866':['#b08a3a','#5e463a','#5c7c98','#4a3824'][wd]);
+   box(B,c.x-11,c.x+11,g,g+18,z-11,z+11,tp,sd,mul(sd,.8));box(B,c.x-11.7,c.x+11.7,g+15.4,g+18.3,z-11.7,z+11.7,fr,fr);box(B,c.x-11.7,c.x+11.7,g,g+2.6,z-11.7,z+11.7,fr,fr);if(!fl&&Wv.am==='ffa'){box(B,c.x-9.4,c.x+9.4,g+18.3,g+18.9,z-9.4,z+9.4,tp,tp);prism(B,c.x,z,g+18.9,g+22,6.2,6.2,4,colL('#1f8a44'),colL('#1f8a44'));prism(B,c.x,z,g+22,g+31,6.2,0,4,colL('#2fd463'),colL('#b8ffcc'));box(B,c.x-3.4,c.x+3.4,g+6,g+13,z-12.4,z+12.4,colL('#7dffa0'),colL('#2fd463'))}   // Kraftkiste: gruener Stein obenauf
+   else if(!fl){if(wd!==2)box(B,c.x-9.4,c.x+9.4,g+18.3,g+18.9,z-9.4,z+9.4,tp,tp);if(wd===0){box(B,c.x-3,c.x+3,g+6,g+13,z-12.2,z+12.2,colL('#e8c868'),fr);prism(B,c.x+8,z+8,g+18,g+25,1.8,.5,5,colL('#d05a7a'),colL('#f0a0b4'))}else if(wd===1){for(const a of[-9.5,9.5])box(B,c.x+a-1.8,c.x+a+1.8,g,g+18.6,z-11.9,z+11.9,fr,fr);box(B,c.x-4,c.x+4,g+8,g+10,z-11.6,z+11.6,colL('#ff8a30'),colL('#e0601c'))}else if(wd===2){box(B,c.x-12,c.x+12,g+18.2,g+20.6,z-12,z+12,[.78,.88,.97],colL('#b4d4e6'));box(B,c.x-7,c.x+5,g+20.5,g+22,z-8,z+7,[.86,.94,1],[.78,.88,.97])}else{box(B,c.x-12,c.x+3,g+18.2,g+19.8,z-12,z-2,colL('#5c8a34'),colL('#3c5a20'));box(B,c.x-12.2,c.x-7,g+4,g+19,z+6,z+12.2,colL('#4d7a2a'),colL('#3c5a20'))}}blob(c.x+3,g,z+2,17)}
   for(const w of V.wl||[]){const g=hg(w.x,w.y),fr=w.hp/(w.maxhp||1),sg=w.hp<=0||LEBEN.weg(w)?0:fr>.66?3:fr>.33?2:1,x0=w.x-w.w/2,z0=(w.y-w.h/2)*YS,wx=w.w,wz=w.h*YS,ht=w.ht||26,id=w.id|0;
    if(LEBEN.weg(w))continue;if(!sg){for(let i=0;i<8;i++){const rx=x0+hs(id,i)*wx,rz=z0+hs(id+9,i)*wz,s=2+hs(id+5,i)*3.5;box(B,rx-s,rx+s,g,g+1.5+hs(i,id)*3.5,rz-s,rz+s,mul(MC,.7+hs(i,7)*.2),mul(MC,.55))}continue}
    const bx=Math.max(1,Math.round(wx/10)),bz=Math.max(1,Math.round(wz/10)),by=3,sx=wx/bx,sz=wz/bz,sy=ht/by;
@@ -346,10 +359,11 @@ const A3D=(()=>{
    if(!q)quad(D,[x0-4,g+.5,z0+wz+5],[x0+wx+4,g+.5,z0+wz+5],[x0+wx+4,g+.5,z0-3],[x0-4,g+.5,z0-3],[0,0,0,.34])}
   for(const b of V.bar||[])if(b.hp>0){const g=hg(b.x,b.y),z=b.y*YS,fl=b.flash>0,c=fl?WH:colL('#7a4426'),m=colL('#2c2c34'),w=colL('#d03018');
    prism(B,b.x,z,g,g+20,8,7.2,8,mul(c,.8),c,.39,mul(c,.7));prism(B,b.x,z,g+3,g+5.5,8.7,8.6,8,m,m,.39);prism(B,b.x,z,g+14,g+16.5,8.3,8.2,8,m,m,.39);prism(B,b.x,z,g+8,g+11.5,8.6,8.5,8,w,w,.39);prism(B,b.x,z,g+20,g+20.8,3,2.6,6,colL('#ffb040'),colL('#ffb040'));blob(b.x+2,g,z+2,13)}
-  const g=new T.Group(),lam=LOOK.stoff({satt:1.3}),mB=mesh(B,lam),mD=mesh(D,decM);koP=mK=mK||LOOK.kontur(B);koK=kk;if(mB){mB.castShadow=mB.receiveShadow=q>0;g.add(mB)}if(mK)g.add(mK);if(mD){mD.renderOrder=1;g.add(mD)}g.userData.mats=[lam];scene3.add(g);pgrp=g}
- function dyn(V,q,me){let s='';for(const c of V.cr){s+=c.hp>0?(c.hp<c.maxhp*.5?'b':'a')+(c.flash>0?'f':''):'0';if(c.flash>0)c.flash--}s+='|';
-  for(const w of V.wl||[]){const fr=w.hp/(w.maxhp||1);s+=LEBEN.weg(w)?'w':(w.hp<=0?0:fr>.66?3:fr>.33?2:1)+(w.flash>0?'f':'');if(w.flash>0)w.flash--}s+='|';
-  for(const b of V.bar||[]){s+=b.hp>0?(b.flash>0?'1f':'1'):'0';if(b.flash>0)b.flash--}
+  const g=new T.Group(),mB=mesh(B,pgrp.userData.mats[0]),mD=mesh(D,decM);mK=mK||LOOK.kontur(B);if(mB){mB.castShadow=mB.receiveShadow=q>0;g.add(mB)}if(mK)g.add(mK);if(mD){mD.renderOrder=1;g.add(mD)}if(big)for(const o of g.children)if(!o.frustumCulled){spanne(o.geometry);o.frustumCulled=true}pgrp.add(g);return{s:V.s,g,ko:mK,kk}}
+ // Auf den grossen Karten (SHOWDOWN) zaehlt nur, was nah am Bild ist: ferne Kisten und Mauern behalten ihren letzten Stand (sw)
+ function dyn(V,q,me){let s='';const fern=V.am==='ffa'?c=>psig&&(Math.abs(c.x-fcx)>440||Math.abs(c.y-fcy)>380):()=>false;for(const c of V.cr){if(fern(c)&&c.sw){s+=c.sw;c.flash=0;continue}s+=c.sw=c.hp>0?(c.hp<c.maxhp*.5?'b':'a')+(c.flash>0?'f':''):'0';if(c.flash>0)c.flash--}s+='|';
+  for(const w of V.wl||[]){if(fern(w)&&w.sw){s+=w.sw;w.flash=0;continue}const fr=w.hp/(w.maxhp||1);s+=w.sw=LEBEN.weg(w)?'w':(w.hp<=0?0:fr>.66?3:fr>.33?2:1)+(w.flash>0?'f':'');if(w.flash>0)w.flash--}s+='|';
+  for(const b of V.bar||[]){s+=b.sw=b.hp>0?(b.flash>0?'1f':'1'):'0';if(b.flash>0)b.flash--}
   if(s!==psig){psig=s;buildProps(V,q)}
   if(wgrp&&wgrp.userData.bu)BUSCH.licht(wgrp.userData.bu,me);
   if(wgrp&&wgrp.userData.kb)KBILD.lebe(wgrp.userData.kb,V,me);
@@ -401,7 +415,7 @@ const A3D=(()=>{
     add('proj',p,c[0],c[1],c[2],c[3],()=>drawWProj(p),{flat:true})}
    else{const c=t==='slam'?[82,82,100,22]:t==='zbolt'&&p.r>0?[44,44,50,14]:PC[t]||[24,24,44,8];add('proj',p,c[0],c[1],c[2],c[3],()=>{const vx=p.vx,vy=p.vy,fv=vw!==0&&typeof vy==='number'&&typeof vx==='number',o=p.o;if(fv){const q=K3D.toView(vw,vx,vy*YS);p.vx=q[0];p.vy=q[1]*.8}if(t==='hook')p.o=-1;try{drawWProj(p)}finally{if(fv){p.vx=vx;p.vy=vy}if(t==='hook')p.o=o}})}}
   const zm=STEUER.marke();
-  for(const p of V.P)if(p&&!p.gone){const C=lookC(p.ci,p.evo),sc=(C.scale||1)*AH.BILD,hw=34+24*sc+(C.wings?14:0),fr=!!me&&(p===me||(V.am!=='ffa'&&p.team===me.team)),al=p.invis>0?(fr?.5:.15):BUSCH.halb(p)?.5:1;
+  for(const p of V.P)if(p&&!p.gone&&!arWeg(p)){const C=lookC(p.ci,p.evo),sc=(C.scale||1)*AH.BILD,hw=34+24*sc+(C.wings?14:0),fr=!!me&&(p===me||(V.am!=='ffa'&&p.team===me.team)),al=p.invis>0?(fr?.5:.15):BUSCH.halb(p)?.5:1;
    const it=add('hero',p,hw,hw,26+62*sc,18,faced('h'+p.slot,p,drawWPlayer),{al,fr,sil:al<.3?null:hexRGB(arCol(p)),hh:50*(C.scale||1)*AH.BILD})
    if(h3&&it){const t=h3.hero(p,p.x,it.z-LEBEN.tief(p),p.y*YS,head('h'+p.slot,p).a,al,arCol(p),AH.BILD);if(t){it.fig=true;it.hh=t*CP+2}}
    if(it&&al===1&&MITTE.an(p)){add('proj',p,20,20,12,12,()=>MITTE.ring(p),{flat:true});add('proj',p,22,22,48,4,()=>MITTE.pfeile(p))}
@@ -471,14 +485,15 @@ const A3D=(()=>{
    // Aura der 3D-Figuren (bei Tafeln steckt sie in der Zeichnung)
    for(const it of L)if(it.fig&&it.k==='hero'&&!it.e.down&&vis(it.e,'aura')>0){const S=it.S;ctx.save();ctx.translate(S.x,S.y);ctx.scale(S.s,S.s);ctx.translate(-it.x,-it.y);drawAura(it.e);ctx.restore()}
    for(const it of L)if(it.k==='waechter'&&it.e.da===1&&it.S.s){ctx.save();ctx.globalAlpha=it.al;WAECHTER.leiste(it.e,it.S.x,it.S.y-102*it.S.s);ctx.restore()}
+   if(V.am==='ffa')SHOWDOWN.kisten((x,y)=>ts(x,y,hg(x,y)));
    // Namen und segmentierte Lebensbalken ueber allen Koepfen, der eigene hervorgehoben
    const HL=L.filter(it=>it.k==='hero'),NK=it=>clamp(it.S.s,.8,1.25),NT=it=>it.S.y-(it.e.down?24:it.hh+12)*it.S.s;ANZ.F3.length=0;for(const it of HL)if(!it.e.down)ANZ.F3.push([it.S.x,it.S.y,12*it.S.s,it.hh*it.S.s]);
-   const NP=ANZ.ordne(HL.map(it=>({id:it.e.slot,x:it.S.x,y:NT(it)+6*NK(it),w:Math.max(42,ANZ.nam(it.e).length*NAME.KG)*NK(it),h:((it.e===me?20:it.e.kr>0?24:9)+ANZ.nh(it.e))*NK(it),me:it.e===me})));
+   const NP=ANZ.ordne(HL.map(it=>({id:it.e.slot,x:it.S.x,y:NT(it)+6*NK(it),w:Math.max(42,ANZ.nam(it.e).length*NAME.KG)*NK(it),h:((V.am==='ffa'?it.e===me?30:21:it.e===me?20:it.e.kr>0?24:9)+ANZ.nh(it.e))*NK(it),me:it.e===me})));
    for(const it of HL){const p=it.e,S=it.S,mine=p===me,c=arCol(p),k=NK(it),np=NP[p.slot],top=NT(it)+np.d,nh=ANZ.nh(p);
     ctx.save();ctx.globalAlpha=it.al*(p.down?.6:1)*np.a;ctx.translate(S.x,top);ctx.scale(k,k);
     if(!p.down)hpBar(0,0,mine?36:28,mine?5:4,p,mine&&p.hp/p.maxhp<=.35?'#e03040':c,mine);if(mine&&!p.down)STEUER.striche(0,7.4,36,p,2.8);
     if(nh&&!p.down)NAME.klein(ANZ.nam(p),0,mine?-16:-NAME.KH-.5);
-    if(p.kr>0)KRI.kopf(p,0,(mine?-18:-9)-nh);SPIEL.kopf(p,0,(mine?-18:-9)-nh);
+    if(p.kr>0)KRI.kopf(p,0,(mine?-18:-9)-nh);SPIEL.kopf(p,0,(mine?-20:-11)-nh);
     if(p.sr>=3&&!p.down)AU.schild(AU.dx(p),-7-nh,p.sr);if(MITTE.an(p))MITTE.zeichen(-AU.dx(p),-8-nh);
     if(mine&&!p.down)txt(String(Math.ceil(Math.max(0,p.hp))),0,-9,6,p.hp/p.maxhp<=.35?'#ff9a8a':'#ffffff','center','#02101c');
     ctx.restore()}}
@@ -542,16 +557,19 @@ const A3D=(()=>{
   // Probelaeufe: jedes Netz einmal einzeln in den unsichtbaren Canvas zeichnen (laedt Formen hoch, legt die Schattenkarte an).
   // Nur wenn ein Netz mit neuem Shader wirklich bremst, endet das Bild danach, alles andere laeuft im Zeitfenster
   const vis0=new Map(warm.map(o=>[o,o.visible])),N=neu.length;let i=0;
-  for(const o of neu.concat(alt)){const p=pr.includes(o),t1=performance.now();if(p)scene3.add(o);for(const w of warm)w.visible=w===o;try{R.render(scene3,cam3)}finally{for(const w of warm)w.visible=vis0.get(w);if(p)scene3.remove(o)}
+  for(const o of neu.concat(alt)){const p=pr.includes(o),t1=performance.now(),fc=o.frustumCulled;o.frustumCulled=false;if(p)scene3.add(o);for(const w of warm)w.visible=w===o;try{R.render(scene3,cam3)}finally{for(const w of warm)w.visible=vis0.get(w);if(p)scene3.remove(o);o.frustumCulled=fc}
    i++;ld.w=.8+.15*i/(N+alt.length);yield i<=N&&performance.now()-t1>5?-1:ld.w}
   frame3(V,true);ld.w=.98;yield -1;camInit=false}
  function kill0(){const l=ld;kill();ld=l}   // Grafik-Stufe gewechselt: Renderer neu, der Aufbau laeuft weiter
  // Ladebild: Kartenname, Grundriss, der sich mit dem Fortschritt fuellt, und Balken
- let gr=null,grK='';
- function grundriss(V){const M=K3D.M&&K3D.M.i===(V.map3d|0)?K3D.M:K3D.use(V.map3d|0),P=AP[clamp(V.world|0,0,3)],k=M.id+V.world;if(k===grK)return gr;grK=k;gr=document.createElement('canvas');gr.width=M.nx*6;gr.height=M.ny*6;const c=gr.getContext('2d');
+ // Auch fuer die Kartenwahl in der Wartelobby (A3D.plan): Nummer der Karte, Welt. Je Karte nur einmal gemalt
+ const GR=new Map();
+ function plan(nr,welt){const k=nr+'|'+welt;let g=GR.get(k);if(g)return g;const M=K3D.daten(nr),P=AP[clamp(welt|0,0,3)];g=document.createElement('canvas');g.width=M.nx*6;g.height=M.ny*6;const c=g.getContext('2d');
   for(let y=0;y<M.ny;y++)for(let x=0;x<M.nx;x++){const i=y*M.nx+x,l=M.lv[i],rp=M.rp[i],h=(x,y)=>x<0||y<0||x>=M.nx||y>=M.ny?-1:M.lv[y*M.nx+x];c.fillStyle=M.sol[i]?shade(P.w,.35):rp>=0?((M.ramps[rp].dir==='e'||M.ramps[rp].dir==='w'?x:y)%2?P.tr:shade(P.tr,-.3)):shade(P.t[(x>>2)+(y>>2)&1],l*.16-.04);c.fillRect(x*6,y*6,6,6);
    if(rp<0&&h(x,y+1)<l){c.fillStyle=P.wd;c.fillRect(x*6,y*6+4,6,2)}if(rp<0&&h(x,y-1)<l){c.fillStyle=shade(P.w,.2);c.fillRect(x*6,y*6,6,1)}}
-  return gr}
+  c.fillStyle='#3f9a58';for(const b of M.bush)c.fillRect(b.x0*.3,b.y0*.375,(b.x1-b.x0)*.3,(b.y1-b.y0)*.375);
+  c.fillStyle='#d09a48';for(const[x,y]of M.crates)c.fillRect(x*.3-3,y*.375-3,6,6);GR.set(k,g);return g}
+ const grundriss=V=>plan(V.map3d|0,V.world|0);A.plan=plan;
  // Einen Schritt weiterbauen. true = fertig, das naechste Bild darf gezeigt werden
  let gV=null,gQ=0;const guete=V=>{if(V!==gV||!K3D.auto()){gV=V;gQ=K3D.quality()}return gQ};   // die Automatik stellt nie mitten in der Runde um
  function laden(V){const q=guete(V),now=performance.now();if(!ld||ld.V!==V||ld.q!==q)ld={V,q,u:0,w:0,g:null,ok:false,t0:now,z:0,zl:now};hook();if(ld.ok)return true;
@@ -562,7 +580,7 @@ const A3D=(()=>{
 
  // ---------------------------------------------------------- EINHAENGEN: drawArena von aussen umwickeln
  const draw2D=drawArena;
- drawArena=function(){const V=Wv;if(!V||!V.v3){if(A.on||ld)release();return draw2D()}
+ drawArena=function(){const V=Wv;if(!V||!V.v3||V.flach){if(A.on||ld)release();return draw2D()}
   if(st===0)A.preload();if(spaet&&V.phase==='intro'&&V.pt<5){spaet=false;st=2;A.ok=true}
   if(st===-1||verl){if(A.on||ld)release();return draw2D()}   // ohne WebGL still im 2D-Bild weiter
   try{
@@ -577,7 +595,7 @@ const A3D=(()=>{
    drawLade3D(V,ld.u,grundriss(V),ACC[clamp(V.world|0,0,3)])}
   catch(e){console.error('3D-Darstellung abgebrochen',e);st=-1;A.ok=false;try{kill()}catch(e2){}return draw2D()}};
  // Ohne Netz wartet das Intro, solange nur das Ladebild zu sehen ist. Danach bleiben noch 1,5 Sekunden bis zum Kampf.
- const step0=stepArena;stepArena=function(){const V=Wv,h=V.v3&&V.phase==='intro'&&NET.role==='none'&&st!==-1&&!A.on&&!A.lost;step0();if(h&&Wv===V&&V.phase==='intro'&&V.pt>40)V.pt=40};
+ const step0=stepArena;stepArena=function(){const V=Wv,h=V.v3&&!V.flach&&V.phase==='intro'&&NET.role==='none'&&st!==-1&&!A.on&&!A.lost;step0();if(h&&Wv===V&&V.phase==='intro'&&V.pt>40)V.pt=40};
  return A})();
 
 // ---------------------------------------------------------- TESTHILFE (nur mit ?v3test=0..3)

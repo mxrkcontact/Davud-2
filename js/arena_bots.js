@@ -37,7 +37,7 @@
   const lv=S(B.lv),fern=AH.fern(p.ci),n=p.amo??3;
   if(!(p.cd>0)&&m.isHero&&Z()<.045*lv){const F=AH.form(p,'special'),z=SP[p.ci](p,m,bd,F);if(z){richte(p,o,A,'special',z,z.fest);return}}
   // Die letzte Ladung spart er sich eher auf; Lyra schiesst lieber von nah
-  if(n>=1&&bd<reach&&Z()<(p.kt>0?.3:S(B.feuer)*(n>=3?1.5:n<2&&m.hp>m.maxhp*.3?.5:1)*(p.ci===6&&bd>65?.35:1))){if(m.isHero)richte(p,o,A,'light',m);else o.light=true;return}
+  if(n>=1&&bd<reach&&Z()<(p.kt>0?.3:S(B.feuer)*(n>=3?1.5:n<2&&m.hp>m.maxhp*.3?.5:1)*(p.ci===6&&bd>65?.35:1))){if(m.isHero)richte(p,o,A,'light',m);else if(m.isCrate&&Wv.am==='ffa')richte(p,o,A,'light',m,1);else o.light=true;return}
   if(p.dcd>0||!m.isHero)return;
   if(!fern&&lauf&&bd>70&&bd<150&&Z()<.012*lv)o.dash=true;
   else if(fern&&bd<52&&Z()<.03*lv){const z=weg(p,m),x=z.x-p.x,y=z.y-p.y;if(geht(p,p.x+x*.35,p.y+y*.35)){o.dash=true;o.zx=x/140;o.zy=y/112}}};

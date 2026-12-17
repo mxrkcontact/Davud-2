@@ -33,34 +33,31 @@ function drawJoining(){const J=joinStand();saalGrund(.5);titel('RAUM BEITRETEN',
  else{txt('Das dauert nur ein paar Sekunden.',W/2,176,8,'#d8e8ee','center');txt('Klappt es nicht: VPN ausschalten.',W/2,192,8,'#a8c4d0','center');btn(W/2-60,222,120,22,'ABBRECHEN',false);djZeile(W/2-200,254)}}
 
 // ---------------------------------------------------------- LOBBY-BUEHNE: alle, die schon gewaehlt haben
-const sechs=()=>sel.gm==='arena',PLY=190,PLH=56;   // drei Plaetze nebeneinander, im 3 gegen 3 sechs. Oben steht der Held, unten sein Schild
-const PLATZ=s=>{const n=sechs()?6:3,e=Math.min(OX,48),w=Math.min(150,(468+2*e-(n-1)*4)/n),x=W/2-(n*w+(n-1)*4)/2+s*(w+4);return[x,PLY,w,PLH]};
-const TEILB=s=>{const[x,y,w]=PLATZ(s);return[x+3,y+33,w-6,21]},TEAMB=TEILB,teamKnopf=()=>sechs()&&AMODES[sel.am].k!=='ffa';   // freier Platz: teilen. Eigener Platz im 3 gegen 3: Team wechseln, auch wenn man schon bereit ist
+const PLY=190,PLH=56;   // Wellen und Duell online: drei Plaetze nebeneinander, oben der Held, unten sein Schild. 3 gegen 3 und Showdown: wartelobby.js
+const PLATZ=s=>{const n=3,e=Math.min(OX,48),w=Math.min(150,(468+2*e-(n-1)*4)/n),x=W/2-(n*w+(n-1)*4)/2+s*(w+4);return[x,PLY,w,PLH]};
+const TEILB=s=>{const[x,y,w]=PLATZ(s);return[x+3,y+33,w-6,21]};   // freier Platz: teilen
 const freieSlots=()=>sel.ctrl==='online'?lobbySlots().filter(s=>s&&!sel.present[s]):[];
-function buehneText(){const host=NET.role==='host',da=PLAETZE.filter(s=>sel.present[s]),voll=zuVoll(),off=da.filter(s=>!sel.lock[s]),n=da.length;
+function buehneText(){const host=NET.role==='host',da=PLAETZE.filter(s=>sel.present[s]),off=da.filter(s=>!sel.lock[s]),n=da.length;
  if(off.length)return['WARTE AUF '+NAME.reihe(off),off.includes(mySlot())?'Waehle deinen Helden und tippe BEREIT.':off.length>1?'Sie waehlen noch ihren Helden.':'Dieser Spieler waehlt noch seinen Helden.',0];
  if(sel.gm==='duel'&&n<2)return['WARTE AUF EINEN GEGNER','Teile den Code '+NET.code+' oder schick den Link.',0];
- if(sel.gm==='duel'&&n>2)return['DUELL GEHT NUR ZU ZWEIT',host?'Waehle unten einen anderen Modus.':'Der Host muss den Modus wechseln.',0];
- if(voll>=0)return['TEAM '+TNM[voll]+' HAT MEHR ALS 3 SPIELER','Einer muss das Team wechseln: Knopf auf der eigenen Karte.',0];
- if(host&&sechs())return n<6?['DU KANNST STARTEN','Noch '+(6-n)+(n===5?' Platz frei, dort spielt ein Bot.':' Plaetze frei, dort spielen Bots.'),1]:['ALLE BEREIT: TIPPE START','Danach waehlst du die Karte.',1];
+ if(sel.gm==='duel'&&n>2)return['DUELL GEHT NUR ZU ZWEIT',host?'Waehle unten ein anderes Spiel.':'Der Host muss das Spiel wechseln.',0];
  if(host)return n<3?['DU KANNST STARTEN','Oder warte: noch '+(3-n)+(n===2?' Platz frei.':' Plaetze frei.'),1]:['ALLE BEREIT: TIPPE START','Danach waehlst du die Karte.',1];
  return['ALLE BEREIT: DER HOST STARTET','Du musst nichts tun.',1]}
 // Welche Helden auf der 3D-Buehne stehen (SEL3 in lobby.js). reihe(L,Groesse,Boden)
-function buehneHelden(reihe){if(sel.ctrl==='online'){const ffa=!teamKnopf();return reihe(PLAETZE.filter(s=>s<(sechs()?6:3)&&sel.present[s]).map(s=>{const[x,,w]=PLATZ(s),lo=sel.lock[s];return{id:'p'+s,ci:sel.c[s],x:x+w/2,al:lo?1:.5,lo:lo?sel.lt[s]||0:null,c:ffa?PCOL[s]:TCOL[sel.tm[s]]}}),sechs()?1.5:1.6,184)}
+function buehneHelden(reihe){if(WARTE.an())return WARTE.helden(reihe);if(sel.ctrl==='online'){return reihe(PLAETZE.filter(s=>s<3&&sel.present[s]).map(s=>{const[x,,w]=PLATZ(s),lo=sel.lock[s];return{id:'p'+s,ci:sel.c[s],x:x+w/2,al:lo?1:.5,lo:lo?sel.lt[s]||0:null,c:PCOL[s]}}),1.6,184)}
  const S=lobbySlots();if(S.length===1)return reihe([{id:'ich',ci:sel.c[0],x:W/2,lo:sel.lt[0]||0,c:PCOL[0]}],2.3,232);
  return reihe(S.filter(s=>sel.lock[s]).map(s=>({id:s?'p1':'ich',ci:sel.c[s],x:W/2+(s?104:-104),a:s?Math.PI-.75:.75,lo:sel.lt[s]||0,c:PCOL[s]})),2.05,230)}
 // Schild unter dem Helden: Name, Held, Stand und der eigene Knopf
-function platzSchild(s,pu){const[x,y,w,h]=PLATZ(s),cx=x+w/2,da=sel.present[s],lo=sel.lock[s],ffa=!teamKnopf(),eng=sechs(),c=eng&&!ffa?TCOL[sel.tm[s]]:PCOL[s];
+function platzSchild(s,pu){const[x,y,w,h]=PLATZ(s),cx=x+w/2,da=sel.present[s],lo=sel.lock[s],c=PCOL[s];
  if(!da){ST.tafel(x,y,w,h,{c:'#33505e',bg:'rgba(4,10,18,.74)'});ctx.save();ctx.globalAlpha=.22+.12*pu;circ(ctx,cx,134,8,'#9fe8ff');ctx.fillStyle='#9fe8ff';ctx.beginPath();ctx.arc(cx,166,18,Math.PI,0);ctx.fill();ctx.restore();
-  ANZ.zeile('PLATZ '+(s+1)+' FREI',cx,y+6,w-6,'#c4e4f0');ANZ.zeile(eng?'sonst ein Bot':'CODE '+NET.code,cx,y+19,w-6,eng?'#8aa4b0':'#fff2c0');ST.knopf(...TEILB(s),'TEILEN',{art:'an',g:8});return}
- const ci=sel.c[s];if(!SEL3.da){const gy=184;ctx.save();ctx.beginPath();ctx.rect(x,88,w,102);ctx.clip();ell(ctx,cx,gy+1,eng?20:34,5,lo?'rgba(255,215,120,.22)':'rgba(0,0,0,.4)');if(lo)drawWaitChar(ci,cx-4,gy,tick-(sel.lt[s]||0),passK(ci,eng?58:70,1.15));else figur(ci,cx,gy,1,eng?58:70,{alpha:.45});ctx.restore()}
+  ANZ.zeile('PLATZ '+(s+1)+' FREI',cx,y+6,w-6,'#c4e4f0');ANZ.zeile('CODE '+NET.code,cx,y+19,w-6,'#fff2c0');ST.knopf(...TEILB(s),'TEILEN',{art:'an',g:8});return}
+ const ci=sel.c[s];if(!SEL3.da){const gy=184;ctx.save();ctx.beginPath();ctx.rect(x,88,w,102);ctx.clip();ell(ctx,cx,gy+1,34,5,lo?'rgba(255,215,120,.22)':'rgba(0,0,0,.4)');if(lo)drawWaitChar(ci,cx-4,gy,tick-(sel.lt[s]||0),passK(ci,70,1.15));else figur(ci,cx,gy,1,70,{alpha:.45});ctx.restore()}
  ST.tafel(x,y,w,h,{c,bg:'rgba(5,13,23,.86)',lw:s===mySlot()?2:1.2});{const du=s===mySlot();if(!s||du)ST.marke(s?'DU':du?'DU - HOST':'HOST',cx,y-11,{al:'center',g:6,c:GOLDF})}
  ANZ.zeile(slotLabel(s),cx,y+4,w-6,PCOL[s]);ANZ.zeile(CHARS[ci].short,cx,y+14,w-6,'#ffffff');ANZ.zeile(lo?'BEREIT':'WAEHLT',cx,y+24,w-6,lo?'#7dff9a':tick%40<28?'#ffd060':'#a88a40');
- if(eng){if(ffa)ANZ.zeile('KEIN TEAM',cx,y+41,w-6,'#8aa4b0');else if(s===mySlot()){ST.form(...TEAMB(s),{});ANZ.zeile(TNM[sel.tm[s]]+' <>',cx,y+38.5,w-12,c)}else ANZ.zeile('TEAM '+TNM[sel.tm[s]],cx,y+41,w-6,c)}
- else if(sel.gm==='waves')ANZ.zeile(recTxt(recFor(s,sel.diff)),cx,y+41,w-6,'#e0b860');else if(sel.evoOn)ANZ.zeile(sel.es[s]?'FORM '+EVB.lab[sel.es[s]]:'NORMALE FORM',cx,y+41,w-6,'#c080ff')}
+ if(sel.gm==='waves')ANZ.zeile(recTxt(recFor(s,sel.diff)),cx,y+41,w-6,'#e0b860');else if(sel.evoOn)ANZ.zeile(sel.es[s]?'FORM '+EVB.lab[sel.es[s]]:'NORMALE FORM',cx,y+41,w-6,'#c080ff')}
 function drawStage(){if(sel.ctrl!=='online')return drawAufmarsch();const[t,u,ok]=buehneText(),pu=.5+.5*Math.sin(tick*.1);
  ST.tafel(W/2-180,61,360,26,{c:ok?'#4fc878':'#b08a3a',bg:ok?`rgba(18,64,36,${.8+.1*pu})`:`rgba(54,38,12,${.8+.1*pu})`});ANZ.zeile(t,W/2,65,350,ok?'#a8ffc0':'#ffe9a0');ANZ.zeile(u,W/2,76,350,'#ffffff');
- for(const s of PLAETZE)if(s<(sechs()?6:3))platzSchild(s,pu)}
+ for(const s of PLAETZE)if(s<3)platzSchild(s,pu)}
 // "Gleich geht es los" (solo, Bots, CPU, zu zweit am Geraet): der Held jubelt, im Duell stehen sich zwei gegenueber
 function drawAufmarsch(){const gy=230,S=lobbySlots(),solo=S.length===1,voll=S.every(s=>sel.lock[s]);
  S.forEach(s=>{const f=s?-1:1,X=solo?W/2:W/2+(s?104:-104),lo=sel.lock[s],ci=sel.c[s];if(SEL3.da&&lo)return;const k=passK(ci,solo?108:92,1.9);ell(ctx,X,gy+1,44,7,'rgba(0,0,0,.4)');if(!lo){drawFighter(ctx,CHARS[ci],X,gy,f,poseOf({act:'idle',at:tick,ground:true,ci}),k,{alpha:.5});return}ctx.save();ctx.translate(X,0);ctx.scale(f,1);drawWaitChar(ci,0,gy,tick-(sel.lt[s]||0),k);ctx.restore()});
@@ -72,7 +69,7 @@ function drawAufmarsch(){const gy=230,S=lobbySlots(),solo=S.length===1,voll=S.ev
 let ladeT=-9;   // zuletzt gemalt: solange bleiben die Daumenknoepfe weg (schluss.js)
 function drawLade3D(V,u,G,acc){ladeT=tick;const MP=K3D.MAPS[V.map3d|0]||K3D.MAPS[0],me=V.P[mySlot()]||V.P[0],wen=V.P.find(p=>p&&p!==me&&(V.am==='ffa'||p.team!==me.team));weltBild(V.world,.74);
  ST.gross(MP.n,W/2,28,16);txt(MP.d,W/2,50,8,'#d8e8ee','center');
- const w=140,h=w*G.height/G.width,x=W/2-w/2,y=64,f=Math.round(G.height*u)/G.height;tafel(x-5,y-5,w+10,h+10,{c:acc});ctx.save();ctx.globalAlpha=.16;ctx.drawImage(G,x,y,w,h);ctx.globalAlpha=1;
+ const w=Math.min(140,104*G.width/G.height),h=w*G.height/G.width,x=W/2-w/2,y=64,f=Math.round(G.height*u)/G.height;tafel(x-5,y-5,w+10,h+10,{c:acc});ctx.save();ctx.globalAlpha=.16;ctx.drawImage(G,x,y,w,h);ctx.globalAlpha=1;
  if(f>0){ctx.drawImage(G,0,G.height*(1-f),G.width,G.height*f,x,y+h*(1-f),w,h*f);if(f<1){ctx.fillStyle=acc;ctx.fillRect(x-4,y+h*(1-f)-.5,w+8,1)}}ctx.restore();
  const gy=170,dx=152+OX*.3,LB=ci=>['lauf','ganz'].find(a=>B3D.foto(ci,a)),drei=[me,wen].every(p=>!p||LB(p.ci));for(const[p,sd]of[[me,-1],[wen,1]]){if(!p)continue;const X=W/2+sd*dx;ell(ctx,X,gy+1,30,5,'rgba(0,0,0,.45)');if(drei)B3D.bild(p.ci,LB(p.ci),X,gy-Math.abs(Math.sin(tick*.16+sd))*3,70,-sd);else figur(p.ci,X,gy,-sd,66,{p:laufPose(p.ci,sd*12)});txt(CHARS[p.ci].short,X,gy+8,8,arCol(p),'center');
   for(let i=0;i<4;i++){const q=((tick*2+i*23)%90)/90;ctx.fillStyle=`rgba(255,255,255,${.25*(1-q)})`;ctx.fillRect(X+sd*(8+q*46),gy-3-i*4,9,1)}}
@@ -99,14 +96,15 @@ function drawKO(V,me){const ges=REGEL.rsp,q=clamp(me.rsp/ges,0,1),t=ges-me.rsp,w
 
 // ---------------------------------------------------------- 3 GEGEN 3: ERGEBNIS
 function arOver(){const V=Wv,me=V.P[mySlot()],ffa=V.am==='ffa',un=V.win===-2,drei=SCHLUSS.arena(V);
- const t=un?'UNENTSCHIEDEN':ffa?(V.P[V.win]===me?'DU GEWINNST!':arName(V.P[V.win])+' GEWINNT!'):'TEAM '+TNM[V.win]+' GEWINNT!',c=un?GOLDF:ffa?FFAC[V.win]:TCOL[V.win],won=me&&(ffa?V.win===me.slot:V.win===me.team);
- ST.gross(un?'UNENTSCHIEDEN':won?'SIEG!':'NIEDERLAGE',W/2,18,EHRUNG.offen(V)?24:16,un?GOLDF:won?'#ffe070':'#ff8a8a');if(!un)ANZ.zeile(t,W/2,EHRUNG.offen(V)?46:38,300,c);if(EHRUNG.offen(V))return EHRUNG.karten(V);
- const rows=V.P.filter(Boolean).slice().sort((a,b)=>(ffa?0:a.team-b.team)||b.kills-a.kills),gew=V.P.filter(p=>p&&(un||(ffa?p.slot===V.win:p.team===V.win))).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a))[0];   // wie bei den Auszeichnungen
+ const t=un?'UNENTSCHIEDEN':ffa?(V.P[V.win]===me?'DU GEWINNST!':arName(V.P[V.win])+' GEWINNT!'):'TEAM '+TNM[V.win]+' GEWINNT!',c=un?GOLDF:ffa?arCol(V.P[V.win]):TCOL[V.win],won=me&&(ffa?V.win===me.slot:V.win===me.team);
+ ST.gross(un?'UNENTSCHIEDEN':won?'SIEG!':ffa&&me?'PLATZ '+me.pl+' VON '+V.np:'NIEDERLAGE',W/2,18,EHRUNG.offen(V)?24:16,un?GOLDF:won?'#ffe070':ffa&&me&&me.pl<=5?'#c8e8ff':'#ff8a8a');if(!un)ANZ.zeile(t,W/2,EHRUNG.offen(V)?46:38,300,c);if(EHRUNG.offen(V))return EHRUNG.karten(V);
+ let rows=V.P.filter(Boolean).slice().sort((a,b)=>ffa?a.pl-b.pl:a.team-b.team||b.kills-a.kills);if(ffa){const vor=rows;rows=rows.slice(0,6);if(me&&!rows.includes(me))rows[5]=me}   // SHOWDOWN: die ersten sechs Plaetze, der eigene ist immer dabei
+ const gew=V.P.filter(p=>p&&(un||(ffa?p.slot===V.win:p.team===V.win))).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a))[0];   // wie bei den Auszeichnungen
  // Bester des Siegerteams auf dem Podest
  if(gew){const X=W/2-182-OX*.3,gy=184;if(!drei){ctx.save();ctx.beginPath();ctx.rect(X-60-OX*.2,50,122+OX*.35,145);ctx.clip();SIEGER.zeichne({w:V.world||0,ci:gew.ci,x:X,y:gy,gr:104,t:Math.min(V.pt,9999)});ctx.restore()}ST.marke('SIEGER',X,200,{al:'center',c:GOLDF});ANZ.zeile(arName(gew),X,217,112,arCol(gew));if(!gew.bot)ANZ.zeile(CHARS[gew.ci].short,X,229,112,'#c8dce6','center',6)}
- const x=W/2-118+OX*.15,R=x+350;ST.tafel(x-6,50,362,188,{bg:'rgba(5,13,23,.72)'});txt('SPIELER',x+16,56,8,'#8aa4b0');txt('KILLS',x+146,56,8,'#8aa4b0','center');txt('TODE',x+192,56,8,'#8aa4b0','center');txt('ASSISTS',x+243,56,8,'#8aa4b0','center');txt('SCHADEN',R-6,56,8,'#8aa4b0','right');ctx.fillStyle='#b08a3a';ctx.fillRect(x,66,350,1);
+ const x=W/2-118+OX*.15,R=x+350;ST.tafel(x-6,50,362,188,{bg:'rgba(5,13,23,.72)'});txt('SPIELER',x+16,56,8,'#8aa4b0');txt(ffa?'K.O.':'KILLS',x+146,56,8,'#8aa4b0','center');txt(ffa?'PLATZ':'TODE',x+192,56,8,'#8aa4b0','center');txt(ffa?'LEVEL':'ASSISTS',x+243,56,8,'#8aa4b0','center');txt('SCHADEN',R-6,56,8,'#8aa4b0','right');ctx.fillStyle='#b08a3a';ctx.fillRect(x,66,350,1);
  rows.forEach((p,i)=>{const y=71+i*23;ctx.fillStyle=p===me?'rgba(240,208,128,.24)':'rgba(16,38,54,.8)';ST.rund(x,y,350,21,3);ctx.fill();ctx.fillStyle=arCol(p);ctx.fillRect(x,y+1,3,19);
-  txt(arName(p),x+16,y+2,8,'#ffffff');txt(p.bot?'BOT':CHARS[p.ci].short,x+16,y+12,8,arCol(p));[[p.kills,146,'#ffd040'],[p.deaths,192,'#ff9090'],[p.ast||0,243,'#9fe8ff']].forEach(([v,dx,col])=>txt(String(v),x+dx,y+7,8,col,'center'));txt(fmt(p.dmg),R-6,y+7,8,'#bfe8ff','right')});
+  txt(arName(p),x+16,y+2,8,'#ffffff');txt(p.bot?'BOT':CHARS[p.ci].short,x+16,y+12,8,arCol(p));[[p.kills,146,'#ffd040'],[ffa?p.pl:p.deaths,192,ffa?'#ffffff':'#ff9090'],[ffa?(p.kw|0)+1:p.ast||0,243,ffa?'#8dffb0':'#9fe8ff']].forEach(([v,dx,col])=>txt(String(v),x+dx,y+7,8,col,'center'));txt(fmt(p.dmg),R-6,y+7,8,'#bfe8ff','right')});
  const u=clamp(V.pt/ARENDE,0,1);txt('ZURUECK IN DIE LOBBY IN '+Math.max(1,Math.ceil((ARENDE-V.pt)/60)),W/2,243,8,'#ffffff','center');ST.balken(W/2-110,256,220,5,1-u,GOLDF)}
 
 // ---------------------------------------------------------- WELLEN: ERGEBNIS + MVP

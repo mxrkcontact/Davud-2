@@ -21,7 +21,8 @@ const BUSCH=(()=>{
  const s0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&Wv&&Wv.P&&Wv.P.some(p=>p&&p.hm))o.bm=Wv.P.map(p=>p&&p.hm|0);return s0(o)};
  const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);if(an())Wv.P.forEach((p,i)=>{if(p)p.hm=d.bm?d.bm[i]:0})};
  // ---------------------------------------------------------- BILD
- const weg=p=>!!(p&&p.hm>>mySlot()&1),halb=p=>!!(p&&p.hm&&!weg(p)&&platz(p.x,p.y)>=0);
+ const auge=()=>SPIEL.an('ffa')?(SHOWDOWN.ichW()||{slot:mySlot()}).slot:mySlot();   // wer zuschaut, sieht, was der andere sieht
+ const weg=p=>!!(p&&p.hm>>auge()&1),halb=p=>!!(p&&p.hm&&!weg(p)&&platz(p.x,p.y)>=0);
  // Versteckte Gegner gibt es fuer dieses Bild nicht: weder Figur noch Balken, Name oder Punkt auf der Karte
  function ohne(fn){const L=[];if(an()&&Wv.phase==='fight')for(const p of Wv.P)if(p&&!p.gone&&weg(p)){p.gone=true;L.push(p)}try{return fn()}finally{for(const p of L)p.gone=false}}
  const d0=drawArena;drawArena=function(){const V=Wv;if(!an())return d0();if(A3D.on)return ohne(d0);

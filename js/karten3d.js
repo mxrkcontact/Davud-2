@@ -5,7 +5,7 @@
 //  - y ist gestaucht wie ueberall im Spiel: echte Tiefe = y * K3D.YS (siehe dist() in wellen.js)
 //  - Hoehen (hAt, ht, z) sind in denselben Einheiten wie x. Eine Stufe = K3D.LV. Ein Held ist ca. 46 hoch.
 //  - Raster: Zelle = K3D.CX breit, K3D.CY tief (in echter Tiefe also quadratisch 20 x 20).
-// Jede Welt hat genau eine Karte: Karte i gehoert zu Welt i (Atlantis, Aschenreich, Eiskrone, Totenwald).
+// Karte i gehoert zu Welt i (Atlantis, Aschenreich, Eiskrone, Totenwald). Fuer SHOWDOWN hat jede Welt eine zweite, grosse Karte: karten_showdown.js, Nummer 4 + i.
 // Aktive Karte: K3D.use(i) baut sie, danach liegt sie in K3D.M.
 //  M.id, M.n (Name), M.d (Beschreibung), M.w, M.h (Groesse in Spiel-Einheiten), M.nx, M.ny (Zellen)
 //  M.lv[cy*nx+cx]   ganze Stufe der Zelle (0,1,2). Auf Rampen: die untere Stufe.
@@ -96,6 +96,10 @@ const K3D=(()=>{
   an(){return K.frei||/[?&]3d=1/.test(location.search)},
   // Kartenliste fuer das Menue: [{id,n,d}]
   MAPS:RAW.map(R=>({id:R.id,n:R.n,d:R.d})),
+  // Weitere Karten anhaengen (karten_showdown.js). Nummer der Karte einer Welt, gross = die fuer SHOWDOWN
+  dazu(L){for(const R of L){RAW.push(R);K.MAPS.push({id:R.id,n:R.n,d:R.d})}},karte:(welt,gross)=>cl(welt|0,0,3)+(gross?4:0),
+  // Kartendaten ohne Umschalten (Vorschaubild in der Wartelobby)
+  daten:i=>build(cl(i|0,0,RAW.length-1)),
   // Karte i aktiv schalten (baut sie neu) und zurueckgeben
   use(i){K.M=build(cl(i|0,0,RAW.length-1));return K.M},
   // Zellen-Index zu einer Position (am Rand geklemmt)

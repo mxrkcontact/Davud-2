@@ -98,7 +98,7 @@ const ANFANG=(()=>{
   ctx.save();ctx.globalAlpha=u*.78;ctx.fillStyle='#020810';ctx.fillRect(-OX,0,CW,H);ctx.globalAlpha=u;
   SPIELART.bild(M.k,W/2-M.n.length*8-17,39,10);txt(M.n,W/2,32,16,GOLDF,'center','#3a2a00');ANZ.zeile(M.d,W/2,52,W-30,'#ffffff');ctx.restore();
   const w=70,g=4,y=72,h=122,weg=(1-u)*300;
-  if(ffa){const L=V.P.filter(Boolean),b=L.length*(w+g)-g;POSE191.haken();da3=POSE191.karten(L.map((p,i)=>fenster(p,W/2-b/2+i*(w+g),y+(1-u)*(i%2?260:-260),w,h,1)));L.forEach((p,i)=>karte(V,p,W/2-b/2+i*(w+g),y+(1-u)*(i%2?260:-260),w,h,1));return}
+  if(ffa){const L=V.P.filter(p=>p&&p.slot===mySlot()),b=L.length*(w+g)-g;POSE191.haken();da3=POSE191.karten(L.map((p,i)=>fenster(p,W/2-b/2+i*(w+g),y+(1-u)*(i%2?260:-260),w,h,1)));L.forEach((p,i)=>karte(V,p,W/2-b/2+i*(w+g),y+(1-u)*(i%2?260:-260),w,h,1));ctx.save();ctx.globalAlpha=u;ST.gross('GEGEN '+(V.np-1),W/2,y+h+8,16,'#ff8a7a');ctx.restore();return}
   POSE191.haken();{const A=[];for(const s of[0,1]){const L=V.P.filter(p=>p&&p.team===s),b=3*(w+g)-g;L.forEach((p,i)=>A.push(fenster(p,(s?W/2+14+weg:W/2-14-b-weg)+(3-L.length)*(w+g)/2+i*(w+g),y,w,h,s?-1:1)))}da3=POSE191.karten(A)}
   for(const s of[0,1]){const L=V.P.filter(p=>p&&p.team===s),b=3*(w+g)-g;ctx.save();ctx.translate(s?weg:-weg,0);const x0=s?W/2+14:W/2-14-b,off=(3-L.length)*(w+g)/2;
    ctx.fillStyle=TCOL[s];ctx.fillRect(x0,y-5,b,3);L.forEach((p,i)=>karte(V,p,x0+off+i*(w+g),y,w,h,s?-1:1));const me=V.P[mySlot()];txt('TEAM '+TNM[s]+(me&&me.team===s?' - DEIN TEAM':''),x0+b/2,y+h+6,8,TCOL[s],'center');ctx.restore()}

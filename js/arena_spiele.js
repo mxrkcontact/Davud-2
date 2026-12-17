@@ -37,6 +37,8 @@ const SPIEL=(()=>{
  const bg0=drawArenaBG;drawArenaBG=function(){bg0();const s=S();if(s&&s.boden&&!A3D.on)s.boden(Wv)};
  const d0=drawPickup;drawPickup=function(k){return k.k==='sp'?k.f():d0(k)};
  const a0=drawArena;drawArena=function(){const V=Wv,s=S();if(!s||!s.steht||A3D.on)return a0();const pk=V.pk;V.pk=pk.concat(s.steht(V).map(q=>({k:'sp',x:q.x,y:q.y,f:q.f})));try{a0()}finally{V.pk=pk}};
+ // mini(V,at) zeichnet auf die Minikarte, at(x,y) liefert den Punkt im Bild
+ const mini=at=>{const s=S();if(s&&s.mini)s.mini(Wv,at)};
  const kopf=(p,x,y)=>{const s=S();if(s&&s.kopf&&!p.down)s.kopf(p,x,y)};
  const w0=drawWPlayer;drawWPlayer=function(p){w0(p);if(!A3D.on&&S())kopf(p,p.x,p.y-50*lookC(p.ci,p.evo).scale*AH.BILD-(p.slot===mySlot()?25:17)-ANZ.nh(p)+ANZ.dy(p))};
  // Anzeige: Minikarte bekommt die Punkte der Spielart, in der Pause steht gross, was passiert ist
@@ -56,4 +58,4 @@ const SPIEL=(()=>{
   const q=K.mesh(B,m);if(q){if(art==='klar')q.renderOrder=1.3;if(art==='lack')q.castShadow=K.q>0;G.add(q)}if(art==='lack'&&rand>0){const k=LOOK.kontur(B,0,B.p.length,rand);if(k)G.add(k)}G.userData.m=m;r.g.add(G);return G}
  // Kugel um den Nullpunkt, farbe(Breite 0..1, Laenge 0..1)
  function kugel(B,K,r,farbe,n=14,h=9){const P=(i,j)=>{const a=j/h*Math.PI,b=i/n*6.2832;return[Math.sin(a)*Math.cos(b)*r,Math.cos(a)*r,Math.sin(a)*Math.sin(b)*r]};for(let j=0;j<h;j++)for(let i=0;i<n;i++)K.quad(B,P(i+1,j+1),P(i,j+1),P(i,j),P(i+1,j),farbe((j+.5)/h,(i+.5)/n))}
- return{mb,neu,S,an:k=>!!(Wv&&Wv.arena&&Wv.am===k),lebt,mitte,hAt,weit,pause,frei,aufstellen,verlaengern,bot,ziel,wert,kopf,schild,teil,kugel,YS,hat:i=>{const s=S();return s&&s.hat?s.hat(i):null},schluss:()=>{const s=S();return s&&s.schluss||''}}})();
+ return{mb,neu,S,an:k=>!!(Wv&&Wv.arena&&Wv.am===k),lebt,mitte,hAt,weit,pause,frei,aufstellen,verlaengern,bot,ziel,wert,kopf,mini,schild,teil,kugel,YS,hat:i=>{const s=S();return s&&s.hat?s.hat(i):null},schluss:()=>{const s=S();return s&&s.schluss||''}}})();
