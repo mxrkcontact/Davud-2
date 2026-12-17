@@ -503,7 +503,7 @@ const A3D=(()=>{
  // ---------------------------------------------------------- AUFBAU IN STUECKEN UND LADEBILD
  // Der Aufbau ist ein Generator: je Bild laufen so viele Stuecke, wie in BUD Millisekunden passen, darueber liegt das Ladebild.
  // yield -1 = auf die Grafikkarte warten (in diesem Bild nichts weiter tun), yield 0..1 = Fortschritt
- const BUD=7,GEDULD=15000,sig=(V,q)=>[V.map3d|0,V.world|0,q,V.am].join();
+ const BUD=12,GEDULD=15000,sig=(V,q)=>[V.map3d|0,V.world|0,q,V.am].join();
  // sh = Shader-Vorrat {offen, weg}: die Stellvertreter bleiben bis kill() liegen, damit fertige Shader auch fuers naechste Match da sind
  function* shader(q,pr){const Z=sh={offen:0,weg:[],nach:90},dep=Z.weg,seen=new Set(),B0=mkB(),D0=mkB(1),ab=()=>{Z.offen--},vor=o=>{Z.offen++;R.compileAsync(o,cam3,scene3).then(ab,ab)},all=[];
   if(!scene3.fog)scene3.fog=new T.Fog(0,DIST+260,DIST+1150);   // gehoert zu den Shader-Einstellungen; die Farbe setzt buildWorld
@@ -539,10 +539,10 @@ const A3D=(()=>{
   const warm=[],neu=[],alt=[],da=new Set();scene3.traverse(o=>{if(o.isMesh)warm.push(o)});for(const o of warm.concat(pr)){const k=o.material.uuid;(da.has(k)?alt:neu).push(o);da.add(k)}
   const n0=sh.offen||1,t0=performance.now();while(sh.offen>0&&performance.now()-t0<5000){ld.w=.7+.1*(1-sh.offen/n0);anstoss();yield -1}
   // Probelaeufe: jedes Netz einmal einzeln in den unsichtbaren Canvas zeichnen (laedt Formen hoch, legt die Schattenkarte an).
-  // Netze mit neuem Shader bekommen je ein eigenes Bild, die uebrigen laufen im Zeitfenster
+  // Nur wenn ein Netz mit neuem Shader wirklich bremst, endet das Bild danach, alles andere laeuft im Zeitfenster
   const vis0=new Map(warm.map(o=>[o,o.visible])),N=neu.length;let i=0;
-  for(const o of neu.concat(alt)){const p=pr.includes(o);if(p)scene3.add(o);for(const w of warm)w.visible=w===o;try{R.render(scene3,cam3)}finally{for(const w of warm)w.visible=vis0.get(w);if(p)scene3.remove(o)}
-   i++;ld.w=.8+.15*i/(N+alt.length);yield i<=N?-1:ld.w}
+  for(const o of neu.concat(alt)){const p=pr.includes(o),t1=performance.now();if(p)scene3.add(o);for(const w of warm)w.visible=w===o;try{R.render(scene3,cam3)}finally{for(const w of warm)w.visible=vis0.get(w);if(p)scene3.remove(o)}
+   i++;ld.w=.8+.15*i/(N+alt.length);yield i<=N&&performance.now()-t1>5?-1:ld.w}
   frame3(V,true);ld.w=.98;yield -1;camInit=false}
  function kill0(){const l=ld;kill();ld=l}   // Grafik-Stufe gewechselt: Renderer neu, der Aufbau laeuft weiter
  // Ladebild: Kartenname, Grundriss, der sich mit dem Fortschritt fuellt, und Balken
