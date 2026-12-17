@@ -201,11 +201,11 @@ const H3D=(()=>{
   s.mesh.visible=true;s.mesh.castShadow=qual>0&&o.al>=1;s.mesh.receiveShadow=false;s.sil.visible=!!o.sil;if(o.sil)s.silM.color.set(o.sil);
   s.rnd3.visible=!!o.rand&&o.al>=.5;if(o.rand){s.randM.color.set(o.rand);s.uW.value=(o.rb||1.5)+STRICH*.6}s.uK.value=STRICH*(.5+.5*(o.du??1));s.kon.visible=o.al>=.9;
   s.ring.visible=!!o.ring;if(o.ring){s.ringM.color.set(o.ring);s.ringM.opacity=.9*Math.min(1,o.al+.1);s.ring.position.set(o.x,o.y+.8,o.z)}
-  return{s,k,top:r.top*k}}
+  s.top=r.top*k;return{s,k,top:s.top}}
  // Vorbauen waehrend des Ladebilds (Generator, eine Figur je Stueck). proben = Netze, deren Shader erst im Kampf gebraucht werden
  A.proben=[];
  A.vor=function*(T3,scene3,q,V){T=T3;sc=scene3;qual=q;A.proben=[];let s=null;
-  const eine=(id,key,C,b)=>{if(bad.has(b))return;try{const N=typeof b==='number'&&A.NEU[b];let g=geos.get(key);if(!g){g=N?N.bau(C,q):build(C);geos.set(key,g)}s=slot(id);s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=key;s.mesh.castShadow=q>0}catch(e){bad.add(b);console.error('3D-Figur '+b+' faellt auf die Bildtafel zurueck',e)}};
+  const eine=(id,key,C,b)=>{if(bad.has(b))return;try{const N=A.NEU[b];let g=geos.get(key);if(!g){g=N?N.bau(C,q):build(C);geos.set(key,g)}s=slot(id);s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=key;s.mesh.castShadow=q>0}catch(e){bad.add(b);console.error('3D-Figur '+b+' faellt auf die Bildtafel zurueck',e)}};
   for(const p of V.P)if(p&&!p.gone){eine('h'+p.slot,p.ci+':'+(p.evo?p.evo.join():''),lookC(p.ci,p.evo),p.ci);yield}
   for(const p of V.prin){eine('q'+p.t,'pr'+p.t,PRC[p.t],'pr');yield}
   if(typeof FX3!=='undefined')A.proben0=FX3.proben(T,sc,q);if(s){const m=new T.SkinnedMesh(s.mesh.geometry,s.matT);m.bind(s.sk,new T.Matrix4());A.proben=[m,new T.Mesh(sh.star,sh.bas),new T.Mesh(sh.bub,sh.bubM),...(A.proben0||[])];const N=Object.keys(A.NEU)[0];if(N!==undefined){const n=new T.SkinnedMesh(s.mesh.geometry,A.NEU[N].stoff(s,{al:1,C:CHARS[N],h:{flash:0}},q));n.bind(s.sk,new T.Matrix4());A.proben.push(n)}}};
@@ -223,7 +223,10 @@ const H3D=(()=>{
    return h}catch(e){bad.add(p.ci);console.error('3D-Figur '+p.ci+' faellt auf die Bildtafel zurueck',e);return 0}};
  // Prinzessin: steht zu Hause oder am Boden, wird getragen quer ueber der Schulter gehalten
  A.princess=function(q,x,y,z,a){if(OFF||bad.has('pr'))return 0;
-  try{const C=PRC[q.t],car=q.st==='carried',ps=poseOf(car?{act:'hit',at:tick%12,ground:false,stunMax:12}:{act:'idle',at:tick,ground:true});
+  try{const C=PRC[q.t],car=q.st==='carried';
+   if(A.NEU.pr){const r=car&&pool.get('h'+q.car),h=car?(r&&r.fr>=fr-1&&r.top||46)*.6:0,b=a-1.57;if(car){x-=Math.cos(b)*5;z-=Math.sin(b)*5}else a+=q.t?-1.15:1.15;   // liegt quer im Nacken des Traegers, schaut sonst halb zur Kamera
+    const f=fig('q'+q.t,{h:{ci:'pr',act:'idle',at:0,team:q.t,slot:-9,getr:car,liegt:q.st==='drop'},key:'pr'+q.t,C,x,y:y+h,z,a,k:.9,al:1,flash:false,ring:car?null:'#ffb0d8',sil:'#ffb0d8'});return(car?h+16:f.top)}
+   const ps=poseOf(car?{act:'hit',at:tick%12,ground:false,stunMax:12}:{act:'idle',at:tick,ground:true});
    return fig('q'+q.t,{key:'pr'+q.t,C,p:ps,x,y:y+(car?29:0),z,a,k:.85,al:1,flash:false,ring:car?null:'#ffb0d8',sil:'#ffb0d8'}).top+(car?29:0)}catch(e){bad.add('pr');console.error('3D-Prinzessin faellt auf die Bildtafel zurueck',e);return 0}};
  A.release=function(){if(!T)return;if(typeof FX3!=='undefined')FX3.release();for(const s of pool.values())if(s.neuM)for(const m of s.neuM)m.dispose();for(const s of pool.values()){sc.remove(s.mesh,s.sil,s.rnd3,s.kon,s.ring);for(const k in s.ex)sc.remove(s.ex[k]);s.sk.dispose();for(const m of[s.mat,s.matT,s.silM,s.randM,s.konM,s.ringM])m.dispose()}pool.clear();for(const g of geos.values())g.dispose();geos.clear();
   if(sh){for(const k in sh)sh[k].dispose();sh=null}};

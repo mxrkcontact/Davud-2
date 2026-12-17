@@ -281,14 +281,19 @@
   K(WPN);G(0);dreh([[-18.6,1.1],[22,1.15]],{c:led2,n:7});for(const y of[-3,-1,1])dreh([[y,1.45],[y+1.1,1.45]],{c:led,n:7,auf:1});G(1);dreh([[-20,.2],[-18.4,1.7],[-16.6,1.5]],{c:gold,n:7});dreh([[19.6,1.7],[21,2],[23.6,1.3]],{c:gold,n:8});dreh([[22.6,1.3,.8],[25,3.3,1],[28.4,2.5,.85],[35.4,.05,.05]],{c:C.wg?Q.mixh('#dfe8f4',C.wg,.35):'#dfe8f4',n:4,sh:[.88,1.15]});G(2);for(const z of[-1,1])rohr([[0,24.6,z*1],[0,31.4,z*.5]],[.6,.15],g0,4);G(0);for(const s of[-1,1])orte([0,18.6,s*1.2],rot(0,0,s*.35),()=>dreh([[-6.4,.2,.9,-.6],[-3,.35,1.2],[0,.3,.6]],{c:blau,n:5}));
   W.umhang(cape,ton(cape,.55),C.cape?blau:pelz2)};
  W.neu(4);
+ // Stoffglocke (Robe, Kleid): n Bahnen rund um die Huefte auf ZUS bis ZUS+n-1, jede schwingt fuer sich. f = wie weit sie nach aussen faellt
+ const bahnen=(c,n,f)=>{const{S,tk,dt,setz,Mh,hp,vf,vs}=c;if(!S.rb)S.rb=Array.from({length:n},()=>[0,0,0,0]);for(let i=0;i<n;i++){const q=S.rb[i],a=i*TAU/n,n0=klemm(vf*.16,-.5,.62)-S.v[O.y+1]*.35+.05*sin(tk*.08+i*1.7)-f*cos(a),s0=klemm(vs*.16,-.5,.5)+.05*sin(tk*.07+i*2.3)-f*sin(a),k=.07+.015*(i%3);
+   for(let j=0;j<dt;j++){q[1]+=(n0-q[0])*k;q[1]*=.84;q[0]+=q[1];q[3]+=(s0-q[2])*k;q[3]*=.84;q[2]+=q[3]}setz(ZUS+i,mm(Mh,rot(0,q[0],q[2])),hp)}};
+ // RE = Ringe von oben nach unten [y,rx,rz,Anteil der Bahnen], m Ecken, saum = Zacken der letzten Reihe, falt = Tiefe der Falten, fb(i,j) Farbe je Ecke und Ring
+ const glocke=(n,RE,m,saum,falt,fb)=>{W.neuesTeil();const l=RE.length-1,pt=(i,j)=>{const a=i/m*TAU,q=RE[j],z=j===l?saum[i%saum.length]:0,t=q[3],f=1+falt*cos(i*3.1416)*t,u=((i%m)/m)*n,b=Math.floor(u),x=u-b;return[[cos(a)*q[1]*f,q[0]+z,sin(a)*q[2]*f],[[HIP,1-t],[ZUS+b,t*(1-x)],[ZUS+(b+1)%n,t*x]]]};
+  for(let j=0;j<l;j++)for(let i=0;i<m;i++){const a=pt(i,j),b=pt(i+1,j),c=pt(i+1,j+1),d=pt(i,j+1),k0=fb(i,j),k1=fb(i,j+1);for(const[v,k]of[[a,k0],[b,k0],[c,k1],[a,k0],[c,k1],[d,k1]])W.ecke(v[0],k,null,null,v[1])}};
+
  // ============================================================ 5 MALACHAR: Schaedelkoenig. Schwebt, zerfetzte Robe, Sense, Seelenflamme in der linken Hand
  const BAHN=6;                                                       // Robe: sechs Bahnen rund um die Huefte (ZUS bis ZUS+5), jede schwingt fuer sich
  D[5]={hh:15.4,ta:2.6,ha:11.6,kh:20,sh:[9.2,6.6],bm:6,oa:7,ua:7.4,hw:2.2,os:6.2,us:6.6,kn:2.2,ro:4.6,kl:23,wirf:19,schritt:.0185,zwei:-9,
   tuch:{x:-4.6,y:10.4,b:6.4,w:1.1,l:5.4,d:5.8},zier:{kr:[13.4,5.6,5.4],hs:25,au:[5.6,6.8,2.1],fl:[0,13.6],ho:[0,9.4,4.6],st:[-3,5],pe:0,rue:[-5.4,8,2.6]},
-  zusatz(c){const{S,art,tk,dt,setz,Mh,Mk,hp,ko,wl,vf,vs,s}=c,t=tk-S.ko,tot_=art==='ko'?klemm((t-6)/11,0,1):0;
-   if(!S.rb)S.rb=Array.from({length:BAHN},()=>[0,0,0,0]);
-   for(let i=0;i<BAHN;i++){const q=S.rb[i],a=i*TAU/BAHN,f=tot_*1.05+(S.weit||0),n0=klemm(vf*.16,-.5,.62)-S.v[O.y+1]*.35+.05*sin(tk*.08+i*1.7)-f*cos(a),s0=klemm(vs*.16,-.5,.5)+.05*sin(tk*.07+i*2.3)-f*sin(a),k=.07+.015*(i%3);
-    for(let j=0;j<dt;j++){q[1]+=(n0-q[0])*k;q[1]*=.84;q[0]+=q[1];q[3]+=(s0-q[2])*k;q[3]*=.84;q[2]+=q[3]}setz(ZUS+i,mm(Mh,rot(0,q[0],q[2])),hp)}
+  zusatz(c){const{S,art,tk,dt,setz,Mk,ko,wl,vf,s}=c,t=tk-S.ko,tot_=art==='ko'?klemm((t-6)/11,0,1):0;
+   bahnen(c,BAHN,tot_*1.05+(S.weit||0));
    // Seelenflamme schwebt ueber der linken Hand
    S.ff=S.ff===undefined?1:S.ff+((S.fz??1)-S.ff)*Math.min(1,.28*dt);const g=Math.max(.002,S.ff),w=1+.16*sin(tk*.5+(s.ph||0)),y=rot(0,klemm(-vf*.14,-.5,.5),.16*sin(tk*.31));setz(SHD,[mul(y[0],g),mul(y[1],g*w),mul(y[2],g)],add(wl,[.6,2.6,0]));
    // Der Schaedel sitzt lose: huepft beim Treffer, rollt beim K.o. davon, liegt bei der Niederlage in der eigenen Hand
@@ -322,9 +327,7 @@
    return I}}
  FIG[5]=C=>{const hl=Q.col(C.col),mw=(hl[0]+hl[1]+hl[2])/3,st=farb(hl,klemm(.085/mw,1,3)),hell=farb(st,1.6),tief=farb(st,.5),gr=C.acc,gr2=ton(gr,.45),kn='#efe4c4',kn2='#c2b48c',nacht='#12160f',eis='#6f7890',eis2='#454c60',glut=C.wg||'#3ddc84',g0=farb(Q.col(glut),1.35),cape=C.cape&&C.cape!=='#10140f'?C.cape:'#22382c';
   // Robe: unten zerfetzt. Oben haengt sie an der Huefte, unten an den sechs Bahnen
-  W.neuesTeil();G(0);{const n=W.fein<1?12:24,RE=[[4.4,4.5,5.2,0],[.6,5.2,6,.1],[-4.4,6.3,7.1,.5],[-9,7.9,8.7,.86],[-12.6,9.3,10.1,1]],pt=(i,j)=>{const a=i/n*TAU,r=RE[j],z=j===4?[0,3.4,.8,4.6,-.6,2.4][i%6]:0,f=1+.045*cos(i*3.1416)*r[3],t=r[3],u=((i%n)/n)*BAHN,b=Math.floor(u),x=u-b;return[[cos(a)*r[1]*f,r[0]+z,sin(a)*r[2]*f],[[HIP,1-t],[ZUS+b,t*(1-x)],[ZUS+(b+1)%BAHN,t*x]]]};
-   const mitte=i=>{const d=Math.min(i,n-1-i);return d<(n>12?1:1)},fb=(i,j)=>mitte(i)?farb(Q.col(gr),j<2?.62:.82-.1*j+.1):farb(i%2?st:hell,[.95,1.05,.95,.8,.62][j]);
-   for(let j=0;j<4;j++)for(let i=0;i<n;i++){const a=pt(i,j),b=pt(i+1,j),c=pt(i+1,j+1),d=pt(i,j+1),k0=fb(i,j),k1=fb(i,j+1);for(const[v,k]of[[a,k0],[b,k0],[c,k1],[a,k0],[c,k1],[d,k1]])W.ecke(v[0],k,null,null,v[1])}}
+  G(0);{const n=W.fein<1?12:24;glocke(BAHN,[[4.4,4.5,5.2,0],[.6,5.2,6,.1],[-4.4,6.3,7.1,.5],[-9,7.9,8.7,.86],[-12.6,9.3,10.1,1]],n,[0,3.4,.8,4.6,-.6,2.4],.045,(i,j)=>Math.min(i%n,n-1-i%n)<1?farb(Q.col(gr),j<2?.62:.92-.1*j):farb(i%2?st:hell,[.95,1.05,.95,.8,.62][j]))}
   // Guertel aus Knochen mit Schaedel
   K(HIP);G(0);dreh([[.6,5.7,6.5],[2.6,5.5,6.2]],{c:kn2,n:14,auf:1});for(let i=0;i<8;i++){const a=(i+.5)*TAU/8;if(Math.abs(Math.atan2(sin(a),cos(a)))<.5)continue;rohr([[cos(a)*5.9,3.2,sin(a)*6.6],[cos(a)*6.1,.2,sin(a)*6.9]],[1,.7],kn,4)}orte([6.1,1.8,0],null,()=>tot(kn,0,0,0,2.5));
   // Brust: offene Robe, darunter der Brustkorb
@@ -350,4 +353,37 @@
   klinge([[-2.6,24.8,-1,19.4,.9],[3,28.2,3.4,21.4,1],[9,29,8.6,22.2,.95],[15,26.6,13.6,20.6,.8],[19.8,21.6,17.8,17,.55],[22.6,14,22,13.6,.1]],'#8c97b2',C.wg?Q.mixh('#eef4ff',C.wg,.45):'#eef4ff');G(2);for(const z of[-1.25,1.25])rohr([[1,25,z],[6.6,26.4,z],[12.6,24.8,z*.85]],[.25,.65,.2],g0,4);orte([.6,22,0],null,()=>tot(kn,.8,0,0,2.4));G(1);rohr([[-1.6,23,0],[-5.4,25.4,0],[-8.4,24.4,0]],[1.4,1,.1],eis,5);
   W.umhang(cape,ton(cape,.5),gr)};
  W.neu(5);
+ // ============================================================ PRINZESSIN (Spielart Prinzessin, D.pr). Ballkleid in der Teamfarbe, langer Zopf, Krone. Zu Hause, getragen, am Boden
+ D.pr={hh:12.4,ta:2.2,ha:9.4,kh:18,sh:[7.4,4.7],bm:4.8,oa:5.2,ua:5.4,hw:1.9,os:5,us:5.2,kn:1.9,ro:4,kl:1,schritt:.02,zier:false,fx:false,
+  art:(p,art)=>p.getr?'getragen':p.liegt?'boden':art==='sieg'||art==='verloren'?art:'steh',
+  zusatz(c){const{S,art}=c;bahnen(c,4,art==='boden'?.62:art==='getragen'?.1:0);pendel(c,'zo',c.we(add(c.ko,ap(c.Mk,[-5,2.4,0]))),ZUS+4,3,4.6,{d:.88,weg:c.lieg||art==='boden'?null:vorn(c,6.6,-1)})}};
+ {const m=satz({H:[0,0,0],y:[0,.02,0],c:[0,-.04,0],n:[0,-.22,0],R:[4.6,-4.6,4.2],L:[4.6,-4.6,-4.2],W:[0,1,0],E:[1,0,0],N:[0,0,-1],A:[.4,0,2,0],B:[-.8,0,-2,0],s:[1,0,0]}),I=m({}),
+   WI=m({H:[0,.6,0],y:[0,0,.04],c:[.1,-.08,.06],n:[0,-.3,.1],R:[3,10,8.4],L:[3.4,-5,-5],s:[1.03,0,0]}),KN=m({H:[-1,-4.6,0],y:[0,.14,0],c:[0,.12,0],n:[0,.22,0],R:[3,-4.6,9.4],L:[3,-4.6,-9.4],A:[3.4,0,2.2,0],B:[-6,1,-2.4,.7],s:[.97,0,0]}),
+   GE=m({H:[0,0,0],y:[0,.3,0],c:[0,.42,0],n:[0,-.5,0],R:[8,3,5],L:[8,3,-5],A:[-2,0,2,0],B:[-2,0,-2,0],s:[1,-1.57,0]}),
+   BO=m({H:[-2,-8.6,0],y:[0,-.04,0],c:[0,.1,0],n:[0,-.34,0],R:[3,8.4,8],L:[6,-5,-5.4],A:[6,.6,3,-.4],B:[5,.6,-3.4,-.4],s:[1,0,0]}),
+   JU=m({H:[0,1,0],c:[0,-.14,0],n:[0,-.2,0],R:[7,7.4,1.2],L:[7,7.4,-1.2],s:[1.04,0,0]}),TRA=m({H:[0,-1,0],y:[0,.12,0],c:[0,.34,0],n:[0,.4,0],R:[6.6,4.6,2],L:[6.6,4.6,-2],s:[.97,0,0]});
+  BEW.pr=(art,p,S,w)=>{const t=w.tk,b=sin(t*.06);
+   if(art==='getragen'){const k=sin(t*.42),l=Math.max(0,k),h=Math.max(0,-k);S.dx=-21;return plus(GE,{A:[-9*l,5*l,0,1.2*l],B:[-9*h,5*h,0,1.2*h],R:[3*h,-4*h,0],L:[3*l,-4*l,0],n:[.4*sin(t*.16),0,0],y:[0,0,.06*k],c:[.1*k,0,0]})}   // strampelt und trommelt
+   S.dx=0;
+   if(art==='boden'){const u=sin(t*.26);return plus(BO,{R:[0,.4*u,2.6*u],c:[.04*u,.03*b,.05*u],n:[.2*sin(t*.05),0,.08*u]})}   // sitzt im Kleid und winkt nach Hilfe
+   if(art==='sieg'){const u=(t-S.t0)*.2,h=Math.max(0,sin(u)),k=sin(u*3);return plus(JU,{H:[0,7*h,0],A:[-1*h,7*h,0,.6*h],B:[-2*h,7*h,0,.7*h],R:[0,0,1.8*Math.max(0,k)],L:[0,0,-1.8*Math.max(0,k)],s:[-.07*(1-h),0,0]})}   // huepft und klatscht
+   if(art==='verloren')return plus(spur([[0,I],[14,TRA,weich]],t-S.t0),{c:[0,.05*Math.abs(sin(t*.2)),0],H:[0,-.4*Math.abs(sin(t*.2)),0]});
+   let Z=plus(I,{H:[0,.25*b,.5*sin(t*.03)],y:[.12*sin(t*.03),0,0],n:[.25*sin(t*.017),0,.04*b],R:[0,.2*b,0],L:[0,.2*b,0]});const i=S.idle%360;
+   if(i>90&&i<160){const u=weich(klemm(Math.min((i-90)/12,(160-i)/14),0,1));Z=mi(Z,plus(WI,{R:[0,0,2.8*sin(i*.34)]}),u)}else if(i>240&&i<310)Z=mi(Z,KN,weich(klemm(Math.min((i-240)/20,(310-i)/20),0,1)));return Z}}   // winkt, macht einen Knicks
+ FIG.pr=C=>{const rt=Q.col(C.col)[0]>Q.col(C.col)[2],kl=ton(C.col,1.15),hell=ton(C.col,1.9),tief=ton(C.col,.6),weiss='#fff6f8',rosa='#ff9ac8',haut='#f6c8a4',gold='#f2b01e',gold2='#a8641a',haar=rt?'#a04a20':'#ffe6a8',haar2=rt?'#70300f':'#e8bc68';
+  // Kleid: Glocke mit heller Schuerze und Ruesche
+  G(0);const n=W.fein<1?12:20;glocke(4,[[3.4,3,3.4,0],[.8,4.6,5,.06],[-3,7.4,7.8,.45],[-7.4,9.4,9.8,.85],[-10.4,10.6,11,1]],n,[0,.9],.04,(i,j)=>{const d=Math.min(i%n,n-i%n);return d<=n/10?Q.col(j===4?rosa:weiss):j===4?Q.col(weiss):j===3?farb(i%2?kl:hell,.9):farb(i%2?kl:hell,[.8,1,1.02][j])});
+  K(HIP);G(0);dreh([[1.6,3.9,4.3],[3.6,3.4,3.8]],{c:rosa,n:12,auf:1});for(const s of[-1,1]){dreh([[1,.3,.9,-4.6,s*.8],[3,.8,1.9,-4.8,s*2.4],[4.6,.2,.6,-4.8,s*3.6]],{c:rosa,n:6});dreh([[-5.6,.2,1.2,-6.6,s*2.2],[2,.3,.6,-4.5,s*.5]],{c:rosa,n:5})}
+  // Mieder, Ausschnitt, Brosche
+  K(CH);const RU=[[-1,3,3.4],[2.4,3.5,4.1],[5.4,4.2,5],[7.6,3.6,4.8]];dreh(RU,{c:kl,n:12,sh:[.85,1.15]});dreh([[7.2,3.5,4.7],[8.8,2.3,3],[10.4,1.5,1.6]],{c:haut,n:10});dreh([[6.9,4.1,5.3],[7.9,3.9,5.1]],{c:weiss,n:12,auf:1});streif(y=>profil(RU)(y).map(v=>v+.1),[[-1,0],[6.6,0]],.01,weiss);for(const y of[.6,2.6,4.6])rohr([[profil(RU)(y)[0]+.1,y,-1.3],[profil(RU)(y)[0]+.5,y+.5,0],[profil(RU)(y)[0]+.1,y,1.3]],.38,weiss,4);G(1);kug(4.2,7.4,0,.8,1.1,1.1,gold,{n:8,m:4});G(2);kug(4.8,7.4,0,.5,.6,.6,rosa,{n:6,m:3});
+  // Arme: Puffaermel, lange weisse Handschuhe
+  for(const[a,f,h]of AR){K(a);G(0);kug(0,.4,0,3,2.9,3,hell,{n:10,m:5});dreh([[2.6,2.1],[3.5,2.1]],{c:weiss,n:9,auf:1});dreh([[3,1.35],[5.4,1.2]],{c:haut,n:8});K(f);dreh([[-.9,1.7],[.2,1.75]],{c:rosa,n:8,auf:1});dreh([[-.8,1.4],[2.4,1.4],[5.4,1.15]],{c:weiss,n:8});K(h);kug(0,0,0,1.7,1.7,1.7,weiss,{n:8,m:5})}
+  for(const[t,s,f]of BE){K(t);dreh([[0,1.5],[5,1.3]],{c:haut,n:6});K(s);dreh([[0,1.4],[5,1]],{c:weiss,n:6});stiefel(f,.5,rosa,gold2)}
+  // Kopf: grosse Augen, rote Wangen, volles Haar
+  K(HD);G(0);kug(.5,5,0,5,5.2,5,haut,{n:14,m:8});kug(5.4,4.2,0,.6,.5,.6,ton(haut,.92),{n:6,m:3});for(const s of[-1,1]){kug(4.6,5.6,s*2.1,.9,1.55,1.15,'#ffffff',{n:8,m:5});kug(5.2,5.5,s*2,.55,1.2,.85,rt?'#2a7a4a':'#2a5ac0',{n:7,m:4});kug(5.6,5.4,s*1.95,.3,.7,.5,'#14101a',{n:6,m:3});kug(5.75,6,s*1.75,.2,.3,.25,'#ffffff',{n:4,m:2});rohr([[5.2,7,s*.9],[5.05,7.4,s*2.2],[4.1,6.9,s*3.5]],[.3,.45,.15],haar2,4);kug(4.6,3.4,s*3,.5,.6,.9,'#ff9a9a',{n:6,m:3})}rohr([[5.05,2.5,-1],[5.35,2.1,0],[5.05,2.5,1]],[.2,.42,.2],'#d8324a',5);
+  kug(-1.3,6.4,0,5.7,5.8,6,haar,{n:14,m:8});for(const s of[-1,1]){dreh([[-3.4,.2,.2,1.4,s*5.4],[-1,1.3,1.3,1.6,s*5.6],[2.6,1.7,1.6,.8,s*5.2],[7,1.6,1.4,1.6,s*4.2]],{c:haar,n:7});rohr([[2.4,10.6,s*.2],[4,9.9,s*2.2],[3.2,8,s*4.6],[1.4,5.6,s*5.5]],[1.3,1.2,1.2,.4],haar,6);G(1);kug(1.4,-3.9,s*5.4,.7,.9,.7,gold,{n:6,m:3});G(0)}
+  // Krone
+  G(0);dreh([[9.8,4.5,4.7],[10.6,4.7,4.9]],{c:rosa,n:14,auf:1});G(1);dreh([[10.4,4.4,4.6],[12,4.7,4.9]],{c:gold,n:14,auf:1});dreh([[11.8,4.1,4.3],[10.2,4,4.1]],{c:gold2,n:14,auf:1});for(let i=0;i<6;i++){const a=i*TAU/6,c=cos(a),d=sin(a);G(1);rohr([[c*4.4,11.4,d*4.6],[c*5,i?14.6:16.2,d*5.2]],[1.4,.15],gold,5);kug(c*5,i?14.8:16.4,d*5.2,.65,.65,.65,gold,{n:6,m:3});G(2);kug(c*4.8,11,d*5,.4,.7,.7,i%2?'#8af0ff':'#ff7ab8',{n:6,m:3})}
+  for(let i=0;i<3;i++){K(ZUS+4+i);G(0);dreh([[-.6,1.5,1.7],[1.6,2.6-i*.3,2.9-i*.3],[3.8,2.2-i*.3,2.4-i*.3],[5,1.2,1.3]],{c:i%2?haar2:haar,n:9});if(i===2){dreh([[4.2,1.5],[5.4,1.5]],{c:rosa,n:8});dreh([[5.2,1.1],[7,1.5],[9.4,.1]],{c:haar,n:7})}}};
+ W.neu('pr');
 })();

@@ -146,7 +146,7 @@ const H3N=(()=>{
     for(const[b0,sg]of[[ZUS+6,1],[ZUS+7,-1]]){const Y=nrm(ap(Mc,[-.5-.9*S.fw,Math.sin(w),sg*Math.cos(w)*(1-.5*S.fw)])),X=quer(ap(Mc,[-.2,-1,sg*.25]),Y);setz(b0,[X,Y,crs(X,Y)],add(cb,ap(Mc,[V[0],V[1],sg*V[2]])))}}
    // Leuchten der Waffe und Haken fuer die Effekte
    const lad=art==='ult'?klemm(p.at/10,0,1)*2.2:art==='light'?.5:art==='sturm'?1.2:0;s.uGl&&(s.uGl.value=1+lad+.12*Math.sin(tk*.1));S.t=tk;s.spitze=we(add(wr,mul(Yw,B.kl)));s.griff=we(wr);s.schild=we(add(wl,mul(Zs,4)));
-   if(typeof FX3!=='undefined'&&dt>0)FX3.held(p,s,S,art,o);
+   if(typeof FX3!=='undefined'&&dt>0&&B.fx!==false)FX3.held(p,s,S,art,o);
    return{top:Math.max(lieg?16:(ko[1]+B.kh)*sy,16)}}}
 
  // ---------------------------------------------------------- BEWEGUNGEN JE HELD: BEW[ci](art, p, S, {v,vf,vs,tk}) -> flache Pose
