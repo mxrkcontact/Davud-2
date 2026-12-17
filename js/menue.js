@@ -209,7 +209,7 @@ const KACHEL=(()=>{
  return{vor,mal:mal1}})();
 
 function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),u=ease(clamp((tick-mT)/22,0,1));if(tick-mTick>20||tick<mTick)mT=tick;mTick=tick;KACHEL.vor(L);
- const drei=B3D.zeige({welt:w,helden:[{id:'ich',ci:Z.h,a:B3D.blick(Z.h),...menuGeste(Z.h)}],kam:{d:Math.max(268,3.62*B3D.hoch('ich')),hh:33,pitch:.035,sx:240,sy:172}});
+ const drei=B3D.zeige({welt:w,helden:[{id:'ich',ci:Z.h,a:B3D.blick(Z.h),...menuGeste(Z.h)}],kam:{d:Math.max(268,4.15*B3D.hoch('ich')),hh:33,pitch:.035,sx:240,sy:172}});
  if(!drei||B3D.da<1){ctx.save();if(drei)ctx.globalAlpha=1-B3D.da;blende(w,menuSzene);ctx.restore()}
  const b=CW*.42;ST.schleier('l',b,.8);ST.schleier('r',b,.72);ST.schleier('u',70,.7);ST.schleier('o',46,.5);
  // Logo klein oben links

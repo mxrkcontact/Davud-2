@@ -10,7 +10,7 @@ const mySlot=()=>NET.role==='guest'?NET.slot:0;
 const keiner=()=>PLAETZE.map(()=>false);
 function openLobby(ctrl,keep){
  scene='select';G=null;parts=[];texts=[];fxs=[];
- if(keep&&sel&&sel.ctrl===ctrl){sel.lock=keiner();sel.st=0;sel.wsel=false;sel.cpu=0;sel.mine=0;if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});return}
+ if(keep&&sel&&sel.ctrl===ctrl){sel.lock=keiner();sel.st=0;sel.wsel=false;sel.cpu=0;sel.mine=0;sel.desc=sel.c[ctrl==='online'?mySlot():0];if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});return}
  const c=[0,ctrl==='cpu'?5:1,2,3,4,5];
  sel={ctrl,gm:ctrl==='bots'?'arena':ctrl==='cpu'||ctrl==='local'?'duel':'waves',am:3,tm:[0,1,0,1,0,1],present:PLAETZE.map(s=>!s||s===1&&(ctrl==='cpu'||ctrl==='local')),c,lock:keiner(),pv:c.map(mkPrev),desc:0,st:0,cpu:0,mine:0,diff:1,lt:PLAETZE.map(()=>0),recs:PLAETZE.map(()=>null),ct:0,world:0,rnd:false,wsel:false,tab:-1,tt:0,v3:false,mp:0,evoOn:false,es:PLAETZE.map(()=>0),eb:PLAETZE.map(()=>[0,0,0,0])};
  if(k3an()&&K3D.webgl()&&NET.role!=='guest'){sel.v3=store.get('davud_ar3d')!=='0'}   // die Karte gehoert zur Welt, ein alter Wert in davud_armp zaehlt nicht mehr
@@ -323,7 +323,7 @@ function stepArena3D(side){let ch=0;const D=ar3Rows(),hit=(k,code)=>{const[x,y,w
  if(can&&hit('df','KeyE')){sel.diff=(sel.diff+1)%3;ch=1}
  if(D&&can&&hit('v3','KeyV')){if(!sel.v3&&!K3D.webgl())say('3D geht auf diesem Geraet nicht');else{sel.v3=!sel.v3;store.set('davud_ar3d',sel.v3?'1':'0');ch=1}}
  if(D&&can&&hit('mp','KeyK')){const i=((sel.rnd?4:sel.world)+1)%5;sel.rnd=i===4;if(i<4)sel.world=i;ch=1}
- if(D&&sel.v3&&hit('gq','KeyG')){K3D.setQuality(K3D.quality()?0:1);sfx('tick')}
+ if(D&&sel.v3&&hit('gq','KeyG')){if(K3D.grafikWeiter)K3D.grafikWeiter();else K3D.setQuality(K3D.quality()?0:1);sfx('tick')}
  if(ch){sfx('tick');broadcastLobby()}}
 function stepArenaPick(side){if(sel.gm!=='arena')return;if(sel.v3&&!sel.pre3&&typeof A3D!=='undefined'&&A3D.preload){sel.pre3=1;A3D.preload()}
  if(sel.lock[side]||sel.wsel)return;stepArena3D(side)}
@@ -333,7 +333,7 @@ function drawArenaOpts(side){const D=ar3Rows(),M=AMODES[sel.am],ffa=M.k==='ffa',
  if(ffa)feld('tm','T','TEAM','KEINS','#7a9aaa',false);else feld('tm','T','TEAM',TNM[sel.tm[side]],TCOL[sel.tm[side]],true);
  feld('df','E','BOTS',DIFF[sel.diff].n,DIFF[sel.diff].c,can);if(!D)return;
  feld('v3','V','ANSICHT',sel.v3?'3D':'2D',sel.v3?'#7dff9a':'#fff',can);
- feld('mp','K','KARTE',sel.rnd?'ZUFALL':sel.v3?K3D.MAPS[sel.world].n:WORLDS[sel.world].n,'#f0d080',can);if(sel.v3)feld('gq','G','GRAFIK',q?'HOCH':'NIEDRIG','#9fe8ff',true)}
+ feld('mp','K','KARTE',sel.rnd?'ZUFALL':sel.v3?K3D.MAPS[sel.world].n:WORLDS[sel.world].n,'#f0d080',can);if(sel.v3)feld('gq','G','GRAFIK',K3D.grafikName?K3D.grafikName():q?'HOCH':'NIEDRIG','#9fe8ff',true)}
 // ---------------------------------------------------------- GROSSER HELD, dahinter seine Bestie
 // Die Bestie wird auf eine eigene Flaeche gemalt und nur jedes zweite Bild erneuert. Sie macht die Schlaege des Helden mit (beastTarget)
 const BUEHNE=(()=>{const BW=290,BH=190,FX=120,FY=176,B={cv:null,ci:-1,t:-9,st:{l:0,j:0,r:0,d:0,br:0,air:0},eye:[0,0],k:1};
@@ -355,7 +355,7 @@ function drawDetail(ci,side){const C=CHARS[ci],p=sel.dpv,col=PCOL[side],x=RX,R=R
  const EW=evoWidget(ci,side),AE=AEVO.an(),PC=EW?lookC(ci,evoArr(side)):AE?lookC(ci,AEVO.arr(side)):C;
  if(!SEL3.da){const V=vorfuehr(ci);if(V.k&&!attPlatz()){const s=1.12;ctx.fillStyle='rgba(2,16,28,.6)';ctx.fillRect(x0,62,x1-x0,184);ctx.save();ctx.beginPath();ctx.rect(x0,78,x1-x0,168);ctx.clip();ctx.translate(M-82*s,224);ctx.scale(s,s);DEMO.zeichne(ci,V.k,V.t,PC);ctx.restore()}
   else if(p)BUEHNE.zeichne(ci,PC,p,side,x0,x1)}
- if(lobbySlots().length>1)ST.marke(slotLabel(side),M,64,{al:'center',c:col,rand:col});
+ if(lobbySlots().length>1)ST.marke(slotLabel(side),M,SEL3.da?231:64,{al:'center',c:col,rand:col});
  if(EW&&sel.tab>=0&&SEL3.da)film(ci,vorfuehr(ci),Math.max(x0+4,M-84),186,168,56);
  ST.tafel(x-6,62,R-x+12,184,{bg:'rgba(5,13,23,.84)'});
  const es=EW?sel.es[side]:0,hp=es?Math.round(C.hp*(1+.1*es)):C.hp,hl=String(hp).length*8+16;

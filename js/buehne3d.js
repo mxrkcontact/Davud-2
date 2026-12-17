@@ -136,25 +136,25 @@ const B3D=(()=>{
  const reich=F=>F.f==='faecher'||F.f==='kreis'?Math.min(58,(F.r||F.k)*.82):104;
  A.weite=(ci,k,evo)=>reich(formVon(ci,k,evo));
  function demo(h,k,evo){const ci=h.ci,X=FX3.W,v=DV,ak=k==='a_a'?'light':k==='a_s'?'special':k==='a_u'?'ult':k,F=formVon(ci,k,evo);
-  if(v.k!==k||v.ci!==ci){v.k=k;v.ci=ci;v.t=0;v.P=[]}const dt=tick-v.tk;v.tk=tick;const neu=dt>0;if(neu)v.t+=Math.min(3,dt);v.neu=neu;
-  const a=h.a,c=Math.cos(a),s=Math.sin(a),nah=F.f==='faecher'||F.f==='kreis',D=reich(F),Z=k==='a_a'||k==='light'?96:138,t=v.t%Z,S=16,m=getMove(ci,ak),sp=F.f==='sprung',st=ak==='special'&&(ci===0||ci===11),fb=farbe(ci),n0=S+m.s;
+  if(v.k!==k||v.ci!==ci){v.k=k;v.ci=ci;v.t=0;v.P=[]}const dt=tick-v.tk;v.tk=tick;const neu=dt>0,sch=neu?Math.min(3,dt):0;v.t+=sch;v.neu=neu;
+  const a=h.a,c=Math.cos(a),s=Math.sin(a),nah=F.f==='faecher'||F.f==='kreis',D=reich(F),Z=k==='a_a'||k==='light'?96:138,t=v.t%Z,S=16,m=getMove(ci,ak),sp=F.f==='sprung',st=ak==='special'&&(ci===0||ci===11),fb=farbe(ci),n0=S+m.s,bei=n=>neu&&t>=n&&t-sch<n;   // bei: auch wenn bei wenigen Bildern je Sekunde Schritte uebersprungen werden
   v.D=D;v.X=c*D;v.Z=s*D;const hit=()=>{v.hit=tick;X.stern(v.X,26,v.Z,22,fb[0],10);X.spane(v.X,26,v.Z,9,['#ffffff',fb[0]],2.4)};
   let x=0,z=0,y=0,o={};
   if(st||sp){const n=st?20:22,u=clamp((t-S)/n,0,1),W0=D-(sp?10:24),e=clamp((t-S-n-26)/22,0,1);if(u>0&&u<1)o={act:'dash',at:t-S,flash:0};x=c*W0*u*(1-e);z=s*W0*u*(1-e);y=sp?Math.sin(u*Math.PI)*(ci===3?10:46):0;if(e>0&&e<1)o={act:'walk'};
-   if(neu&&t===S+n){hit();X.bogen(1,x,1.4,z,{w:3.1416,r0:5,r1:F.k||40,l:17,c:fb[0],c2:fb[1]});FX3.staub(x,0,z,9,X.ERDE(),1.2)}if(e>0&&e<1)o.a=a+Math.PI}
+   if(bei(S+n)){hit();X.bogen(1,x,1.4,z,{w:3.1416,r0:5,r1:F.k||40,l:17,c:fb[0],c2:fb[1]});FX3.staub(x,0,z,9,X.ERDE(),1.2)}if(e>0&&e<1)o.a=a+Math.PI}
   else{if(t>=S&&t<S+m.s+m.a+m.r)o={act:ak,at:t-S,mv:Object.assign(m,{kind:ak})};
-   if(neu&&t===n0){
+   if(bei(n0)){
     if(F.f==='faecher'){const e={k:'arc',x:0,y:-14,a,r:F.r,w:Math.min(F.w,3.1),c:'#cfefff'},eg=FX3.ARC&&FX3.ARC[ci];let ok=false;if(typeof eg==='function')try{const p=HM.get(h.id);eig(eg,p,e);ok=true}catch(q){}
      if(!ok)X.bogen(0,0,0,0,{a,w:e.w,r0:F.r*.16,r1:F.r,h:15,ki:3.5*(v.t/Z%2<1?1:-1),st:-3,d:v.t/Z%2<1?1:-1,l:13,c:fb[0],c2:fb[1]});hit()}
     else if(F.f==='kreis'){for(const[R,l]of[[F.k,20],[F.k*.6,14]])X.bogen(1,0,1.4,0,{w:3.1416,r0:5,r1:R,l,c:fb[0],c2:fb[1]});FX3.staub(0,0,0,12,X.ERDE(),1.5);hit()}
     else{const N=F.n||1,ty=(ak==='light'?AT_:SP_)[ci]||'';for(let i=0;i<N;i++)v.P.push({t:ty,a:a+(i-(N-1)/2)*(F.sp||0),age:0,wurf:F.f==='wurf',k:F.k||0,r:F.k||F.b||8,mi:i===(N-1)/2||N===1,D:F.f==='wurf'?D:D-8,v:F.f==='wurf'?D/34:Math.min(6,F.v||6),o:0,dick:ak==='ult'?2:ak==='special'?1.5:1})}}}
   // Geschosse: hat der Held ein eigenes 3D-Ding dafuer, malt es FX3 selbst, sonst eine leuchtende Kugel mit Schweif
-  WELT0.proj=[];if(neu)for(const p of v.P)p.age++;v.P=v.P.filter(p=>p.age<(p.wurf?58:Math.max(12,220/p.v)));
+  WELT0.proj=[];if(neu)for(const p of v.P)p.age+=sch;v.P=v.P.filter(p=>p.age<(p.wurf?58:Math.max(12,220/p.v)));
   for(const p of v.P){const w=p.wurf?Math.min(p.D,p.age*p.v):p.age*p.v+8,X0=Math.cos(p.a)*w,Z0=Math.sin(p.a)*w,eig_=p.t&&FX3.PROJ&&FX3.PROJ[p.t],hoch=p.wurf?20+Math.sin(Math.min(1,p.age/34)*Math.PI)*44-Math.min(1,p.age/34)*16:22;
    if(!p.wurf&&w>p.D&&p.mi&&!p.tr){p.tr=1;hit()}if(!p.wurf&&w>p.D&&p.mi)continue;
    if(eig_){if(!p.q)p.q={t:p.t,x:0,y:0,vx:Math.cos(p.a)*p.v,vy:Math.sin(p.a)*p.v/YS,age:0,r:p.r,col:0,o:0,hs:[],n:99,z:0,o1:{}};Object.assign(p.q,{x:X0,y:Z0/YS,age:p.age});WELT0.proj.push(p.q)}
    else if(neu&&!(p.wurf&&p.age>34)){X.ball(X0,hoch,Z0,4.6*p.dick,fb[0],{l:8,vy:0});X.ball(X0,hoch,Z0,2.6*p.dick,'#ffffff',{l:6,vy:0});if(p.age%2===0)X.spane(X0,hoch,Z0,1,['#ffffff',fb[0]],1.1,{a:p.a+3.14,w:.4,h:.2})}
-   if(neu&&p.wurf&&p.age===34){hit();if(!eig_){X.bogen(1,X0,1.4,Z0,{w:3.1416,r0:4,r1:Math.min(60,p.k||30),l:20,c:fb[0],c2:fb[1]});FX3.staub(X0,0,Z0,8,X.ERDE(),1.1);X.bogen(2,X0,0,Z0,{l:26,w:3.1416,r0:(p.k||30)*.5,r1:(p.k||30)*.42,h:0,st:70,c:fb[0]})}}}
+   if(neu&&p.wurf&&p.age>=34&&p.age-sch<34){hit();if(!eig_){X.bogen(1,X0,1.4,Z0,{w:3.1416,r0:4,r1:Math.min(60,p.k||30),l:20,c:fb[0],c2:fb[1]});FX3.staub(X0,0,Z0,8,X.ERDE(),1.1);X.bogen(2,X0,0,Z0,{l:26,w:3.1416,r0:(p.k||30)*.5,r1:(p.k||30)*.42,h:0,st:70,c:fb[0]})}}}
   return Object.assign({x,y,z},o)}
  const eig=(f,p,e)=>f(p,e,H3D.zustand&&H3D.zustand(p.slot)||{},0,0);
 
@@ -182,7 +182,10 @@ const B3D=(()=>{
  A.zeige=o=>{if(fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style)return false;
   try{if(A3D.state()===0){if(tick>20)A3D.preload();return false}const l=A3D.leihe(!!o.sieg);if(!l){if(an)aus();if(A3D.state()===2&&!A3D.on)A3D.vorab();return false}
    if(an&&(l.scene!==gS||l.q!==L.q)){aus()}L=l;T=l.T;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);
-   letzte=bild;if(!an){if(grp&&gS!==l.scene)wegGrp();rein();if(grp)grp.visible=true}const w=clamp(o.welt|0,0,3),S=L.scene,R=L.R;
+   letzte=bild;
+   // GRAFIK NIEDRIG am Handy: das 3D-Bild nur jedes zweite Mal neu, dazwischen bleibt das letzte stehen
+   if(an&&L.q===0&&TOUCH.on&&A.da===1&&gw===clamp(o.welt|0,0,3)&&fertig&&(bild&1))return true;
+   if(!an){if(grp&&gS!==l.scene)wegGrp();rein();if(grp)grp.visible=true}const w=clamp(o.welt|0,0,3),S=L.scene,R=L.R;
    if(gw!==w){wegGrp();welt(w);A.da=0}if(!fertig){S.fog.near=600;return false}
    // Kamera: weich zum Ziel
    const k=o.kam||{},Q=Object.assign({d:250,hh:34,pitch:.1,yaw:0,sx:240,sy:150,x:0,z:0},k),e=kNeu||o.schnell?1:1-Math.pow(1-.13,clamp(tick-(K.tk||tick),0,5));K.tk=tick;kNeu=false;for(const i in Q)K[i]+=(Q[i]-K[i])*e;

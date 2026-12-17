@@ -65,7 +65,7 @@ function drawStage(){if(sel.ctrl!=='online')return drawAufmarsch();const[t,u,ok]
 function drawAufmarsch(){const gy=230,S=lobbySlots(),solo=S.length===1,voll=S.every(s=>sel.lock[s]);
  S.forEach(s=>{const f=s?-1:1,X=solo?W/2:W/2+(s?104:-104),lo=sel.lock[s],ci=sel.c[s];if(SEL3.da&&lo)return;const k=passK(ci,solo?108:92,1.9);ell(ctx,X,gy+1,44,7,'rgba(0,0,0,.4)');if(!lo){drawFighter(ctx,CHARS[ci],X,gy,f,poseOf({act:'idle',at:tick,ground:true,ci}),k,{alpha:.5});return}ctx.save();ctx.translate(X,0);ctx.scale(f,1);drawWaitChar(ci,0,gy,tick-(sel.lt[s]||0),k);ctx.restore()});
  const b=solo?CHARS[sel.c[0]].short:voll?'GLEICH GEHT ES LOS':'DIE CPU WAEHLT';ST.gross(b,W/2,66,16,solo?'#fff6d8':ST.F.gold);if(voll)ST.balken(W/2-90,88,180,5,sel.st/70,'#ffc93a');if(solo)txt('GLEICH GEHT ES LOS',W/2,98,8,'#ffe9a0','center');
- if(!solo){ST.gross('VS',W/2,146,24);S.forEach(s=>{const X=s?W/2+104:W/2-104;ST.marke(CHARS[sel.c[s]].short,X,104,{al:'center',c:'#ffffff',rand:PCOL[s]});txt(slotLabel(s),X,121,6,PCOL[s],'center')})}}
+ if(!solo){ST.gross('VS',W/2,146,24);S.forEach(s=>{const X=s?W/2+104:W/2-104;ST.marke(slotLabel(s)+' - '+CHARS[sel.c[s]].short,X,98,{al:'center',c:'#ffffff',rand:PCOL[s]})})}}
 
 // ---------------------------------------------------------- 3D-LADEBILD: u = Fortschritt 0..1, G = Grundriss-Canvas, acc = Akzentfarbe der Welt
 // Bleibt leicht: ein fertiges Bild, zwei Figuren, wenige Flaechen. Nebenher wird die 3D-Welt gebaut.
@@ -99,7 +99,7 @@ function drawKO(V,me){const ges=REGEL.rsp,q=clamp(me.rsp/ges,0,1),t=ges-me.rsp,w
 // ---------------------------------------------------------- 3 GEGEN 3: ERGEBNIS
 function arOver(){const V=Wv,me=V.P[mySlot()],ffa=V.am==='ffa',un=V.win===-2,drei=SCHLUSS.arena(V);
  const t=un?'UNENTSCHIEDEN':ffa?(V.P[V.win]===me?'DU GEWINNST!':arName(V.P[V.win])+' GEWINNT!'):'TEAM '+TNM[V.win]+' GEWINNT!',c=un?GOLDF:ffa?FFAC[V.win]:TCOL[V.win],won=me&&(ffa?V.win===me.slot:V.win===me.team);
- ST.gross(un?'UNENTSCHIEDEN':won?'SIEG!':'NIEDERLAGE',W/2,18,EHRUNG.offen(V)?24:16,un?GOLDF:won?'#ffe070':'#ff8a8a');ANZ.zeile(t,W/2,EHRUNG.offen(V)?46:38,300,c);if(EHRUNG.offen(V))return EHRUNG.karten(V);
+ ST.gross(un?'UNENTSCHIEDEN':won?'SIEG!':'NIEDERLAGE',W/2,18,EHRUNG.offen(V)?24:16,un?GOLDF:won?'#ffe070':'#ff8a8a');if(!un)ANZ.zeile(t,W/2,EHRUNG.offen(V)?46:38,300,c);if(EHRUNG.offen(V))return EHRUNG.karten(V);
  const rows=V.P.filter(Boolean).slice().sort((a,b)=>(ffa?0:a.team-b.team)||b.kills-a.kills),gew=V.P.filter(p=>p&&(un||(ffa?p.slot===V.win:p.team===V.win))).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a))[0];   // wie bei den Auszeichnungen
  // Bester des Siegerteams auf dem Podest
  if(gew){const X=W/2-182-OX*.3,gy=184;if(!drei){ctx.save();ctx.beginPath();ctx.rect(X-60-OX*.2,50,122+OX*.35,145);ctx.clip();SIEGER.zeichne({w:V.world||0,ci:gew.ci,x:X,y:gy,gr:104,t:Math.min(V.pt,9999)});ctx.restore()}ST.marke('SIEGER',X,200,{al:'center',c:GOLDF});ANZ.zeile(CHARS[gew.ci].short,X,217,112,arCol(gew))}
