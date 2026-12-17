@@ -18,6 +18,8 @@ const KLANG=(()=>{const N=9,B=[],WEIT=new Set(['ult','wave','matchball','finalhi
   hall(){if(!conv)return;const o=K.wo(),k=o?o[0]+(o[1]===3?'t':''):'';if(k===jetzt)return;jetzt=k;const H=o?o[1]===3?THRON:HW[o[0]]||HW[0]:null;send.gain.setTargetAtTime(H?H[2]:0,AC.currentTime,.2);if(!H)return;
    const r=AC.sampleRate,n=Math.floor(r*H[0]),b=AC.createBuffer(2,n,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);let l=0;for(let i=0;i<d.length;i++){const u=i/n;l+=((Math.random()*2-1)-l)*(H[1]*(1-u*.6)+.04);d[i]=l*Math.pow(1-u,2.6)*(1+(1-H[1])*1.6)}}conv.buffer=b},
   merke(e){if(e.x!=null){ox=e.x;oy=e.y;ot=tick}else if(e.p&&e.p[0]){[ox,oy]=e.p[e.p.length-1];ot=tick}},
+  // Ort des letzten Ereignisses in diesem Schritt, und: dieses Geraeusch ist ueberall gleich laut zu hoeren
+  letzt:()=>ot===tick?[ox,oy]:null,weit:k=>WEIT.add(k),
   // Stellt Regler und Lautstaerke fuer das naechste Geraeusch ein; zurueck kommt der Faktor fuer die Lautstaerke
   ort(k,e){K.ziel=null;if(WEIT.has(k)||!e)return 1;let x=e.x,y=e.y;if(x==null){if(ot!==tick)return 1;x=ox;y=oy}let p=0,v=1;
    if(scene==='arena'&&Wv){const me=Wv.P[mySlot()]||CAM,w=Wv.v3?K3D.view(Wv,mySlot()):0,dx=x-me.x,dy=(y==null?0:y-me.y),q=K3D.toView(w,dx,dy*1.25);p=q[0]/260;v=clamp(1.2-Math.hypot(q[0],q[1])/560,.22,1)}else p=(x-240)/270;
@@ -84,13 +86,95 @@ const WART={
  bogen:{s:p=>{tone(210*p,.09,'triangle',.07,.55);noise(.16,.1,2600*p,1.4,.01,.5)},h:p=>{noise(.04,.28,2100*p,1.4);tone(300*p,.05,'triangle',.06,.5)}}};
 // Waffe je Held, Platz wie in CHARS
 const WHELD=[['klinge',.92],['hammer',.86],['axt',.84],['dolch',1],['speer',1],['sense',.84],['klinge',1.22],['sense',1.2],['faust',1],['stab',1],['klinge',1.42],['axt',1.12]];
-const waffe=(ci,teil,st)=>{const w=WHELD[ci]||WHELD[0],a=WART[w[0]];a[teil](w[1],st===1?1.45:st===2?1.2:1)};
+const waffe=(ci,teil,st)=>{const w=(HKL.an()&&HKL.WA[ci])||WHELD[ci]||WHELD[0],a=WART[w[0]];a[teil](w[1],st===1?1.45:st===2?1.2:1)};
 const SFXW={swing:.14,hit:.13,heavy:.1,ko:.1,block:.09,zap:.14,dash:.1,coin:.05,combo3:.05,chargehit:.05,stagger:.07,freeze:.08,jump:.1,roar:.1,magic:.07}; // wie stark gewuerfelt wird
 const SFXL={bogen:70,moerser:120,toteis:70,totglut:70,totblitz:70,totgift:70,totwucht:60,hit:30,heavy:45,swing:30,coin:45,zap:40,block:40,mheal:120};                                                     // Mindestabstand in ms: viele Treffer auf einmal werden kein Brei
 const SFXI=new Set(['ko','ult','combo3','charge','chargehit','perfect','stagger','matchball','finalhit','kombi','haendler','bossauftritt','raumwechsel','thronsieg','waechter','waechtertod']); // kommen immer durch
 let sfxCount=0;const sfxT={},sfxA={};
+// ---------------------------------------------------------- HELDENKLANG (192): im 3 gegen 3 klingt jede Attacke nach ihrem Helden
+// Die Kampfregeln melden nur allgemeine Geraeusche (magic, zap, dash, heavy, ult ...). HKL haelt sie einen Moment fest, sieht an Haltung und Geschossen
+// nach, wer gerade was macht, und spielt dann den Klang dieses Helden STATT des allgemeinen. Haltung und Geschosse hat auch der Online-Gast.
+// Teile: b Ausholen Spezial, s Ausloesen Spezial, t Einschlag Spezial, l Schuss oder Wurf, e Einschlag davon, k Blitzsprung, v Ausholen Ultimate, u Ultimate, j Sprung, h Einschlag Ultimate
+const HKT={
+ // Morvak: Stahl, Schild und Ordensglocke
+ 0:{b(){tone(147,.3,'sawtooth',.04,1.35);tone(920,.14,'triangle',.03,.8);noise(.14,.16,2400,2)},s(){noise(.32,.2,520,.7,0,1.8);for(const d of[0,.09,.18]){noise(.05,.16,2900,2.4,d);wumms(120,.1,.12,d)}},
+  v(){tone(294,.4,'triangle',.05,1.5);tone(440,.4,'sine',.04,1.5,.04);noise(.3,.08,3400,2,0,1.8)},u(){for(const[q,d]of[[147,0],[220,.05],[294,.1],[440,.16]])tone(q,1.1,'triangle',.05,0,d);tone(1760,1.2,'sine',.018,0,.2);noise(.8,.14,900,.7,.1,2.4)},
+  h(){noise(.05,.4,3400,1);tone(1180,.7,'triangle',.04,.96);tone(1770,.5,'sine',.02,.97,.01);wumms(110,.5,.34);noise(.4,.44,220,.7,.01)}},
+ // Brakk: Stein und Amboss
+ 1:{b(){tone(82,.32,'sawtooth',.06,1.4);noise(.28,.2,300,.8,0,2)},t(){wumms(96,.2,.26);noise(.16,.34,260,.8);noise(.05,.2,1500,1,.015)},v(){tone(65,.45,'sawtooth',.07,1.5);noise(.4,.18,240,.8,0,2.2)},
+  u(){tone(73,1,'sawtooth',.08,.7);tone(110,.9,'square',.03,.6);noise(.9,.26,260,.7);tone(660,.3,'triangle',.03,.9,.05)},j(){noise(.42,.26,360,.6,0,2.6)},
+  h(){wumms(92,.8,.4);wumms(60,.9,.26,.08);noise(.6,.5,160,.6);for(const d of[.1,.2,.32])noise(.06,.16,900-d*900,1.2,d);noise(.04,.24,2100,1)}},
+ // Vorgath: Knurren und Blut
+ 2:{b(){tone(98,.3,'sawtooth',.06,.8);tone(103,.3,'sawtooth',.04,.78);noise(.22,.16,380,1)},s(){noise(.34,.26,480,.6,0,2.2);tone(110,.28,'sawtooth',.04,1.5)},t(){noise(.04,.28,2300,.9);noise(.2,.44,420,.8);wumms(100,.28,.28)},
+  v(){tone(87,.4,'sawtooth',.06,1.3);tone(92,.4,'sawtooth',.04,1.3);noise(.35,.14,300,1)},u(){noise(.85,.4,240,.9,0,.7);tone(82,.9,'sawtooth',.08,.62);tone(88,.85,'sawtooth',.06,.6,.02);tone(165,.5,'square',.03,.6)},
+  h(){wumms(104,.4,.36);noise(.3,.46,320,.8);tone(140,.3,'sawtooth',.05,.45)}},
+ // Kael: Fluestern im Schatten
+ 3:{b(){noise(.2,.14,1800,2.2,0,.35);tone(520,.2,'sine',.03,.4)},s(){noise(.16,.22,700,1.4,0,4);tone(240,.14,'triangle',.05,2.4);noise(.05,.16,4600,1.6,.12)},
+  v(){noise(.4,.14,900,2,0,3.4);tone(196,.4,'triangle',.04,.6)},u(){tone(156,.9,'triangle',.07,.5);tone(233,.8,'sine',.05,.5,.04);noise(.7,.2,2600,1.6,0,.2);for(let i=0;i<4;i++)noise(.05,.16,3600+i*500,1.5,.08+i*.06,.6)},j(){noise(.07,.26,4300,1.3,0,.45);noise(.1,.14,1100,1.6,0,2.4);tone(2500,.06,'sine',.012,.8)}},
+ // Ulric: Speer, Eis und Wolf
+ 4:{l(){noise(.14,.2,1300,1.6,0,2.2);tone(330,.1,'triangle',.05,.6);tone(1250,.12,'sine',.01,1.3,.02)},b(){tone(1660,.24,'sine',.024,1.25);tone(2490,.2,'sine',.014,1.2,.05);noise(.2,.1,5200,2)},
+  s(){noise(.18,.2,2400,1.6,0,2);for(const[q,d]of[[2090,0],[2790,.03],[3520,.07]])tone(q,.22,'triangle',.018,.75,d);tone(200,.12,'triangle',.05,.6)},v(){tone(220,.5,'sine',.05,1.5);noise(.4,.1,4200,1.6,0,.6)},
+  u(){tone(290,.35,'sine',.07,1.75);tone(505,.8,'sine',.07,.72,.3);tone(217,.35,'sine',.04,1.75,.12);tone(380,.8,'sine',.04,.74,.42);noise(.9,.12,1500,1,.1,.6);wumms(90,.4,.2)}},
+ // Malachar: Knochen und Geister
+ 5:{l(){noise(.18,.17,900,1.4,0,1.9);for(const d of[0,.05])tone(760,.05,'triangle',.04,.7,d)},e(){for(const[q,d]of[[820,0],[610,.03],[930,.06],[540,.1]])tone(q,.05,'triangle',.06,.75,d);noise(.16,.28,520,.9);wumms(105,.18,.18)},
+  b(){tone(196,.34,'sine',.05,.75);tone(185,.34,'triangle',.03,.75);for(let i=0;i<5;i++)tone(480+i*70,.05,'triangle',.04,.8,.1+i*.055);noise(.4,.1,300,.9,.05,1.8)},
+  v(){tone(233,.45,'sine',.045,.7);tone(247,.45,'sine',.035,.7,.03);noise(.4,.1,600,2,0,2.4)},u(){for(const[q,d]of[[131,0],[139,.02],[196,.1],[311,.18]])tone(q,1.15,'sine',.055,.8,d);noise(1,.18,480,2,0,2.2);wumms(80,.5,.22)},
+  h(){noise(.26,.4,300,.8);wumms(98,.4,.3);for(const[q,d]of[[700,0],[520,.04],[860,.08]])tone(q,.07,'triangle',.05,.6,d);tone(156,.5,'sine',.05,.6,.03)}},
+ // Lyra: singende Klingen und Blut
+ 6:{b(){tone(1480,.18,'sine',.02,1.3);tone(1975,.2,'sine',.014,1.25,.05);noise(.16,.14,3800,1.4,0,1.6)},s(){for(let i=0;i<4;i++)noise(.09,.2,2300+(i%2)*900,1.3,i*.075,i%2?.6:1.7);tone(330,.34,'triangle',.04,.6)},
+  v(){tone(740,.4,'sine',.03,1.4);tone(1110,.4,'sine',.02,1.4,.04);noise(.34,.12,3000,1.6,0,2)},u(){noise(.6,.28,1500,1,0,2.4);tone(185,.9,'sawtooth',.05,.6);for(const[q,d]of[[1318,.04],[1568,.1],[2637,.14]])tone(q,.9,'sine',.02,.97,d);wumms(100,.35,.2)}},
+ // Seraphine: Glocken, Federn und Licht
+ 7:{l(){noise(.15,.14,2600,1,0,1.8);for(const[q,d]of[[1047,0],[1319,.03],[1568,.06]])tone(q,.16,'sine',.024,0,d)},b(){for(const[q,d]of[[784,0],[988,.06],[1175,.12]])tone(q,.36,'sine',.028,0,d);noise(.24,.08,4200,1.2,0,1.6)},
+  t(){tone(523,.5,'triangle',.05);tone(784,.55,'sine',.045,0,.02);tone(1568,.6,'sine',.018,0,.05);noise(.35,.16,3200,.8,0,.5)},v(){for(const[q,d]of[[523,0],[659,.07],[784,.14]])tone(q,.4,'sine',.034,0,d);noise(.35,.09,2400,1,0,2)},
+  u(){for(const[q,d]of[[262,0],[392,.04],[523,.08],[659,.14],[1047,.22]]){tone(q,1.15,'triangle',.036,0,d);tone(q*1.006,1.1,'sine',.03,0,d)}noise(.9,.14,3600,.8,.06,.5)},h(){wumms(120,.35,.26);noise(.28,.3,1500,.7,0,.4);tone(784,.4,'triangle',.045,0,.01);tone(1568,.45,'sine',.02,0,.02)}},
+ // Voltar: Strom und Donner
+ 8:{l(){tone(1500,.1,'sawtooth',.026,.22);noise(.1,.2,3600,1.8,0,.5);wumms(130,.12,.16);tone(740,.04,'square',.02,.5,.04)},b(){tone(110,.32,'sawtooth',.04,3);noise(.3,.1,5000,3,0,1.4);for(const d of[.06,.14,.2])noise(.025,.14,6200,3,d)},
+  s(){tone(220,.42,'sawtooth',.035,1.8);tone(227,.42,'sawtooth',.03,1.7);noise(.3,.18,2600,1.6,0,.6);wumms(120,.25,.2)},k(){tone(2100,.09,'sawtooth',.026,.3);noise(.08,.22,5200,2);noise(.12,.12,1400,1,.02,.5)},
+  v(){tone(73,.45,'sawtooth',.05,2.4);noise(.4,.12,3000,2,0,2)},u(){noise(1.1,.4,150,.7,0,.7);noise(.5,.24,420,.8,.12,.5);wumms(70,1,.3);tone(98,.9,'sawtooth',.04,.6);for(const d of[0,.1,.26])noise(.04,.18,5600,2.4,d)},
+  h(){noise(.05,.3,5400,1.2);noise(.22,.26,1700,.9,.01,.3);tone(1900,.14,'sawtooth',.024,.15);wumms(110,.3,.2,.01)}},
+ // Sylva: Holz, Wurzeln und Keime
+ 9:{l(){tone(260,.09,'sine',.09,1.9);tone(520,.05,'triangle',.03,.7,.04);noise(.13,.12,1100,1.4,0,1.8)},e(){tone(180,.12,'sine',.1,2.2);noise(.18,.34,620,.9,0,1.6);wumms(112,.2,.2);for(const d of[.04,.09])tone(900,.04,'triangle',.03,1.4,d)},
+  b(){tone(165,.3,'triangle',.06,1.5);noise(.26,.14,520,3,0,1.8)},s(){for(let i=0;i<4;i++)noise(.07,.2,380+i*110,4,i*.07,1.5);tone(123,.4,'triangle',.06,1.6);noise(.35,.08,2400,1.2,.05)},
+  t(){noise(.04,.3,1700,1.8);noise(.2,.4,360,1,.01);wumms(98,.26,.26);tone(220,.16,'triangle',.05,.5)},v(){tone(98,.45,'triangle',.07,1.5);for(let i=0;i<3;i++)noise(.08,.14,420+i*90,4,i*.1,1.4)},
+  u(){tone(82,1.1,'triangle',.1,1.3);tone(123,1,'sine',.06,1.3,.06);for(let i=0;i<7;i++)noise(.1,.2,260+(i*137)%400,4.5,i*.11,1.5);noise(.9,.16,200,.8)},h(){wumms(88,.6,.36);noise(.4,.46,260,.8);for(const d of[.03,.09,.16])noise(.05,.24,1500-d*3000,2.4,d)}},
+ // Zephira: Wind und Floete
+ 10:{b(){noise(.28,.16,1200,1.2,0,2.4);tone(880,.2,'sine',.024,1.35)},s(){noise(.4,.28,760,.8,0,2.6);noise(.3,.12,3000,1.2,.04,.6);tone(587,.26,'sine',.03,1.5)},
+  v(){noise(.42,.16,700,1.4,0,3);tone(587,.4,'sine',.035,1.5)},u(){noise(1,.3,520,.9,0,3);noise(.8,.2,1600,1.6,.1,.5);for(const[q,d]of[[587,0],[880,.08],[1175,.16]])tone(q,.7,'sine',.034,1.12,d);wumms(105,.35,.18)}},
+ // Ogruk: Schnauben, Hufe und Trommelbauch
+ 11:{b(){noise(.12,.26,420,1.2,0,.6);noise(.14,.22,360,1.2,.13,.5);tone(92,.2,'sawtooth',.04,.7)},s(){for(let i=0;i<5;i++)wumms(108-(i%2)*18,.1,.22,i*.075);noise(.4,.22,300,.8);tone(116,.4,'sawtooth',.05,1.25)},
+  v(){for(const d of[0,.14])wumms(100,.16,.26,d);tone(78,.4,'sawtooth',.05,1.3)},u(){tone(104,.95,'sawtooth',.09,.55);tone(109,.9,'sawtooth',.06,.55,.02);noise(.9,.34,320,1.1,0,.6);for(const d of[0,.16,.32])wumms(86,.22,.24,d)},
+  h(){wumms(84,.6,.38);noise(.45,.48,190,.7);noise(.06,.2,1300,1,.02);wumms(64,.5,.22,.1)}}};
+const HKL=(()=>{const Q=[],Z={},GEN=new Set(['magic','zap','bogen','freeze','summon','dash','heavy','ult']);let frei=false,V0=null;
+ const an=()=>scene==='arena'&&typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena;
+ // Wer macht gerade was: Wechsel der Haltung seit dem letzten Blick. vor = Haltung davor (Sturmlauf: erst special, dann dash)
+ function schau(){if(V0!==Wv){V0=Wv;for(const k in Z)delete Z[k]}for(const p of Wv.P){if(!p)continue;const z=Z[p.slot]||(Z[p.slot]={act:'',vor:'',at:0,t:-99});if(p.act!==z.act||p.at<z.at){if(p.act!==z.act)z.vor=z.act;z.act=p.act;z.t=tick;z.neu=true}z.at=p.at}}
+ const weg=(a,o)=>Math.hypot(a.x-o[0],a.y-o[1]);
+ // Der passende Held: erfuellt f und steht am naechsten am Ort des Ereignisses (hoechstens r weit weg)
+ function held(o,r,f){let b=null,bd=o?r:1e9;for(const p of Wv.P){if(!p||p.gone||!Z[p.slot]||!f(p,Z[p.slot]))continue;const d=o?weg(p,o):0;if(d<bd){bd=d;b=p}}return b}
+ const ding=(o,r,f)=>{let b=null,bd=r;for(const q of Wv.proj||[]){if(!f(q))continue;const d=o?weg(q,o):0;if(d<bd){bd=d;b=q}}return b};
+ const jung=z=>z.neu&&tick-z.t<=4,EIN={a_spalt:[1,'t'],a_riss:[1,'t'],a_wurz:[9,'t'],a_samen:[9,'e'],a_knochen:[5,'e'],a_wirbel:[2,'t']};
+ // Allgemeines Geraeusch k am Ort o -> [Held, Teil, wo] oder null (dann bleibt es beim allgemeinen)
+ function wer(k,o){let p,q;const J=(p,t)=>{if(!p)return null;Z[p.slot].neu=false;return[p.ci,t,p]};
+  if(k==='heavy'){if(!o)return null;q=ding(o,16,q=>q.t.startsWith('u_')&&q.t!=='u_blut'||EIN[q.t]);if(q){const E=EIN[q.t],w=Wv.P[q.o];return E?[E[0],E[1],q]:w?[w.ci,'h',q]:null}p=held(o,16,p=>p.ci===2&&(p.br>0||p.act==='ult'));return p?[2,'h',p]:null}
+  if(k==='ult'){p=held(o,40,(p,z)=>p.act==='ult'||p.act==='dash'&&z.vor==='ult');return p&&[p.ci,'u',p]}
+  if(k==='magic'){q=o&&ding(o,10,q=>q.t==='a_siegel'&&q.age>=20);if(q)return[7,'t',q];p=held(null,0,(p,z)=>p.act==='special'&&jung(z));if(p)return J(p,'b');p=held(null,0,(p,z)=>p.act==='ult'&&jung(z));if(p)return J(p,'v');p=held(null,0,p=>p.ci===7&&p.act==='light');return p&&[7,'l',p]}
+  if(k==='zap'){q=o&&ding(o,16,q=>q.t==='u_blitz');if(q)return[8,'h',q];q=ding(null,1,q=>q.t==='a_blitz'&&q.age<=6);if(q)return[8,'l',q];q=ding(null,1,q=>q.t==='a_kugel'&&q.age<=6);if(q)return[8,'s',q];q=ding(null,1,q=>q.t==='a_kugel');return q&&[8,'k',q]}
+  if(k==='bogen'){p=held(o,16,p=>p.ci===4||p.ci===5||p.ci===9);return p&&[p.ci,'l',p]}
+  if(k==='freeze'||k==='summon'){p=held(null,0,p=>p.act==='special'&&(k==='freeze'?p.ci===4:p.ci===9));return p&&[p.ci,'s',p]}
+  if(k==='dash'){p=held(o,16,(p,z)=>p.act==='dash'&&p.luft&&(p.ci===1||p.ci===2||p.ci===3));if(p)return[p.ci,p.ci===2||p.ci===3&&Z[p.slot].vor==='special'?'s':'j',p];
+   p=held(null,0,(p,z)=>p.act==='dash'&&z.vor==='special'&&jung(z)&&(p.ci===0||p.ci===6||p.ci===11));if(p)return J(p,'s');q=ding(null,1,q=>q.t==='a_wind'&&q.age<=6);return q?[10,'s',q]:null}return null}
+ return{an,WA:{6:['klinge',1.3],7:['speer',1.2],10:['sense',1.5]},
+  // true = festgehalten, wird gleich als Heldenklang oder allgemein gespielt
+  nimm(k,e){if(frei||!GEN.has(k)||!an()||e&&e.w!=null)return false;if(Q.length<24)Q.push([k,e&&e.x!=null?[e.x,e.y]:KLANG.letzt()]);return true},
+  // Nach jedem Bild: Haltungen ansehen, Festgehaltenes spielen
+  takt(){if(!an()){Q.length=0;return}schau();if(!Q.length)return;frei=true;try{for(const[k,o]of Q.splice(0)){let w=null;try{w=wer(k,o)}catch(e){}const n=w&&'h'+w[0]+w[1];if(n&&SFXE[n])sfx(n,{x:w[2].x,y:w[2].y});else sfx(k,o?{x:o[0],y:o[1]}:undefined)}}finally{frei=false}}}})();
+// Lautstaerke je Heldenklang: gemessen und so eingestellt, dass keiner lauter ist als das allgemeine Geraeusch, das er ersetzt
+const HKV={h0b:1.6,h0s:.43,h0u:.94,h0h:.58,h1b:1.49,h1v:1.15,h1h:.34,h2b:1.15,h2s:.89,h2t:.94,h2h:.63,h3b:2,h3v:1.63,h3u:.94,h3j:.96,h4l:.94,h4b:1.55,h4u:.57,h5e:1.6,h5b:.85,h5v:1.15,h5u:.45,h5h:.73,h6b:1.44,h6s:.63,h6v:1.15,h6u:.54,h7l:1.35,h7t:.69,h7u:.67,h7h:.87,
+ h8l:.42,h8b:1.39,h8s:.23,h8k:.88,h8u:.29,h8h:.2,h9l:.74,h9e:1.29,h9b:1.52,h9s:1.15,h9u:.82,h9h:.51,h10b:1.73,h10s:.62,h10v:1.49,h10u:.63,h11b:2,h11s:.18,h11v:.31,h11u:.43,h11h:.46};
+for(const ci in HKT)for(const t in HKT[ci]){const n='h'+ci+t,f=HKT[ci][t];SFXE[n]=()=>{const v=sV;sV*=HKV[n]??1;try{f()}finally{sV=v}};SFXW[n]=.06;if(t==='u'){SFXI.add(n);KLANG.weit(n)}if(t==='t'||t==='e'||t==='h')SFXL[n]=45}
+if(typeof requestAnimationFrame==='function')(function bild(){requestAnimationFrame(bild);if(AC)HKL.takt()})();
 // e: Ereignis mit x,y (Ort), w (Held, dessen Waffe klingt), h (0 leicht, 1 schwer, 2 Abschluss)
-function sfx(k,e){const V=SFXV[k],E=SFXE[k];if(!AC||!(V||E)||(sfxCount>6&&!SFXI.has(k)))return;const t=performance.now();if(t-(sfxT[k]||-1e4)<(SFXL[k]||0))return;sfxT[k]=t;sfxCount++;
+function sfx(k,e){const V=SFXV[k],E=SFXE[k];if(!AC||!(V||E)||HKL.nimm(k,e)||(sfxCount>6&&!SFXI.has(k)))return;const t=performance.now();if(t-(sfxT[k]||-1e4)<(SFXL[k]||0))return;sfxT[k]=t;sfxCount++;
  const w=SFXW[k]||0;sP=1+(Math.random()*2-1)*w;sK=1+(Math.random()*2-1)*w*1.6;sV=(1-Math.random()*w)*KLANG.ort(k,e);const wf=e&&e.w!=null;
  try{if(wf&&k==='swing')waffe(e.w,'s',e.h);else if(wf&&k==='hit')waffe(e.w,'h',0);else if(V){let i=Math.random()*V.length|0;if(i===sfxA[k])i=(i+1)%V.length;sfxA[k]=i;V[i]()}else E();
   // Schwere Treffer: der gemeinsame tiefe Schlag bleibt, darueber liegt der Klang der Waffe
@@ -162,7 +246,7 @@ TR.matchball={bpm:156,ch:TR.battle.ch,mel:TR.battle.mel,
 const KAMPFLIED=new Set(['battle','boss','matchball']);
 function liedStart(k,t){if(LIEDB){const g=LIEDB.gain,alt=LIEDB;g.setValueAtTime(1,t);g.linearRampToValueAtTime(0,t+.22);setTimeout(()=>{try{alt.disconnect()}catch(e){}},(t-AC.currentTime)*1000+900)}
  MUS.cur=k;MUS.step=0;MUS.next=t;LIEDB=null;if(k){LIEDB=AC.createGain();LIEDB.gain.value=1;LIEDB.connect(MG)}}
-function musicTick(){if(!AC||!MG||AC.state!=='running')return;KLANG.hall();UMGEB.takt();const want=MUS.on?MUS.want:null,jetzt=AC.currentTime;
+function musicTick(){if(AC)HKL.takt();if(!AC||!MG||AC.state!=='running')return;KLANG.hall();UMGEB.takt();const want=MUS.on?MUS.want:null,jetzt=AC.currentTime;
  if(want!==MUS.cur&&(!want||!MUS.cur))liedStart(want,jetzt+.08);if(!MUS.cur)return;if(MUS.next<jetzt-.3)MUS.next=jetzt+.05;
  while(MUS.next<jetzt+.2){
   if(want!==MUS.cur){const kampf=KAMPFLIED.has(want)&&KAMPFLIED.has(MUS.cur),s=MUS.step%16;   // im Kampf auf den naechsten Takt warten (mit Trommelwirbel davor), sonst auf den naechsten Schlag
