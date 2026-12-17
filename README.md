@@ -167,7 +167,8 @@ Im Menü **3 GEGEN 3** oder online in der Party mit bis zu 6 Spielern (Host: MOD
 - **Kristalle (voreingestellt):** In der Mitte springen Kristalle heraus. Wer umfällt, verliert seine. Hält ein Team mindestens 10 und mehr als der Gegner, läuft ein Countdown von 15 Sekunden. Ist er um, hat es gewonnen.
 - **Team-Deathmatch:** erstes Team mit 30 Kills
 - **Capture the Princess:** feindliche Prinzessin 3x in die eigene Basis bringen (die eigene muss dabei zuhause sein)
-- **Showdown:** 20 Kämpfer, jeder gegen jeden, nur ein Leben. Wer zuletzt steht, gewinnt. Grüne Kraftkisten aufschlagen gibt Upgrades, jedes macht stärker. Nach 20 Sekunden kommt Gift vom Rand. Du bist blau, alle anderen sind rot. Pokale gibt es nach Platzierung.
+- **Showdown:** 20 Kämpfer, jeder gegen jeden, nur ein Leben. Wer zuletzt steht, gewinnt. Grüne Kraftkisten aufschlagen gibt Upgrades, jedes macht stärker. Nach 20 Sekunden kommt Gift vom Rand. Du bist blau, alle anderen sind rot. Pokale gibt es nach Platzierung. In der Wartelobby stellt man auf **ALLEIN** oder **ZU ZWEIT**.
+  - **Zu zweit:** 10 Teams mit je 2, der Partner ist ein Mitspieler oder ein Bot. Upgrades zählen für beide, wenn beide stehen. Wer fällt, kommt nach 15 Sekunden ohne Upgrades beim Partner zurück, solange der noch steht. Oben links sieht man Level und Leben des Partners, ein Pfeil am Rand zeigt zu ihm.
 - **Ball:** Wer zuerst 2 Tore hat, gewinnt. Wer den Ball trägt, kann nicht angreifen, sein **ANGRIFF** schießt.
 - **Ausscheiden:** 2 Runden gewinnen. Wer fällt, wartet bis zur nächsten Runde. Nach 60 Sekunden kommt Gift vom Rand.
 - **Zone:** Das Team mit mehr Leuten im Kreis bekommt 1 Punkt je Sekunde, 60 gewinnen.
