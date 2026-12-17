@@ -86,7 +86,7 @@ const H3N=(()=>{
  const D={};                                                         // Masse je Held
  function ik(a,t,l1,l2,h){let d=sub(t,a),l=len(d);const mx=(l1+l2)*.995;if(l>mx){d=mul(d,mx/l);l=mx}if(l<.5)l=.5;const u=mul(d,1/l),x=(l1*l1-l2*l2+l*l)/(2*l),hh=Math.sqrt(Math.max(0,l1*l1-x*x)),q=quer(h,u);return[add(a,add(mul(u,x),mul(q,hh))),add(a,d)]}
  const federn=(z,ziel,k,d)=>{z[1]+=(ziel-z[0])*k;z[1]*=d;z[0]+=z[1];return z[0]};
- function pose(ci){const B=D[ci];return function(s,C,o,R){const p=o.h,tk=tick;T=Q.T;
+ function pose(ci){const B=D[ci];return function(s,C,o,R){const p=o.h,tk=H3D.takt();T=Q.T;
    if(!s.n3||tk<s.n3.t||tk-s.n3.t>40||s.n3.ci!==ci)s.n3={ci,t:tk-1,x:o.x,z:o.z,a:o.a,vx:0,vz:0,ph:0,le:[0,0],se:[0,0],sq:[0,0],st:[0,0],nk:[0,0],von:null,vt:0,vd:1,v:null,act:'',at:0,nr:0,kette:null,tuch:null,fl:0,flT:-99,wfl:null,ko:0,idle:0};
    const S=s.n3,dt=Math.max(0,Math.min(5,tk-S.t)),k=R.k;
    // Tempo im Figuren-Raum (vorn, rechts)
@@ -95,10 +95,11 @@ const H3N=(()=>{
    // Welche Bewegung
    const atk=!!p.mv&&(p.act==='light'||p.act==='heavy'||p.act==='special'||p.act==='ult'),sieg=typeof Wv!=='undefined'&&Wv&&Wv.arena&&Wv.phase==='over'&&!p.down;
    let art=p.down||p.act==='ko'?'ko':sieg?(Wv.win===p.team||Wv.win===p.slot&&Wv.am==='ffa'?'sieg':'verloren'):p.act==='dash'?(p.stu||S.act==='special'||S.act==='sturm'?'sturm':'dash'):atk?p.act:p.act==='hit'?'hit':p.act==='walk'||v>.35?'lauf':'steh';
+   if(B.art)art=B.art(p,art,S)||art;                              // eigene Zustaende je Held: Sprung, Wirbel ...
    if(art!==S.act||p.at<S.at&&art!=='lauf'&&art!=='steh'){if(S.v){S.von=S.v;S.vt=tk;S.vd=art==='ko'?3:art==='light'||art==='special'||art==='ult'?2:art==='dash'||art==='sturm'||art==='hit'?3:S.act==='light'||S.act==='ult'||S.act==='sturm'?11:8}if(art==='light')S.nr++;if(art==='ko')S.ko=tk;S.act=art;S.t0=tk}S.at=p.at;
    S.ph+=dt*Math.max(v*B.schritt,art==='lauf'?.05:0);S.idle=art==='steh'?S.idle+dt:0;
    // Treffer spueren: kurzer weisser Blitz, dann federt der Koerper nach
-   const fl=p.flash|0;if(fl>S.fl){S.flT=tk;S.st[1]-=.13;S.nk[1]-=.12;S.sq[1]-=.05;S.seite=S.seite===1?-1:1;S.se[1]+=.1*S.seite}S.fl=fl;const fa=tk-S.flT;s.bl=fa<3?.82:fa<9?.4*(1-(fa-3)/6):0;
+   const fl=p.flash|0;if(fl>S.fl){S.flT=tk;S.st[1]-=.13;S.nk[1]-=.12;S.sq[1]-=.05;S.seite=S.seite===1?-1:1;S.se[1]+=.1*S.seite}S.fl=fl;const fa=tk-S.flT;s.bl=fa<2?.7:fa<7?.34*(1-(fa-2)/5):0;
    for(let i=0;i<dt;i++){federn(S.le,klemm(vf*.1,-.16,.34),.07,.82);federn(S.se,klemm(vs*.09+dre*1.2,-.3,.3),.08,.82);federn(S.sq,0,.2,.76);federn(S.st,0,.12,.78);federn(S.nk,0,.1,.8)}
    let Z=BEW[ci](art,p,S,{v,vf,vs,tk,k});
    if(S.von){const u=(tk-S.vt)/S.vd;if(u<1)Z=mi(S.von,Z,auf(klemm(u,0,1)));else S.von=null}S.v=Z;
@@ -111,10 +112,12 @@ const H3N=(()=>{
    setz(HIP,Mh,hp);setz(CH,Mc,cb);const Mk=lieg?mm(Mc,rot(n[0],n[1],n[2])):rot(n[0]+(y[0]+c[0])*.18,n[1]+S.le[0]*.3+S.nk[0],n[2]+S.se[0]*.4),ko=add(cb,ap(Mc,[0,B.ha,0]));setz(HD,Mk,ko);
    // Arme, Waffe, Schild
    const glied=(i,a,e,h)=>{const Y=nrm(sub(e,a)),X=quer(h,Y);setz(i,[X,Y,crs(X,Y)],a)};
-   const arm=(i,sg,h)=>{const a=add(cb,ap(Mc,[0,B.sh[0],sg*B.sh[1]])),t=add(cm,ap(Mc,h)),q=ap(Mc,[-.55,-.65,sg*.75]),[e,w]=ik(a,t,B.oa,B.ua,q);glied(i,a,e,q);glied(i+1,e,w,q);return w};
-   const wr=arm(UAR,1,Rh),wl=arm(UAL,-1,Lh);let Yw=nrm(ap(Mc,Wd));if(!lieg&&wr[1]+B.kl*Yw[1]<1.2){const u=klemm((1.2-wr[1])/B.kl,-1,1),l=Math.hypot(Yw[0],Yw[2])||1,q=Math.sqrt(1-u*u)/l;Yw=[Yw[0]*q,u,Yw[2]*q]}   // keine Klinge im Boden
+   const arm=(i,sg,h,fest)=>{const a=add(cb,ap(Mc,[0,B.sh[0],sg*B.sh[1]])),t=fest||add(cm,ap(Mc,h)),q=ap(Mc,[-.55,-.65,sg*.75]),[e,w]=ik(a,t,B.oa,B.ua,q);glied(i,a,e,q);glied(i+1,e,w,q);return w};
+   const wr=arm(UAR,1,Rh);let Yw=nrm(ap(Mc,Wd));if(!lieg&&wr[1]+B.kl*Yw[1]<1.2){const u=klemm((1.2-wr[1])/B.kl,-1,1),l=Math.hypot(Yw[0],Yw[2])||1,q=Math.sqrt(1-u*u)/l;Yw=[Yw[0]*q,u,Yw[2]*q]}   // keine Klinge im Boden
    const Xw=quer(ap(Mc,Ed),Yw),Fw=[Xw,Yw,crs(Xw,Yw)];setz(HAR,Fw,wr);
-   const Zs=nrm(ap(Mc,Nd)),Ys=quer([0,1,0],Zs),Fs=[crs(Ys,Zs),Ys,Zs];setz(HAL,Fs,wl);setz(SHD,Fs,add(wl,mul(Zs,2.6)));
+   // Zweihaendig: D.zwei = Griffstelle der linken Hand am Schaft (Abstand von der rechten). S.frei = 1 loest die Hand, dann gilt wieder L
+   let lt=add(cm,ap(Mc,Lh));S.frei=S.frei||0;if(B.zwei!==undefined){S.zf=S.zf===undefined?S.frei:S.zf+(S.frei-S.zf)*Math.min(1,.3*dt);if(lieg)S.zf=1;lt=mi(add(wr,mul(Yw,B.zwei)),lt,S.zf)}const wl=arm(UAL,-1,Lh,lt);
+   const Zs=nrm(ap(Mc,Nd)),Ys=quer(Math.abs(Zs[1])>.96?[1,0,0]:[0,1,0],Zs),Fs=[crs(Ys,Zs),Ys,Zs];setz(HAL,B.zwei!==undefined&&S.zf<.5?Fw:Fs,wl);setz(SHD,Fs,add(wl,mul(Zs,2.6)));
    // K.o.: das Schwert fliegt aus der Hand, dreht sich und bleibt im Boden stecken
    if(art==='ko'&&B.wirf){const u=klemm((tk-S.ko)/24,0,1);if(!S.wfl||S.wfl.t!==S.ko)S.wfl={t:S.ko,o:we(wr),a:o.a};const w=S.wfl,h=R.y+k*(B.wirf+1),q=[w.o[0]-Math.sin(w.a)*26*u,mix(w.o[1],h,u)+Math.sin(u*Math.PI)*34,w.o[2]+Math.cos(w.a)*26*u],d=u<1?Math.PI-(1-u)*9.4:Math.PI+Math.sin((tk-S.ko-24)*.9)*.16*Math.exp(-(tk-S.ko-24)*.12),ca=Math.cos(d+.2),sa=Math.sin(d+.2),Y=[sa*R.c,ca,sa*R.s],Xv=[ca*R.c,-sa,ca*R.s];welt(WPN,Xv,Y,crs(Xv,Y),q);if(u>=1&&!w.da&&typeof FX3!=='undefined'){w.da=1;FX3.staub(q[0],R.y,q[2],5,'#cfc8b8',.8)}}
    else setz(WPN,Fw,wr);
@@ -138,6 +141,9 @@ const H3N=(()=>{
      for(let j=0;j<CR;j++)for(let i=0;i<CC;i++){const q=G[j*CC+i][0],Y=nrm(sub(G[Math.min(CR-1,j+1)*CC+i][0],G[Math.max(0,j-1)*CC+i][0])),X=quer(sub(G[j*CC+Math.min(CC-1,i+1)][0],G[j*CC+Math.max(0,i-1)][0]),Y);let Zz=crs(X,Y);if(dot(Zz,hin)<0)Zz=mul(Zz,-1);welt(CAP+j*CC+i,X,Y,Zz,q)}}
    setz(GND,EINS,[0,0,0]);const oa=tk*.06;setz(ORB,rot(oa,0,0),[0,24+Math.sin(tk*.08)*2,0]);
    if(B.zusatz)B.zusatz({p,s,S,art,tk,dt,k,B,C,o,R,v,vf,vs,Mh,Mc,Mk,hp,cb,cm,ko,wr,wl,Yw,Xw,Zs,setz,welt,we,wd,lieg});   // eigene Teile: Fluegel, Schweif, zweite Waffe, Haare
+   // Fluegel der Entwicklungen: zwei Knochen, schlagen langsam, im Dash nach hinten angelegt
+   if(C.wings&&B.zier!==false){const V=(B.zier||{}).rue||[-B.sh[1]*.55,B.sh[0]*.8,2.4],z=art==='dash'||art==='sturm'?1:0;S.fw=(S.fw||0)+(z-(S.fw||0))*Math.min(1,.2*dt);const w=lieg?-.5:.42+.2*Math.sin(tk*.09+(s.ph||0))+(art==='sieg'?.3:0)-.5*S.fw;
+    for(const[b0,sg]of[[ZUS+6,1],[ZUS+7,-1]]){const Y=nrm(ap(Mc,[-.5-.9*S.fw,Math.sin(w),sg*Math.cos(w)*(1-.5*S.fw)])),X=quer(ap(Mc,[-.2,-1,sg*.25]),Y);setz(b0,[X,Y,crs(X,Y)],add(cb,ap(Mc,[V[0],V[1],sg*V[2]])))}}
    // Leuchten der Waffe und Haken fuer die Effekte
    const lad=art==='ult'?klemm(p.at/10,0,1)*2.2:art==='light'?.5:art==='sturm'?1.2:0;s.uGl&&(s.uGl.value=1+lad+.12*Math.sin(tk*.1));S.t=tk;s.spitze=we(add(wr,mul(Yw,B.kl)));s.griff=we(wr);s.schild=we(add(wl,mul(Zs,4)));
    if(typeof FX3!=='undefined'&&dt>0)FX3.held(p,s,S,art,o);
@@ -220,10 +226,23 @@ const H3N=(()=>{
   // Drachenschild: gewoelbt, Goldrand, weisses Kreuz
   K=SHD;{const n=fein<1?6:8,br=t=>t<.42?8.2*(1-.05*Math.pow(1-t/.42,2)):8.2*Math.pow(Math.max(0,1-Math.pow((t-.42)/.58,1.7)),.75),Y=t=>mix(9.6,-13,t),z=(x)=>2.2-x*x*.042,P=(t,u,d)=>{const x=br(t)*u;return[x,Y(t)+(t<.01?1.6*(1-u*u):0),z(x)+d]},fl=(T0,T1,U0,U1,d,c,m)=>{teil++;const k=Q.col(c);for(let j=0;j<m;j++)for(let i=0;i<n;i++){const t=mix(T0,T1,j/m),q=mix(T0,T1,(j+1)/m),u=mix(U0,U1,i/n),v=mix(U0,U1,(i+1)/n),f=mix(1.1,.84,t),g=mix(1.1,.84,q);dr(P(t,u,d),P(t,v,d),P(q,v,d),farb(k,f),farb(k,f),farb(k,g),d<0?[0,0,9]:[0,0,-30]);dr(P(t,u,d),P(q,v,d),P(q,u,d),farb(k,f),farb(k,g),farb(k,g),d<0?[0,0,9]:[0,0,-30])}};
    GL=.35;fl(0,1,-1,1,0,rot,8);GL=0;fl(0,1,-1,1,-1.2,leder,6);fl(.03,.93,-.17,.17,.35,weiss,6);GL=0;fl(.26,.42,-.92,.92,.35,weiss,1);GL=1;const ra=[];for(let i=0;i<=12;i++)ra.push(P(i/12,-1,-.3));for(let i=11;i>=0;i--)ra.push(P(i/12,1,-.3));for(const u of[.5,0,-.5,-1])ra.push(P(0,u,-.3));rohr(ra,1.05,gold,6);kug(0,2,3.1,2.5,2.5,1.5,gold,{n:10,m:5})}
-  umhang(cape,innen,gold2);
-  if(C.sigil){K=GND;GL=2;for(const[a,b]of[[11.4,12.4],[16.4,17.6]]){teil++;const c=Q.hot(C.sigil,1.6);for(let i=0;i<24;i++){const t=i/24*6.2832,u=(i+1)/24*6.2832,p=(w,r)=>[Math.cos(w)*r,.9,Math.sin(w)*r];dr(p(t,a),p(u,a),p(u,b),c,c,c,[0,-9,0]);dr(p(t,a),p(u,b),p(t,b),c,c,c,[0,-9,0])}}}
-  if(C.orbs){K=ORB;GL=2;for(let i=0;i<3;i++)kug(Math.cos(i*2.094)*16,0,Math.sin(i*2.094)*16,2.2,2.2,2.2,Q.hot(C.orbs,1.8),{n:8,m:5})}};
- const neu=ci=>{H3D.NEU[ci]={bau(C,q){T=Q.T;fein=q?1:.62;neuM();FIG[ci](C);return fertig()},pose:pose(ci),stoff}};
+  umhang(cape,innen,gold2);};
+ // ---------------------------------------------------------- EXTRAS DER ENTWICKLUNGEN (Krone, Heiligenschein, Flammen, Augen, Hoerner, Fluegel, Stacheln, Pelz, Bannkreis, Kugeln)
+ // Kommen bei jedem neuen Helden von selbst dazu. Masse in D[ci].zier, jede Angabe weglassbar; D[ci].zier=false = der Held baut alles selbst
+ //  kr [y,rx,rz] Kronenreif am Kopf | hs y des Heiligenscheins | ho [x,y,z] Ansatz der Hoerner | au [x,y,z] Augen | fl [x,y] Flammen am Kopf | st [y,r] Stacheln auf der Schulter (Armknochen) | pe [y,rx,rz,x] Pelzkragen an der Brust | rue [x,y,z] Fluegelwurzel
+ function zier(ci,C){const B=D[ci],V=B.zier||{};if(B.zier===false)return;const gl=C.glow||'#ffe080',tau=6.28318,heiss=(h,f)=>Q.hot(h,f||1.5),kr=V.kr||[B.kh*.62,6.4,6],au=V.au||[7,B.kh*.35,2.6],fl=V.fl||[-.5,B.kh*.66];K=HD;
+  const tropfen=(x,y,z,h,r,c)=>{GL=2;dreh([[y,r*.55,r*.55,x,z],[y+h*.28,r,r,x-.2,z],[y+h*.62,r*.6,r*.6,x-h*.1,z],[y+h,.05,.05,x-h*.3,z]],{c,n:7,sh:[1,1]})};
+  if(C.mark==='crown'){GL=1;dreh([[kr[0]-1.1,kr[1],kr[2]],[kr[0]+1.1,kr[1]+.35,kr[2]+.35]],{c:'#f2c040',n:14,auf:1});dreh([[kr[0]+1.1,kr[1]-.5,kr[2]-.5],[kr[0]-1,kr[1]-.8,kr[2]-.8]],{c:'#a8701e',n:14,auf:1});for(let i=0;i<6;i++){const a=i/6*tau,c=Math.cos(a),d=Math.sin(a);GL=1;rohr([[c*(kr[1]+.1),kr[0]+.4,d*(kr[2]+.1)],[c*(kr[1]+.8),kr[0]+(i%2?4:5.6),d*(kr[2]+.8)]],[1.35,.12],'#f2c040',5);GL=2;kug(c*(kr[1]+.5),kr[0]-.1,d*(kr[2]+.5),.8,.8,.8,heiss(gl),{n:6,m:4})}}
+  if(C.mark==='halo'){GL=2;const y=V.hs||B.kh+4.5,P=[];for(let i=0;i<=20;i++){const a=i/20*tau;P.push([Math.cos(a)*7.2-.8,y+Math.cos(a)*1.1,Math.sin(a)*7.2])}rohr(P,.85,heiss(gl,1.6),6)}
+  if(C.mark==='flames'){for(const[x,z,h,r]of[[0,0,9,2.5],[-3,-2.6,6.6,1.9],[-3,2.6,6.6,1.9],[2.6,0,5,1.5]])tropfen(fl[0]+x,fl[1],z,h,r,heiss(x?gl:'#fff0a0',1.5));for(const b of[UAR,UAL]){K=b;orte([0,V.st?V.st[0]:-3,0],[[1,0,0],[0,-1,0],[0,0,-1]],()=>{tropfen(0,-1,0,7.5,2,heiss('#fff0a0'));tropfen(-2.8,-1,0,5.2,1.6,heiss(gl));tropfen(2.6,-1,0,4.6,1.4,heiss(gl))})}K=HD}
+  if(C.mark==='eyes'){GL=2;for(const s of[-1,1])rohr([[au[0],au[1],s*au[2]],[au[0]-1.6,au[1]+.6,s*(au[2]+3.4)],[au[0]-7,au[1]+2,s*(au[2]+6.4)]],[1.05,.8,.06],heiss(gl,1.9),5)}
+  if(C.horns){GL=.4;const h=V.ho||[0,B.kh*.6,5],c=Q.col(C.horns);for(const s of[-1,1])rohr([[h[0],h[1],s*(h[2]-1)],[h[0]-1,h[1]+2,s*(h[2]+3.4)],[h[0]-.4,h[1]+6.4,s*(h[2]+6)],[h[0]+2.4,h[1]+11.5,s*(h[2]+5.6)]],[2.1,1.8,1.15,.08],c,8)}
+  if(C.spikes){GL=.5;const st=V.st||[-3.4,5];for(const b of[UAR,UAL]){K=b;for(const[x,h]of[[-.52,.8],[0,1],[.52,.8]])rohr([[x*st[1],st[0]+1.2,0],[x*st[1]*1.5,st[0]-5.6*h,0]],[1.7,.08],'#d8d0c0',6)}}
+  if(C.fur&&V.pe!==0){K=CH;GL=0;const q=V.pe||[B.sh[0]+1.2,B.sh[1]*.72,B.sh[1]*1.02,-.6],a='#8a6a48',b='#6a4a30',n=fein<1?9:13;for(let i=0;i<n;i++){const t=i/n*tau,c=Math.cos(t),d=Math.sin(t),r=i%2?2.7:2.2;orte([c*q[1]+q[3],q[0],d*q[2]],rot(-t,.5,0),()=>dreh([[-4.6,.1,.1,1.4],[-1.4,r*.9,r*1.15,.5],[1.2,r,r*1.2],[2.6,r*.5,r*.6,-.6]],{c:i%2?a:b,n:6,sh:[.8,1.12]}))}}
+  if(C.wings)for(const[b,sg]of[[ZUS+6,1],[ZUS+7,-1]]){K=b;GL=.25;const hell=Q.mixh(gl,'#ffffff',.55),tief=Q.mixh(gl,'#ffffff',.2);rohr([[0,-1,0],[-3.4,8,0],[-3,17,0],[1,25,0]],[2,1.8,1.4,.5],hell,7);for(const[m,c,g,o]of[[7,hell,1,.5],[6,tief,.62,-.55]])for(let i=0;i<m;i++){const u=i/(m-1),y=2+u*21,l=(13+9*Math.sin(u*2.6))*g,w=1.15-u*1.15;orte([-3+Math.abs(u-.45)*3,y,o*sg],[[0,0,1],[Math.cos(w*.9),Math.sin(1.35-w)*.9,0],[1,0,0]].map(nrm),()=>dreh([[0,.5,1.5],[l*.55,.45,2.3],[l*.86,.35,1.8],[l,.1,.1]],{c,n:6,sh:[.8,1.1]}))}}
+  if(C.sigil){K=GND;GL=2;const c=heiss(C.sigil,1.6);for(const[a,b]of[[11.4,12.4],[16.4,17.6]]){teil++;for(let i=0;i<24;i++){const t=i/24*tau,u=(i+1)/24*tau,p=(w,r)=>[Math.cos(w)*r,.9,Math.sin(w)*r];dr(p(t,a),p(u,a),p(u,b),c,c,c,[0,-9,0]);dr(p(t,a),p(u,b),p(t,b),c,c,c,[0,-9,0])}}}
+  if(C.orbs){K=ORB;GL=2;for(let i=0;i<3;i++)kug(Math.cos(i*2.094)*(B.sh[1]+8),0,Math.sin(i*2.094)*(B.sh[1]+8),2.2,2.2,2.2,heiss(C.orbs,1.8),{n:8,m:5})}}
+ const neu=ci=>{H3D.NEU[ci]={bau(C,q){T=Q.T;fein=q?1:.62;neuM();FIG[ci](C);zier(ci,C);return fertig()},pose:pose(ci),stoff}};
  if(!/[?&]fig=alt/.test(location.search))neu(0);                      // ?fig=alt = alte Figuren zum Vergleichen
  // ---------------------------------------------------------- BAUKASTEN fuer weitere Helden (helden3d_a.js, helden3d_b.js)
  // Ein Held = W.D[ci] (Masse), W.BEW[ci] (Bewegungen), W.FIG[ci] (Figur), dann W.neu(ci). W.K = Knochen, W.GL = Glanz fuer die folgenden Bauteile
@@ -231,5 +250,6 @@ const H3N=(()=>{
   get K(){return K},set K(v){K=v},get GL(){return GL},set GL(v){GL=v},get fein(){return fein},get T(){return T},neuesTeil(){teil++},
   Q,add,sub,mul,dot,crs,len,nrm,quer,mix,klemm,ap,mm,rot,EINS,orte,tx,ecke,dr,farb,dreh,kug,rohr,umhang,busch,
   flach,hol,mi,auf,ab,weich,gerade,spur,OFS,ik,federn,schritt,D,BEW,FIG,
+  form(f,q,T3){if(T3)T=Q.T=T3;if(!T)T=Q.T;const a=fein;fein=q?1:.62;neuM();try{f();return fertig()}finally{fein=a}},   // festes Ding ohne Knochen (Geschoss, Fels ...) mit denselben Werkzeugen bauen
   neu(ci){if(!/[?&]fig=alt/.test(location.search))neu(ci)}};
  return{D,BEW,FIG,W}})();
