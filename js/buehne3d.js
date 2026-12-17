@@ -109,7 +109,7 @@ const B3D=(()=>{
   if(!A3D.on&&L&&L.gl){L.gl.style.display='none';cv.style.zIndex=''}L=null;gS=null}
  A.ende=()=>{if(an&&letzte!==bild)aus();else if(!an&&grp&&tick-vT>900){wegGrp();gS=L=null}bild++};let bild=0,vT=0;
  // Welt im Voraus bauen, waehrend noch gekaempft wird, damit das Schlussbild sofort steht. true = fertig
- A.vor=w=>{if(fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style||A3D.state()!==2)return false;vT=tick;if(an)return gw!==w||fertig;try{const l=A3D.leihe(true);if(!l)return false;if(grp&&gw===w&&gS===l.scene)return fertig;wegGrp();L=l;T=l.T;gS=l.scene;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);welt(w);grp.visible=false;return false}catch(e){fehler++;console.error('Buehne vorab',e);return false}};
+ A.vor=w=>{if(!dreiD()||fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style||A3D.state()!==2)return false;vT=tick;if(an)return gw!==w||fertig;try{const l=A3D.leihe(true);if(!l)return false;if(grp&&gw===w&&gS===l.scene)return fertig;wegGrp();L=l;T=l.T;gS=l.scene;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);welt(w);grp.visible=false;return false}catch(e){fehler++;console.error('Buehne vorab',e);return false}};
  A.aus=aus;
 
  // ---------------------------------------------------------- FIGUREN
@@ -140,7 +140,9 @@ const B3D=(()=>{
  // ---------------------------------------------------------- FOTOS: kleine freigestellte Bilder der 3D-Helden fuer Kacheln, Koepfe und Karten
  // B3D.foto(ci,'kopf'|'ganz'|'lauf') -> Canvas oder null (dann das 2D-Bild nehmen). Eins je Bild, solange die Buehne steht. Zwei Aufnahmen vor Schwarz und Weiss ergeben die Deckung
  const FO={M:new Map(),n:0,c:null},FW={kopf:[132,132],ganz:[190,240],lauf:[190,240]};
- A.foto=(ci,art='ganz')=>{const k=art+ci,v=FO.M.get(k);if(v)return v.c;if(v===undefined)FO.M.set(k,0);return null};
+ // Fotos gibt es nur in Menues mit 3D-Look (dreiD, menue.js). fertig und roh fragen nicht danach: damit zeigt die Kachel 3 GEGEN 3 auch dann 3D, wenn gerade ein anderer Modus gewaehlt ist
+ A.fertig=(ci,art)=>{const v=FO.M.get(art+ci);return!!(v&&v.c)};
+ A.foto=(ci,art='ganz')=>{if(!dreiD())return null;const k=art+ci,v=FO.M.get(k);if(v)return v.c;if(v===undefined)FO.M.set(k,0);return null};
  A.fotos=art=>{for(let i=0;i<CHARS.length;i++)A.foto(i,art)};
  A.fotoNeu=()=>FO.n;
  function knips(){let k=null;for(const[q,v]of FO.M)if(v===0){k=q;break}if(!k)return;const art=k.slice(0,4),ci=+k.slice(4),R=L.R,S=L.scene;let[w,h]=FW[art];const pr=R.getPixelRatio(),sz=R.getSize(new T.Vector2()),f=Math.min(1,sz.y*pr/h,sz.x*pr/w);w=Math.floor(w*f);h=Math.floor(h*f);
@@ -154,11 +156,12 @@ const B3D=(()=>{
   catch(e){console.warn('Foto '+k+' uebersprungen',e);FO.M.set(k,{c:null})}
   finally{grp.visible=g0;S.background=bg;S.fog.near=fn;S.fog.far=ff;R.setScissorTest(false);R.setViewport(0,0,sz.x,sz.y);HM.delete('foto')}return ok}
  // Freigestelltes Bild malen: x Mitte, gy Boden, h Hoehe des Helden, f=-1 gespiegelt. false = noch kein Foto
- A.bild=(ci,art,x,gy,h,f=1,al=1)=>{const c=A.foto(ci,art);if(!c)return false;const H0=h*1.32,B=H0*c.width/c.height;ctx.save();ctx.translate(x,gy);ctx.scale(f,1);ctx.globalAlpha*=al;ctx.drawImage(c,-B/2,-H0*.885,B,H0);ctx.restore();return true};
+ A.bild=(ci,art,x,gy,h,f=1,al=1)=>A.foto(ci,art)?A.roh(ci,art,x,gy,h,f,al):false;
+ A.roh=(ci,art,x,gy,h,f=1,al=1)=>{const v=FO.M.get(art+ci),c=v&&v.c;if(!c)return false;const H0=h*1.32,B=H0*c.width/c.height;ctx.save();ctx.translate(x,gy);ctx.scale(f,1);ctx.globalAlpha*=al;ctx.drawImage(c,-B/2,-H0*.885,B,H0);ctx.restore();return true};
 
  // ---------------------------------------------------------- EIN BILD
  // o: welt, helden [{..}], kam {d,hh,pitch,yaw,sx,sy,x,z}, schnell (Kamera springt), sieg (Schlussbild direkt nach einem 3D-Kampf), demo {id,s} = Vorschau aus vorschau.js, licht 0..1
- A.zeige=o=>{if(fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style)return false;
+ A.zeige=o=>{if(!dreiD()||fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style)return false;
   try{if(A3D.state()===0){if(tick>20)A3D.preload();return false}const l=A3D.leihe(!!o.sieg);if(!l){if(an)aus();if(A3D.state()===2&&!A3D.on)A3D.vorab();return false}
    if(an&&(l.scene!==gS||l.q!==L.q)){aus()}L=l;T=l.T;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);
    letzte=bild;

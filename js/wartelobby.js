@@ -3,7 +3,7 @@
 // an() = dieser Platz hat seinen Helden gewaehlt. Solo und Host stellen ein, Gaeste sehen alles live. Wellen und Duell gehen weiter den alten Weg (warten.js, menue.js)
 // sel.bc = Held je Bot-Platz, schon vor dem Start ausgewuerfelt und gezeigt. arCfg (lobby.js) nimmt genau diese
 const WARTE=(()=>{
- const an=()=>scene==='select'&&!!sel&&sel.gm==='arena'&&!sel.wsel&&stageMode(),ffa=()=>AMODES[sel.am].k==='ffa',zahl=()=>arZahl(AMODES[sel.am].k),E=()=>Math.min(OX,48);
+ const an=()=>scene==='select'&&!!sel&&sel.gm==='arena'&&!sel.wsel&&!sel.zum&&stageMode(),ffa=()=>AMODES[sel.am].k==='ffa',zahl=()=>arZahl(AMODES[sel.am].k),E=()=>Math.min(OX,48);
  const wIx=()=>sel.rnd?4:clamp(sel.world|0,0,3),gross3=()=>sel.v3||ffa(),name=i=>i===4?'ZUFALL':gross3()?K3D.MAPS[K3D.karte(i,ffa())].n:WORLDS[i].n,satz=i=>i===4?'Jedes Mal eine andere Karte':gross3()?K3D.MAPS[K3D.karte(i,ffa())].d:WORLDS[i].sub;
  // ---------------------------------------------------------- BESETZUNG: wer auf welchem Platz steht, Menschen zuerst, Bots fuellen auf
  function besetzung(){const n=zahl(),hum=PLAETZE.map(s=>!!sel.present[s]),c=[],tm=[],cnt=[0,0],F=ffa(),D=duoAn(),cd=[0,0,0],dt=w=>{const t=w>=0&&cd[w]<2?w:cd.findIndex(v=>v<2);cd[t]++;return t},B=sel.bc=sel.bc||[],N=NCH();
@@ -27,7 +27,7 @@ const WARTE=(()=>{
  function schritt(){stepDJ();if(toast&&toast.l>0)toast.l--;if(sel.mine>0)sel.mine--;sel.st=0;sel.pv.forEach(stepPrev);const me=mySlot(),can=kann(),host=NET.role==='host',neu=tick-(sel.lt[me]||0)<14&&tick>=(sel.lt[me]||0);
   if(sel.v3&&!sel.pre3&&A3D.preload){sel.pre3=1;A3D.preload()}
   if(neu)return;   // der Fingertipp auf BEREIT darf nicht gleich START druecken
-  if(clickR(...ZUR())||anyP(['Escape'])){sfx('tick');return lockCur(me,false)}
+  if(clickR(...ZUR())||anyP(['Escape'])){sfx('tick');if(!netz()){ZULETZT.merk();scene='menu';return}return lockCur(me,false)}   // allein zurueck aufs Startbild, alles bleibt eingestellt
   if(netz()&&clickR(...TEIL()))return shareRoom();
   const b=besetzung(),R=reihenfolge(b);
   if(!ffa()){const i=R.indexOf(me);if(clickR(...platz(i))||anyP(['KeyT'])){sel.tm[me]^=1;sfx('tick');syncPick(me);return}}
@@ -51,7 +51,7 @@ const WARTE=(()=>{
   else ctx.drawImage(ARNS[i],150,40,360,196,x+(w-h*1.84)/2,y,h*1.84,h);ctx.restore()}
  const helden=reihe=>{const b=besetzung(),R=reihenfolge(b);return reihe(R.map((s,i)=>{const[x,,w]=platz(i),m=b.hum[s],lo=!m||sel.lock[s];return{id:'p'+s,ci:b.c[s],x:x+w/2,al:m?lo?1:.5:.72,lo:m&&lo?sel.lt[s]||0:null,c:ffa()?(s===mySlot()?'#4fa8ff':meins(s,b)?'#5fe8d0':'#ff6a6a'):TCOL[m?sel.tm[s]:b.tm[s]]}}),1.6,GY,30)};
  function schild(s,i,b){const[x,y,w,h]=platz(i),cx=x+w/2,m=b.hum[s],ich=s===mySlot(),lo=sel.lock[s],F=ffa(),t=m?sel.tm[s]:b.tm[s],D=duoAn(),pa=meins(s,b),c=F?(ich?'#4fa8ff':pa?'#5fe8d0':'#8a5a5a'):TCOL[t],ci=b.c[s];
-  if(!SEL3.da){ctx.save();ctx.beginPath();ctx.rect(x,30,w,GY-26);ctx.clip();ell(ctx,cx,GY+1,20,5,'rgba(0,0,0,.4)');if(m&&lo)drawWaitChar(ci,cx-4,GY,tick-(sel.lt[s]||0),passK(ci,66,1.15));else figur(ci,cx,GY,1,66,{alpha:m?.45:.7});ctx.restore()}
+  if(!SEL3.da&&!dreiWartet()){ctx.save();ctx.beginPath();ctx.rect(x,30,w,GY-26);ctx.clip();ell(ctx,cx,GY+1,20,5,'rgba(0,0,0,.4)');if(m&&lo)drawWaitChar(ci,cx-4,GY,tick-(sel.lt[s]||0),passK(ci,66,1.15));else figur(ci,cx,GY,1,66,{alpha:m?.45:.7});ctx.restore()}
   ST.tafel(x,y,w,h,{c,bg:ich?'rgba(14,44,66,.92)':'rgba(5,13,23,.84)',lw:ich?2:1.1});if(s===0&&netz())ST.marke('HOST',cx,y-11,{al:'center',g:6,c:GOLDF});
   ANZ.zeile(CHARS[ci].short,cx,y+4,w-6,m?'#ffffff':'#b4c6d0');NAME.zeile(m?NAME.von(s):netz()?'BOT - TEILEN':'BOT',cx,y+14,w-6,m?ich?'#fff2c0':'#9fe8ff':'#7f97a4');
   if(m&&!lo)ANZ.zeile('WAEHLT NOCH',cx,y+24,w-6,tick%40<28?'#ffd060':'#a88a40');else if((!F||D&&netz())&&ich)ANZ.zeile((D?'TEAM '+(sel.du[s]+1):'TEAM')+' <>'+(TOUCH.on?'':' [T]'),cx,y+24,w-6,c);else if(pa)ANZ.zeile('PARTNER',cx,y+24,w-6,c);else if(m)ANZ.zeile('BEREIT',cx,y+24,w-6,'#7dff9a')}
@@ -60,7 +60,7 @@ const WARTE=(()=>{
   if(NET.raus)return[RAUS_T,0];if(v>=0)return[voll(v).toUpperCase(),0];if(off.length)return['WARTE AUF '+NAME.reihe(off),0];
   if(!kann())return['ALLE BEREIT: DER HOST WAEHLT UND STARTET',1];return[F?(duoAn()?'10 TEAMS ZU ZWEIT: ':'20 KAEMPFER: ')+(n>1?n+' SPIELER UND ':'DU UND ')+bots+' BOTS':bots?'WAEHLE MODUS UND KARTE, DANN START':'ALLE BEREIT: TIPPE START',1]}
  function bild(){const me=mySlot(),can=kann(),M=AMODES[sel.am],F=ffa(),b=besetzung(),R=reihenfolge(b),ix=wIx();SEL3.mal(me);ST.schleier('u',120,.75);
-  txt('WARTELOBBY',6-E(),4,8,'#f0d080');if(netz()){txt('CODE: '+NET.code,TEIL()[0]-8,5,8,'#fff2c0','right');btn(...TEIL(),'TEILEN',false)}
+  txt(netz()?'WARTELOBBY':'3 GEGEN 3',6-E(),4,8,'#f0d080');if(netz()){txt('CODE: '+NET.code,TEIL()[0]-8,5,8,'#fff2c0','right');btn(...TEIL(),'TEILEN',false)}
   const[t,ok]=stand(),tb=Math.min(270,t.length*8+20);ST.tafel(W/2-tb/2,netz()?20:3,tb,14,{c:ok?'#4fc878':'#b08a3a',bg:ok?'rgba(14,50,30,.86)':'rgba(54,38,12,.86)'});ANZ.zeile(t,W/2,netz()?23:6,tb-10,ok?'#a8ffc0':'#ffe9a0');
   R.forEach((s,i)=>schild(s,i,b));if(!F)ST.gross('VS',W/2,SY+9,16,GOLDF);else ST.marke('+ '+(zahl()-6)+' WEITERE BOTS',W+E()-6,SY-16,{al:'right',g:6,c:'#ffb0a0'});
   // Modus
@@ -71,7 +71,7 @@ const WARTE=(()=>{
   {const[x,y,w,h]=KAR();ST.tafel(x,y,w,h-1,{c:'#3f7088',bg:'rgba(6,18,28,.9)'});txt('KARTE',x+7,y+5,6,'#a3c0cc','left',null);ANZ.zeile(name(ix),x+w/2+14,y+4,w-76,'#f0d080');
    for(let i=0;i<5;i++){const[a,c,d,e]=feld(i),jetzt=i===ix;bildK(i,a,c,d,e);if(!jetzt){ctx.fillStyle='rgba(2,8,16,.4)';ST.rund(a,c,d,e,3);ctx.fill()}ctx.strokeStyle=jetzt?'#ffe070':can?'#3f7088':'#26424f';ctx.lineWidth=jetzt?2:1;ST.rund(a,c,d,e,3);ctx.stroke();if(jetzt)ST.rahmen(a,c,d,e,3)}}
   schalter(0,'BOTS','E',DIFF[sel.diff].n,DIFF[sel.diff].c,can);if(ar3Rows()){schalter(1,'ANSICHT','V',sel.v3?'3D':'2D',sel.v3?'#7dff9a':'#ffffff',can);if(sel.v3)schalter(2,'GRAFIK','G',K3D.grafikName?K3D.grafikName():K3D.quality()?'HOCH':'NIEDRIG','#9fe8ff',true)}
-  btn(...ZUR(),'HELD WECHSELN',false);if(NET.role==='host')btn(...SPIEL(),'SPIEL: 3 GEGEN 3',false);else if(!netz())ANZ.zeile(satz(ix),(ZUR()[0]+112+START()[0])/2,255,START()[0]-ZUR()[0]-124,'#a8c4d0');
+  btn(...ZUR(),netz()?'HELD WECHSELN':'ZURUECK',false);if(NET.role==='host')btn(...SPIEL(),'SPIEL: 3 GEGEN 3',false);else if(!netz())ANZ.zeile(satz(ix),(ZUR()[0]+112+START()[0])/2,255,START()[0]-ZUR()[0]-124,'#a8c4d0');
   if(can)ST.knopf(...START(),'START',{art:bereit()?'gold':'aus',g:8,hi:bereit()&&!TOUCH.on});else txt(tick%60<40?'WARTE AUF DEN HOST':'',START()[0]+96,255,8,GOLDF,'right');
   meldung(150)}
  const s0=stepSelect;stepSelect=function(){return an()?schritt():s0()};

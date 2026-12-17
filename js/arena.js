@@ -164,7 +164,7 @@ function updComp(a,p){const V=Wv,K=COMPS[a.ct];if(a.flash>0)a.flash--;if(!p||p.g
  const dx=gx-a.x,dy=gy-a.y,L=Math.hypot(dx,dy);if(L>4){a.x+=dx/L*Math.min(K.sp,L*.12);a.y+=dy/L*Math.min(K.sp*.8,L*.12);a.act='walk';if(Math.abs(dx)>2)a.f=dx>0?1:-1}else a.act='idle';
  a.x=clamp(a.x,ARENA.x0,ARENA.x1);a.y=clamp(a.y,ARENA.y0,ARENA.y1);arCollide(a,6)}
 const ARENDE=480;   // Bilder vom Ende bis zurueck in die Lobby: erst die Auszeichnungen (arena_ehrung.js), dann die Tabelle
-function arEnd(){if(NET.role==='host'){sendAll({t:'sel'});openLobby('online',true)}else if(NET.role==='guest'){}else openLobby(sel&&sel.ctrl?sel.ctrl:'bots',true)}
+function arEnd(){if(NET.role==='host'){sendAll({t:'sel'});openLobby('online',true)}else if(NET.role==='guest'){}else quitToMenu()}   // allein ist das Startbild die Lobby
 function stepArena(){const I=inputsAll();if(exitCheck()){zurAuswahl();return}stepArenaEvo();
  const V=Wv;if(V.v3)H3.steer(I.all);if(NET.role==='guest'){sendIn(I.all);arCam();return}
  V.frame++;if(V.phase==='over'){V.pt++;if(V.pt>=ARENDE){arEnd();return}if(V.pt>=0||V.pt%3||MB.jubel()){sendArenaSnap();arCam();return}}   // pt<0: Zeitlupe nach dem letzten Treffer, dann Jubel auf der Karte (MB in arena_team.js)

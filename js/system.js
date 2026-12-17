@@ -96,7 +96,7 @@ function hostRoom(){
   c.on('data',d=>onHostData(c.pl,d));c.on('close',()=>dropGuest(c.pl,c));c.on('error',()=>dropGuest(c.pl,c))});
  p.on('error',e=>{if(e.type==='unavailable-id'){try{p.destroy()}catch(_){}hostRoom();return}NET.status='Fehler: '+e.type+' (Internet?)'});
  p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
- openLobby('online');
+ openLobby('online');ZULETZT.fuelle();broadcastLobby();   // Held und Modus kommen vom Startbild mit
 }
 // Neuer Gast: ein Held, den noch keiner hat, und das Team mit weniger Spielern
 function neuerGast(s){const da=PLAETZE.filter(q=>q!==s&&sel.present[q]),frei=i=>!da.some(q=>sel.c[q]===i);sel.present[s]=true;sel.lock[s]=false;NET.nm[s]='';

@@ -90,7 +90,7 @@ const VORSCHAU=(()=>{
   else{const p=s.held,da=!s.weg||Math.hypot(p.x-(s.art==='arena'?X0:WX),(p.y-(s.art==='arena'?Y0:WY)))<7;if(da)s.weg=0;if(da&&s.t-s.ende>34||s.t-s.ende>190){s.runde++;neu(s)}}}
 
  // Die laufende Vorschau fuer diese Auswahl, weitergerechnet bis jetzt. t = Bilder seit dem Antippen (faellt t zurueck, beginnt sie von vorn). null = geht nicht
- function lauf(ci,k,evo,t,d3){if(aus>2||!k||k==='p')return null;const id=ci+k+(evo?evo.join():''),welt=menuWelt()|0;
+ function lauf(ci,k,evo,t,d3){if(aus>2||!k||k==='p')return null;const id=ci+k+(evo?evo.join():''),welt=uiWelt()|0;
   try{if(!S||S.id!==id||t<S.vt||tick<LT){S={id,ci,k,evo:evo||null,art:art(k),welt,d3:!!d3,parts:[],texts:[],fxs:[],V:null,G:null,runde:0,wi:BLICK};neu(S);LT=tick-1;WI=BLICK}
    S.vt=t;S.d3=!!d3;let n=Math.min(4,tick-LT);LT=tick;while(n-->0)schritt(S);return S}
   catch(e){aus++;S=null;console.error('Vorschau '+id,e);return null}}
