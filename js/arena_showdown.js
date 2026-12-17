@@ -5,7 +5,7 @@
 // Wer faellt, kommt nicht wieder: pl = Platz, zu = wem er zusieht. Karten: karten_showdown.js, Karte 4 + Welt
 const SHOWDOWN=(()=>{
  const START=20*60,KISTE=100,NIMM=22,MAXW=5,C='#5dff86',GOLD='#ffd040',Z=Math.random,S=a=>a[Wv.df??1],lebt=SPIEL.lebt,an=()=>SPIEL.an('ffa');
- const leben=()=>Wv.P.filter(lebt),ichW=()=>{const me=Wv.P[mySlot()];return me&&me.down&&lebt(Wv.P[me.zu])?Wv.P[me.zu]:me},menschen=()=>Wv.P.filter(p=>lebt(p)&&!p.bot);
+ const steht=q=>!!q&&!q.down,leben=()=>Wv.P.filter(lebt),ichW=()=>{const me=Wv.P[mySlot()];return me&&me.down&&steht(Wv.P[me.zu])?Wv.P[me.zu]:me},menschen=()=>Wv.P.filter(p=>lebt(p)&&!p.bot);
  // ---------------------------------------------------------- AUFBAU
  // Startplaetze auslosen, bevor startArena die Helden aufstellt
  {const s0=arSpawnPos;arSpawnPos=function(p){const V=Wv;if(V.am==='ffa'&&!V.sp0){const L=V.sp0=K3D.M.ffa.map((_,i)=>i);for(let i=L.length-1;i>0;i--){const j=Z()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}}s0(p)}}
@@ -78,8 +78,8 @@ const SHOWDOWN=(()=>{
  // Lebensbalken angeschlagener Kisten. ort(x,y) liefert den Punkt im Bild mit s = Groesse
  function kisten(ort){for(const c of Wv.cr)if(c.hp>0&&c.hp<c.maxhp){const q=ort(c.x,c.y);if(!q.s||q.x<-OX-20||q.x>W+OX+20||q.y<0||q.y>H+40)continue;ST.balken(q.x-13*q.s,q.y-34*q.s,26*q.s,3.2*q.s,c.hp/c.maxhp,C)}}
  const a1=arenaHUD;arenaHUD=function(){if(an()&&Wv.phase==='fight'&&!A3D.on)kisten(pj);a1()};
- // Punktetafel oben: eigenes Level, Gift, wie viele noch leben
- function tafelO(V,me){const z=ichW()||me,g=V.au?V.au.g:0,n=leben().length;txt(String((z?z.kw|0:0)+1),W/2-50,16,16,C,'center');txt('LEVEL',W/2-50,33,6,'#9ab8c4','center');txt(String(n),W/2+50,16,16,n<=3?GOLD:'#ffffff','center');txt('UEBRIG',W/2+50,33,6,'#9ab8c4','center');
+ // Punktetafel oben: eigenes Level, Gift, wie viele noch leben. Beim Zeichnen gilt als gone, wer im Busch steckt (arena_busch.js), darum zaehlt hier steht und nicht lebt
+ function tafelO(V,me){const z=ichW()||me,g=V.au?V.au.g:0,n=V.P.filter(steht).length;txt(String((z?z.kw|0:0)+1),W/2-50,16,16,C,'center');txt('LEVEL',W/2-50,33,6,'#9ab8c4','center');txt(String(n),W/2+50,16,16,n<=3?GOLD:'#ffffff','center');txt('UEBRIG',W/2+50,33,6,'#9ab8c4','center');
   txt(g?'GIFT':fmtT(V.timer),W/2,21,8,g?(tick%40<26?'#e0a0ff':RUNDEN.C):V.timer<300?'#ff8080':'#f0d080','center');if(!g)txt('BIS GIFT',W/2,33,5,'#9ab8c4','center');else txt(z?z.kills+' K.O.':'',W/2,33,5,'#f0d080','center')}
  function hud(V){const me=V.P[mySlot()];if(V.phase!=='fight'||!lebt(me)||!V.au)return;
   if(RUNDEN.imGift(me)){ctx.save();ctx.globalAlpha=.2+.1*Math.sin(tick*.25);ctx.fillStyle=RUNDEN.C;ctx.fillRect(-OX,0,CW,H);ctx.restore();SPIEL.schild('RAUS AUS DEM GIFT!',tick%20<12?'#ffffff':'#e0a0ff',46)}
