@@ -168,7 +168,7 @@ function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),L=[
   {k:'solo',x:l,y:42,w:MKB,h:66,n:'WELLEN',d:'GEGEN BOSSE'},{k:'bots',x:l,y:112,w:MKB,h:66,n:'3 GEGEN 3',d:'ACHT SPIELARTEN'},
   {k:'cpu',x:l,y:182,w:73,h:40,n:'DUELL',d:'GEGEN CPU'},{k:'local',x:l+77,y:182,w:73,h:40,n:'DUELL',d:'ZU ZWEIT'},{k:'online',x:l,y:226,w:MKB,h:36,n:'ONLINE-PARTY',d:'BIS ZU 6 FREUNDE'},
   {k:'held',x:W/2-56,y:240,w:112,h:20},{k:'spiel',x:r,y:206,w:MKB,h:56}];
- if(S)L.push({k:'weiter',x:r,y:164,w:MKB,h:36,S});const e=W+OX-8;L.push({k:'mus',x:e-24,y:6,w:24,h:22});if(vollDa())L.push({k:'voll',x:e-52,y:6,w:24,h:22});L.push({k:'tasten',x:e-(vollDa()?80:52),y:6,w:24,h:22});return L}
+ if(S)L.push({k:'weiter',x:r,y:164,w:MKB,h:36,S});const e=W+OX-8;L.push({k:'mus',x:e-24,y:6,w:24,h:22});L.push({k:'tasten',x:e-52,y:6,w:24,h:22});if(vollDa())L.push({k:'voll',x:e-80,y:6,w:24,h:22});return L}   // VOLLBILD kommt erst mit dem ersten Fingertipp dazu und darf dabei keinen Knopf verschieben
 let mFok='',mfS=false;
 function menuLos(k){if(k==='mus')return toggleMusic();if(k==='voll')return goFull();if(k==='spiel'){sfx('select');ZULETZT.los()}else if(k==='weiter'){sfx('select');RUNDE.laden()}else if(k==='held'){sfx('select');openLobby(ZULETZT.da().m);ZULETZT.fuelle()}else choose(k)}
 // Pfeile springen zum naechsten Knopf in dieser Richtung
