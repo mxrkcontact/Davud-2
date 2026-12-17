@@ -239,6 +239,7 @@ const A3D=(()=>{
  function belebe(){const U=wgrp&&wgrp.userData;if(!U||!U.par)return;if(U.leb)U.leb.uniforms.uT.value=tick;const P=U.par.uniforms;P.uT.value=tick;P.uP.value=KS*gl.height/H;U.bas.color.setScalar(.9+.14*Math.sin(tick*.04));if(U.dun)U.dun.position.x=Math.sin(tick*.004)*46}
 
  // ---------------------------------------------------------- RENDERER
+ // Entsteht in zwei Schritten. Wird dazwischen abgebrochen (Kampf startet), gibt es R ohne scene3: dann wirft kill() ihn weg und es geht von vorn los
  function* mkR(q){gl=document.createElement('canvas');gl.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;touch-action:none;z-index:0;display:none;image-rendering:auto';
   document.body.insertBefore(gl,cv);
   R=new T.WebGLRenderer({canvas:gl,antialias:q>0,alpha:false,powerPreference:'high-performance'});rq=q;R.shadowMap.enabled=q>0;R.shadowMap.type=T.PCFShadowMap;yield;
@@ -266,7 +267,7 @@ const A3D=(()=>{
   cg.setAttribute('position',dy(coneP,3));cg.setAttribute('color',new T.Float32BufferAttribute(cc,4));cg.setIndex(ci);
   cone=new T.Mesh(cg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}));
   cone.frustumCulled=false;cone.renderOrder=2;cone.userData={NA,FR};scene3.add(cone)}   // Form und Punkte kommen aus STEUER (arena_steuer.js)
- function kill(){release();if(sh){sh.weg.forEach(o=>o.dispose());sh=null}if(!R)return;zaun=null;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();if(tusch)tusch.dispose();if(stufB)stufB.dispose();tusch=stufB=null;R.dispose();gl.remove();R=gl=scene3=null;lkey='';verl=false}
+ function kill(){release();if(sh){sh.weg.forEach(o=>o.dispose());sh=null}if(!R)return;if(!scene3){R.dispose();gl.remove();R=gl=null;verl=false;return}zaun=null;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();if(tusch)tusch.dispose();if(stufB)stufB.dispose();tusch=stufB=null;R.dispose();gl.remove();R=gl=scene3=null;lkey='';verl=false}
  // Aufraeumen beim Verlassen der Arena: Welt und Texturen freigeben, Canvas verstecken (der Renderer bleibt fuer das naechste Match)
  function release(){A.on=not2=false;ld=null;if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
   if(tex){tex.dispose();tex=null;texKey=''}wsig=psig='';camInit=false;HDG.clear();E=null;lastT=0;if(R)R.renderLists.dispose()}
@@ -539,14 +540,14 @@ const A3D=(()=>{
  function vorab(){const q=K3D.quality();if(R&&sh&&!A.on&&(sh.offen>0||sh.nach-->0))anstoss();
   if(st!==2||vq===-2||sh&&!vg&&rq===q||verl||A.on||ld)return;   // vq -2 = schon einmal schiefgegangen
   if(vg&&vq!==q){vg=null;kill()}
-  try{if(!vg){vq=q;vg=(function*(){if(R&&rq!==q)kill0();if(!R)yield* mkR(q);yield;let pr=[];if(typeof H3D!=='undefined'&&H3D.on&&H3D.vor){yield* H3D.vor(T,scene3,q,{P:[{slot:0,ci:0,evo:[]}],prin:[]});pr=H3D.proben}yield* shader(q,pr)})()}
+  try{if(!vg){vq=q;vg=(function*(){if(R&&(rq!==q||!scene3))kill0();if(!R)yield* mkR(q);yield;let pr=[];if(typeof H3D!=='undefined'&&H3D.on&&H3D.vor){yield* H3D.vor(T,scene3,q,{P:[{slot:0,ci:0,evo:[]}],prin:[]});pr=H3D.proben}yield* shader(q,pr)})()}
    const t=performance.now();do{if(vg.next().done){vg=null;break}}while(performance.now()-t<4)}catch(e){console.warn('3D: Vorbereitung uebersprungen',e);vg=null;try{kill()}catch(e2){}sh=null;vq=-2;st=2}}
  // BUEHNE (buehne3d.js): Menue, Heldenwahl und Siegerbild leihen sich Renderer, Szene, Kamera und Licht. null = gerade nicht zu haben, sieg = auch nach dem Ende eines 3D-Kampfs
  A.vorab=()=>{hook();vorab()};
  // Laeuft noch ein Kampfbild, gilt dessen Grafik-Stufe: die Automatik kann waehrend der Runde schon eine andere fuer die naechste gemerkt haben
  A.leihe=sieg=>{const q=A.on?rq:K3D.quality();if(st!==2||verl||ld||!R||!scene3||!cone||vg||rq!==q||(A.on?!sieg:!sh||sh.offen>0))return null;layout(q);return{T,R,gl,q,scene:scene3,cam:cam3,sun,hemi}};
  function* bau(V,q){const stueck=function*(g,a,b,n){let i=0;for(const _ of g)yield a+(b-a)*Math.min(1,++i/n)};if(vg){vg=null;sh=null}
-  if(R&&rq!==q)kill0();if(!R)yield* stueck(mkR(q),.1,.16,1);yield .16;
+  if(R&&(rq!==q||!scene3))kill0();if(!R)yield* stueck(mkR(q),.1,.16,1);yield .16;
   if(!K3D.M||K3D.M.i!==(V.map3d|0))K3D.use(V.map3d|0);
   // 1) Figuren bauen und alle Shader im Hintergrund uebersetzen lassen (faellt weg, wenn es in der Auswahl schon lief), waehrenddessen entsteht 2) die Welt
   const h3=typeof H3D!=='undefined'&&H3D.on&&H3D.vor?H3D:null;if(h3)yield* stueck(h3.vor(T,scene3,q,V),.16,.35,V.P.length+V.prin.length);
