@@ -47,8 +47,12 @@ const IDLE=P({}),
 function lp(a,b,t){const o={};for(const k of PK)o[k]=a[k]+(b[k]-a[k])*t;return o}
 
 // ---------------------------------------------------------- ZEICHEN-HELFER
-function shade(hex,a){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
- const f=v=>clamp(Math.round(a<0?v*(1+a):v+(255-v)*a),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`}
+// shade wird pro Bild hunderte Male mit denselben Farben gerufen (Figuren, Knoepfe): Ergebnis merken, Rechnung unveraendert
+const SHADE_M=new Map();
+function shade(hex,a){let m=SHADE_M.get(hex);if(m){const s=m.get(a);if(s!==undefined)return s}
+ const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+ const f=v=>clamp(Math.round(a<0?v*(1+a):v+(255-v)*a),0,255),s=`rgb(${f(r)},${f(g)},${f(b)})`;
+ if(!m){if(SHADE_M.size>2000)SHADE_M.clear();m=new Map();SHADE_M.set(hex,m)}if(m.size<200)m.set(a,s);return s}
 function Lp(c,a,b,w,col){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}
 function poly(c,pts,col){c.fillStyle=col;c.beginPath();c.moveTo(pts[0].x,pts[0].y);for(const p of pts)c.lineTo(p.x,p.y);c.closePath();c.fill()}
 function circ(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,Math.max(.5,r),0,7);c.fill()}
