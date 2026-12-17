@@ -66,8 +66,8 @@ const POKALE=(()=>{
  {const a0=drawSelect;drawSelect=function(){a0();if(!wahl())return;
    for(let i=0;i<N;i++){const s=stufe(i);if(!s||lobbySlots().some(q=>sel.present[q]&&sel.c[q]===i))continue;const x=PX(i),y=16;ctx.strokeStyle=ST[s].c;ctx.lineWidth=1.4;ctx.strokeRect(x+1.7,y+1.7,33.6,38.6);for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){ctx.fillStyle=ST[s].c;ctx.fillRect(x+1+a*31,y+1+b*36,4,4)}}
    if(stageMode())return;const ci=sel.desc,s=stufe(ci),n=S.p[ci],Z=ziel(n),R=RX+RW(),M=(-OX+RX-5)/2,z=Z?n+'/'+Z.ab:String(n);
-   if(sel.gm!=='duel'){txt(z,R,97,8,s?ST[s].c:'#a8b8c0','right');pokal(R-z.length*8-9,101,s?ST[s].c:'#8a9aa4',.9)}
-   if(s&&sel.tab<0){const t=ST[s].t,b=t.length*8+12;ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(M-b/2,78,b,13);txt(t,M,81,8,ST[s].c,'center')}
+   if(sel.gm!=='duel'){txt(z,R,71,8,s?ST[s].c:'#a8b8c0','right');pokal(R-z.length*8-9,75,s?ST[s].c:'#8a9aa4',.9)}
+   if(s&&sel.tab<0&&lobbySlots().length<2){const t=ST[s].t,b=t.length*8+12;ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(M-b/2,64,b,13);txt(t,M,67,8,ST[s].c,'center')}
    if(farbig())FA.forEach((f,i)=>{const[x,y,w,h]=FX(i),an=farbe(ci)===i,da=frei(ci,i);ctx.fillStyle='rgba(2,10,18,.85)';ctx.fillRect(x,y,w,h);ctx.globalAlpha=da?1:.28;circ(ctx,x+w/2,y+h/2,6.2,f.c);ctx.globalAlpha=1;ctx.strokeStyle=an?'#ffffff':'#2a5a6a';ctx.lineWidth=an?1.8:1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);
     if(!da){ctx.fillStyle='#c8d4dc';ctx.fillRect(x+w/2-3.5,y+h/2-.5,7,5.5);ctx.strokeStyle='#c8d4dc';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x+w/2,y+h/2-1,2.4,Math.PI,0);ctx.stroke()}})};
   const s0=stepSelect;stepSelect=function(){if(farbig())for(let i=0;i<FA.length;i++)if(clickR(-OX,FX(i)[1]-2,32,25)){const ci=sel.desc;if(frei(ci,i)){S.f[ci]=i;sichern();sfx('select');melde()}else{say(FA[i].n+': AB '+ST[i+1].n+' ('+ST[i+1].ab+' POKALE)');sfx('tick')}return}s0()}}

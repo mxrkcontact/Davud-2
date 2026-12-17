@@ -59,7 +59,7 @@ const B3D=(()=>{
    const sl=(x,z0,h,br)=>{const M=mk();box(M,-19,19,0,9,-19,19,l,m,d);saule(M,0,0,9,h,13.5,11.5,12,m,l);if(!br){saule(M,0,0,h,h+9,12,19,12,z,z);box(M,-20,20,h+9,h+19,-20,20,l,m,d)}else saule(M,0,0,h,h+8,11.5,7,12,l,m,d,.2);setz(B,M,x,-12,z0,1,0,0)};
    sl(-150,-110,172);sl(150,-110,172);sl(-215,-20,118,1);sl(220,-30,70,1);sl(-128,-250,190);sl(128,-250,190);sl(-260,-190,186);sl(262,-190,150,1);
    const M=mk();box(M,-160,160,0,16,-20,20,l,m,d);box(M,-150,150,16,22,-16,16,z,z);setz(B,M,0,197,-250);
-   for(const[x,z0,k,c]of[[-96,64,1,'#e2507a'],[104,52,1.1,'#ff8a3a'],[-176,6,1.5,'#b45ad0'],[186,20,1.4,'#e2507a'],[-70,-92,.8,'#ff8a3a'],[84,-98,.8,'#b45ad0']])for(let i=0;i<7;i++){const a=i/7*6.28+r(),M=mk(),c1=col(c);saule(M,0,0,0,rn(18,30)*k,3.6*k,2.4*k,6,mul(c1,.7),c1,mix(c1,[1,1,1],.4));setz(B,M,x+Math.cos(a)*4*k,-12,z0+Math.sin(a)*4*k,1,-a,-rn(.15,.6))}
+   for(const[x,z0,k,c]of[[-150,14,1,'#e2507a'],[176,-20,1.1,'#ff8a3a'],[-176,6,1.5,'#b45ad0'],[186,20,1.4,'#e2507a'],[-70,-92,.8,'#ff8a3a'],[84,-98,.8,'#b45ad0']])for(let i=0;i<7;i++){const a=i/7*6.28+r(),M=mk(),c1=col(c);saule(M,0,0,0,rn(18,30)*k,3.6*k,2.4*k,6,mul(c1,.7),c1,mix(c1,[1,1,1],.4));setz(B,M,x+Math.cos(a)*4*k,-12,z0+Math.sin(a)*4*k,1,-a,-rn(.15,.6))}
    for(const[x,z0,R0]of[[-420,-620,120],[380,-700,150],[-90,-900,190],[700,-560,90]]){const c=mix(col(F.n),m,.25);saule(Fe,x,z0,-12,R0*.8,R0,R0,16,c,c);for(let i=0;i<5;i++)saule(Fe,x,z0,R0*.8+Math.sin(i/5*1.57)*R0*.8,R0*.8+Math.sin((i+1)/5*1.57)*R0*.8,Math.cos(i/5*1.57)*R0,Math.cos((i+1)/5*1.57)*R0+.01,16,c,c);saule(Fe,x,z0,R0*1.55,R0*2,5,0,6,c,c)}}
   else if(w===1){ // Aschenreich: Schlacke, Lavaspalten, Schlote
    const ob=(x,z0,h,t)=>{const M=mk(),b=h*.17;saule(M,0,0,0,h*.82,b,b*.72,5,d,m,0,r());saule(M,0,0,h*.82,h,b*.72,0,5,m,l,0,0);setz(B,M,x,-14,z0,1,r()*6,t);const N=mk();for(let i=0;i<4;i++){const y=h*(.12+i*.17);platte(N,[[-1.2+(i%2)*3,y],[1.4+(i%2)*3,y],[1.2-(i%2)*3+1,y+h*.17],[-1-(i%2)*3+1,y+h*.17]],b*.86,b*.9+1,g,g)}setz(G,N,x,-14,z0,1,0,t)};
@@ -71,12 +71,12 @@ const B3D=(()=>{
    const nad=(x,z0,n,k)=>{for(let i=0;i<n;i++){const a=i/n*6.28+r(),h=rn(50,130)*k*(i?1:1.5),M=mk(),b=h*.13;saule(M,0,0,0,h*.7,b,b*1.12,6,m,l,0,r());saule(M,0,0,h*.7,h,b*1.12,0,6,l,[1,1,1],0,0);setz(B,M,x+(i?Math.cos(a)*b*1.8:0),-14,z0+(i?Math.sin(a)*b*1.8:0),1,-a,i?-rn(.15,.5):0)}};
    nad(-160,-110,5,1.1);nad(162,-116,5,1.2);nad(-228,-24,4,.8);nad(226,-30,4,.7);nad(-130,-262,5,1.4);nad(136,-268,5,1.3);nad(-290,-200,4,1.4);nad(292,-200,4,1.5);
    for(let i=0;i<14;i++){const x=(i%2?-1:1)*rn(105,280),R0=rn(16,42);saule(B,x,rn(-220,80),-14,-12+R0*.28,R0,R0*.45,9,col('#dcedf8'),[1,1,1],[1,1,1])}
-   for(const[x,z0,k]of[[-96,58,.5],[102,50,.55]])for(let i=0;i<3;i++)saule(G,x+i*7-7,z0+(i%2)*6,-12,-12+rn(20,38)*k*1.4,4.5*k*1.4,0,5,g,[1,1,1]);
+   for(const[x,z0,k]of[[-150,14,.5],[172,-16,.55]])for(let i=0;i<3;i++)saule(G,x+i*7-7,z0+(i%2)*6,-12,-12+rn(20,38)*k*1.4,4.5*k*1.4,0,5,g,[1,1,1]);
    for(const[x,z0,R0,h]of[[-520,-820,330,380],[300,-900,360,470],[760,-700,260,300],[-120,-1150,460,360]]){const c=col(F.n);saule(Fe,x,z0,-12,h*.62,R0,R0*.42,7,c,mix(c,[1,1,1],.2));saule(Fe,x,z0,h*.62,h,R0*.42,0,7,[.9,.95,1],[1,1,1])}}
   else{ // Totenwald: Baeume, Wurzeln, Leuchtpilze
    const baum=(x,z0,k,sd)=>{const M=mk(),b=15*k,h=150*k;saule(M,0,0,0,h*.2,b*1.9,b*1.05,8,d,m,0);saule(M,0,0,h*.2,h,b*1.05,b*.6,8,m,m,0,.1);for(let i=0;i<4;i++){const A1=mk();saule(A1,0,0,0,h*.5,b*.4,b*.1,6,m,m);setz(M,A1,0,h*(.62+i*.1),0,1,i*1.7+sd,-.9+i*.12)}for(let i=0;i<5;i++){const a=i/5*6.28+sd,c=mix(col('#4d7a2e'),col('#86b048'),r());const A1=mk();saule(A1,0,0,0,24*k,34*k,40*k,8,mul(c,.6),c,c);saule(A1,0,0,24*k,44*k,40*k,14*k,8,c,mix(c,[1,1,.6],.25),mix(c,[1,1,.6],.3));setz(M,A1,Math.cos(a)*h*.28,h*(.92+(i%2)*.14),Math.sin(a)*h*.28)}setz(B,M,x,-14,z0,1,sd)};
    baum(-168,-120,1.15,.4);baum(170,-126,1.2,2);baum(-250,-20,.95,1);baum(256,-34,.9,3);baum(-140,-290,1.4,2.2);baum(150,-296,1.35,.2);baum(-320,-210,1.4,4);baum(326,-220,1.45,5);
-   for(const[x,z0,k]of[[-100,60,1],[106,50,1.15],[-128,-40,1.3],[132,-52,1.2],[-74,-86,.8],[82,-92,.9],[-196,40,1.6],[200,48,1.5]])for(let i=0;i<3;i++){const X=x+i*9*k-9*k,Z=z0+(i%2)*9*k,h=(i===1?22:13)*k;saule(B,X,Z,-12,-12+h,2.4*k,1.8*k,6,[.8,.78,.62],[.9,.88,.75]);saule(G,X,Z,-12+h-1,-12+h+5*k,7*k,3*k,8,mul(g,.75),g,g)}
+   for(const[x,z0,k]of[[-152,16,1],[172,-14,1.15],[-128,-40,1.3],[132,-52,1.2],[-74,-86,.8],[82,-92,.9],[-196,40,1.6],[200,48,1.5]])for(let i=0;i<3;i++){const X=x+i*9*k-9*k,Z=z0+(i%2)*9*k,h=(i===1?22:13)*k;saule(B,X,Z,-12,-12+h,2.4*k,1.8*k,6,[.8,.78,.62],[.9,.88,.75]);saule(G,X,Z,-12+h-1,-12+h+5*k,7*k,3*k,8,mul(g,.75),g,g)}
    for(let i=0;i<10;i++){const c=mul(col(F.n),.8+r()*.3),x=-900+i*200+rn(-50,50),z0=rn(-900,-640);saule(Fe,x,z0,-12,300,22,14,6,c,c);saule(Fe,x,z0,170,400,120,20,8,c,c)}}
   grp=new T.Group();const st=A3D.LOOK.stoff({satt:1.14}),bas=new T.MeshBasicMaterial({vertexColors:true}),bB=netz(Bo,st),b=netz(B,st),ge=netz(G,bas),fe=netz(Fe,bas),ko=A3D.LOOK.kontur(B,bk,B.p.length,1.5);
   b.castShadow=q>0;b.receiveShadow=bB.receiveShadow=q>0;grp.add(bB,b,ge,fe);if(ko)grp.add(ko);
@@ -131,9 +131,11 @@ const B3D=(()=>{
  const farbe=ci=>{const f=FX3.FARBE&&FX3.FARBE[ci];return f||[CHARS[ci].glow||CHARS[ci].wg||['#ffd060','#ffb060','#ff6060','#b070ff','#9fe0ff','#9aff6a','#ff4060','#ffe890','#7fd8ff','#8fe060','#a8fff0','#ffb050'][ci],'#ffffff']};
  function formVon(ci,k,evo){if(k[0]==='a'&&k[1]==='_')return AH.form({ci,evo},k==='a_a'?'light':k==='a_s'?'special':'ulti');
   const C=CHARS[ci],m=getMove(ci,k);if(k==='light')return C.ranged?{f:'linie',r:200,b:6}:{f:'faecher',r:C.reach||44,w:.9};if(k==='heavy')return C.ranged?{f:'faecher',r:52,w:1}:{f:'faecher',r:(C.reach||44)*1.15,w:1.1};const a=AH.form({ci},k==='special'?'special':'ulti');return a}
+ const reich=F=>F.f==='faecher'||F.f==='kreis'?Math.min(58,(F.r||F.k)*.82):104;
+ A.weite=(ci,k,evo)=>reich(formVon(ci,k,evo));
  function demo(h,k,evo){const ci=h.ci,X=FX3.W,v=DV,ak=k==='a_a'?'light':k==='a_s'?'special':k==='a_u'?'ult':k,F=formVon(ci,k,evo);
   if(v.k!==k||v.ci!==ci){v.k=k;v.ci=ci;v.t=0;v.P=[]}const dt=tick-v.tk;v.tk=tick;const neu=dt>0;if(neu)v.t+=Math.min(3,dt);v.neu=neu;
-  const a=h.a,c=Math.cos(a),s=Math.sin(a),nah=F.f==='faecher'||F.f==='kreis',D=nah?Math.min(58,(F.r||F.k)*.82):104,Z=k==='a_a'||k==='light'?96:138,t=v.t%Z,S=16,m=getMove(ci,ak),sp=F.f==='sprung',st=ak==='special'&&(ci===0||ci===11),fb=farbe(ci),n0=S+m.s;
+  const a=h.a,c=Math.cos(a),s=Math.sin(a),nah=F.f==='faecher'||F.f==='kreis',D=reich(F),Z=k==='a_a'||k==='light'?96:138,t=v.t%Z,S=16,m=getMove(ci,ak),sp=F.f==='sprung',st=ak==='special'&&(ci===0||ci===11),fb=farbe(ci),n0=S+m.s;
   v.D=D;v.X=c*D;v.Z=s*D;const hit=()=>{v.hit=tick;X.stern(v.X,26,v.Z,22,fb[0],10);X.spane(v.X,26,v.Z,9,['#ffffff',fb[0]],2.4)};
   let x=0,z=0,y=0,o={};
   if(st||sp){const n=st?20:22,u=clamp((t-S)/n,0,1),W0=D-(sp?10:24),e=clamp((t-S-n-26)/22,0,1);if(u>0&&u<1)o={act:'dash',at:t-S,flash:0};x=c*W0*u*(1-e);z=s*W0*u*(1-e);y=sp?Math.sin(u*Math.PI)*(ci===3?10:46):0;if(e>0&&e<1)o={act:'walk'};
