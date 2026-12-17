@@ -15,7 +15,7 @@ const AU=(()=>{
  let now=false,out=[];
  const hz=m=>typeof m.z==='number'?m.z:K3D.hAt(m.x,m.y);
  const laden=(p,v)=>{if(p&&p.isHero&&!p.gone)p.uc=Math.min(100,(p.uc||0)+v)};
- const nm=p=>CHARS[p.ci].short;
+ const nm=p=>arName(p);
  function ansage(s,c,w,nur){const V=Wv,a=[s,c||GOLD,w|0];if(nur!==undefined)a.push(nur);   // nur = Platz, der die Ansage allein sieht
   out.push(a);zeige(V,a)}
  function zeige(V,a){if(a[3]!==undefined&&a[3]!==mySlot())return;const Q=V.an||(V.an=[]);Q.push({s:a[0],c:a[1],w:a[2],t:-1});while(Q.length>4){const i=Q.findIndex((q,j)=>j&&!q.w);Q.splice(i<0?1:i,1)}}
@@ -172,7 +172,7 @@ const AU=(()=>{
  // Kopfgeld-Zeichen: Goldmuenze mit Totenkopf, Mitte bei (x,y)
  function schild(x,y,n){const b=Math.sin(tick*.12)*.6;circ(ctx,x,y+b,5.4,'#3a2400');circ(ctx,x,y+b,4.5,n>=7?'#ff9030':n>=5?'#ffb838':GOLD);circ(ctx,x,y-.6+b,2.7,'#fff8e0');ctx.fillStyle='#fff8e0';ctx.fillRect(x-1.4,y+1.2+b,2.8,1.8);ctx.fillStyle='#3a2400';ctx.fillRect(x-1.7,y-1+b,1.3,1.4);ctx.fillRect(x+.5,y-1+b,1.3,1.4)}
  const dx=p=>-26;
- const v0=drawWPlayer;drawWPlayer=function(p){v0(p);const V=Wv;if(!V||!V.arena||A3D.on||!(p.sr>=3)||p.down)return;schild(p.x+dx(p),p.y-(50*lookC(p.ci,p.evo).scale*.82+8)-6+ANZ.dy(p),p.sr)};
+ const v0=drawWPlayer;drawWPlayer=function(p){v0(p);const V=Wv;if(!V||!V.arena||A3D.on||!(p.sr>=3)||p.down)return;schild(p.x+dx(p),p.y-(50*lookC(p.ci,p.evo).scale*.82+8)-6-ANZ.nh(p)+ANZ.dy(p),p.sr)};
 
  // ---------------------------------------------------------- HUD: goldene Leiste, Assists, Ansagen
  // Platz der laufenden Ansage {y,w} oder null

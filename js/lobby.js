@@ -18,7 +18,7 @@ function openLobby(ctrl,keep){
 }
 const PX=i=>6+i*39,NCH=()=>CHARS.length;
 function lobbySlots(){return sel.ctrl==='solo'||sel.ctrl==='bots'?[0]:sel.ctrl==='online'?PLAETZE.slice(0,maxPl()):[0,1]}
-function slotLabel(s){if(sel.ctrl==='cpu')return s?'CPU':'DU';if(sel.ctrl==='local')return'SPIELER '+(s+1);if(sel.ctrl==='solo'||sel.ctrl==='bots')return'DU';return(s===mySlot()?'DU - P':'P')+(s+1)}
+function slotLabel(s){if(s&&sel.ctrl==='cpu')return'CPU';if(s&&sel.ctrl==='local')return'SPIELER 2';return NAME.von(s)}
 function setCur(side,i){if(sel.lock[side]||sel.c[side]===i)return;sel.c[side]=i;sel.ct=tick;sel.pv[side]=mkPrev(i);sel.desc=i;sfx('tick');syncPick(side)}
 function lockCur(side,v=true){if(sel.lock[side]===v)return;sel.lock[side]=v;sfx(v?'select':'tick');if(v){const p=sel.pv[side];p.mv=getMove(p.ci,'special');p.act='special';p.at=0;sel.lt[side]=tick;charSfx(sel.c[side]);if(Math.random()<.55)djSay(DJ_LOCK[Math.random()*DJ_LOCK.length|0])}syncPick(side)}
 function syncPick(side){if(NET.role==='guest'&&side===NET.slot){sel.mine=20;sendHost({t:'pick',c:sel.c[side],l:sel.lock[side],es:sel.es[side],eb:sel.eb[side],tm:sel.tm[side]})}else if(NET.role==='host')broadcastLobby()}
@@ -399,7 +399,7 @@ function drawSelect(){
    if(front){const nod=Math.sin(clamp((tick-(sel.ct||0))/18,0,1)*Math.PI)*1.6;drawFront(ctx,C,x+18.5,gy,k,tick,nod)}else drawFighter(ctx,C,x+18.5,gy,1,IDLE,k);ctx.restore();if(!front)KOEPFE.merk(i,x,y)}
   ctx.strokeStyle=an?'#e8faff':'#2a5a6a';ctx.lineWidth=an?1.4:1;ST.rund(x+.5,y+.5,36,41,4);ctx.stroke();
   const hier=lobbySlots().filter(s=>sel.present[s]&&sel.c[s]===i),eng=hier.length>4;hier.forEach((s,j)=>{ctx.strokeStyle=PCOL[s];ctx.lineWidth=2;const o=j*2;ST.rund(x+1+o,y+1+o,35-o*2,40-o*2,4);ctx.stroke();
-   if(lobbySlots().length>1)txt('P'+(s+1)+(sel.lock[s]?'+':''),x+3+(eng?0:o),y+3+j*(eng?6:9),eng?6:8,PCOL[s])})}
+   if(lobbySlots().length>1)txt(slotLabel(s).slice(0,4).trim()+(sel.lock[s]?'+':''),x+3+(eng?0:o),y+3+j*(eng?6:8),6,PCOL[s])})}
  if(stageMode())drawStage();else drawDetail(sel.desc,ps);
  btn(6,250,80,18,'ZURUECK',false);
  const host=NET.role==='host',diffBtn=sel.gm==='waves'&&(sel.ctrl==='solo'||host);

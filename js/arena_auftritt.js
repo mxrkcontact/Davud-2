@@ -91,7 +91,7 @@ const ANFANG=(()=>{
   if(d3)ctx.clearRect(x+1,y+1,w-2,h-37);   // Loch: darunter liegt die 3D-Figur
   else{const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,c);ctx.save();ctx.globalAlpha=.42;ctx.fillStyle=g;ctx.fillRect(x+1,y+1,w-2,h-2);ctx.restore();
   ctx.save();ctx.beginPath();ctx.rect(x+1,y+1,w-2,h-37);ctx.clip();figur(p.ci,x+w/2-3*f,y+h-40,f,66,{C:lookC(p.ci,p.evo),v:p.slot*23});ctx.restore()}ctx.fillStyle='rgba(2,8,16,.82)';ctx.fillRect(x+1,y+h-36,w-2,35);
-  ANZ.zeile(CHARS[p.ci].short,x+w/2,y+h-33,w-6,'#ffffff');ANZ.zeile(me?'DU':p.bot?'BOT':'SPIELER '+(p.slot+1),x+w/2,y+h-22,w-6,me?'#ffe9a0':c);
+  ANZ.zeile(CHARS[p.ci].short,x+w/2,y+h-33,w-6,'#ffffff');ANZ.zeile(p.bot?'BOT':NAME.von(p.slot),x+w/2,y+h-22,w-6,me?'#ffe9a0':c);
   if(p.bot)ANZ.zeile('OHNE POKALE',x+w/2,y+h-11,w-8,'#7a8a94',undefined,6);else{const t=S.n||'NEULING',b=t.length*6;POKALE.pokal(x+w/2-b/2-4,y+h-8,S.c,.8);txt(t,x+w/2+5,y+h-11,6,S.c,'center')}}
  function zeichne(V){const t=V.pt,M=AMODES[V.ami],ffa=V.am==='ffa',rein=ease(clamp(t/14,0,1)),raus=ease(clamp((t-AUS)/12,0,1)),u=rein*(1-raus);
   if(t>=AUS){const k=clamp((t-AUS)/8,0,1);ctx.save();ctx.globalAlpha=k*(t>LANG-6?Math.max(0,(LANG-t)/6):1);txt('LOS!',W/2,92+(1-k)*14,32,GOLDF,'center','#3a2a00');ctx.restore()}if(u<=0)return;

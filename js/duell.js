@@ -309,7 +309,8 @@ function drawFight(){
   if(F.mv&&F.mv.cuts&&F.cutOK&&F.at>=F.mv.s&&F.at<F.mv.s+F.mv.a)alpha=F.at%6<2?.9:.15;
   if(F.rage>0){const g=ctx.createRadialGradient(F.x,F.y-30*C.scale,4,F.x,F.y-30*C.scale,40*C.scale);g.addColorStop(0,'rgba(255,30,20,.35)');g.addColorStop(1,'rgba(255,30,20,0)');ctx.fillStyle=g;ctx.fillRect(F.x-60,F.y-100,120,110)}
   if(F.act==='dash'){const gd=-(F.dashD>=0?F.f:-F.f);for(const[o2,a2]of[[2,.14],[1,.26]])drawFighter(ctx,C,F.x+gd*o2*9,F.y,F.f,poseOf(F),1,{alpha:a2*alpha,tint:'#9fe8ff'})}
-  drawFighter(ctx,C,F.x,F.y,F.f,poseOf(F),1,{trail:TRAIL['d'+F.side]||(TRAIL['d'+F.side]=[]),atk:isAtk(F)&&F.at>=F.mv.s-1&&F.at<F.mv.s+F.mv.a+3,flash:F.flash,alpha,shadow:true,tint:F.frz>0?'#a8dcff':F.rage>0&&tick%10<3?'#ff6050':null,flap:F.flying?1:F.ground?0:.35})}
+  drawFighter(ctx,C,F.x,F.y,F.f,poseOf(F),1,{trail:TRAIL['d'+F.side]||(TRAIL['d'+F.side]=[]),atk:isAtk(F)&&F.at>=F.mv.s-1&&F.at<F.mv.s+F.mv.a+3,flash:F.flash,alpha,shadow:true,tint:F.frz>0?'#a8dcff':F.rage>0&&tick%10<3?'#ff6050':null,flap:F.flying?1:F.ground?0:.35});
+  if(!(mode==='cpu'&&F.side)&&G.phase!=='over')NAME.klein(NAME.duell(F.side),F.x,F.y-60*C.scale-5,.6*alpha,3.6)}
  for(const p of G.proj)drawProj(p,true);
  for(const F of G.F)if(F.gb>0)drawBroken(F);
  for(const p of parts){ctx.fillStyle=p.c;ctx.fillRect(p.x|0,p.y|0,p.s,p.s)}
@@ -324,6 +325,7 @@ function drawFight(){
   const gd=F.gd??100;fill(F.gb>0?1:gd/100,F.gb>0?(tick%8<4?'#ff3040':'#5a1018'):gd<30?(tick%16<8?'#ff9a40':'#c06020'):'#7fc8ff',y+10,3);
   txt(C.name,i?x+bw:x,y+23,8,'#e8f4f8',al);
   if(full&&(mode!=='cpu'||i===0)&&!TOUCH.on)txt('ULTIMATE'+(mode==='local'?(i?' [RSHIFT]':' [J]'):' [J]'),i?x+bw-80:x+80,y+23,8,tick%20<10?'#ffe070':'#ff9a20',al);
+  if(!(mode==='cpu'&&i))txt(NAME.duell(i),i?x+bw-26:x+26,y+33,6,PCOL[i],al);
   for(let w=0;w<2;w++){const wx=i?x+bw-6-w*10:x+2+w*10;circ(ctx,wx+3,y+35,3.5,'#1a3a48');if(G.wins[i]>w)circ(ctx,wx+3,y+35,2.5,'#f0d040')}
   if(!TOUCH.on){const mw=70,mx=i?W-12-mw:12,my=255,cdv=1-F.cd/C.cd;ctx.fillStyle='#0a1a28';ctx.fillRect(mx-1,my-1,mw+2,8);
    ctx.fillStyle=F.cd<=0?(tick%20<10?'#7ad0ff':'#4aa0e0'):'#2a4a60';ctx.fillRect(i?mx+mw-mw*cdv:mx,my,mw*cdv,6);

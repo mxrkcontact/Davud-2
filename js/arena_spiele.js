@@ -38,7 +38,7 @@ const SPIEL=(()=>{
  const d0=drawPickup;drawPickup=function(k){return k.k==='sp'?k.f():d0(k)};
  const a0=drawArena;drawArena=function(){const V=Wv,s=S();if(!s||!s.steht||A3D.on)return a0();const pk=V.pk;V.pk=pk.concat(s.steht(V).map(q=>({k:'sp',x:q.x,y:q.y,f:q.f})));try{a0()}finally{V.pk=pk}};
  const kopf=(p,x,y)=>{const s=S();if(s&&s.kopf&&!p.down)s.kopf(p,x,y)};
- const w0=drawWPlayer;drawWPlayer=function(p){w0(p);if(!A3D.on&&S())kopf(p,p.x,p.y-50*lookC(p.ci,p.evo).scale*.82-(p.slot===mySlot()?25:17)+ANZ.dy(p))};
+ const w0=drawWPlayer;drawWPlayer=function(p){w0(p);if(!A3D.on&&S())kopf(p,p.x,p.y-50*lookC(p.ci,p.evo).scale*.82-(p.slot===mySlot()?25:17)-ANZ.nh(p)+ANZ.dy(p))};
  // Anzeige: Minikarte bekommt die Punkte der Spielart, in der Pause steht gross, was passiert ist
  const A0=arenaHUD;arenaHUD=function(){const V=Wv,s=S();if(!s)return A0();const pk=V.pk;V.pk=pk.filter(k=>k.k!=='sp').concat(s.punkte?s.punkte(V).map(([x,y,c])=>({k:'sp',x,y,c})):[]);try{A0()}finally{V.pk=pk}
   if(V.phase==='over'||V.phase==='intro')return;if(s.hud)s.hud(V);if(V.vl&&V.phase==='fight')schild('VERLAENGERUNG','#ffd040',44);if(V.phase==='pause'&&V.pa)meldung(V,s)};

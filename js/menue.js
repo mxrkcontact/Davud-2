@@ -167,10 +167,10 @@ const MKB=150,MLX=()=>-OX+8+Math.min(10,OX*.2),MRX=()=>W+OX-8-Math.min(10,OX*.2)
 function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),L=[
   {k:'solo',x:l,y:42,w:MKB,h:66,n:'WELLEN',d:'GEGEN BOSSE'},{k:'bots',x:l,y:112,w:MKB,h:66,n:'3 GEGEN 3',d:'ACHT SPIELARTEN'},
   {k:'cpu',x:l,y:182,w:73,h:40,n:'DUELL',d:'GEGEN CPU'},{k:'local',x:l+77,y:182,w:73,h:40,n:'DUELL',d:'ZU ZWEIT'},{k:'online',x:l,y:226,w:MKB,h:36,n:'ONLINE-PARTY',d:'BIS ZU 6 FREUNDE'},
-  {k:'held',x:W/2-56,y:240,w:112,h:20},{k:'spiel',x:r,y:206,w:MKB,h:56}];
+  {k:'name',x:W/2-60,y:6,w:120,h:20},{k:'held',x:W/2-56,y:240,w:112,h:20},{k:'spiel',x:r,y:206,w:MKB,h:56}];
  if(S)L.push({k:'weiter',x:r,y:164,w:MKB,h:36,S});const e=W+OX-8;L.push({k:'mus',x:e-24,y:6,w:24,h:22});L.push({k:'tasten',x:e-52,y:6,w:24,h:22});if(vollDa())L.push({k:'voll',x:e-80,y:6,w:24,h:22});return L}   // VOLLBILD kommt erst mit dem ersten Fingertipp dazu und darf dabei keinen Knopf verschieben
 let mFok='',mfS=false;
-function menuLos(k){if(k==='mus')return toggleMusic();if(k==='voll')return goFull();if(k==='spiel'){sfx('select');ZULETZT.los()}else if(k==='weiter'){sfx('select');RUNDE.laden()}else if(k==='held'){sfx('select');openLobby(ZULETZT.da().m);ZULETZT.fuelle()}else choose(k)}
+function menuLos(k){if(k==='mus')return toggleMusic();if(k==='voll')return goFull();if(k==='name'){sfx('tick');return NAME.frage()}if(k==='spiel'){sfx('select');ZULETZT.los()}else if(k==='weiter'){sfx('select');RUNDE.laden()}else if(k==='held'){sfx('select');openLobby(ZULETZT.da().m);ZULETZT.fuelle()}else choose(k)}
 // Pfeile springen zum naechsten Knopf in dieser Richtung
 function richtung(L,a,dx,dy){let b=null,bd=1e9;const ax=a.x+a.w/2,ay=a.y+a.h/2;for(const q of L){if(q===a)continue;const x=q.x+q.w/2-ax,y=q.y+q.h/2-ay,v=x*dx+y*dy,s=Math.abs(x*dy)+Math.abs(y*dx);if(v<=4||s>v*2.2+14)continue;const d=v+s*1.8;if(d<bd){bd=d;b=q}}return b}
 function stepMenu(){const L=menuPunkte(),S=!!RUNDE.info();if(S&&!mfS)mFok='weiter';mfS=S;let a=L.find(q=>q.k===mFok);if(!a){mFok=S?'weiter':'spiel';a=L.find(q=>q.k===mFok)}
@@ -226,6 +226,7 @@ function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),u=ease(clam
  txt('SPIELEN',s.w/2,11,16,'#2a1400','center','rgba(255,246,200,.8)');txt(ZULETZT.name(),s.w/2,31,8,'#5a2c00','center',null);const kl=ZULETZT.klein();txt(kl,s.w/2,41,6,'#6a3a08','center',null);ctx.restore();
  ctx.restore();
  const C=CHARS[Z.h];ST.gross(C.short,W/2,217,16,'#fff6d8');const h=p('held');ST.knopf(h.x,h.y,h.w,h.h,'HELD WECHSELN',{hi:an('held'),g:8});
+ {const e=p('name'),n=NAME.ich(),x=W/2-n.length*4-6;ST.tafel(e.x,e.y,e.w,e.h,{bg:'rgba(5,13,23,.72)',c:an('name')?'#ffe48a':'#2d5266',r:8});txt(n,x,e.y+6,8,'#fff2c0');const u=x+n.length*8+6,v=e.y+12;Lp(ctx,{x:u,y:v},{x:u+5,y:v-5},2.2,'#8fb4c4');circ(ctx,u-.6,v+.6,.9,'#fff2c0')}   // eigener Username mit Stift: antippen aendert ihn
  for(const k of['mus','voll','tasten']){const e=p(k);if(!e)continue;ST.knopf(e.x,e.y,e.w,e.h,'',{sym:{mus:'note',voll:'voll',tasten:'tasten'}[k],hi:an(k),art:k==='mus'&&!MUS.on?'aus':'norm'});if(k==='mus'&&!MUS.on)Lp(ctx,{x:e.x+5,y:e.y+16},{x:e.x+19,y:e.y+4},1.8,'#ff6060')}
  if(IOS&&!STANDALONE&&tick%720>360)txt('Vollbild: Teilen > Zum Home-Bildschirm',W/2,262,6,'#c4d8e2','center');
  meldung(120,true)}
@@ -299,7 +300,7 @@ function drawWorlds(){const du=sel.gm==='duel',can=wKann(),ix=wIdx(),w=uiWelt();
  const S=wTeil(),gy=240;
  if(du){const a=S[0],b=S.find(s=>s!==a)??1,A=sel.c[a],B=sel.c[b];ell(ctx,W/2,gy+1,190,7,'rgba(0,0,0,.4)');const h=60;
   figur(A,W/2-150-OX*.3,gy,1,h);figur(B,W/2+150+OX*.3,gy,-1,h,{v:40});tafel(W/2-98,178,196,52,{bg:'rgba(4,10,18,.82)'});txt(CHARS[A].short,W/2-90,186,8,PCOL[a]);txt(CHARS[B].short,W/2+90,186,8,PCOL[b],'right');txt('VS',W/2,194,16,GOLDF,'center','#2a1a00');
-  txt(slotLabel(a),W/2-90,216,8,'#a8c4d0');txt(slotLabel(b),W/2+90,216,8,'#a8c4d0','right')}
+  ANZ.zeile(slotLabel(a),W/2-90,216,86,'#a8c4d0','left');ANZ.zeile(slotLabel(b),W/2+90,216,86,'#a8c4d0','right')}
  else{const eng=S.length>3,sch=eng?(120+OX*.2)/(S.length-1):60+OX*.1;   // ab vier Spielern in zwei Reihen
   S.map((s,i)=>[s,i]).sort((a,b)=>b[1]%2-a[1]%2).forEach(([s,i])=>figur(sel.c[s],W/2-196-OX*.4+i*sch,eng&&i%2?gy-16:gy,1,eng?46:58,{v:s*33}));const x=W/2-16,wb=254;tafel(x,172,wb,66,{bg:'rgba(4,10,18,.84)'});
   const L=sel.gm==='waves'?[[ix===4?'ZUFALL':WORLDS[ix].n,ix===4?GOLDF:WORLDS[ix].c],['BOSSE ALLE 5 WELLEN:','#a8c4d0'],[ix===4?'LASS DICH UEBERRASCHEN':WORLDS[ix].boss.map(b=>MT[b].sn).join(' + '),'#ffb0a0'],['STUFE: '+DIFF[sel.diff].n,DIFF[sel.diff].c]]
