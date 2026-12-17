@@ -71,19 +71,24 @@ function attTabs(ci){const C=CHARS[ci],du=sel.gm==='duel',E=ERKL[ci],L=[[du?'d1'
 const RX=262,RW=()=>212+Math.min(OX,48)|0;
 const ATX=RX,ATW=n=>(RW()-(n-1)*3)/n;
 // Ohne Einstellungen darunter (Wellen, Duell ohne Entwicklungen) ist Platz fuer grosse Knoepfe und einen kleinen Film
-const attPlatz=()=>sel.gm!=='arena'&&!(sel.gm==='duel'&&sel.evoOn),ATL=()=>attPlatz()?{y:124,h:24,n:154,s:165,z:10,m:2}:{y:137,h:17,n:158,s:167,z:9,m:2};
+const attPlatz=()=>sel.gm!=='arena'&&!(sel.gm==='duel'&&sel.evoOn),
+ // Wellen und Duell sind 2D: ein angetippter Reiter zeigt die Faehigkeit links gross im Bild des Spiels. Dann gehoert der Platz des kleinen Films dem Text
+ grossBild=()=>sel.gm!=='arena'&&sel.tab>=0&&sel.tab<attTabs(sel.desc).length-1&&VORSCHAU.geht(),
+ ATL=()=>attPlatz()&&grossBild()?{y:124,h:24,n:154,s:170,z:13,m:5}:attPlatz()?{y:124,h:24,n:154,s:165,z:10,m:2}:{y:137,h:17,n:158,s:167,z:9,m:2};
 function stepAtt(){const L=attTabs(sel.desc),w=ATW(L.length),A=ATL();if(sel.tab>=L.length)sel.tab=0;let n=-1;L.forEach((_,i)=>{if(clickR(ATX+i*(w+3),A.y-2,w,A.h+4)||!sel.evoOn&&pressed.has('Digit'+(i+1)))n=i});
  if(n<0&&clickR(ATX,A.n-2,RW(),A.m*A.z+13))n=sel.tab<0?0:(sel.tab+1)%L.length;if(n<0)return;sel.tab=n;sel.tt=0;sfx('tick')}
 // Was gerade vorgefuehrt wird: der angetippte Reiter, sonst nach kurzer Pause alle der Reihe nach. k leer = der Held steht nur da
 function vorfuehr(ci){const L=attTabs(ci),n=L.filter(l=>l[0]!=='p').length;if(sel.tab>=0){const i=Math.min(sel.tab,L.length-1);return{L,i,t:sel.tt||0,k:L[i][0]==='p'?'':L[i][0]}}
- const Z=n*210+110,t=(sel.tt||0)%Z-110;return t<0?{L,i:0,t:0,k:''}:{L,i:t/210|0,t:t%210,k:L[t/210|0][0]}}
+ const D=L.slice(0,n).map(l=>VORSCHAU.dauer(ci,l[0]));let t=(sel.tt||0)%(D.reduce((a,b)=>a+b,0)+110)-110,i=0;if(t<0)return{L,i:0,t:0,k:''};while(t>=D[i])t-=D[i++];return{L,i,t,k:L[i][0]}}
+// Der Uebungskampf zur gezeigten Faehigkeit (vorschau.js), null = gerade keine
+const vorspiel=(ci,side,V=vorfuehr(ci))=>V.k?VORSCHAU.lauf(ci,V.k,selLook(ci,side),V.t,SEL3.da&&sel.gm==='arena'):null;
 function drawAtt(ci){const V=vorfuehr(ci),L=V.L,w=ATW(L.length),A=ATL(),ak=V.i;
  L.forEach(([,tag,c],i)=>{const x=ATX+i*(w+3),on=i===ak,y=A.y+(on?0:1.5);ctx.fillStyle=ST.F.tinte;ST.rund(x-1,y-1,w+2,A.h+3,5);ctx.fill();ctx.fillStyle=on?c:'#13222e';ST.rund(x,y,w,A.h,4);ctx.fill();ctx.fillStyle=on?'rgba(255,255,255,.28)':c;ctx.fillRect(x+4,y+(on?1:A.h-2.4),w-8,1.4);
   if(i===sel.tab)ST.rahmen(x,y,w,A.h,4);ANZ.zeile(tag,x+w/2,y+A.h/2-4,w-6,on?'#ffffff':'#a8c4d0','center')});
  const[,,,n,t]=L[ak];ANZ.zeile(n,ATX,A.n,RW(),ST.F.gold,'left');const Q=ANZ.passt(t,RW(),A.m);Q.L.forEach((l,i)=>txt(l,ATX,A.s+i*A.z,Q.g,'#ffffff'));
- if(attPlatz())film(ci,V,RX,188,RW(),56)}
-// Kleiner Film: die Attacke mit den echten Bildern aus dem Kampf (Wellen und Duell sind 2D)
-function film(ci,V,x,y,w,h){ctx.save();ST.rund(x,y,w,h,4);ctx.clip();const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#0d2233');g.addColorStop(1,'#1a3a4a');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);ctx.fillStyle='#0a1620';ctx.fillRect(x,y+h-8,w,8);
+ if(attPlatz()&&!grossBild())film(ci,V,RX,188,RW(),56)}
+// Kleiner Film (Wellen und Duell): derselbe Uebungskampf wie im grossen Bild. Die Passive haben keinen, sie zeigt DEMO
+function film(ci,V,x,y,w,h){const U=vorspiel(ci,pickerSide(),V);if(U)return VORSCHAU.fenster(U,x,y,w,h);ctx.save();ST.rund(x,y,w,h,4);ctx.clip();const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#0d2233');g.addColorStop(1,'#1a3a4a');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);ctx.fillStyle='#0a1620';ctx.fillRect(x,y+h-8,w,8);
  const k=V.L[V.i][0],s=h/68;ctx.translate(x+w/2-84*s,y+h-7);ctx.scale(s,s);const E=evoWidget(ci,pickerSide());DEMO.zeichne(ci,k,V.t,E?lookC(ci,evoArr(pickerSide())):CHARS[ci]);ctx.restore();ctx.strokeStyle='#2d5266';ctx.lineWidth=1;ST.rund(x+.5,y+.5,w-1,h-1,4);ctx.stroke()}
 // Vorfuehrung: der Held zeigt die Attacke an einem Skelett. Alles folgt nur aus t, gemalt mit den echten Bildern aus dem Kampf. Mass: Boden y=0, Held x=30, Gegner x=122
 const DEMO=(()=>{const HX=30,EX=122,FB={slot:0,team:0,x:HX,y:0,f:1,ci:0};
@@ -353,10 +358,11 @@ const BUEHNE=(()=>{const BW=290,BH=190,FX=120,FY=176,B={cv:null,ci:-1,t:-9,st:{l
 const selLook=(ci,side)=>evoWidget(ci,side)?evoArr(side):AEVO.an()?AEVO.arr(side):null;
 function drawDetail(ci,side){const C=CHARS[ci],p=sel.dpv,col=PCOL[side],x=RX,R=RX+RW(),x0=-OX,x1=RX-5,M=(x0+x1)/2;
  const EW=evoWidget(ci,side),AE=AEVO.an(),PC=EW?lookC(ci,evoArr(side)):AE?lookC(ci,AEVO.arr(side)):C;
- if(!SEL3.da){const V=vorfuehr(ci);if(V.k&&!attPlatz()){const s=1.12;ctx.fillStyle='rgba(2,16,28,.6)';ctx.fillRect(x0,62,x1-x0,184);ctx.save();ctx.beginPath();ctx.rect(x0,78,x1-x0,168);ctx.clip();ctx.translate(M-82*s,224);ctx.scale(s,s);DEMO.zeichne(ci,V.k,V.t,PC);ctx.restore()}
+ const V=vorfuehr(ci),VS=!SEL3.da&&(!attPlatz()||sel.tab>=0)||grossBild()?vorspiel(ci,side,V):null;
+ if(VS)VORSCHAU.fenster(VS,x0+4,62,x1-x0-7,184);
+ else if(!SEL3.da){if(V.k&&!attPlatz()){const s=1.12;ctx.fillStyle='rgba(2,16,28,.6)';ctx.fillRect(x0,62,x1-x0,184);ctx.save();ctx.beginPath();ctx.rect(x0,78,x1-x0,168);ctx.clip();ctx.translate(M-82*s,224);ctx.scale(s,s);DEMO.zeichne(ci,V.k,V.t,PC);ctx.restore()}
   else if(p)BUEHNE.zeichne(ci,PC,p,side,x0,x1)}
- if(lobbySlots().length>1)ST.marke(slotLabel(side),M,SEL3.da?231:64,{al:'center',c:col,rand:col});
- if(EW&&sel.tab>=0&&SEL3.da)film(ci,vorfuehr(ci),Math.max(x0+4,M-84),186,168,56);
+ if(lobbySlots().length>1)ST.marke(slotLabel(side),M,SEL3.da&&!VS?231:64,{al:'center',c:col,rand:col});
  ST.tafel(x-6,62,R-x+12,184,{bg:'rgba(5,13,23,.84)'});
  const es=EW?sel.es[side]:0,hp=es?Math.round(C.hp*(1+.1*es)):C.hp,hl=String(hp).length*8+16;
  ST.gross(C.short,x,66,16,ST.F.gold,'left');ANZ.zeile(C.title,x,86,R-x-hl-6,'#ffffff','left');
@@ -372,12 +378,13 @@ const SEL3=(()=>{const S={da:false};let ci=-1,ab=-99,wi=1.1,wt=0;
  const f2d=f=>H/2/(.2309*f);   // Abstand der Kamera, bei dem eine Laengeneinheit f Bildpunkte gross ist
  function wahl(side){const c=sel.desc,M=(-OX+RX-6)/2,V=vorfuehr(c),evo=selLook(c,side),ar=sel.gm==='arena',br=RX-6+OX;
   if(c!==ci){if(ci>=0&&tick-wt<30)ab=tick;ci=c}wt=tick;const fall=clamp((tick-ab)/11,0,1),h={id:'ich',ci:c,y:(1-fall)*(1-fall)*34,evo};let f=2.35,x=0,demo=null,z=B3D.blick(c);
-  if(V.k&&ar){const D=B3D.weite(c,V.k,evo);f=clamp((br-30)/(D+62),1.35,2.2);x=D/2;z=.32;demo={id:'ich',k:V.k,evo}}
-  else if(V.k){const ak=V.k[0]==='s'||V.k==='d1'?'special':'ult',m=getMove(c,ak),t=V.t%105-12,n=m.s+m.a+m.r;if(t>=0&&t<n)Object.assign(h,{act:ak,at:t,mv:Object.assign(m,{kind:ak})})}
-  if(fall<1&&ab>0)h.act='jump';f=Math.min(f,140/B3D.hoch('ich'));wi+=(z-wi)*.14;h.a=wi;return{helden:[h],kam:{d:f2d(f),hh:33,pitch:.05,sx:M,sy:226-33*f,x},demo}}
+  const s=vorspiel(c,side,V);let pi=.05,bo=226,kz=0;
+  if(s&&ar){const D=VORSCHAU.kamera(s,br);f=D.f;x=D.x;kz=D.z;z=VORSCHAU.BLICK;pi=.17;bo=198+f*8;demo={id:'ich',s}}
+  else if(s){const p=s.held;if(isAtk(p))Object.assign(h,{act:p.act,at:p.at,mv:p.mv})}   // 2D-Spielarten: der grosse Held macht dieselbe Bewegung mit
+  if(fall<1&&ab>0)h.act='jump';f=Math.min(f,140/B3D.hoch('ich'));wi+=(z-wi)*.14;h.a=wi;return{helden:[h],kam:{d:f2d(f),hh:33,pitch:pi,sx:M,sy:bo-33*f,x,z:kz},demo}}
  // Reihe von Helden nebeneinander: L=[{id,ci,x (Bildpunkte),al,lo (seit wann bereit),c Ringfarbe}], f Groesse, gy Boden
  function reihe(L,f,gy){f=Math.min(f,...L.map(q=>(gy-88)/B3D.hoch(q.id)));const d=f2d(f);return{helden:L.map(q=>{const x=(q.x-W/2)/f,t=q.lo==null?-1:tick-q.lo;return{id:q.id,ci:q.ci,x,a:q.a??B3D.blick(q.ci)+Math.atan(x/d),al:q.al??1,art:t>=0&&t<110?'sieg':undefined,ring:q.c,y:t>=0&&t<14?Math.sin(t/14*Math.PI)*9:0}}),kam:{d,hh:33,pitch:.05,sx:W/2,sy:gy-33*f,x:0}}}
- S.mal=side=>{const o=stageMode()?buehneHelden(reihe):wahl(side);if(o)o.welt=menuWelt();const d=!!o&&B3D.zeige(o);for(const q of PLAETZE)if(sel.present[q])B3D.foto(sel.c[q],'ganz');S.da=d&&B3D.da>.5;if(!d||B3D.da<1){ctx.save();if(d)ctx.globalAlpha=1-B3D.da;uiBG(.6);ctx.restore()}
+ S.mal=side=>{const o=stageMode()?buehneHelden(reihe):wahl(side);if(o)o.welt=menuWelt();const d=!!o&&B3D.zeige(o);if(d&&o.demo)VORSCHAU.bild3(o.demo.s,B3D.punkt);for(const q of PLAETZE)if(sel.present[q])B3D.foto(sel.c[q],'ganz');S.da=d&&B3D.da>.5;if(!d||B3D.da<1){ctx.save();if(d)ctx.globalAlpha=1-B3D.da;uiBG(.6);ctx.restore()}
   if(d){ST.schleier('o',70,.75*B3D.da);ST.schleier('u',60,.6*B3D.da);ST.schleier('l',90,.4*B3D.da)}};
  return S})();
 // Die elf ruhenden Bilder oben: einmal gemalt, dann nur noch kopiert (Bildpunkt fuer Bildpunkt, deshalb genauso scharf)
