@@ -51,7 +51,7 @@ Die Spalte „Passiv“ gilt für das Duell. Was die Passive in Wellen und 3 geg
 | Seraphine | Schwebt kurz über einer Gefahr am Boden |
 | Zephira | Der Dash geht weiter, danach läuft sie kurz schneller |
 
-In der Heldenwahl erklärt das Spiel jede Attacke mit einem Satz und einer kleinen Vorführung. Der Held steht groß in 3D im Bild und führt seine Attacken vor, hinter ihm seine Bestie.
+In der Heldenwahl erklärt das Spiel jede Attacke mit einem Satz. Tippt man sie an, zeigt der Held sie in einem kleinen Übungskampf genau so, wie sie im Spiel wirkt.
 
 ## Online (WLAN-Party)
 Einer klickt auf **Raum erstellen** und nennt den 4-stelligen Code. Der andere wählt **Raum beitreten** und gibt den Code ein. Für den Verbindungsaufbau brauchen beide kurz Internet.
@@ -201,7 +201,7 @@ Hier hat jeder Held eigene Attacken. In Wellen und Duell gelten die Tabellen wei
 | Malachar | Werfer | Knochenbombe mit Giftpfütze | Ruft Knechte |
 
 ### 3D-Ansicht
-Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mit **ANSICHT** (Taste **V**) auf 2D um und wählt **KARTE** (**K**) und **GRAFIK** (**G**). Jede Welt hat ihre eigene 3D-Karte mit eigenem Licht. Bei **GRAFIK: AUTOMATISCH** rechnet das Spiel auf langsamen Geräten von selbst einfacher. Online legt der Host Ansicht und Karte fest.
+Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mit **ANSICHT** (Taste **V**) auf 2D um und wählt **KARTE** (**K**) und **GRAFIK** (**G**). Jede Welt hat ihre eigene 3D-Karte mit eigenem Licht. Standard ist **GRAFIK: HOCH**. Bei **AUTOMATISCH** rechnet das Spiel auf langsamen Geräten von selbst einfacher. Online legt der Host Ansicht und Karte fest.
 
 | Karte | Aufbau |
 |---|---|
