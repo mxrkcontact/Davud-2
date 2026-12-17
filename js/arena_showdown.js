@@ -48,7 +48,8 @@ const SHOWDOWN=(()=>{
   if(menschen().length)V.mz=0;else if(++V.mz>=(NET.role==='host'?300:900))beenden(V)}
  const sieg=V=>{const T=teams();if(T.length>1)return-1;const w=T.length?T[0]:V.P.find(p=>p&&p.pl===1)?.team;if(w===undefined)return-2;for(const p of V.P)if(p.team===w)p.pl=1;return w};
  // Abbrechen: nur, wenn kein anderer Mensch mehr spielt
- const darf=()=>an()&&NET.role!=='guest'&&Wv.phase==='fight'&&!menschen().length,KN=[W/2+42,H-32,74,20];
+ const darf=()=>an()&&NET.role!=='guest'&&Wv.phase==='fight'&&Wv.mz>0,   // mz zaehlt takt. Nicht selbst zaehlen: beim Zeichnen gilt als gone, wer im Busch steckt
+  KN=[W/2+42,H-32,74,20];
  const t0=stepArena;stepArena=function(){if(an()&&darf()&&Wv.P[mySlot()].at>40&&(clickR(...KN)||anyP(['Enter']))){sfx('select');mouse.click=false;beenden(Wv)}t0()};
  // ---------------------------------------------------------- BOTS: aus dem Gift, dann Upgrades, dann Kisten. Gekaempft wird, wer nah kommt
  const sicher=q=>!RUNDEN.imGift(q,40);
