@@ -34,7 +34,7 @@ const H3N=(()=>{
   for(let j=0;j<R.length-1;j++){const A=R[j],B=R[j+1],m=mul(add(A.m,B.m),.5);for(let i=0;i<n;i++){dr(A.L[i],A.L[i+1],B.L[i+1],A.k,A.k,B.k,m);dr(A.L[i],B.L[i+1],B.L[i],A.k,B.k,B.k,m)}}
   if(!off&&!o.auf){const I=mul(add(R[0].m,R[R.length-1].m),.5);for(const r of[R[0],R[R.length-1]]){if(len(sub(r.L[0],r.m))<.05)continue;teil++;for(let i=0;i<n;i++)dr(r.m,r.L[i],r.L[i+1],r.k,r.k,r.k,I)}}}
  // Kugel oder Kissen: e < 1 macht daraus einen weichen Wuerfel
- function kug(x,y,z,rx,ry,rz,c,o={}){const m=o.m||6,e=o.e||1,P=[];for(let i=0;i<=m;i++){const t=-1.5708+i/m*3.14159,s=Math.sin(t),k=Math.pow(Math.max(0,Math.cos(t)),e);P.push([y+Math.sign(s)*Math.pow(Math.abs(s),e)*ry,rx*k,rz*k,x,z])}dreh(P,Object.assign({n:10,c,e},o))}
+ function kug(x,y,z,rx,ry,rz,c,o={}){const m=fein<1?Math.max(4,Math.round((o.m||6)*.67)):o.m||6,e=o.e||1,P=[];for(let i=0;i<=m;i++){const t=-1.5708+i/m*3.14159,s=Math.sin(t),k=Math.pow(Math.max(0,Math.cos(t)),e);P.push([y+Math.sign(s)*Math.pow(Math.abs(s),e)*ry,rx*k,rz*k,x,z])}dreh(P,Object.assign({n:10,c,e},o))}
  // Rohr durch Punkte, R = Dicke je Punkt
  function rohr(L,R,c,n=7){teil++;n=Math.max(4,Math.round(n*fein));const k=Q.col(c),S=L.map((p,i)=>{const d=nrm(sub(L[Math.min(L.length-1,i+1)],L[Math.max(0,i-1)])),h=Math.abs(d[1])<.9?[0,1,0]:[1,0,0],u=quer(h,d),v=crs(d,u),r=Array.isArray(R)?R[i]:R,q=[];for(let j=0;j<=n;j++){const t=j/n*6.28318;q.push(tx(add(p,add(mul(u,Math.cos(t)*r),mul(v,Math.sin(t)*r)))))}return{q,m:tx(p)}});
   for(let i=0;i<S.length-1;i++){const m=mul(add(S[i].m,S[i+1].m),.5);for(let j=0;j<n;j++){dr(S[i].q[j],S[i].q[j+1],S[i+1].q[j+1],k,k,k,m);dr(S[i].q[j],S[i+1].q[j+1],S[i+1].q[j],k,k,k,m)}}
@@ -47,12 +47,12 @@ const H3N=(()=>{
  const neuM=()=>{M={p:[],n:[],c:[],gn:[],gl:[],i:[],w:[],fest:[],teil:[]};X0=null;K=0;GL=0;teil=0};
 
  // Umhang: L = Laenge der Reihen. Jeder Punkt haengt an bis zu vier Stoffpunkten, aussen c, innen c2
- function umhang(c,c2,saum){const nu=fein<1?6:9,nv=fein<1?7:11,ko=Q.col(c),ki=Q.col(c2),ks=Q.col(saum);GL=0;
+ function umhang(c,c2,saum){const nu=fein<1?5:9,nv=fein<1?5:11,ko=Q.col(c),ki=Q.col(c2),ks=Q.col(saum);GL=0;
   const P=(u,v)=>{const x=u*(CC-1),y=v*(CR-1),i=Math.min(CC-2,x|0),j=Math.min(CR-2,y|0),a=x-i,b=y-j;return[[CAP+j*CC+i,(1-a)*(1-b)],[CAP+j*CC+i+1,a*(1-b)],[CAP+(j+1)*CC+i,(1-a)*b],[CAP+(j+1)*CC+i+1,a*b]]};
   const E=(u,v,s)=>{const z=v>.999?[0,2.6,.6,3.4,1,2.2,.2,3,1.4,2.4][Math.round(u*nu)%10]:0,ra=u<.001?-1:u>.999?1:0,fa=Math.cos(u*25.1),k=v>.93?ks:farb(s>0?ko:ki,mix(1.2,.8,v)*(s>0?1+.2*fa:1));ecke([0,z,s*.28+fa*1.1*Math.min(1,v*1.6)],k,nrm([Math.sin(u*25.1)*.75*s,0,s]),[ra*.8,v>.999?.8:0,s*.6],P(u,v))};
   for(const s of[1,-1])for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const u=i/nu,U=(i+1)/nu,v=j/nv,V=(j+1)/nv;for(const[a,b]of s>0?[[u,v],[U,v],[U,V],[u,v],[U,V],[u,V]]:[[u,v],[U,V],[U,v],[u,v],[u,V],[U,V]])E(a,b,s)}}
  // Helmbusch an vier Kettengliedern: r = Dicke [seitlich, nach aussen]
- function busch(c,c2,r){const n=fein<1?6:8,m=fein<1?7:13,a=Q.col(c),b=Q.col(c2);GL=0;const pt=(v,t)=>{const x=v*3,i=Math.min(2,x|0),f=x-i,d=Math.sin(Math.min(1,v*1.15+.16)*3.1416)**.6*(1-v*.35),z=1+.1*Math.sin(v*38),w=[[CRE+i,1-f],[CRE+i+1,f]],N=[Math.cos(t),0,Math.sin(t)];return[[Math.cos(t)*r[1]*d*(Math.cos(t)>0?z:.55),0,Math.sin(t)*r[0]*d],N,w]};
+ function busch(c,c2,r){const n=fein<1?5:8,m=fein<1?6:13,a=Q.col(c),b=Q.col(c2);GL=0;const pt=(v,t)=>{const x=v*3,i=Math.min(2,x|0),f=x-i,d=Math.sin(Math.min(1,v*1.15+.16)*3.1416)**.6*(1-v*.35),z=1+.1*Math.sin(v*38),w=[[CRE+i,1-f],[CRE+i+1,f]],N=[Math.cos(t),0,Math.sin(t)];return[[Math.cos(t)*r[1]*d*(Math.cos(t)>0?z:.55),0,Math.sin(t)*r[0]*d],N,w]};
   for(let j=0;j<m;j++)for(let i=0;i<n;i++){const v=j/m,V=(j+1)/m,t=i/n*6.28318,U=(i+1)/n*6.28318;for(const[x,y]of[[v,t],[V,U],[v,U],[v,t],[V,t],[V,U]]){const e=pt(x,y),f=.5+.5*Math.cos(y);ecke(e[0],[0,1,2].map(q=>mix(b[q],a[q],f)*(j%2?1:.86)),e[1],null,e[2])}}}
 
  // ---------------------------------------------------------- STOFF (Material): Comic-Stufen wie ueberall, dazu Glanzkante auf Metall, Lichtsaum am Rand und Leuchten
@@ -242,7 +242,7 @@ const H3N=(()=>{
   if(C.wings)for(const[b,sg]of[[ZUS+6,1],[ZUS+7,-1]]){K=b;GL=.25;const hell=Q.mixh(gl,'#ffffff',.55),tief=Q.mixh(gl,'#ffffff',.2);rohr([[0,-1,0],[-3.4,8,0],[-3,17,0],[1,25,0]],[2,1.8,1.4,.5],hell,7);for(const[m,c,g,o]of[[7,hell,1,.5],[6,tief,.62,-.55]])for(let i=0;i<m;i++){const u=i/(m-1),y=2+u*21,l=(13+9*Math.sin(u*2.6))*g,w=1.15-u*1.15;orte([-3+Math.abs(u-.45)*3,y,o*sg],[[0,0,1],[Math.cos(w*.9),Math.sin(1.35-w)*.9,0],[1,0,0]].map(nrm),()=>dreh([[0,.5,1.5],[l*.55,.45,2.3],[l*.86,.35,1.8],[l,.1,.1]],{c,n:6,sh:[.8,1.1]}))}}
   if(C.sigil){K=GND;GL=2;const c=heiss(C.sigil,1.6);for(const[a,b]of[[11.4,12.4],[16.4,17.6]]){teil++;for(let i=0;i<24;i++){const t=i/24*tau,u=(i+1)/24*tau,p=(w,r)=>[Math.cos(w)*r,.9,Math.sin(w)*r];dr(p(t,a),p(u,a),p(u,b),c,c,c,[0,-9,0]);dr(p(t,a),p(u,b),p(t,b),c,c,c,[0,-9,0])}}}
   if(C.orbs){K=ORB;GL=2;for(let i=0;i<3;i++)kug(Math.cos(i*2.094)*(B.sh[1]+8),0,Math.sin(i*2.094)*(B.sh[1]+8),2.2,2.2,2.2,heiss(C.orbs,1.8),{n:8,m:5})}}
- const neu=ci=>{H3D.NEU[ci]={bau(C,q){T=Q.T;fein=q?1:.62;neuM();FIG[ci](C);zier(ci,C);return fertig()},pose:pose(ci),stoff}};
+ const neu=ci=>{H3D.NEU[ci]={bau(C,q){T=Q.T;fein=q?1:.46;neuM();FIG[ci](C);zier(ci,C);return fertig()},pose:pose(ci),stoff}};
  if(!/[?&]fig=alt/.test(location.search))neu(0);                      // ?fig=alt = alte Figuren zum Vergleichen
  // ---------------------------------------------------------- BAUKASTEN fuer weitere Helden (helden3d_a.js, helden3d_b.js)
  // Ein Held = W.D[ci] (Masse), W.BEW[ci] (Bewegungen), W.FIG[ci] (Figur), dann W.neu(ci). W.K = Knochen, W.GL = Glanz fuer die folgenden Bauteile
@@ -250,6 +250,6 @@ const H3N=(()=>{
   get K(){return K},set K(v){K=v},get GL(){return GL},set GL(v){GL=v},get fein(){return fein},get T(){return T},neuesTeil(){teil++},
   Q,add,sub,mul,dot,crs,len,nrm,quer,mix,klemm,ap,mm,rot,EINS,orte,tx,ecke,dr,farb,dreh,kug,rohr,umhang,busch,
   flach,hol,mi,auf,ab,weich,gerade,spur,OFS,ik,federn,schritt,D,BEW,FIG,
-  form(f,q,T3){if(T3)T=Q.T=T3;if(!T)T=Q.T;const a=fein;fein=q?1:.62;neuM();try{f();return fertig()}finally{fein=a}},   // festes Ding ohne Knochen (Geschoss, Fels ...) mit denselben Werkzeugen bauen
+  form(f,q,T3){if(T3)T=Q.T=T3;if(!T)T=Q.T;const a=fein;fein=q?1:.46;neuM();try{f();return fertig()}finally{fein=a}},   // festes Ding ohne Knochen (Geschoss, Fels ...) mit denselben Werkzeugen bauen
   neu(ci){if(!/[?&]fig=alt/.test(location.search))neu(ci)}};
  return{D,BEW,FIG,W}})();
