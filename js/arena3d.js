@@ -246,7 +246,7 @@ const A3D=(()=>{
   gl.addEventListener('webglcontextlost',e=>{e.preventDefault();verl=true});gl.addEventListener('webglcontextrestored',()=>{verl=false});
   scene3=new T.Scene();cam3=new T.PerspectiveCamera(FOV,16/9,40,2600);hemi=new T.AmbientLight(0xffffff,1);scene3.add(hemi);
   sun=new T.DirectionalLight(0xffffff,1);scene3.add(sun);scene3.add(sun.target);
-  if(q>0){sun.castShadow=true;const s=sun.shadow;s.mapSize.set(K3D.handy()?1024:2048,K3D.handy()?1024:2048);s.camera.left=-560;s.camera.right=560;s.camera.top=520;s.camera.bottom=-520;s.camera.near=80;s.camera.far=1500;s.bias=-.0012;s.normalBias=1.2}
+  if(q>0){sun.castShadow=true;const s=sun.shadow;s0=K3D.handy()?1024:2048;s.mapSize.set(s0,s0);s.camera.left=-560;s.camera.right=560;s.camera.top=520;s.camera.bottom=-520;s.camera.near=80;s.camera.far=1500;s.bias=-.0012;s.normalBias=1.2}
   decM=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   // Bildtafeln: ein Netz fuer alle, Textur = Spiel-Canvas (Farben unveraendert, Alpha vormultipliziert)
   bbGeo=new T.BufferGeometry();bbP=new Float32Array(MAXQ*12);bbU=new Float32Array(MAXQ*8);bbC=new Float32Array(MAXQ*16);const ix=new Uint16Array(MAXQ*6);
@@ -379,6 +379,21 @@ const A3D=(()=>{
  // ---------------------------------------------------------- KAMERA
  // Blickrichtung: K3D.view liefert 1 Blau (schaut nach +x), -1 Rot (nach -x), 0 FFA. R = Bild-rechts, T = zur Kamera hin (Welt-X/Z).
  // m0/m1 = Abstand zum Kartenrand quer zum Bild bzw. davor/dahinter
+ // SCHATTEN NUR, WO MAN HINSIEHT: die Schattenkarte deckt nur den sichtbaren Teil des vollen Fensters (+-560 x +-520) ab.
+ // Bildpunkte gleich gross und an derselben Stelle wie in der vollen Karte, also gleiche Schatten, aber weit weniger Flaeche je Bild.
+ // Groesser wird sie sofort, kleiner erst nach 2 Sekunden. Kein Treffer (Kamera sehr tief) = volles Fenster wie frueher
+ let s0=2048,sRC=null,sK=0,sMX=0,sMY=0;const sEK=[[-1,-1],[1,-1],[-1,1],[1,1]],sH=[-24,320];
+ function sGr(s,a,b){if(s.mapSize.x===a&&s.mapSize.y===b)return;s.mapSize.set(a,b);if(s.map){s.map.dispose();s.map=null}}
+ function schatten(){const s=sun.shadow,c=s.camera,tx=1120/s0,ty=1040/s0;if(!sRC)sRC={r:new T.Raycaster(),v:new T.Vector2(),p:new T.Plane(new T.Vector3(0,1,0),0),q:new T.Vector3()};
+  sun.updateMatrixWorld();s.updateMatrices(sun);cam3.updateMatrixWorld();const inv=c.matrixWorldInverse,{r,v,p,q}=sRC;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,ok=true;
+  for(const h of sH){p.constant=-h;for(const[a,b]of sEK){r.setFromCamera(v.set(a,b),cam3);if(!r.ray.intersectPlane(p,q)){ok=false;break}q.applyMatrix4(inv);if(q.x<x0)x0=q.x;if(q.x>x1)x1=q.x;if(q.y<y0)y0=q.y;if(q.y>y1)y1=q.y}if(!ok)break}
+  const up=n=>Math.min(s0,Math.ceil(n/64)*64);let nx=s0,ny=s0;if(ok){nx=up((x1-x0)/tx+24);ny=up((y1-y0)/ty+24)}
+  if(nx>s.mapSize.x||ny>s.mapSize.y){sGr(s,Math.max(nx,s.mapSize.x),Math.max(ny,s.mapSize.y));sK=sMX=sMY=0}
+  else{sMX=Math.max(sMX,nx);sMY=Math.max(sMY,ny);if(++sK>120){sGr(s,sMX,sMY);sK=sMX=sMY=0}}
+  const W=s.mapSize.x,Hh=s.mapSize.y,i=ok?clamp(Math.round(((x0+x1)/2+560)/tx-W/2),0,s0-W):(s0-W)>>1,j=ok?clamp(Math.round(((y0+y1)/2+520)/ty-Hh/2),0,s0-Hh):(s0-Hh)>>1;
+  c.left=-560+i*tx;c.right=c.left+W*tx;c.bottom=-520+j*ty;c.top=c.bottom+Hh*ty;c.updateProjectionMatrix()}
+ // Menue und Siegerbild (buehne3d.js) bekommen wieder die volle Schattenkarte
+ A.schattenVoll=()=>{if(sun&&sun.castShadow){sGr(sun.shadow,s0,s0);sK=sMX=sMY=0}};
  function setView(v){vw=v;[RX,RZ]=K3D.toWorld(v,1,0);[TX,TZ]=K3D.toWorld(v,0,1)}
  const VORN=52;   // so weit schaut die Kamera vor den eigenen Helden (er steht darum im unteren Drittel)
  function camUpd(me,dt){const M=K3D.M;me=KAM.zug(MB.blick()||STEUER.blick(me));let tx=M.w/2,ty=M.h/2,tz=0;
@@ -510,7 +525,7 @@ const A3D=(()=>{
   const t1=performance.now(),L=collect(V,me),L2=L.filter(i=>!i.fig);pack(L2);atlas(L2);fill(L2);const t2=performance.now();
   const hd=typeof HD!=='undefined'&&HD.on,tk=cv.width+'x'+cv.height+(hd?'h':'p');
   if(tk!==texKey){if(tex)tex.dispose();tex=new T.CanvasTexture(cv);tex.generateMipmaps=false;tex.minFilter=tex.magFilter=hd?T.LinearFilter:T.NearestFilter;tex.premultiplyAlpha=true;texKey=tk;matBB.uniforms.map.value=tex}
-  matBB.uniforms.px.value.set(1.3/CW,1.3/H);tex.needsUpdate=true;R.render(scene3,cam3);const t3=performance.now();
+  matBB.uniforms.px.value.set(1.3/CW,1.3/H);tex.needsUpdate=true;if(q>0&&sun.castShadow)schatten();R.render(scene3,cam3);const t3=performance.now();
   // Atlas ist hochgeladen: Spiel-Canvas leeren, dann Effekte, Anzeige und HUD obenauf
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();
   overlay(V,me,L);
