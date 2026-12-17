@@ -20,6 +20,10 @@ const JUBEL3=(()=>{
  // Endet die Runde durch die Zeit, gibt es keine Zeitlupe, aber auch den Jubel
  const c0=arCheckWin;arCheckWin=function(){const V=Wv,war=V.phase;c0();if(war!=='over'&&V.phase==='over'&&V.pt===0&&V.win>=0&&V.am!=='ffa')V.pt=-MB.JUBEL};
  const s0=stepArena;stepArena=function(){const V=Wv;if(V&&V.arena&&NET.role!=='guest'&&MB.jubel()){if(!V.jb)stell();else if(V.pt>40-MB.JUBEL&&V.pt<-2&&(anyP(['Enter','Space','KeyF'])||mouse.click&&!exitHit(mouse))){V.pt=-2;mouse.click=false}}s0()};
+ // Im Jubel keine Lebensbalken und Namen (3D: overlay in arena3d.js). Flache Ansicht: die Sieger reissen die Arme hoch, in 3D macht das helden3d_neu.js
+ let AN=null;const JU=[{lean:-.12,hd:-.2,fa1:2.9,fa2:3.1,wa:3.2,ba1:2.5,ba2:2.9,fl1:.4,bl1:-.4},{lean:.02,hd:-.1,hy:3,fa1:2.5,fa2:2.9,wa:3,ba1:2.9,ba2:3.1,fl1:.55,fl2:.3,bl1:-.55,bl2:-.5}],P0=poseOf;
+ poseOf=function(F){if(!AN)return P0(F);const p=P0({act:'idle',at:tick,ground:true,ci:F.ci});return lp(Object.assign({},p,JU[0]),Object.assign({},p,JU[1]),(Math.sin(tick*.16+AN.slot*1.3)+1)/2)};
+ {const w0=drawWPlayer;drawWPlayer=function(p){AN=!A3D.on&&Wv&&Wv.arena&&MB.jubel()&&p.team===Wv.win?p:null;try{w0(p)}finally{AN=null}};for(const k of['name','eigen']){const a0=ANZ[k];ANZ[k]=function(...a){if(!(Wv&&Wv.arena&&MB.jubel()))return a0(...a)}}}
  // Schriftzug und Konfetti, auf jedem Geraet gleich gerechnet
  const z=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
  function bild(){const V=Wv,d=V.pt+MB.JUBEL,me=V.P[mySlot()],w=V.win,c=TCOL[w]||GOLDF,F=[c,GOLDF,'#ffffff',shade(c,.3)];ctx.save();

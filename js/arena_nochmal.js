@@ -2,7 +2,7 @@
 // Nur allein oder als Host, die Gaeste kommen von selbst mit (dieselbe Nachricht wie beim Start aus der Lobby). Wer gegangen ist, wird von einem Bot gespielt
 // =====================================================================================
 const NOCHMAL=(()=>{
- const KN=()=>[W/2+118,240,104,22],KL=()=>[W/2-222,240,104,22];let letzte=null;
+ const KN=()=>[W/2+118,246,104,20],KL=()=>[W/2-222,246,104,20];let letzte=null;
  const s0=startArena;startArena=function(cfg){letzte=cfg;s0(cfg)};
  const da=()=>{const V=Wv;return!!(V&&V.arena&&scene==='arena'&&V.phase==='over'&&V.pt>=0&&NET.role!=='guest'&&letzte)};
  function los(){const c=Object.assign({},letzte,{hum:Wv.P.map(p=>p&&!p.bot&&!p.gone?1:0)});if(NET.role==='host')sendAll({t:'start',gm:'arena',cfg:c});startArena(c)}
