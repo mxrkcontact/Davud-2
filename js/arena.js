@@ -266,13 +266,8 @@ function arenaHUD(){const V=Wv,me=V.P[mySlot()];
  if(V.am!=='ffa'){txt(String(V.score[0]),W/2-46,20,16,TCOL[0],'center');txt(String(V.score[1]),W/2+46,20,16,TCOL[1],'center');
   if(V.am==='ctp')V.prin.forEach((q,t)=>q.st==='home'||txt(q.st==='home'?'SICHER':q.st==='carried'?'ENTFUEHRT!':'AM BODEN',t?W/2+44:W/2-44,46,8,q.st==='home'?'#7a9aaa':'#ffb0d8','center'))}
  else SHOWDOWN.tafel(V,me);
- // Minimap
- const my=4;let mh=64;if(V.v3)mh=H3.mini()-my;else{const mx=W-102,mw=98,sx=mw/AW.w,sy=mh/AW.h;ctx.fillStyle='rgba(2,16,28,.8)';ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle='#1f4a5a';ctx.strokeRect(mx+.5,my+.5,mw-1,mh-1);
- if(V.am!=='ffa')ABASE.forEach((B,t)=>{ctx.globalAlpha=.4;circ(ctx,mx+B.x*sx,my+B.y*sy,5,TCOL[t]);ctx.globalAlpha=1});
- ctx.fillStyle='#6a5030';for(const c of V.cr)if(c.hp>0)ctx.fillRect(mx+c.x*sx-1,my+c.y*sy-1,2,2);ctx.fillStyle='#8a9aa0';for(const[x,y]of APIL)ctx.fillRect(mx+x*sx-1.5,my+y*sy-1.5,3,3);
- ctx.fillStyle='#3f9a58';for(const b of ABUSCH)ctx.fillRect(mx+b.x0*sx,my+b.y0*sy,(b.x1-b.x0)*sx,(b.y1-b.y0)*sy);for(const k of V.pk)if(k.k!=='busch')circ(ctx,mx+k.x*sx,my+k.y*sy,1.6,k.k==='egg'?'#e0b0ff':k.k==='kri'?KRI.C:k.c||'#ffd040');for(const q of V.prin)circ(ctx,mx+q.x*sx,my+q.y*sy,2,'#ffb0d8');
- for(const p of V.P)if(p&&!p.down&&!(p.invis>0&&me&&p.team!==me.team)){circ(ctx,mx+p.x*sx,my+p.y*sy,2.2,arCol(p));if(p===me){ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(mx+p.x*sx,my+p.y*sy,3.5,0,7);ctx.stroke()}}}
- V.feed.filter(KLAR3.frisch).forEach(([kc,ks,vc,vs],i)=>{const y=my+mh+4+i*11,K=V.P[ks],Vv=V.P[vs],b=(K?arName(K):'').length*6,c=(Vv?arName(Vv):'').length*6,x=W-4-c-4;ctx.fillStyle='rgba(2,16,28,.7)';ctx.fillRect(x-b-16,y-2,b+c+24,10);if(K)txt(arName(K),x-13,y,6,arCol(K),'right');poly(ctx,[{x:x-10,y:y},{x:x-4,y:y+3},{x:x-10,y:y+6}],'#fff');if(Vv)txt(arName(Vv),x,y,6,arCol(Vv))});
+ // Keine Minikarte beim Spielen (Wunsch des Nutzers). H3.mini gibt es noch, es wird nur nicht mehr gezeichnet
+ V.feed.filter(KLAR3.frisch).forEach(([kc,ks,vc,vs],i)=>{const y=8+i*11,K=V.P[ks],Vv=V.P[vs],b=(K?arName(K):'').length*6,c=(Vv?arName(Vv):'').length*6,x=W-4-c-4;ctx.fillStyle='rgba(2,16,28,.7)';ctx.fillRect(x-b-16,y-2,b+c+24,10);if(K)txt(arName(K),x-13,y,6,arCol(K),'right');poly(ctx,[{x:x-10,y:y},{x:x-4,y:y+3},{x:x-10,y:y+6}],'#fff');if(Vv)txt(arName(Vv),x,y,6,arCol(Vv))});
  if(me){if(!(me.down&&V.phase==='fight'))ANZ.kasten(me,arCol(me));
   if(me.item){const s=(me.item==='mortar'?'MOERSER':'BOGENTURM')+(TOUCH.on?' - ITEM':' [B]'),b=s.length*8+8;ctx.fillStyle='rgba(60,40,8,.85)';ctx.fillRect(W/2-b/2,208,b,13);txt(s,W/2,210,8,tick%40<28?'#ffd040':'#f0d080','center')}
   if(me.down&&V.phase==='fight')drawKO(V,me)}
