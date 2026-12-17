@@ -66,7 +66,7 @@ const SHOWDOWN=(()=>{
    return{...m,P:m.P.map((o,i)=>!o||voll(V,o,i,f,s,n)?o:0),pr:m.pr.filter(a=>Math.hypot(a[1]-f.x,a[2]-f.y)<480),e:(m.e||[]).filter(e=>!fern(e,f,440))}};
   const g0=applyArenaSnap;applyArenaSnap=function(d){const V=Wv;if(V&&V.P&&d.P)d.P.forEach((o,i)=>{const p=V.P[i];if(o===0&&p)d.P[i]=Object.assign({},p,{mk:p.mv?p.mv.kind:0,flash:0})});g0(d)}}
  // ---------------------------------------------------------- ZUSCHAUEN
- {const b1=MB.blick;MB.blick=()=>b1()||(an()&&Wv.phase==='fight'&&ichW()!==Wv.P[mySlot()]?ichW():null)}
+ {const b1=MB.blick;MB.blick=()=>b1()||(!an()?null:Wv.phase==='over'?Wv.P.find(p=>p.team===Wv.win)||null:Wv.phase==='fight'&&ichW()!==Wv.P[mySlot()]?ichW():null)}   // am Schluss geht die Kamera zum Sieger
  {const k1=drawKO;drawKO=function(V,me){if(!an())return k1(V,me);const z=ichW(),zu=z!==me,kn=darf()&&me.at>40,w=kn?240:200,x=W/2-120,y=H-38;tafel(kn?x:W/2-w/2,y,w,33,{c:'#a03040',ecke:'#ff6060',bg:'rgba(28,6,12,.88)'});const cx=kn?x+80:W/2;
    txt('PLATZ '+me.pl+' VON '+V.np,cx,y+6,8,'#ffe070','center');ANZ.zeile(zu?'DU SIEHST '+CHARS[z.ci].short+' ZU':'BESIEGT',cx,y+20,150,'#ffb0b0');if(kn)ST.knopf(...KN,'ERGEBNIS',{art:'gold',g:8})}}
  // ---------------------------------------------------------- BILD
@@ -79,7 +79,7 @@ const SHOWDOWN=(()=>{
  function kisten(ort){for(const c of Wv.cr)if(c.hp>0&&c.hp<c.maxhp){const q=ort(c.x,c.y);if(!q.s||q.x<-OX-20||q.x>W+OX+20||q.y<0||q.y>H+40)continue;ST.balken(q.x-13*q.s,q.y-34*q.s,26*q.s,3.2*q.s,c.hp/c.maxhp,C)}}
  const a1=arenaHUD;arenaHUD=function(){if(an()&&Wv.phase==='fight'&&!A3D.on)kisten(pj);a1()};
  // Punktetafel oben: eigenes Level, Gift, wie viele noch leben
- function tafelO(V,me){const z=ichW()||me,g=V.au?V.au.g:0,n=leben().length;txt(String((z?z.kw|0:0)+1),W/2-50,20,16,C,'center');txt('LEVEL',W/2-50,34,5,'#9ab8c4','center');txt(String(n),W/2+50,20,16,n<=3?GOLD:'#ffffff','center');txt('UEBRIG',W/2+50,34,5,'#9ab8c4','center');
+ function tafelO(V,me){const z=ichW()||me,g=V.au?V.au.g:0,n=leben().length;txt(String((z?z.kw|0:0)+1),W/2-50,16,16,C,'center');txt('LEVEL',W/2-50,33,6,'#9ab8c4','center');txt(String(n),W/2+50,16,16,n<=3?GOLD:'#ffffff','center');txt('UEBRIG',W/2+50,33,6,'#9ab8c4','center');
   txt(g?'GIFT':fmtT(V.timer),W/2,21,8,g?(tick%40<26?'#e0a0ff':RUNDEN.C):V.timer<300?'#ff8080':'#f0d080','center');if(!g)txt('BIS GIFT',W/2,33,5,'#9ab8c4','center');else txt(z?z.kills+' K.O.':'',W/2,33,5,'#f0d080','center')}
  function hud(V){const me=V.P[mySlot()];if(V.phase!=='fight'||!lebt(me)||!V.au)return;
   if(RUNDEN.imGift(me)){ctx.save();ctx.globalAlpha=.2+.1*Math.sin(tick*.25);ctx.fillStyle=RUNDEN.C;ctx.fillRect(-OX,0,CW,H);ctx.restore();SPIEL.schild('RAUS AUS DEM GIFT!',tick%20<12?'#ffffff':'#e0a0ff',46)}

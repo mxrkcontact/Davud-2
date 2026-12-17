@@ -98,7 +98,7 @@ function drawKO(V,me){const ges=REGEL.rsp,q=clamp(me.rsp/ges,0,1),t=ges-me.rsp,w
 function arOver(){const V=Wv,me=V.P[mySlot()],ffa=V.am==='ffa',un=V.win===-2,drei=SCHLUSS.arena(V);
  const t=un?'UNENTSCHIEDEN':ffa?(V.P[V.win]===me?'DU GEWINNST!':arName(V.P[V.win])+' GEWINNT!'):'TEAM '+TNM[V.win]+' GEWINNT!',c=un?GOLDF:ffa?arCol(V.P[V.win]):TCOL[V.win],won=me&&(ffa?V.win===me.slot:V.win===me.team);
  ST.gross(un?'UNENTSCHIEDEN':won?'SIEG!':ffa&&me?'PLATZ '+me.pl+' VON '+V.np:'NIEDERLAGE',W/2,18,EHRUNG.offen(V)?24:16,un?GOLDF:won?'#ffe070':ffa&&me&&me.pl<=5?'#c8e8ff':'#ff8a8a');if(!un)ANZ.zeile(t,W/2,EHRUNG.offen(V)?46:38,300,c);if(EHRUNG.offen(V))return EHRUNG.karten(V);
- let rows=V.P.filter(Boolean).slice().sort((a,b)=>ffa?a.pl-b.pl:a.team-b.team||b.kills-a.kills);if(ffa){const vor=rows;rows=rows.slice(0,7);if(me&&!rows.includes(me))rows[6]=vor[vor.indexOf(me)]}   // SHOWDOWN: die ersten sieben Plaetze und der eigene
+ let rows=V.P.filter(Boolean).slice().sort((a,b)=>ffa?a.pl-b.pl:a.team-b.team||b.kills-a.kills);if(ffa){const vor=rows;rows=rows.slice(0,6);if(me&&!rows.includes(me))rows[5]=me}   // SHOWDOWN: die ersten sechs Plaetze, der eigene ist immer dabei
  const gew=V.P.filter(p=>p&&(un||(ffa?p.slot===V.win:p.team===V.win))).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a))[0];   // wie bei den Auszeichnungen
  // Bester des Siegerteams auf dem Podest
  if(gew){const X=W/2-182-OX*.3,gy=184;if(!drei){ctx.save();ctx.beginPath();ctx.rect(X-60-OX*.2,50,122+OX*.35,145);ctx.clip();SIEGER.zeichne({w:V.world||0,ci:gew.ci,x:X,y:gy,gr:104,t:Math.min(V.pt,9999)});ctx.restore()}ST.marke('SIEGER',X,200,{al:'center',c:GOLDF});ANZ.zeile(CHARS[gew.ci].short,X,217,112,arCol(gew))}
