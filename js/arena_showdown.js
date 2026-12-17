@@ -74,8 +74,8 @@ const SHOWDOWN=(()=>{
  function kisten(ort){for(const c of Wv.cr)if(c.hp>0&&c.hp<c.maxhp){const q=ort(c.x,c.y);if(!q.s||q.x<-OX-20||q.x>W+OX+20||q.y<0||q.y>H+40)continue;ST.balken(q.x-13*q.s,q.y-34*q.s,26*q.s,3.2*q.s,c.hp/c.maxhp,C)}}
  const a1=arenaHUD;arenaHUD=function(){if(an()&&Wv.phase==='fight'&&!A3D.on)kisten(pj);a1()};
  // Punktetafel oben: eigenes Level, Gift, wie viele noch leben
- function tafelO(V,me){const z=ichW()||me,g=V.au?V.au.g:0,n=leben().length;txt(String((z?z.kw|0:0)+1),W/2-46,20,16,C,'center');txt('LEVEL',W/2-46,34,6,'#9ab8c4','center');txt(String(n),W/2+46,20,16,n<=3?GOLD:'#ffffff','center');txt('UEBRIG',W/2+46,34,6,'#9ab8c4','center');
-  txt(g?'GIFT':fmtT(V.timer),W/2,21,8,g?(tick%40<26?'#e0a0ff':RUNDEN.C):V.timer<300?'#ff8080':'#f0d080','center');if(!g)txt('BIS GIFT',W/2,33,6,'#9ab8c4','center');else txt(z?z.kills+' K.O.':'',W/2,33,6,'#f0d080','center')}
+ function tafelO(V,me){const z=ichW()||me,g=V.au?V.au.g:0,n=leben().length;txt(String((z?z.kw|0:0)+1),W/2-50,20,16,C,'center');txt('LEVEL',W/2-50,34,5,'#9ab8c4','center');txt(String(n),W/2+50,20,16,n<=3?GOLD:'#ffffff','center');txt('UEBRIG',W/2+50,34,5,'#9ab8c4','center');
+  txt(g?'GIFT':fmtT(V.timer),W/2,21,8,g?(tick%40<26?'#e0a0ff':RUNDEN.C):V.timer<300?'#ff8080':'#f0d080','center');if(!g)txt('BIS GIFT',W/2,33,5,'#9ab8c4','center');else txt(z?z.kills+' K.O.':'',W/2,33,5,'#f0d080','center')}
  function hud(V){const me=V.P[mySlot()];if(V.phase!=='fight'||!lebt(me)||!V.au)return;
   if(RUNDEN.imGift(me)){ctx.save();ctx.globalAlpha=.2+.1*Math.sin(tick*.25);ctx.fillStyle=RUNDEN.C;ctx.fillRect(-OX,0,CW,H);ctx.restore();SPIEL.schild('RAUS AUS DEM GIFT!',tick%20<12?'#ffffff':'#e0a0ff',46)}
   else if(V.au.g&&V.au.g<200)SPIEL.schild('GIFT! AB IN DIE MITTE',RUNDEN.C,46);else if(V.frame<420)SPIEL.schild('KISTEN AUFSCHLAGEN: UPGRADES!',C,46)}

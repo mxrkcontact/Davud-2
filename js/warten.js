@@ -72,7 +72,7 @@ function drawAufmarsch(){const gy=230,S=lobbySlots(),solo=S.length===1,voll=S.ev
 let ladeT=-9;   // zuletzt gemalt: solange bleiben die Daumenknoepfe weg (schluss.js)
 function drawLade3D(V,u,G,acc){ladeT=tick;const MP=K3D.MAPS[V.map3d|0]||K3D.MAPS[0],me=V.P[mySlot()]||V.P[0],wen=V.P.find(p=>p&&p!==me&&(V.am==='ffa'||p.team!==me.team));weltBild(V.world,.74);
  ST.gross(MP.n,W/2,28,16);txt(MP.d,W/2,50,8,'#d8e8ee','center');
- const w=140,h=w*G.height/G.width,x=W/2-w/2,y=64,f=Math.round(G.height*u)/G.height;tafel(x-5,y-5,w+10,h+10,{c:acc});ctx.save();ctx.globalAlpha=.16;ctx.drawImage(G,x,y,w,h);ctx.globalAlpha=1;
+ const w=Math.min(140,104*G.width/G.height),h=w*G.height/G.width,x=W/2-w/2,y=64,f=Math.round(G.height*u)/G.height;tafel(x-5,y-5,w+10,h+10,{c:acc});ctx.save();ctx.globalAlpha=.16;ctx.drawImage(G,x,y,w,h);ctx.globalAlpha=1;
  if(f>0){ctx.drawImage(G,0,G.height*(1-f),G.width,G.height*f,x,y+h*(1-f),w,h*f);if(f<1){ctx.fillStyle=acc;ctx.fillRect(x-4,y+h*(1-f)-.5,w+8,1)}}ctx.restore();
  const gy=170,dx=152+OX*.3,LB=ci=>['lauf','ganz'].find(a=>B3D.foto(ci,a)),drei=[me,wen].every(p=>!p||LB(p.ci));for(const[p,sd]of[[me,-1],[wen,1]]){if(!p)continue;const X=W/2+sd*dx;ell(ctx,X,gy+1,30,5,'rgba(0,0,0,.45)');if(drei)B3D.bild(p.ci,LB(p.ci),X,gy-Math.abs(Math.sin(tick*.16+sd))*3,70,-sd);else figur(p.ci,X,gy,-sd,66,{p:laufPose(p.ci,sd*12)});txt(CHARS[p.ci].short,X,gy+8,8,arCol(p),'center');
   for(let i=0;i<4;i++){const q=((tick*2+i*23)%90)/90;ctx.fillStyle=`rgba(255,255,255,${.25*(1-q)})`;ctx.fillRect(X+sd*(8+q*46),gy-3-i*4,9,1)}}
