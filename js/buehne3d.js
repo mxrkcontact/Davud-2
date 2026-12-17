@@ -165,8 +165,8 @@ const B3D=(()=>{
   try{if(A3D.state()===0){if(tick>20)A3D.preload();return false}const l=A3D.leihe(!!o.sieg);if(!l){if(an)aus();if(A3D.state()===2&&!A3D.on)A3D.vorab();return false}
    if(an&&(l.scene!==gS||l.q!==L.q)){aus()}L=l;T=l.T;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);
    letzte=bild;
-   // GRAFIK NIEDRIG am Handy: das 3D-Bild nur jedes zweite Mal neu, dazwischen bleibt das letzte stehen
-   if(an&&L.q===0&&TOUCH.on&&A.da===1&&gw===clamp(o.welt|0,0,3)&&fertig&&(bild&1))return true;
+   // Am Handy: das 3D-Bild der Menues nur jedes zweite Mal neu, dazwischen bleibt das letzte stehen (spart die Haelfte, die Kamera gleitet ohnehin langsam)
+   if(an&&TOUCH.on&&A.da===1&&gw===clamp(o.welt|0,0,3)&&fertig&&(bild&1))return true;
    if(!an){if(grp&&gS!==l.scene)wegGrp();rein();if(grp)grp.visible=true}const w=clamp(o.welt|0,0,3),S=L.scene,R=L.R;
    if(gw!==w){wegGrp();welt(w);A.da=0}if(!fertig){S.fog.near=600;return false}
    // Kamera: weich zum Ziel

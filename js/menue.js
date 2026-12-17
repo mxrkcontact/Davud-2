@@ -257,7 +257,7 @@ function menuZeile(q,an){const{x,y,w,h,e}=q,[,l,v,c,fenster]=e;ST.tafel(x,y,w,h,
  const u=x+w-12,m=y+h/2;ctx.fillStyle=an?'#ffe48a':'#8fb4c4';if(fenster){for(const i of[-5,0,5]){ctx.beginPath();ctx.arc(u,m+i,1.5,0,7);ctx.fill()}}else poly(ctx,[{x:u-3,y:m-5},{x:u+4,y:m},{x:u-3,y:m+5}],ctx.fillStyle)}
 function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModus(),u=ease(clamp((tick-mT)/22,0,1));if(tick-mTick>20||tick<mTick)mT=tick;mTick=tick;KACHEL.vor(L);
  const drei=dreiD()&&B3D.zeige({welt:w,helden:[{id:'ich',ci:Z.h,a:B3D.blick(Z.h),...menuGeste(Z.h)}],kam:{d:Math.max(268,4.15*B3D.hoch('ich')),hh:33,pitch:.035,sx:240,sy:172}});
- if(!drei||B3D.da<1){ctx.save();if(drei)ctx.globalAlpha=1-B3D.da;blende(w,menuSzene);ctx.restore()}
+ if(!drei||B3D.da<1){ctx.save();if(drei)ctx.globalAlpha=1-B3D.da;MSZ(w,!drei);ctx.restore()}
  {const q=(tick-mMT)/16;if(q>=0&&q<1){ctx.fillStyle=`rgba(3,7,14,${.9*(1-q)*(1-q)})`;ctx.fillRect(-OX,0,CW,H)}}   // Moduswechsel: kurz dunkel, dann steht das neue Bild
  const b=CW*.42;ST.schleier('l',b,.8);ST.schleier('r',b,.72);ST.schleier('u',70,.7);ST.schleier('o',46,.5);
  // Logo klein oben links
@@ -280,6 +280,10 @@ function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModu
  if(IOS&&!STANDALONE&&tick%720>360)txt('Vollbild: Teilen > Zum Home-Bildschirm',W/2,262,6,'#c4d8e2','center');
  meldung(120,true)}
 let mT=-99,mTick=-9;
+// Sparen am Handy (oder wenn hd.js schon Ruckeln gemessen hat): das 2D-Startbild wird nur jedes zweite Bild neu gemalt, dazwischen kommt die Kopie
+const MSZ=(()=>{let C=null,key='',t=-9;return(w,ganz)=>{const spar=TOUCH.on||HD.qs<1,k=[w,menuModus(),ZULETZT.da().h,ZULETZT.gegner(),cv.width,cv.height,OX].join();
+ if(spar&&ganz&&C&&key===k&&tick===t+1&&(tick&1)){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(C,0,0);ctx.restore();return}
+ blende(w,menuSzene);if(!spar||!ganz)return;C=C||document.createElement('canvas');if(C.width!==cv.width||C.height!==cv.height){C.width=cv.width;C.height=cv.height}const g=C.getContext('2d');g.clearRect(0,0,C.width,C.height);g.drawImage(cv,0,0);key=k;t=tick}})();
 // Der Held steht nicht nur da: alle paar Sekunden zeigt er seine Waffe
 function menuGeste(ci){const t=(tick+ci*40)%560;if(t<330)return{};const k=(tick+ci*40)%1120<560?'light':'special',m=getMove(ci,k),n=m.s+m.a+m.r;return t-330<n?{act:k==='special'&&ci===0?'light':k,at:t-330,mv:Object.assign(k==='special'&&ci===0?getMove(ci,'light'):m,{kind:'light'})}:{}}
 

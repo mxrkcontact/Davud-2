@@ -124,11 +124,12 @@ const K3D=(()=>{
   toView(v,ax,ay){return v===1?[ay,-ax]:v===-1?[-ay,ax]:[ax,ay]},
   // Kann dieses Geraet WebGL? (einmal pruefen)
   webgl(){if(K._gl===undefined){try{const c=document.createElement('canvas');K._gl=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){K._gl=false}}return K._gl},
-  // Grafik-Stufe: 0 = NIEDRIG, 1 = HOCH. Gespeichert: k3dq '0' oder '1' = fest gewaehlt, 'a' = AUTOMATISCH, nichts gewaehlt = HOCH. k3da = was die Automatik fuer dieses Geraet gefunden hat (dort startet ein Handy auf NIEDRIG)
-  quality(){const v=store.get('k3dq');if(v!=='a')return v==='0'?0:1;const a=store.get('k3da');return a==='0'?0:a==='1'?1:(window.matchMedia&&matchMedia('(pointer:coarse)').matches?0:1)},
+  // Grafik-Stufe: 0 = NIEDRIG, 1 = HOCH. Gespeichert: k3dq '0' oder '1' = fest gewaehlt, 'a' = AUTOMATISCH, nichts gewaehlt = HOCH (am Handy mit Automatik: ruckelt es, wird das 3D-Bild von selbst groeber). k3da = was die Automatik fuer dieses Geraet gefunden hat (dort startet ein Handy auf NIEDRIG)
+  quality(){const v=store.get('k3dq');if(v!=='a'&&!K.auto())return v==='0'?0:1;const a=store.get('k3da');return a==='0'?0:a==='1'?1:v==='a'&&K.handy()?0:1},
+  handy:()=>!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),
   setQuality(v){store.set('k3dq',v?'1':'0')},
   // Schalter im Menue: HOCH (Standard, solange nichts gewaehlt wurde) -> AUTOMATISCH -> NIEDRIG -> HOCH
-  auto(){return store.get('k3dq')==='a'},
+  auto(){const v=store.get('k3dq');return v==='a'||v==null&&K.handy()},
   grafikName(){return K.auto()?'AUTOMATISCH':K.quality()?'HOCH':'NIEDRIG'},
-  grafikWeiter(){const v=store.get('k3dq');store.set('k3dq',v==='0'?'1':v==='a'?'0':'a')}};
+  grafikWeiter(){const v=store.get('k3dq')??(K.auto()?'a':'1');store.set('k3dq',v==='0'?'1':v==='a'?'0':'a')}};
  K.use(0);return K})();
