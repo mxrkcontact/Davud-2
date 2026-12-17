@@ -281,4 +281,73 @@
   K(WPN);G(0);dreh([[-18.6,1.1],[22,1.15]],{c:led2,n:7});for(const y of[-3,-1,1])dreh([[y,1.45],[y+1.1,1.45]],{c:led,n:7,auf:1});G(1);dreh([[-20,.2],[-18.4,1.7],[-16.6,1.5]],{c:gold,n:7});dreh([[19.6,1.7],[21,2],[23.6,1.3]],{c:gold,n:8});dreh([[22.6,1.3,.8],[25,3.3,1],[28.4,2.5,.85],[35.4,.05,.05]],{c:C.wg?Q.mixh('#dfe8f4',C.wg,.35):'#dfe8f4',n:4,sh:[.88,1.15]});G(2);for(const z of[-1,1])rohr([[0,24.6,z*1],[0,31.4,z*.5]],[.6,.15],g0,4);G(0);for(const s of[-1,1])orte([0,18.6,s*1.2],rot(0,0,s*.35),()=>dreh([[-6.4,.2,.9,-.6],[-3,.35,1.2],[0,.3,.6]],{c:blau,n:5}));
   W.umhang(cape,ton(cape,.55),C.cape?blau:pelz2)};
  W.neu(4);
+ // ============================================================ 5 MALACHAR: Schaedelkoenig. Schwebt, zerfetzte Robe, Sense, Seelenflamme in der linken Hand
+ const BAHN=6;                                                       // Robe: sechs Bahnen rund um die Huefte (ZUS bis ZUS+5), jede schwingt fuer sich
+ D[5]={hh:15.4,ta:2.6,ha:11.6,kh:20,sh:[9.2,6.6],bm:6,oa:7,ua:7.4,hw:2.2,os:6.2,us:6.6,kn:2.2,ro:4.6,kl:23,wirf:19,schritt:.0185,zwei:-9,
+  tuch:{x:-4.6,y:10.4,b:6.4,w:1.1,l:5.4,d:5.8},zier:{kr:[13.4,5.6,5.4],hs:25,au:[5.6,6.8,2.1],fl:[0,13.6],ho:[0,9.4,4.6],st:[-3,5],pe:0,rue:[-5.4,8,2.6]},
+  zusatz(c){const{S,art,tk,dt,setz,Mh,Mk,hp,ko,wl,vf,vs,s}=c,t=tk-S.ko,tot_=art==='ko'?klemm((t-6)/11,0,1):0;
+   if(!S.rb)S.rb=Array.from({length:BAHN},()=>[0,0,0,0]);
+   for(let i=0;i<BAHN;i++){const q=S.rb[i],a=i*TAU/BAHN,f=tot_*1.05+(S.weit||0),n0=klemm(vf*.16,-.5,.62)-S.v[O.y+1]*.35+.05*sin(tk*.08+i*1.7)-f*cos(a),s0=klemm(vs*.16,-.5,.5)+.05*sin(tk*.07+i*2.3)-f*sin(a),k=.07+.015*(i%3);
+    for(let j=0;j<dt;j++){q[1]+=(n0-q[0])*k;q[1]*=.84;q[0]+=q[1];q[3]+=(s0-q[2])*k;q[3]*=.84;q[2]+=q[3]}setz(ZUS+i,mm(Mh,rot(0,q[0],q[2])),hp)}
+   // Seelenflamme schwebt ueber der linken Hand
+   S.ff=S.ff===undefined?1:S.ff+((S.fz??1)-S.ff)*Math.min(1,.28*dt);const g=Math.max(.002,S.ff),w=1+.16*sin(tk*.5+(s.ph||0)),y=rot(0,klemm(-vf*.14,-.5,.5),.16*sin(tk*.31));setz(SHD,[mul(y[0],g),mul(y[1],g*w),mul(y[2],g)],add(wl,[.6,2.6,0]));
+   // Der Schaedel sitzt lose: huepft beim Treffer, rollt beim K.o. davon, liegt bei der Niederlage in der eigenen Hand
+   if(art==='hit'){const k=tk-S.t0,h=Math.max(0,sin(klemm(k/9,0,1)*3.1416))*5;setz(HD,mm(Mk,rot(0,-h*.09,h*.05)),add(ko,[-h*.3,h,0]))}
+   else if(art==='ko'&&t>2){const a=klemm((t-2)/22,0,1),b=klemm((t-24)/9,0,1),r=klemm((t-24)/26,0,1),h=mix(ko[1]+4,3.4,a*a)+34*a*(1-a)+(t>24?5*sin(b*3.1416):0),x=-3-13*a-9*r*(2-r);const e=r*(2-r),M=rot(.5*a+.7*e,-TAU*(a+e)-.3*e,-.3*e);setz(HD,M,sub([x,Math.max(h+2.4,6.2),5*a],ap(M,[0,6,0])))}
+   else if(art==='verloren'){const u=weich(klemm((tk-S.t0-12)/16,0,1)),M=rot(.25*u+.1*sin(tk*.03)*u,mix(0,-.3,u),.12*u);if(u>0)setz(HD,M,add(mi(ko,add(wl,[1.4,1.6,1]),u),[4*sin(u*3.1416),3*sin(u*3.1416),0]))}}};
+ {const m=satz({H:[0,0,0],y:[-.16,.04,0],c:[-.1,.1,0],n:[.06,.02,0],R:[4.6,-2.4,11.4],L:[10,-1.4,-7.4],W:[.1,1,.14],E:[.5,0,.86],N:[.4,0,-.9],A:[-1,3.4,2.4,.8],B:[-3,2.4,-2.4,1],s:[1,0,0]}),I=m({}),
+   LF=m({H:[1.6,0,0],y:[0,.26,0],c:[0,.16,0],n:[0,-.06,0],R:[5,1.4,9.6],L:[12.4,0,-5],W:[-.72,.6,.42],E:[-.5,-.7,.5],A:[-5,4.4,2.2,1.1],B:[-7,3.6,-2.2,1.2]}),
+   W0=m({H:[-2.4,1.6,0],y:[.5,-.1,0],c:[.62,-.18,0],n:[0,.1,0],R:[9,-1.6,7],L:[-7,10,-9],W:[.5,.9,.3],E:[.6,-.3,.7],s:[1.05,0,0]}),
+   W1=m({H:[4.4,-1.4,0],y:[-.45,.26,0],c:[-.62,.34,0],n:[0,-.16,0],R:[-3,-2,11.6],L:[13.6,4.6,-1.4],W:[-.5,.86,.3],E:[-.6,-.4,.6],A:[-6,4,2.4,1.2],B:[-3,3,-2.4,1],s:[.95,0,0]}),
+   P0=m({H:[-1,5,0],y:[0,-.12,0],c:[-.1,-.2,0],n:[0,-.2,0],R:[8.4,9.4,3],W:[.06,1,0],E:[1,0,0],A:[-3,2,2.4,1.2],B:[-5,1,-2.4,1.3],s:[1.1,0,0]}),
+   P1=m({H:[1,-3.6,0],y:[0,.16,0],c:[-.06,.24,0],n:[0,.06,0],R:[10.4,-3.4,2.6],W:[.04,1,0],E:[1,0,0],A:[1,1,2.8,.2],B:[-3,1,-2.8,.4],s:[.86,0,0]}),
+   U0=m({H:[-1,-3,0],y:[0,.3,0],c:[0,.4,0],n:[0,.3,0],R:[9,-5,-1],L:[9,-7,2],W:[.5,.1,-.86],E:[0,1,0],A:[0,1,2.8,.2],B:[-2,1,-2.8,.3],s:[.84,0,0]}),
+   U1=m({H:[-1,7.6,0],y:[0,-.14,0],c:[0,-.34,0],n:[0,-.14,0],R:[2,10,13.4],L:[5,11,-12.4],W:[.06,1,.5],E:[.4,-.4,.8],A:[-3,6,2.4,1.2],B:[-5,4.6,-2.4,1.3],s:[1.12,0,0]}),
+   DA=m({H:[4,-1.6,0],y:[0,.72,0],c:[0,.3,0],n:[0,.06,0],R:[-5,1,9.6],L:[12,5,-6],W:[-.9,.5,.2],E:[-.5,-.86,0],A:[-10,6,2,1.4],B:[-12,5,-2,1.5],s:[.96,0,0]}),
+   TR=m({H:[-3.4,1.4,0],y:[.3,-.2,.1],c:[.35,-.24,.12],n:[0,0,0],R:[3,2,14],L:[2,5,-14],W:[-.2,.9,.5],A:[2,4,2.6,.4],B:[0,5,-2.6,.3],s:[.95,0,0]}),
+   K0=m({H:[-1.4,3.4,0],y:[0,-.1,0],c:[0,-.42,0],n:[0,-.5,0],R:[-1,7,15],L:[-1,7,-15],W:[0,.8,.6],s:[1.14,0,0]}),K1=m({H:[-1,-12.2,0],y:[0,.1,.06],c:[.2,1.02,.1],n:[0,0,0],R:[8,5,10.4],L:[6,7,-12],A:[5,0,4.4,0],B:[3,0,-5.4,0],s:[.74,0,0]}),
+   S1=m({H:[-1,5.4,0],y:[0,-.1,0],c:[0,-.24,0],n:[0,-.42,0],R:[2,6.4,13],L:[7,8,-11],W:[.1,1,.24],A:[-2,4,2.4,1.1],B:[-4,3,-2.4,1.2]}),
+   VE=m({H:[0,-4.6,0],y:[0,.14,0],c:[-.1,.34,0],n:[0,.2,0],R:[4,1.4,12.6],L:[12.4,-1.6,-3],W:[0,1,.2],E:[-.7,0,.7],A:[2,0,2.6,0],B:[-2,0,-2.6,.2],s:[.94,0,0]});
+  BEW[5]=(art,p,S,w)=>{const k=p.at,q=p.mv||{s:5,a:4,r:9},e=q.s+q.a+q.r;let Z;S.frei=art==='special'?0:1;S.fz=1;S.weit=0;S.auf=15;S.vorn=1;const b=sin(w.tk*.055),b2=sin(w.tk*.037);
+   if(art==='lauf'){const f=S.ph*TAU,c=cos(f),d=sin(f);return plus(LF,{H:[0,1.5*d+.6,1.3*c],y:[.1*c,0,.07*c],c:[.1*c,.04*d,-.1*c],R:[0,.6*d,0],L:[.8*d,1.1*c,0],n:[0,0,.05*c],A:[0,.8*d,0,.1*c],B:[0,-.8*d,0,-.1*c]})}   // gleitet in weichen Wellen, Sense ueber der Schulter
+   if(art==='steh'){Z=plus(I,{H:[.5*b2,1.5*b+.8,0],c:[0,.03*b,.02*b2],R:[0,-.5*b,0],L:[.4*b2,.9*b2,0],n:[.16*sin(w.tk*.014),0,0],A:[0,.8*b,0,0],B:[0,1.1*b,0,0]});const i=S.idle%420-230;if(i>0&&i<100){const u=weich(klemm(Math.min(i/12,(100-i)/16),0,1)),r=weich(klemm((i-26)/34,0,1));Z=mi(Z,plus(Z,{L:[-1,6,2],c:[0,-.1,0],H:[0,1.6,0]}),u);Z[O.n]+=TAU*r;S.fz=1+.4*u}return Z}   // der Schaedel dreht sich einmal ganz herum
+   if(art==='light'){S.fz=k<q.s?1.55:k<e-4?0:1;return plus(spur([[0,S.von||I],[q.s-1.2,W0,auf],[q.s+.6,W1,ab],[q.s+4,plus(W1,{H:[.8,0,0]})],[e,mi(W1,I,.7)]],k),{H:[0,.8*b,0]})}
+   if(art==='special'){S.fz=0;S.weit=k>=q.s?.5*klemm(1-(k-q.s)/9,0,1):0;return spur([[0,S.von||I],[q.s-1.6,P0,auf],[q.s+.2,P1,ab],[q.s+3,plus(P1,{s:[.08,0,0],H:[0,.8,0]}),auf],[q.s+7,P1],[e,mi(P1,I,.5)]],k)}
+   if(art==='ult'){S.fz=k<q.s?.4:2;S.weit=k>=q.s-1?.34:-.1;Z=spur([[0,S.von||I],[q.s-4,U0,auf],[q.s+1,U1,auf],[e-2,U1],[e+5,I]],k);return k>q.s&&k<e?plus(Z,{H:[0,.7*b,0],R:[0,.6*sin(k*.7),0],L:[0,-.6*sin(k*.7),0],n:[.05*sin(k*1.1),0,0]}):Z}
+   if(art==='dash'||art==='sturm'){S.fz=1.5;Z=plus(DA,{H:[0,.6*sin(k*.6),0],c:[0,0,.16*sin(k*.5)]});if(p.dashD<0){Z[O.y]=3.1;Z[O.n]=-2.9}return Z}
+   if(art==='hit')return spur([[0,TR,auf],[5,TR],[12,I]],k);
+   if(art==='ko'){S.fz=0;const t=w.tk-S.ko;return spur([[0,S.von||TR],[5,K0,auf],[8,K0],[15,K1,ab],[18,plus(K1,{s:[.1,0,0]}),auf],[22,K1,ab]],t)}   // faellt in sich zusammen, der Schaedel rollt davon
+   if(art==='sieg'){const t=w.tk-S.t0,l=sin(t*.9),a=klemm((t-10)/8,0,1)*(sin(t*.045)>-.5?1:.15);S.fz=1.45;return plus(spur([[0,I],[12,S1,auf]],t),{H:[0,1.4*b+.35*l*a,0],n:[.03*l*a,.13*l*a,0],c:[0,.05*l*a,0],R:[0,.5*l*a,0],L:[0,-.5*l*a,0]})}   // lacht, dass die Knochen klappern
+   if(art==='verloren'){S.fz=0;return plus(spur([[0,I],[16,VE,weich]],w.tk-S.t0),{H:[0,.5*b,0],L:[0,.4*b2,0]})}
+   return I}}
+ FIG[5]=C=>{const hl=Q.col(C.col),mw=(hl[0]+hl[1]+hl[2])/3,st=farb(hl,klemm(.085/mw,1,3)),hell=farb(st,1.6),tief=farb(st,.5),gr=C.acc,gr2=ton(gr,.45),kn='#efe4c4',kn2='#c2b48c',nacht='#12160f',eis='#6f7890',eis2='#454c60',glut=C.wg||'#3ddc84',g0=farb(Q.col(glut),1.35),cape=C.cape&&C.cape!=='#10140f'?C.cape:'#22382c';
+  // Robe: unten zerfetzt. Oben haengt sie an der Huefte, unten an den sechs Bahnen
+  W.neuesTeil();G(0);{const n=W.fein<1?12:24,RE=[[4.4,4.5,5.2,0],[.6,5.2,6,.1],[-4.4,6.3,7.1,.5],[-9,7.9,8.7,.86],[-12.6,9.3,10.1,1]],pt=(i,j)=>{const a=i/n*TAU,r=RE[j],z=j===4?[0,3.4,.8,4.6,-.6,2.4][i%6]:0,f=1+.045*cos(i*3.1416)*r[3],t=r[3],u=((i%n)/n)*BAHN,b=Math.floor(u),x=u-b;return[[cos(a)*r[1]*f,r[0]+z,sin(a)*r[2]*f],[[HIP,1-t],[ZUS+b,t*(1-x)],[ZUS+(b+1)%BAHN,t*x]]]};
+   const mitte=i=>{const d=Math.min(i,n-1-i);return d<(n>12?1:1)},fb=(i,j)=>mitte(i)?farb(Q.col(gr),j<2?.62:.82-.1*j+.1):farb(i%2?st:hell,[.95,1.05,.95,.8,.62][j]);
+   for(let j=0;j<4;j++)for(let i=0;i<n;i++){const a=pt(i,j),b=pt(i+1,j),c=pt(i+1,j+1),d=pt(i,j+1),k0=fb(i,j),k1=fb(i,j+1);for(const[v,k]of[[a,k0],[b,k0],[c,k1],[a,k0],[c,k1],[d,k1]])W.ecke(v[0],k,null,null,v[1])}}
+  // Guertel aus Knochen mit Schaedel
+  K(HIP);G(0);dreh([[.6,5.7,6.5],[2.6,5.5,6.2]],{c:kn2,n:14,auf:1});for(let i=0;i<8;i++){const a=(i+.5)*TAU/8;if(Math.abs(Math.atan2(sin(a),cos(a)))<.5)continue;rohr([[cos(a)*5.9,3.2,sin(a)*6.6],[cos(a)*6.1,.2,sin(a)*6.9]],[1,.7],kn,4)}orte([6.1,1.8,0],null,()=>tot(kn,0,0,0,2.5));
+  // Brust: offene Robe, darunter der Brustkorb
+  K(CH);const RU=[[-1.6,4.3,5],[2.4,4.9,5.8],[6.6,5.3,6.6],[10,4.6,6],[12,2.4,3]];dreh(RU,{c:nacht,n:12});G(.1);for(let i=0;i<4;i++)for(const s of[-1,1])rohr([[5.9-i*.12,2+i*2.3,s*.6],[5.6-i*.1,2.7+i*2.3,s*2.8],[3.6,3.7+i*2.2,s*5.2]],[.75,.85,.5],kn,5);dreh([[.6,.8,.9,5.6],[10.4,.8,1,5.4]],{c:kn2,n:5});
+  G(0);dreh(RU.map(([y,a,b])=>[y,a+1,b+1]),{c:st,n:14,auf:1,a0:.78,a1:5.5,sh:[.8,1.2]});for(const s of[-1,1])streif(y=>profil(RU)(y).map(v=>v+1.1),[[-1.4,s*.62],[3,s*.66],[7,s*.74],[10.4,s*.9]],.95,gr,1,.15);
+  // Hoher Kragen, innen gruen, Spitzen aus Knochen
+  {const KR=[[9.4,5.6,7.4,-1],[13,6.4,8.4,-1.8],[18.4,8.4,11,-3.2]];dreh(KR,{c:st,n:14,auf:1,a0:1.15,a1:5.13,sh:[.9,1.3]});dreh(KR.map(([y,a,b,x])=>[y+.1,a-.55,b-.6,x+.1]),{c:gr2,n:14,auf:1,a0:1.2,a1:5.08,sh:[.7,1.5]});G(.1);for(let i=0;i<5;i++){const a=1.3+i*(5-1.3)/4+.02;rohr([[cos(a)*8-3,16.6,sin(a)*10.6],[cos(a)*9.2-3.5,20.4,sin(a)*12],[cos(a)*9-3.8,24.2-Math.abs(i-2)*.9,sin(a)*12]],[1.2,.95,.1],kn,5)}}
+  // Arme: weite Aermel, innen gruen, Knochenhaende
+  for(const[a,f,h,sg]of AR){K(a);G(0);kug(0,-.6,0,4.2,3.6,4.2,st,{n:10,m:5});dreh([[.6,3.5],[4,3.1],[7.4,2.9]],{c:st,n:9});G(.1);for(let i=0;i<3;i++)rohr([[(i-1)*2.2,-2.6,sg*1.6],[(i-1)*3.2,-5.4-(i===1?1.4:0),sg*3.4]],[1.15,.1],kn,5);
+   K(f);G(0);kug(0,0,0,2.9,2.8,2.9,st,{n:8,m:4});dreh([[.4,2.9,2.8],[3.4,3.7,3.4,-.5],[6.6,5.4,4.2,-1.7],[8.2,6.2,4.6,-2.4]],{c:st,n:11,auf:1,sh:[.9,1.15]});dreh([[3,2.6,2.4,-.4],[7.9,5.7,4.1,-2.3]],{c:gr2,n:10,auf:1,sh:[.6,1.1]});dreh([[7.5,6.15,4.65,-2.2],[8.6,6.5,4.9,-2.6]],{c:gr,n:11,auf:1});G(.1);dreh([[2,1.1],[7.2,1.15]],{c:kn2,n:6});
+   K(h);G(.1);kug(0,0,0,2.5,2.2,2.5,kn,{n:8,m:4});for(let i=0;i<4;i++)rohr(sg>0?[[1.6,(i-1.5)*1.1,-1.6],[2.7,(i-1.5)*1.15,.4],[1.6,(i-1.5)*1.1,2]]:[[(i-1.5)*1.3,.4,-1],[(i-1.5)*1.6,1.2,-2.8],[(i-1.5)*1.5,3.2,-3.4]],[.85,.8,.4],kn,4)}
+  // Beine: nur Knochen, sie baumeln unter der Robe
+  for(const[t,s,f]of BE){K(t);G(0);dreh([[0,1.3],[6.2,1.1]],{c:kn2,n:5});K(s);dreh([[0,1.4],[3,.9],[6.6,1.1]],{c:kn,n:6});K(f);dreh([[-1.9,3.2,1.5,1.6],[-.6,2.8,1.6,1.4],[1,1.2,1.2,0]],{c:kn,n:7})}
+  // Kopf: grosser Schaedel mit eiserner Krone
+  K(HD);G(.08);kug(-.3,7,0,6,5.6,5.6,kn,{n:14,m:8});kug(3.6,3.6,0,2.9,2.2,3.5,kn,{n:10,m:5,e:.85});for(const s of[-1,1]){kug(3.9,5,s*3.4,1.7,1.3,1.5,kn,{n:7,m:4});rohr([[5.4,9,s*.6],[5.5,8.9,s*2.4],[3.9,8.2,s*4.4]],[.8,1,.6],kn,5)}
+  kug(2.6,.5,0,3.3,1.6,3.3,kn2,{n:10,m:4,e:.85});G(0);dreh([[1.5,3.1,3.3,2.8],[2.4,3.2,3.4,2.9]],{c:'#1a140e',n:10,auf:1,a0:-1.4,a1:1.4});for(let i=-2;i<=2;i++)kug(6.1-Math.abs(i)*.28,1.95,i*1.15,.5,1,.48,'#fff8e2',{n:4,m:2,e:.7});
+  for(const s of[-1,1]){G(0);kug(4.7,6.5,s*2.3,1.3,1.75,1.65,'#0c100a',{n:9,m:5});G(2);kug(5.75,6.4,s*2.2,.6,1,.95,g0,{n:7,m:4})}G(0);dreh([[3.9,.5,.9,6],[5.4,.4,.2,5.8]],{c:'#0c100a',n:4});
+  G(1);dreh([[9.6,6,5.8],[12,5.9,5.7]],{c:eis,n:14,auf:1,sh:[.8,1.15]});dreh([[9.2,6.3,6.1],[10.1,6.3,6.1]],{c:eis2,n:14,auf:1});for(let i=0;i<7;i++){const a=i*TAU/7,l=i?5.4+(i%2)*1.4:8.6,g=i?1.5:2;orte([cos(a)*5.6,11.4,sin(a)*5.4],rot(-a,-.16,0),()=>dreh([[0,.7,g],[l*.45,.8,g*.75],[l,.05,.05]],{c:i?eis:'#8a94ac',n:4}))}G(2);kug(6.2,11.6,0,.7,1.3,1,g0,{n:6,m:4});for(const s of[-1,1])kug(4.2,10.9,s*4.3,.7,.8,.7,g0,{n:5,m:3});
+  // Seelenflamme
+  K(SHD);G(2);dreh([[0,.4],[1.6,2.3],[3.4,2.5],[5.6,1.5,1.4,.3],[8.6,.1,.1,-.4]],{c:g0,n:8});G(2);dreh([[.9,.3],[2.2,1.5,1.5,1.2],[3.6,1.4,1.4,1.3],[5.4,.1,.1,.9]],{c:'#f2fff2',n:6});
+  // Sense: knochiger Schaft, grosses Blatt mit leuchtender Schneide, Schaedel am Ansatz
+  K(WPN);G(0);dreh([[-16,1],[-4,1.2],[8,1.05],[22,1.3]],{c:'#5a4632',n:7});for(const y of[-12,-5,5,12])kug(0,y,0,1.6,1,1.6,kn2,{n:6,m:3});G(1);dreh([[-18.6,.1],[-16.6,1.5],[-15,1.2]],{c:eis,n:6});dreh([[18.4,1.9],[21,2.3],[25.4,1.7]],{c:eis2,n:8});
+  klinge([[-2.6,24.8,-1,19.4,.9],[3,28.2,3.4,21.4,1],[9,29,8.6,22.2,.95],[15,26.6,13.6,20.6,.8],[19.8,21.6,17.8,17,.55],[22.6,14,22,13.6,.1]],'#8c97b2',C.wg?Q.mixh('#eef4ff',C.wg,.45):'#eef4ff');G(2);for(const z of[-1.25,1.25])rohr([[1,25,z],[6.6,26.4,z],[12.6,24.8,z*.85]],[.25,.65,.2],g0,4);orte([.6,22,0],null,()=>tot(kn,.8,0,0,2.4));G(1);rohr([[-1.6,23,0],[-5.4,25.4,0],[-8.4,24.4,0]],[1.4,1,.1],eis,5);
+  W.umhang(cape,ton(cape,.5),gr)};
+ W.neu(5);
 })();

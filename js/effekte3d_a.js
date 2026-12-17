@@ -119,4 +119,48 @@
    if(einmal(S,'u',p.at>=p.mv.s)){decke(4,o.x,g+1,o.z,{r:46,l:70,g:5,aus:26,c:'#8ed0f8',c2:'#4a94d8'});for(const[r,l]of[[54,18],[34,13]])bogen(1,o.x,g+1.5,o.z,{w:PI,r0:6,r1:r,l,c:r>40?'#9fdcff':'#ffffff',c2:'#4a94d8'});bogen(2,o.x,g,o.z,{w:PI,r0:12,r1:24,st:80,l:24,c:'#9fdcff'});stern(o.x,g+14,o.z,44,'#8fd8ff',11);splitter(o.x,g+10,o.z,12,1.3);for(let i=0;i<9;i++){const a=i*TAU/9+.2;if(Math.abs(Math.atan2(sin(a-o.a),cos(a-o.a)))<.7)continue;const x=o.x+cos(a)*30,z=o.z+sin(a)*30;eisauf(x,hg(x,z),z,rn(16,26),rn(8,11),46,{a:-a+PI,n:.32})}}}
   if(art==='steh'){const i=S.idle%400-220;if(i>12&&i<84&&sin(i*.2)<=0&&sin((i-1)*.2)>0&&gr){FX3.staub(gr[0],g,gr[2],3,'#e8f6ff',.8);bogen(1,gr[0],g+1.2,gr[2],{w:PI,r0:2,r1:13,l:10,c:'#dff4ff',c2:c})}}
   if(art==='sieg'){const f=(tk-S.t0)%64;if(tk-S.t0>8&&f<38&&sin(f*.5)>.95&&sin((f-1)*.5)<=.95&&s.schild)spane(s.schild[0],s.schild[1]+3,s.schild[2],5,['#ffffff','#ffe080'],1.6)}};
+ // ============================================================ 5 MALACHAR
+ const SEEL=['#eaffea','#7dffb0','#3ddc84'],GL5=p=>p&&lookC(p.ci,p.evo).wg||'#3ddc84';
+ FARBE[5]=['#3ddc84','#0c3a20'];
+ const knoch=modell(()=>{H.GL=0;H.rohr([[-5,0,0],[5,0,0]],1.25,'#efe4c4',5);for(const x of[-5.6,5.6])for(const s of[-1,1])H.kug(x,0,s*1.2,1.5,1.4,1.5,'#efe4c4',{n:6,m:3})},44,{rand:.6});
+ const wuerfe=(x,y,z,n,v,o={})=>{for(let i=0;i<kn(n);i++){const a=rn(0,TAU),w=rn(.4,1.2)*v,g=hg(x,z)+1.6;knoch.lass(x,y,z,Object.assign({l:rn(34,54),vx:cos(a)*w,vz:sin(a)*w,vy:rn(1.6,3.4),schwer:.2,a:rn(0,6),n:rn(0,6),sp:rn(.2,.45),g:rn(.7,1.1),je(b,u){if(b.y<g&&b.vy<0){b.y=g;b.vy*=-.35;b.vx*=.5;b.vz*=.5;b.sp*=.3;if(Math.abs(b.vy)<.4){b.schwer=0;b.vy=0;b.n=0;b.sp=0}}b.n+=b.sp;b.s=b.g*klemm((1-u)*5,0,1)}},o))}};
+ const dunst=(x,y,z,r,v=1,o={})=>ball(x,y,z,r,SEEL[1+(Math.random()*2|0)],Object.assign({vy:rn(.5,1.1)*v,vx:rn(-.2,.2),vz:rn(-.2,.2),l:rn(16,28)},o));
+ // Knochenbombe: Schaedel ueber zwei gekreuzten Knochen, fliegt im Bogen
+ const bombe=modell(()=>{const c='#efe4c4';H.GL=0;H.kug(0,1,0,5,4.8,4.8,c,{n:11,m:7});H.kug(2.6,-3,0,3,2,3,c,{n:8,m:4,e:.8});for(const s of[-1,1]){H.kug(4,1,s*2,1.4,1.6,1.4,'#0c100a',{n:7,m:4});H.GL=2;H.kug(4.9,1,s*2,.7,.9,.8,'#5aff9a',{n:6,m:3});H.GL=0;H.rohr([[-6.5,-6,s*7],[6.5,-3,-s*7]],1.3,c,5);for(const q of[-1,1])H.kug(q*7,-4.5+q*1.6,-q*s*7.6,1.9,1.7,1.9,c,{n:6,m:3})}H.GL=2;H.dreh([[4.6,2.6,2.6,-1],[7.6,2,2,-3],[11.4,.1,.1,-6]],{c:'#3ddc84',n:6})},10,{rand:.8});
+ WEG.a_knochen=WEG.a_gift=true;
+ const wurfh=k=>14*(1-k/AH.FLUG)+280*(k/AH.FLUG)*(1-k/AH.FLUG);       // dieselbe Flugbahn wie das alte Bild
+ PROJ.a_knochen=(p,f,g,z)=>{const k=p.age,F=AH.FLUG;f.g=f.g===undefined?g:f.g+(g-f.g)*.3;
+  if(k<F){const y=f.g+6+wurfh(k);bombe.zeig(p.x,y,z,{a:Math.atan2(p.vy*YS,p.vx)||0,n:-k*.3,s:1.3});if(f.l!==k){f.l=k;ball(p.x,y,z,rn(2.6,4.2),SEEL[1+k%2],{l:15,vy:.2});spane(p.x,y,z,1,SEEL,1.2)}}
+  else if(!f.e){f.e=1;if(k>F+8)return;const c=GL5(Wv.P[p.o]);stern(p.x,g+13,z,42,c,10);stern(p.x,g+13,z,23,'#ffffff',7);bogen(1,p.x,g+1.5,z,{w:PI,r0:5,r1:p.r*1.1,l:14,c,c2:'#0c3a20'});wuerfe(p.x,g+8,z,9,2);spane(p.x,g+8,z,14,SEEL,3.8);for(let i=0;i<kn(11);i++){const a=i/kn(11)*TAU;ball(p.x+cos(a)*8,g+4,z+sin(a)*8,rn(3.6,6),i%2?'#3ddc84':'#1f7a48',{vx:cos(a)*1.5,vz:sin(a)*1.5,vy:rn(.3,.9),l:rn(18,30)})}}};
+ // Giftlache: Rand rot fuer Gegner, gruen fuer das eigene Team
+ PROJ.a_gift=(p,f,g,z)=>{const k=p.age,t=bt();if(!f.d){f.d=decke(1,p.x,g+1,z,{r:p.r*1.1,l:Math.max(20,114-k),g:7,aus:18,c:feind(p)?'#ff4a5a':'#8dff9a',c2:'#1f7a3a'})}f.d.m=t;if(f.l===k)return;f.l=k;
+  if(k<104&&k%3===0){const a=rn(0,TAU),r=Math.sqrt(Math.random())*p.r*.8;ball(p.x+cos(a)*r,g+1,z+sin(a)*r,rn(1.6,3.6),k%2?'#9dffa0':'#4fd070',{vy:rn(.35,.8),l:rn(16,26)})}
+  if(k%34===0&&k<110){bogen(1,p.x,g+1.4,z,{w:PI,r0:p.r*.3,r1:p.r,l:12,c:'#b4ffb0',c2:'#1f7a3a'});for(let i=0;i<kn(7);i++){const a=rn(0,TAU),r=rn(.2,.8)*p.r;dunst(p.x+cos(a)*r,g+2,z+sin(a)*r,rn(2.4,4.4),1.4)}}};
+ // Knechte rufen: Bannkreis dort, wo sie aus dem Boden kommen. Das Spiel meldet erst den alten, dann den echten Ort: die zweite Haelfte zaehlt
+ const RUF=[],kreis=(x,z)=>{const g=hg(x,z);decke(2,x,g+1.2,z,{r:25,l:52,g:7,aus:16,c:'#5aff9a',c2:'#0a2a14'});bogen(2,x,g,z,{w:PI,r0:13,r1:17,st:52,l:24,c:'#5aff9a'});wuerfe(x,g+3,z,4,1);stern(x,g+10,z,20,'#3ddc84',8);for(let i=0;i<kn(8);i++){const a=i/kn(8)*TAU;dunst(x+cos(a)*15,g+2,z+sin(a)*15,rn(2,3.6),1.6)}};
+ {const e0=execEvent;execEvent=function(e){if(e.k==='puff'&&e.c==='#3ddc84'&&!e.n&&A3D.on&&scene==='arena'&&Wv&&Wv.arena)RUF.push(e);return e0(e)}}
+ FX3.TEIL.push({netze(){RUF.length=0},je(){if(!RUF.length)return;const L=RUF.splice(0);for(const e of L.length%2?L:L.slice(L.length/2))kreis(e.x,e.y*YS)},weg(){RUF.length=0}});
+ // Seelenernte: riesige Knochenhand bricht aus dem Boden (Bild 34), packt zu und zieht sich zurueck. Davor bleibt der Warnkreis
+ const harm=modell(()=>{const c='#efe4c4',d='#c8ba92';H.GL=0;for(const s of[-1,1])H.rohr([[0,-16,s*3],[0,6,s*3.4],[0,19,s*3]],[3,2.2,3],s>0?c:d,7);H.kug(0,20,0,4.4,3.4,6.4,d,{n:9,m:5});H.dreh([[19,3.2,5.6],[25,4,8.4],[32,3.8,9.4],[35.4,2.6,8.4]],{c,n:11,e:.85,sh:[.85,1.1]});for(const z of[-6.4,-2.1,2.1,6.4])H.kug(.6,34.6,z*1.12,2.7,2.5,2.4,c,{n:7,m:4});H.GL=2;for(const z of[-3.2,0,3.2])H.rohr([[4,23,z*.8],[4.5,31,z*1.2]],[.3,.75],'#5aff9a',4);H.GL=1;H.dreh([[9,5.2,7.4],[13,5.6,7.8]],{c:'#6f7890',n:10,auf:1});H.dreh([[8.4,5.6,7.8],[9.4,5.6,7.8]],{c:'#454c60',n:10,auf:1})},12,{rand:1});
+ const glied=modell(()=>{H.GL=0;H.dreh([[0,2,1.9],[4,1.5,1.4],[9,1.5,1.4],[10.4,2.1,2]],{c:'#efe4c4',n:7})},60,{rand:.9}),krall=modell(()=>{H.GL=0;H.dreh([[0,2,1.9],[3,1.7,1.6],[11.4,.1,.1,1.8]],{c:'#d8cba4',n:6,sh:[1.1,.8]})},60,{rand:.9});
+ BOX.u_hand=(p,b)=>({f:b.f,h:null});
+ PROJ.u_hand=(p,f,g,z)=>{const k=p.age;if(k<=0)return;const o=Wv.P[p.o],c=GL5(o),neu=f.l!==k;f.l=k;
+  if(k<34){if(neu){const u=k/34,a=rn(0,TAU),r=p.r*rn(.5,1);dunst(p.x+cos(a)*r,g+1,z+sin(a)*r,rn(1.4,2.2)+2*u,1+u);if(k%4===0&&u>.4)ball(p.x+rn(-9,9),g+1,z+rn(-9,9),rn(2.4,4),ERDE(),{vy:rn(.4,.9),l:18});if(k>20&&k%5===0)brocken(p.x,g+2,z,1,FELS[welt()],1)}
+   if(k>22){const h=(k-22)/12*7;for(let i=0;i<4;i++)krall.zeig(p.x+(i-1.5)*7,g-9+h+2*sin(k*.9+i),z+3*sin(i*2),{a:PI/2,n:-.2,s:1.1})}return}
+  if(!f.e){f.e=1;if(k<44){decke(0,p.x,g+1,z,{r:p.r*1.15,l:58,g:4,aus:18,c,c2:'#12241a'});bogen(1,p.x,g+1.5,z,{w:PI,r0:6,r1:p.r*1.25,l:16,c,c2:'#0c3a20'});bogen(2,p.x,g,z,{w:PI,r0:p.r*.6,r1:p.r*.8,st:90,l:28,c});stern(p.x,g+16,z,50,c,10);brocken(p.x,g+4,z,12,FELS[welt()],2.4);spane(p.x,g+8,z,16,SEEL,4.6);FX3.staub(p.x,g,z,12,ERDE(),1.7)}}
+  const j=k-34,u=Math.min(1,j/6),w=klemm((j-31)/13,0,1),h=(u*(2-u)+(j>3&&j<14?.1*sin((j-3)/11*PI):0))*(1-w*w),q=H.weich(klemm((j-5)/8,0,1)),a=PI/2+.5*sin(p.x*.7+p.y)+.05*sin(k*.5)*(1-w),C=cos(a),I=sin(a),s=1.34,y0=g-4-58*(1-h)*s,nei=.1+.14*q;
+  harm.zeig(p.x,y0,z,{a,n:-nei*.4,s});const P=(x,y,q2)=>[p.x+(C*x-I*q2)*s,y0+y*s,z+(I*x+C*q2)*s];
+  const fin=(x,y,q2,w0,da)=>{let X=x+y*sin(nei*.4),Y=y;for(let i=0;i<3;i++){const w1=w0+[.1+.55*q,.25+1.35*q,.4+2*q][i],L=P(X,Y,q2),m=i<2?glied:krall;m.zeig(L[0],L[1],L[2],{a:a+da,n:-w1,s:s*(i?1:1.05)});const l=10*Math.max(.4,1);X+=sin(w1)*l*cos(da);Y+=cos(w1)*l;q2+=sin(w1)*l*sin(da)}};
+  for(let i=0;i<4;i++)fin(1,35,(i-1.5)*5.4,-.12,(i-1.5)*-.08);fin(1.4,25,9,.5,1.1-1.5*q);
+  if(neu){const v=rn(0,TAU);dunst(p.x+cos(v)*13,g+rn(4,44)*h,z+sin(v)*13,rn(2.4,4.4),1.4);if(o&&!o.down&&j>3&&j<26&&j%3===0){const dx=o.x-p.x,dz=o.y*YS-z,L=Math.hypot(dx,dz)||1;ball(p.x,g+30,z,3.4,'#b0ffc8',{vx:dx/L*Math.min(6,L/24),vz:dz/L*Math.min(6,L/24),vy:.3,d:.985,l:26})}}};
+ HELD[5]=(p,s,S,art,o)=>{const g=o.y,tk=bt(),c=GL5(p),C=cos(o.a),I=sin(o.a),gr=s.griff,fl=s.schild;
+  if(art!=='ko'&&tk%(art==='lauf'?3:6)===0){const a=rn(0,TAU);ball(o.x-(art==='lauf'?C*7:0)+cos(a)*9,g+rn(1,4),o.z-(art==='lauf'?I*7:0)+sin(a)*9,rn(1.6,2.8),['#2a5a42','#3a7a58',c][tk%3],{vy:.25,l:22})}
+  if((S.ff||0)>.5&&fl&&tk%3===0)spane(fl[0]+rn(-2,2),fl[1]+5,fl[2]+rn(-2,2),1,SEEL,.5,{h:2.6,s:.8});
+  if(art==='dash')for(let i=0;i<2;i++)ball(o.x-C*rn(4,16)+rn(-6,6),g+rn(4,24),o.z-I*rn(4,16)+rn(-6,6),rn(3,5.4),['#1c3a2a','#2f7a54',c][i+(tk&1)],{vx:-C*.8,vz:-I*.8,vy:.3,l:20});
+  if(art==='light'&&p.mv){if(p.at<p.mv.s&&fl)spane(fl[0],fl[1]+3,fl[2],2,SEEL,1.1,{h:1});if(einmal(S,'w',p.at>=p.mv.s)&&fl)stern(fl[0],fl[1],fl[2],15,c,6)}
+  if(art==='special'&&p.mv){if(p.at<p.mv.s&&s.spitze)spane(s.spitze[0],s.spitze[1],s.spitze[2],2,SEEL,1);if(einmal(S,'r',p.at>=p.mv.s)){decke(2,o.x,g+1,o.z,{r:30,l:48,g:6,aus:16,c,c2:'#0a2a14'});bogen(1,o.x,g+1.5,o.z,{w:PI,r0:5,r1:36,l:15,c,c2:'#0c3a20'});FX3.staub(o.x,g,o.z,8,ERDE(),1.2);if(gr)stern(gr[0],g+3,gr[2],20,c,8)}}
+  if(art==='ult'&&p.mv){if(p.at<p.mv.s){const a=rn(0,TAU),r=rn(24,40);ball(o.x+cos(a)*r,g+rn(2,12),o.z+sin(a)*r,rn(2,3.6),SEEL[tk%3],{vx:-cos(a)*1.7,vz:-sin(a)*1.7,vy:.6,l:16})}else{const a=tk*.5;dunst(o.x+cos(a)*16,g+2,o.z+sin(a)*16,rn(2.4,4),2.2);dunst(o.x-cos(a)*16,g+2,o.z-sin(a)*16,rn(2.4,4),2.2)}
+   if(einmal(S,'u',p.at>=p.mv.s)){decke(2,o.x,g+1,o.z,{r:50,l:80,g:8,aus:26,c,c2:'#0a2a14'});for(const[r,l]of[[58,19],[36,13]])bogen(1,o.x,g+1.5,o.z,{w:PI,r0:6,r1:r,l,c:r>40?c:'#ffffff',c2:'#0c3a20'});bogen(2,o.x,g,o.z,{w:PI,r0:15,r1:26,st:96,l:34,c});stern(o.x,g+26,o.z,46,c,11);spane(o.x,g+20,o.z,18,SEEL,4.4)}}
+  if(art==='ko'&&einmal(S,'k',tk-S.ko>=14)){wuerfe(o.x,g+7,o.z,10,1.7);for(let i=0;i<kn(10);i++)dunst(o.x+rn(-8,8),g+rn(3,10),o.z+rn(-8,8),rn(3,5.4),2.4,{l:rn(26,42)});bogen(2,o.x,g,o.z,{w:PI,r0:9,r1:14,st:70,l:30,c})}
+  if(art==='steh'&&S.idle%420-230>26&&S.idle%420-230<60&&tk%3===0)spane(o.x,g+46,o.z,1,SEEL,1.2)};
 })();
