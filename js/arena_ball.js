@@ -4,7 +4,7 @@
 // =====================================================================================
 // Wv.ba = {x,y Ort, h Hoehe ueber dem Boden, vx,vy,vh Bewegung je Bild, tr Platz des Traegers oder -1, von letzter Traeger, vor der Mitspieler davor, zu Bilder, in denen "von" ihn nicht fangen kann, ruh Bilder ohne Beruehrung, im 1 = liegt im Tor}
 const BALL=(()=>{
- const TEMPO=6.8,HALT=.965,FANG=18,TH=34,SPERR=22,VERL=60*60,RUHE=12*60,YS=1.25,G='#ffc93a',GD='#b8791a',GH='#fff0b0',B1='#7a2cff',TAU=6.2832;
+ const TEMPO=5,HALT=.974,FANG=18,TH=34,SPERR=30,VERL=60*60,RUHE=12*60,YS=1.25,G='#ffc93a',GD='#b8791a',GH='#fff0b0',B1='#7a2cff',TAU=6.2832;
  const an=()=>SPIEL.an('ball')&&!!Wv.ba,lebt=SPIEL.lebt,traegt=p=>an()&&!!p&&Wv.ba.tr===p.slot;
  // Tor, das Team t verteidigt: Torlinie x, Mitte y, r Richtung ins Feld (1 oder -1), hi Rueckwand
  const tor=t=>{const M=arSz(),B=arBs(t),d=Wv.v3?38:50;return{x:t?M.w-d:d,y:B.y,r:t?-1:1,hi:t?M.w-(Wv.v3?8:24):Wv.v3?8:24}};

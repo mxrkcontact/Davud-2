@@ -32,7 +32,7 @@
 
  // ---------------------------------------------------------- VORFUEHRUNG. Wie DEMO: alles folgt nur aus t, gemalt mit den echten Bildern aus dem Kampf. Boden y=0, Held x=30, Gegner x=122
  const HX=30,EX=122,FB={slot:0,team:0,x:HX,y:0,f:1,ci:0},FL=AH.FLUG;
- function vor(ci,k,TT,C){const Z=k==='a_a'?100:ci===5?210:140,t=TT%Z,H={x:HX,y:0,act:'idle',at:TT,a:1},E={x:EX,f:-1,act:'idle',at:TT+30,fl:0,tint:null},V=[],B=[];
+ function vor(ci,k,TT,C){const Z=k==='a_a'?130:ci===5?210:140,t=TT%Z,H={x:HX,y:0,act:'idle',at:TT,a:1},E={x:EX,f:-1,act:'idle',at:TT+30,fl:0,tint:null},V=[],B=[];
   const ani=(act,s=14)=>{const m=getMove(ci,act),r=Math.min(m.r,18),a=Math.min(m.a,10);if(t>=s&&t<s+m.s+a+r){H.act=act;H.mv=m;H.at=t-s}return s+m.s},
    tr=(s,n=1,g=8,kb=3)=>{for(let i=0;i<n;i++){const u=t-s-i*g;if(u>=0&&u<9){E.fl=u<4?1:0;E.x+=kb*Math.sin(u/9*Math.PI);V.push(()=>{ctx.globalAlpha=1-u/9;ctx.strokeStyle='#fff2a0';ctx.lineWidth=2;for(let j=0;j<6;j++){const w=j*1.05+.3,r=5+u*1.6;ctx.beginPath();ctx.moveTo(E.x+Math.cos(w)*r,-24+Math.sin(w)*r);ctx.lineTo(E.x+Math.cos(w)*(r+5),-24+Math.sin(w)*(r+5));ctx.stroke()}})}}},
    gs=(ty,s,L,o={})=>{const a=Math.floor(t-s);if(a<0||a>=L)return;const vx=o.vx||0,vy=o.vy||0,q=Object.assign({t:ty,o:0,r:20,col:0,hs:[]},o,{age:a,vx,vy,x:(o.x??HX)+vx*a,y:(o.y||0)+vy*a});if(o.w)o.w(q,a);B.push(()=>AA.ist(q)?AA.boden(q):AU.boden(q));V.push(()=>drawWProj(q))},

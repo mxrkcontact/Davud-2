@@ -69,7 +69,7 @@ const TB=(()=>{
 
 // ---------------------------------------------------------- SCHWUNG: Wer aus der eigenen Basis kommt (nach einem K.o. oder nach dem Heilen), laeuft schneller,
 // bis ein Gegner nah ist, er zuschlaegt oder die Zeit um ist. So dauert der Weg zurueck in den Kampf kuerzer. Nicht mit der Prinzessin. Held: sw = restliche Bilder
-const SCHWUNG=(()=>{const T=240,SPD=1.85,NAH=125;
+const SCHWUNG=(()=>{const T=240,SPD=1.35,NAH=125;
  const w0=updWP;updWP=function(p,inp){const V=Wv;if(!V||!V.arena||V.am==='ffa'||p.down||p.gone)return w0(p,inp);const B=arBs(p.team);
   if(V.phase!=='fight'||V.prin.some(q=>q.car===p.slot))p.sw=0;else if(Math.hypot(p.x-B.x,p.y-B.y)<56)p.sw=T;else if(p.sw>0){p.sw--;if(isAtk(p)||V.P.some(q=>q&&!q.down&&!q.gone&&q.team!==p.team&&!(q.invis>0)&&dist(p,q)<NAH))p.sw=0}
   if(!(p.sw>0))return w0(p,inp);if(p.sw<T&&p.sw%14===0&&Math.hypot(inp.ax||0,inp.ay||0)>.3)ev({k:'dust',x:r1(p.x),y:r1(p.y),d:-p.f});

@@ -61,7 +61,7 @@ const VORSCHAU=(()=>{
   if(k==='a_a'&&s.druck<2&&t>VOR+12&&frei&&AH.W[s.ci].a.f!=='wurf'){s.druck=2;return'light'}
   if(k==='a_u'&&s.ci===2&&p.br>20&&frei&&p.amo>=1)return'light';
   if(k==='a_s'&&s.ci===3&&AH.evo(p,0)&&s.druck<2&&t>VOR+12&&frei&&p.cd<=0){s.druck=2;return'special'}return''}
- function kampf3(s){const V=Wv,p=s.held,i=LEER(),ta=taste(s);if(ta)i[ta]=true;V.frame++;
+ function kampf3(s){const V=Wv,p=s.held,i=LEER(),ta=taste(s);if(ta)i[ta]=true;V.frame++;p.st.spd=s.weg?1.6:1;   // der Rueckweg gehoert nicht zur Faehigkeit
   if(s.weg){const dx=X0-p.x,dy=Y0-p.y,L=Math.hypot(dx,dy*YS);if(L>5){i.ax=dx/L;i.ay=dy*YS/L}}
   else if(p.br>0&&!s.ende){const q=s.puppen[0],dx=q.x-p.x,dy=(q.y-p.y)*YS,L=Math.hypot(dx,dy);if(L>42){i.ax=dx/L;i.ay=dy/L}}   // im Blutrausch setzt er nach
   for(const q of s.puppen){q.hp=q.maxhp;q.hpv=q.hp}arEnemies();

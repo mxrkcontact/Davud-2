@@ -212,10 +212,10 @@ const H3D=(()=>{
  function uhr(){const V=typeof Wv!=='undefined'?Wv:null,d=tick-uT;uT=tick;if(!V||!V.arena||V.phase!=='over'){uL=uR=0;return}if(d>0&&d<30&&V.pt<0&&NET.role!=='host'&&NET.role!=='guest'){uR+=d/3;const g=Math.floor(uR+1e-6);uR-=g;uL+=d-g}}
  A.begin=function(T3,scene3,q){T=T3;sc=scene3;qual=q;fr++;uhr();if(typeof FX3!=='undefined')FX3.begin(T3,scene3,q)};
  A.end=function(){for(const s of pool.values()){const v=s.fr===fr;if(!v)s.mesh.visible=s.sil.visible=s.rnd3.visible=s.kon.visible=s.ring.visible=false;for(const k in s.ex)if(s.ex[k].userData.fr!==fr)s.ex[k].visible=false}if(typeof FX3!=='undefined')FX3.end()};
- // Held. Rueckgabe: Hoehe ueber dem Fusspunkt (fuer Name und Balken) oder 0 = bitte Bildtafel
- A.hero=function(p,x,y,z,a,al,tc){if(OFF||bad.has(p.ci))return 0;
+ // Held, gr = Groesse (3 gegen 3: AH.BILD). Rueckgabe: Hoehe ueber dem Fusspunkt (fuer Name und Balken) oder 0 = bitte Bildtafel
+ A.hero=function(p,x,y,z,a,al,tc,gr=.82){if(OFF||bad.has(p.ci))return 0;
   try{const C=lookC(p.ci,p.evo),pf={act:p.down?'ko':p.act,at:p.at,mv:p.mv,ground:true,stunMax:12,dashD:p.dashD||1,ci:p.ci},ps=poseOf(pf),hell=p.inv>0&&!p.down&&al>=1?.2+.15*Math.sin(tick*.55):0;   // Schutz: hell pulsieren statt durchsichtig werden, sonst scheint der farbige Rand durch den Koerper
-   const r=fig('h'+p.slot,{h:p,key:p.ci+':'+(p.evo?p.evo.join():''),C,p:ps,x,y,z,a,k:.82,al,hell,flash:p.flash>0?Math.min(1,p.flash/7):0,ring:KLAR3.ich(p)?'#ffffff':tc,sil:al<.3||p.down?null:tc,rand:p.down||al<1?null:KLAR3.rand(p),rb:(KLAR3.ich(p)?2.9:2.1)*KLAR3.duenn(p),du:KLAR3.duenn(p)}),s=r.s,h=r.top;
+   const r=fig('h'+p.slot,{h:p,key:p.ci+':'+(p.evo?p.evo.join():''),C,p:ps,x,y,z,a,k:gr,al,hell,flash:p.flash>0?Math.min(1,p.flash/7):0,ring:KLAR3.ich(p)?'#ffffff':tc,sil:al<.3||p.down?null:tc,rand:p.down||al<1?null:KLAR3.rand(p),rb:(KLAR3.ich(p)?2.9:2.1)*KLAR3.duenn(p),du:KLAR3.duenn(p)}),s=r.s,h=r.top;
    if(p.stun>0&&!p.down){const e=extra(s,'st',sh.star,sh.bas);e.position.set(x,y+h+3,z);e.rotation.y=tick*.12}
    if(p.shield>0&&!p.down){const e=extra(s,'bub',sh.bub,sh.bubM);e.position.set(x,y+h*.5,z);const f=1+.04*Math.sin(tick*.3);e.scale.set(h*.42*f,h*.6*f,h*.42*f)}
    if(!p.down){const ob=vis(p,'orbit')|0,fa=vis(p,'falcon')|0;for(let i=0;i<ob;i++){const t=tick*.08+i*6.2832/ob,e=extra(s,'ob'+i,sh.blade,sh.bas);e.position.set(x+Math.cos(t)*27,y+20,z+Math.sin(t)*27);e.rotation.set(Math.PI/2,0,t)}
@@ -225,9 +225,9 @@ const H3D=(()=>{
  A.princess=function(q,x,y,z,a){if(OFF||bad.has('pr'))return 0;
   try{const C=PRC[q.t],car=q.st==='carried';
    if(A.NEU.pr){const r=car&&pool.get('h'+q.car),h=car?(r&&r.fr>=fr-1&&r.top||46)*.6:0,b=a-1.57;if(car){x-=Math.cos(b)*5;z-=Math.sin(b)*5}else a+=q.t?-1.15:1.15;   // liegt quer im Nacken des Traegers, schaut sonst halb zur Kamera
-    const f=fig('q'+q.t,{h:{ci:'pr',act:'idle',at:0,team:q.t,slot:-9,getr:car,liegt:q.st==='drop'},key:'pr'+q.t,C,x,y:y+h,z,a,k:.9,al:1,flash:false,ring:car?null:'#ffb0d8',sil:'#ffb0d8'});return(car?h+16:f.top)}
+    const f=fig('q'+q.t,{h:{ci:'pr',act:'idle',at:0,team:q.t,slot:-9,getr:car,liegt:q.st==='drop'},key:'pr'+q.t,C,x,y:y+h,z,a,k:1.1*AH.BILD,al:1,flash:false,ring:car?null:'#ffb0d8',sil:'#ffb0d8'});return(car?h+16:f.top)}
    const ps=poseOf(car?{act:'hit',at:tick%12,ground:false,stunMax:12}:{act:'idle',at:tick,ground:true});
-   return fig('q'+q.t,{key:'pr'+q.t,C,p:ps,x,y:y+(car?29:0),z,a,k:.85,al:1,flash:false,ring:car?null:'#ffb0d8',sil:'#ffb0d8'}).top+(car?29:0)}catch(e){bad.add('pr');console.error('3D-Prinzessin faellt auf die Bildtafel zurueck',e);return 0}};
+   return fig('q'+q.t,{key:'pr'+q.t,C,p:ps,x,y:y+(car?29:0),z,a,k:1.04*AH.BILD,al:1,flash:false,ring:car?null:'#ffb0d8',sil:'#ffb0d8'}).top+(car?29:0)}catch(e){bad.add('pr');console.error('3D-Prinzessin faellt auf die Bildtafel zurueck',e);return 0}};
  A.release=function(){if(!T)return;if(typeof FX3!=='undefined')FX3.release();for(const s of pool.values())if(s.neuM)for(const m of s.neuM)m.dispose();for(const s of pool.values()){sc.remove(s.mesh,s.sil,s.rnd3,s.kon,s.ring);for(const k in s.ex)sc.remove(s.ex[k]);s.sk.dispose();for(const m of[s.mat,s.matT,s.silM,s.randM,s.konM,s.ringM])m.dispose()}pool.clear();for(const g of geos.values())g.dispose();geos.clear();
   if(sh){for(const k in sh)sh[k].dispose();sh=null}};
  A.zustand=id=>{const s=pool.get("h"+id);return s&&s.n3||null};

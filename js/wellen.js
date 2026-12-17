@@ -446,7 +446,7 @@ function updAllies(){const V=Wv;
   const d=dist(a,t);a.f=t.x>a.x?1:-1;
   if(a.act==='light'){if(a.at===14&&p){if(K.cleave){for(const m of V.M)if(m.act!=='die'&&dist(a,m)<K.reach+MT[m.t].r)hitMon(p,m,K.dmg,{kb:3,chain:true,sx:a.x,sy:a.y});ev({k:'ring',x:a.x,y:a.y,r:K.reach,c:'#7dff9a'})}
     else if(d<K.reach+MT[t.t].r){hitMon(p,t,K.dmg*(a.kind==='shadow'&&p.st?1+p.st.shade*.15:1)*(K.troop||a.pw?1+V.wave*.08:1)*(a.pw||1),{kb:1.5,chain:true,sx:a.x,sy:a.y})}p.hp=Math.min(p.maxhp,p.hp+1)}if(a.at>=30){a.act='walk';a.at=0}}
-  else if(d>K.reach-6+MT[t.t].r){const dx=t.x-a.x,dy=t.y-a.y,L=Math.hypot(dx,dy)||1,sp=a.kind==='giant'?.85:1.15;a.x+=dx/L*sp;a.y+=dy/L*sp*.85;a.act='walk'}
+  else if(d>K.reach-6+MT[t.t].r){const dx=t.x-a.x,dy=t.y-a.y,L=Math.hypot(dx,dy)||1,sp=(a.kind==='giant'?.85:1.15)*(V.arena?.75:1);a.x+=dx/L*sp;a.y+=dy/L*sp*.85;a.act='walk'}
   else if(a.cd<=0){a.act='light';a.at=0;a.cd=K.cd}}
  V.al=V.al.filter(a=>!(a.act==='die'&&a.at>30))}
 function genChoices(n,gl=0){const legP=.015+n*.0015,idx=[...UPG.keys()].filter(i=>!UPG[i].leg).sort(()=>Math.random()-.5).slice(0,3);
@@ -731,16 +731,16 @@ function drawTower(t){const x=t.x,y=t.y;if(t.ty==='mortar')return drawMortar(t);
  rc(ctx,x+(t.f>0?-10:10),y-34,1,10,'#5a4a3a');poly(ctx,[{x:x+(t.f>0?-10:10),y:y-39},{x:x+(t.f>0?-3:3),y:y-36},{x:x+(t.f>0?-10:10),y:y-33}],PCOL[t.o]);
  drawFighter(ctx,ARCHERC,x,y-28,t.f,t.sh>0?lp(BOWP,IDLE,1-t.sh/8):BOWP,1,{gy:y-28});
  if(t.hp<t.maxhp){ctx.fillStyle='#200';ctx.fillRect(x-10,y-62,20,2);ctx.fillStyle='#d4b050';ctx.fillRect(x-10,y-62,20*t.hp/t.maxhp,2)}}
-function drawAlly(a){if(a.kind==='pet')return drawPet(a);const K=ALLY[a.kind||'skel'],pf={act:a.act==='light'?'light':a.act==='walk'?'walk':'idle',at:a.at,mv:a.act==='light'?{s:14,a:3,r:13,pw:a.kind==='giant'?H_WIND:L_WIND,ph:a.kind==='giant'?H_HIT:L_HIT}:null,ground:true};
- let y=a.y,alpha=1;const hh=50*K.C.scale*K.k;if(a.act==='rise')y=a.y+hh*(1-a.at/30);if(a.act==='die')alpha=1-a.at/30;
+function drawAlly(a){if(a.kind==='pet')return drawPet(a);const K=ALLY[a.kind||'skel'],kk=K.k*(Wv&&Wv.arena?AH.BILD/.82:1),pf={act:a.act==='light'?'light':a.act==='walk'?'walk':'idle',at:a.at,mv:a.act==='light'?{s:14,a:3,r:13,pw:a.kind==='giant'?H_WIND:L_WIND,ph:a.kind==='giant'?H_HIT:L_HIT}:null,ground:true};
+ let y=a.y,alpha=1;const hh=50*K.C.scale*kk;if(a.act==='rise')y=a.y+hh*(1-a.at/30);if(a.act==='die')alpha=1-a.at/30;
  ctx.save();if(a.act==='rise'){ctx.beginPath();ctx.rect(-OX,0,CW,a.y+1);ctx.clip()}circ(ctx,a.x,a.y-hh*.3,hh*.28,a.kind==='shadow'?'rgba(128,64,255,.18)':K.troop?'rgba(240,208,128,.12)':'rgba(61,220,132,.12)');if(K.troop){ctx.strokeStyle=PCOL[a.o]||'#fff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(a.x,a.y+1,7,2,0,0,7);ctx.stroke()}
- drawFighter(ctx,K.C,a.x,y,a.f,a.act==='die'?lp(IDLE,KO,a.at/30):poseOf(pf),K.k,{alpha:alpha*(K.alpha||1),shadow:a.act!=='rise',gy:a.y});ctx.restore()}
+ drawFighter(ctx,K.C,a.x,y,a.f,a.act==='die'?lp(IDLE,KO,a.at/30):poseOf(pf),kk,{alpha:alpha*(K.alpha||1),shadow:a.act!=='rise',gy:a.y});ctx.restore()}
 function drawAura(p){const v=vis(p,'aura');if(v<=0)return;const n=8+Math.min(10,v|0),R=15+Math.min(8,v*.4);
  ctx.save();const g=ctx.createRadialGradient(p.x,p.y,2,p.x,p.y,R+10);g.addColorStop(0,'rgba(255,120,30,.35)');g.addColorStop(1,'rgba(255,80,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(p.x,p.y,R+10,(R+10)*.55,0,0,7);ctx.fill();
  ctx.strokeStyle='rgba(255,140,40,.55)';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(p.x,p.y,R,R*.5,0,0,7);ctx.stroke();
  for(let i=0;i<n;i++){const a=tick*.06+i*Math.PI*2/n,fx=p.x+Math.cos(a)*R,fy=p.y+Math.sin(a)*R*.5,h=5+Math.sin(tick*.35+i*1.7)*2.5;
   poly(ctx,[{x:fx-2.2,y:fy},{x:fx+Math.sin(tick*.2+i)*1.2,y:fy-h},{x:fx+2.2,y:fy}],i%2?'#ff6a20':'#ffb040');poly(ctx,[{x:fx-1,y:fy},{x:fx,y:fy-h*.55},{x:fx+1,y:fy}],'#fff2a0')}ctx.restore()}
-function drawWPlayer(p){const C=lookC(p.ci,p.evo),col=Wv&&Wv.arena?arCol(p):PCOL[p.slot],k=.82;
+function drawWPlayer(p){const C=lookC(p.ci,p.evo),col=Wv&&Wv.arena?arCol(p):PCOL[p.slot],k=Wv&&Wv.arena?AH.BILD:.82;
  drawAura(p);
  ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(p.x,p.y+1,11,3.5,0,0,7);ctx.stroke();
  const pf={act:p.down?'ko':p.act,at:p.at,mv:p.mv,ground:true,stunMax:12,dashD:p.dashD||1,ci:p.ci};
