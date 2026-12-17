@@ -581,8 +581,9 @@ const A3D=(()=>{
    const fertig=laden(V);if(st===-1)return drawArena();
    // Online wartet niemand: laeuft der Kampf schon, spielt man im 2D-Bild, bis der Aufbau fertig ist. Das dreht die Steuerung,
    // deshalb wird nach den ersten 5 Sekunden nur noch umgeschaltet, waehrend der eigene Held besiegt ist.
+   // SHOWDOWN: dort dreht sich nichts (K3D.view ist 0) und man hat nur ein Leben, also gleich umschalten, wenn 3D fertig ist
    const kampf=V.phase!=='intro',me=V.P[mySlot()];if(kampf&&!ld.k0)ld.k0=performance.now();
-   if(fertig&&(!kampf||performance.now()-ld.k0<5000||!me||me.down)){not2=false;const r=frame3(V);ld=null;return r}
+   if(fertig&&(!kampf||V.am==='ffa'||performance.now()-ld.k0<5000||!me||me.down)){not2=false;const r=frame3(V);ld=null;return r}
    if(kampf){not2=true;return draw2D()}
    drawLade3D(V,ld.u,ACC[clamp(V.world|0,0,3)])}
   catch(e){console.error('3D-Darstellung abgebrochen',e);st=-1;A.ok=false;try{kill()}catch(e2){}return draw2D()}};
