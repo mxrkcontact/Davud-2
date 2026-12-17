@@ -155,8 +155,8 @@ const H3N=(()=>{
  const schritt=(ph,g,h,fx,fz)=>{const u=((ph%1)+1)%1,st=u<.5,t=st?u*2:(u-.5)*2,x=st?mix(1,-1,t):mix(-1,1,weich(t));return[x*g*fx,st?0:Math.sin(t*Math.PI)*h,x*g*fz,st?(t>.7?(t-.7)*1.6:0):mix(.75,-.35,t)]};
 
  // 0 MORVAK: schwerer Ordensritter. Schild vorn, Schwert hoch und hell, jeder Schritt hat Gewicht.
- D[0]={hh:14.2,ta:3,ha:12.4,kh:19,sh:[9.2,8],bm:6,oa:7.2,ua:7.4,hw:3.5,os:6.9,us:7,kn:2.4,ro:4.9,kl:34,wirf:34,schritt:.0215,
-  busch:[[1,13.8,0],[-5.6,17.2,0],[-12.2,14.6,0],[-15.4,7.4,0]],tuch:{x:-4.2,y:10.4,b:6.4,w:.95,l:6.1,d:5.2}};
+ D[0]={kk:.86,bl:1.12,hh:14.2,ta:3,ha:12.4,kh:19,sh:[9.2,8],bm:6,oa:7.2,ua:7.4,hw:3.5,os:6.9,us:7,kn:2.4,ro:4.9,kl:34,wirf:34,schritt:.0215,zier:{kr:[11.2,6.6,6.4],au:[6.2,6.2,2.4],fl:[-1,12.4],hs:23,ho:[0,9.8,4.4],pe:0},
+  tuch:{x:-4.2,y:10.4,b:6.4,w:.95,l:6.1,d:5.2}};
  {const ST={H:[0,-.4,0],y:[-.42,.06,0],c:[-.16,.06,0],n:[0,.02,0],R:[2,-5.4,12],L:[9.4,-1.4,-4.6],W:[.42,.82,.34],E:[1,-.4,0],N:[.93,.04,-.34],A:[-4.6,0,6,0],B:[5.2,0,-4.6,0],s:[1,0,0]},m=o=>flach(Object.assign({},ST,o)),IDL=m({});
   const G1a=m({H:[-2.4,-2,1],y:[-.75,-.04,.06],c:[-.95,-.06,.1],n:[0,.06,-.08],R:[-6,4,11],L:[10,1.5,-3],W:[-.78,.5,.45],E:[.5,.8,0],N:[.95,.1,-.1],A:[-7,0,6,0],B:[5.5,0,-5,0],s:[.93,0,0]}),
    G1b=m({H:[3.4,-2.6,0],y:[.22,.2,-.04],c:[.35,.2,-.06],n:[0,.05,0],R:[13,-1,3],L:[2,-3,-9],W:[.97,-.02,-.1],E:[0,0,-1],N:[.5,.1,-.9],A:[-7,0,5.5,.3],B:[9,0,-5,0],s:[1.05,0,0]}),
@@ -214,12 +214,18 @@ const H3N=(()=>{
   // Beine
   for(const[t,s,f,sg]of[[THR,SHR,FTR,1],[THL,SHL,FTL,-1]]){K=t;GL=.1;dreh([[-.8,3.4],[2,3.9],[7,3.2]],{c:nacht,n:9});GL=.9;dreh([[-1.4,4.7,4.9],[1.8,5.1,5.2],[4.8,4.9,5]],{c:st,n:9,a0:sg>0?-2.1:-.5,a1:sg>0?.5:2.1});dreh([[4.5,5.2,5.3],[5.4,5.2,5.3]],{c:gold,n:9,a0:sg>0?-2.1:-.5,a1:sg>0?.5:2.1});
    K=s;GL=1;kug(.9,0,0,3.2,3,3.2,gold,{n:9,m:5});GL=.9;dreh([[.8,3.1,3.1],[3,3.6,3.5],[7,3.1,3]],{c:st,n:10,e:.85});K=f;GL=.8;dreh([[-2.4,5.2,3.3,2],[-1.6,5.4,3.5,2],[.4,4,3.2,1],[2,2.9,2.8,0]],{c:tief,n:12,e:.8});GL=1;dreh([[-2.4,2.6,3.1,4.9],[-.6,2.4,2.9,4.6],[.4,1,1.8,4]],{c:hell,n:9,e:.85})}
-  // Topfhelm: Kreuz aus Gold, dunkler Schlitz, gluehende Augen
-  K=HD;GL=1;const he=[[-.4,5.3,5.2],[1.6,6.7,6.3],[6,7.3,6.8],[10,7,6.6],[12.4,5.4,5.2],[13.6,2.6,2.6]],hr=(y,d)=>{for(let i=0;i<he.length-1;i++)if(y<=he[i+1][0]){const t=(y-he[i][0])/(he[i+1][0]-he[i][0]);return[y,mix(he[i][1],he[i+1][1],t)+d,mix(he[i][2],he[i+1][2],t)+d]}return[y,3+d,3+d]},fl=(a0,a1,d,Y,c,sh)=>dreh(Y.map(y=>hr(y,d)),{c,a0,a1,n:Math.max(6,Math.round((a1-a0)*7)),e:.88,sh:sh||[.95,1.05]});
-  dreh(he,{c:hell,n:18,e:.88,sh:[.78,1.06]});dreh([[-1,6.1,5.9],[.8,7,6.6]],{c:gold2,n:16,e:.88});GL=0;for(const s of[-1,1]){fl(s>0?.1:-1.02,s>0?1.02:-.1,.14,[5.6,6.7,7.9],'#07060a');}
-  GL=2;for(const s of[-1,1])fl(s>0?.22:-.62,s>0?.62:-.22,.3,[6.1,6.75,7.4],farb(Q.col(glut),1.15));GL=0;for(const s of[-1,1])for(const y of[2.2,3.6])for(const a of[.35,.6])fl(s*a-.06,s*a+.06,.16,[y,y+.4,y+.8],'#0b0a0e');
-  GL=1;fl(-.13,.13,.75,[.6,4,8,12.2],gold);fl(-1.25,1.25,.65,[8,8.7,9.5],gold);kug(1,13.4,0,2.4,1.3,1.8,gold,{n:9,m:4});
-  busch(Q.mixh(C.acc,warm?'#ff3a28':'#4aa0ff',.3),Q.sd(C.acc,-.45),[2.5,5.4]);
+  // Kopf: Feldherr mit Narbe und grauem Haar. Der hohe Kragen geht ganz herum und verdeckt den Mund; er sitzt am Kopf, darum schaut der Mund in keiner Bewegung heraus
+  {const{kopf,blick,band,kappe}=W,E={x:.3,y:6,z:0,rx:5.6,ry:6.4,rz:5.3},h='#c98d68',haar='#b9bec8',haar2='#7d838f',S2=[-1,1];
+   K=HD;GL=0;kopf(E,h,{kinn:[2.2,2.6],nase:.95,wange:'#a86a48'});for(const s of S2)kug(-.4,6,s*5.2,1,1.6,.7,h,{n:7,m:4});
+   for(const s of S2){blick(E,s,{z:2.3,y:6.2,w:1.25,h:.72,iris:farb(Q.col(C.wg||'#a9d4ff'),1.1),schraeg:.3,lid:'#6a3a26',hoehle:'#8a5238'});GL=0;rohr([[6.1,7.1,s*.6],[6,7.6,s*2.3],[4.6,7.4,s*4.4]],[.75,.85,.3],h,6);rohr([[6.5,7.4,s*.9],[6.3,8.1,s*2.5],[4.7,8,s*4.5]],[.55,.7,.15],haar2,5)}
+   GL=0;band(E,[[3.6,11],[2.9,8.8],[2.3,5.2],[2.7,3.6]],[[2.9,11],[2.2,8.8],[1.5,5.2],[2.1,3.6]],.6,'#7c2a20');band(E,[[3.3,10.6],[2.6,8.8],[2,5.2],[2.5,3.8]],[[3.1,10.6],[2.4,8.8],[1.75,5.2],[2.3,3.8]],.72,'#e8a890');
+   kappe(E,[[2.4,.3,2],[4.4,.4,1.65],[6.4,.5,1.5],[9,.6,1.2],[10.8,.8,.8],[12.2,1,.3],[13,.8,0],[13.6,.2,0]],haar2,{n:18,w:.3});
+   for(let i=0;i<7;i++){const z=(i-3)*1.35,a=Math.abs(z);rohr([[4.6-a*.35,10.8-a*.12,z],[2.6,13.6-a*.3,z*1.05],[-3.4,13-a*.35,z*1.1],[-8.6,8+(i%3)*.8,z]],[.6,1.3,1.25,.06],i%2?haar:haar2,5)}
+   // Kragen: Stahl aussen, dunkel innen, Goldrand oben, vorn ein Grat. Nach hinten steigt er leicht an
+   orte([.5,0,0],W.rot(0,.07,0),()=>{const KR=[[-3.4,6.2,6.9],[-.6,6.7,6.7],[2,7.2,6.8],[3.8,7.5,7.1]];GL=.9;dreh(KR,{c:st,n:16,e:.94,auf:1,sh:[.78,1.16]});GL=0;dreh(KR.map(([y,a,b])=>[y,a-.55,b-.55]),{c:nacht,n:16,e:.94,auf:1});GL=1;dreh([[3.5,7.6,7.2],[4.6,7.85,7.45]],{c:gold,n:16,e:.94,auf:1});dreh([[4.6,7.85,7.45],[4.6,6.8,6.4]],{c:gold2,n:16,e:.94,auf:1});
+    dreh([[-3,.9,.9,6.2],[0,.8,.9,6.7],[3.6,.6,.8,7.3]],{c:hell,n:5});for(const s of S2)for(const[y,a]of[[-.2,.62],[1.8,.6]])kug(Math.cos(a)*(6.9+y*.2),y,s*Math.sin(a)*6.9,.5,.5,.5,gold,{n:5,m:3})});
+   // Wolfspelz auf den Schultern
+   K=CH;GL=0;const n=fein<1?8:11;for(let r=0;r<2;r++)for(let i=0;i<n;i++){const a=.95+i/(n-1)*4.38+r*.2,c=Math.cos(a),d=Math.sin(a);orte([c*(6.4-r*1.2)-.6,10.4+r*1.4,d*(9.4-r*2.2)],W.rot(-a,.55-r*.2,0),()=>dreh([[-5,.1,.1,1.7],[-1.2,1.9,2.7,.6],[2,1.2,1.8,-.3]],{c:(i+r)%2?'#4b4650':'#77707c',n:5,auf:1,sh:[.7,1.15]}))}}
   // Langschwert: breite Klinge, dunkle Hohlkehle mit Glutrune, gebogene Parierstange
   K=WPN;GL=0;dreh([[-7,1.25],[2,1.35]],{c:leder,n:8});for(const y of[-5,-2.6,-.2])dreh([[y,1.6],[y+.8,1.6]],{c:gold2,n:8});GL=1;kug(0,-8.6,0,2.3,2.2,2.3,gold,{n:10,m:6});rohr([[-8.6,4.8,0],[-5.4,2.8,0],[0,2.4,0],[5.4,2.8,0],[8.6,4.8,0]],[1.7,1.15,1.6,1.15,1.7],gold,7);kug(0,2.6,0,2.4,1.9,2,gold2,{n:9,m:4});
   const kl=C.wg?Q.mixh('#dfe8f4',C.wg,.4):'#dfe8f4';dreh([[3.4,3.5,1.05],[10,3.1,1],[30,2.7,.8],[35,2.2,.6],[40.5,.05,.05]],{c:kl,n:4,sh:[.86,1.15]});GL=2;for(const s of[-1,1])orte([0,0,s*.98],null,()=>{teil++;const c=farb(Q.col(glut),C.wg?1.8:1),P=[[-.62,5.4,0],[.62,5.4,0],[.45,25,-s*.16],[0,27,-s*.2],[-.45,25,-s*.16]];for(let i=1;i<4;i++)dr(P[0],P[i],P[i+1],c,c,c,[0,12,-s*9])});
