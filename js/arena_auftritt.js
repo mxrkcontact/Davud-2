@@ -67,7 +67,7 @@ const POSE191=(()=>{
   const netz=()=>sc.children.filter(o=>o.visible&&!o.isLight&&(o.isSkinnedMesh||o.frustumCulled)),zu=netz().concat(R.shadowMap.enabled?[]:sc.children.filter(o=>o.visible&&o.isMesh&&!o.isSkinnedMesh&&!o.frustumCulled)),bg=sc.background,sa=R.shadowMap.autoUpdate,gr=R.getSize(new T.Vector2()),sonne=sc.children.find(o=>o.isDirectionalLight),sp=sonne&&sonne.position.clone(),sz=sonne&&sonne.target.position.clone();
   for(const o of zu)o.visible=false;
   try{R.shadowMap.autoUpdate=false;R.setScissorTest(true);
-   for(const k of L){const p=k.p,i=p.slot,X=-9000-i*900,t=zeit(V,p),a=Math.PI/2-k.f*.42,q=Object.assign({},p,{slot:'k'+i,act:'idle',at:0,mv:null,down:false,gone:false,inv:0,flash:0,stun:0,shield:0,x:X,y:0});
+   for(const k of L){if(!H3D.NEU||!H3D.NEU[k.p.ci])continue;const p=k.p,i=p.slot,X=-9000-i*900,t=zeit(V,p),a=Math.PI/2-k.f*.42,q=Object.assign({},p,{slot:'k'+i,act:'idle',at:0,mv:null,down:false,gone:false,inv:0,flash:0,stun:0,shield:0,x:X,y:0});
     const h=H3D.hero(q,X,0,0,a,1,k.c);if(!h){for(const o of netz())o.visible=false;continue}
     const S=H3D.zustand('k'+i);if(S&&FXA[p.ci]&&S.fx191!==t){const t0=S.fx191??-1;S.fx191=t;const o={x:X,y:0,z:0,a,c:Math.cos(a),s:Math.sin(a)},w=Object.assign({},W,{staub:FX3.staub});for(let j=Math.max(t0+1,t-3);j<=t;j++)if(j>=0)try{FXA[p.ci](j,o,w,FX3B)}catch(e){}}
     const m=CHARS[p.ci].scale||1,d=176*(.45+.55*m),hh=25.5*(.35+.65*m),n=.14;cam.aspect=k.w/k.h;cam.position.set(X,hh+d*Math.sin(n),d*Math.cos(n));cam.lookAt(X,hh,0);cam.updateProjectionMatrix();
