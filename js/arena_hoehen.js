@@ -23,6 +23,18 @@ const H3=(()=>{
  const wallAt=(x,y,px,py)=>{const f=im(x,y);for(const w of f?f[0]:Wv.wl)if(w.hp>0&&!LEBEN.weg(w)&&Math.abs(x-w.x)<w.w/2+px&&Math.abs(y-w.y)<w.h/2+py)return w;return null};
  const sol=(x,y)=>K3D.solid(x-BR,y)||K3D.solid(x+BR,y)||K3D.solid(x,y-4)||K3D.solid(x,y+4);
  const bl=(x,y,z)=>sol(x,y)||K3D.hAt(x,y)>z+SU||!!wallAt(x,y,BR,4);
+ // Grosse Karten (SHOWDOWN) haben dafuer schon das Raster (im), dort bleibt es bei bl, objAt, wallAt.
+ // Kandidaten einer Strecke von (x0,y0) nach (x1,y1): S.w Mauern (wie wallAt mit px,py), S.c Kisten, S.b Faesser. LEBEN.hind (Laternen, Tresor) wird immer voll gefragt, andere Dateien haengen sich dort an.
+ // Rahmen mit 2 Einheiten Zugabe: was hier fehlt, kann an keinem Pruefpunkt der Strecke treffen. Reihenfolge wie in Wv.wl, Wv.cr, Wv.bar
+ const SW={w:[],c:[],b:[]},SL={w:[],c:[],b:[]},SS={w:[],c:[],b:[]};
+ // fuer slide: im Rahmen die Kandidaten, ausserhalb die volle Suche (bl, objAt)
+ const inS=(x,y)=>x>=SS.ax&&x<=SS.bx&&y>=SS.ay&&y<=SS.by,blS=(x,y,z)=>inS(x,y)?sol(x,y)||K3D.hAt(x,y)>z+SU||!!wIn(SS,x,y,BR,4):bl(x,y,z);
+ const objS=(x,y)=>{if(!inS(x,y))return objAt(x,y);for(const c of SS.c)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<17)return{c,R:17};for(const c of SS.b)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<14)return{c,R:14};return LEBEN.hind(x,y)};
+ function nahe(S,x0,y0,x1,y1,px,py,nurW){const V=Wv,ax=S.ax=Math.min(x0,x1)-2,bx=S.bx=Math.max(x0,x1)+2,ay=S.ay=Math.min(y0,y1)-2,by=S.by=Math.max(y0,y1)+2,W=S.w;W.length=0;
+  for(const w of V.wl){const a=w.w/2+px,b=w.h/2+py;if(w.x+a>ax&&w.x-a<bx&&w.y+b>ay&&w.y-b<by)W.push(w)}if(nurW)return false;
+  const C=S.c,B=S.b;C.length=B.length=0;for(const c of V.cr)if(c.x+18>ax&&c.x-18<bx&&c.y+15>ay&&c.y-15<by)C.push(c);for(const c of V.bar)if(c.x+15>ax&&c.x-15<bx&&c.y+12>ay&&c.y-12<by)B.push(c);}
+ const wIn=(S,x,y,px,py)=>{for(const w of S.w)if(w.hp>0&&!LEBEN.weg(w)&&Math.abs(x-w.x)<w.w/2+px&&Math.abs(y-w.y)<w.h/2+py)return w;return null};
+ const oIn=(S,x,y)=>{for(const c of S.c)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<17)return true;for(const c of S.b)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<14)return true;return!!LEBEN.hind(x,y)};
  const objAt=(x,y)=>{const f=im(x,y);for(const c of f?f[1]:Wv.cr)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<17)return{c,R:17};for(const c of f?f[2]:Wv.bar)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<14)return{c,R:14};return LEBEN.hind(x,y)};
  // naechster freier Punkt um (x,y)
  function near(x,y,zm=1e9){for(let r=0;r<200;r+=10)for(let i=0;i<(r?12:1);i++){const a=i*Math.PI/6,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r*.8;if(!bl(X,Y,zm)&&!objAt(X,Y))return[X,Y]}return[x,y]}
@@ -31,10 +43,10 @@ const H3=(()=>{
   if(bl(x0,y0,1e9)){[e.x,e.y]=near(x0,y0);return 1}
   if(L>30){if(bl(e.x,e.y,z+8))[e.x,e.y]=near(e.x,e.y,z+8);return 1}
   if(L<.001){const o=objAt(x0,y0);if(!o)return 1}
-  const n=Math.max(1,Math.ceil(L/4)),sx=dx/n,sy=dy/n;let x=x0,y=y0;
+  const n=Math.max(1,Math.ceil(L/4)),sx=dx/n,sy=dy/n;let x=x0,y=y0;if(K3D.M.w>1000)SS.ax=SS.ay=1,SS.bx=SS.by=0;else nahe(SS,Math.min(x0,e.x)-40,Math.min(y0,e.y)-40,Math.max(x0,e.x)+40,Math.max(y0,e.y)+40,BR,4);
   for(let i=0;i<n;i++){let nx=x+sx,ny=y+sy;
-   if(bl(nx,ny,z)){if(Math.abs(sx)>.01&&!bl(nx,y,z))ny=y;else if(Math.abs(sy)>.01&&!bl(x,ny,z))nx=x;else break}
-   const o=objAt(nx,ny);if(o){const ex=nx-o.c.x||.1,ey=(ny-o.c.y)*YS,d=Math.hypot(ex,ey)||1,X=o.c.x+ex/d*o.R,Y=o.c.y+ey/d*o.R/YS;if(bl(X,Y,z))break;nx=X;ny=Y}
+   if(blS(nx,ny,z)){if(Math.abs(sx)>.01&&!blS(nx,y,z))ny=y;else if(Math.abs(sy)>.01&&!blS(x,ny,z))nx=x;else break}
+   const o=objS(nx,ny);if(o){const ex=nx-o.c.x||.1,ey=(ny-o.c.y)*YS,d=Math.hypot(ex,ey)||1,X=o.c.x+ex/d*o.R,Y=o.c.y+ey/d*o.R/YS;if(blS(X,Y,z))break;nx=X;ny=Y}
    x=nx;y=ny;const g=K3D.hAt(x,y);if(g>z||z-g<=5)z=g}
   e.x=x;e.y=y;return L<.001?1:Math.hypot(x-x0,(y-y0)*YS)/L}
  function fall(p){const g=K3D.hAt(p.x,p.y);if(typeof p.z!=='number'||g>=p.z||p.z-g<=5&&!(p.vz>0)){p.z=g;p.vz=0;return}
@@ -94,7 +106,10 @@ const H3=(()=>{
  // ---------------------------------------------------------- WEGENETZ: Zellen mit gerichteten Kanten (runter ueberall, hoch nur ueber Treppen)
  let N=null;
  const ccx=k=>(k%K3D.M.nx+.5)*K3D.CX,ccy=k=>(Math.floor(k/K3D.M.nx)+.5)*K3D.CY;
- function nav(){const M=K3D.M;if(N&&N.M===M&&N.V===Wv)return N;const nx=M.nx,ny=M.ny,n=nx*ny,E=new Map(),J=SPRUNG.kanten(),rev=Array.from({length:n},()=>[]),fw=Array.from({length:n},()=>[]);
+ // Das Netz haengt nur an der Karte: einmal je Karte gebaut, danach wiederverwendet (sonst ruckelt jeder Rundenstart, im SHOWDOWN deutlich)
+ const NETZ=new Map();
+ function nav(){const M=K3D.M;if(N&&N.M===M&&N.V===Wv)return N;const S=NETZ.get(M.i)||netz(M);NETZ.set(M.i,S);return N={M,V:Wv,n:S.n,rev:S.rev,fw:S.fw,reach:S.reach,free:S.free,F:new Map(),st:-1,ob:null,fr:-1,bud:0}}
+ function netz(M){const nx=M.nx,ny=M.ny,n=nx*ny,E=new Map(),J=SPRUNG.kanten(),rev=Array.from({length:n},()=>[]),fw=Array.from({length:n},()=>[]);
   const ok=(a,dx,dy)=>{const x=a%nx,y=(a-x)/nx,X=x+dx,Y=y+dy;if(X<0||Y<0||X>=nx||Y>=ny)return-1;const b=Y*nx+X;if(M.sol[a]||M.sol[b])return-1;
    const mx=(x+.5+dx/2)*K3D.CX,my=(y+.5+dy/2)*K3D.CY,r=K3D.hAt(mx+dx*.5,my+dy*.5)-K3D.hAt(mx-dx*.5,my-dy*.5);return r>4?-1:b};
   for(const[a,b]of J){fw[a].push(b);rev[b].push([a,40,-1,-1])}
@@ -102,7 +117,7 @@ const H3=(()=>{
   for(let a=0;a<n;a++)if(!J.has(a))for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1]]){const c=ok(a,dx,0),d=ok(a,0,dy);if(c<0||d<0||J.has(c)||J.has(d))continue;const b=ok(c,0,dy);if(b<0||ok(d,dx,0)!==b)continue;rev[b].push([a,14+LEBEN.kante(ccx(a),ccy(a),dx,dy),c,d])}
   const reach=new Uint8Array(n),q=[K3D.idx(M.base[0].x,M.base[0].y)];reach[q[0]]=1;while(q.length){const a=q.pop();for(const b of fw[a])if(!reach[b]){reach[b]=1;q.push(b)}}
   const free=[];for(let a=0;a<n;a++){const x=ccx(a),y=ccy(a);if(!reach[a]||M.rp[a]>=0||M.sol[a]||x<M.w*.2||x>M.w*.8||y<M.h*.12||y>M.h*.88||fw[a].length<4)continue;if(fw[a].some(b=>M.rp[b]>=0||M.lv[b]!==M.lv[a]))continue;free.push(a)}
-  return N={M,V:Wv,n,rev,fw,reach,free,F:new Map(),st:-1,ob:null,fr:-1,bud:0}}
+  return{n,rev,fw,reach,free}}
  // Hindernisse: Kiste/Fass gesperrt, neben Faessern teuer, intakte Mauer sehr teuer (muss zerschlagen werden)
  function obst(G){const V=Wv;let s=0;for(const c of V.cr)s+=c.hp>0;for(const c of V.wl)s+=c.hp>0;for(const c of V.bar)s+=c.hp>0;s+=LEBEN.sig();if(s===G.st)return;G.st=s;G.F.clear();const o=G.ob=new Int16Array(G.n),nx=K3D.M.nx;
   for(const b of V.bar)if(b.hp>0){const k=K3D.idx(b.x,b.y);for(const d of[-nx-1,-nx,-nx+1,-1,1,nx-1,nx,nx+1])if(o[k+d]>=0)o[k+d]+=15;o[k]=-1}
@@ -115,11 +130,13 @@ const H3=(()=>{
  function bis(G,f,von){const{D,X,B,goal}=f,o=G.ob;for(;f.c<B.length&&(von<0||D[von]>f.c);f.c++){const c=f.c,L=B[c];if(!L)continue;for(const b of L){if(D[b]!==c)continue;const add=b===goal?0:o[b];for(const[a,w,s,t]of G.rev[b]){if(o[a]<0&&a!==goal)continue;if(s>=0&&(o[s]<0||o[t]<0||o[s]>=250||o[t]>=250))continue;const d=c+w+add;if(d<D[a]){D[a]=d;X[a]=b;(B[d]||(B[d]=[])).push(a)}}}B[c]=null}
   return f}
  // Gerade Strecke begehbar?
- function walk(x,y,z,X,Y,up=1e9){const L=Math.hypot(X-x,(Y-y)*YS),n=Math.max(1,Math.ceil(L/5));if(L>240)return false;for(let i=1;i<=n;i++){const a=x+(X-x)*i/n,b=y+(Y-y)*i/n;if(bl(a,b,z)||objAt(a,b))return false;const g=K3D.hAt(a,b);if(z-g>up)return false;z=g}return true}
+ // Pruefpunkte nur gegen Mauern, Kisten, Faesser und Laternen, die der Strecke ueberhaupt nahe kommen (gleiche Reihenfolge, gleiches Ergebnis wie bl und objAt)
+ function walk(x,y,z,X,Y,up=1e9){const L=Math.hypot(X-x,(Y-y)*YS),n=Math.max(1,Math.ceil(L/5));if(L>240)return false;if(K3D.M.w>1000){for(let i=1;i<=n;i++){const a=x+(X-x)*i/n,b=y+(Y-y)*i/n;if(bl(a,b,z)||objAt(a,b))return false;const g=K3D.hAt(a,b);if(z-g>up)return false;z=g}return true}nahe(SW,x,y,X,Y,BR,4);
+  for(let i=1;i<=n;i++){const a=x+(X-x)*i/n,b=y+(Y-y)*i/n;if(sol(a,b))return false;const g=K3D.hAt(a,b);if(g>z+SU||wIn(SW,a,b,BR,4)||oIn(SW,a,b))return false;if(z-g>up)return false;z=g}return true}
  // wie walk, aber ohne Absprung und mit Abstand zu Kanten (fuer Abkuerzungen zwischen Wegpunkten)
  function safe(x,y,z,X,Y){if(!walk(x,y,z,X,Y,10))return false;const dx=X-x,dy=(Y-y)*YS,L=Math.hypot(dx,dy)||1,ox=-dy/L*7,oy=dx/L*7/YS,n=Math.ceil(L/10);for(let i=1;i<=n;i++){const a=x+(X-x)*i/n,b=y+(Y-y)*i/n,g=K3D.hAt(a,b);if(g-K3D.hAt(a+ox,b+oy)>12||g-K3D.hAt(a-ox,b-oy)>12)return false}return true}
  // Freie Schussbahn (Geschoss auf Hoehe z)?
- function los(x,y,z,X,Y){const n=Math.ceil(Math.hypot(X-x,(Y-y)*YS)/8);for(let i=1;i<n;i++){const a=x+(X-x)*i/n,b=y+(Y-y)*i/n,g=K3D.hAt(a,b);if(K3D.solid(a,b)||g>z+14)return false;const w=wallAt(a,b,0,0);if(w&&Math.abs(w.gz-z)<=HZ)return false;if(g>z)z=g}return true}
+ function los(x,y,z,X,Y){const n=Math.ceil(Math.hypot(X-x,(Y-y)*YS)/8);const G=K3D.M.w>1000;if(n>1&&!G)nahe(SL,x,y,X,Y,0,0,1);for(let i=1;i<n;i++){const a=x+(X-x)*i/n,b=y+(Y-y)*i/n,g=K3D.hAt(a,b);if(K3D.solid(a,b)||g>z+14)return false;const w=G?wallAt(a,b,0,0):wIn(SL,a,b,0,0);if(w&&Math.abs(w.gz-z)<=HZ)return false;if(g>z)z=g}return true}
  // Naechster Wegpunkt von p zum Ziel: [x,y,Mauer-im-Weg]
  function way(p,gx,gy){if(walk(p.x,p.y,p.z,gx,gy)&&!LEBEN.teuer(p,gx,gy))return[gx,gy,null];const G=nav();let goal=K3D.idx(gx,gy),k=K3D.idx(p.x,p.y);const f=field(goal,k);if(!f)return null;
   if(f.D[k]>=1e9){let bd=1e9,bk=-1;for(const b of G.fw[k])if(f.D[b]<bd){bd=f.D[b];bk=b}if(bk<0)return[gx,gy,null];return[ccx(bk),ccy(bk),null]}

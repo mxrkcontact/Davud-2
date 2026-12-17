@@ -90,6 +90,9 @@ const K3D=(()=>{
   return{i,pl:platten.length?pl:null,platten,flut,band,baender,gleis:R.gleis!=null?(R.gleis+1)*CX:0,latern:(R.latern||[]).map(cc),nebel:!!R.nebel,sprung:(R.sprung||[]).map(([x,y,X,Y])=>({x:(x+.5)*CX,y:(y+.5)*CY,X:(X+.5)*CX,Y:(Y+.5)*CY})),portal:(R.portal||[]).map(cc),id:R.id,n:R.n,d:R.d,w:nx*CX,h:ny*CY,nx,ny,lv,rp,sol,ramps,walls:R.walls.map(box(WH)),mauern:R.mauern.map(box(MH)).map(nass),
    bush,crates:R.crates.map(cc),barrels:R.barrels.map(cc),eggs:R.eggs,mitte:R.mitte||[nx*CX/2,ny*CY/2],ffa:R.ffa,base:R.bases.map(([x,y])=>({x,y})),prin:R.prin}}
  const cl=(v,a,b)=>v<a?a:v>b?b:v;
+ // Werte der aktiven Karte griffbereit: die Bots fragen tausende Male je Bild nach Wand und Hoehe (gleiches Ergebnis, nur schneller)
+ let cM=null,cNX=0,cX1=0,cY1=0,cW=0,cH=0,cRP=null,cLV=null,cSOL=null;
+ const merk=M=>{cM=M;cNX=M.nx;cX1=M.nx-1;cY1=M.ny-1;cW=M.w;cH=M.h;cRP=M.rp;cLV=M.lv;cSOL=M.sol};
  const K={CX,CY,LV,YS,M:null,
   // Freigabe-Schalter: solange false, ist der 3D-Modus nur mit ?3d=1 in der Adresse waehlbar (fuer sichere Zwischenstaende)
   frei:true,
@@ -103,10 +106,10 @@ const K3D=(()=>{
   // Karte i aktiv schalten (baut sie neu) und zurueckgeben
   use(i){K.M=build(cl(i|0,0,RAW.length-1));return K.M},
   // Zellen-Index zu einer Position (am Rand geklemmt)
-  idx(x,y){const M=K.M;return cl(Math.floor(y/CY),0,M.ny-1)*M.nx+cl(Math.floor(x/CX),0,M.nx-1)},
-  inside(x,y){const M=K.M;return x>=0&&y>=0&&x<M.w&&y<M.h},
+  idx(x,y){if(K.M!==cM)merk(K.M);const a=Math.floor(y/CY),b=Math.floor(x/CX);return(a<0?0:a>cY1?cY1:a)*cNX+(b<0?0:b>cX1?cX1:b)},
+  inside(x,y){if(K.M!==cM)merk(K.M);return x>=0&&y>=0&&x<cW&&y<cH},
   // Stufe als Kommazahl (auf Treppen fliessend zwischen unten und oben)
-  lvAt(x,y){const M=K.M,k=K.idx(x,y),n=M.rp[k];if(n<0)return M.lv[k];const r=M.ramps[n];
+  lvAt(x,y){const k=K.idx(x,y),n=cRP[k];if(n<0)return cLV[k];const r=cM.ramps[n];
    const t=r.dir==='e'?(x-r.x0)/(r.x1-r.x0):r.dir==='w'?(r.x1-x)/(r.x1-r.x0):r.dir==='s'?(y-r.y0)/(r.y1-r.y0):(r.y1-y)/(r.y1-r.y0);
    return r.lo+(r.hi-r.lo)*cl(t,0,1)},
   // Bodenhoehe in Spiel-Einheiten
@@ -114,7 +117,7 @@ const K3D=(()=>{
   // Treppe an der Stelle oder null
   rampAt(x,y){const M=K.M,n=M.rp[K.idx(x,y)];return n<0?null:M.ramps[n]},
   // true = feste Wand oder ausserhalb der Karte (zerstoerbare Mauern stehen NICHT hier, sondern in Wv.wl)
-  solid(x,y){return!K.inside(x,y)||K.M.sol[K.idx(x,y)]===1},
+  solid(x,y){return!K.inside(x,y)||cSOL[K.idx(x,y)]===1},
   // Blickrichtung der Kamera UND der Steuerung (ersetzt flip): die eigene Basis liegt immer unten im Bild.
   //  1 = Blau: Bild-oben ist +x, Bild-rechts ist +y   -1 = Rot: Bild-oben ist -x, Bild-rechts ist -y   0 = FFA: wie im 2D-Modus
   // Faellt 3D aus (2D-Notbild), wird auch die Steuerung nicht gedreht.
