@@ -237,4 +237,30 @@ const FX3B=(()=>{
  WEG.u_sturm=true;PROJ.u_sturm=(p,f,g,z)=>{const k=p.age,v=richt(p),e=kl(k/5,.3,1),r=p.r*e,q=[-v[2],0,v[0]];if(f.h===undefined)f.h=g;f.h+=(g-f.h)*.3;hier(p,f,p.x,f.h+16,z);[[0,WINH,1],[9,WIN,.88],[17,WIND,.72]].forEach(([b,c,s],i)=>{const R=r*1.05*s;zeig('mond',p.x-v[0]*(b+r*.55),f.h+15,z-v[2]*(b+r*.55),[v[0],.1,v[2]],q,R,R,R*2.2,c)});zeig('mond',p.x-v[0]*r*.5,f.h+19,z-v[2]*r*.5,nrm([v[0],.9,v[2]]),q,r*.95,r*.8,r*1.5,'#ffffff');
   mal(6,p.x,f.h+1.5,z,r,.9,.7,WIN,'#ffffff');if(f.m!==tick){f.m=tick;const w=rn(-1,1);spane(p.x+q[0]*w*r,f.h+rn(6,24),z+q[2]*w*r,1,['#ffffff',WINH,WIN],2.4,{a:Math.atan2(-v[2],-v[0]),w:.1,h:.05});if(tick%3===0)flocke('kugel',p.x-v[0]*14+rn(-8,8),f.h+rn(4,14),z-v[2]*14+rn(-8,8),{vy:.2,g:0,l:18,s:rn(2,4),c:'#ffffff'})}};
  ENDE.u_sturm=e=>{stern(e.x,e.y,e.z,24,WIN,8);puff(e.x,e.y,e.z,8,2.4,4.6)};
+
+ // ============================================================ 11 OGRUK: Erde und Stein. Staub bei jedem Schritt, Felsen brechen in drei Wellen aus dem Boden
+ const ERD='#e0a860',ERDD='#6a3c1a',GLUT='#ffb040',
+  // Felszacke: kommt schnell, sinkt langsam. w Richtung der Neigung
+  zack=(x,g,z,w,h,u,nei,br=.62)=>{if(u<=.03)return;zeig('fels',x,g-2+h*.04,z,nrm([Math.cos(w)*nei,1,Math.sin(w)*nei]),[-Math.sin(w),.1,Math.cos(w)],h*br*(.6+.4*u),h*u,h*br*(.6+.4*u),zu(x*7+z*3)<.4?STEIN():zu(x+z)<.5?'#a87848':'#7e5430')};
+ FX3.FARBE[11]=[ERD,ERDD];
+ HELD[11]=(p,s,S,art,o)=>{const g=o.y,k=p.at,m=p.mv,c=Math.cos(o.a),d=Math.sin(o.a);
+  if(art==='lauf'){const h=Math.floor(S.ph*2);if(h!==S.gs){S.gs=h;const q=h%2?6:-6,x=o.x-d*q+c*4,z=o.z+c*q+d*4;FX3.staub(x,g,z,4,ERDE(),.9);bogen(1,x,g+1.2,z,{w:3.1416,r0:2,r1:15,l:11,c:ERDE(),c2:ERDE()})}}
+  if(art==='dash'&&tick%2===0){FX3.staub(o.x-c*8,g,o.z-d*8,2,ERDE(),1);if(tick%6===0)brocken(o.x-c*8,g+3,o.z-d*8,2,STEIN(),1.2)}
+  if(art==='light'&&m){const x=o.x+c*30,z=o.z+d*30;if(S.nr%2){if(einmal(S,'sl',k>=m.s)){FX3.staub(o.x+c*22,g,o.z+d*22,6,ERDE(),1.4);brocken(o.x+c*26,g+4,o.z+d*26,4,STEIN(),1.8)}}else{if(einmal(S,'sl',k>=m.s)){stern(x,g+5,z,22,ERD,9);brocken(x,g+3,z,8,STEIN(),2);FX3.staub(x,g,z,8,ERDE(),1.5);S.r11=[x,z,tick,o.a]}}}
+  if(S.r11){const t=tick-S.r11[2],[x,z,,a]=S.r11;if(t<0||t>44)S.r11=0;else{mal(2,x,g+1.3,z,22,kl(t/4,0,1),kl((44-t)/14,0,1),ERDD,GLUT,x);for(let i=0;i<5;i++){const w=a+(i-2)*.62,q=8+i%2*5;zack(x+Math.cos(w)*q,g,z+Math.sin(w)*q,w,12+i%2*5,kl(t/3,0,1)*kl((24-t)/9,0,1),.5)}}}
+  if(art==='special'&&m){if(k>2&&tick%3===0){flocke('kugel',o.x-c*10+rn(-3,3),g+2,o.z-d*10+rn(-3,3),{vx:-c*1.6,vz:-d*1.6,vy:.8,g:.04,l:20,s:rn(2.6,4.6),c:ERDE()});brocken(o.x-c*9,g+2,o.z-d*9,1,STEIN(),1.2)}if(tick%4===0)for(const q of[-1,1])flocke('kugel',o.x+c*18-d*q*3,g+22,o.z+d*18+c*q*3,{vx:c*1.1-d*q*.6,vz:d*1.1+c*q*.6,vy:-.2,g:-.02,d:.92,l:16,s:rn(2.4,3.6),c:'#ffffff'})}
+  if(art==='sturm'){const u=kl(k/4,0,1),X=o.x+c*23,Z=o.z+d*23,y=g+20+1.4*Math.sin(tick*.6);for(const q of[-1,1])zeig('dorn',X-d*q*7,y,Z+c*q*7,nrm([c*.55-d*q*.8,.3,d*.55+c*q*.8]),[c+d*q*.5,.25,d-c*q*.5],22*u,34*u,22*u,'#ffe2a0');   // Stierhoerner aus Wucht
+   if(!S.we||S.we.t>=S.we.l)S.we=bogen(3,o.x,g,o.z,{l:9999,w:1.1,r0:9,r1:29,h:5,ki:0,st:13,c:GLUT});const w=S.we;w.x=o.x;w.y=g;w.z=o.z;w.a=o.a;w.m=tick;w.d=1;FX3.staub(o.x-c*8,g,o.z-d*8,1,ERDE(),1.4);if(tick%4===0)brocken(o.x-c*8,g+2,o.z-d*8,2,STEIN(),1.6);if(tick%5===0)(S.sp||(S.sp=[])).push([o.x,o.z,o.a,tick])}
+  else if(S.we){S.we.l=S.we.t;S.we=null;const x=o.x+c*18,z=o.z+d*18;bogen(1,x,g+1.4,z,{w:3.1416,r0:6,r1:44,l:17,c:ERD,c2:GLUT});stern(x,g+16,z,30,GLUT,10);brocken(x,g+4,z,9,STEIN(),2.2);FX3.staub(x,g,z,9,ERDE(),1.6)}
+  if(S.sp&&S.sp.length){S.sp=S.sp.filter(q=>tick-q[3]<50&&tick>=q[3]);for(const q of S.sp)mal(2,q[0],g+1.2,q[1],13,1,kl((50-tick+q[3])/24,0,1),ERDD,ERDD,q[2])}
+  if(art==='ult'&&m){if(k<m.s&&einmal(S,'u0',k>=2))FX3.staub(o.x,g,o.z,10,ERDE(),1.5);if(einmal(S,'u1',k>=m.s+1)){const x=o.x+c*16,z=o.z+d*16;stern(x,g+10,z,46,GLUT,12);bogen(1,o.x,g+1.4,o.z,{w:3.1416,r0:8,r1:56,l:18,c:ERD,c2:GLUT});brocken(x,g+4,z,14,STEIN(),2.8);FX3.staub(o.x,g,o.z,16,ERDE(),2)}}
+  if(art==='ko'){const t=tick-S.ko;if(einmal(S,'k1',t>=27)){const x=o.x+c*18,z=o.z+d*18;FX3.staub(x,g,z,18,ERDE(),2);brocken(x,g+3,z,8,STEIN(),1.8);bogen(1,x,g+1.4,z,{w:3.1416,r0:8,r1:46,l:18,c:ERDE(),c2:ERD});S.k11=[x,z]}if(t>=27&&S.k11)mal(2,S.k11[0],g+1.2,S.k11[1],30,kl((t-27)/4,0,1),.9,ERDD,ERDD,1)}
+  if(art==='sieg'){const t=tick-S.t0,i=t%118;if(i>=84&&i<110){if(tick%4===0){const x=o.x+c*14,z=o.z+d*14;bogen(0,x,g+14,z,{a:o.a,w:.6,r0:6+(i-84)*.5,r1:12+(i-84)*.9,h:16,ki:0,st:0,d:1,l:9,c:'#ffffff',c2:ERD})}if(tick%6===0)FX3.staub(o.x+rn(-16,16),g,o.z+rn(-12,12),2,ERDE(),1)}else if(t>8&&Math.sin(i*.42)*Math.sin((i-1)*.42)<0)FX3.staub(o.x,g,o.z,3,ERDE(),.9)}
+  if(art==='verloren'){const t=tick-S.t0;if(t>24){const u=kl((t-24)/90,0,1);mal(4,o.x+c*14,g+1.2,o.z+d*14,16*u,1,.85,'#7fd0ff','#ffffff');if(tick%7===0){const q=tick%14?1:-1;flocke('kugel',o.x+c*13-d*q*4,g+25,o.z+d*13+c*q*4,{vx:c*.5-d*q*.35,vz:d*.5+c*q*.35,vy:.7,g:.11,l:26,s:rn(1.4,2.2),c:'#8fdcff'})}}}};
+ // Bergwogen: drei Ringe, je Welle ein Warnkreis, dann bricht genau diese Flaeche auf
+ WEG.u_wogen=true;PROJ.u_wogen=(p,f,g,z)=>{const k=p.age,RR=[54,86,116];hier(p,f,p.x,g,z);
+  for(let i=0;i<3;i++){const T=12+i*26,r=RR[i],t=k-T;if(t<0){if(t>=-26)warnt(p,p.x,g+1.2+i*.1,z,r,(t+26)/26);continue}if(t>34)continue;
+   mal(2,p.x,g+1.5+i*.1,z,r,kl(t/5,0,1),kl((34-t)/14,0,1),ERDD,GLUT,i*.7+.2);mal(6,p.x,g+1.7,z,r,.96,kl((16-t)/8,0,1),ERD,GLUT);
+   const n=[8,13,17][i],ri=i?RR[i-1]*.9:r*.3;for(let j=0;j<n;j++){const w=j/n*TAU+i*.4+zu(j+i*20)*.2,q=mix(ri,r*.86,zu(j*3.3+i*9)),v=t-(q-ri)/r*7,u=kl(v/3,0,1)*kl((24-v)/9,0,1);zack(p.x+Math.cos(w)*q,g,z+Math.sin(w)*q,w,(20+i*6)*(.75+.6*zu(j*7.7+i)),u,.34,.66)}
+   if(f['w'+i]===undefined&&t<10){f['w'+i]=1;bogen(1,p.x,g+1.6,z,{w:3.1416,r0:i?RR[i-1]*.6:6,r1:r,l:14+i*3,c:ERD,c2:GLUT});for(let j=0;j<kn(6+i*3);j++){const w=rn(0,TAU),q=rn(.4,.9)*r;brocken(p.x+Math.cos(w)*q,g+4,z+Math.sin(w)*q,2,STEIN(),2);FX3.staub(p.x+Math.cos(w)*q,g,z+Math.sin(w)*q,2,ERDE(),1.5)}stern(p.x,g+12,z,24+i*6,GLUT,10)}}};
  return{zeig,mal,hose,flocke,streu,blitz,info:()=>({fl:FL.length,leb:LEB.size,da:!!N})}})();
