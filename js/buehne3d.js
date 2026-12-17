@@ -95,7 +95,7 @@ const B3D=(()=>{
   // Trainingspuppe fuer die Vorfuehrung
   {const P=mk(),h1=col('#8a5c34'),h2=col('#5a3a20'),s1=col('#e0c070'),s2=col('#a8843c'),ro=col('#c8382c'),we=[.95,.92,.85];saule(P,0,0,0,3,13,11,10,h2,h1);saule(P,0,0,3,20,3,3,7,h2,h1);saule(P,0,0,17,24,7,10,9,s2,s1,s1);saule(P,0,0,24,40,10,8,9,s1,s1,s1);saule(P,0,0,27,29.5,10.6,10.4,9,h2,h2,0);saule(P,0,0,40,43,3.5,3.5,8,h1,h1);saule(P,0,0,42,55,6.4,6.8,9,s1,s1,s1);saule(P,0,0,55,58,6.8,3,9,s1,s2,s2);const Ar=mk();saule(Ar,0,0,-19,19,2.4,2.4,6,h2,h1);setz(P,Ar,0,36,0,1,0,1.57);
    const Z1=mk();saule(Z1,0,0,0,1,6,6,14,ro,ro);saule(Z1,0,0,1,1.4,4,4,14,we,we);saule(Z1,0,0,1.4,1.8,2,2,12,ro,ro);setz(P,Z1,0,33,8.2,1,0,0,1.57);puppe=new T.Group();const pn=netz(P,st);pn.castShadow=q>0;puppe.add(pn);const kk=A3D.LOOK.kontur(P,0,P.p.length,1);if(kk)puppe.add(kk);puppe.visible=false;grp.add(puppe)}
-  gw=w;fertig=false;const G0=grp;L.scene.add(grp);puppe.visible=true;L.R.compileAsync(grp,cam,L.scene).then(()=>{if(grp===G0)fertig=true},()=>{if(grp===G0)fertig=true});puppe.visible=false}
+  gw=w;fertig=false;const G0=grp;L.scene.add(grp);puppe.visible=true;A3D.uebersetze(L.R,grp,cam,L.scene).then(()=>{if(grp===G0)fertig=true},()=>{if(grp===G0)fertig=true});puppe.visible=false}
  function wegGrp(){if(!grp)return;const M=new Set();grp.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)M.add(o.material)});const t=A3D.LOOK.tusche&&(()=>{try{return A3D.LOOK.tusche()}catch(e){return null}})();for(const m of M)if(m!==t)m.dispose();if(gS)gS.remove(grp);grp=null;gw=-1;U=puppe=null}
 
  // ---------------------------------------------------------- AN UND AUS
