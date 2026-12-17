@@ -51,7 +51,7 @@ Die Spalte „Passiv“ gilt für das Duell. Was die Passive in Wellen und 3 geg
 | Seraphine | Schwebt kurz über einer Gefahr am Boden |
 | Zephira | Der Dash geht weiter, danach läuft sie kurz schneller |
 
-In der Heldenwahl erklärt das Spiel jede Attacke mit einem Satz und einer kleinen Vorführung. Der Held steht groß im Bild, hinter ihm seine Bestie.
+In der Heldenwahl erklärt das Spiel jede Attacke mit einem Satz und einer kleinen Vorführung. Der Held steht groß in 3D im Bild und führt seine Attacken vor, hinter ihm seine Bestie.
 
 ## Online (WLAN-Party)
 Einer klickt auf **Raum erstellen** und nennt den 4-stelligen Code. Der andere wählt **Raum beitreten** und gibt den Code ein. Für den Verbindungsaufbau brauchen beide kurz Internet.
@@ -160,7 +160,7 @@ Max. 4 Bauten pro Spieler. Die Preise sind Startpreise und steigen mit der Welle
 Level 5, 10, 17 und 23, jeweils 2 Wege. Im Duell kann man unter **ENTWICKLUNGEN: AN** die Stufe und Form wählen.
 
 ## 3 gegen 3
-Im Menü **3 GEGEN 3 (BOTS)** oder online in der Party mit bis zu 6 Spielern (Host: MODUS → 3 GEG. 3). Freie Plätze füllen Bots auf.
+Im Menü **3 GEGEN 3** oder online in der Party mit bis zu 6 Spielern (Host: MODUS → 3 GEG. 3). Freie Plätze füllen Bots auf.
 - **Kristalle (voreingestellt):** In der Mitte springen Kristalle heraus. Wer umfällt, verliert seine. Hält ein Team mindestens 10 und mehr als der Gegner, läuft ein Countdown von 15 Sekunden. Ist er um, hat es gewonnen.
 - **Team-Deathmatch:** erstes Team mit 30 Kills
 - **Capture the Princess:** feindliche Prinzessin 3x in die eigene Basis bringen (die eigene muss dabei zuhause sein)
@@ -201,7 +201,7 @@ Hier hat jeder Held eigene Attacken. In Wellen und Duell gelten die Tabellen wei
 | Malachar | Werfer | Knochenbombe mit Giftpfütze | Ruft Knechte |
 
 ### 3D-Ansicht
-Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mit **ANSICHT** (Taste **V**) auf 2D um und wählt **KARTE** (**K**) und **GRAFIK** (**G**). Jede Welt hat ihre eigene 3D-Karte. Online legt der Host Ansicht und Karte fest.
+Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mit **ANSICHT** (Taste **V**) auf 2D um und wählt **KARTE** (**K**) und **GRAFIK** (**G**). Jede Welt hat ihre eigene 3D-Karte mit eigenem Licht. Bei **GRAFIK: AUTOMATISCH** rechnet das Spiel auf langsamen Geräten von selbst einfacher. Online legt der Host Ansicht und Karte fest.
 
 | Karte | Aufbau |
 |---|---|
@@ -215,6 +215,8 @@ Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mi
 - **Sprungplatten und Portale** bringen dich an einen festen Platz, unterwegs kann dich nichts treffen.
 - **Der Boden reagiert:** Fußspuren, nasse Spuren, Risse und Brandflecken verblassen nach einigen Sekunden.
 - **Fässer** explodieren und verletzen alle in der Nähe, auch das eigene Team.
+
+Am Ende stehen die Sieger auf einem Siegerbild, danach kommt die Tabelle.
 
 ## Pokale und Tagesaufgabe
 Jeder Held sammelt in Wellen und 3 gegen 3 eigene Pokale. Dafür gibt es nur Aussehen, nie Stärke: Titel, Rahmen und drei Farben für die Wellen.
