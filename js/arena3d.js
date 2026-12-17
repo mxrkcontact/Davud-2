@@ -565,7 +565,7 @@ const A3D=(()=>{
  let gV=null,gQ=0;const guete=V=>{if(V!==gV||!K3D.auto()){gV=V;gQ=K3D.quality()}return gQ};   // die Automatik stellt nie mitten in der Runde um
  function laden(V){const q=guete(V),now=performance.now();if(!ld||ld.V!==V||ld.q!==q)ld={V,q,u:0,w:0,g:null,ok:false,t0:now,z:0,zl:now};hook();if(ld.ok)return true;
   ld.z+=Math.min(100,now-ld.zl);ld.zl=now;   // nur gezeigte Zeit zaehlt: ein verdeckter Tab verbraucht die Geduld nicht
-  if(NET.role==='none'&&ld.z>GEDULD){console.warn('3D: Aufbau dauert zu lange, 2D-Bild');if(T){kill();spaet=true}ld=null;st=-1;A.ok=false;return false}
+  if(NET.role==='none'&&ld.z>(V.am==='ffa'?2:1)*GEDULD){console.warn('3D: Aufbau dauert zu lange, 2D-Bild');if(T){kill();spaet=true}ld=null;st=-1;A.ok=false;return false}
   if(st===1){ld.u=Math.max(ld.u,.1*(1-Math.exp(-(now-ld.t0)/1500)));return false}
   if(!ld.g)ld.g=bau(V,q);const L=ld,bud=not2?4:BUD;do{const r=L.g.next();if(r.done){L.ok=true;L.u=1;return false}if(r.value<0){L.u=Math.max(L.u,L.w);break}L.u=Math.max(L.u,r.value)}while(performance.now()-now<bud);return false}
 
