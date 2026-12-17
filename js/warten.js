@@ -22,7 +22,7 @@ function stepJoining(){stepDJ();const E=joinStand().err;
  if(E&&(clickR(JB[0],222,98,22)||anyP(['Enter','Space']))){sfx('select');joinRoom(NET.code);return}
  if(E&&clickR(JB[1],222,98,22)){sfx('select');frageCode();return}
  if(anyP(['Escape'])||clickR(E?JB[2]:W/2-60,222,E?98:120,22))leaveNet('')}
-function drawJoining(){const J=joinStand();uiBG(.58);titel('RAUM BEITRETEN',8);const gy=214;
+function drawJoining(){const J=joinStand();saalGrund(.5);titel('RAUM BEITRETEN',8);const gy=214;
  const hx=W/2-196-OX*.4;ell(ctx,hx,gy+1,34,6,'rgba(0,0,0,.45)');figur(sel?sel.c[mySlot()]:4,hx,gy,1,70,{p:J.err?null:laufPose(4)});djFigur(W/2+196+OX*.4,gy);
  // Raum-Code in vier Feldern
  for(let i=0;i<4;i++){const x=W/2-82+i*42;tafel(x,34,38,38,{c:J.err?'#c04050':GOLDF});txt(NET.code[i]||'',x+20,42,24,J.err?'#ffb0b0':'#fff2c0','center')}

@@ -88,5 +88,6 @@ const POKALE=(()=>{
   const g0=onGuestData;onGuestData=function(d){if(d&&d.t==='pf'){if(Array.isArray(d.L))for(let i=0;i<3;i++)L[i]=ganz(d.L[i],FA.length-1)}else g0(d)}}
  {const w0=drawWPlayer;drawWPlayer=function(p){const f=scene==='waves'&&Wv&&!Wv.arena?von(p.slot):0;if(!f)return w0(p);mit(f,()=>w0(p))};
   const s0=drawStats;drawStats=function(){const o=Wv&&Wv.over;mit(o?von(o.mvp):0,s0)};
+  const z1=DEMO.zeichne;DEMO.zeichne=function(ci,...r){mit(scene==='select'&&sel.gm==='waves'?farbe(ci):0,()=>z1(ci,...r))};
   const b1=BUEHNE.zeichne;BUEHNE.zeichne=function(ci,C,p,side,...r){mit(sel.gm==='waves'&&side===mySlot()?farbe(ci):0,()=>b1(ci,C,p,side,...r))}}
  return{ende,stufe,farbe,aufgabe,fertig,pokal,ST,FA,LISTE,tag,lohn,erfuellt,neu:()=>{S=lies()},stand:()=>S,ergebnis:()=>E,von}})();

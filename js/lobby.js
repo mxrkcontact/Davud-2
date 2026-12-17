@@ -377,7 +377,7 @@ const SEL3=(()=>{const S={da:false};let ci=-1,ab=-99,wi=1.1,wt=0;
   if(fall<1&&ab>0)h.act='jump';f=Math.min(f,140/B3D.hoch('ich'));wi+=(z-wi)*.14;h.a=wi;return{helden:[h],kam:{d:f2d(f),hh:33,pitch:.05,sx:M,sy:226-33*f,x},demo}}
  // Reihe von Helden nebeneinander: L=[{id,ci,x (Bildpunkte),al,lo (seit wann bereit),c Ringfarbe}], f Groesse, gy Boden
  function reihe(L,f,gy){f=Math.min(f,...L.map(q=>(gy-88)/B3D.hoch(q.id)));const d=f2d(f);return{helden:L.map(q=>{const x=(q.x-W/2)/f,t=q.lo==null?-1:tick-q.lo;return{id:q.id,ci:q.ci,x,a:q.a??B3D.blick(q.ci)+Math.atan(x/d),al:q.al??1,art:t>=0&&t<110?'sieg':undefined,ring:q.c,y:t>=0&&t<14?Math.sin(t/14*Math.PI)*9:0}}),kam:{d,hh:33,pitch:.05,sx:W/2,sy:gy-33*f,x:0}}}
- S.mal=side=>{const o=stageMode()?buehneHelden(reihe):wahl(side);if(o)o.welt=menuWelt();const d=!!o&&B3D.zeige(o);S.da=d&&B3D.da>.5;if(!d||B3D.da<1){ctx.save();if(d)ctx.globalAlpha=1-B3D.da;uiBG(.6);ctx.restore()}
+ S.mal=side=>{const o=stageMode()?buehneHelden(reihe):wahl(side);if(o)o.welt=menuWelt();const d=!!o&&B3D.zeige(o);for(const q of PLAETZE)if(sel.present[q])B3D.foto(sel.c[q],'ganz');S.da=d&&B3D.da>.5;if(!d||B3D.da<1){ctx.save();if(d)ctx.globalAlpha=1-B3D.da;uiBG(.6);ctx.restore()}
   if(d){ST.schleier('o',70,.75*B3D.da);ST.schleier('u',60,.6*B3D.da);ST.schleier('l',90,.4*B3D.da)}};
  return S})();
 // Die elf ruhenden Bilder oben: einmal gemalt, dann nur noch kopiert (Bildpunkt fuer Bildpunkt, deshalb genauso scharf)

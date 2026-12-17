@@ -16,7 +16,8 @@ function titel(t,y=10){ST.gross(t,W/2,y,16)}
 function meldung(y,zaehl){if(!toast||toast.l<=0)return;if(zaehl)toast.l--;const w=Math.min(CW-8,toast.t.length*8+20);ST.tafel(W/2-w/2,y,w,18,{bg:'rgba(70,12,24,.95)',c:'#ff6a78',r:6});txt(toast.t,W/2,y+5,8,'#ffe0e0','center')}
 // Figur in eine feste Hoehe einpassen; f=-1 schaut nach links
 const passK=(ci,h,max=1.3)=>Math.min(max,h/(54*CHARS[ci].scale));
-function figur(ci,x,gy,f,h,o={}){const C=o.C||CHARS[ci];drawFighter(ctx,C,x,gy,f,o.p||poseOf({act:'idle',at:tick+(o.v||0),ground:true,ci}),passK(ci,h),{shadow:true,gy,alpha:o.alpha??1})}
+// In den Menues das freigestellte 3D-Bild des Helden, wenn es schon da ist, sonst (und im Kampf) die 2D-Figur
+function figur(ci,x,gy,f,h,o={}){const C=o.C||CHARS[ci];if(!o.C&&['online','joining','select'].includes(scene)){const a=o.p?'lauf':'ganz';if(B3D.foto(ci,a)){ell(ctx,x,gy,h*.3,h*.07,'rgba(0,0,0,.35)');B3D.bild(ci,a,x,gy-(o.p?Math.abs(Math.sin(tick*.16+(o.v||0)))*3:Math.sin(tick*.05+(o.v||0))*.6),h*1.08,f,o.alpha??1);return}}drawFighter(ctx,C,x,gy,f,o.p||poseOf({act:'idle',at:tick+(o.v||0),ground:true,ci}),passK(ci,h),{shadow:true,gy,alpha:o.alpha??1})}
 const laufPose=(ci,v=0)=>poseOf({act:'walk',at:tick+v,ground:true,ci,vx:1,f:1});
 
 // ---------------------------------------------------------- THRON: einmal je Welt vorgerendert (Boden, Truemmer, Thron)
@@ -233,6 +234,8 @@ let mT=-99,mTick=-9;
 function menuGeste(ci){const t=tick%560;if(t<330||!B3D.an)return{};const k=tick%1120<560?'light':'special',m=getMove(ci,k),n=m.s+m.a+m.r;return t-330<n?{act:k==='special'&&ci===0?'light':k,at:t-330,mv:Object.assign(k==='special'&&ci===0?getMove(ci,'light'):m,{kind:'light'})}:{}}
 
 // ---------------------------------------------------------- ONLINE-PARTY
+// Thronsaal als ruhiger Grund fuer ONLINE, STEUERUNG und BEITRETEN: dieselbe Buehne wie im Menue, nur dunkler. Ohne 3D das alte Weltbild
+function saalGrund(a){if(!['online','controls','joining'].includes(scene))return uiBG(a);const d=B3D.zeige({welt:menuWelt(),helden:[],kam:{d:330,hh:40,pitch:.05,sx:240,sy:150}});if(!d||B3D.da<1){ctx.save();if(d)ctx.globalAlpha=1-B3D.da;uiBG(a);ctx.restore()}if(d){ctx.fillStyle=`rgba(3,8,16,${a*B3D.da})`;ctx.fillRect(-OX,0,CW,H)}}
 let oi=0;const OKX=[W/2-222,W/2+8],OKY=38,OKW=214,OKH=134;
 function stepOnline(){let pick=-1;
  if(anyP(['KeyA','ArrowLeft'])){oi=0;sfx('tick')}if(anyP(['KeyD','ArrowRight'])){oi=1;sfx('tick')}if(anyP(['KeyS','ArrowDown'])){oi=2;sfx('tick')}if(anyP(['KeyW','ArrowUp'])){oi=oi===2?0:oi;sfx('tick')}
@@ -241,7 +244,7 @@ function stepOnline(){let pick=-1;
  if(inR(6,246,90,20)){if(mouse.moved)oi=2;if(mouse.click)pick=2}if(anyP(['Escape']))pick=2;
  if(pick===0){sfx('select');hostRoom()}else if(pick===1){sfx('select');frageCode()}else if(pick===2){scene='menu';sfx('tick')}}
 function frageCode(){const c=prompt('Raum-Code eingeben (4 Zeichen):','');held.clear();if(c&&c.trim().length>=4)joinRoom(c.trim());else if(c)say('Der Code hat 4 Zeichen')}
-function drawOnline(){uiBG(.6);titel('ONLINE-PARTY');
+function drawOnline(){saalGrund(.5);titel('ONLINE-PARTY');
  [['RAUM ERSTELLEN','haus','Du bekommst einen Code','und teilst ihn.'],['RAUM BEITRETEN','schluessel','Du hast einen Code?','Hier eintippen.']].forEach(([n,k,a,b],i)=>{const x=OKX[i],s=oi===i;
   tafel(x,OKY,OKW,OKH,{c:s?GOLDF:'#2a4a5a',bg:s?'rgba(34,26,10,.86)':'rgba(4,12,22,.82)'});ctx.save();ctx.beginPath();ctx.rect(x+2,OKY+2,OKW-4,OKH-4);ctx.clip();
   const gy=OKY+78;ell(ctx,x+OKW/2,gy+1,84,7,'rgba(0,0,0,.4)');if(i===0){figur(4,x+OKW/2,gy,1,62)}else{figur(10,x+OKW/2-44,gy,1,56,{p:s?laufPose(10):null});figur(2,x+OKW/2+10,gy,1,62,{p:s?laufPose(2,9):null,v:30})}ctx.restore();
@@ -263,7 +266,7 @@ function taste(x,y,l,c){const w=Math.max(15,l.length*8+7);ctx.fillStyle='#03080e
 function stepControls(){const t=d=>{ci_=(ci_+d+4)%4;sfx('tick')};
  if(anyP(['KeyA','ArrowLeft']))t(3);if(anyP(['KeyD','ArrowRight']))t(1);for(let i=0;i<4;i++)if(clickR(CTX(i),28,112,20)||anyP(['Digit'+(i+1)]))t(i-ci_);
  if(anyP(['Escape','Enter','Space'])||clickR(6,246,90,20)){scene='menu';sfx('tick')}}
-function drawControls(){uiBG(.66);titel('STEUERUNG',6);
+function drawControls(){saalGrund(.6);titel('STEUERUNG',6);
  CTAB.forEach((n,i)=>btn(CTX(i),28,112,20,n,i===ci_));tafel(W/2-230,52,460,188);const X=W/2-218;
  if(ci_<2){CT[ci_].forEach(([k,t],i)=>{const x=X+(i%2)*226,y=62+(i/2|0)*21;let a=x;for(const q of k)a+=taste(a,y,q,q==='R'?'#9a6a10':null);txt(t,a+4,y+3,8,q_(t))});
   const L=ci_===0?[...CSL,['Kills geben Muenzen zum Bauen. Entwicklung: Taste 1 oder 2.','#ffd040'],['Mitspieler am Boden? Stell dich neben ihn.','#7dff9a']]:[...CSL,['Ultimate laedt durch Treffer, Kills und Vorlagen.','#ffd040']];
@@ -287,12 +290,11 @@ function drawWorlds(){const du=sel.gm==='duel',can=wKann(),ix=wIdx(),w=uiWelt();
  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(2,8,16,.9)');g.addColorStop(.6,'rgba(2,8,16,.72)');g.addColorStop(1,'rgba(2,8,16,.5)');ctx.fillStyle=g;ctx.fillRect(-OX,0,CW,H);
  titel(du?'WAEHLE DIE ARENA':'WAEHLE DIE WELT',5);txt(can?(ix===4?'Das Schicksal entscheidet.':'Nochmal auf die Karte tippen = START'):'Der Host waehlt gerade. Du siehst live, was er markiert.',W/2,26,8,can?'#a8c4d0':GOLDF,'center');
  for(let i=0;i<4;i++){const Wd=WORLDS[i],x=WX(i),hv=i===ix,y=WCY;
-  if(hv){ctx.save();ctx.globalAlpha=.35+.2*Math.sin(tick*.12);ctx.fillStyle=Wd.c;ctx.fillRect(x-2,y-2,WCW+4,WCH+4);ctx.restore()}
-  ctx.fillStyle=hv?REICH[i].dk:'#060f18';ctx.fillRect(x,y,WCW,WCH);ctx.strokeStyle=hv?Wd.c:'#2a4a5a';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,WCW-1,WCH-1);
+  ctx.fillStyle=ST.F.tinte;ST.rund(x-1.5,y-1.5,WCW+3,WCH+5,6);ctx.fill();ctx.fillStyle=hv?REICH[i].dk:'#0a1722';ST.rund(x,y,WCW,WCH,5);ctx.fill();ctx.strokeStyle=hv?Wd.c:'#2a4a5a';ctx.lineWidth=hv?1.8:1;ctx.stroke();if(hv)ST.rahmen(x,y,WCW,WCH,5,Wd.c);
   if(du){if(DVOR[i])ctx.drawImage(DVOR[i],x+3,y+3,110,60)}else ctx.drawImage(ARNS[i],150,40,360,196,x+3,y+3,110,60);
   if(!hv){ctx.fillStyle='rgba(2,8,16,.42)';ctx.fillRect(x+3,y+3,110,60)}
   txt(Wd.n,x+WCW/2+.5,y+68,8,hv?'#ffffff':Wd.c,'center');wrap(Wd.sub,14).forEach((l,j)=>txt(l,x+WCW/2+.5,y+81+j*10,8,hv?'#dfeaf0':'#9ab8c4','center'))}
- const zx=WX(0),zw=WX(3)+WCW-zx,z=ix===4;ctx.fillStyle=z?'#5a4216':'rgba(8,18,28,.92)';ctx.fillRect(zx,WZY,zw,18);ctx.strokeStyle=z?GOLDF:'#2a4a5a';ctx.strokeRect(zx+.5,WZY+.5,zw-1,17);symbol('wuerfel',W/2-48,WZY+9,z?'#fff2c0':'#a8c4d0',.85);txt('ZUFALL',W/2+6,WZY+5,8,z?'#fff2c0':'#c4d8e2','center');
+ const zx=WX(0),zw=WX(3)+WCW-zx,z=ix===4;ST.form(zx,WZY,zw,18,{art:z?'an':'norm',r:4});if(z)ST.rahmen(zx,WZY,zw,18,4);symbol('wuerfel',W/2-48,WZY+8,z?'#fff2c0':'#a8c4d0',.85);txt('ZUFALL',W/2+6,WZY+4,8,z?'#fff2c0':'#c4d8e2','center');
  // Unten: wer kaempft, und was einen dort erwartet
  const S=wTeil(),gy=240;
  if(du){const a=S[0],b=S.find(s=>s!==a)??1,A=sel.c[a],B=sel.c[b];ell(ctx,W/2,gy+1,190,7,'rgba(0,0,0,.4)');const h=60;
@@ -303,7 +305,7 @@ function drawWorlds(){const du=sel.gm==='duel',can=wKann(),ix=wIdx(),w=uiWelt();
   const L=sel.gm==='waves'?[[ix===4?'ZUFALL':WORLDS[ix].n,ix===4?GOLDF:WORLDS[ix].c],['BOSSE ALLE 5 WELLEN:','#a8c4d0'],[ix===4?'LASS DICH UEBERRASCHEN':WORLDS[ix].boss.map(b=>MT[b].sn).join(' + '),'#ffb0a0'],['STUFE: '+DIFF[sel.diff].n,DIFF[sel.diff].c]]
    :[[ix===4?'ZUFALL':WORLDS[ix].n,ix===4?GOLDF:WORLDS[ix].c],[AMODES[sel.am].n,'#ffffff'],[sel.v3?ix===4?'3D-ANSICHT':K3D.MAPS[ix].n:'ANSICHT: 2D','#9fe8ff'],['BOTS: '+DIFF[sel.diff].n,DIFF[sel.diff].c]];
   L.forEach(([t,c],i)=>txt(t,x+10,180+i*14,8,c))}
- btn(6,250,90,18,can?'ZURUECK':'VERLASSEN',false);if(can)btn(W-96,250,90,18,'START',true);
+ btn(6,250,90,18,can?'ZURUECK':'VERLASSEN',false);if(can)ST.knopf(W-96,247,90,21,'START',{art:'gold',g:8});
  if(sel.gm==='waves'&&can){btn(150,250,180,18,'',false);txt('STUFE: '+DIFF[sel.diff].n,240,255,8,DIFF[sel.diff].c,'center')}
  else if(!can)txt(tick%60<40?'WARTE AUF DEN HOST':'',W/2+50,255,8,GOLDF,'center');else if(!TOUCH.on)txt('A / D waehlen, ENTER startet',W/2,255,8,'#a8c4d0','center')}
 function stepWorlds(online){const can=wKann();
