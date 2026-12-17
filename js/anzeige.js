@@ -13,14 +13,14 @@ const ANZ=(()=>{
  function ordne(L){if(nV!==Wv){nV=Wv;for(const k in N)delete N[k]}const P=[];L.sort((a,b)=>(b.me|0)-(a.me|0)||b.y-a.y||a.id-b.id);
   for(const o of L){let y=o.y,a=1;for(let i=0;i<7;i++){const s=P.find(q=>Math.abs(q.x-o.x)<(q.w+o.w)/2+1&&y-o.h<q.y&&y>q.y-q.h);if(!s)break;y=s.y-s.h-1}
    if(o.y-y>o.h*3.4){y=o.y-o.h*3.4;a=.45}P.push({x:o.x,y,w:o.w,h:o.h});const z=y-o.y,q=N[o.id]||(N[o.id]={d:z,a});q.d=Math.abs(z-q.d)<.4?z:lerp(q.d,z,.22);q.a=a}return N}
- const breit=p=>Wv.arena?38:nam(p).length*8+(p.sr>=3||p.mb>0?18:0),hoch=p=>Wv.arena?(p===Wv.P[mySlot()]?15:p.kr>0?22:8):p===Wv.P[mySlot()]?25:14;   // 3 gegen 3: nur Balken
- const kopf=p=>p.down?22:50*lookC(p.ci,p.evo).scale*(Wv.arena?AH.BILD:.82)+8,nam=p=>Wv.arena?arName(p)+' L'+(p.lvl||1):p.slot===mySlot()?'':'P'+(p.slot+1);   // in den Wellen nur, was man braucht: Stufe und Leben stehen unten
+ const breit=p=>Math.max(Wv.arena?38:22,nam(p).length*NAME.KG)+(!Wv.arena&&(p.sr>=3||p.mb>0)?18:0),nh=p=>nam(p)?NAME.KH:0,hoch=p=>Wv.arena?(p===Wv.P[mySlot()]?15:p.kr>0?22:8)+nh(p):p===Wv.P[mySlot()]?25:12;   // nh: Platz, den der Username ueber dem Balken braucht
+ const kopf=p=>p.down?22:50*lookC(p.ci,p.evo).scale*(Wv.arena?AH.BILD:.82)+8,nam=p=>p.bot?'':NAME.von(p.slot);   // nur der Username, Bots haben keinen. Stufe und Leben stehen unten
  let lt=-1,lV=null;
  function lage(){const V=Wv;if(lt===tick&&lV===V)return;lt=tick;lV=V;const ich=V.P[mySlot()],L=[];for(const p of V.P){if(!p||p.gone||p.invis>0&&p!==ich)continue;const q=V.arena?pj(p.x,p.y):{x:p.x,y:p.y,s:1};
    L.push({id:p.slot,x:q.x,y:q.y-(kopf(p)-4)*q.s,w:breit(p)*q.s,h:hoch(p)*q.s,me:p===ich})}ordne(L)}
  const dy=p=>{if(Wv.arena&&A3D.on)return 0;lage();const q=N[p.slot];return q?q.d/(Wv.arena?pj(p.x,p.y).s:1):0};
  // Reihenfolge Text, Balken, Balken: arena3d.js laesst genau diese drei weg
- function name(p,col){const y=p.y-kopf(p)+dy(p),q=N[p.slot],a=q&&!(Wv.arena&&A3D.on)?q.a:1,g=ctx.globalAlpha;ctx.globalAlpha=g*a;const A=Wv.arena,w=A?(p.slot===mySlot()?34:28):22,h=A?4:3;if(A&&p.down){ctx.globalAlpha=g;return}if(A&&!A3D.on){ctx.fillStyle='#000';ctx.fillRect(p.x-w/2-1,y-1,w+2,h+2)}if(A||nam(p))txt(A?'':nam(p),p.x,y-10,8,col,'center');ctx.fillStyle='#200';ctx.fillRect(p.x-w/2,y,w,h);ctx.fillStyle=col;ctx.fillRect(p.x-w/2,y,w*Math.max(0,p.hp/p.maxhp),h);if(Wv.arena&&!A3D.on&&!p.down&&p.slot===mySlot())STEUER.striche(p.x,y+6,34,p);ctx.globalAlpha=g}
+ function name(p,col){const y=p.y-kopf(p)+dy(p),q=N[p.slot],a=q&&!(Wv.arena&&A3D.on)?q.a:1,g=ctx.globalAlpha;ctx.globalAlpha=g*a;const A=Wv.arena,w=A?(p.slot===mySlot()?34:28):22,h=A?4:3;if(A&&p.down){ctx.globalAlpha=g;return}if(A&&!A3D.on){ctx.fillStyle='#000';ctx.fillRect(p.x-w/2-1,y-1,w+2,h+2)}if(A&&A3D.on)txt('',p.x,y,8,col);else if(nam(p))NAME.klein(nam(p),p.x,y-NAME.KH);ctx.fillStyle='#200';ctx.fillRect(p.x-w/2,y,w,h);ctx.fillStyle=col;ctx.fillRect(p.x-w/2,y,w*Math.max(0,p.hp/p.maxhp),h);if(Wv.arena&&!A3D.on&&!p.down&&p.slot===mySlot())STEUER.striche(p.x,y+6,34,p);ctx.globalAlpha=g}
  // Zum Schluss noch einmal obenauf: den eigenen Namen verdeckt nie eine andere Figur
  function eigen(){const p=Wv.P[mySlot()];if(!p||p.gone||p.invis>0)return;const f=()=>name(p,Wv.arena?arCol(p):PCOL[p.slot]);Wv.arena?withP(p.x,p.y,f):f()}
 
@@ -66,4 +66,4 @@ const ANZ=(()=>{
   if(!A){{const g=1+.35*FARB.muenz();circ(ctx,x+5,y-6,4.5*g,'#b08a1a');circ(ctx,x+5,y-6,3.4*g,'#ffd040')}txt(String(me.coins),x+13,y-10,8,'#ffd040');if(!T&&!BM.open&&Wv.phase==='break')txt('BAUEN [B]',x+w,y-9,6,me.coins>=TWD.arrow.c?'#f0d080':'#6a7a8a','right')}
   if(!T)L.forEach((e,i)=>{const X=x+w+22+i*28;rund(e[0],X,249,9,e[1],e[2],e[3],e[6]);if(A?KLAR3.tasten():Wv.phase!=='fight'||Wv.wave<3)txt(e[4],X,261,6,e[1]>=1?'#ffffff':'#8a9aa8','center','#02101c')});ctx.restore();
   if(LB&&!A){const u=(tick-LB.t)/75;if(u<0||u>=1)LB=null;else if(!me.down){ctx.save();ctx.globalAlpha=clamp((1-u)*3,0,1)*.95;txt(LB.s,(X0+x1)/2,227,8,LB.c,'center');ctx.restore()}}}
- return{passt,zeilen,zeile,ordne,dy,name,eigen,rund,knopf,kasten,liste,F3,lage:N,luft:()=>luft,tafel}})();
+ return{passt,zeilen,zeile,ordne,dy,nam,nh,name,eigen,rund,knopf,kasten,liste,F3,lage:N,luft:()=>luft,tafel}})();

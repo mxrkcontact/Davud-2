@@ -76,7 +76,7 @@ const KRI=(()=>{
  // 2D: liegende Steine mit den Helden nach Tiefe sortieren geht ueber V.prin (drawArena kennt nur seine Listen); darum hier als Aufsatz auf drawPickup
  const d0=drawPickup;drawPickup=function(k){if(k.k!=='kri')return d0(k);liegt(k.s)};
  const a0=drawArena;drawArena=function(){const V=Wv;if(!an()||A3D.on||!V.kl)return a0();const pk=V.pk;V.pk=pk.concat(V.kl.map(s=>({k:'kri',x:s.x,y:s.y,s})));try{a0()}finally{V.pk=pk}};
- const w0=drawWPlayer;drawWPlayer=function(p){w0(p);if(an()&&!A3D.on)kopf(p,p.x,p.y-50*lookC(p.ci,p.evo).scale*AH.BILD-(p.slot===mySlot()?25:17)+ANZ.dy(p))};
+ const w0=drawWPlayer;drawWPlayer=function(p){w0(p);if(an()&&!A3D.on)kopf(p,p.x,p.y-50*lookC(p.ci,p.evo).scale*AH.BILD-(p.slot===mySlot()?25:17)-ANZ.nh(p)+ANZ.dy(p))};
  // Kopfzeile: Steine neben den Zahlen; der Countdown gross darunter
  const h0=arenaHUD;arenaHUD=function(){h0();const V=Wv;if(!an()||V.phase==='over'&&V.pt>=0)return;if(V.phase==='over')return;stein(W/2-20,30,6);stein(W/2+20,30,6);
   if(V.kc&&V.phase==='fight'){const s=Math.ceil(V.kc.n/60),c=TCOL[V.kc.t],k=V.kc.n%60>48&&s<=5?1:0;ctx.save();ctx.fillStyle='rgba(2,16,28,.82)';ctx.fillRect(W/2-22,45,44,23);ctx.fillStyle=c;ctx.fillRect(W/2-22,66,44*V.kc.n/HALT,2);txt(String(s),W/2,48+(k?-1:0),16,k?'#ffffff':c,'center','#02101c');ctx.restore()}};

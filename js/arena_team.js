@@ -84,7 +84,7 @@ const MB=(()=>{const DAUER=78,GOLD='#ffd040';
  const blick=()=>{const V=Wv;return lupe()&&V.fh?{x:V.fh[0],y:V.fh[1],z:V.fh[2]}:null};
  const k0=arKO;arKO=function(v,k){if(Wv.phase==='over')return;Wv.fh=[r1(v.x),r1(v.y),r1(v.z||0)];k0(v,k)};
  const s0=stepArena;stepArena=function(){s0();const V=Wv;if(!V||!V.arena)return;const da=V.score.some((s,i)=>hat(i));V.matchball=da;if(NET.role==='guest'||!da)return;
-  V.ma=V.ma||[];V.score.forEach((s,i)=>{if(V.ma[i]||!hat(i))return;V.ma[i]=1;AU.ansage('MATCHBALL: '+(V.am==='ffa'?CHARS[V.P[i].ci].short:'TEAM '+TNM[i])+'!',farbe(i),1);ev({k:'sfx',s:'matchball'});ev({k:'shake',v:4})})};
+  V.ma=V.ma||[];V.score.forEach((s,i)=>{if(V.ma[i]||!hat(i))return;V.ma[i]=1;AU.ansage('MATCHBALL: '+(V.am==='ffa'?arName(V.P[i]):'TEAM '+TNM[i])+'!',farbe(i),1);ev({k:'sfx',s:'matchball'});ev({k:'shake',v:4})})};
  // Anzeige: Rahmen am Bildrand in der Farbe der Seite, leuchtender Punktestand, Schriftzug statt des Spielart-Namens
  function rand(c,a,d){ctx.save();for(const[x,y,w,h,gx,gy]of[[0,0,d,H,1,0],[W-d,0,d,H,-1,0],[0,H-d,W,d,0,-1]]){const g=ctx.createLinearGradient(gx<0?W:0,gy<0?H:0,gx<0?W-d:gx>0?d:0,gy<0?H-d:0);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(x,y,w,h)}ctx.restore()}
  function zeichne(){const V=Wv,L=V.score.map((s,i)=>i).filter(hat);if(!L.length)return;const p=.5+.5*Math.sin(tick*.14),ffa=V.am==='ffa',ich=mySlot();
@@ -93,6 +93,6 @@ const MB=(()=>{const DAUER=78,GOLD='#ffd040';
   ctx.fillStyle='#02101c';ctx.fillRect(W/2-27,30,54,11);txt('MATCHBALL',W/2,32,6,p>.4?GOLD:'#fff6d0','center')}
  function letzter(){const V=Wv,d=V.pt+DAUER,h=Math.min(1,d/10)*26;ctx.save();if(d<7){ctx.globalAlpha=.55*(1-d/7);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,h);ctx.fillRect(0,H-h,W,h);const w=V.win,c=w>=0?farbe(w):GOLD;ctx.globalAlpha=clamp((d-8)/10,0,1);
-  txt(SPIEL.schluss()||V.am==='kri'&&'KRISTALLE GEHALTEN!'||(V.am==='ctp'?'ENTSCHEIDENDER PUNKT!':'LETZTER TREFFER!'),W/2,H-19,16,GOLD,'center','#3a2a00');if(w>=0)txt(V.am==='ffa'?(w===mySlot()?'DU GEWINNST':CHARS[V.P[w].ci].name+' GEWINNT'):'TEAM '+TNM[w]+' GEWINNT',W/2,9,8,c,'center');ctx.restore()}
+  txt(SPIEL.schluss()||V.am==='kri'&&'KRISTALLE GEHALTEN!'||(V.am==='ctp'?'ENTSCHEIDENDER PUNKT!':'LETZTER TREFFER!'),W/2,H-19,16,GOLD,'center','#3a2a00');if(w>=0)txt(V.am==='ffa'?(w===mySlot()?'DU GEWINNST':arName(V.P[w])+' GEWINNT'):'TEAM '+TNM[w]+' GEWINNT',W/2,9,8,c,'center');ctx.restore()}
  const h0=arenaHUD;arenaHUD=function(){if(lupe())return letzter();h0();if(Wv.phase==='fight')zeichne()};
  return{schluss,blick,hat}})();

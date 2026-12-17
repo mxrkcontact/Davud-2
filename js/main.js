@@ -27,4 +27,5 @@ function frame(now){acc+=Math.min(100,now-last);last=now;
  while(acc>=DT){acc-=DT;try{step()}catch(e){console.error(e);RUNDE.fehler()}if(!PAUSE.steht())tick++;pressed.clear();mouse.click=false;mouse.moved=false}
  try{draw()}catch(e){console.error(e)}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+NAME.start();   // beim ersten Mal: Usernamen waehlen
 {const q=new URLSearchParams(location.search).get('raum');if(q)setTimeout(()=>joinRoom(q),300)}

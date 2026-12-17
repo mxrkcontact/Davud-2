@@ -41,7 +41,7 @@ const SCHLUSS=(()=>{
   const L=[{id:'d'+s,ci,x:0,z:6,a:B3D.blick(ci),art:'sieg',ring:PCOL[s],y:Math.max(0,1-t/13)**2*46},{id:'d'+v,ci:cv2,x:x2,z:-26,a:B3D.blick(cv2)+.35,art:'verloren',ring:PCOL[v]}];
   bild({welt:w,helden:L,kam:kam(Math.min(f,128/B3D.hoch('d'+s)),214)},()=>{weltBild(w,.6);const C=i=>(G.lc&&G.lc[i])||CHARS[G.F[i].ci];figur(cv2,W/2+150+OX*.3,214,-1,62,{alpha:.5,C:C(v)});SIEGER.zeichne({w,ci,C:C(s),x:W/2,y:214,gr:126,t})});
   ST.schleier('o',80,.8);ST.schleier('u',60,.8);const k=ease(clamp(t/14,0,1));ctx.save();ctx.globalAlpha=k;ctx.translate(W/2,38);ctx.scale(1.3-.3*k,1.3-.3*k);ST.gross(CHARS[ci].short+' SIEGT!',0,-18,24,ST.F.gold);ctx.restore();
-  const n=i=>mode==='local'?'SPIELER '+(i+1):NET.spect?'P'+(i+1):i===(mode==='guest'?1:0)?'DU':mode==='cpu'?'CPU':'GEGNER';ST.marke(n(s),W/2,51,{al:'center',c:PCOL[s],rand:PCOL[s]});
+  ST.marke(NAME.duell(s),W/2,51,{al:'center',c:PCOL[s],rand:PCOL[s]});
   ST.gross(G.wins[s]+' : '+G.wins[v],W/2,222,16,'#ffffff');if(S.da&&t>26){const p=B3D.punkt(0,B3D.hoch('d'+s)*.88+5,6);drawCrown(p.x,p.y+Math.sin(tick*.08)*1.5,1.3)}drawExit()}
  {const f0=drawFight;drawFight=function(){if(G&&G.phase==='over'){if(DG!==G){DG=G;DT=tick}B3D.vor(clamp(G.wd|0,0,3));if(duell())return drawDuellEnde()}else DG=null;f0()};
   const t0=touchOverlay;touchOverlay=function(){if(!duell()&&!(scene==='arena'&&ladeT===tick))t0()}}

@@ -255,7 +255,7 @@ function drawArena(){const V=Wv;ctx.save();if(shake>0)ctx.translate(rnd(-shake,s
  for(const p of parts){const q=pj(p.x,p.y);ctx.fillStyle=p.c;ctx.fillRect(q.x|0,q.y|0,Math.max(1,p.s*q.s),Math.max(1,p.s*q.s))}
  arFX();ctx.restore();arenaHUD()}
 const fmtT=f=>{const s=Math.ceil(f/60);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
-const arName=p=>p.slot===mySlot()?'DU':p.bot?CHARS[p.ci].short:'P'+(p.slot+1);
+const arName=p=>p.bot?CHARS[p.ci].short:NAME.von(p.slot);   // Menschen mit Usernamen, Bots mit ihrem Helden
 const arCol=p=>Wv.am==='ffa'?FFAC[p.slot]:TCOL[p.team];
 function arenaHUD(){const V=Wv,me=V.P[mySlot()];
  ANZ.tafel(W/2-66,17,132,24);
@@ -269,7 +269,7 @@ function arenaHUD(){const V=Wv,me=V.P[mySlot()];
  ctx.fillStyle='#6a5030';for(const c of V.cr)if(c.hp>0)ctx.fillRect(mx+c.x*sx-1,my+c.y*sy-1,2,2);ctx.fillStyle='#8a9aa0';for(const[x,y]of APIL)ctx.fillRect(mx+x*sx-1.5,my+y*sy-1.5,3,3);
  ctx.fillStyle='#3f9a58';for(const b of ABUSCH)ctx.fillRect(mx+b.x0*sx,my+b.y0*sy,(b.x1-b.x0)*sx,(b.y1-b.y0)*sy);for(const k of V.pk)if(k.k!=='busch')circ(ctx,mx+k.x*sx,my+k.y*sy,1.6,k.k==='egg'?'#e0b0ff':k.k==='kri'?KRI.C:k.c||'#ffd040');for(const q of V.prin)circ(ctx,mx+q.x*sx,my+q.y*sy,2,'#ffb0d8');
  for(const p of V.P)if(p&&!p.down&&!(p.invis>0&&me&&p.team!==me.team)){circ(ctx,mx+p.x*sx,my+p.y*sy,2.2,arCol(p));if(p===me){ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(mx+p.x*sx,my+p.y*sy,3.5,0,7);ctx.stroke()}}}
- V.feed.filter(KLAR3.frisch).forEach(([kc,ks,vc,vs],i)=>{const y=my+mh+4+i*11,K=V.P[ks],Vv=V.P[vs],b=(K?arName(K):'').length*6,c=(Vv?arName(Vv):'').length*6,x=W-4-c-4;ctx.fillStyle='rgba(2,16,28,.7)';ctx.fillRect(x-b-16,y-2,b+c+24,10);if(K)txt(arName(K),x-13,y,6,arCol(K),'right');poly(ctx,[{x:x-10,y:y},{x:x-4,y:y+3},{x:x-10,y:y+6}],'#fff');if(Vv)txt(arName(Vv),x,y,6,arCol(Vv))});
+ V.feed.filter(KLAR3.frisch).forEach(([kc,ks,vc,vs],i)=>{const y=my+mh+4+i*11,K=V.P[ks],Vv=V.P[vs],nk=K?NAME.kurz(arName(K),10):'',nv=Vv?NAME.kurz(arName(Vv),10):'',fb=p=>p===me?'#ffffff':arCol(p),b=nk.length*6,c=nv.length*6,x=W-4-c-4;ctx.fillStyle='rgba(2,16,28,.7)';ctx.fillRect(x-b-16,y-2,b+c+24,10);if(K)txt(nk,x-13,y,6,fb(K),'right');poly(ctx,[{x:x-10,y:y},{x:x-4,y:y+3},{x:x-10,y:y+6}],'#fff');if(Vv)txt(nv,x,y,6,fb(Vv))});
  if(me){if(!(me.down&&V.phase==='fight'))ANZ.kasten(me,arCol(me));
   if(me.item){const s=(me.item==='mortar'?'MOERSER':'BOGENTURM')+(TOUCH.on?' - ITEM':' [B]'),b=s.length*8+8;ctx.fillStyle='rgba(60,40,8,.85)';ctx.fillRect(W/2-b/2,208,b,13);txt(s,W/2,210,8,tick%40<28?'#ffd040':'#f0d080','center')}
   if(me.down&&V.phase==='fight')drawKO(V,me)}

@@ -473,12 +473,13 @@ const A3D=(()=>{
    for(const it of L)if(it.k==='waechter'&&it.e.da===1&&it.S.s){ctx.save();ctx.globalAlpha=it.al;WAECHTER.leiste(it.e,it.S.x,it.S.y-102*it.S.s);ctx.restore()}
    // Namen und segmentierte Lebensbalken ueber allen Koepfen, der eigene hervorgehoben
    const HL=L.filter(it=>it.k==='hero'),NK=it=>clamp(it.S.s,.8,1.25),NT=it=>it.S.y-(it.e.down?24:it.hh+12)*it.S.s;ANZ.F3.length=0;for(const it of HL)if(!it.e.down)ANZ.F3.push([it.S.x,it.S.y,12*it.S.s,it.hh*it.S.s]);
-   const NP=ANZ.ordne(HL.map(it=>({id:it.e.slot,x:it.S.x,y:NT(it)+6*NK(it),w:42*NK(it),h:(it.e===me?20:it.e.kr>0?24:9)*NK(it),me:it.e===me})));
-   for(const it of HL){const p=it.e,S=it.S,mine=p===me,c=arCol(p),k=NK(it),np=NP[p.slot],top=NT(it)+np.d;
+   const NP=ANZ.ordne(HL.map(it=>({id:it.e.slot,x:it.S.x,y:NT(it)+6*NK(it),w:Math.max(42,ANZ.nam(it.e).length*NAME.KG)*NK(it),h:((it.e===me?20:it.e.kr>0?24:9)+ANZ.nh(it.e))*NK(it),me:it.e===me})));
+   for(const it of HL){const p=it.e,S=it.S,mine=p===me,c=arCol(p),k=NK(it),np=NP[p.slot],top=NT(it)+np.d,nh=ANZ.nh(p);
     ctx.save();ctx.globalAlpha=it.al*(p.down?.6:1)*np.a;ctx.translate(S.x,top);ctx.scale(k,k);
     if(!p.down)hpBar(0,0,mine?36:28,mine?5:4,p,mine&&p.hp/p.maxhp<=.35?'#e03040':c,mine);if(mine&&!p.down)STEUER.striche(0,7.4,36,p,2.8);
-    if(p.kr>0)KRI.kopf(p,0,mine?-18:-9);SPIEL.kopf(p,0,mine?-18:-9);
-    if(p.sr>=3&&!p.down)AU.schild(AU.dx(p),-7,p.sr);if(MITTE.an(p))MITTE.zeichen(-AU.dx(p),-8);
+    if(nh&&!p.down)NAME.klein(ANZ.nam(p),0,mine?-16:-NAME.KH-.5);
+    if(p.kr>0)KRI.kopf(p,0,(mine?-18:-9)-nh);SPIEL.kopf(p,0,(mine?-18:-9)-nh);
+    if(p.sr>=3&&!p.down)AU.schild(AU.dx(p),-7-nh,p.sr);if(MITTE.an(p))MITTE.zeichen(-AU.dx(p),-8-nh);
     if(mine&&!p.down)txt(String(Math.ceil(Math.max(0,p.hp))),0,-9,6,p.hp/p.maxhp<=.35?'#ff9a8a':'#ffffff','center','#02101c');
     ctx.restore()}}
   finally{pj=pj0;withP=wp0}}
