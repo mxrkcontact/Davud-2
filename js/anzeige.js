@@ -55,7 +55,10 @@ const ANZ=(()=>{
  function hinter(x0,y0,x1,y1){const V=Wv,tr=(x,y,r,h)=>x+r>x0&&x-r<x1&&y>y0&&y-h<y1;if(V.arena&&A3D.on)return F3.some(f=>tr(f[0],f[1],f[2],f[3]));
   if(V.arena)return V.P.some(p=>{if(!p||p.gone||p.invis>0)return false;const q=pj(p.x,p.y);return tr(q.x,q.y,12*q.s,46*q.s)});
   return V.P.some(p=>p&&!p.gone&&tr(p.x,p.y,12,46))||V.M.some(m=>m.act!=='die'&&tr(m.x,m.y,MT[m.t].r*.8,MT[m.t].h))}
- function kasten(me,farbe){const A=Wv.arena,T=TOUCH.on,L=liste(me),n=L.length,w=118,x=T?184:A?146:158,y=251,x1=T?x+w+5:x+w+9+n*28,X0=x-38;
+ // Punktetafel im 3 gegen 3: schmal und durchsichtig, und fast weg, solange eine Figur dahinter steht
+ let tl=1,tlV=null;function tafel(x,y,w,h){if(tlV!==Wv){tlV=Wv;tl=1}tl=clamp(tl+clamp((hinter(x,y,x+w,y+h)?0:1)-tl,-.08,.05),0,1);ctx.fillStyle=`rgba(2,16,28,${.2+.38*tl})`;ctx.beginPath();ctx.moveTo(x+5,y);ctx.arcTo(x+w,y,x+w,y+h,5);ctx.arcTo(x+w,y+h,x,y+h,5);ctx.arcTo(x,y+h,x,y,5);ctx.arcTo(x,y,x+w,y,5);ctx.closePath();ctx.fill()}
+ function kasten(me,farbe){const A=Wv.arena,T=TOUCH.on;if(A&&T)return;                  // Handy im 3 gegen 3: Leben und Ladungen stehen schon ueber dem eigenen Kopf
+  const L=liste(me),n=L.length,w=118,x=T?192:A?128:158,y=251,x1=T?x+w+5:x+w+9+n*28,X0=x-(A?5:38);
   const z=hinter(X0,236,x1,268)?0:1;if(luV!==Wv){luV=Wv;luft=1}luft=clamp(luft+clamp(z-luft,-.09,.06),0,1);ctx.save();
   ctx.fillStyle=`rgba(2,16,28,${.16+.5*luft})`;ctx.beginPath();ctx.moveTo(X0+4,237);ctx.arcTo(x1,237,x1,268,4);ctx.arcTo(x1,268,X0,268,4);ctx.arcTo(X0,268,X0,237,4);ctx.arcTo(X0,237,x1,237,4);ctx.closePath();ctx.fill();ctx.globalAlpha=.62+.38*luft;
   ctx.fillStyle='#200';ctx.fillRect(x,y,w,8);ctx.fillStyle=me.hp/me.maxhp>.35?farbe:'#e03040';ctx.fillRect(x,y,w*clamp(me.hp/me.maxhp,0,1),8);zeile(Math.ceil(Math.max(0,me.hp))+(A?'':'/'+me.maxhp),x+w/2,y,w,'#ffffff');
@@ -63,4 +66,4 @@ const ANZ=(()=>{
   if(!A){{const g=1+.35*FARB.muenz();circ(ctx,x+5,y-6,4.5*g,'#b08a1a');circ(ctx,x+5,y-6,3.4*g,'#ffd040')}txt(String(me.coins),x+13,y-10,8,'#ffd040');if(!T&&!BM.open&&Wv.phase==='break')txt('BAUEN [B]',x+w,y-9,6,me.coins>=TWD.arrow.c?'#f0d080':'#6a7a8a','right')}
   if(!T)L.forEach((e,i)=>{const X=x+w+22+i*28;rund(e[0],X,249,9,e[1],e[2],e[3],e[6]);if(A?KLAR3.tasten():Wv.phase!=='fight'||Wv.wave<3)txt(e[4],X,261,6,e[1]>=1?'#ffffff':'#8a9aa8','center','#02101c')});ctx.restore();
   if(LB&&!A){const u=(tick-LB.t)/75;if(u<0||u>=1)LB=null;else if(!me.down){ctx.save();ctx.globalAlpha=clamp((1-u)*3,0,1)*.95;txt(LB.s,(X0+x1)/2,227,8,LB.c,'center');ctx.restore()}}}
- return{passt,zeilen,zeile,ordne,dy,name,eigen,rund,knopf,kasten,liste,F3,lage:N,luft:()=>luft}})();
+ return{passt,zeilen,zeile,ordne,dy,name,eigen,rund,knopf,kasten,liste,F3,lage:N,luft:()=>luft,tafel}})();

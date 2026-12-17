@@ -120,7 +120,11 @@ const K3D=(()=>{
   toView(v,ax,ay){return v===1?[ay,-ax]:v===-1?[-ay,ax]:[ax,ay]},
   // Kann dieses Geraet WebGL? (einmal pruefen)
   webgl(){if(K._gl===undefined){try{const c=document.createElement('canvas');K._gl=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){K._gl=false}}return K._gl},
-  // Grafik-Stufe: 0 = NIEDRIG, 1 = HOCH (lokal gespeichert, Handy startet auf NIEDRIG)
-  quality(){const v=store.get('k3dq');return v==='0'?0:v==='1'?1:(window.matchMedia&&matchMedia('(pointer:coarse)').matches?0:1)},
-  setQuality(v){store.set('k3dq',v?'1':'0')}};
+  // Grafik-Stufe: 0 = NIEDRIG, 1 = HOCH. Gespeichert: k3dq '0' oder '1' = fest gewaehlt, sonst AUTOMATISCH. k3da = was die Automatik fuer dieses Geraet gefunden hat (Handy startet auf NIEDRIG)
+  quality(){const v=store.get('k3dq');if(v==='0'||v==='1')return +v;const a=store.get('k3da');return a==='0'?0:a==='1'?1:(window.matchMedia&&matchMedia('(pointer:coarse)').matches?0:1)},
+  setQuality(v){store.set('k3dq',v?'1':'0')},
+  // Schalter im Menue: AUTOMATISCH -> NIEDRIG -> HOCH -> AUTOMATISCH
+  auto(){const v=store.get('k3dq');return v!=='0'&&v!=='1'},
+  grafikName(){return K.auto()?'AUTOMATISCH':K.quality()?'HOCH':'NIEDRIG'},
+  grafikWeiter(){const v=store.get('k3dq');store.set('k3dq',v==='0'?'1':v==='1'?'a':'0')}};
  K.use(0);return K})();

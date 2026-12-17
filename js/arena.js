@@ -258,7 +258,7 @@ const fmtT=f=>{const s=Math.ceil(f/60);return(s/60|0)+':'+String(s%60).padStart(
 const arName=p=>p.slot===mySlot()?'DU':p.bot?CHARS[p.ci].short:'P'+(p.slot+1);
 const arCol=p=>Wv.am==='ffa'?FFAC[p.slot]:TCOL[p.team];
 function arenaHUD(){const V=Wv,me=V.P[mySlot()];
- ctx.fillStyle='rgba(2,16,28,.82)';ctx.fillRect(W/2-78,17,156,26);ctx.strokeStyle='#b08a3a';ctx.strokeRect(W/2-77.5,17.5,155,25);
+ ANZ.tafel(W/2-66,17,132,24);
  txt(fmtT(V.timer),W/2,20,8,V.timer<1800?'#ff8080':'#f0d080','center');
  if(V.am!=='ffa'){txt(String(V.score[0]),W/2-46,20,16,TCOL[0],'center');txt(String(V.score[1]),W/2+46,20,16,TCOL[1],'center');
   if(V.am==='ctp')V.prin.forEach((q,t)=>q.st==='home'||txt(q.st==='home'?'SICHER':q.st==='carried'?'ENTFUEHRT!':'AM BODEN',t?W/2+44:W/2-44,46,8,q.st==='home'?'#7a9aaa':'#ffb0d8','center'))}

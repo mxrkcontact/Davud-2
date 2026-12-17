@@ -13,19 +13,19 @@
 // Testhilfe: ?v3test=0..3 (Welt = Karte) schaltet ein Bot-Match auf 3D, optional &v3team=1 (Team Rot).
 const A3D=(()=>{
  const SRC='https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';
- const PITCH=52*Math.PI/180,SP=Math.sin(PITCH),CP=Math.cos(PITCH),FOV=26,ZOOM=.89,BOT=-70,LIFT=.8,MAXQ=320;
+ const PITCH=52*Math.PI/180,SP=Math.sin(PITCH),CP=Math.cos(PITCH),FOV=26,ZOOM=1.03,BOT=-70,LIFT=.8,MAXQ=320;
  const KS=135/Math.tan(FOV*Math.PI/360),DIST=KS/ZOOM;   // KS/Abstand = Bildschirm-Einheiten je Welt-Einheit
  // ---------------------------------------------------------- AUSSEHEN: Farben, Licht und Material der 3D-Karten, alles hier. Reihenfolge der Welten: Atlantis, Aschenreich, Eiskrone, Totenwald
  const LOOK={
   // Boden hell und ruhig: a, b = die zwei leisen Plattenfarben, w = Waende (null = Weltfarbe). a gilt auch fuer den 2D-Boden (welten.js)
   boden:[{a:'#a9d3cd',b:'#a0cbc6',w:null},{a:'#ddb48f',b:'#d5ab86',w:'#5a382c'},{a:'#d3e6f2',b:'#c9dfed',w:'#4f86b4'},{a:'#b3cc84',b:'#aac47b',w:'#54402c'}],
   acc:['#5fe8ff','#ff7a20','#bfefff','#9ae04a'],            // Leuchtfarbe je Welt
-  sonne:['#e4f6ff','#ffd8b0','#f0f8ff','#e0f4d0'],          // Sonnenfarbe je Welt
+  sonne:['#fff4dc','#ffd0a0','#fff0e2','#f6f7c0'],          // Sonnenfarbe je Welt
   hell:[[.86,.86,.86,1.075],[.8,.8,.8,1]],                  // Bodenhelligkeit [Grafik NIEDRIG, HOCH][Welt], gleicht das Licht aus
   // COMIC-LOOK: Licht in drei klaren Stufen (Schatten, Mitte, Licht), kraeftige Farben, dunkle Konturen. Karten, Buesche, Kisten und Helden holen sich alles hier.
   licht:[[1.5,2.15],[1.4,2.3]],                              // [Grafik NIEDRIG, HOCH]: [Grundlicht, Sonne]
   stufen:[[-1,0],[.16,.36],[.6,1]],                         // ab diesem Winkel zur Sonne (Kosinus) gilt dieser Anteil des Sonnenlichts
-  schatten:['#d6ecf6','#f2dccb','#dde9f8','#e2ead2'],       // Farbe des Grundlichts je Welt, faerbt die Schattenseiten
+  schatten:['#bfe2f4','#e4c4cc','#c4d6f8','#c2d6cc'],       // Farbe des Grundlichts je Welt, faerbt die Schattenseiten
   tinte:'#0b0d18',                                          // Farbe aller Konturen
   // Material fuer JEDE beleuchtete Flaeche: LOOK.stoff() fuer Boden und Karte, LOOK.stoff({satt:1.3}) kraeftiger fuer Figuren und Gegenstaende. Alles andere sind uebliche Three.js-Angaben
   stoff(o={}){const{satt=1.04,...w}=o,m=new T.MeshToonMaterial({vertexColors:true,gradientMap:stufenBild(),...w});m.onBeforeCompile=q=>{q.uniforms.uSatt={value:satt};
@@ -40,7 +40,7 @@ const A3D=(()=>{
   saum(farbe,uW,z){const m=new T.MeshBasicMaterial({color:farbe,side:T.DoubleSide,fog:false});m.onBeforeCompile=o=>{o.uniforms.uW=uW;o.uniforms.uZ={value:z};o.vertexShader='uniform float uW;uniform float uZ;attribute vec3 gn;\n'+o.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=gn;')
     .replace('#include <project_vertex>','#include <project_vertex>\n{vec3 q=normalize(transformedNormal);vec2 r=length(q.xy)>.001?normalize(q.xy):vec2(0.);vec4 m=mvPosition;m.xy+=r*uW;m.z-=uZ;gl_Position=projectionMatrix*m;}')};m.customProgramCacheKey=()=>'saum';return m},
   // Licht der Karte einstellen: wd Welt, q Grafikstufe
-  beleuchte(wd,q){const[g,s]=this.licht[q?1:0];hemi.color.set(this.schatten[wd]);hemi.intensity=g;sun.color.set(this.sonne[wd]);sun.intensity=s}};
+  beleuchte(wd,q,u=0){const[g,s]=this.licht[q?1:0];hemi.color.set(this.schatten[wd]);hemi.intensity=g*(1-.42*u);sun.color.set(this.sonne[wd]);sun.intensity=s*(1-.62*u)}};
  let tusch=null,stufB=null,koP=null,koK='';   // koP/koK: Kontur der Kisten und Mauern und fuer welchen Zustand sie gilt
  // Treppe von dunkel nach hell als winziges Bild, ohne Glaettung: das macht die harten Stufen
  function stufenBild(){if(stufB)return stufB;const n=64,d=new Uint8Array(n);for(let i=0;i<n;i++){const c=(i+.5)/n*2-1;for(const[ab,v]of LOOK.stufen)if(c>=ab)d[i]=Math.round(v*255)}
@@ -266,7 +266,14 @@ const A3D=(()=>{
   if(tex){tex.dispose();tex=null;texKey=''}wsig=psig='';camInit=false;HDG.clear();E=null;lastT=0;if(R)R.renderLists.dispose()}
  function hook(){if(hooked||typeof draw!=='function')return;hooked=true;const d0=draw;draw=function(){if((A.on||ld)&&!(scene==='arena'&&Wv&&Wv.v3))release();else if(scene==='select'&&typeof sel!=='undefined'&&sel&&sel.gm==='arena'&&sel.v3)vorab();return d0()}}
  // WebGL-Canvas exakt unter den Spiel-Canvas legen
- function layout(q){const r=cv.getBoundingClientRect(),pr=q?Math.min(2,window.devicePixelRatio||1):1,k=r.left+','+r.top+','+r.width+','+r.height+','+pr+','+CW;if(k===lkey||r.width<2)return;lkey=k;
+ // Grafik AUTOMATISCH: ruckelt es, wird das 3D-Bild in kleinen Schritten groeber (PRF, sofort, ohne Neuaufbau). Reicht das nicht, startet die naechste Runde auf NIEDRIG.
+ // Laeuft NIEDRIG eine ganze Runde lang spielend leicht, probiert die naechste Runde HOCH, aber nur, solange das nicht schon einmal zu viel war (k3db)
+ const PRF=[1,.82,.66,.52];let aS=0,aN=0,aT=0,aL=0,aG=0,aV=null;
+ function wache(V,q,dt){if(V!==aV){aV=V;aN=aT=aL=aG=0}if(!K3D.auto()||V.phase!=='fight'||document.hidden){aN=aT=0;return}if(dt>=100)return;aN++;aT+=dt;if(aN<90)return;const m=aT/aN;aN=aT=0;
+  if(m>21.5){aG=0;if(++aL<2)return;aL=0;if(aS<3)aS++;else if(q){store.set('k3da','0');store.set('k3db','1')}}
+  else{aL=0;if(!q&&!aS&&m<17.6&&A.ms<5&&++aG===12&&store.get('k3db')!=='1')store.set('k3da','1')}}
+ A.stufe=()=>aS;
+ function layout(q){const r=cv.getBoundingClientRect(),pr=(q?Math.min(2,window.devicePixelRatio||1):1)*(K3D.auto()?PRF[aS]:1),k=r.left+','+r.top+','+r.width+','+r.height+','+pr+','+CW;if(k===lkey||r.width<2)return;lkey=k;
   const s=gl.style;s.left=r.left+'px';s.top=r.top+'px';s.width=r.width+'px';s.height=r.height+'px';R.setPixelRatio(pr);R.setSize(r.width,r.height,false);cam3.aspect=CW/H;cam3.updateProjectionMatrix()}
 
  // ---------------------------------------------------------- WELT (einmal je Karte/Welt/Grafik-Stufe)
@@ -299,7 +306,7 @@ const A3D=(()=>{
   yield;
   if(q){yield* bodenDetail(B,G,wd,TC,TW,TR,rng);yield}
   // Besonderheit der Karte (Eis, Wasser, Baender ...): karten_bild.js
-  const KT={T,LOOK,A3:A,mkB,quad,side,box,prism,oval,ring,an,mesh,colL,mul,mixc,wa,hg,hs,YS,LV,HE,q,wd,TC,WC,WD,TR,AC,decM};KBILD.boden(KT,B,G,D);yield;
+  const KT={T,LOOK,A3:A,mkB,quad,side,box,prism,oval,ring,an,mesh,colL,mul,mixc,wa,hg,hs,YS,LV,HE,q,wd,TC,WC,WD,TR,AC,decM,LB,leb};KBILD.boden(KT,B,G,D);yield;KLOOK.boden(KT,B,G,D,V);yield;
   // Niedrige Bruestung rund um die Insel, Eckpfosten
   const RT=6,RH=6,RC=mul(WC,1.1);
   for(let cx=0;cx<nx;cx++)for(const[cy,za,zb]of[[0,-RT,0],[ny-1,WZ,WZ+RT]]){const h=M.lv[cy*nx+cx]*LV;box(B,cx*CX,(cx+1)*CX,h-3,h+RH,za,zb,RC,WC)}
@@ -307,13 +314,14 @@ const A3D=(()=>{
   for(const[cx,cy,x,z]of[[0,0,-RT,-RT],[nx-1,0,WX+RT,-RT],[0,ny-1,-RT,WZ+RT],[nx-1,ny-1,WX+RT,WZ+RT]]){const h=M.lv[cy*nx+cx]*LV;box(B,x-8,x+8,BOT,h+20,z-8,z+8,WC,WC,ABY);box(B,x-9.5,x+9.5,h+20,h+24,z-9.5,z+9.5,TR,TR);prism(G,x,z,h+24,h+34,4,0,4,AC,mixc(AC,[1,1,1],.5),.785)}
   yield;
   // Boden-Zeichen: Basen, FFA-Startpunkte, Heimplaetze der Prinzessinnen, Ei-Plaetze
-  if(V.am!=='ffa')M.base.forEach((b,t)=>{const c=colL(TCOL[t]);ring(D,b.x,b.y,0,56,c,.16,36);ring(D,b.x,b.y,53.5,56,c,.95,36);ring(D,b.x,b.y,39,40.2,c,.8,36)});
+  if(V.am!=='ffa')M.base.forEach((b,t)=>{const c=colL(TCOL[t]);ring(D,b.x,b.y,0,56,c,.1,36);ring(D,b.x,b.y,54.4,56,c,.5,36)});
   else M.ffa.forEach(([x,y],i)=>{const c=colL(FFAC[i]);ring(D,x,y,16.5,18.5,c,.9,24);ring(D,x,y,0,16.5,c,.12,24)});
   if(V.am==='ctp')M.prin.forEach(([x,y])=>{const c=colL('#ffb0d8');ring(D,x,y,0,14,c,.14,20);ring(D,x,y,13,14.6,c,.9,20)});
   if(REGEL.ei)for(const[x,y]of M.eggs){const c=colL('#b060ff');ring(D,x,y,0,15,c,.14,24);ring(D,x,y,15,17,c,.85,24);ring(D,x,y,22,22.8,TR,.6,24)}
   if(q&&!KBILD.eigen(K3D.idx(M.w/2+64,M.h/2))){ring(D,M.w/2,M.h/2,64,66,TR,.4,40);ring(D,M.w/2,M.h/2,70,70.8,TR,.3,40)}
   // Umgebung im Abgrund mit bewegten Teilen (LB) und Nebel (DU)
   yield* umland(B,G,LB,DU,wd,q,rng,{ABY,AC,WC,WD,TR});yield;
+  KLOOK.fertig(KT,B);yield;
   // Grund des Abgrunds
   const g=new T.Group(),lam=LOOK.stoff(),bas=new T.MeshBasicMaterial({vertexColors:true}),aby=new T.MeshBasicMaterial({color:new T.Color(ABY[0],ABY[1],ABY[2])});
   const mB=mesh(B,lam);yield;const mG=mesh(G,bas),mD=mesh(D,decM),pl=new T.Mesh(new T.PlaneGeometry(9000,9000),aby);pl.rotation.x=-Math.PI/2;pl.position.set(WX/2,BOT,WZ/2);
@@ -345,20 +353,20 @@ const A3D=(()=>{
   if(s!==psig){psig=s;buildProps(V,q)}
   if(wgrp&&wgrp.userData.bu)BUSCH.licht(wgrp.userData.bu,me);
   if(wgrp&&wgrp.userData.kb)KBILD.lebe(wgrp.userData.kb,V,me);
-  decM.opacity=.86+.14*Math.sin(tick*.08);
+  {const u=KLOOK.drama(V);if(u!==drA){drA=u;LOOK.beleuchte(clamp(V.world|0,0,3),q,u);}}
   // Zielkegel vor dem eigenen Helden
   const Z=zk=STEUER.kegel();cone.visible=!!Z;if(!Z)return;   // nur beim Zielen: Reichweite und Form der Attacke
   const{NA,FR}=cone.userData,mz=gz(me),frei=Z.R>0;let o=0;
   for(let j=0;j<FR.length;j++)for(let i=0;i<=NA;i++){const[x,y]=STEUER.punkt(Z,i/NA,FR[j]);coneP[o++]=x;coneP[o++]=(frei?hg(x,y):Math.max(mz-LV*.6,hg(x,y)))+1.2;coneP[o++]=y*YS}
   cone.geometry.attributes.position.needsUpdate=true;cone.material.color.set(Z.c)}
- let zk=null;   // laufende Zielform
+ let zk=null,drA=0;   // laufende Zielform, Licht bei Ultimates
 
  // ---------------------------------------------------------- KAMERA
  // Blickrichtung: K3D.view liefert 1 Blau (schaut nach +x), -1 Rot (nach -x), 0 FFA. R = Bild-rechts, T = zur Kamera hin (Welt-X/Z).
  // m0/m1 = Abstand zum Kartenrand quer zum Bild bzw. davor/dahinter
  function setView(v){vw=v;[RX,RZ]=K3D.toWorld(v,1,0);[TX,TZ]=K3D.toWorld(v,0,1)}
  function camUpd(me,dt){const M=K3D.M;me=KAM.zug(MB.blick()||STEUER.blick(me));let tx=M.w/2,ty=M.h/2,tz=0;
-  if(me&&isFinite(me.x+me.y)){const ax=TX>0?[120,105]:TX<0?[105,120]:[170,170],ay=TZ?[96,84]:[136,136];tx=clamp(me.x-TX*17,ax[0],M.w-ax[1]);ty=clamp(me.y-TZ*14,ay[0],M.h-ay[1]);tz=gz(me)||0}
+  if(me&&isFinite(me.x+me.y)){const ax=TX>0?[120,116]:TX<0?[116,120]:[190,190],ay=TZ?[112,106]:[128,128];tx=clamp(me.x-TX*30,ax[0],M.w-ax[1]);ty=clamp(me.y-TZ*22,ay[0],M.h-ay[1]);tz=gz(me)||0}
   let k=camInit?1-Math.exp(-dt*.0077):1;if(Math.abs(tx-fcx)+Math.abs(ty-fcy)>460)k=1;fcx+=(tx-fcx)*k;fcy+=(ty-fcy)*k;fcz+=(tz-fcz)*(k===1?1:k*.6);camInit=true;
   let sx=0,sy=0;if(shake>0){sx=rnd(-shake,shake);sy=rnd(-shake,shake)*.7}
   const fx=fcx+sx,fy=fcz+sy,fz=fcy*YS;D=DIST/KAM.zoom();cam3.position.set(fx+TX*D*CP,fy+D*SP,fz+TZ*D*CP);cam3.lookAt(fx,fy,fz);cam3.updateMatrixWorld(true);E=cam3.matrixWorldInverse.elements;
@@ -471,14 +479,14 @@ const A3D=(()=>{
     if(!p.down)hpBar(0,0,mine?36:28,mine?5:4,p,mine&&p.hp/p.maxhp<=.35?'#e03040':c,mine);if(mine&&!p.down)STEUER.striche(0,7.4,36,p,2.8);
     if(p.kr>0)KRI.kopf(p,0,mine?-18:-9);SPIEL.kopf(p,0,mine?-18:-9);
     if(p.sr>=3&&!p.down)AU.schild(AU.dx(p),-7,p.sr);if(MITTE.an(p))MITTE.zeichen(-AU.dx(p),-8);
-    if(mine&&!p.down){const b=Math.sin(tick*.15)*1.5;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-4,-9+b);ctx.lineTo(4,-9+b);ctx.lineTo(0,-4+b);ctx.closePath();ctx.fill()}
+    if(mine&&!p.down)txt(String(Math.ceil(Math.max(0,p.hp))),0,-9,6,p.hp/p.maxhp<=.35?'#ff9a8a':'#ffffff','center','#02101c');
     ctx.restore()}}
   finally{pj=pj0;withP=wp0}}
 
  // ---------------------------------------------------------- EIN 3D-BILD
  // probe = Probelauf waehrend des Ladens: alles wird gerechnet und hochgeladen, aber nichts gezeigt
  function frame3(V,probe){const t0=performance.now(),dt=lastT?Math.min(100,t0-lastT):16.7;lastT=t0;
-  const q=rq;
+  const q=rq;if(!probe)wache(V,q,dt);
   layout(q);const ms=mySlot(),me=V.P[ms];setView(K3D.view(V,ms));camUpd(me,dt);dyn(V,q,me);belebe();
   const t1=performance.now(),L=collect(V,me),L2=L.filter(i=>!i.fig);pack(L2);atlas(L2);fill(L2);const t2=performance.now();
   const hd=typeof HD!=='undefined'&&HD.on,tk=cv.width+'x'+cv.height+(hd?'h':'p');
@@ -489,7 +497,7 @@ const A3D=(()=>{
   overlay(V,me,L);
   if(probe)return;
   if(!A.on){A.on=true;not2=false;gl.style.display='block';cv.style.zIndex='1'}
-  arenaHUD();const t4=performance.now(),PR=A.prof;PR[0]+=(t1-t0-PR[0])*.05;PR[1]+=(t2-t1-PR[1])*.05;PR[2]+=(t3-t2-PR[2])*.05;PR[3]+=(t4-t3-PR[3])*.05;A.ms+=(t4-t0-A.ms)*.05;A.dt+=(dt-A.dt)*.05}
+  KLOOK.rand(clamp(V.world|0,0,3));arenaHUD();const t4=performance.now(),PR=A.prof;PR[0]+=(t1-t0-PR[0])*.05;PR[1]+=(t2-t1-PR[1])*.05;PR[2]+=(t3-t2-PR[2])*.05;PR[3]+=(t4-t3-PR[3])*.05;A.ms+=(t4-t0-A.ms)*.05;A.dt+=(dt-A.dt)*.05}
  A.info=()=>R?{ms:+A.ms.toFixed(2),dt:+A.dt.toFixed(2),prof:A.prof.map(v=>+v.toFixed(2)),calls:R.info.render.calls,tris:R.info.render.triangles,geo:R.info.memory.geometries,tex:R.info.memory.textures,q:rq}:null;
 
  // ---------------------------------------------------------- AUFBAU IN STUECKEN UND LADEBILD
@@ -540,7 +548,8 @@ const A3D=(()=>{
    if(rp<0&&h(x,y+1)<l){c.fillStyle=P.wd;c.fillRect(x*6,y*6+4,6,2)}if(rp<0&&h(x,y-1)<l){c.fillStyle=shade(P.w,.2);c.fillRect(x*6,y*6,6,1)}}
   return gr}
  // Einen Schritt weiterbauen. true = fertig, das naechste Bild darf gezeigt werden
- function laden(V){const q=K3D.quality(),now=performance.now();if(!ld||ld.V!==V||ld.q!==q)ld={V,q,u:0,w:0,g:null,ok:false,t0:now,z:0,zl:now};hook();if(ld.ok)return true;
+ let gV=null,gQ=0;const guete=V=>{if(V!==gV||!K3D.auto()){gV=V;gQ=K3D.quality()}return gQ};   // die Automatik stellt nie mitten in der Runde um
+ function laden(V){const q=guete(V),now=performance.now();if(!ld||ld.V!==V||ld.q!==q)ld={V,q,u:0,w:0,g:null,ok:false,t0:now,z:0,zl:now};hook();if(ld.ok)return true;
   ld.z+=Math.min(100,now-ld.zl);ld.zl=now;   // nur gezeigte Zeit zaehlt: ein verdeckter Tab verbraucht die Geduld nicht
   if(NET.role==='none'&&ld.z>GEDULD){console.warn('3D: Aufbau dauert zu lange, 2D-Bild');if(T){kill();spaet=true}ld=null;st=-1;A.ok=false;return false}
   if(st===1){ld.u=Math.max(ld.u,.1*(1-Math.exp(-(now-ld.t0)/1500)));return false}
@@ -552,7 +561,7 @@ const A3D=(()=>{
   if(st===0)A.preload();if(spaet&&V.phase==='intro'&&V.pt<5){spaet=false;st=2;A.ok=true}
   if(st===-1||verl){if(A.on||ld)release();return draw2D()}   // ohne WebGL still im 2D-Bild weiter
   try{
-   if(A.on&&wsig===sig(V,K3D.quality())&&rq===K3D.quality())return frame3(V);
+   if(A.on&&wsig===sig(V,guete(V))&&rq===guete(V))return frame3(V);
    if(A.on){release()}
    const fertig=laden(V);if(st===-1)return drawArena();
    // Online wartet niemand: laeuft der Kampf schon, spielt man im 2D-Bild, bis der Aufbau fertig ist. Das dreht die Steuerung,
