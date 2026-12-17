@@ -42,6 +42,7 @@ const FX3B=(()=>{
    else if(uT<3.5){float t=fract(w/6.2832*3.+r*1.7-uK*3.),b=step(t,.34*(1.-r*.6))*step(.12,r);a=b*(1.-r)*1.5;c=t<.1?c1:c0;}   // Windspirale
    else if(uT<4.5){float R=.62+.3*n(vec2(cos(w),sin(w))*2.6+uK*0.);a=step(r,R*uK);c=r>R*uK-.07?c0*.35:c0;if(length(vP-vec2(-.15,.2))<.16)c=mix(c0,c1,.6);}   // Pfuetze
    else if(uT<5.5){float s=n(vP*3.+uK*4.)+.5*n(vP*7.-uK*5.);a=(.34+.22*step(.8,s))*smoothstep(1.,.93,r);c=c0;if(r>.955){a=.9;c=c1;}}   // Sturmschatten
+   else if(uT>6.5){a=.2;if(r<uK)a=.4;if(r>.955)a=.95;}   // Warnkreis: fuellt sich bis zum Einschlag, rot vom Gegner, blau vom eigenen Team
    else{float b=abs(r-uK);a=step(b,.05*(1.-uK)+.015);c=c1;if(b>.03*(1.-uK)+.006)c=c0;}   // einfacher Ring
    a*=uA;if(a<.01)discard;gl_FragColor=vec4(c,a);
    #include <colorspace_fragment>
@@ -51,7 +52,7 @@ const FX3B=(()=>{
   HF=`uniform float uK;uniform float uA;uniform vec3 c0;uniform vec3 c1;varying vec2 vU;void main(){float v=vU.y,t=fract(vU.x*2.+v*2.1-uK*3.6),u=fract(vU.x*3.-v*1.3-uK*2.7+.4);float b=step(t,.5),e=step(u,.2);if(b+e<.5||v>.97)discard;vec3 c=t<.05||t>.45&&t<.5?vec3(.05,.1,.16):t<.2?c1:c0;if(b<.5)c=c1;if(!gl_FrontFacing)c*=.62;float a=uA*(b>.5?.92:.7)*smoothstep(1.,.86,v+.1*step(.5,t));if(a<.03)discard;gl_FragColor=vec4(c,a);
    #include <colorspace_fragment>
   }`;
- let N=null,T=null,sc=null,lt=-1;const FL=[],LEB=new Map(),ENDE={},ND=12,NW=5,NFL=170,BI=[],HO=[];let nb=0,nh=0;
+ let N=null,T=null,sc=null,lt=-1;const FL=[],LEB=new Map(),ENDE={},ND=20,NW=5,NFL=170,BI=[],HO=[];let nb=0,nh=0;
  function netze(T3,s,q){if(N)weg();T=T3;sc=s;N={F:{},B:[],H:[]};const mat=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,vertexColors:true});
   for(const k in FM){const F=FM[k];B={p:[],c:[],w:[],m:null};F.f(q);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(B.p,3));g.setAttribute('color',new T.Float32BufferAttribute(B.c,3));g.setAttribute('wei',new T.Float32BufferAttribute(B.w,1));B=null;
    const o=new T.InstancedMesh(g,mat,F.n);o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.setColorAt(0,new T.Color());o.count=0;o.visible=false;o.renderOrder=k==='stabh'?3.9:k==='stab'?4:2.1;sc.add(o);N.F[k]={o,L:F.L=F.L||[],max:F.n}}
@@ -65,6 +66,8 @@ const FX3B=(()=>{
  const zeig=(k,x,y,z,Y,X,sx,sy,sz,c)=>{const L=FM[k].L=FM[k].L||[];if(L.length<FM[k].n)L.push([x,y,z,Y,X,sx,sy,sz,c])};
  // Zeichen am Boden: art 0 Siegel, 1 Wurzeln, 2 Risse, 3 Wind, 4 Pfuetze, 5 Sturm, 6 Ring
  const mal=(art,x,y,z,r,k,a,c0,c1,w=0)=>{if(BI.length<ND&&a>.01)BI.push([art,x,y,z,r,k,a,c0,c1,w])};
+ // Warnkreis wie auf der alten Tafel: rot = Gegner, blau = eigenes Team. u = 0..1 bis zum Einschlag
+ const feind=p=>{const ich=Wv.P[mySlot()],o=Wv.P[p.o];return!ich||!o||!arFriend(ich,o)},warnt=(p,x,y,z,r,u)=>{const c=feind(p)?'#ff3048':'#49b4ff';mal(7,x,y,z,r,kl(u,0,1),1,c,c)};
  const hose=(x,y,z,r,h,k,a,c0,c1)=>{if(HO.length<NW&&a>.01)HO.push([x,y,z,r,h,k,a,c0,c1])};
  // Lebt von allein: g Schwerkraft, d Bremse, l Dauer, s Groesse, w Drehung je Schritt, boden = bleibt liegen, richt = zeigt in Flugrichtung
  const flocke=(k,x,y,z,o)=>{if(FL.length>=NFL)FL.shift();FL.push(Object.assign({k,x,y,z,vx:0,vy:0,vz:0,g:.1,d:.97,l:30,s:3,c:'#ffffff',a:rn(0,6),b:rn(0,6),w:rn(-.2,.2),t:0,sy:1,sx:1},o))};
@@ -123,8 +126,8 @@ const FX3B=(()=>{
  WEG.a_feder=true;PROJ.a_feder=(p,f,g,z)=>{const v=richt(p),y=hoehe(p,g)+16,a=p.age*.35,e=kl(p.age/3,.3,1);hier(p,f,p.x,y,z);zeig('feder',p.x-v[0]*3,y,z-v[2]*3,v,[-v[2]*Math.cos(a),Math.sin(a),v[0]*Math.cos(a)],19*e,17*e,19*e,GOLDH);zeig('stab',p.x-v[0]*26*e,y,z-v[2]*26*e,v,[0,1,0],1.5,18*e,1.5,WEI);zeig('stabh',p.x-v[0]*30*e,y,z-v[2]*30*e,v,[0,1,0],1.7,22*e,1.7,GOLD);if(f.m!==tick){f.m=tick;if(tick%4===0)spane(p.x-v[0]*12,y,z-v[2]*12,1,[WEI,GOLD],.5,{h:.5})}};
  ENDE.a_feder=e=>{stern(e.x,e.y,e.z,12,GOLD,7);federn(e.x,e.y,e.z,2,1.1,{s:4,l:36})};
  // Heiliges Siegel: zeichnet sich, dann bricht Licht heraus. col 1 = brennt weiter, sonst zweiter Blitz bei Bild 56
- WEG.a_siegel=true;PROJ.a_siegel=(p,f,g,z)=>{const k=p.age,br=p.col===1,r=p.r;hier(p,f,p.x,g,z);const en=br?150:72,a=k<22?.95:kl((en-k)/16,0,1);
-  mal(0,p.x,g+1.4,z,r+2,k<22?.15+.85*kl(k/20,0,1):1,a,br?'#ff9a2a':GOLD,WEI,k*(k<22?.05:.012));if(k<22)mal(6,p.x,g+1.7,z,r+2,1-k/22*.98,.8,GOLD,WEI);
+ WEG.a_siegel=true;PROJ.a_siegel=(p,f,g,z)=>{const k=p.age,br=p.col===1,r=p.r;hier(p,f,p.x,g,z);if(k<22)warnt(p,p.x,g+1.2,z,r,k/22);const en=br?150:72,a=k<22?.95:kl((en-k)/16,0,1);
+  mal(0,p.x,g+1.4,z,r+2,k<22?.15+.85*kl(k/20,0,1):1,a,br?'#ff9a2a':GOLD,WEI,k*(k<22?.05:.012));
   // Vier Lichtschwerter steigen rund um das Siegel auf
   const h=k<22?kl((k-8)/14,0,1)*.5:kl(1.4-(k-22)/(br?100:40),0,1);if(h>.02)for(let i=0;i<6;i++){const w=i*1.0472+k*.03,x=p.x+Math.cos(w)*r*.8,q=z+Math.sin(w)*r*.8;zeig('kristall',x,g+6+h*13,q,[0,1,0],[Math.cos(w),0,Math.sin(w)],8*h+1,15*h+2,8*h+1,i%2?GOLD:GOLDH)}
   if(f.m===tick)return;f.m=tick;if(k<22&&tick%2===0){const w=rn(0,TAU);spane(p.x+Math.cos(w)*r*.9,g+3,z+Math.sin(w)*r*.9,1,[WEI,GOLDH,GOLD],.5,{h:2.6})}
@@ -132,8 +135,45 @@ const FX3B=(()=>{
   if(!f.a&&k>=22&&k<30){f.a=1;licht(26,110)}if(!br&&!f.b&&k>=56&&k<62){f.b=1;licht(20,84)}
   if(br&&k>24&&k<142&&tick%3===0){const w=rn(0,TAU),q=Math.sqrt(rn(0,1))*r*.85;flocke('kristall',p.x+Math.cos(w)*q,g+2,z+Math.sin(w)*q,{vy:rn(.7,1.3),g:0,d:1,l:20,s:rn(3,5.4),c:rn(0,1)<.5?'#ff9a2a':GOLDH,richt:1,auf:1})}};
  // Urteil des Himmels: erst ein duenner Strahl und das Siegel, dann faellt ein Lichtspeer mit einer Saeule
- WEG.u_licht=true;PROJ.u_licht=(p,f,g,z)=>{const k=p.age,r=p.r;if(k<=0)return;hier(p,f,p.x,g,z);const a=k<26?1:kl((46-k)/12,0,1);mal(0,p.x,g+1.4,z,r+1,k<26?.2+.8*kl(k/22,0,1):1,a,GOLD,WEI,k*.06);
-  if(k<26){mal(6,p.x,g+1.7,z,r+1,1-k/26*.98,.85,GOLD,WEI);const b=.5+k*.03;zeig('stab',p.x,g+1,z,[0,1,0],[1,0,0],b,150,b,WEI);zeig('stabh',p.x,g+1,z,[0,1,0],[1,0,0],b*1.5,150,b*1.5,GOLD)}
+ WEG.u_licht=true;PROJ.u_licht=(p,f,g,z)=>{const k=p.age,r=p.r;if(k<=0)return;hier(p,f,p.x,g,z);if(k<26)warnt(p,p.x,g+1.2,z,r,k/26);const a=k<26?1:kl((46-k)/12,0,1);mal(0,p.x,g+1.4,z,r+1,k<26?.2+.8*kl(k/22,0,1):1,a,GOLD,WEI,k*.06);
+  if(k<26){const b=.5+k*.03;zeig('stab',p.x,g+1,z,[0,1,0],[1,0,0],b,150,b,WEI);zeig('stabh',p.x,g+1,z,[0,1,0],[1,0,0],b*1.5,150,b*1.5,GOLD)}
   if(k>=19){const u=kl((k-19)/7,0,1),y=g+(1-u*u)*190+22,w=kl((46-k)/8,0,1);zeig('kristall',p.x,y,z,[0,-1,0],[1,0,0],26*w,34,26*w,GOLDH);for(const s of[-1,1]){zeig('feder',p.x+s*7*w,y+14,z,[s*.75,.66,0],[0,0,1],17*w,20*w,17*w,WEI);zeig('feder',p.x+s*6*w,y+9,z,[s*.95,.3,0],[0,0,1],14*w,16*w,14*w,GOLDH)}}
   if(f.m===tick)return;f.m=tick;if(!f.a&&k>=26&&k<34){f.a=1;bogen(2,p.x,g,z,{w:3.1416,r0:r*.85,r1:r*.6,h:0,st:170,l:22,c:GOLD});bogen(1,p.x,g+1.5,z,{w:3.1416,r0:5,r1:r*1.5,l:18,c:GOLD,c2:'#ff9a2a'});stern(p.x,g+10,z,36,GOLD,10);federn(p.x,g+12,z,6,2.8,{vy:2.6,l:70});spane(p.x,g+6,z,14,[WEI,GOLDH,GOLD],4);brocken(p.x,g+3,z,6,STEIN(),1.7)}};
+
+ // ============================================================ 8 VOLTAR: Strom. Gezackte Blitze, Kugelblitz, Gewitter. Blau mit weissem Kern
+ const BLI='#37a6ff',BLIH='#bfeaff',BLID='#0c2a66',funk=(x,y,z,n,v=2.6)=>spane(x,y,z,n,[WEI,BLIH,BLI,'#ffe680'],v,{h:.8}),
+  knall=(x,y,z,r,g)=>{stern(x,y,z,r,BLI,9);bogen(1,x,g+1.4,z,{w:3.1416,r0:r*.2,r1:r*1.05,l:14,c:BLI,c2:WEI});funk(x,y,z,12,3.4);for(let i=0;i<4;i++){const a=i*1.57+rn(0,1.5);f8.push({x,y,z,X:x+Math.cos(a)*r*rn(.8,1.15),Y:g+2,Z:z+Math.sin(a)*r*rn(.8,1.15),t:tick,l:9,b:1.5,s:i})}},f8=[];
+ // Kurze Blitze, die einige Bilder stehen bleiben
+ FX3.TEIL.unshift({netze(){f8.length=0},je(){for(let i=f8.length-1;i>=0;i--){const b=f8[i],u=(tick-b.t)/b.l;if(u>=1||u<0){f8.splice(i,1);continue}blitz([b.x,b.y,b.z],[b.X,b.Y,b.Z],b.b*(1-u*.8),b.w||5,BLI,b.n||5,b.s)}}});
+ HELD[8]=(p,s,S,art,o)=>{const g=o.y,k=p.at,m=p.mv,c=Math.cos(o.a),d=Math.sin(o.a),F=s.faust,U=s.spule;if(!F)return;const wach=art==='light'||art==='special'||art==='ult'||art==='sieg';
+  // Es funkt zwischen den Spulen auf dem Ruecken
+  if(U&&!p.down&&(wach?tick%6===0:tick%46<2))f8.push({x:U[0][0],y:U[0][1],z:U[0][2],X:U[1][0],Y:U[1][1],Z:U[1][2],t:tick,l:wach?6:8,b:.75,w:3.4,n:5,s:tick});
+  if(art==='light'&&m){const h=S.nr%2?F[0]:F[1];if(k<m.s&&tick%2===0)funk(h[0],h[1],h[2],1,1.4);if(einmal(S,'sl',k>=m.s+1)){stern(h[0]+c*6,h[1],h[2]+d*6,20,BLI,8);bogen(0,o.x,g,o.z,{a:o.a,w:.6,r0:14,r1:38,h:h[1]-g,ki:0,st:0,d:S.nr%2?1:-1,l:9,c:BLI,c2:BLID});funk(h[0],h[1],h[2],7)}}
+  if(art==='special'&&m){if(k<m.s){const x=(F[0][0]+F[1][0])/2+c*3,y=(F[0][1]+F[1][1])/2,z=(F[0][2]+F[1][2])/2+d*3,r=2+k*.75;zeig('blase',x,y,z,[0,1,0],[1,0,0],r,r,r,BLIH);f8.push({x:F[0][0],y:F[0][1],z:F[0][2],X:F[1][0],Y:F[1][1],Z:F[1][2],t:tick,l:2,b:1,w:4,n:4,s:k});if(tick%2===0)funk(x,y,z,1,1.6)}if(einmal(S,'sp',k>=m.s)){const x=o.x+c*22,z=o.z+d*22;knall(x,g+20,z,22,g);A_staub(o.x,g,o.z)}}
+  if(art==='ult'&&m){if(k<m.s&&tick%2===0){const a=rn(0,TAU),r=rn(20,40);f8.push({x:o.x+Math.cos(a)*r,y:g+1,z:o.z+Math.sin(a)*r,X:F[k%2][0],Y:F[k%2][1],Z:F[k%2][2],t:tick,l:4,b:1,w:6,n:6,s:k})}
+   if(einmal(S,'u1',k>=m.s+1)){const x=o.x+c*20,z=o.z+d*20;knall(x,g+6,z,40,g);brocken(x,g+3,z,10,STEIN(),2);for(let i=0;i<3;i++)f8.push({x:x+rn(-4,4),y:g+120,z:z+rn(-4,4),X:x,Y:g+3,Z:z,t:tick+i*2-2,l:9,b:2.6,w:10,n:8,s:i*3});S.u8=[x,z,tick]}
+   if(S.u8&&tick-S.u8[2]<26)mal(2,S.u8[0],g+1.4,S.u8[1],34,kl((tick-S.u8[2])/6,0,1),kl((26-tick+S.u8[2])/10,0,1),BLI,WEI)}
+  if(art==='steh'&&S.idle){const i=S.idle%424-170;if(i>0&&i<84&&Math.abs(Math.sin(i*.17))<.1&&i>14){const x=(F[0][0]+F[1][0])/2,y=(F[0][1]+F[1][1])/2,z=(F[0][2]+F[1][2])/2;stern(x,y,z,15,BLI,6);funk(x,y,z,6,2)}}
+  if(art==='sieg'&&tick%4===0){const h=F[tick%8?0:1],a=rn(0,TAU);f8.push({x:h[0],y:h[1],z:h[2],X:h[0]+Math.cos(a)*16,Y:h[1]+rn(0,16),Z:h[2]+Math.sin(a)*16,t:tick,l:5,b:.9,w:4,n:4,s:tick})}
+  if(art==='ko'){const t=tick-S.ko;if(einmal(S,'k1',t>=15)){FX3.staub(o.x,g,o.z,6,ERDE(),1.1)}if(einmal(S,'k2',t>=37))FX3.staub(o.x,g,o.z,9,ERDE(),1.5);if(U&&t<90&&tick%13===0)funk(U[0][0],U[0][1],U[0][2],4,1.6)}
+  if(art==='dash'&&F&&tick%2===0)f8.push({x:F[0][0],y:F[0][1],z:F[0][2],X:o.x-c*18,Y:g+rn(4,20),Z:o.z-d*18,t:tick,l:5,b:.9,w:6,n:5,s:tick})};
+ const A_staub=(x,g,z)=>FX3.staub(x,g,z,5,ERDE(),1);
+ // Blitz aus der Faust: zuckender Strang mit hellem Kopf
+ WEG.a_blitz=true;PROJ.a_blitz=(p,f,g,z)=>{const v=richt(p),y=hoehe(p,g)+17,l=Math.min(46,10+p.age*6.6);hier(p,f,p.x,y,z);blitz([p.x-v[0]*l,y,z-v[2]*l],[p.x+v[0]*5,y,z+v[2]*5],2.3,5.5,BLI,6,1);blitz([p.x-v[0]*l*.7,y,z-v[2]*l*.7],[p.x+v[0]*3,y,z+v[2]*3],1.1,10,BLIH,5,7);const r=4.4+Math.sin(p.age*2)*.8;zeig('blase',p.x,y,z,[0,1,0],[1,0,0],r,r,r,WEI);zeig('kristall',p.x+v[0]*3,y,z+v[2]*3,v,[0,1,0],12,13,12,BLIH);if(f.m!==tick){f.m=tick;if(tick%2===0)funk(p.x-v[0]*8,y,z-v[2]*8,1,1.4)}};
+ ENDE.a_blitz=e=>knall(e.x,e.y,e.z,17,e.y-17);
+ // Kugelblitz: Kern, zwei schraege Ringe, Blitze tasten zum Boden
+ WEG.a_kugel=true;PROJ.a_kugel=(p,f,g,z)=>{const v=richt(p),y=hoehe(p,g)+19+Math.sin(p.age*.35)*1.5,e=kl(p.age/5,.35,1),r=(p.r*.95+Math.sin(p.age*.9))*e,a=p.age*.3;hier(p,f,p.x,y,z);zeig('kugel',p.x,y,z,[Math.sin(a),.8,Math.cos(a)],[1,0,0],r,r,r,BLI);zeig('blase',p.x-v[0]*.5,y+r*.28,z+r*.3,[0,1,0],[1,0,0],r*.78,r*.78,r*.78,BLIH);
+  for(const q of[0,1])zeig('ring',p.x,y,z,nrm([Math.cos(a*1.7+q*2),.9,Math.sin(a*1.7+q*2)]),[1,0,0],r*1.55,r*1.3,r*1.55,q?'#ffe680':BLIH);
+  for(let i=0;i<4;i++){const w=i*1.571+zu((tick>>2)+i*9)*1.4,R=r*(1.9+zu((tick>>2)+i)*.9);blitz([p.x+Math.cos(w)*r*.7,y,z+Math.sin(w)*r*.7],[p.x+Math.cos(w)*R,i%2?g+1.5:y+(zu((tick>>2)+i*3)-.3)*14,z+Math.sin(w)*R],1.05,3.4,BLI,4,i*5)}mal(6,p.x,g+1.4,z,r*2.3,.8,.6,BLI,BLIH);
+  if(f.m!==tick){f.m=tick;if(tick%2===0)funk(p.x-v[0]*6,y,z-v[2]*6,1,1.6);if(tick%5===0)f8.push({x:p.x-v[0]*10,y:g+2,z:z-v[2]*10,X:p.x-v[0]*24+rn(-6,6),Y:g+2,Z:z-v[2]*24+rn(-6,6),t:tick,l:10,b:.9,w:4,n:4,s:tick})}};
+ ENDE.a_kugel=e=>knall(e.x,e.y,e.z,30,e.y-19);
+ // Gewitterzorn: Wolkenbank am hinteren Rand, dunkler Boden, Regen. Vorn bleibt es offen, damit man den Kampf sieht
+ WEG.u_wolke=true;PROJ.u_wolke=(p,f,g,z)=>{const k=p.age,a=kl(Math.min(k/12,(176-k)/14),0,1),r=p.r;if(a<=0)return;hier(p,f,p.x,g,z);const c=feind(p)?'#ff4058':'#59c2ff';mal(5,p.x,g+1.3,z,r,k*.012,a,'#142a58',c,0);
+  const wo=u=>Math.PI*(.94+u*1.12);for(let i=0;i<17;i++){const u=i/16,w=wo(u)+Math.sin(k*.03+i)*.02,q=i%2?1:.93,s=(i%2?9:12.5)*a*(1-Math.abs(u-.5)*.7)*(1+.07*Math.sin(k*.1+i*2)),y=g+62+(i%2?5:0)+Math.sin(k*.05+i)*1.2;zeig('kugel',p.x+Math.cos(w)*r*q,y,z+Math.sin(w)*r*q,[0,1,0],[1,0,0],s*1.5,s*.8,s*1.1,['#40558a','#2f4168','#5d74aa'][i%3])}
+  const bl=(tick>>1)%7;if(bl<2)for(let i=0;i<2;i++){const u=zu((tick>>3)+i*7)*.8,w=wo(u),e=wo(u+.2);blitz([p.x+Math.cos(w)*r*.92,g+58,z+Math.sin(w)*r*.92+6],[p.x+Math.cos(e)*r*.92,g+60,z+Math.sin(e)*r*.92+6],1.5,6,BLI,6,i)}
+  for(let i=0;i<16;i++){const u=(k*.09+zu(i*3.3))%1,w=zu(i*7.1+Math.floor(k*.09+zu(i*3.3)))*TAU,q=Math.sqrt(zu(i*5.7+Math.floor(k*.09+zu(i*3.3))))*r*.92;zeig('stab',p.x+Math.cos(w)*q,g+(1-u)*62,z+Math.sin(w)*q,[.1,1,0],[1,0,0],.42*a,8,.42*a,'#bfeaff')}};
+ // Blitzeinschlag: erst der Warnkreis, bei Bild 14 faehrt er herab
+ WEG.u_blitz=true;PROJ.u_blitz=(p,f,g,z)=>{const k=p.age,r=p.r;hier(p,f,p.x,g,z);if(k<14){warnt(p,p.x,g+1.5,z,r,k/14);if(k>6)blitz([p.x,g+70,z],[p.x+Math.sin(k)*3,g+70-(k-6)*8,z],.8,5,BLIH,4,3);return}const u=(k-14)/10;mal(2,p.x,g+1.5,z,r*1.15,kl((k-12)/4,0,1),kl(1.3-u,0,1),BLI,WEI);
+  if(u<.75){blitz([p.x+6,g+96,z-4],[p.x,g+2,z],3.4*(1-u),10,BLI,8,1);blitz([p.x+4,g+60,z-2],[p.x+r*.8,g+2,z+r*.5],1.5*(1-u),7,BLI,6,4);blitz([p.x+3,g+46,z],[p.x-r*.8,g+2,z-r*.2],1.5*(1-u),7,BLI,5,9)}
+  if(!f.a){f.a=1;stern(p.x,g+8,z,30,BLI,9);bogen(1,p.x,g+1.6,z,{w:3.1416,r0:4,r1:r*1.2,l:13,c:BLI,c2:WEI});funk(p.x,g+6,z,14,4);brocken(p.x,g+3,z,5,STEIN(),1.8)}};
  return{zeig,mal,hose,flocke,streu,blitz,info:()=>({fl:FL.length,leb:LEB.size,da:!!N})}})();
