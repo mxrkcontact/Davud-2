@@ -389,6 +389,7 @@ const A3D=(()=>{
   const gx=Math.round(fcx/16)*16,gzz=Math.round(fz/16)*16;sun.target.position.set(gx,0,gzz);sun.target.updateMatrixWorld();sun.position.set(gx-RX*330+TX*250,620,gzz-RZ*330+TZ*250)}
  // Blickwinkel einer Figur in der Welt (a) und links/rechts im Bild (s): im Angriff die Zielrichtung, sonst die Laufrichtung
  function head(key,e){let h=HDG.get(key);if(!h){h={x:e.x,y:e.y,a:e.f>0?0:Math.PI,s:0,t:-1};HDG.set(key,h)}if(h.t===tick)return h;
+  if(e.isHero&&Wv.win===e.team&&MB.jubel()){h.x=e.x;h.y=e.y;h.t=tick;h.a=Math.atan2(TZ,TX);h.s=1;return h}   // Jubel am Ende: alle schauen in die Kamera
   const dx=e.x-h.x,dy=(e.y-h.y)*YS,d=Math.hypot(dx,dy),n=h.t<0?1:Math.min(6,tick-h.t),atk=!!e.rush||(!!e.mv&&isAtk(e));h.x=e.x;h.y=e.y;h.t=tick;let a=h.a;
   if(atk&&typeof e.aim==='number')a=e.aim;else if(atk&&!e.isHero&&!e.mv)a=h.a;else if(atk&&Math.cos(a)*e.f<-.1)a=Math.PI-a;
   else if(d>.2*n&&d<14*n&&e.act!=='hit'&&!e.down)a=Math.atan2(dy,dx)+(e.act==='dash'&&e.dashD<0?Math.PI:0);

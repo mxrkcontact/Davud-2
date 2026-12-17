@@ -78,11 +78,12 @@ const SCHWUNG=(()=>{const T=240,SPD=1.35,NAH=125;
 
 // ---------------------------------------------------------- MATCHBALL: einer Seite (oder einem Spieler) fehlt noch ein Punkt. Letzter Treffer in Zeitlupe
 // Der Stand steht in V.score, darum rechnet auch der Gast alles selbst aus. V.matchball schaltet die Musik um (klang.js). V.fh: Ort des letzten Treffers
-const MB=(()=>{const DAUER=78,GOLD='#ffd040';
+// Ende der Runde: pt zaehlt von -(DAUER+JUBEL) bis 0. Erst die Zeitlupe (lupe), dann jubelt das Siegerteam auf der Karte (jubel, arena_jubel.js), ab 0 das Ergebnis. SHOWDOWN ohne Jubel
+const MB=(()=>{const DAUER=78,JUBEL=120,GOLD='#ffd040',lang=()=>Wv.am==='ffa'?0:JUBEL;
  const ziel=()=>AMODES[Wv.ami].goal,hat=i=>(Wv.phase==='fight'||Wv.phase==='pause')&&(SPIEL.hat(i)??Wv.score[i]===ziel()-1),farbe=i=>Wv.am==='ffa'?FFAC[i]||GOLD:TCOL[i];
- const lupe=()=>Wv.phase==='over'&&Wv.pt<0;
- function schluss(){const V=Wv;V.pt=-DAUER;V.matchball=false;if(V.am==='ctp'||!V.fh){const B=V.am==='ffa'?SHOWDOWN.sieger(V):arBs(V.win);V.fh=[r1(B.x),r1(B.y),r1(B.z||0)]}for(const p of V.P)if(p)p.zl=0;ev({k:'sfx',s:'finalhit'});ev({k:'kam',x:V.fh[0],y:V.fh[1],z:1.4,t:DAUER+20})}
- const blick=()=>{const V=Wv;return lupe()&&V.fh?{x:V.fh[0],y:V.fh[1],z:V.fh[2]}:null};
+ const lupe=()=>Wv.phase==='over'&&Wv.pt<-lang(),jubel=()=>Wv.phase==='over'&&Wv.pt<0&&Wv.pt>=-lang();
+ function schluss(){const V=Wv;V.pt=-DAUER-lang();V.matchball=false;if(V.am==='ctp'||!V.fh){const B=V.am==='ffa'?SHOWDOWN.sieger(V):arBs(V.win);V.fh=[r1(B.x),r1(B.y),r1(B.z||0)]}for(const p of V.P)if(p)p.zl=0;ev({k:'sfx',s:'finalhit'});ev({k:'kam',x:V.fh[0],y:V.fh[1],z:1.4,t:DAUER+20})}
+ const blick=()=>{const V=Wv;return(lupe()||jubel())&&V.fh?{x:V.fh[0],y:V.fh[1],z:V.fh[2]}:null};
  const k0=arKO;arKO=function(v,k){if(Wv.phase==='over')return;Wv.fh=[r1(v.x),r1(v.y),r1(v.z||0)];k0(v,k)};
  const s0=stepArena;stepArena=function(){s0();const V=Wv;if(!V||!V.arena)return;const da=V.score.some((s,i)=>hat(i));V.matchball=da;if(NET.role==='guest'||!da)return;
   V.ma=V.ma||[];V.score.forEach((s,i)=>{if(V.ma[i]||!hat(i))return;V.ma[i]=1;AU.ansage('MATCHBALL: '+(V.am==='ffa'?arName(V.P[i]):'TEAM '+TNM[i])+'!',farbe(i),1);ev({k:'sfx',s:'matchball'});ev({k:'shake',v:4})})};
@@ -92,8 +93,8 @@ const MB=(()=>{const DAUER=78,GOLD='#ffd040';
   L.forEach((i,j)=>{const c=farbe(i);if(L.length===1||ffa)j||rand(c,.2+.22*p,26);else{ctx.save();ctx.beginPath();ctx.rect(i?W/2:0,0,W/2,H);ctx.clip();rand(c,.2+.22*p,26);ctx.restore()}
    const x=W/2+(ffa?i===ich?-50:50:i?46:-46);ctx.save();ctx.globalAlpha=.35+.65*p;ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.strokeRect(x-18.5,18.5,37,ffa?26:SPIEL.S()?17.5:20);ctx.restore()});
   ctx.fillStyle='#02101c';ctx.fillRect(W/2-27,30,54,11);txt('MATCHBALL',W/2,32,6,p>.4?GOLD:'#fff6d0','center')}
- function letzter(){const V=Wv,d=V.pt+DAUER,h=Math.min(1,d/10)*26;ctx.save();if(d<7){ctx.globalAlpha=.55*(1-d/7);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+ function letzter(){const V=Wv,d=V.pt+DAUER+lang(),h=Math.min(1,d/10)*26;ctx.save();if(d<7){ctx.globalAlpha=.55*(1-d/7);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,h);ctx.fillRect(0,H-h,W,h);const w=V.win,c=w>=0?farbe(w):GOLD;ctx.globalAlpha=clamp((d-8)/10,0,1);
   txt(SPIEL.schluss()||V.am==='kri'&&'KRISTALLE GEHALTEN!'||(V.am==='ctp'?'ENTSCHEIDENDER PUNKT!':'LETZTER TREFFER!'),W/2,H-19,16,GOLD,'center','#3a2a00');if(w>=0)txt(V.am==='ffa'?V.P[mySlot()]&&w===V.P[mySlot()].team?V.duo?'DEIN TEAM GEWINNT':'DU GEWINNST':V.P.filter(p=>p.team===w).map(p=>V.duo?arName(p):p.bot?CHARS[p.ci].name:arName(p)).join(' UND ')+(V.duo?' GEWINNEN':' GEWINNT'):'TEAM '+TNM[w]+' GEWINNT',W/2,9,8,c,'center');ctx.restore()}
- const h0=arenaHUD;arenaHUD=function(){if(lupe())return letzter();h0();if(Wv.phase==='fight')zeichne()};
- return{schluss,blick,hat}})();
+ const h0=arenaHUD;arenaHUD=function(){if(lupe())return letzter();if(jubel())return JUBEL3.bild();h0();if(Wv.phase==='fight')zeichne()};
+ return{schluss,blick,hat,lupe,jubel,JUBEL}})();
