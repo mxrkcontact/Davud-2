@@ -28,12 +28,13 @@
  // Nach einer ganzen Drehung nicht zurueckdrehen
  const ent=S=>{if(S.von){const a=O.y,v=S.von[a],u=Math.round(v/TAU)*TAU;if(u){S.von=S.von.slice();S.von[a]=v-u}}};
  const vorn=(c,d,v=1)=>{const x=mul(c.wd(c.Mc[0]),v),o=c.we(c.cb);return q=>{const r=dot(sub(q,o),x),m=d*c.k;if(r<m)for(let j=0;j<3;j++)q[j]+=x[j]*(m-r)}};   // haelt einen Punkt vor (v=1) oder hinter (v=-1) dem Rumpf
+ const rund=(c,a,b)=>{const X=c.wd(c.Mc[0]),Z=c.wd(c.Mc[2]),o=c.we(c.cb),k=c.k;return q=>{const d=sub(q,o),u=dot(d,X),v=dot(d,Z),l=Math.hypot(u/(a*k),v/(b*k));if(l<1){const f=1/Math.max(.2,l)-1;for(let j=0;j<3;j++)q[j]+=(X[j]*u+Z[j]*v)*f}}};   // haelt einen Punkt rundum ausserhalb vom Rumpf, die Richtung bleibt
  const tot=(c,x,y,z,r)=>{G(.15);kug(x,y,z,r*.9,r,r*.92,c,{n:7,m:4});kug(x+r*.35,y-r*.8,z,r*.6,r*.45,r*.62,c,{n:5,m:2,e:.7});G(0);for(const s of[-1,1])kug(x+r*.72,y-.05*r,z+s*r*.38,r*.28,r*.32,r*.26,'#120c0c',{n:4,m:2})};   // kleiner Schaedel als Schmuck, schaut nach vorn
 
- // ============================================================ 1 BRAKK: Bergriese. Breit wie hoch, Felsschulter links, gesprengte Ketten, Steinhammer
- D[1]={hh:11.4,ta:2.6,ha:11.6,kh:13,sh:[8.8,10.8],bm:6,oa:8.6,ua:8.8,hw:4.7,os:5.4,us:5.6,kn:2.6,ro:7.4,kl:27,wirf:27,schritt:.0165,zwei:-8,art:landet(15),
-  zier:{kr:[9.6,6.4,6.2],au:[6.4,5.6,2.4],fl:[-.5,10.5],ho:[0,8,5.4],st:[-4,5.8],pe:[9.6,8.4,11,-.6],rue:[-8,7,4]},
-  zusatz(c){for(const[w,b,i]of[[c.wr,ZUS,0],[c.wl,ZUS+2,1]])pendel(c,'ke'+i,c.we(add(w,[-.5,-1.6,0])),b,2,3.4,{d:.93})}};
+ // ============================================================ 1 BRAKK: Grubenboss. Breit wie hoch, Glatze und Riesenbart, Felsschulter links, gesprengte Ketten, Steinhammer
+ D[1]={hh:11.4,ta:2.6,ha:12.6,kh:13,sh:[8.8,10.8],bm:6,oa:8.6,ua:8.8,hw:4.7,os:5.4,us:5.6,kn:2.6,ro:7.4,kl:27,wirf:27,schritt:.0165,zwei:-8,art:landet(15),
+  zier:{kr:[9.9,5.9,5.8],au:[6.2,6,2.8],fl:[-.5,11],ho:[0,8.4,5.2],st:[-4,5.8],pe:[9.6,8.4,11,-.6],rue:[-8,7,4]},
+  zusatz(c){for(const[w,b,i]of[[c.wr,ZUS,0],[c.wl,ZUS+2,1]])pendel(c,'ke'+i,c.we(add(w,[-.5,-1.6,0])),b,2,3.4,{d:.93});pendel(c,'bt',c.we(add(c.ko,ap(c.Mk,[6.6,-.9,0]))),ZUS+4,2,4.2,{d:.86,weg:c.lieg?null:rund(c,10.4,11.6)})}};
  {const m=satz({H:[0,0,0],y:[-.22,.1,0],c:[-.1,.12,0],n:[0,0,0],R:[7.5,-4.4,10.4],L:[4.6,-9.4,-14.4],W:[-.8,.54,.24],E:[-.55,-.8,0],N:[.4,.1,-1],A:[-3,0,7,0],B:[3.4,0,-6.6,0],s:[1,0,0]}),I=m({}),
    HO=m({H:[-2,1,0],y:[-.12,-.22,0],c:[-.05,-.3,0],n:[0,.1,0],R:[2,13.4,3.4],L:[2,10,-3],W:[-.75,.6,0],E:[.6,.75,0],A:[-6,0,7,0],B:[5.4,0,-6.6,0],s:[1.08,0,0]}),
    NI=m({H:[5,-4.6,0],y:[.05,.3,0],c:[.05,.34,0],n:[0,-.1,0],R:[12.5,-.4,1.6],L:[6,-5,-6],W:[.86,.52,0],E:[.52,-.86,0],A:[-8,0,7,.5],B:[9,0,-6.4,0],s:[.92,0,0]}),
@@ -84,10 +85,16 @@
   G(1);for(const b of[ZUS,ZUS+1,ZUS+2,ZUS+3]){K(b);const q=b%2?0:1,P=[];for(let i=0;i<=6;i++){const t=i/6*TAU;P.push([q?cos(t)*1.5:0,1.9+sin(t)*2.3,q?0:cos(t)*1.5])}rohr(P,.62,b%2?hell:'#6c7078',4)}
   // Beine: kurz und dick, Eisenschienen
   for(const[t,s,f]of BE){K(t);G(0);dreh([[-1.6,5],[2,5.3],[6,4.4]],{c:C.leg,n:9});K(s);G(.9);kug(1.4,.2,0,3.8,3.2,4,eis,{n:8,m:4});G(0);dreh([[.4,4.1],[3,4.5],[6,3.9]],{c:led,n:9});G(.8);dreh([[1.6,4.9],[5.4,4.6]],{c:eis,n:7,a0:-1.1,a1:1.1});stiefel(f,1.28,led2,dun)}
-  // Kopf: Eisenkuebel ohne Hals, gluehender Schlitz, Grubenlampe
-  K(HD);G(.9);dreh([[-1.4,5.4,5.4],[1,6.6,6.4],[7,6.9,6.6],[10,6.2,6],[11.4,4.4,4.2]],{c:eis,n:13,e:.8,sh:[.8,1.08]});G(1);dreh([[6.8,7.3,7],[8.6,7.2,6.9]],{c:hell,n:13,e:.8,auf:1});dreh([[-1.6,6.2,6.1],[.4,6.9,6.7]],{c:hell,n:13,e:.8,auf:1});
-  G(0);dreh([[3.6,7,6.7],[6,7.15,6.8]],{c:'#0a0708',n:8,a0:-.95,a1:.95,e:.8,sh:[1,1]});G(2);for(const s of[-1,1])dreh([[4.2,7.3,7],[5.5,7.4,7.1]],{c:g0,n:4,a0:s>0?.18:-.62,a1:s>0?.62:-.18,e:.8,sh:[1,1]});
-  G(0);for(const z of[-1.6,0,1.6])dreh([[-.2,7.1,6.8],[2.4,7.2,6.9]],{c:'#14100e',n:4,a0:z*.14-.06,a1:z*.14+.06,e:.8});G(1);dreh([[10.6,2.6,2.6,1.6],[12.2,2.4,2.4,1.6]],{c:kup,n:8});G(2);kug(2.2,12.8,0,2,1.7,2,farb(Q.mixh(glut,'#fff0c0',.5),1.35),{n:8,m:4});for(const s of[-1,1]){G(1);kug(0,4.6,s*6.6,1.6,1.6,.9,kup,{n:7,m:4})}
+  // Kopf: Grubenboss. Glatze, Narbe, schwere Brauen, Goldringe in den Ohren, Schutzbrille auf der Stirn
+  {const{kopf,blick,band,fleck}=W,E={x:.2,y:5.6,z:0,rx:6.1,ry:6.2,rz:6},bart='#2b1d1a',bart2='#4a322a',gold='#d99a3a',tief=ton(haut,.72),narbe=ton(haut,1.5),S2=[-1,1];
+   K(HD);G(0);kopf(E,haut,{kinn:[2.4,3.6],nase:1.35,wange:ton(haut,.66)});kug(6.5,4.3,.4,1.5,1.2,1.7,ton(haut,.9),{n:7,m:4});dreh([[10.2,4.9,4.7],[11.4,2.8,2.8],[12,.4,.4]],{c:ton(haut,1.12),n:12});
+   for(const s of S2){G(0);kug(-.6,5.4,s*6.1,1.2,2,.8,haut,{n:7,m:4});G(1);rohr([0,1,2,3,4].map(i=>[-.4+cos(i*1.4)*1.2,3+sin(i*1.4)*1.2,s*6.6]),.35,gold,4);blick(E,s,{z:2.6,y:6,w:1.2,h:.72,iris:farb(Q.col(C.wg||'#ffc04a'),1.2),schraeg:.3,lid:'#6a3820',hoehle:tief})}
+   G(0);kug(5.1,8.1,0,1.6,1.05,4.6,ton(haut,.9),{n:9,m:4,e:.8});for(const s of S2)rohr([[6.7,7.9,s*.9],[6.3,8.6,s*2.8],[4.8,8,s*4.8]],[.8,.95,.2],bart,5);
+   band(E,[[-4.4,10.4],[-3.6,7.8],[-3.2,4.4]],[[-3.7,10.4],[-2.9,7.8],[-2.6,4.4]],.7,narbe);for(const y of[9.6,7,5.4])band(E,[[-4.6,y+.4],[-2.4,y]],[[-4.6,y],[-2.4,y-.4]],.75,narbe);
+   if(C.mark!=='crown'&&C.mark!=='flames'){G(0);dreh([[8.8,6,5.9],[10,5.6,5.5]],{c:led2,n:14,auf:1});for(const s of S2)orte([5,9.9,s*2.3],XY,()=>{G(1);dreh([[-.6,2,2],[1.5,2,2]],{c:gold,n:9});dreh([[1.4,1.5,1.5],[1.8,1.2,1.2]],{c:C.wg||'#7fd0ff',n:9})})}
+   // Bart: oben fest am Kinn, darunter drei Zoepfe mit Goldringen an zwei Gliedern (ZUS+4, ZUS+5), die schwingen. In den Gliedern zeigt y nach unten
+   G(0);dreh([[-1.6,3,4.4,3.4],[.4,4.9,5.9,1.6],[2.6,5.6,6.2,.8],[4,5.4,6,.4]],{c:bart,n:11,a0:-1.5,a1:1.5,auf:1});kug(5.2,1.2,0,2.6,2.2,4.5,bart,{n:9,m:4});for(const s of S2)rohr([[6.9,3.2,s*.4],[6.8,2.6,s*2.4],[5.6,.6,s*4.6],[5.8,-1.8,s*5.2]],[1.2,1.35,1.1,.2],bart2,6);
+   for(const[z,l]of[[-3.1,0],[0,1],[3.1,0]]){K(ZUS+4);G(0);kug(0,.2,z,1.9,1.6,1.9,bart2,{n:7,m:4});kug(0,2.8,z*1.04,1.8,1.6,1.8,bart,{n:7,m:4});K(ZUS+5);if(l){kug(0,.8,0,1.7,1.5,1.7,bart2,{n:7,m:4});kug(0,3,0,1.5,1.4,1.5,bart,{n:7,m:4})}else kug(0,.7,z*1.06,1.6,1.4,1.6,bart2,{n:7,m:4});const y=l?4:1.7;G(1);dreh([[y,1.7,1.7,0,z*1.08],[y+1.3,1.7,1.7,0,z*1.08]],{c:gold,n:8});G(0);dreh([[y+1.2,1.2,1.2,0,z*1.08],[y+4,.1,.1,0,z*1.08]],{c:bart,n:6})}}
   // Steinhammer: Felsblock in Eisenbaendern, Glutrunen
   K(WPN);G(0);dreh([[-13.4,1.6],[19,1.75]],{c:led,n:7});for(const y of[-11,-8.4,-1.6,1])dreh([[y,2.15],[y+1.2,2.15]],{c:led2,n:7});G(1);kug(0,-14.4,0,2.4,2,2.4,hell,{n:8,m:4});
   const st=C.wg?Q.mixh('#86817a',C.wg,.16):'#86817a';G(.1);kug(0,25.4,0,9.6,7.2,6.8,st,{e:.34,n:12,m:6});G(.3);for(const s of[-1,1])orte([s*7.2,25.4,0],XY,()=>dreh([[-1.7,7.9,7.5],[1.7,7.9,7.5]],{c:'#5a5e68',n:12,e:.4}));G(.6);orte([0,25.4,0],XY,()=>dreh([[-1.5,7.6,7.2],[1.5,7.6,7.2]],{c:kup,n:12,e:.4,auf:1}));dreh([[32.4,2.6],[33.6,2.2],[37.6,.1]],{c:hell,n:6});
