@@ -38,4 +38,28 @@
   if(art==='landung'&&S.t0===tk)S.h1=-1;
   if((art==='ult'||art==='special')&&s.spitze&&p.at<9&&tk%2===0)spane(s.spitze[0]+rn(-9,9),s.spitze[1]+rn(-9,9),s.spitze[2]+rn(-9,9),2,['#ffffff',c],.6,{h:2});
   if(art==='sieg'&&tk-S.t0>18&&sin((tk-S.t0)*.21)>0&&sin((tk-S.t0-1)*.21)<=0)FX3.staub(o.x,g,o.z,6,ERDE(),1.2)};
+ // ============================================================ 2 VORGATH
+ const GL2=p=>lookC(p.ci,p.evo).wg||'#ff4030';
+ FARBE[2]=['#ff6a3a','#6a0c0c'];
+ // Rundschlag: ein voller Ring in Axthoehe, der dem Blatt folgt, dazu ein Riss im Kreis am Boden
+ ARC[2]=(p,e,s,g,z)=>{const c=kalt(e)?'#58d0ff':GL2(p),R=e.r,d=s.nr%2?-1:1;
+  bogen(0,p.x,g,z,{a:e.a,w:PI*.995,r0:R*.3,r1:R,h:13,ki:0,st:-3,d,l:15,c,c2:kalt(e)?'#08306a':'#5a0a0a'});bogen(1,p.x,g+1.4,z,{w:PI,r0:R*.3,r1:R,l:15,c,c2:ERDE()});
+  for(let i=0;i<kn(14);i++){const a=i/kn(14)*TAU+rn(-.2,.2),r=R*rn(.78,.94);ball(p.x+cos(a)*r,g+2,z+sin(a)*r,rn(2.2,4),ERDE(),{vx:cos(a+d*1.2)*1.1,vz:sin(a+d*1.2)*1.1,l:rn(14,24)});if(i%2)spane(p.x+cos(a)*R*.86,g+14,z+sin(a)*R*.86,1,['#ffffff',c],2.8,{a:a+d*1.5,w:.2,h:.3})}};
+ // Axtwirbel: drei glatte Sicheln kreisen im Trefferkreis, der Boden wird aufgewuehlt
+ WEG.a_wirbel=WEG.u_blut=true;
+ PROJ.a_wirbel=(p,f,g,z)=>{const t=p.age,o=Wv.P[p.o],c=o?GL2(o):'#ff4030',R=p.r,tk=bt(),an=H3D.zustand(p.o);if(!f.b){f.b=[0,1,2].map(i=>bogen(4,p.x,g,z,{l:9999,w:.95,r0:R*.5,r1:R,h:12+i*5,ki:0,st:-2,c:i===1?'#ffffff':c,c2:'#5a0a0a'}));f.b.push(bogen(5,p.x,g,z,{l:9999,w:PI,r0:R*.86,r1:R,h:1.4,st:0,c,c2:'#5a0a0a'}))}
+  if(t<6&&!f.e){f.e=1;decke(0,p.x,g+1,z,{r:R*1.05,l:60,g:4,aus:20,c,c2:'#2a1010'});bogen(1,p.x,g+1.6,z,{w:PI,r0:6,r1:R,l:15,c,c2:'#5a0a0a'});stern(p.x,g+9,z,44,c,10);brocken(p.x,g+4,z,12,FELS[welt()],2.4);spane(p.x,g+7,z,16,['#ffffff',c],4.4);FX3.staub(p.x,g,z,14,ERDE(),1.9)}
+  const ax=an&&an.act==='wirbel'?an.a-(tk-an.t0)*.44+.33:-t*.44;f.b.forEach((b,i)=>{b.x=p.x;b.y=g;b.z=z;b.m=tk;b.a=ax+.95+i*TAU/3;b.d=Math.min(1,t/5)});
+  if(f.l!==t){f.l=t;const a=ax;for(let i=0;i<2;i++){const w=a+i*PI+rn(-.2,.2);ball(p.x+cos(w)*R*.86,g+2,z+sin(w)*R*.86,rn(2.6,4.6),ERDE(),{vx:cos(w-1.3)*1.3,vz:sin(w-1.3)*1.3,vy:rn(.3,.8),l:rn(16,26)})}if(t%2===0)spane(p.x+cos(a)*R*.9,g+13,z+sin(a)*R*.9,1,['#ffffff',c],3,{a:a-1.5,w:.15,h:.35});if(t%9===0)brocken(p.x+cos(a)*R*.7,g+3,z+sin(a)*R*.7,1,FELS[welt()],1.8)}};
+ // Blutrausch: Stosswelle (58 weit), danach brennt er rot, solange der Rausch laeuft
+ PROJ.u_blut=(p,f,g,z)=>{const t=p.age,o=Wv.P[p.o],R=p.r,tk=bt(),c='#ff2a2a';if(!f.e){f.e=1;if(t<12){decke(3,p.x,g+.8,z,{r:R*.9,l:70,g:4,aus:30,c:'#7a1010',c2:'#3a0606'});decke(0,p.x,g+1,z,{r:R*1.02,l:64,g:4,aus:24,c:'#ff5030',c2:'#2a0808'});bogen(1,p.x,g+1.6,z,{w:PI,r0:8,r1:R,l:17,c,c2:'#5a0606'});bogen(1,p.x,g+1.6,z,{w:PI,r0:4,r1:R*.7,l:12,c:'#ffffff',c2:c});bogen(2,p.x,g,z,{w:PI,r0:16,r1:30,st:90,l:26,c});
+    stern(p.x,g+26,z,66,c,13);stern(p.x,g+26,z,36,'#ffffff',8);spane(p.x,g+22,z,28,['#ffffff','#ff9040',c],5.4);brocken(p.x,g+4,z,10,FELS[welt()],2.6);for(let i=0;i<kn(18);i++){const a=i/kn(18)*TAU,v=rn(1.8,3);ball(p.x+cos(a)*12,g+4,z+sin(a)*12,rn(4.4,7.6),i%2?'#c02020':'#701010',{vx:cos(a)*v,vz:sin(a)*v,vy:rn(.3,1),l:rn(24,40)})}}}
+  if(o&&!o.down&&f.l!==t){f.l=t;const h=typeof o.z==='number'?o.z:g,a=rn(0,TAU),y=h+(o.lh||0),r=rn(15,21);for(let i=0;i<2;i++){const b=a+i*3;ball(o.x+cos(b)*r,y+rn(2,22),o.y*YS+sin(b)*r,rn(3,5.2),['#ff3020','#ff7a20','#b01414'][(t+i)%3],{vy:rn(1.2,2.2),l:rn(13,20),vx:-cos(b)*.25,vz:-sin(b)*.25})}if(t%3===0)spane(o.x+cos(a)*r,y+rn(10,34),o.y*YS+sin(a)*r,1,['#ffd060','#ff4020'],.7,{h:2.6});
+   if(t>1&&t%40===0)bogen(1,o.x,h+1.4,o.y*YS,{w:PI,r0:8,r1:30,l:16,c,c2:'#5a0606'})}};
+ HELD[2]=(p,s,S,art,o)=>{const g=o.y,tk=bt(),c=GL2(p);
+  if(art==='lauf'&&s.spitze&&tk%3===0)spane(s.spitze[0],g+2,s.spitze[2],1,['#ffffff','#ffb060'],1.2,{a:o.a+PI,w:.5,h:.7});   // die Axt schleift und spruht Funken
+  if(art==='sprung'){if(S.t0===tk){bogen(1,o.x,g+1.4,o.z,{w:PI,r0:6,r1:34,l:13,c:'#ffffff',c2:ERDE()});FX3.staub(o.x,g,o.z,10,ERDE(),1.4)}if(s.spitze){spane(s.spitze[0],s.spitze[1],s.spitze[2],1,['#ffffff',c],.7,{h:.5});ball(s.spitze[0],s.spitze[1],s.spitze[2],3,c,{vy:0,l:10})}}
+  if(art==='steh'&&S.ruf&&S.idle%400-210===16||art==='ult'&&p.mv&&p.at===p.mv.s+1)for(let i=0;i<2;i++)bogen(1,o.x+cos(o.a)*8,g+34+i*4,o.z+sin(o.a)*8,{a:o.a,w:.8,r0:6+i*6,r1:30+i*8,l:13+i*3,c:'#ffffff',c2:'#ffffff'});   // das Gebruell
+  if(art==='verloren'){const u=(tk-S.t0-20)%34;if(tk-S.t0>20&&u===6)FX3.staub(o.x+cos(o.a)*17+sin(o.a)*6,g,o.z+sin(o.a)*17-cos(o.a)*6,4,ERDE(),.9)}
+  if(art==='ko'&&tk-S.ko===13)FX3.staub(o.x,g,o.z,7,ERDE(),1)};
 })();

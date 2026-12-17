@@ -11,8 +11,8 @@ const FX3=(()=>{
  const bal=[],spa=[],bog=[],ste=[],dek=[],rn=(a,b)=>a+Math.random()*(b-a),hg=(x,z)=>K3D.hAt(x,z/YS);
  A.an=true;
  // ---------------------------------------------------------- NETZE
- // Bogen: u laeuft am Winkel entlang, v von innen nach aussen. art 0 Schwertbogen, 1 Welle am Boden, 2 Lichtsaeule, 3 Schutzwelle vor dem Schild
- const VS=`uniform float uT;uniform vec4 uA;uniform vec4 uB;varying vec2 vU;void main(){vU=uv;float a=uA.x+(uv.x*2.-1.)*uA.y,r=mix(uA.z,uA.w,uv.y);vec3 p=vec3(cos(a)*r,uB.x+uB.y*(uv.x*2.-1.)+uB.z*uv.y,sin(a)*r);vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;if(uT<.5||uT>2.5){m.z+=62.;vec4 v=projectionMatrix*m;gl_Position.z=v.z/v.w*gl_Position.w;}}`,
+ // Bogen: u laeuft am Winkel entlang, v von innen nach aussen. art 0 Schwertbogen, 1 Welle am Boden, 2 Lichtsaeule, 3 Schutzwelle vor dem Schild, 4 kreisende Sichel (Kopf bei a-w), 5 stehender Ring
+ const VS=`uniform float uT;uniform vec4 uA;uniform vec4 uB;varying vec2 vU;void main(){vU=uv;float a=uA.x+(uv.x*2.-1.)*uA.y,r=mix(uA.z,uA.w,uv.y);vec3 p=vec3(cos(a)*r,uB.x+uB.y*(uv.x*2.-1.)+uB.z*uv.y,sin(a)*r);vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;if(uT<.5||uT>2.5&&uT<4.5){m.z+=62.;vec4 v=projectionMatrix*m;gl_Position.z=v.z/v.w*gl_Position.w;}}`,
   FS=`uniform float uK;uniform float uD;uniform float uT;uniform vec3 c0;uniform vec3 c1;varying vec2 vU;
   float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
@@ -24,6 +24,8 @@ const FX3=(()=>{
      else{a=.34*(1.-uK*3.2)*smoothstep(.1,.9,vU.y);c=c0;}if(a<.01)discard;}
    else if(uT<1.5){float b=mix(.34,.04,uK),o=1.-.06*n(vec2(vU.x*46.,1.));if(vU.y>o||vU.y<o-b)discard;float t=(vU.y-o+b)/b;c=t>.55?vec3(1.):t>.25?c0:c1;a=(1.-uK*uK)*(t>.25?1.:.6);}
    else if(uT<2.5){float s=n(vec2(vU.x*14.,vU.y*3.-uK*9.));a=(1.-vU.y)*(.25+.55*step(.45,s))*uD;c=s>.62?vec3(1.):c0;}
+   else if(uT>4.5){float o=1.-.3*n(vec2(vU.x*40.,uK*7.));if(vU.y>o||vU.y<.35)discard;c=vU.y>o-.22?vec3(1.):c0;a=.8*uD;}
+   else if(uT>3.5){float p=1.-vU.x,br=pow(p,.8),in0=1.-.9*br+n(vec2(p*16.,uK*8.))*.1*(1.-p);if(vU.y<in0)discard;float t=(vU.y-in0)/max(.001,1.-in0);c=t>.94?c1:t>.6?vec3(1.):t>.3?mix(c0,vec3(1.),.4):t>.08?c0:c1;a=uD*smoothstep(0.,.25,p);}
    else{float e=abs(vU.x*2.-1.),s=n(vec2(vU.x*9.,vU.y*2.-uK*3.));float in0=.35+.5*e*e+.18*s;if(vU.y<in0||e>.96)discard;float t=(vU.y-in0)/max(.001,1.-in0);c=t>.7?vec3(1.):c0;a=(t>.7?.95:t>.35?.6:.28)*uD;}
    gl_FragColor=vec4(c,a);
    #include <colorspace_fragment>
@@ -85,7 +87,7 @@ const FX3=(()=>{
   // Jeder Treffer: Stern in der Richtung des Schlags, Funken, kleiner Ruck
   if(S.flT===tick&&!p.down)A.treffer(o.x,g,o.z);
   if(art==='ko'&&S.ko===tick){stern(o.x,g+22,o.z,46,'#ff4030',13);stern(o.x,g+22,o.z,26,'#ffffff',8);spane(o.x,g+22,o.z,16,['#ffffff','#ffd060','#ff4030'],4.4);bogen(1,o.x,g+1.3,o.z,{w:3.1416,r0:5,r1:46,l:15,c:'#ffffff',c2:'#ff5040'});A.staub(o.x,g,o.z,9,ERDE(),1.3)}
-  if(art==='ko'&&tick-S.ko===(S.auf||16)){const a=o.a+3.1416,x=o.x+Math.cos(a)*14,z=o.z+Math.sin(a)*14;A.staub(x,g,z,12,ERDE(),1.6);brocken(x,g+2,z,5,STEIN(),1.1);bogen(1,x,g+1.3,z,{w:3.1416,r0:4,r1:30,l:13,c:ERDE(),c2:ERDE()})}
+  if(art==='ko'&&tick-S.ko===(S.auf||16)){const a=o.a+(S.vorn?0:3.1416),x=o.x+Math.cos(a)*14,z=o.z+Math.sin(a)*14;A.staub(x,g,z,12,ERDE(),1.6);brocken(x,g+2,z,5,STEIN(),1.1);bogen(1,x,g+1.3,z,{w:3.1416,r0:4,r1:30,l:13,c:ERDE(),c2:ERDE()})}
   // Schritte und Dash wirbeln Staub auf
   if(art==='lauf'){const h=Math.floor(S.ph*2);if(h!==S.hs){S.hs=h;ball(o.x-Math.cos(o.a)*5,g+1.5,o.z-Math.sin(o.a)*5,rn(1.8,2.7),ERDE(),{l:15,vy:.3})}}
   if(art==='dash'||art==='sturm'){const c=Math.cos(o.a),d=Math.sin(o.a),r=p.dashD<0?-1:1;if(S.t0===tick){bogen(1,o.x,g+1.2,o.z,{w:3.1416,r0:4,r1:30,l:13,c:ERDE(),c2:ERDE()});A.staub(o.x,g,o.z,6,ERDE(),1.1)}
@@ -130,7 +132,7 @@ const FX3=(()=>{
   setz(N.ballen,bal,b=>{const u=b.t/b.l,r=b.r*(u<.2?.5+2.5*u:1-Math.pow((u-.2)/.8,1.6));MA.makeScale(r,r*.9,r).setPosition(b.x,b.y,b.z)});
   setz(N.span,spa,b=>{const v=Math.hypot(b.vx,b.vy,b.vz)||1,u=1-b.t/b.l;VA.set(0,1,0);VB.set(b.vx/v,b.vy/v,b.vz/v);QA.setFromUnitVectors(VA,VB);const w=.95*b.s*u;MA.compose(VA.set(b.x,b.y,b.z),QA,VB.set(w,(1.4+v*1.7)*b.s*(.4+.6*u),w))});
   setz(N.brock,BR,b=>{const r=b.r*Math.min(1,(b.l-b.t)/12);EU.set(b.w,b.w*.7,0);MA.compose(VA.set(b.x,b.y,b.z),QA.setFromEuler(EU),VB.set(r,r,r))});
-  N.boegen.forEach((m,i)=>{const b=bog[i];m.visible=!!b;if(!b)return;const U=m.material.uniforms,k=b.art===3?(b.t*.09)%10:clamp((b.t-.4)/b.l,0,1),e=b.art===1?1-Math.pow(1-k,2.4):1;m.position.set(b.x,b.y,b.z);U.uA.value.set(b.a,b.w,b.art===1?b.r0+(b.r1-b.r0)*e*.35:b.r0,b.art===1?b.r0+(b.r1-b.r0)*e:b.r1);U.uB.value.set(b.h,b.ki,b.st,0);U.uK.value=b.art===2?b.t*.03:k;U.uD.value=b.art===2?Math.sin(clamp(b.t/b.l,0,1)*3.1416):b.d;U.uT.value=b.art;U.c0.value.set(b.c);U.c1.value.set(b.c2)});
+  N.boegen.forEach((m,i)=>{const b=bog[i];m.visible=!!b;if(!b)return;const U=m.material.uniforms,k=b.art>=3?(b.t*.09)%10:clamp((b.t-.4)/b.l,0,1),e=b.art===1?1-Math.pow(1-k,2.4):1;m.position.set(b.x,b.y,b.z);U.uA.value.set(b.a,b.w,b.art===1?b.r0+(b.r1-b.r0)*e*.35:b.r0,b.art===1?b.r0+(b.r1-b.r0)*e:b.r1);U.uB.value.set(b.h,b.ki,b.st,0);U.uK.value=b.art===2?b.t*.03:k;U.uD.value=b.art===2?Math.sin(clamp(b.t/b.l,0,1)*3.1416):b.d;U.uT.value=b.art;U.c0.value.set(b.c);U.c1.value.set(b.c2)});
   N.decken.forEach((m,i)=>{const b=dek[i];m.visible=!!b;if(!b)return;const U=m.material.uniforms,g=Math.min(1,(b.t+1)/b.g);m.position.set(b.x,b.y,b.z);m.scale.set(b.r,1,b.r);m.rotation.y=b.a||0;U.uT.value=b.art;U.uG.value=1-(1-g)*(1-g);U.uD.value=b.d*clamp((b.l-b.t)/b.aus,0,1);U.uS.value=b.s;U.uZ.value=b.t;U.c0.value.set(b.c);U.c1.value.set(b.c2)});
   N.sterne.forEach((m,i)=>{const b=ste[i];m.visible=!!b;if(!b)return;const u=b.t/b.l,U=m.material.uniforms;m.position.set(b.x,b.y,b.z);U.uS.value=b.r*(.55+.6*Math.min(1,u*2.6));U.uK.value=u;U.uW.value=b.w;U.c0.value.set(b.c)})};
  function weg(){MERK=[];for(const t of A.TEIL)if(t.an){t.an=null;t.weg&&t.weg(sc)}for(const L of[bal,spa,BR,bog,ste,dek])L.length=0;if(!N)return;const a=[N.ballen,N.span,N.brock,...N.riesen,...N.boegen,...N.sterne,...N.decken];for(const o of a){if(sc)sc.remove(o);o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose()});if(o.dispose)o.dispose()}N=null;lt=-1}
