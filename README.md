@@ -26,6 +26,9 @@ Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht 
 - **Runde Symbole unten (Wellen und 3 gegen 3):** Sie laden sich auf und zeigen, wann Spezial und Dash bereit sind, in den Wellen auch das zweite Spezial, im 3 gegen 3 das Ultimate.
 - **Pause (ohne Online-Mitspieler):** **P**, Escape oder der Knopf oben. Versteckt man den Tab, pausiert das Spiel von selbst.
 
+## Username
+Beim ersten Start wählt man einen Namen mit 2 bis 12 Zeichen. Das Gerät merkt ihn sich, ändern kann man ihn im Menü oben. Er steht in der Lobby, klein über der Figur und in den Ergebnissen. Haben zwei in einer Lobby denselben Namen, bekommt der zweite eine Zahl.
+
 ## Kämpfer
 Die Spalte „Passiv“ gilt für das Duell. Was die Passive in Wellen und 3 gegen 3 macht, steht darunter.
 
@@ -164,13 +167,15 @@ Im Menü **3 GEGEN 3** oder online in der Party mit bis zu 6 Spielern (Host: MOD
 - **Kristalle (voreingestellt):** In der Mitte springen Kristalle heraus. Wer umfällt, verliert seine. Hält ein Team mindestens 10 und mehr als der Gegner, läuft ein Countdown von 15 Sekunden. Ist er um, hat es gewonnen.
 - **Team-Deathmatch:** erstes Team mit 30 Kills
 - **Capture the Princess:** feindliche Prinzessin 3x in die eigene Basis bringen (die eigene muss dabei zuhause sein)
-- **Jeder gegen jeden:** wer zuerst 14 Kills hat
+- **Showdown:** 20 Kämpfer, jeder gegen jeden, nur ein Leben. Wer zuletzt steht, gewinnt. Grüne Kraftkisten aufschlagen gibt Upgrades, jedes macht stärker. Nach 20 Sekunden kommt Gift vom Rand. Du bist blau, alle anderen sind rot. Pokale gibt es nach Platzierung.
 - **Ball:** Wer zuerst 2 Tore hat, gewinnt. Wer den Ball trägt, kann nicht angreifen, sein **ANGRIFF** schießt.
 - **Ausscheiden:** 2 Runden gewinnen. Wer fällt, wartet bis zur nächsten Runde. Nach 60 Sekunden kommt Gift vom Rand.
 - **Zone:** Das Team mit mehr Leuten im Kreis bekommt 1 Punkt je Sekunde, 60 gewinnen.
 - **Tresor:** den gegnerischen Tresor zerstören. Ist die Zeit um, zählt, welcher mehr Leben übrig hat.
 
-Jeder Modus hat genau ein Ziel. Dein Team ist immer blau, der Gegner rot, du stehst auf einem weißen Ring.
+**Wartelobby:** Erst wählt man den Helden, danach Modus und Karte. Dort sieht man alle gewählten Helden. Online stellt der Host ein, alle sehen es live.
+
+Jeder Modus hat genau ein Ziel. In den Teammodi ist dein Team immer blau, der Gegner rot, du stehst auf einem weißen Ring.
 
 - **Vier Aktionen:** Angriff (**F**), Spezial (**H**), Dash (**Leertaste**), Ultimate (**R**).
 - **Zielen:** Antippen zielt von selbst. Ziehen zielt genau, Loslassen löst aus, zurück zur Mitte bricht ab. Das gilt für alle vier Aktionen. Am PC zielt die Maus. Am Boden sieht man dabei Form und Reichweite.
@@ -210,6 +215,8 @@ Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mi
 | Lorenwerk (Aschenreich) | Förderbänder schieben, eine Lore fährt durch die Mitte und stößt jeden weg |
 | Spiegelsee (Eiskrone) | Auf dem Eis rutscht man, wuchtige Attacken brechen es auf. Vier Sprungplatten |
 | Laternenhain (Totenwald) | Im Nebel sieht man Gegner nur nah oder im Laternenlicht. Ein Portalpaar |
+
+**Showdown** hat vier eigene, viel größere Karten, je Welt eine: Tiefer Graben, Alte Gießerei, Weiter Gletscher und Verlorener Hain.
 
 - **Höhen:** Hoch geht es nur über Treppen, runterspringen geht überall. Nahkampf trifft nur auf etwa gleicher Höhe, Fernangriffe nach unten fliegen 15 % weiter.
 - **Deckung:** Mauern halten Geschosse auf und lassen sich zerstören.
