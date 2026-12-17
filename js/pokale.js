@@ -59,17 +59,15 @@ const POKALE=(()=>{
   ANZ.zeile(txtN,x+w/2,y+27,w-16,neu?E.t%30<20?ST[sE].c:'#ffffff':'#8aa4b0');tagZeile(x+8,y+39,w-16)}
  {const a0=arOver;arOver=function(){a0();ende(W/2-118+OX*.15,209,350,true)}}
 
- // Hauptmenue: eine Zeile unter dem Spruch
- {const a0=drawMenu;drawMenu=function(){a0();if(toast&&toast.l>0)return;const A=aufgabe(),f=fertig(),t=(f?'GESCHAFFT: ':'HEUTE: ')+A.t,w=t.length*8+(f?30:62),x=W/2-w/2,y=79;
-  ctx.fillStyle='rgba(6,14,24,.82)';ctx.fillRect(x,y,w,16);ctx.strokeStyle=f?'#3a8a58':'#b08a3a';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,15);txt(t,x+9,y+4,8,f?'#7dff9a':'#ffe9a0');if(f)pokal(x+w-12,y+8,'#7dff9a',.95);else{txt('+'+TAGLOHN,x+w-20,y+4,8,'#ffd040','right');pokal(x+w-11,y+8,'#ffd040',.95)}}}
+ // Die Tagesaufgabe im Hauptmenue malt menue.js
 
  // ---------------------------------------------------------- HELDENWAHL: Rahmen, Titel, Zaehler und die Farben
  const wahl=()=>scene==='select'&&sel&&!sel.wsel,FX=i=>[-OX+6,82+i*25,20,20],farbig=()=>wahl()&&sel.gm==='waves'&&!stageMode()&&sel.tab<0;
  {const a0=drawSelect;drawSelect=function(){a0();if(!wahl())return;
    for(let i=0;i<N;i++){const s=stufe(i);if(!s||lobbySlots().some(q=>sel.present[q]&&sel.c[q]===i))continue;const x=PX(i),y=16;ctx.strokeStyle=ST[s].c;ctx.lineWidth=1.4;ctx.strokeRect(x+1.7,y+1.7,33.6,38.6);for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){ctx.fillStyle=ST[s].c;ctx.fillRect(x+1+a*31,y+1+b*36,4,4)}}
    if(stageMode())return;const ci=sel.desc,s=stufe(ci),n=S.p[ci],Z=ziel(n),R=RX+RW(),M=(-OX+RX-5)/2,z=Z?n+'/'+Z.ab:String(n);
-   if(sel.gm!=='duel'){txt(z,R,97,8,s?ST[s].c:'#a8b8c0','right');pokal(R-z.length*8-9,101,s?ST[s].c:'#8a9aa4',.9)}
-   if(s&&sel.tab<0){const t=ST[s].t,b=t.length*8+12;ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(M-b/2,78,b,13);txt(t,M,81,8,ST[s].c,'center')}
+   if(sel.gm!=='duel'){txt(z,R,71,8,s?ST[s].c:'#a8b8c0','right');pokal(R-z.length*8-9,75,s?ST[s].c:'#8a9aa4',.9)}
+   if(s&&sel.tab<0&&lobbySlots().length<2){const t=ST[s].t,b=t.length*8+12;ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(M-b/2,64,b,13);txt(t,M,67,8,ST[s].c,'center')}
    if(farbig())FA.forEach((f,i)=>{const[x,y,w,h]=FX(i),an=farbe(ci)===i,da=frei(ci,i);ctx.fillStyle='rgba(2,10,18,.85)';ctx.fillRect(x,y,w,h);ctx.globalAlpha=da?1:.28;circ(ctx,x+w/2,y+h/2,6.2,f.c);ctx.globalAlpha=1;ctx.strokeStyle=an?'#ffffff':'#2a5a6a';ctx.lineWidth=an?1.8:1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);
     if(!da){ctx.fillStyle='#c8d4dc';ctx.fillRect(x+w/2-3.5,y+h/2-.5,7,5.5);ctx.strokeStyle='#c8d4dc';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x+w/2,y+h/2-1,2.4,Math.PI,0);ctx.stroke()}})};
   const s0=stepSelect;stepSelect=function(){if(farbig())for(let i=0;i<FA.length;i++)if(clickR(-OX,FX(i)[1]-2,32,25)){const ci=sel.desc;if(frei(ci,i)){S.f[ci]=i;sichern();sfx('select');melde()}else{say(FA[i].n+': AB '+ST[i+1].n+' ('+ST[i+1].ab+' POKALE)');sfx('tick')}return}s0()}}
@@ -90,5 +88,6 @@ const POKALE=(()=>{
   const g0=onGuestData;onGuestData=function(d){if(d&&d.t==='pf'){if(Array.isArray(d.L))for(let i=0;i<3;i++)L[i]=ganz(d.L[i],FA.length-1)}else g0(d)}}
  {const w0=drawWPlayer;drawWPlayer=function(p){const f=scene==='waves'&&Wv&&!Wv.arena?von(p.slot):0;if(!f)return w0(p);mit(f,()=>w0(p))};
   const s0=drawStats;drawStats=function(){const o=Wv&&Wv.over;mit(o?von(o.mvp):0,s0)};
+  const z1=DEMO.zeichne;DEMO.zeichne=function(ci,...r){mit(scene==='select'&&sel.gm==='waves'?farbe(ci):0,()=>z1(ci,...r))};
   const b1=BUEHNE.zeichne;BUEHNE.zeichne=function(ci,C,p,side,...r){mit(sel.gm==='waves'&&side===mySlot()?farbe(ci):0,()=>b1(ci,C,p,side,...r))}}
  return{ende,stufe,farbe,aufgabe,fertig,pokal,ST,FA,LISTE,tag,lohn,erfuellt,neu:()=>{S=lies()},stand:()=>S,ergebnis:()=>E,von}})();

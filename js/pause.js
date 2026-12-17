@@ -89,13 +89,5 @@ const RUNDE=(()=>{
  const n0=nextWave;nextWave=function(){sichern();n0()};
  const m0=makeSummary;makeSummary=function(){m0();if(!solo())return;if(Wv.P[0].down)weg();else{const s=Wv.siegM;Wv.siegM=1;schreib(1);Wv.siegM=s}};   // verloren: Stand weg. Thron erobert: Stand fuehrt in die Runde ohne Ende
 
- // ------- Hauptmenue: breite Tafel ueber den sechs anderen (Auswahl 6)
- const MX=W/2-160,MY=156,MB=320,MH=25,zeile=S=>'NACH WELLE '+S.wave+' - '+CHARS[S.ci].short+' - '+WORLDS[S.wd].n.toUpperCase();
- let gesehen=false;const s0=stepMenu;stepMenu=function(){const S=info();if(!S){if(mi===6)mi=0;gesehen=false;return s0()}if(!gesehen){gesehen=true;mi=6}
-  if(inR(MX,MY,MB,MH)){if(mouse.moved&&mi!==6){mi=6;sfx('tick')}if(mouse.click){sfx('select');laden();return}}
-  if(mi===6){if(anyP(['Enter','Space','KeyF','Comma'])){sfx('select');laden();return}if(anyP(['KeyW','ArrowUp','KeyS','ArrowDown'])){mi=anyP(['KeyW','ArrowUp'])?4:1;sfx('tick');return}if(anyP(['KeyA','ArrowLeft','KeyD','ArrowRight']))return}
-  else if(mi<3&&anyP(['KeyW','ArrowUp'])||mi>2&&mi<6&&anyP(['KeyS','ArrowDown'])){mi=6;sfx('tick');return}
-  s0()};
- const d0=drawMenu;drawMenu=function(){d0();const S=info();if(!S)return;const s=mi===6,g=ctx.createLinearGradient(0,MY,0,MY+MH);g.addColorStop(0,s?'#6a4e1a':'rgba(40,32,16,.95)');g.addColorStop(1,s?'#33240c':'rgba(14,12,10,.95)');ctx.fillStyle=g;ctx.fillRect(MX,MY,MB,MH);ctx.strokeStyle=s?GOLDF:'#8a6c30';ctx.lineWidth=1;ctx.strokeRect(MX+.5,MY+.5,MB-1,MH-1);
-  poly(ctx,[{x:MX+10,y:MY+6},{x:MX+20,y:MY+MH/2},{x:MX+10,y:MY+MH-6}],s?'#fff2c0':GOLDF);const t=zeile(S);txt('WEITERSPIELEN',W/2+8,MY+4,8,s?'#fff2c0':GOLDF,'center');txt(t,W/2+8,MY+15,t.length*8>MB-36?6:8,'#e8eef2','center')};
+ // Den Knopf WEITERSPIELEN malt und bedient das Hauptmenue (menue.js) mit RUNDE.info() und RUNDE.laden()
  return{sichern,laden,weg,info,da,pruefe,fehler,takt,bau,KEY}})();

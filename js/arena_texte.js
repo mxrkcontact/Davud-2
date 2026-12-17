@@ -25,6 +25,11 @@
  // Leben und Entwicklungen kommen im 3 gegen 3 aus AH. Nur waehrend des Malens getauscht, CHARS und EVO bleiben unveraendert
  const d0=drawDetail;drawDetail=function(ci,side){if(!an())return d0(ci,side);const C=CHARS[ci],E=EVO[ci][0],h=C.hp,A=E.map(e=>[e.n,e.d]);try{C.hp=AH.W[ci].hp;E.forEach((e,i)=>{e.n=AH.EV[ci][i].n;e.d=AH.EV[ci][i].d});d0(ci,side)}finally{C.hp=h;E.forEach((e,i)=>{[e.n,e.d]=A[i]})}};
 
+ // Zwei Knoepfe mit den Namen, darunter in lesbarer Schrift, was die gewaehlte Entwicklung tut. Getroffen werden die Flaechen aus AEVO.step (y 107 bis 134)
+ AEVO.draw=function(ci,side){const a=AEVO.wahl(side),w=(RW()-4)/2;txt('ENTWICKLUNG',RX,97,8,'#d8b8ff');if(!TOUCH.on)txt('[X]',RX+RW(),98,6,'#9a8ab8','right');
+  for(let i=0;i<2;i++){const E=EVO[ci][0][i],x=RX+i*(w+4),on=i===a,c=E.look.glow||E.look.wg||'#c080ff';ctx.fillStyle=ST.F.tinte;ST.rund(x-1,106,w+2,15,4);ctx.fill();ctx.fillStyle=on?'#4a2a86':'#181228';ST.rund(x,107,w,13,3);ctx.fill();ctx.strokeStyle=on?c:'#4a3c6a';ctx.lineWidth=on?1.6:1;ctx.stroke();ANZ.zeile(E.n,x+w/2,110,w-8,on?'#ffffff':'#a99cc0')}
+  const Q=ANZ.passt(EVO[ci][0][a].d,RW(),2);Q.L.forEach((l,i)=>txt(l,RX,122+i*7+(Q.L.length<2?3:0),Math.min(Q.g,7),'#e8dcff'))};
+
  // ---------------------------------------------------------- VORFUEHRUNG. Wie DEMO: alles folgt nur aus t, gemalt mit den echten Bildern aus dem Kampf. Boden y=0, Held x=30, Gegner x=122
  const HX=30,EX=122,FB={slot:0,team:0,x:HX,y:0,f:1,ci:0},FL=AH.FLUG;
  function vor(ci,k,TT,C){const Z=k==='a_a'?100:ci===5?210:140,t=TT%Z,H={x:HX,y:0,act:'idle',at:TT,a:1},E={x:EX,f:-1,act:'idle',at:TT+30,fl:0,tint:null},V=[],B=[];
