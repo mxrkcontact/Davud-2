@@ -209,4 +209,32 @@ const FX3B=(()=>{
   if(f.m!==tick){f.m=tick;if(tick%12===0){const w=rn(0,TAU),q=rn(0,r*.9);flocke('blatt',p.x+Math.cos(w)*q,g+rn(8,22),z+Math.sin(w)*q,{vy:.3,g:.02,leicht:1,l:60,s:rn(2.6,4),c:rn(0,1)<.5?LAUB:LAUBH,boden:1})}if(T===36&&k>T&&k<=132&&(k-T)%24===0&&f.p!==k){f.p=k;bogen(1,p.x,g+1.5,z,{w:3.1416,r0:r*.4,r1:r*1.02,l:14,c:LAUB,c2:LAUBH})}}};
  WEG.a_wurz=true;PROJ.a_wurz=(p,f,g,z)=>griff9(p,f,g,z,20,p.col===1?145:100,p.r>48?13:10,20);
  WEG.u_wurz=true;PROJ.u_wurz=(p,f,g,z)=>griff9(p,f,g,z,36,150,22,32);
+
+ // ============================================================ 10 ZEPHIRA: Wind und Wolken. Wurfsichel, echter Wirbelsturm, drei Sturmsicheln
+ const WIN='#43d2ea',WINH='#c8f8ff',WIND='#0e5a78',
+  wolke=(x,y,z,r,a=0,c1='#ffffff',c2='#c9eef8')=>{for(let i=0;i<7;i++){const w=i*1.047+a,q=i?r*.72:0,s=r*(i?.5+.1*(i%2):.72);zeig('kugel',x+Math.cos(w)*q,y+(i?-.08*r:.1*r),z+Math.sin(w)*q*.8,[0,1,0],[1,0,0],s,s*.74,s,i%2?c2:c1)}},
+  puff=(x,y,z,n,v=1.2,s=4)=>{for(let i=0;i<kn(n);i++){const a=rn(0,TAU),q=rn(.4,1)*v;flocke('kugel',x,y,z,{vx:Math.cos(a)*q,vz:Math.sin(a)*q,vy:rn(.1,.7),g:-.01,d:.92,l:rn(16,28),s:s*rn(.6,1.2),c:i%2?'#ffffff':'#c9eef8'})}};
+ HELD[10]=(p,s,S,art,o)=>{const g=o.y,k=p.at,m=p.mv,c=Math.cos(o.a),d=Math.sin(o.a);
+  if(art==='lauf'){const h=Math.floor(S.ph*2);if(h!==S.gs){S.gs=h;puff(o.x-c*5,g+2,o.z-d*5,3,.8,3)}}
+  if(art==='dash'){const r=p.dashD<0?.8:1;wolke(o.x-c*1,g+5.5+.9*Math.sin(k*.4),o.z-d*1,12*r,k*.1);if(tick%2===0)flocke('kugel',o.x-c*13+rn(-4,4),g+rn(3,8),o.z-d*13+rn(-4,4),{vx:-c*.6,vz:-d*.6,vy:.1,g:0,l:22,s:rn(2.6,5),c:rn(0,1)<.5?'#ffffff':'#c9eef8'});if(tick%2===0)bogen(0,o.x-c*8,g+4,o.z-d*8,{a:o.a+3.14,w:.5,r0:20,r1:32,h:rn(6,22),ki:0,st:0,d:tick%4?1:-1,l:7,c:WINH,c2:WIN})}
+  if(art==='light'&&m&&einmal(S,'sl',k>=m.s)){const x=S.nr%2;bogen(0,o.x,g,o.z,{a:o.a,w:1.5,r0:9,r1:36,h:16,ki:x?3:10,st:x?0:6,d:x?-1:1,l:12,c:WIN,c2:WIND});if(!x)bogen(0,o.x,g,o.z,{a:o.a,w:1.5,r0:9,r1:36,h:18,ki:-10,st:6,d:-1,l:12,c:WINH,c2:WIN});puff(o.x+c*12,g+12,o.z+d*12,4,1.6,3)}
+  if(art==='special'&&m){if(k<=m.s+1)hose(o.x,g,o.z,15+k*.8,34,k*.12,.75,WIN,'#ffffff');if(einmal(S,'s1',k>=m.s)){bogen(1,o.x,g+1.4,o.z,{w:3.1416,r0:5,r1:42,l:16,c:WIN,c2:WINH});puff(o.x+c*10,g+6,o.z+d*10,8,2.2,5)}}
+  if(art==='ult'&&m){if(k>2&&k<m.s+2){hose(o.x,g,o.z,12+k*1.5,26+k*2.4,k*.14,.9,WIN,'#ffffff');mal(3,o.x,g+1.4,o.z,40,k*.05,.9,WIN,'#ffffff');if(tick%2===0){const a=rn(0,TAU);flocke('kugel',o.x+Math.cos(a)*30,g+3,o.z+Math.sin(a)*30,{vx:-Math.cos(a)*1.4-Math.sin(a)*1.6,vz:-Math.sin(a)*1.4+Math.cos(a)*1.6,vy:1.2,g:0,l:18,s:rn(2.4,4.6),c:rn(0,1)<.5?'#ffffff':'#c9eef8'})}}
+   if(einmal(S,'u1',k>=m.s+1)){for(const x of[-1,0,1])bogen(0,o.x,g+10,o.z,{a:o.a+x*.5,w:1.2,r0:10,r1:54,h:16,ki:x*9,st:0,d:x||1,l:15,c:WIN,c2:WIND});bogen(1,o.x,g+1.4,o.z,{w:3.1416,r0:6,r1:62,l:20,c:WIN,c2:WINH});puff(o.x,g+14,o.z,14,3.2,6);stern(o.x,g+26,o.z,34,WIN,10)}}
+  if(art==='ko'){const t=tick-S.ko;if(einmal(S,'k1',t>=2))puff(o.x,g+20,o.z,10,2,5);if(t>10&&t<46&&tick%5===0)flocke('kugel',o.x-c*rn(0,24)+rn(-6,6),g+rn(2,6),o.z-d*rn(0,24)+rn(-6,6),{vy:.3,g:0,l:22,s:rn(2,4),c:'#e4f8ff'});if(einmal(S,'k2',t>=45))puff(o.x-c*14,g+2,o.z-d*14,9,1.8,4.6)}
+  if(art==='sieg'){const t=tick-S.t0;if(t<20&&t>2)hose(o.x,g,o.z,14,30,t*.12,kl((20-t)/8,0,1),WIN,'#ffffff');if(t>=14){const u=kl((t-14)/10,0,1);wolke(o.x,g+10.4+1.4*Math.sin(t*.07),o.z,15*u,t*.01)}if(einmal(S,'v1',t>=16))puff(o.x,g+8,o.z,10,2.4,5)}
+  if(art==='verloren'){const t=tick-S.t0;if(t>20){const u=kl((t-20)/20,0,1);wolke(o.x,g+47,o.z,10*u,t*.01,'#8d9ab8','#66738f');if(u>=1)for(let i=0;i<7;i++){const q=(t*.07+zu(i*3.7))%1,w=zu(i*5.1)*TAU,r=zu(i*9.3)*8;zeig('stabh',o.x+Math.cos(w)*r,g+(1-q)*40,o.z+Math.sin(w)*r,[0,1,0],[1,0,0],.45,4.4,.45,'#7fd8ff')}}}};
+ // Wurfsichel: kreiselt flach, auf dem Rueckweg genauso
+ WEG.a_sichel=true;PROJ.a_sichel=(p,f,g,z)=>{const v=richt(p),y=hoehe(p,g)+16,a=p.age*.62,r=14;hier(p,f,p.x,y,z);for(const[q,c,s]of[[0,WINH,1],[3.1416,WIN,1]])zeig('mond',p.x,y,z,[Math.cos(a+q),.12,Math.sin(a+q)],[-Math.sin(a+q),.1,Math.cos(a+q)],r*s,r*s,r*1.5,c);zeig('kugel',p.x,y,z,[0,1,0],[1,0,0],3,2.2,3,'#ffcb45');mal(3,p.x,g+1.4,z,17,p.age*.06,.5,WIN,'#ffffff');
+  if(f.m!==tick){f.m=tick;if(tick%3===0)bogen(0,p.x,g,z,{a:a,w:1.2,r0:10,r1:18,h:16,ki:0,st:0,d:1,l:7,c:WINH,c2:WIN});if(tick%4===0)flocke('kugel',p.x-v[0]*8,y,z-v[2]*8,{vy:.1,g:0,l:14,s:rn(1.4,2.6),c:'#ffffff'})}};
+ ENDE.a_sichel=e=>puff(e.x,e.y,e.z,5,1.4,3.4);
+ // Wirbelsturm: laufender Trichter, Blaetter und Brocken kreisen mit
+ WEG.a_wind=true;PROJ.a_wind=(p,f,g,z)=>{const k=p.age,e=kl(k/6,.25,1),r=p.r*e,h=(p.r>28?68:54)*e;if(f.h===undefined)f.h=g;f.h+=(g-f.h)*.3;hier(p,f,p.x,f.h,z);const c=feind(p)?'#ff4058':WINH;mal(3,p.x,f.h+1.5,z,r*1.15,k*.05,.95,WIN,'#ffffff');mal(6,p.x,f.h+1.7,z,r,.96,.9,c,c);hose(p.x,f.h,z,r,h,k*.11,.95,WIN,'#ffffff');
+  for(let i=0;i<7;i++){const u=(k*.022+i/7)%1,w=k*.34+i*2.2,q=r*(.35+.75*u);zeig(i%3?'kugel':'fels',p.x+Math.cos(w)*q,f.h+4+u*h*.86,z+Math.sin(w)*q,nrm([Math.sin(w),.6,-Math.cos(w)]),[0,1,0],i%3?2.4:4,i%3?1.9:4.4,i%3?2.4:4,i%3?(i%2?'#ffffff':'#c9eef8'):STEIN())}
+  if(f.m!==tick){f.m=tick;if(tick%2===0){const w=rn(0,TAU);ball(p.x+Math.cos(w)*r*.7,f.h+2,z+Math.sin(w)*r*.7,rn(2.4,4.4),ERDE(),{vx:Math.cos(w)*.9,vz:Math.sin(w)*.9,vy:.4,l:18})}}};
+ ENDE.a_wind=e=>{puff(e.x,e.y+10,e.z,14,3,6);bogen(1,e.x,e.y+1.5,e.z,{w:3.1416,r0:6,r1:40,l:16,c:WIN,c2:WINH})};
+ // Sturmsichel: stehende Windklinge, so breit wie ihr Treffer, mit zwei Nachbildern
+ WEG.u_sturm=true;PROJ.u_sturm=(p,f,g,z)=>{const k=p.age,v=richt(p),e=kl(k/5,.3,1),r=p.r*e,q=[-v[2],0,v[0]];if(f.h===undefined)f.h=g;f.h+=(g-f.h)*.3;hier(p,f,p.x,f.h+16,z);[[0,WINH,1],[9,WIN,.88],[17,WIND,.72]].forEach(([b,c,s],i)=>{const R=r*1.05*s;zeig('mond',p.x-v[0]*(b+r*.55),f.h+15,z-v[2]*(b+r*.55),[v[0],.1,v[2]],q,R,R,R*2.2,c)});zeig('mond',p.x-v[0]*r*.5,f.h+19,z-v[2]*r*.5,nrm([v[0],.9,v[2]]),q,r*.95,r*.8,r*1.5,'#ffffff');
+  mal(6,p.x,f.h+1.5,z,r,.9,.7,WIN,'#ffffff');if(f.m!==tick){f.m=tick;const w=rn(-1,1);spane(p.x+q[0]*w*r,f.h+rn(6,24),z+q[2]*w*r,1,['#ffffff',WINH,WIN],2.4,{a:Math.atan2(-v[2],-v[0]),w:.1,h:.05});if(tick%3===0)flocke('kugel',p.x-v[0]*14+rn(-8,8),f.h+rn(4,14),z-v[2]*14+rn(-8,8),{vy:.2,g:0,l:18,s:rn(2,4),c:'#ffffff'})}};
+ ENDE.u_sturm=e=>{stern(e.x,e.y,e.z,24,WIN,8);puff(e.x,e.y,e.z,8,2.4,4.6)};
  return{zeig,mal,hose,flocke,streu,blitz,info:()=>({fl:FL.length,leb:LEB.size,da:!!N})}})();
