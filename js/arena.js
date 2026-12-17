@@ -20,7 +20,7 @@ const S2X=['Laengerer, breiterer Sprung','Wirft 2 Felsen','Laengere Kette, laeng
 const S2D=[['+30% Schaden','-20% Abklingzeit'],[null,'-20% Abklingzeit'],['+40% Schaden','Heilt dich beim Einsatz (10%)'],['Wird doppelt ausgeloest','Halbe Abklingzeit']];
 const EVOLV2=[7,13,20,24];
 const S2E=(ci,t,i)=>({n:S2N[ci][t*2+i],d:S2D[t][i]||S2X[ci]});
-const arFriend=(a,b)=>!Wv||!Wv.arena||a===b||(Wv.am!=='ffa'&&a.team===b.team);
+const arFriend=(a,b)=>!Wv||!Wv.arena||a===b||a.team===b.team;
 function special2(p,again){const E2=p.e2||[-1,-1,-1,-1],dm=1+(E2[0]===0?.3:0)+(E2[2]===0?.4:0),cdM=(E2[0]===1?.8:1)*(E2[1]===1?.8:1)*(E2[3]===1?.5:1),x=E2[1]===0?1:0;
  const C=CHARS[p.ci],s=C.str*dm,S=S2[p.ci],V=Wv,t=nearestMon(p,220);
  p.aim=t?Math.atan2((t.y-p.y)*1.25,t.x-p.x):V&&V.v3&&p.la!=null?p.la:(p.f>0?0:Math.PI);p.f=Math.cos(p.aim)>=0?1:-1;const ca=Math.cos(p.aim),sa=Math.sin(p.aim)*.8;
@@ -48,7 +48,7 @@ function drawDrain(p){if(p.down)return;const tx=p.drain?p.drx:p.dr?p.dr[0]:null;
 
 // ---------------------------------------------------------- 3 GEGEN 3 (ARENA)
 const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 30 K.o. gewinnt',goal:30},{k:'ctp',n:'CAPTURE THE PRINCESS',s:'PRINZESSIN',d:'Hol ihre Prinzessin, deine bleibt daheim',goal:3},
- {k:'ffa',n:'SHOWDOWN',s:'SHOWDOWN',d:'20 Kaempfer, einer bleibt stehen. Kisten machen stark',goal:999},   // Regeln: arena_showdown.js
+ {k:'ffa',n:'SHOWDOWN',s:'SHOWDOWN',d:'20 Kaempfer, allein oder zu zweit. Kisten machen stark',goal:999},   // Regeln: arena_showdown.js
  {k:'kri',n:'KRISTALLE',s:'KRISTALLE',d:'Haltet 10 Kristalle, bis der Countdown ablaeuft',goal:999},   // Regeln und Sieg: arena_kristalle.js
  // Neue Spielarten immer HINTEN anhaengen: die Auswahl merkt sich den Platz in der Liste. Geruest: arena_spiele.js
  {k:'ball',n:'BALL',s:'BALL',d:'2 Tore gewinnen. Mit Ball: ANGRIFF schiesst',goal:2},
@@ -73,13 +73,13 @@ const PRC=[0,1].map(t=>Object.assign({},CHARS[7],{scale:.8,wings:false,col:t?'#c
 let CAM={x:350,y:230};
 function startArena(cfg){arEvoKey='';   // sonst fehlt die erste Auswahl, wenn die letzte Runde mit derselben endete
  ARENA.x0=22;ARENA.x1=AW.w-22;ARENA.y0=24;ARENA.y1=AW.h-16;const am=AMODES[cfg.am].k;
- Wv={arena:true,am,ami:cfg.am,df:cfg.df??1,world:cfg.wd||0,P:[],M:[],proj:[],tw:[],al:[],wave:4,phase:'intro',pt:0,bt:0,q:[],spT:0,frame:0,mid:1000,np:arZahl(am),over:null,qn:0,
+ Wv={arena:true,am,duo:am==='ffa'&&!!cfg.duo,ami:cfg.am,df:cfg.df??1,world:cfg.wd||0,P:[],M:[],proj:[],tw:[],al:[],wave:4,phase:'intro',pt:0,bt:0,q:[],spT:0,frame:0,mid:1000,np:arZahl(am),over:null,qn:0,
   timer:150*60,score:am==='ffa'?Array(arZahl(am)).fill(0):[0,0],feed:[],pk:[],pkT:600,egT:900,win:-1,en:[],banner:AMODES[cfg.am].n,bsub:AMODES[cfg.am].d,
   cr:ACRT.map(([x,y],i)=>({x,y,hp:60,maxhp:60,t:'crate',isCrate:true,id:2000+i,act:'idle',flash:0})),
   prin:am==='ctp'?[0,1].map(t=>({t,hx:t?586:114,hy:230,x:t?586:114,y:230,car:-1,st:'home',dt:0})):[]};
  // Jede Welt hat eine 3D-Karte und eine grosse fuer SHOWDOWN. Die gibt es nur so, in der 2D-Ansicht wird sie flach gezeichnet (V.flach)
  if(cfg.v3||am==='ffa')H3.init(Wv,K3D.karte(Wv.world,am==='ffa'));Wv.flach=am==='ffa'&&!cfg.v3;
- for(let s=0;s<Wv.np;s++){const p=mkWP(s,cfg.c[s]);Object.assign(p,{team:am==='ffa'?s:cfg.tm[s],bot:!cfg.hum[s],t:'hero',isHero:true,id:900+s,deaths:0,cd2:0,cd2m:1,rsp:0,item:null,stun:0,kvx:0,kvy:0,invis:0});
+ for(let s=0;s<Wv.np;s++){const p=mkWP(s,cfg.c[s]);Object.assign(p,{team:am==='ffa'&&!Wv.duo?s:cfg.tm[s],bot:!cfg.hum[s],t:'hero',isHero:true,id:900+s,deaths:0,cd2:0,cd2m:1,rsp:0,item:null,stun:0,kvx:0,kvy:0,invis:0});
   p.base=Math.round(CHARS[p.ci].hp*1.4*AT.hpf(p.ci));p.maxhp=p.hp=p.base;Wv.P.push(p)}
  for(const p of Wv.P)arSpawnPos(p);
  parts=[];texts=[];fxs=[];outEv=[];scene='arena';BM.open=false;const me=Wv.P[mySlot()];CAM.x=me.x;CAM.y=me.y;ev({k:'sfx',s:'wave'})}
@@ -258,8 +258,8 @@ function drawArena(){const V=Wv;ctx.save();if(shake>0)ctx.translate(rnd(-shake,s
  arFX();ctx.restore();arenaHUD()}
 const fmtT=f=>{const s=Math.ceil(f/60);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
 const arName=p=>p.bot?CHARS[p.ci].short:NAME.von(p.slot);   // Menschen mit Usernamen, Bots mit ihrem Helden
-// SHOWDOWN: der eigene Held ist blau, alle anderen sind rot. Besiegte verschwinden nach drei Sekunden (arWeg)
-const arCol=p=>Wv.am==='ffa'?p.slot===mySlot()?'#4fa8ff':'#ff5a5a':TCOL[p.team],arWeg=p=>Wv.am==='ffa'&&p.down&&p.at>180;
+// SHOWDOWN: der eigene Held ist blau, der Partner tuerkis, alle anderen sind rot. Besiegte verschwinden nach drei Sekunden (arWeg)
+const arCol=p=>Wv.am==='ffa'?p.slot===mySlot()?'#4fa8ff':Wv.duo&&p.team===(Wv.P[mySlot()]||{}).team?'#5fe8d0':'#ff5a5a':TCOL[p.team],arWeg=p=>Wv.am==='ffa'&&p.down&&p.at>180;
 function arenaHUD(){const V=Wv,me=V.P[mySlot()];
  ANZ.tafel(W/2-66,17,132,24);
  if(V.am!=='ffa')txt(fmtT(V.timer),W/2,20,8,V.timer<1800?'#ff8080':'#f0d080','center');

@@ -93,12 +93,12 @@ const ANFANG=(()=>{
   ctx.save();ctx.beginPath();ctx.rect(x+1,y+1,w-2,h-37);ctx.clip();figur(p.ci,x+w/2-3*f,y+h-40,f,66,{C:lookC(p.ci,p.evo),v:p.slot*23});ctx.restore()}ctx.fillStyle='rgba(2,8,16,.82)';ctx.fillRect(x+1,y+h-36,w-2,35);
   ANZ.zeile(CHARS[p.ci].short,x+w/2,y+h-33,w-6,'#ffffff');ANZ.zeile(p.bot?'BOT':NAME.von(p.slot),x+w/2,y+h-22,w-6,me?'#ffe9a0':c);
   if(p.bot)ANZ.zeile('OHNE POKALE',x+w/2,y+h-11,w-8,'#7a8a94',undefined,6);else{const t=S.n||'NEULING',b=t.length*6;POKALE.pokal(x+w/2-b/2-4,y+h-8,S.c,.8);txt(t,x+w/2+5,y+h-11,6,S.c,'center')}}
- function zeichne(V){const t=V.pt,M=AMODES[V.ami],ffa=V.am==='ffa',rein=ease(clamp(t/14,0,1)),raus=ease(clamp((t-AUS)/12,0,1)),u=rein*(1-raus);
+ function zeichne(V){const t=V.pt,M=AMODES[V.ami],ffa=V.am==='ffa',tn=V.duo?'SHOWDOWN ZU ZWEIT':M.n,rein=ease(clamp(t/14,0,1)),raus=ease(clamp((t-AUS)/12,0,1)),u=rein*(1-raus);
   if(t>=AUS){const k=clamp((t-AUS)/8,0,1);ctx.save();ctx.globalAlpha=k*(t>LANG-6?Math.max(0,(LANG-t)/6):1);txt('LOS!',W/2,92+(1-k)*14,32,GOLDF,'center','#3a2a00');ctx.restore()}if(u<=0)return;
   ctx.save();ctx.globalAlpha=u*.78;ctx.fillStyle='#020810';ctx.fillRect(-OX,0,CW,H);ctx.globalAlpha=u;
-  SPIELART.bild(M.k,W/2-M.n.length*8-17,39,10);txt(M.n,W/2,32,16,GOLDF,'center','#3a2a00');ANZ.zeile(M.d,W/2,52,W-30,'#ffffff');ctx.restore();
+  SPIELART.bild(M.k,W/2-tn.length*8-17,39,10);txt(tn,W/2,32,16,GOLDF,'center','#3a2a00');ANZ.zeile(V.duo?'10 Teams mit je 2. Nur ein Team bleibt stehen':ffa?'20 Kaempfer, einer bleibt stehen. Kisten machen stark':M.d,W/2,52,W-30,'#ffffff');ctx.restore();
   const w=70,g=4,y=72,h=122,weg=(1-u)*300;
-  if(ffa){const L=V.P.filter(p=>p&&p.slot===mySlot()),b=L.length*(w+g)-g;POSE191.haken();da3=POSE191.karten(L.map((p,i)=>fenster(p,W/2-b/2+i*(w+g),y+(1-u)*(i%2?260:-260),w,h,1)));L.forEach((p,i)=>karte(V,p,W/2-b/2+i*(w+g),y+(1-u)*(i%2?260:-260),w,h,1));ctx.save();ctx.globalAlpha=u;ST.gross('GEGEN '+(V.np-1),W/2,y+h+8,16,'#ff8a7a');ctx.restore();return}
+  if(ffa){const L=V.P.filter(p=>p&&V.P[mySlot()]&&p.team===V.P[mySlot()].team).sort((a,b)=>(b.slot===mySlot())-(a.slot===mySlot())),b=L.length*(w+g)-g;POSE191.haken();da3=POSE191.karten(L.map((p,i)=>fenster(p,W/2-b/2+i*(w+g),y+(1-u)*(i%2?260:-260),w,h,1)));L.forEach((p,i)=>karte(V,p,W/2-b/2+i*(w+g),y+(1-u)*(i%2?260:-260),w,h,1));ctx.save();ctx.globalAlpha=u;ST.gross(V.duo?'GEGEN 9 TEAMS':'GEGEN '+(V.np-1),W/2,y+h+8,16,'#ff8a7a');ctx.restore();return}
   POSE191.haken();{const A=[];for(const s of[0,1]){const L=V.P.filter(p=>p&&p.team===s),b=3*(w+g)-g;L.forEach((p,i)=>A.push(fenster(p,(s?W/2+14+weg:W/2-14-b-weg)+(3-L.length)*(w+g)/2+i*(w+g),y,w,h,s?-1:1)))}da3=POSE191.karten(A)}
   for(const s of[0,1]){const L=V.P.filter(p=>p&&p.team===s),b=3*(w+g)-g;ctx.save();ctx.translate(s?weg:-weg,0);const x0=s?W/2+14:W/2-14-b,off=(3-L.length)*(w+g)/2;
    ctx.fillStyle=TCOL[s];ctx.fillRect(x0,y-5,b,3);L.forEach((p,i)=>karte(V,p,x0+off+i*(w+g),y,w,h,s?-1:1));const me=V.P[mySlot()];txt('TEAM '+TNM[s]+(me&&me.team===s?' - DEIN TEAM':''),x0+b/2,y+h+6,8,TCOL[s],'center');ctx.restore()}

@@ -416,7 +416,7 @@ const A3D=(()=>{
     add('proj',p,c[0],c[1],c[2],c[3],()=>drawWProj(p),{flat:true})}
    else{const c=t==='slam'?[82,82,100,22]:t==='zbolt'&&p.r>0?[44,44,50,14]:PC[t]||[24,24,44,8];add('proj',p,c[0],c[1],c[2],c[3],()=>{const vx=p.vx,vy=p.vy,fv=vw!==0&&typeof vy==='number'&&typeof vx==='number',o=p.o;if(fv){const q=K3D.toView(vw,vx,vy*YS);p.vx=q[0];p.vy=q[1]*.8}if(t==='hook')p.o=-1;try{drawWProj(p)}finally{if(fv){p.vx=vx;p.vy=vy}if(t==='hook')p.o=o}})}}
   const zm=STEUER.marke();
-  for(const p of V.P)if(p&&!p.gone&&!arWeg(p)){const C=lookC(p.ci,p.evo),sc=(C.scale||1)*AH.BILD,hw=34+24*sc+(C.wings?14:0),fr=!!me&&(p===me||(V.am!=='ffa'&&p.team===me.team)),al=p.invis>0?(fr?.5:.15):BUSCH.halb(p)?.5:1;
+  for(const p of V.P)if(p&&!p.gone&&!arWeg(p)){const C=lookC(p.ci,p.evo),sc=(C.scale||1)*AH.BILD,hw=34+24*sc+(C.wings?14:0),fr=!!me&&(p===me||p.team===me.team),al=p.invis>0?(fr?.5:.15):BUSCH.halb(p)?.5:1;
    const it=add('hero',p,hw,hw,26+62*sc,18,faced('h'+p.slot,p,drawWPlayer),{al,fr,sil:al<.3?null:hexRGB(arCol(p)),hh:50*(C.scale||1)*AH.BILD})
    if(h3&&it){const t=h3.hero(p,p.x,it.z-LEBEN.tief(p),p.y*YS,head('h'+p.slot,p).a,al,arCol(p),AH.BILD);if(t){it.fig=true;it.hh=t*CP+2}}
    if(it&&al===1&&MITTE.an(p)){add('proj',p,20,20,12,12,()=>MITTE.ring(p),{flat:true});add('proj',p,22,22,48,4,()=>MITTE.pfeile(p))}

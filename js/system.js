@@ -87,8 +87,8 @@ function hostRoom(){
 }
 // Neuer Gast: ein Held, den noch keiner hat, und das Team mit weniger Spielern
 function neuerGast(s){const da=PLAETZE.filter(q=>q!==s&&sel.present[q]),frei=i=>!da.some(q=>sel.c[q]===i);sel.present[s]=true;sel.lock[s]=false;NET.nm[s]='';
- sel.c[s]=frei(s)?s:Math.max(0,CHARS.findIndex((_,i)=>i>2&&frei(i)));sel.pv[s]=mkPrev(sel.c[s]);const rot=da.filter(q=>sel.tm[q]).length;sel.tm[s]=rot<da.length-rot?1:0}
-function tauschePlatz(a,b){for(const k of['c','lock','pv','tm','present','lt','recs','es','eb'])[sel[k][a],sel[k][b]]=[sel[k][b],sel[k][a]];[NET.nm[a],NET.nm[b]]=[NET.nm[b],NET.nm[a]]}
+ sel.c[s]=frei(s)?s:Math.max(0,CHARS.findIndex((_,i)=>i>2&&frei(i)));sel.pv[s]=mkPrev(sel.c[s]);const rot=da.filter(q=>sel.tm[q]).length;sel.tm[s]=rot<da.length-rot?1:0;sel.du[s]=Math.max(0,[0,1,2].findIndex(t=>da.filter(q=>sel.du[q]===t).length<2))}
+function tauschePlatz(a,b){for(const k of['c','lock','pv','tm','du','present','lt','recs','es','eb'])[sel[k][a],sel[k][b]]=[sel[k][b],sel[k][a]];[NET.nm[a],NET.nm[b]]=[NET.nm[b],NET.nm[a]]}
 // Vor Wellen und Duell: wer auf Platz 4 bis 6 sitzt, rueckt auf einen freien Platz 2 oder 3
 function rueckeAuf(){for(const a of PLAETZE.slice(3)){const c=NET.conns[a],b=[1,2].find(s=>!NET.conns[s]);if(!c||!b)continue;
  delete NET.conns[a];NET.conns[b]=c;c.pl=b;delete NET.rin[a];delete NET.rin[b];tauschePlatz(a,b);if(c.open)try{c.send({t:'platz',slot:b})}catch(e){}}}
@@ -107,9 +107,9 @@ function dropGuest(slot,c){if(NET.conns[slot]!==c)return;delete NET.conns[slot];
  if(scene==='arena'&&Wv&&Wv.P[slot])Wv.P[slot].bot=true;
  if(scene==='fight'&&G&&G.opp===slot){sendAll({t:'sel'});openLobby('online',true)}
  broadcastLobby()}
-function broadcastLobby(){if(NET.role==='host'&&sel)sendAll({t:'lobby',pr:sel.present,c:sel.c,l:sel.lock,gm:sel.gm,df:sel.diff,am:sel.am,tm:sel.tm,eo:sel.evoOn,es:sel.es,eb:sel.eb,ws:sel.wsel,bc:sel.gm==='arena'?WARTE.besetzung().c.slice(0,6):0,v3:sel.v3?1:0,mp:sel.mp|0,wd:sel.world,rw:sel.rnd?1:0,nm:NAME.alle(),rc:PLAETZE.map(s=>s?sel.recs&&sel.recs[s]||null:REC)})}
+function broadcastLobby(){if(NET.role==='host'&&sel)sendAll({t:'lobby',pr:sel.present,c:sel.c,l:sel.lock,gm:sel.gm,df:sel.diff,am:sel.am,tm:sel.tm,duo:sel.duo?1:0,du:sel.du,eo:sel.evoOn,es:sel.es,eb:sel.eb,ws:sel.wsel,bc:sel.gm==='arena'?WARTE.besetzung().c.slice(0,6):0,v3:sel.v3?1:0,mp:sel.mp|0,wd:sel.world,rw:sel.rnd?1:0,nm:NAME.alle(),rc:PLAETZE.map(s=>s?sel.recs&&sel.recs[s]||null:REC)})}
 function onHostData(slot,d){
- if(d.t==='pick'&&sel&&scene==='select'){if(d.l&&!sel.lock[slot]){sel.lt[slot]=tick;charSfx(d.c)}sel.c[slot]=d.c;sel.lock[slot]=d.l;if(d.es!=null){sel.es[slot]=d.es;sel.eb[slot]=d.eb}if(d.tm!=null)sel.tm[slot]=d.tm;if(sel.pv[slot].ci!==d.c)sel.pv[slot]=mkPrev(d.c);broadcastLobby()}
+ if(d.t==='pick'&&sel&&scene==='select'){if(d.l&&!sel.lock[slot]){sel.lt[slot]=tick;charSfx(d.c)}sel.c[slot]=d.c;sel.lock[slot]=d.l;if(d.es!=null){sel.es[slot]=d.es;sel.eb[slot]=d.eb}if(d.tm!=null)sel.tm[slot]=d.tm;if(d.du>=0&&d.du<3)sel.du[slot]=d.du|0;if(sel.pv[slot].ci!==d.c)sel.pv[slot]=mkPrev(d.c);broadcastLobby()}
  else if(d.t==='name'){if(sel)NAME.kommt(slot,d.n)}
  else if(d.t==='rec'&&sel){sel.recs[slot]=d.r;broadcastLobby()}
  else if(d.t==='in'){const r=NET.rin[slot]||(NET.rin[slot]={ax:0,ay:0,h:0,p:0});r.ax=d.ax;r.ay=d.ay;r.h=d.h;r.p|=d.p}
@@ -123,7 +123,7 @@ function onGuestData(d){
  else if(d.t==='platz'){if(sel)tauschePlatz(NET.slot,d.slot);NET.slot=d.slot}
  else if(d.t==='lobby'){if(scene!=='select')openLobby('online');const me=NET.slot;NAME.setze(d.nm);for(const s of PLAETZE){if(s===me&&sel.mine>0)continue;if(s===me&&(!sel.dz||sel.c[s]!==d.c[s])){sel.dz=1;sel.desc=d.c[s]}sel.c[s]=d.c[s];if(sel.pv[s].ci!==d.c[s])sel.pv[s]=mkPrev(d.c[s])}
   for(const s of PLAETZE)if(s!==me&&d.l[s]&&!sel.lock[s]){sel.lt[s]=tick;charSfx(d.c[s])}
-  sel.present=d.pr;sel.lock=d.l.map((v,s)=>s===me&&sel.mine>0?sel.lock[s]:v);sel.gm=d.gm;sel.diff=d.df??1;sel.am=d.am||0;if(d.tm)for(const s of PLAETZE){if(s===me&&sel.mine>0)continue;sel.tm[s]=d.tm[s]}sel.evoOn=!!d.eo;if(d.es)for(const s of PLAETZE){if(s===me&&sel.mine>0)continue;sel.es[s]=d.es[s];sel.eb[s]=d.eb[s]}sel.wsel=!!d.ws;sel.v3=!!d.v3&&typeof K3D!=='undefined';sel.mp=d.mp|0;sel.world=d.wd||0;sel.rnd=!!d.rw;sel.bc=d.bc||null;if(d.rc)sel.recs=d.rc;if(!sel.recSent){sel.recSent=1;sendHost({t:'rec',r:REC})}}
+  sel.present=d.pr;sel.lock=d.l.map((v,s)=>s===me&&sel.mine>0?sel.lock[s]:v);sel.gm=d.gm;sel.diff=d.df??1;sel.am=d.am||0;sel.duo=!!d.duo;if(d.tm)for(const s of PLAETZE){if(s===me&&sel.mine>0)continue;sel.tm[s]=d.tm[s];if(d.du)sel.du[s]=d.du[s]}sel.evoOn=!!d.eo;if(d.es)for(const s of PLAETZE){if(s===me&&sel.mine>0)continue;sel.es[s]=d.es[s];sel.eb[s]=d.eb[s]}sel.wsel=!!d.ws;sel.v3=!!d.v3&&typeof K3D!=='undefined';sel.mp=d.mp|0;sel.world=d.wd||0;sel.rnd=!!d.rw;sel.bc=d.bc||null;if(d.rc)sel.recs=d.rc;if(!sel.recSent){sel.recSent=1;sendHost({t:'rec',r:REC})}}
  else if(d.t==='start'){if(d.gm==='duel'){mode='guest';NET.spect=NET.slot!==d.opp;startMatch(d.a,d.b,d.ea,d.eb,d.wd);G.opp=d.opp}else if(d.gm==='arena')startArena(d.cfg);else startWaves(d.c,d.pr,d.df,d.wd)}
  else if(d.t==='st'){if(scene==='fight'||scene==='select')applySnap(d)}
  else if(d.t==='ws'){applyWaveSnap(d)}

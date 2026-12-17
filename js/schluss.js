@@ -12,16 +12,16 @@ const SCHLUSS=(()=>{
 
  // ---------------------------------------------------------- 3 GEGEN 3
  let T0=-1,TV=null;
- function helden(V,f){const L=V.P.filter(p=>p&&!p.gone),un=V.win===-2,ffa=V.am==='ffa',rang=(a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a),sieger=p=>un||(ffa?p.slot===V.win:p.team===V.win),A=L.filter(sieger).sort(rang),B=L.filter(p=>!sieger(p)).sort(ffa?(a,b)=>a.pl-b.pl:rang).slice(0,ffa?6:9),e=CW/2/f-26,t=tick-T0;
+ function helden(V,f){const L=V.P.filter(p=>p&&!p.gone),un=V.win===-2,ffa=V.am==='ffa',rang=(a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a),sieger=p=>un||p.team===V.win,A=L.filter(sieger).sort(rang),B=L.filter(p=>!sieger(p)).sort(ffa?(a,b)=>a.pl-b.pl:rang).slice(0,ffa?6:9),e=CW/2/f-26,t=tick-T0;
   const h=(p,x,z,art)=>({id:'s'+p.slot,ci:p.ci,evo:p.evo&&p.evo.some(v=>v>=0)?p.evo:null,x,z,a:blick(p.ci,x,f),art,ring:arCol(p)});
   if(un)return A.map((p,i)=>h(p,(i-(A.length-1)/2)*Math.min(48,2*e/Math.max(1,A.length-1)),i%2?-16:0));
   return[...A.map((p,i)=>h(p,[0,-44,44][i]||0,i?-12:4,'sieg')),...B.map((p,i)=>{const s=i%2?1:-1,k=i>>1;return h(p,s*(e-k*34),-16-k*30,'verloren')})].map((q,i)=>Object.assign(q,{y:Math.max(0,1-(t-i*3)/12)**2*(i<A.length?40:0)}))}
  let ZW=false;
- function team2d(V,t){const ffa=V.am==='ffa',un=V.win===-2,L=V.P.filter(p=>p&&!p.gone&&(un||(ffa?p.slot===V.win:p.team===V.win))).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a)),gy=174,al=clamp(t/14,0,1),w=clamp(V.world|0,0,3);
+ function team2d(V,t){const un=V.win===-2,L=V.P.filter(p=>p&&!p.gone&&(un||p.team===V.win)).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a)),gy=174,al=clamp(t/14,0,1),w=clamp(V.world|0,0,3);
   ctx.save();ctx.globalAlpha*=al;const n=un?0:1;L.slice(n).forEach((p,i)=>{const s=i%2?1:-1,x=W/2+(un?(i-(L.length-1)/2)*52:s*(74+(i>>1)*46));figur(p.ci,x,gy,-s,66,{C:lookC(p.ci,p.evo)})});
   if(n&&L[0])SIEGER.zeichne({w,ci:L[0].ci,C:lookC(L[0].ci,L[0].evo),x:W/2,y:gy,gr:104,t});ctx.restore()}
  // arOver (warten.js) ruft das statt des dunklen Weltbilds
- S.arena=V=>{if(TV!==V){TV=V;T0=tick}const karten=EHRUNG.offen(V),hm=Math.max(50,...V.P.filter(p=>p&&(V.am==='ffa'?p.slot===V.win:p.team===V.win)).map(p=>B3D.hoch('s'+p.slot))),f=karten?Math.min(1.62,112/hm):1.9;let L=helden(V,f),K=kam(f,174);
+ S.arena=V=>{if(TV!==V){TV=V;T0=tick}const karten=EHRUNG.offen(V),hm=Math.max(50,...V.P.filter(p=>p&&p.team===V.win).map(p=>B3D.hoch('s'+p.slot))),f=karten?Math.min(1.62,112/hm):1.9;let L=helden(V,f),K=kam(f,174);
   if(!karten){const X=W/2-182-OX*.3;L=V.win===-2?[]:L.slice(0,1).map(h=>Object.assign(h,{x:0,z:0,y:0,a:B3D.blick(h.ci)}));K=kam(Math.min(1.75,118/hm),194,X,.05)}
   // Kommt das 3D-Bild nicht (2D-Ansicht oder Aufbau zu langsam), sitzt der Beste auf dem 2D-Thron und sein Team steht daneben
   const t=tick-T0;if(!t)ZW=false;const d=bild({welt:welt(V),helden:L,kam:K},()=>{weltBild(V.world,.78);if(karten&&ZW)team2d(V,t-24)});if(!d&&t>24)ZW=true;if(d){const a=B3D.da;ST.schleier('o',70,.85*a);ST.schleier('u',karten?110:70,.85*a);if(!karten)ST.schleier('r',CW*.75,.8*a)}

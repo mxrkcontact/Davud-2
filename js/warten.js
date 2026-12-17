@@ -78,7 +78,7 @@ function drawLade3D(V,u,acc){ladeT=tick;const MP=K3D.MAPS[V.map3d|0]||K3D.MAPS[0
  if(KFOTO.mal(V.map3d,-OX,0,CW,H,1.12,.5+.5*Math.sin(tick*.004))){for(const[y,h,a,b]of[[0,96,.82,0],[H-150,150,0,.92]]){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,`rgba(2,8,16,${a})`);g.addColorStop(1,`rgba(2,8,16,${b})`);ctx.fillStyle=g;ctx.fillRect(-OX,y,CW,h)}}else weltBild(V.world,.6);
  ST.gross(MP.n,W/2,28,16);txt(MP.d,W/2,50,8,'#ffffff','center');
  const by=202;balken(W/2-110,by,220,6,u,acc);txt('KARTE WIRD AUFGEBAUT '+Math.round(u*100)+'%',W/2,by+12,8,'#ffffff','center');
- tafel(W/2-230,by+28,460,30);txt('TIPP',W/2-220,by+39,8,'#ffd040');const L=wrap(tipp([...(TIPPS[V.am]?[V.am]:[]),'hoch','arena'],tick/280|0),50);L.slice(0,2).forEach((l,i)=>txt(l,W/2-178,by+(L.length>1?34:39)+i*11,8,'#ffffff'));
+ tafel(W/2-230,by+28,460,30);txt('TIPP',W/2-220,by+39,8,'#ffd040');const L=wrap(tipp([...(V.duo?['duo']:TIPPS[V.am]?[V.am]:[]),'hoch','arena'],tick/280|0),50);L.slice(0,2).forEach((l,i)=>txt(l,W/2-178,by+(L.length>1?34:39)+i*11,8,'#ffffff'));
  drawExit()}
 
 // ---------------------------------------------------------- PAUSE ZWISCHEN DEN WELLEN: Tafel rechts oben an der Wand, der Boden bleibt frei
@@ -90,20 +90,21 @@ function drawPause(V){const P=V.P.filter(p=>p&&!p.gone),off=P.filter(p=>wahlOffe
 
 // ---------------------------------------------------------- 3 GEGEN 3: BESIEGT, WARTEN AUF DIE RUECKKEHR
 // Kleine Leiste unten in der Mitte: links der Gegner in Pose, daneben sein Name, rechts die Sekunden bis zur Rueckkehr. Das Feld bleibt frei
-function drawKO(V,me){const ges=REGEL.rsp,q=clamp(me.rsp/ges,0,1),t=ges-me.rsp,w=196,h=36,x=W/2-w/2,y=H-h-5,m=me.wm,k=m&&V.P[m[0]],c=k?arCol(k):'#ffa060',cx=x+w-20,cy=y+h/2;
+function drawKO(V,me){const ges=V.duo?SHOWDOWN.WIEDER:REGEL.rsp,q=clamp(me.rsp/ges,0,1),t=ges-me.rsp,w=196,h=36,x=W/2-w/2,y=H-h-5,m=me.wm,k=m&&V.P[m[0]],c=k?arCol(k):'#ffa060',cx=x+w-20,cy=y+h/2;
  tafel(x,y,w,h,{c:'#a03040',ecke:'#ff6060',bg:'rgba(28,6,12,.86)'});
  ctx.save();ctx.beginPath();ctx.rect(x+2,y-16,52,h+14);ctx.clip();
  if(k)drawFighter(ctx,lookC(k.ci,k.evo),x+26,y+h-3,1,WOMIT.pose(k.ci,m[1],t),passK(k.ci,44),{shadow:false,gy:y+h-3});
+ else if(V.am==='ffa'){for(const[a,b,r]of[[19,17,8],[32,14,9],[26,24,10]])circ(ctx,x+a,y+b+Math.sin(tick*.06+a),r,RUNDEN.C);for(const[a,b,r]of[[18,15,3.5],[30,11,4],[25,21,4]])circ(ctx,x+a,y+b,r,'#e0a0ff')}   // im Gift gefallen: im SHOWDOWN gibt es keine Faesser
  else{ctx.translate(x+26,y+20);ctx.fillStyle=OUT;ctx.fillRect(-9,-13,18,27);ctx.fillStyle='#a8542a';ctx.fillRect(-7.5,-11.5,15,24);ctx.fillStyle='#3a2a20';for(const v of[-7,0,7])ctx.fillRect(-7.5,v-1,15,2)}
- ctx.restore();if(k&&!k.bot){ANZ.zeile('VON '+NAME.von(k.slot),x+58,y+8,w-102,c,'left');ANZ.zeile(CHARS[k.ci].short,x+58,y+20,w-102,'#c8b0b0','left',6)}else ANZ.zeile(k?'VON '+CHARS[k.ci].short:'FASS',x+58,y+h/2-4,w-102,c,'left');
+ ctx.restore();if(k&&!k.bot){ANZ.zeile('VON '+NAME.von(k.slot),x+58,y+8,w-102,c,'left');ANZ.zeile(CHARS[k.ci].short,x+58,y+20,w-102,'#c8b0b0','left',6)}else ANZ.zeile(k?'VON '+CHARS[k.ci].short:V.am==='ffa'?'IM GIFT':'FASS',x+58,y+h/2-4,w-102,c,'left');
  ctx.strokeStyle='#3a1018';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,12,0,7);ctx.stroke();ctx.strokeStyle='#ff6060';ctx.beginPath();ctx.arc(cx,cy,12,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-q));ctx.stroke();txt(String(Math.max(1,Math.ceil(me.rsp/60))),cx+.5,cy-4,8,'#ffffff','center')}
 
 // ---------------------------------------------------------- 3 GEGEN 3: ERGEBNIS
 function arOver(){const V=Wv,me=V.P[mySlot()],ffa=V.am==='ffa',un=V.win===-2,drei=SCHLUSS.arena(V);
- const t=un?'UNENTSCHIEDEN':ffa?(V.P[V.win]===me?'DU GEWINNST!':arName(V.P[V.win])+' GEWINNT!'):'TEAM '+TNM[V.win]+' GEWINNT!',c=un?GOLDF:ffa?arCol(V.P[V.win]):TCOL[V.win],won=me&&(ffa?V.win===me.slot:V.win===me.team);
- ST.gross(un?'UNENTSCHIEDEN':won?'SIEG!':ffa&&me?'PLATZ '+me.pl+' VON '+V.np:'NIEDERLAGE',W/2,18,EHRUNG.offen(V)?24:16,un?GOLDF:won?'#ffe070':ffa&&me&&me.pl<=5?'#c8e8ff':'#ff8a8a');if(!un)ANZ.zeile(t,W/2,EHRUNG.offen(V)?46:38,300,c);if(EHRUNG.offen(V))return EHRUNG.karten(V);
- let rows=V.P.filter(Boolean).slice().sort((a,b)=>ffa?a.pl-b.pl:a.team-b.team||b.kills-a.kills);if(ffa){const vor=rows;rows=rows.slice(0,6);if(me&&!rows.includes(me))rows[5]=me}   // SHOWDOWN: die ersten sechs Plaetze, der eigene ist immer dabei
- const gew=V.P.filter(p=>p&&(un||(ffa?p.slot===V.win:p.team===V.win))).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a))[0];   // wie bei den Auszeichnungen
+ const t=un?'UNENTSCHIEDEN':ffa?(V.duo?V.P.filter(p=>p.team===V.win).map(p=>arName(p)).join(' UND ')+' GEWINNEN!':me&&me.team===V.win?'DU GEWINNST!':arName(SHOWDOWN.sieger(V))+' GEWINNT!'):'TEAM '+TNM[V.win]+' GEWINNT!',c=un?GOLDF:ffa?arCol(SHOWDOWN.sieger(V)):TCOL[V.win],won=me&&V.win===me.team;
+ ST.gross(un?'UNENTSCHIEDEN':won?'SIEG!':ffa&&me?'PLATZ '+me.pl+' VON '+SHOWDOWN.anzahl(V):'NIEDERLAGE',W/2,18,EHRUNG.offen(V)?24:16,un?GOLDF:won?'#ffe070':ffa&&me&&me.pl<=5?'#c8e8ff':'#ff8a8a');if(!un)ANZ.zeile(t,W/2,EHRUNG.offen(V)?46:38,300,c);if(EHRUNG.offen(V))return EHRUNG.karten(V);
+ let rows=V.P.filter(Boolean).slice().sort((a,b)=>ffa?a.pl-b.pl||a.team-b.team||b.kills-a.kills:a.team-b.team||b.kills-a.kills);if(ffa){const vor=rows;rows=rows.slice(0,6);if(me&&!rows.includes(me)){rows[5]=me;const q=SHOWDOWN.partner(me);if(q){rows[4]=me;rows[5]=q}}}   // SHOWDOWN: die ersten sechs Plaetze, der eigene ist immer dabei
+ const gew=V.P.filter(p=>p&&(un||p.team===V.win)).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a))[0];   // wie bei den Auszeichnungen
  // Bester des Siegerteams auf dem Podest
  if(gew){const X=W/2-182-OX*.3,gy=184;if(!drei){ctx.save();ctx.beginPath();ctx.rect(X-60-OX*.2,50,122+OX*.35,145);ctx.clip();SIEGER.zeichne({w:V.world||0,ci:gew.ci,x:X,y:gy,gr:104,t:Math.min(V.pt,9999)});ctx.restore()}ST.marke('SIEGER',X,200,{al:'center',c:GOLDF});ANZ.zeile(arName(gew),X,217,112,arCol(gew));if(!gew.bot)ANZ.zeile(CHARS[gew.ci].short,X,229,112,'#c8dce6','center',6)}
  const x=W/2-118+OX*.15,R=x+350;ST.tafel(x-6,50,362,188,{bg:'rgba(5,13,23,.72)'});txt('SPIELER',x+16,56,8,'#8aa4b0');txt(ffa?'K.O.':'KILLS',x+146,56,8,'#8aa4b0','center');txt(ffa?'PLATZ':'TODE',x+192,56,8,'#8aa4b0','center');txt(ffa?'LEVEL':'ASSISTS',x+243,56,8,'#8aa4b0','center');txt('SCHADEN',R-6,56,8,'#8aa4b0','right');ctx.fillStyle='#b08a3a';ctx.fillRect(x,66,350,1);

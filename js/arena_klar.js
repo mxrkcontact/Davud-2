@@ -28,7 +28,7 @@ const KLAR3=(()=>{
  const tf=c=>c===FB[0]?FB[1]:c===FB[1]?FB[0]:c,tt=s=>typeof s==='string'?s.replace(/\b(BLAU|ROT)\b/g,w=>w==='ROT'?'BLAU':'ROT'):s;
  const g0=applyArenaSnap;applyArenaSnap=function(d){if(anders()){for(const e of d.e||[]){if(e.c)e.c=tf(e.c);if(e.v)e.v=tt(e.v)}for(const a of d.an||[]){a[0]=tt(a[0]);a[1]=tf(a[1])}}g0(d)};
  // ---------------------------------------------------------- RAND um Figuren (2D; in 3D macht es helden3d.js mit denselben Farben)
- const RAND=['#1f6dff','#ff2436'],rand=p=>{const me=Wv.P[mySlot()];return p===me||Wv.am!=='ffa'&&me&&p.team===me.team?RAND[0]:RAND[1]};
+ const RAND=['#1f6dff','#ff2436'],rand=p=>{const me=Wv.P[mySlot()];return p===me||me&&p.team===me.team?RAND[0]:RAND[1]};
  const ich=p=>p&&p.slot===mySlot();
  // Im Getuemmel werden die Raender duenner, sonst verschmelzen sie: 1 = frei, bis .45 im dichten Haufen (eigener Held bis .7). Gleitet, damit nichts springt
  const ENG=58,DU=[];let duT=-1;

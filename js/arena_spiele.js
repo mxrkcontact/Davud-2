@@ -58,4 +58,4 @@ const SPIEL=(()=>{
   const q=K.mesh(B,m);if(q){if(art==='klar')q.renderOrder=1.3;if(art==='lack')q.castShadow=K.q>0;G.add(q)}if(art==='lack'&&rand>0){const k=LOOK.kontur(B,0,B.p.length,rand);if(k)G.add(k)}G.userData.m=m;r.g.add(G);return G}
  // Kugel um den Nullpunkt, farbe(Breite 0..1, Laenge 0..1)
  function kugel(B,K,r,farbe,n=14,h=9){const P=(i,j)=>{const a=j/h*Math.PI,b=i/n*6.2832;return[Math.sin(a)*Math.cos(b)*r,Math.cos(a)*r,Math.sin(a)*Math.sin(b)*r]};for(let j=0;j<h;j++)for(let i=0;i<n;i++)K.quad(B,P(i+1,j+1),P(i,j+1),P(i,j),P(i+1,j),farbe((j+.5)/h,(i+.5)/n))}
- return{mb,neu,S,an:k=>!!(Wv&&Wv.arena&&Wv.am===k),lebt,mitte,hAt,weit,pause,frei,aufstellen,verlaengern,bot,ziel,wert,kopf,mini,schild,teil,kugel,YS,hat:i=>{const s=S();return s&&s.hat?s.hat(i):null},schluss:()=>{const s=S();return s&&s.schluss||''}}})();
+ return{mb,neu,S,an:k=>!!(Wv&&Wv.arena&&Wv.am===k),lebt,mitte,hAt,weit,pause,frei,aufstellen,verlaengern,bot,ziel,wert,kopf,mini,schild,teil,kugel,YS,hat:i=>{const s=S();return s&&s.hat?s.hat(i):null},schluss:()=>{const s=S();const t=s&&s.schluss;return typeof t==='function'?t():t||''}}})();

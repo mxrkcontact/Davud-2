@@ -147,16 +147,16 @@ function symbol(k,x,y,c,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.li
 const ZULETZT=(()=>{
  const KEY='davud_zuletzt',MOD=['solo','bots','cpu','local'],g=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
  function lies(){let o=null;try{o=JSON.parse(store.get(KEY))}catch(e){}if(!o||typeof o!=='object')o={};const N=CHARS.length-1,ev=a=>[0,1,2,3].map(i=>Array.isArray(a)?g(a[i],0,1,0):0),am=AMODES.findIndex(A=>A.k===o.a);
-  return{m:MOD.includes(o.m)?o.m:'bots',h:g(o.h,0,N,0),h2:g(o.h2,0,N,1),a:am<0?3:am,t:g(o.t,0,1,0),df:g(o.df,0,2,1),w:g(o.w,-1,3,-1),v3:o.v3!==0,ev:o.ev?1:0,eb:ev(o.eb),es:g(o.es,0,7,0)}}
+  return{m:MOD.includes(o.m)?o.m:'bots',h:g(o.h,0,N,0),h2:g(o.h2,0,N,1),a:am<0?3:am,t:g(o.t,0,1,0),duo:o.duo?1:0,df:g(o.df,0,2,1),w:g(o.w,-1,3,-1),v3:o.v3!==0,ev:o.ev?1:0,eb:ev(o.eb),es:g(o.es,0,7,0)}}
  let Z=null;const da=()=>Z||(Z=lies());
- const s0=doStart;doStart=function(){if(sel){const s=mySlot(),off=MOD.includes(sel.ctrl),A=da();Z=Object.assign({},A,{h:sel.c[s]},off?{m:sel.ctrl,df:sel.diff,w:sel.rnd?-1:sel.world}:{},off&&sel.gm==='duel'?{h2:sel.c[1],ev:sel.evoOn?1:0,es:sel.es[0]}:{},sel.gm==='arena'?{a:sel.am,t:sel.tm[s],v3:sel.v3?1:0,eb:sel.eb[s].slice()}:{});
+ const s0=doStart;doStart=function(){if(sel){const s=mySlot(),off=MOD.includes(sel.ctrl),A=da();Z=Object.assign({},A,{h:sel.c[s]},off?{m:sel.ctrl,df:sel.diff,w:sel.rnd?-1:sel.world}:{},off&&sel.gm==='duel'?{h2:sel.c[1],ev:sel.evoOn?1:0,es:sel.es[0]}:{},sel.gm==='arena'?{a:sel.am,t:sel.tm[s],duo:sel.duo?1:0,v3:sel.v3?1:0,eb:sel.eb[s].slice()}:{});
    store.set(KEY,JSON.stringify(Object.assign({},Z,{a:AMODES[Z.a].k})))}s0()};
  // Eine Lobby mit den gemerkten Werten fuellen (auch beim Antippen einer Kachel: der letzte Held steht schon da)
  function fuelle(){const A=da();sel.c[0]=A.h;sel.desc=A.h;sel.pv[0]=mkPrev(A.h);if(sel.ctrl!==A.m)return;sel.diff=A.df;if(A.w<0)sel.rnd=true;else sel.world=A.w;
-  if(sel.gm==='arena'){if(AMODES[A.a])sel.am=A.a;sel.tm[0]=A.t;sel.v3=sel.v3&&!!A.v3;sel.eb[0]=A.eb.slice()}
+  if(sel.gm==='arena'){if(AMODES[A.a])sel.am=A.a;sel.tm[0]=A.t;sel.duo=!!A.duo;sel.v3=sel.v3&&!!A.v3;sel.eb[0]=A.eb.slice()}
   if(sel.gm==='duel'){sel.evoOn=!!A.ev;sel.es[0]=A.es;sel.c[1]=A.h2;if(sel.ctrl==='cpu')do sel.c[1]=Math.random()*CHARS.length|0;while(sel.c[1]===A.h);sel.pv[1]=mkPrev(sel.c[1])}}
  function los(){openLobby(da().m);fuelle();sel.rnd=da().w<0;doStart()}
- const name=()=>da().m==='bots'&&AMODES[da().a].k==='ffa'?'SHOWDOWN':({solo:'WELLEN',bots:'3 GEGEN 3',cpu:'DUELL GEGEN CPU',local:'DUELL ZU ZWEIT'})[da().m],klein=()=>{const A=da();return A.m==='bots'?AMODES[A.a].k==='ffa'?'GEGEN 19 BOTS':AMODES[A.a].n:A.m==='solo'?'STUFE '+DIFF[A.df].n:A.m==='local'?'GEGEN '+CHARS[A.h2].short:'SOFORT KAEMPFEN'};
+ const name=()=>da().m==='bots'&&AMODES[da().a].k==='ffa'?'SHOWDOWN':({solo:'WELLEN',bots:'3 GEGEN 3',cpu:'DUELL GEGEN CPU',local:'DUELL ZU ZWEIT'})[da().m],klein=()=>{const A=da();return A.m==='bots'?AMODES[A.a].k==='ffa'?A.duo?'ZU ZWEIT':'GEGEN 19 BOTS':AMODES[A.a].n:A.m==='solo'?'STUFE '+DIFF[A.df].n:A.m==='local'?'GEGEN '+CHARS[A.h2].short:'SOFORT KAEMPFEN'};
  return{da,fuelle,los,name,klein,neu:()=>{Z=null},held:ci=>{da().h=ci}}})();
 
 // ---------------------------------------------------------- HAUPTMENUE: links die Modi als Kacheln, in der Mitte dein Held vor dem Thron, rechts der grosse Knopf

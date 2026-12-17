@@ -28,9 +28,9 @@ const POKALE=(()=>{
   return A.w?V.wave>=A.w&&(b0.w<2||V.wave>b0.w):A.k?(me.kills|0)-b0.k>=A.k:A.b?bosse(V)-b0.b>=A.b:false}
 
  // ---------------------------------------------------------- RUNDENENDE
- const gewonnen=(V,me)=>V.am==='ffa'?V.win===me.slot:V.win===me.team;
+ const gewonnen=(V,me)=>V.win===me.team;
  const THRON=20;
- function lohn(V,me){if(V.arena)return V.am==='ffa'?SHOWDOWN.lohn(me.pl||V.np):V.win===-2?6:gewonnen(V,me)?10:4;
+ function lohn(V,me){if(V.arena)return V.am==='ffa'?SHOWDOWN.lohn(me.pl||SHOWDOWN.anzahl(V),V.duo):V.win===-2?6:gewonnen(V,me)?10:4;
   const o=V.over,w=o.erobert&&!o.sieg?Math.max(0,V.wave-THRON):V.wave+(o.sieg?10:0);   // nach dem Thron zaehlt nur noch, was dazukommt
   return Math.round(w*[.75,1,1.5][V.df??1])}
  let V0=null,b0=null,E=null,tagN=0;   // E = Ergebnis dieser Runde fuer die Anzeige, tagN = Pokale aus der Aufgabe in dieser Runde

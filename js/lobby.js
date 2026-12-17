@@ -12,7 +12,7 @@ function openLobby(ctrl,keep){
  scene='select';G=null;parts=[];texts=[];fxs=[];
  if(keep&&sel&&sel.ctrl===ctrl){sel.lock=keiner();sel.st=0;sel.wsel=false;sel.cpu=0;sel.mine=0;sel.desc=sel.c[ctrl==='online'?mySlot():0];if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});return}
  const c=[0,ctrl==='cpu'?5:1,2,3,4,5];
- sel={ctrl,gm:ctrl==='bots'?'arena':ctrl==='cpu'||ctrl==='local'?'duel':'waves',am:3,tm:[0,1,0,1,0,1],present:PLAETZE.map(s=>!s||s===1&&(ctrl==='cpu'||ctrl==='local')),c,lock:keiner(),pv:c.map(mkPrev),desc:0,st:0,cpu:0,mine:0,diff:1,lt:PLAETZE.map(()=>0),recs:PLAETZE.map(()=>null),ct:0,world:0,rnd:false,wsel:false,tab:-1,tt:0,v3:false,mp:0,evoOn:false,es:PLAETZE.map(()=>0),eb:PLAETZE.map(()=>[0,0,0,0])};
+ sel={ctrl,gm:ctrl==='bots'?'arena':ctrl==='cpu'||ctrl==='local'?'duel':'waves',am:3,tm:[0,1,0,1,0,1],duo:false,du:[0,0,1,1,2,2],present:PLAETZE.map(s=>!s||s===1&&(ctrl==='cpu'||ctrl==='local')),c,lock:keiner(),pv:c.map(mkPrev),desc:0,st:0,cpu:0,mine:0,diff:1,lt:PLAETZE.map(()=>0),recs:PLAETZE.map(()=>null),ct:0,world:0,rnd:false,wsel:false,tab:-1,tt:0,v3:false,mp:0,evoOn:false,es:PLAETZE.map(()=>0),eb:PLAETZE.map(()=>[0,0,0,0])};
  if(k3an()&&K3D.webgl()&&NET.role!=='guest'){sel.v3=store.get('davud_ar3d')!=='0'}   // die Karte gehoert zur Welt, ein alter Wert in davud_armp zaehlt nicht mehr
  if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});
 }
@@ -21,15 +21,17 @@ function lobbySlots(){return sel.ctrl==='solo'||sel.ctrl==='bots'?[0]:sel.ctrl==
 function slotLabel(s){if(s&&sel.ctrl==='cpu')return'CPU';if(s&&sel.ctrl==='local')return'SPIELER 2';return NAME.von(s)}
 function setCur(side,i){if(sel.lock[side]||sel.c[side]===i)return;sel.c[side]=i;sel.ct=tick;sel.pv[side]=mkPrev(i);sel.desc=i;sfx('tick');syncPick(side)}
 function lockCur(side,v=true){if(sel.lock[side]===v)return;sel.lock[side]=v;sfx(v?'select':'tick');if(v){const p=sel.pv[side];p.mv=getMove(p.ci,'special');p.act='special';p.at=0;sel.lt[side]=tick;charSfx(sel.c[side]);if(Math.random()<.55)djSay(DJ_LOCK[Math.random()*DJ_LOCK.length|0])}syncPick(side)}
-function syncPick(side){if(NET.role==='guest'&&side===NET.slot){sel.mine=20;sendHost({t:'pick',c:sel.c[side],l:sel.lock[side],es:sel.es[side],eb:sel.eb[side],tm:sel.tm[side]})}else if(NET.role==='host')broadcastLobby()}
+function syncPick(side){if(NET.role==='guest'&&side===NET.slot){sel.mine=20;sendHost({t:'pick',c:sel.c[side],l:sel.lock[side],es:sel.es[side],eb:sel.eb[side],tm:sel.tm[side],du:sel.du[side]})}else if(NET.role==='host')broadcastLobby()}
 // Team mit mehr als drei Spielern (0 blau, 1 rot), sonst -1. Wechseln darf jeder frei, damit zwei auch tauschen koennen; erst der Start verlangt 3 gegen 3
-function zuVoll(){if(sel.gm!=='arena'||AMODES[sel.am].k==='ffa')return-1;return[0,1].findIndex(t=>PLAETZE.filter(s=>sel.present[s]&&sel.tm[s]===t).length>3)}
+// SHOWDOWN ZU ZWEIT: sel.duo, sel.du = Wunschteam 0 bis 2 je Platz, hoechstens zwei Spieler je Team
+const duoAn=()=>!!sel&&sel.gm==='arena'&&AMODES[sel.am].k==='ffa'&&!!sel.duo;
+function zuVoll(){if(duoAn())return[0,1,2].findIndex(t=>PLAETZE.filter(s=>sel.present[s]&&sel.du[s]===t).length>2);if(sel.gm!=='arena'||AMODES[sel.am].k==='ffa')return-1;return[0,1].findIndex(t=>PLAETZE.filter(s=>sel.present[s]&&sel.tm[s]===t).length>3)}
 function canStart(){const pr=PLAETZE.filter(s=>sel.present[s]);if(sel.gm==='duel'&&pr.length!==2||zuVoll()>=0)return false;return pr.every(s=>sel.lock[s])}
 // Wer im Kampf steht: die Besetzung der Wartelobby (wartelobby.js), genau wie dort gezeigt
 // Entwicklung je Platz: Menschen waehlen, Bots wuerfeln. SHOWDOWN: gleiche Helden sehen gleich aus, sonst baut das Ladebild bis zu 20 statt 12 Figuren
 function arEvo(c,hum){const M={},w=()=>Math.random()*2|0,ev=c.map((ci,s)=>hum[s]?AEVO.wahl(s):null);if(AMODES[sel.am].k!=='ffa')return ev.map(e=>e===null?w():e);
  ev.forEach((e,s)=>{if(e===0||e===1)M[c[s]]??=e});return ev.map((e,s)=>e===null?M[c[s]]??=w():e)}
-function arCfg(){const{c,tm,hum}=WARTE.besetzung();return{am:sel.am,...(sel.v3?{v3:true,mp:sel.world}:null),wd:sel.world,df:sel.diff,c,tm,hum,ev:arEvo(c,hum)}}
+function arCfg(){const{c,tm,hum}=WARTE.besetzung();return{am:sel.am,...(duoAn()?{duo:1}:null),...(sel.v3?{v3:true,mp:sel.world}:null),wd:sel.world,df:sel.diff,c,tm,hum,ev:arEvo(c,hum)}}
 function doStart(){if(sel.rnd)sel.world=Math.random()*4|0;   // ZUFALL: nur wer startet wuerfelt, alle bekommen dieselbe Karte
  if(sel.gm==='arena'){sel.wsel=false;const cfg=arCfg();if(NET.role==='host')sendAll({t:'start',gm:'arena',cfg});startArena(cfg);return}
  if(sel.gm==='waves'){sel.wsel=false;const c=sel.c.slice(0,3),pr=sel.present.slice(0,3);if(NET.role==='host')sendAll({t:'start',gm:'waves',c,pr,df:sel.diff,wd:sel.world});startWaves(c,pr,sel.diff,sel.world)}
