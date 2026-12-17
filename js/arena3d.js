@@ -524,6 +524,10 @@ const A3D=(()=>{
   if(vg&&vq!==q){vg=null;kill()}
   try{if(!vg){vq=q;vg=(function*(){if(R&&rq!==q)kill0();if(!R)yield* mkR(q);yield;let pr=[];if(typeof H3D!=='undefined'&&H3D.on&&H3D.vor){yield* H3D.vor(T,scene3,q,{P:[{slot:0,ci:0,evo:[]}],prin:[]});pr=H3D.proben}yield* shader(q,pr)})()}
    const t=performance.now();do{if(vg.next().done){vg=null;break}}while(performance.now()-t<4)}catch(e){console.warn('3D: Vorbereitung uebersprungen',e);vg=null;try{kill()}catch(e2){}sh=null;vq=-2;st=2}}
+ // BUEHNE (buehne3d.js): Menue, Heldenwahl und Siegerbild leihen sich Renderer, Szene, Kamera und Licht. null = gerade nicht zu haben, sieg = auch nach dem Ende eines 3D-Kampfs
+ A.vorab=()=>{hook();vorab()};
+ // Laeuft noch ein Kampfbild, gilt dessen Grafik-Stufe: die Automatik kann waehrend der Runde schon eine andere fuer die naechste gemerkt haben
+ A.leihe=sieg=>{const q=A.on?rq:K3D.quality();if(st!==2||verl||ld||!R||!scene3||!cone||vg||rq!==q||(A.on?!sieg:!sh||sh.offen>0))return null;layout(q);return{T,R,gl,q,scene:scene3,cam:cam3,sun,hemi}};
  function* bau(V,q){const stueck=function*(g,a,b,n){let i=0;for(const _ of g)yield a+(b-a)*Math.min(1,++i/n)};if(vg){vg=null;sh=null}
   if(R&&rq!==q)kill0();if(!R)yield* stueck(mkR(q),.1,.16,1);yield .16;
   if(!K3D.M||K3D.M.i!==(V.map3d|0))K3D.use(V.map3d|0);
