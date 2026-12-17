@@ -71,7 +71,7 @@ const H3B=(()=>{
  // Zweihandwaffe: N[0] = wie fest die linke Hand am Schaft liegt (0 frei, 1 fest), d = Abstand von der rechten Hand
  const griff=(Z,d)=>{const g=klemm(Z[O.N],0,1);if(g<.01)return Z;Z=Z.slice();const l=Math.hypot(Z[O.W],Z[O.W+1],Z[O.W+2])||1;for(let i=0;i<3;i++)Z[O.L+i]=mix(Z[O.L+i],Z[O.R+i]+Z[O.W+i]/l*d,g);return Z};
  // Bewegungen eines Helden: f = {lauf(S,w), steh(S,w,k), light(k,m,S,w), special, sturm, dash, ult, hit, ko(t), sieg(t), verloren(t)}
- const bew=(ci,IDL,f)=>{BEW[ci]=(art,p,S,w)=>{kurz(S);const m=p.mv||{s:5,a:4,r:9},M=art==='ult'?{s:m.s,a:Math.min(m.a,10),r:Math.min(m.r,18)}:m,k=art==='ko'?w.tk-S.ko:art==='sieg'||art==='verloren'?w.tk-S.t0:p.at;const Z=(f[art]||(()=>IDL))(k,{s:M.s,a:M.a,r:M.r,e:M.s+M.a+M.r},S,w,p,S.von||IDL);return D[ci].griff?griff(Z,D[ci].griff):Z}};
+ const bew=(ci,IDL,f)=>{const sturz={6:[18],7:[33,1],8:[37],9:[27],10:[46],11:[27,1]}[ci]||[16];BEW[ci]=(art,p,S,w)=>{kurz(S);S.auf=sturz[0];S.vorn=sturz[1]||0;const m=p.mv||{s:5,a:4,r:9},M=art==='ult'?{s:m.s,a:Math.min(m.a,10),r:Math.min(m.r,18)}:m,k=art==='ko'?w.tk-S.ko:art==='sieg'||art==='verloren'?w.tk-S.t0:p.at;const Z=(f[art]||(()=>IDL))(k,{s:M.s,a:M.a,r:M.r,e:M.s+M.a+M.r},S,w,p,S.von||IDL);return D[ci].griff?griff(Z,D[ci].griff):Z}};
  const warte=(S,ab,lang,f)=>{const i=S.idle%(ab+lang+170)-ab;return i>0&&i<lang?f(i,weich(klemm(Math.min(i/16,(lang-i)/18),0,1))):null};
 
  // ============================================================ 6 LYRA: Fechterin mit zwei Saebeln. Schnell, tief, dreht sich durch alles hindurch
@@ -507,4 +507,4 @@ const H3B=(()=>{
   an(WPN,.8);klinge([[9.4,6.4,8.2,.1],[12,3.4,10.2,1],[15.6,1.2,11.2,1.5],[19.4,1,11.5,1.6],[23.2,1.2,11.2,1.5],[26.8,3.4,10.2,1],[29.4,6.4,8.2,.06]],kno2,'#fffaf0',{m:.6});klinge([[14,-3.2,-5,.1],[16.4,-1.2,-6.8,1.1],[19.4,-1,-7.4,1.3],[22.4,-1.2,-6.8,1.1],[24.8,-3.2,-5,.06]],kno2,'#fffaf0',{m:.6});an(WPN,1);rohr([[0,22.6,0],[0,30.4,0]],[1.9,.05],kno,6);an(WPN,2);for(const s of SEI)kug(3.6,19.4,s*1.5,1.5,1.5,.5,glut,{n:8,m:4});
   zier(C,{k:13,r:7.6,s:[9,10.6]})};
  W.neu(11);
- return{bew,satz,AUG}})();
+ return{bew,satz,AUG,griff}})();
