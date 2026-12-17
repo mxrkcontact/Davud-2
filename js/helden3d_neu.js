@@ -196,7 +196,7 @@ const H3N=(()=>{
    return IDL}}
 
  const FIG={};
- FIG[0]=C=>{const st=C.col,hell=Q.sd(st,.34),tief=Q.sd(st,-.42),nacht='#23262f',gold='#e0aa3c',gold2='#a8701e',rot=Q.mixh(C.acc,'#ff2a20',.12),weiss='#f2ead8',cape=Q.mixh(C.cape||'#4a0d10',C.acc,.5),innen=Q.mixh(C.cape||'#4a0d10','#000000',.35),leder='#4a3020',glut=C.wg||C.glow||'#ff3a20',r0=EINS;
+ FIG[0]=C=>{const st=C.col,warm=(f=>f[0]>f[2])(Q.col(C.acc)),hell=Q.sd(st,.34),tief=Q.sd(st,-.42),nacht='#23262f',gold='#e0aa3c',gold2='#a8701e',rot=Q.mixh(C.acc,warm?'#ff2a20':'#2a8aff',.12),weiss='#f2ead8',cape=Q.mixh(C.cape||'#4a0d10',C.acc,.5),innen=Q.mixh(C.cape||'#4a0d10','#000000',.35),leder='#4a3020',glut=C.wg||C.glow||'#ff3a20',r0=EINS;
   // Huefte: Kettenhemd, Guertel, Schnalle
   K=HIP;GL=.2;dreh([[-3.4,4.9,5.9],[-.5,4.7,5.6],[3.6,4.3,5]],{c:nacht,e:.85});GL=0;dreh([[-.2,5.1,6],[2,5,5.9]],{c:leder,e:.85,auf:1});GL=1;kug(5.1,.9,0,.9,1.7,1.9,gold,{e:.6,n:8});
   // Waffenrock vorn, zwei Glieder
@@ -219,7 +219,7 @@ const H3N=(()=>{
   dreh(he,{c:hell,n:18,e:.88,sh:[.78,1.06]});dreh([[-1,6.1,5.9],[.8,7,6.6]],{c:gold2,n:16,e:.88});GL=0;for(const s of[-1,1]){fl(s>0?.1:-1.02,s>0?1.02:-.1,.14,[5.6,6.7,7.9],'#07060a');}
   GL=2;for(const s of[-1,1])fl(s>0?.22:-.62,s>0?.62:-.22,.3,[6.1,6.75,7.4],farb(Q.col(glut),1.15));GL=0;for(const s of[-1,1])for(const y of[2.2,3.6])for(const a of[.35,.6])fl(s*a-.06,s*a+.06,.16,[y,y+.4,y+.8],'#0b0a0e');
   GL=1;fl(-.13,.13,.75,[.6,4,8,12.2],gold);fl(-1.25,1.25,.65,[8,8.7,9.5],gold);kug(1,13.4,0,2.4,1.3,1.8,gold,{n:9,m:4});
-  busch(Q.mixh(C.acc,'#ff3a28',.3),Q.sd(C.acc,-.45),[2.5,5.4]);
+  busch(Q.mixh(C.acc,warm?'#ff3a28':'#4aa0ff',.3),Q.sd(C.acc,-.45),[2.5,5.4]);
   // Langschwert: breite Klinge, dunkle Hohlkehle mit Glutrune, gebogene Parierstange
   K=WPN;GL=0;dreh([[-7,1.25],[2,1.35]],{c:leder,n:8});for(const y of[-5,-2.6,-.2])dreh([[y,1.6],[y+.8,1.6]],{c:gold2,n:8});GL=1;kug(0,-8.6,0,2.3,2.2,2.3,gold,{n:10,m:6});rohr([[-8.6,4.8,0],[-5.4,2.8,0],[0,2.4,0],[5.4,2.8,0],[8.6,4.8,0]],[1.7,1.15,1.6,1.15,1.7],gold,7);kug(0,2.6,0,2.4,1.9,2,gold2,{n:9,m:4});
   const kl=C.wg?Q.mixh('#dfe8f4',C.wg,.4):'#dfe8f4';dreh([[3.4,3.5,1.05],[10,3.1,1],[30,2.7,.8],[35,2.2,.6],[40.5,.05,.05]],{c:kl,n:4,sh:[.86,1.15]});GL=2;for(const s of[-1,1])orte([0,0,s*.98],null,()=>{teil++;const c=farb(Q.col(glut),C.wg?1.8:1),P=[[-.62,5.4,0],[.62,5.4,0],[.45,25,-s*.16],[0,27,-s*.2],[-.45,25,-s*.16]];for(let i=1;i<4;i++)dr(P[0],P[i],P[i+1],c,c,c,[0,12,-s*9])});
