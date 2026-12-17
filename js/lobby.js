@@ -26,7 +26,10 @@ function syncPick(side){if(NET.role==='guest'&&side===NET.slot){sel.mine=20;send
 function zuVoll(){if(sel.gm!=='arena'||AMODES[sel.am].k==='ffa')return-1;return[0,1].findIndex(t=>PLAETZE.filter(s=>sel.present[s]&&sel.tm[s]===t).length>3)}
 function canStart(){const pr=PLAETZE.filter(s=>sel.present[s]);if(sel.gm==='duel'&&pr.length!==2||zuVoll()>=0)return false;return pr.every(s=>sel.lock[s])}
 // Wer im Kampf steht: die Besetzung der Wartelobby (wartelobby.js), genau wie dort gezeigt
-function arCfg(){const{c,tm,hum}=WARTE.besetzung();return{am:sel.am,...(sel.v3?{v3:true,mp:sel.world}:null),wd:sel.world,df:sel.diff,c,tm,hum,ev:c.map((_,s)=>hum[s]?AEVO.wahl(s):Math.random()*2|0)}}
+// Entwicklung je Platz: Menschen waehlen, Bots wuerfeln. SHOWDOWN: gleiche Helden sehen gleich aus, sonst baut das Ladebild bis zu 20 statt 12 Figuren
+function arEvo(c,hum){const M={},w=()=>Math.random()*2|0,ev=c.map((ci,s)=>hum[s]?AEVO.wahl(s):null);if(AMODES[sel.am].k!=='ffa')return ev.map(e=>e===null?w():e);
+ ev.forEach((e,s)=>{if(e===0||e===1)M[c[s]]??=e});return ev.map((e,s)=>e===null?M[c[s]]??=w():e)}
+function arCfg(){const{c,tm,hum}=WARTE.besetzung();return{am:sel.am,...(sel.v3?{v3:true,mp:sel.world}:null),wd:sel.world,df:sel.diff,c,tm,hum,ev:arEvo(c,hum)}}
 function doStart(){if(sel.rnd)sel.world=Math.random()*4|0;   // ZUFALL: nur wer startet wuerfelt, alle bekommen dieselbe Karte
  if(sel.gm==='arena'){sel.wsel=false;const cfg=arCfg();if(NET.role==='host')sendAll({t:'start',gm:'arena',cfg});startArena(cfg);return}
  if(sel.gm==='waves'){sel.wsel=false;const c=sel.c.slice(0,3),pr=sel.present.slice(0,3);if(NET.role==='host')sendAll({t:'start',gm:'waves',c,pr,df:sel.diff,wd:sel.world});startWaves(c,pr,sel.diff,sel.world)}
