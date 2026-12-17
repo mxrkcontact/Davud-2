@@ -107,7 +107,9 @@ const B3D=(()=>{
   try{H3D.release()}catch(e){}wegGrp();for(const o of versteckt)o.visible=true;versteckt=[];
   if(S&&alt&&L){S.background=alt.bg;if(S.fog&&alt.fog){S.fog.color.copy(alt.fog[0]);S.fog.near=alt.fog[1];S.fog.far=alt.fog[2]}const c=L.sun.shadow&&L.sun.shadow.camera;if(c&&alt.c){[c.left,c.right,c.top,c.bottom,c.near,c.far]=alt.c;c.updateProjectionMatrix()}L.R.renderLists.dispose()}
   if(!A3D.on&&L&&L.gl){L.gl.style.display='none';cv.style.zIndex=''}L=null;gS=null}
- A.ende=()=>{if(an&&letzte!==bild)aus();bild++};let bild=0;
+ A.ende=()=>{if(an&&letzte!==bild)aus();else if(!an&&grp&&tick-vT>900){wegGrp();gS=L=null}bild++};let bild=0,vT=0;
+ // Welt im Voraus bauen, waehrend noch gekaempft wird, damit das Schlussbild sofort steht. true = fertig
+ A.vor=w=>{if(fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style||A3D.state()!==2)return false;vT=tick;if(an)return gw!==w||fertig;try{const l=A3D.leihe(true);if(!l)return false;if(grp&&gw===w&&gS===l.scene)return fertig;wegGrp();L=l;T=l.T;gS=l.scene;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);welt(w);grp.visible=false;return false}catch(e){fehler++;console.error('Buehne vorab',e);return false}};
  A.aus=aus;
 
  // ---------------------------------------------------------- FIGUREN
@@ -180,7 +182,7 @@ const B3D=(()=>{
  A.zeige=o=>{if(fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style)return false;
   try{if(A3D.state()===0){if(tick>20)A3D.preload();return false}const l=A3D.leihe(!!o.sieg);if(!l){if(an)aus();if(A3D.state()===2&&!A3D.on)A3D.vorab();return false}
    if(an&&(l.scene!==gS||l.q!==L.q)){aus()}L=l;T=l.T;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);
-   letzte=bild;if(!an)rein();const w=clamp(o.welt|0,0,3),S=L.scene,R=L.R;
+   letzte=bild;if(!an){if(grp&&gS!==l.scene)wegGrp();rein();if(grp)grp.visible=true}const w=clamp(o.welt|0,0,3),S=L.scene,R=L.R;
    if(gw!==w){wegGrp();welt(w);A.da=0}if(!fertig){S.fog.near=600;return false}
    // Kamera: weich zum Ziel
    const k=o.kam||{},Q=Object.assign({d:250,hh:34,pitch:.1,yaw:0,sx:240,sy:150,x:0,z:0},k),e=kNeu||o.schnell?1:1-Math.pow(1-.13,clamp(tick-(K.tk||tick),0,5));K.tk=tick;kNeu=false;for(const i in Q)K[i]+=(Q[i]-K[i])*e;

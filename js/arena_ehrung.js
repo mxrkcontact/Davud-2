@@ -13,13 +13,12 @@ const EHRUNG=(()=>{
   return[{t:'BESTER SPIELER',p:b,w:b.kills+' K.O.  '+(b.ast||0)+' VORL.',c:'#ffd040',da:true},{t:'MEISTE K.O.',p:k,w:k.kills+' K.O.',c:'#ff7060',da:k.kills>0},{t:'MEISTE VORLAGEN',p:v,w:(v.ast||0)+(v.ast===1?' VORLAGE':' VORLAGEN'),c:'#9fe8ff',da:(v.ast||0)>0},{t:A[0],p:m,w:A[2](A[1](m)),c:SPIELART.FA[V.am]||GOLDF,da:A[1](m)>=1}]}
  const offen=V=>V.pt<ZEIT_K&&!V.weiter;
  const s0=stepArena;stepArena=function(){const V=Wv;if(V&&V.arena&&V.phase==='over'&&V.pt>30&&offen(V)&&(mouse.click||anyP(['Enter','Space','KeyF']))){V.weiter=1;sfx('tick')}s0()};
- function karten(V){const L=V.ehr||(V.ehr=liste(V)),w=110,h=142,g=6,x0=W/2-(4*w+3*g)/2,y=56;V.ehS=V.ehS||0;
-  L.forEach((E,i)=>{const t=V.pt-6-i*16;if(t<=0)return;if(V.ehS<=i){V.ehS=i+1;sfx(i?'coin':'lvl')}const k=ease(clamp(t/12,0,1)),x=x0+i*(w+g),me=E.da&&E.p.slot===mySlot();ctx.save();ctx.globalAlpha=k;ctx.translate(x+w/2,y+h/2);ctx.scale(1.25-.25*k,1.25-.25*k);ctx.translate(-x-w/2,-y-h/2);
-   tafel(x,y,w,h,{c:me?'#ffffff':E.c,ecke:E.c,bg:i?'rgba(8,22,36,.94)':'rgba(52,38,8,.94)'});ctx.fillStyle=E.c;ctx.fillRect(x+2,y+2,w-4,15);{let z=8;while(z>5&&E.t.length*z>w-8)z--;txt(E.t,x+w/2,y+6+(8-z)/2,z,'#101418','center',E.c)}   // dunkle Schrift, Schatten in der Farbe des Balkens
-   
-   if(E.da){const gl=ctx.createRadialGradient(x+w/2,y+62,4,x+w/2,y+62,48);gl.addColorStop(0,'rgba(255,230,160,.32)');gl.addColorStop(1,'rgba(255,230,160,0)');ctx.fillStyle=gl;ctx.fillRect(x+2,y+18,w-4,82);
-    ctx.save();ctx.beginPath();ctx.rect(x+2,y+18,w-4,86);ctx.clip();figur(E.p.ci,x+w/2-4,y+100,1,66,{C:lookC(E.p.ci,E.p.evo),v:i*31});ctx.restore();if(!i)drawCrown(x+w/2,y+29+Math.sin(tick*.08)*1.5,1.1);
-    ANZ.zeile(CHARS[E.p.ci].short,x+w/2,y+106,w-8,'#ffffff');ANZ.zeile(me?'DAS BIST DU!':E.p.bot?'BOT':'SPIELER '+(E.p.slot+1),x+w/2,y+117,w-8,me?tick%30<20?'#ffe9a0':'#ffffff':arCol(E.p));ANZ.zeile(E.w,x+w/2,y+129,w-8,E.c)}
-   else{txt('-',x+w/2,y+54,24,'#4a5a64','center');ANZ.zeile('NIEMAND',x+w/2,y+117,w-8,'#7a8a94')}ctx.restore()});
-  const u=clamp(V.pt/ZEIT_K,0,1);txt(TOUCH.on?'TIPPEN: WEITER ZUR TABELLE':'LEERTASTE: WEITER ZUR TABELLE',W/2,212,8,'#a8c4d0','center');balken(W/2-80,226,160,3,1-u)}
+ // Vier Karten am unteren Rand, darueber jubelt das Siegerteam in 3D (schluss.js)
+ function karten(V){const L=V.ehr||(V.ehr=liste(V)),g=5,w=Math.min(138,(468+2*Math.min(OX,48)-3*g)/4),h=62,x0=W/2-(4*w+3*g)/2,y=180;V.ehS=V.ehS||0;
+  L.forEach((E,i)=>{const t=V.pt-6-i*16;if(t<=0)return;if(V.ehS<=i){V.ehS=i+1;sfx(i?'coin':'lvl')}const k=ease(clamp(t/12,0,1)),x=x0+i*(w+g),me=E.da&&E.p.slot===mySlot(),tx=x+42+(w-44)/2,b=w-46;ctx.save();ctx.globalAlpha=k;ctx.translate(0,(1-k)*40);
+   ctx.fillStyle=ST.F.tinte;ST.rund(x-1.5,y-1.5,w+3,h+4,6);ctx.fill();ctx.fillStyle=i?'#0c1e2e':'#33260a';ST.rund(x,y,w,h,5);ctx.fill();ctx.save();ST.rund(x,y,w,h,5);ctx.clip();ctx.fillStyle=E.c;ctx.fillRect(x,y,w,14);ctx.restore();ANZ.zeile(E.t,x+w/2,y+3.5,w-8,'#101418');if(me)ST.rahmen(x,y,w,h,5,'#ffffff');
+   if(E.da){const ci=E.p.ci,F=B3D.foto(ci,'kopf');ctx.save();ST.rund(x+4,y+18,38,40,4);ctx.clip();const gl=ctx.createLinearGradient(0,y+18,0,y+58);gl.addColorStop(0,'rgba(255,230,160,.34)');gl.addColorStop(1,'rgba(20,40,60,.5)');ctx.fillStyle=gl;ctx.fillRect(x+4,y+18,38,40);if(F)ctx.drawImage(F,x+1,y+15,44,44);else drawFighter(ctx,lookC(ci,E.p.evo),x+23,y+22+46*CHARS[ci].scale,1,IDLE,.9);ctx.restore();
+    ANZ.zeile(CHARS[ci].short,tx,y+18,b,'#ffffff');ANZ.zeile(me?'DAS BIST DU!':E.p.bot?'BOT':'SPIELER '+(E.p.slot+1),tx,y+28,b,me?tick%30<20?'#ffe9a0':'#ffffff':arCol(E.p));const Q=E.w.split('  ');Q.forEach((l,j)=>ANZ.zeile(l,tx,y+(Q.length>1?39+j*10:43),b,E.c))}
+   else ANZ.zeile('NIEMAND',x+w/2,y+32,w-8,'#7a8a94');ctx.restore()});
+  const u=clamp(V.pt/ZEIT_K,0,1);txt(TOUCH.on?'TIPPEN: WEITER ZUR TABELLE':'LEERTASTE: WEITER ZUR TABELLE',W/2,249,8,'#c8dce6','center');ST.balken(W/2-80,261,160,3,1-u,GOLDF)}
  return{offen,karten,liste,beitrag,ZEIT_K}})();
