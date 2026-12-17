@@ -800,13 +800,15 @@ function drawFX(){for(const f of fxs){if(f.k==='upfx'){drawUpFx(f);continue}ctx.
  else if(f.k==='crit'){const r=6+(10-f.l)*1.6;ctx.strokeStyle=f.c||'#ff3030';ctx.lineWidth=2;for(let i=0;i<8;i++){const a=i*Math.PI/4+.2;ctx.beginPath();ctx.moveTo(f.x+Math.cos(a)*r*.4,f.y+Math.sin(a)*r*.4);ctx.lineTo(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r);ctx.stroke()}circ(ctx,f.x,f.y,3,'#fff')}
  ctx.restore()}
  for(const t of texts){ctx.save();ctx.globalAlpha=Math.min(1,t.l/14);const sc=t.b&&t.l>34?1+(t.l-34)*.06:1;if(sc>1){ctx.translate(t.x,t.y);ctx.scale(sc,sc);txt(String(t.v),0,0,t.g||(t.b?16:8),t.c,'center','#012')}else txt(String(t.v),t.x,t.y,t.g||(t.b?16:8),t.c,'center','#012');ctx.restore()}}
+const WZL=[],WZO=[],WZcmp=(a,b)=>a.y-b.y,WZadd=(n,y,k,o)=>{const e=WZO[n]||(WZO[n]={y:0,k:0,o:null});e.y=y;e.k=k;e.o=o;WZL[n]=e;return n+1};
 function drawWaves(){const V=Wv;
  ctx.save();if(shake>0)ctx.translate(rnd(-shake,shake)|0,rnd(-shake,shake)|0);KAM.welt();
  ctx.drawImage(REISE.bild(Wv),-90,0);arenaFX();
  // Boden, eigene Wirkungen und Bauten (blass), Figuren, eigener Held, dann alles Gefaehrliche, zuletzt die Zahlen
  FARB.unten(V);
- const L=[];V.P.forEach(p=>p&&!p.gone&&L.push({y:p.y,f:()=>drawWPlayer(p)}));V.M.forEach(m=>L.push({y:MT[m.t].boss?m.y-40:m.y,f:()=>drawMon(m)}));if(HANDEL.steht(V))L.push({y:118,f:HANDEL.figurZ});
- L.sort((a,b)=>a.y-b.y).forEach(o=>o.f());BLICK.ueber(V);ANZ.eigen();FARB.oben(V);
+ // Tiefen-Liste wird wiederverwendet (gleiche Reihenfolge, stabile Sortierung): kein neuer Speichermuell pro Bild
+ const L=WZL;let n=0;const add=WZadd;for(const p of V.P)if(p&&!p.gone)n=add(n,p.y,0,p);for(const m of V.M)n=add(n,MT[m.t].boss?m.y-40:m.y,1,m);if(HANDEL.steht(V))n=add(n,118,2,null);
+ L.length=n;L.sort(WZcmp);for(const e of L){const o=e.o;e.o=null;if(e.k===0)drawWPlayer(o);else if(e.k===1)drawMon(o);else HANDEL.figurZ()}BLICK.ueber(V);ANZ.eigen();FARB.oben(V);
  RISK.dunkel();FARB.zahlen();{const me=V.P[mySlot()];if(me&&!me.gone&&!me.down&&!overlayUp())drawAusSchild(me)}ctx.restore();
  if(!AUFTRITT.an())wavesHUD();   // beim Auftritt gehoert das Bild dem Boss
  if(evoOverlay())drawEvo();

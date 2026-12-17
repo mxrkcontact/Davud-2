@@ -4,10 +4,11 @@ function step(){
  if(PAUSE.step())return;   // Pause oder Countdown: das Spiel steht
  sfxCount=0;RUNDE.takt();
  for(const b of bubbles){b.y+=b.vy;if(b.y<-4){b.y=H+4;b.x=Math.random()*660-90}}
- for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.l--;if(p.g>0&&p.y>=p.gy){p.y=p.gy;p.vx=0;p.vy=0}}
- parts=parts.filter(p=>p.l>0);if(parts.length>700)parts.splice(0,parts.length-700);
- for(const t of texts){t.y-=.45;t.l--}texts=texts.filter(t=>t.l>0);if(texts.length>60)texts.splice(0,texts.length-60);
- for(const f of fxs)f.l--;fxs=fxs.filter(f=>f.l>0);
+ // Abgelaufenes wird in derselben Liste ausgeraeumt (gleiche Reihenfolge wie filter), so entsteht pro Bild kein neuer Speichermuell
+ {let j=0;for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.l--;if(p.g>0&&p.y>=p.gy){p.y=p.gy;p.vx=0;p.vy=0}if(p.l>0)parts[j++]=p}parts.length=j;
+  if(j>700){parts.copyWithin(0,j-700);parts.length=700}}
+ {let j=0;for(const t of texts){t.y-=.45;t.l--;if(t.l>0)texts[j++]=t}texts.length=j;if(j>60){texts.copyWithin(0,j-60);texts.length=60}}
+ {let j=0;for(const f of fxs){f.l--;if(f.l>0)fxs[j++]=f}fxs.length=j}
  if(shake>0)shake=Math.max(0,shake-.5);
  if(scene==='waves'&&Wv&&tick%3===0)for(const p of Wv.P)if(p&&!p.gone&&!p.down&&vis(p,'aura')>0){const a=Math.random()*6.28;parts.push({x:p.x+Math.cos(a)*15,y:p.y+Math.sin(a)*7,vx:rnd(-.2,.2),vy:rnd(-.9,-.4),l:rnd(14,24),c:Math.random()<.5?'#ff8a30':'#ffd060',s:1,g:-.01,gy:999})}
  MUS.want=musikWunsch();

@@ -10,8 +10,11 @@ const UMRISS=(()=>{
  // Puffer in Zweierpotenzen, je Groesse nur einer
  const puffer=(w,h)=>{const a=2**Math.ceil(Math.log2(Math.max(64,w))),b=2**Math.ceil(Math.log2(Math.max(64,h))),k=a+'x'+b;let e=PU[k];if(!e){const c=document.createElement('canvas');c.width=a;c.height=b;e=PU[k]={c,x:c.getContext('2d')}}return e};
  // bild: Puffer mit der fertigen Figur (w x h Pixel), Ziel im Spielbild bx,by,dw,dh
- function rand(malen,bild,w,h,bx,by,dw,dh){const q=w/dw,r=Math.max(.8,an.s*q),{c,x}=puffer(w,h);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);
-  for(const[a,b]of R8)x.drawImage(bild,0,0,w,h,a*r,b*r,w,h);x.globalCompositeOperation='source-in';x.fillStyle=an.f;x.fillRect(0,0,w,h);
+ function rand(malen,bild,w,h,bx,by,dw,dh){const q=w/dw,r=Math.max(.8,an.s*q),{c,x}=puffer(w,h);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;
+  // Deckende Farbe: source-atop gibt dieselben Pixel wie source-in, rechnet aber nur w x h statt des ganzen Puffers; was dabei ueber den Rand ragt, wird geleert
+  const d=hdDeckt(an.f),e=Math.ceil(r)+3;x.clearRect(0,0,w+e,h+e);
+  for(const[a,b]of R8)x.drawImage(bild,0,0,w,h,a*r,b*r,w,h);x.globalCompositeOperation=d?'source-atop':'source-in';x.fillStyle=an.f;x.fillRect(0,0,w,h);
+  if(d){x.globalCompositeOperation='source-over';x.clearRect(w,0,e,h+e);x.clearRect(0,h,w,e)}
   const g=ctx.globalAlpha;ctx.globalAlpha=g*an.d;malen(c,0,0,w,h,bx,by,dw,dh);ctx.globalAlpha=g}
  // 1) Figuren aus dem Licht-Puffer: kurz vor dem letzten Bild (Puffer A, der Schatten kommt aus B) den Rand darunterlegen
  const h0=hdSprite;hdSprite=function(bx,by,bw,bh,fn,o={}){if(!an||(o.alpha??1)<.5)return h0(bx,by,bw,bh,fn,o);
