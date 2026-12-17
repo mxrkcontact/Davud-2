@@ -83,7 +83,7 @@ const H3N=(()=>{
  const spur=(L,k)=>{if(k<=L[0][0])return L[0][1];for(let i=1;i<L.length;i++)if(k<L[i][0]){const a=L[i-1],b=L[i];return mi(a[1],b[1],(b[2]||weich)((k-a[0])/(b[0]-a[0])))}return L[L.length-1][1]};
 
  // ---------------------------------------------------------- KOERPER ZUSAMMENSETZEN
- const D={};                                                         // Masse je Held
+ const D={};                                                         // Masse je Held. kk = Kopf kleiner, bl = Beine laenger (beides weglassbar): erwachsener Koerperbau statt Puppe
  function ik(a,t,l1,l2,h){let d=sub(t,a),l=len(d);const mx=(l1+l2)*.995;if(l>mx){d=mul(d,mx/l);l=mx}if(l<.5)l=.5;const u=mul(d,1/l),x=(l1*l1-l2*l2+l*l)/(2*l),hh=Math.sqrt(Math.max(0,l1*l1-x*x)),q=quer(h,u);return[add(a,add(mul(u,x),mul(q,hh))),add(a,d)]}
  const federn=(z,ziel,k,d)=>{z[1]+=(ziel-z[0])*k;z[1]*=d;z[0]+=z[1];return z[0]};
  function pose(ci){const B=D[ci];return function(s,C,o,R){const p=o.h,tk=H3D.takt();T=Q.T;
@@ -108,10 +108,10 @@ const H3N=(()=>{
    const sy=klemm(sq[0]+(lieg?0:S.sq[0]),.6,1.35),sx=1/Math.sqrt(sy),Rk=sq[1]?rot(0,-sq[1],0):null,we=q=>{let a=[q[0]*sx,q[1]*sy,q[2]*sx];if(Rk)a=ap(Rk,a);a[1]+=sq[2];a[0]+=S.dx||0;return[R.x+k*(a[0]*R.c-a[2]*R.s),R.y+k*a[1],R.z+k*(a[0]*R.s+a[2]*R.c)]},wd=q=>{let a=[q[0]*sx,q[1]*sy,q[2]*sx];if(Rk)a=ap(Rk,a);return[a[0]*R.c-a[2]*R.s,a[1],a[0]*R.s+a[2]*R.c]};
    const setz=(i,F,O)=>{const e=b[i].matrixWorld.elements,X=wd(F[0]),Y=wd(F[1]),Z=wd(F[2]),P=we(O);for(let j=0;j<3;j++){e[j]=k*X[j];e[4+j]=k*Y[j];e[8+j]=k*Z[j];e[12+j]=P[j]}e[3]=e[7]=e[11]=0;e[15]=1};
    const welt=(i,X,Y,Z,P,f=1)=>{const e=b[i].matrixWorld.elements;for(let j=0;j<3;j++){e[j]=k*f*X[j];e[4+j]=k*f*Y[j];e[8+j]=k*f*Z[j];e[12+j]=P[j]}e[3]=e[7]=e[11]=0;e[15]=1};
-   const hp=[H[0],B.hh+H[1],H[2]],ste=lieg?0:1,Mh=rot(y[0],y[1]+S.le[0]*.55*ste,y[2]+S.se[0]*.5*ste),Mc=mm(Mh,rot(c[0],c[1]+(S.le[0]*.45+S.st[0])*ste,c[2]+S.se[0]*.6*ste)),cb=add(hp,ap(Mh,[0,B.ta,0])),cm=add(cb,ap(Mc,[0,B.bm,0]));
-   setz(HIP,Mh,hp);setz(CH,Mc,cb);const Mk=lieg?mm(Mc,rot(n[0],n[1],n[2])):rot(n[0]+(y[0]+c[0])*.18,n[1]+S.le[0]*.3+S.nk[0],n[2]+S.se[0]*.4),ko=add(cb,ap(Mc,[0,B.ha,0]));setz(HD,Mk,ko);
+   const kk=B.kk||1,bl=B.bl||1,hp=[H[0],(B.hh+H[1])*bl,H[2]],ste=lieg?0:1,Mh=rot(y[0],y[1]+S.le[0]*.55*ste,y[2]+S.se[0]*.5*ste),Mc=mm(Mh,rot(c[0],c[1]+(S.le[0]*.45+S.st[0])*ste,c[2]+S.se[0]*.6*ste)),cb=add(hp,ap(Mh,[0,B.ta,0])),cm=add(cb,ap(Mc,[0,B.bm,0]));
+   setz(HIP,Mh,hp);setz(CH,Mc,cb);const Mk=(lieg?mm(Mc,rot(n[0],n[1],n[2])):rot(n[0]+(y[0]+c[0])*.18,n[1]+S.le[0]*.3+S.nk[0],n[2]+S.se[0]*.4)).map(v=>mul(v,kk)),ko=add(cb,ap(Mc,[0,B.ha,0]));setz(HD,Mk,ko);
    // Arme, Waffe, Schild
-   const glied=(i,a,e,h)=>{const Y=nrm(sub(e,a)),X=quer(h,Y);setz(i,[X,Y,crs(X,Y)],a)};
+   const glied=(i,a,e,h,f=1)=>{const Y=nrm(sub(e,a)),X=quer(h,Y);setz(i,[X,mul(Y,f),crs(X,Y)],a)};
    const arm=(i,sg,h,fest)=>{const a=add(cb,ap(Mc,[0,B.sh[0],sg*B.sh[1]])),t=fest||add(cm,ap(Mc,h)),q=ap(Mc,[-.55,-.65,sg*.75]),[e,w]=ik(a,t,B.oa,B.ua,q);glied(i,a,e,q);glied(i+1,e,w,q);return w};
    const wr=arm(UAR,1,Rh);let Yw=nrm(ap(Mc,Wd));if(!lieg&&wr[1]+B.kl*Yw[1]<1.2){const u=klemm((1.2-wr[1])/B.kl,-1,1),l=Math.hypot(Yw[0],Yw[2])||1,q=Math.sqrt(1-u*u)/l;Yw=[Yw[0]*q,u,Yw[2]*q]}   // keine Klinge im Boden
    const Xw=quer(ap(Mc,Ed),Yw),Fw=[Xw,Yw,crs(Xw,Yw)];setz(HAR,Fw,wr);
@@ -122,14 +122,14 @@ const H3N=(()=>{
    if(art==='ko'&&B.wirf){const u=klemm((tk-S.ko)/24,0,1);if(!S.wfl||S.wfl.t!==S.ko)S.wfl={t:S.ko,o:we(wr),a:o.a};const w=S.wfl,h=R.y+k*(B.wirf+1),q=[w.o[0]-Math.sin(w.a)*26*u,mix(w.o[1],h,u)+Math.sin(u*Math.PI)*34,w.o[2]+Math.cos(w.a)*26*u],d=u<1?Math.PI-(1-u)*9.4:Math.PI+Math.sin((tk-S.ko-24)*.9)*.16*Math.exp(-(tk-S.ko-24)*.12),ca=Math.cos(d+.2),sa=Math.sin(d+.2),Y=[sa*R.c,ca,sa*R.s],Xv=[ca*R.c,-sa,ca*R.s];welt(WPN,Xv,Y,crs(Xv,Y),q);if(u>=1&&!w.da&&typeof FX3!=='undefined'){w.da=1;FX3.staub(q[0],R.y,q[2],5,'#cfc8b8',.8)}}
    else setz(WPN,Fw,wr);
    // Beine
-   const bein=(i,sg,f)=>{const a=add(hp,ap(Mh,[0,-1,sg*B.hw])),t=[f[0],Math.max(0,f[1])+B.kn,f[2]],q=[1,.1,sg*.28+y[0]*-.3],[e,w]=ik(a,t,B.os,B.us,q);glied(i,a,e,q);glied(i+1,e,w,q);setz(i+2,rot(sg*-.12,f[3]||0,0),w);return Math.atan2(e[0]-a[0],a[1]-e[1])};
+   const bein=(i,sg,f)=>{const a=add(hp,ap(Mh,[0,-1,sg*B.hw])),t=[f[0],Math.max(0,f[1])+B.kn,f[2]],q=[1,.1,sg*.28+y[0]*-.3],[e,w]=ik(a,t,B.os*bl,B.us*bl,q);glied(i,a,e,q,bl);glied(i+1,e,w,q,bl);setz(i+2,rot(sg*-.12,f[3]||0,0),w);return Math.atan2(e[0]-a[0],a[1]-e[1])};
    const ba=bein(THR,1,Fa),bb=bein(THL,-1,Fb);
    // Waffenrock vorn: wird von den Knien geschoben und schwingt nach
    if(!S.rock)S.rock=[0,0,0,0];for(let i=0;i<dt;i++){const z0=klemm(-vf*.16-S.le[1]*2,-.5,.6),r=S.rock;r[1]+=(z0-r[0])*.1;r[1]*=.82;r[0]+=r[1];r[3]+=(r[0]*1.5-r[2])*.09;r[3]*=.84;r[2]+=r[3]}
    {const a0=Math.max(S.rock[0],Math.max(ba,bb)*.85)-y[1]*.6,a1=Math.max(S.rock[2],a0*.6),r0=mm(Mh,rot(0,-a0,0)),r1=mm(Mh,rot(0,-a1,0)),o0=add(hp,ap(Mh,[B.ro||0,-.5,0])),o1=add(o0,ap(r0,[0,-6,0]));setz(TAB,r0,o0);setz(TAB+1,r1,o1)}
    // Helmbusch: vier Glieder, jedes traeger als das davor
    if(B.busch){const Z0=B.busch.map(q=>we(add(ko,ap(Mk,q))));if(!S.kette)S.kette=Z0.map(q=>[q.slice(),[0,0,0]]);const St=[1,.3,.2,.14];for(let i=0;i<dt;i++)S.kette.forEach((q,j)=>{if(!j)return;const z=Z0[j];for(let e=0;e<3;e++){q[1][e]+=(z[e]-q[0][e])*St[j];q[1][e]*=.72;q[0][e]+=q[1][e]}});S.kette[0][0]=Z0[0];
-     S.kette.forEach((q,j)=>{const l=Z0[j],d=sub(q[0],l),w=len(d),mx=k*j*2.6;if(w>mx&&w>0)q[0]=add(l,mul(d,mx/w))});const seit=wd(Mk[2]);for(let j=0;j<4;j++){const a=S.kette[Math.max(0,j-1)][0],e=S.kette[Math.min(3,j+1)][0],Y=nrm(sub(e,a)),Z=quer(seit,Y);welt(CRE+j,crs(Y,Z),Y,Z,S.kette[j][0])}}
+     S.kette.forEach((q,j)=>{const l=Z0[j],d=sub(q[0],l),w=len(d),mx=k*j*2.6;if(w>mx&&w>0)q[0]=add(l,mul(d,mx/w))});const seit=wd(Mk[2]);for(let j=0;j<4;j++){const a=S.kette[Math.max(0,j-1)][0],e=S.kette[Math.min(3,j+1)][0],Y=nrm(sub(e,a)),Z=quer(seit,Y);welt(CRE+j,crs(Y,Z),Y,Z,S.kette[j][0],kk)}}
    // Umhang: Stoffpunkte in der Welt, Verlet-Schritte, bleibt hinter dem Ruecken und ueber dem Boden
    if(B.tuch){const V=B.tuch,an=[-1,0,1].map(i=>we(add(cb,ap(Mc,[V.x-(i?0:.9),V.y,i*V.b])))),hin=wd([-1,0,0]),seit=wd(Mc[2]),L=V.l*k;let G=S.tuch;
      if(!G){G=S.tuch=[];for(let j=0;j<CR;j++)for(let i=0;i<CC;i++){const q=add(an[i],add([0,-L*j,0],mul(hin,j*.8*k)));G.push([q,q.slice()])}}
@@ -147,7 +147,7 @@ const H3N=(()=>{
    // Leuchten der Waffe und Haken fuer die Effekte
    const lad=art==='ult'?klemm(p.at/10,0,1)*2.2:art==='light'?.5:art==='sturm'?1.2:0;s.uGl&&(s.uGl.value=1+lad+.12*Math.sin(tk*.1));S.t=tk;s.spitze=we(add(wr,mul(Yw,B.kl)));s.griff=we(wr);s.schild=we(add(wl,mul(Zs,4)));
    if(typeof FX3!=='undefined'&&dt>0&&B.fx!==false)FX3.held(p,s,S,art,o);
-   return{top:Math.max(lieg?16:(ko[1]+B.kh)*sy,16)}}}
+   return{top:Math.max(lieg?16:(ko[1]+B.kh*kk)*sy,16)}}}
 
  // ---------------------------------------------------------- BEWEGUNGEN JE HELD: BEW[ci](art, p, S, {v,vf,vs,tk}) -> flache Pose
  const BEW={};
