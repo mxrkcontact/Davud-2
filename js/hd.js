@@ -38,6 +38,8 @@ addEventListener('keydown',e=>{if(e.code==='F2'){e.preventDefault();HD.on=!HD.on
 // Puffer nach Groessenklassen: der Browser kopiert bei jedem Zwischenschritt die ganze Pufferflaeche,
 // ein kleiner Gegner darf deshalb nicht im riesigen Puffer eines Bosses landen.
 const HDBUF={};
+// Deckende Farbe (#rgb, #rrggbb, rgb(...))? Dann faerbt source-atop genauso ein wie source-in
+const hdDeckt=c=>typeof c==='string'&&(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c)||c.startsWith('rgb('));
 function hdBuf(w,h){const W2=Math.max(64,2**Math.ceil(Math.log2(w))),H2=Math.max(64,2**Math.ceil(Math.log2(h))),k=W2+'x'+H2;let e=HDBUF[k];
  if(!e){const A=document.createElement('canvas'),B=document.createElement('canvas');A.width=B.width=W2;A.height=B.height=H2;e=HDBUF[k]={A,B,a:A.getContext('2d'),b:B.getContext('2d')}}return e}
 let hdBusy=false;
@@ -51,17 +53,19 @@ function hdSprite(bx,by,bw,bh,fn,o={}){
  try{fn(a)}finally{hdBusy=false;a.restore()}
  a.setTransform(1,0,0,1,0,0);a.globalAlpha=1;
  if(o.tint){a.globalCompositeOperation='source-atop';a.globalAlpha=o.tintA??.8;a.fillStyle=o.tint;a.fillRect(0,0,w,h);a.globalAlpha=1}
- const mask=(dx,dy,col)=>{b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation='source-over';b.clearRect(0,0,w,h);b.drawImage(HDA,0,0,w,h,0,0,w,h);
+ // Einfaerben mit source-atop statt source-in: bei deckender Farbe dieselben Pixel, aber der Browser rechnet nur die Figurflaeche
+ // (source-in wirkt auf den ganzen Puffer und braucht eine Extra-Ebene, rund 30-mal so teuer). Der Rand gleich hinter w x h wird mit geleert.
+ const mask=(dx,dy,col)=>{b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation='source-over';b.clearRect(0,0,w+2,h+2);b.drawImage(HDA,0,0,w,h,0,0,w,h);
   if(dx||dy){b.globalCompositeOperation='destination-out';b.drawImage(HDA,0,0,w,h,dx,dy,w,h)}
-  b.globalCompositeOperation='source-in';b.fillStyle=col;b.fillRect(0,0,w,h);b.globalCompositeOperation='source-over'};
+  b.globalCompositeOperation=hdDeckt(col)?'source-atop':'source-in';b.fillStyle=col;b.fillRect(0,0,w,h);b.globalCompositeOperation='source-over'};
  if(!o.flat){
   // 1) Form: Licht von oben, Schatten nach unten
-  const y0=((o.top??by)-by)*q,y1=((o.bot??by+bh)-by)*q,g=a.createLinearGradient(0,y0,0,Math.max(y1,y0+1));
-  g.addColorStop(0,`rgba(${L.hi},.2)`);g.addColorStop(.42,`rgba(${L.hi},0)`);g.addColorStop(.42,`rgba(${L.lo},0)`);g.addColorStop(1,`rgba(${L.lo},.46)`);
+  const y0=((o.top??by)-by)*q,y1=((o.bot??by+bh)-by)*q,g=a.createLinearGradient(0,y0,0,Math.max(y1,y0+1)),F=L.F||(L.F=[`rgba(${L.hi},.2)`,`rgba(${L.hi},0)`,`rgba(${L.lo},0)`,`rgba(${L.lo},.46)`,`rgb(${L.lo})`]);
+  g.addColorStop(0,F[0]);g.addColorStop(.42,F[1]);g.addColorStop(.42,F[2]);g.addColorStop(1,F[3]);
   a.globalCompositeOperation='source-atop';a.fillStyle=g;a.fillRect(0,0,w,h);
   // 2) Kernschatten an den Unterkanten, 3) Kantenlicht von oben-hinten
   const d=(o.edge??1)*q;
-  mask(d*.35,-d*1.3,`rgb(${L.lo})`);a.globalCompositeOperation='source-atop';a.globalAlpha=o.core??.34;a.drawImage(HDB,0,0,w,h,0,0,w,h);
+  mask(d*.35,-d*1.3,F[4]);a.globalCompositeOperation='source-atop';a.globalAlpha=o.core??.34;a.drawImage(HDB,0,0,w,h,0,0,w,h);
   mask(-d*.45,d*.9,L.rim);a.globalCompositeOperation='lighter';a.globalAlpha=o.rim??.6;a.drawImage(HDB,0,0,w,h,0,0,w,h);
   a.globalAlpha=1}
  a.globalCompositeOperation='source-over';

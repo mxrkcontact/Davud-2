@@ -75,7 +75,7 @@ const POKALE=(()=>{
  // ---------------------------------------------------------- FARBE AUF DER FIGUR: im Licht-Puffer, nur Bild (Wellen, Heldenwahl, Ergebnis)
  let FB=0,MK=null;
  function toenen(a,bw,bh){const F=FA[FB],q=a.getTransform().a||1,w=Math.ceil(bw*q)+1,h=Math.ceil(bh*q)+1,c=a.canvas;if(!MK)MK=document.createElement('canvas');if(MK.width<w)MK.width=w;if(MK.height<h)MK.height=h;const m=MK.getContext('2d');m.clearRect(0,0,w,h);m.drawImage(c,0,0,w,h,0,0,w,h);
-  a.save();a.setTransform(1,0,0,1,0,0);a.globalAlpha=F.k;a.globalCompositeOperation='color';a.fillStyle=F.col;a.fillRect(0,0,w,h);a.globalAlpha=.3;a.globalCompositeOperation='soft-light';a.fillStyle='#ffffff';a.fillRect(0,0,w,h);a.globalAlpha=1;a.globalCompositeOperation='destination-in';a.drawImage(MK,0,0,w,h,0,0,w,h);a.restore()}
+  a.save();a.setTransform(1,0,0,1,0,0);a.beginPath();a.rect(0,0,w,h);a.clip();a.globalAlpha=F.k;a.globalCompositeOperation='color';/* Rahmen: destination-in rechnet sonst ueber den ganzen Puffer */a.fillStyle=F.col;a.fillRect(0,0,w,h);a.globalAlpha=.3;a.globalCompositeOperation='soft-light';a.fillStyle='#ffffff';a.fillRect(0,0,w,h);a.globalAlpha=1;a.globalCompositeOperation='destination-in';a.drawImage(MK,0,0,w,h,0,0,w,h);a.restore()}
  {const h0=hdSprite;hdSprite=function(bx,by,bw,bh,fn,o={}){if(!FB||o.flat)return h0(bx,by,bw,bh,fn,o);return h0(bx,by,bw,bh,a=>{fn(a);toenen(a,bw,bh)},o)}}
  const mit=(f,fn)=>{const v=FB;FB=FA[f]&&FA[f].col?f:0;try{return fn()}finally{FB=v}};
  // Farben der anderen: jedes Geraet meldet seine, der Host gibt sie weiter
