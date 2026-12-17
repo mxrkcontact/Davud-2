@@ -11,7 +11,8 @@ const H3D=(()=>{
   KOPF=1.36,HAND=1.26,WAFFE=[1.26,1.1,1.5],SCHILD=1.2;
  const TOR=0,HED=1,UAR=2,FAR=3,HAR=4,UAL=5,FAL=6,HAL=7,THR=8,SHR=9,FTR=10,THL=11,SHL=12,FTL=13,WPR=14,WPL=15,SHD=16,CAP=17,CP2=18,WGR=19,WGL=20,SKT=21,GND=22,ORB=23,NB=48;   // neue Figuren (helden3d_neu.js) belegen bis zu 48 Knochen anders
  let T=null,sc=null,qual=1,fr=0,sh=null;const geos=new Map(),pool=new Map(),bad=new Set(),CC={};
- const A={FS,on:!OFF,NEU:{}};   // NEU[ci] = {bau(C,q), pose(s,C,o,R), stoff(s,o,q)}: Held mit eigener Figur und eigenen 3D-Bewegungen
+ let uT=0,uR=0,uL=0;                                              // Bilduhr: in der Zeitlupe nach dem letzten K.o. (nur ohne Online-Mitspieler) laufen Figuren und Effekte auf ein Drittel, das Spiel merkt davon nichts
+ const A={FS,on:!OFF,NEU:{},takt:()=>tick-uL};   // NEU[ci] = {bau(C,q), pose(s,C,o,R), stoff(s,o,q)}: Held mit eigener Figur und eigenen 3D-Bewegungen
 
  // ---------------------------------------------------------- FORMEN (schreiben in G: Punkte, Normalen, Farben, Knochen)
  let G=null,K=0;   // K = aktueller Knochen
@@ -194,20 +195,22 @@ const H3D=(()=>{
  // ---------------------------------------------------------- AUFRUFE AUS arena3d.js
  // o: key (Aussehen), C, p (Pose), x,y,z (Welt), a (Blickwinkel), k (Groesse), al, flash, ring (Farbe oder null), sil (Farbe oder null)
  function fig(id,o){const C=o.C,s=slot(id),N=o.h&&A.NEU[o.h.ci];if(s.ph===undefined)s.ph=pool.size*1.7;if(s.key!==o.key){let g=geos.get(o.key);if(!g){g=N?N.bau(C,qual):build(C);geos.set(o.key,g)}s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=o.key}
-  const k=C.scale*o.k*FS*(N?1:1+.09*(o.flash||0));R.x=o.x;R.y=o.y;R.z=o.z;R.c=Math.cos(o.a);R.s=Math.sin(o.a);R.k=k;const r=N?N.pose(s,C,o,R):pose(s,C,o.p);s.fr=fr;
-  const m=N?N.stoff(s,o,qual):o.al<1?s.matT:s.mat;s.mesh.material=m;if(o.al<1)m.opacity=o.al;if(N);else if(o.flash){const f=.5+1.3*o.flash;m.emissive.setRGB(f,f,f)}else if(o.hell)m.emissive.setRGB(o.hell,o.hell,o.hell);else if(C.glow){const g=col(C.glow);m.emissive.setRGB(g[0]*.14,g[1]*.14,g[2]*.14)}else m.emissive.setRGB(0,0,0);
+  const fj=o.h?o.h.flash|0:0;if(fj>(s.fv|0)){s.fT=A.takt();if(!N&&typeof FX3!=='undefined')FX3.treffer(o.x,o.y,o.z)}s.fv=fj;const fa=A.takt()-(s.fT??-99),bl=o.flash&&fa>=0?fa<2?1:Math.max(0,.45*(1-(fa-2)/6)):0;   // kurz weiss, dann schnell zurueck zur Farbe
+  const k=C.scale*o.k*FS*(N?1:1+.09*bl);R.x=o.x;R.y=o.y;R.z=o.z;R.c=Math.cos(o.a);R.s=Math.sin(o.a);R.k=k;const r=N?N.pose(s,C,o,R):pose(s,C,o.p);s.fr=fr;
+  const m=N?N.stoff(s,o,qual):o.al<1?s.matT:s.mat;s.mesh.material=m;if(o.al<1)m.opacity=o.al;if(N);else if(bl>0){const f=.1+.95*bl;m.emissive.setRGB(f,f,f)}else if(o.hell)m.emissive.setRGB(o.hell,o.hell,o.hell);else if(C.glow){const g=col(C.glow);m.emissive.setRGB(g[0]*.14,g[1]*.14,g[2]*.14)}else m.emissive.setRGB(0,0,0);
   s.mesh.visible=true;s.mesh.castShadow=qual>0&&o.al>=1;s.mesh.receiveShadow=false;s.sil.visible=!!o.sil;if(o.sil)s.silM.color.set(o.sil);
   s.rnd3.visible=!!o.rand&&o.al>=.5;if(o.rand){s.randM.color.set(o.rand);s.uW.value=(o.rb||1.5)+STRICH*.6}s.uK.value=STRICH*(.5+.5*(o.du??1));s.kon.visible=o.al>=.9;
   s.ring.visible=!!o.ring;if(o.ring){s.ringM.color.set(o.ring);s.ringM.opacity=.9*Math.min(1,o.al+.1);s.ring.position.set(o.x,o.y+.8,o.z)}
-  return{s,k,top:r.top*k}}
+  s.top=r.top*k;return{s,k,top:s.top}}
  // Vorbauen waehrend des Ladebilds (Generator, eine Figur je Stueck). proben = Netze, deren Shader erst im Kampf gebraucht werden
  A.proben=[];
  A.vor=function*(T3,scene3,q,V){T=T3;sc=scene3;qual=q;A.proben=[];let s=null;
-  const eine=(id,key,C,b)=>{if(bad.has(b))return;try{const N=typeof b==='number'&&A.NEU[b];let g=geos.get(key);if(!g){g=N?N.bau(C,q):build(C);geos.set(key,g)}s=slot(id);s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=key;s.mesh.castShadow=q>0}catch(e){bad.add(b);console.error('3D-Figur '+b+' faellt auf die Bildtafel zurueck',e)}};
+  const eine=(id,key,C,b)=>{if(bad.has(b))return;try{const N=A.NEU[b];let g=geos.get(key);if(!g){g=N?N.bau(C,q):build(C);geos.set(key,g)}s=slot(id);s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=key;s.mesh.castShadow=q>0}catch(e){bad.add(b);console.error('3D-Figur '+b+' faellt auf die Bildtafel zurueck',e)}};
   for(const p of V.P)if(p&&!p.gone){eine('h'+p.slot,p.ci+':'+(p.evo?p.evo.join():''),lookC(p.ci,p.evo),p.ci);yield}
   for(const p of V.prin){eine('q'+p.t,'pr'+p.t,PRC[p.t],'pr');yield}
   if(typeof FX3!=='undefined')A.proben0=FX3.proben(T,sc,q);if(s){const m=new T.SkinnedMesh(s.mesh.geometry,s.matT);m.bind(s.sk,new T.Matrix4());A.proben=[m,new T.Mesh(sh.star,sh.bas),new T.Mesh(sh.bub,sh.bubM),...(A.proben0||[])];const N=Object.keys(A.NEU)[0];if(N!==undefined){const n=new T.SkinnedMesh(s.mesh.geometry,A.NEU[N].stoff(s,{al:1,C:CHARS[N],h:{flash:0}},q));n.bind(s.sk,new T.Matrix4());A.proben.push(n)}}};
- A.begin=function(T3,scene3,q){T=T3;sc=scene3;qual=q;fr++;if(typeof FX3!=='undefined')FX3.begin(T3,scene3,q)};
+ function uhr(){const V=typeof Wv!=='undefined'?Wv:null,d=tick-uT;uT=tick;if(!V||!V.arena||V.phase!=='over'){uL=uR=0;return}if(d>0&&d<30&&V.pt<0&&NET.role!=='host'&&NET.role!=='guest'){uR+=d/3;const g=Math.floor(uR+1e-6);uR-=g;uL+=d-g}}
+ A.begin=function(T3,scene3,q){T=T3;sc=scene3;qual=q;fr++;uhr();if(typeof FX3!=='undefined')FX3.begin(T3,scene3,q)};
  A.end=function(){for(const s of pool.values()){const v=s.fr===fr;if(!v)s.mesh.visible=s.sil.visible=s.rnd3.visible=s.kon.visible=s.ring.visible=false;for(const k in s.ex)if(s.ex[k].userData.fr!==fr)s.ex[k].visible=false}if(typeof FX3!=='undefined')FX3.end()};
  // Held. Rueckgabe: Hoehe ueber dem Fusspunkt (fuer Name und Balken) oder 0 = bitte Bildtafel
  A.hero=function(p,x,y,z,a,al,tc){if(OFF||bad.has(p.ci))return 0;
@@ -220,11 +223,14 @@ const H3D=(()=>{
    return h}catch(e){bad.add(p.ci);console.error('3D-Figur '+p.ci+' faellt auf die Bildtafel zurueck',e);return 0}};
  // Prinzessin: steht zu Hause oder am Boden, wird getragen quer ueber der Schulter gehalten
  A.princess=function(q,x,y,z,a){if(OFF||bad.has('pr'))return 0;
-  try{const C=PRC[q.t],car=q.st==='carried',ps=poseOf(car?{act:'hit',at:tick%12,ground:false,stunMax:12}:{act:'idle',at:tick,ground:true});
+  try{const C=PRC[q.t],car=q.st==='carried';
+   if(A.NEU.pr){const r=car&&pool.get('h'+q.car),h=car?(r&&r.fr>=fr-1&&r.top||46)*.6:0,b=a-1.57;if(car){x-=Math.cos(b)*5;z-=Math.sin(b)*5}else a+=q.t?-1.15:1.15;   // liegt quer im Nacken des Traegers, schaut sonst halb zur Kamera
+    const f=fig('q'+q.t,{h:{ci:'pr',act:'idle',at:0,team:q.t,slot:-9,getr:car,liegt:q.st==='drop'},key:'pr'+q.t,C,x,y:y+h,z,a,k:.9,al:1,flash:false,ring:car?null:'#ffb0d8',sil:'#ffb0d8'});return(car?h+16:f.top)}
+   const ps=poseOf(car?{act:'hit',at:tick%12,ground:false,stunMax:12}:{act:'idle',at:tick,ground:true});
    return fig('q'+q.t,{key:'pr'+q.t,C,p:ps,x,y:y+(car?29:0),z,a,k:.85,al:1,flash:false,ring:car?null:'#ffb0d8',sil:'#ffb0d8'}).top+(car?29:0)}catch(e){bad.add('pr');console.error('3D-Prinzessin faellt auf die Bildtafel zurueck',e);return 0}};
  A.release=function(){if(!T)return;if(typeof FX3!=='undefined')FX3.release();for(const s of pool.values())if(s.neuM)for(const m of s.neuM)m.dispose();for(const s of pool.values()){sc.remove(s.mesh,s.sil,s.rnd3,s.kon,s.ring);for(const k in s.ex)sc.remove(s.ex[k]);s.sk.dispose();for(const m of[s.mat,s.matT,s.silM,s.randM,s.konM,s.ringM])m.dispose()}pool.clear();for(const g of geos.values())g.dispose();geos.clear();
   if(sh){for(const k in sh)sh[k].dispose();sh=null}};
  A.zustand=id=>{const s=pool.get("h"+id);return s&&s.n3||null};
  A.info=()=>({figuren:pool.size,formen:geos.size,tafel:[...bad],dreiecke:[...geos.entries()].map(([k,g])=>k+'='+g.attributes.position.count/3).join(' ')});
- A.teile={get T(){return T},col,sd,hot,mixh};
+ A.teile={get T(){return T},set T(v){if(!T)T=v},col,sd,hot,mixh};
  return A})();
