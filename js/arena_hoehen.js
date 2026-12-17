@@ -16,10 +16,14 @@ const H3=(()=>{
   V.prin.forEach(q=>{const h=M.prin[q.t];q.hx=q.x=h[0];q.hy=q.y=h[1]});LEBEN.init(V);SPRUNG.init(V)}
  function place(p){p.z=K3D.hAt(p.x,p.y);p.vz=0;p.lx=p.x;p.ly=p.y;p.la=p.aim=p.f>0?0:Math.PI;p.eisx=p.eisy=0}
  // ---------------------------------------------------------- BEWEGUNG
- const wallAt=(x,y,px,py)=>{for(const w of Wv.wl)if(w.hp>0&&!LEBEN.weg(w)&&Math.abs(x-w.x)<w.w/2+px&&Math.abs(y-w.y)<w.h/2+py)return w;return null};
+ // Grosse Karten (SHOWDOWN): Mauern, Kisten und Faesser stehen in Feldern von 80 Einheiten, gesucht wird nur im eigenen Feld. Gleiche Reihenfolge, gleiches Ergebnis
+ const LEER=[[],[],[]];let RV=null,RC=null,RF=null,RB=0;
+ function raster(V){RV=V.bar;RC=V.cr;RB=Math.ceil(K3D.M.w/80)+2;RF=new Map();[V.wl,V.cr,V.bar].forEach((L,n)=>{for(const q of L){const a=(n?18:q.w/2+20),b=(n?18:q.h/2+20);for(let j=Math.floor((q.y-b)/80);j<=Math.floor((q.y+b)/80);j++)for(let i=Math.floor((q.x-a)/80);i<=Math.floor((q.x+a)/80);i++){const k=(j+1)*RB+i+1;let f=RF.get(k);if(!f)RF.set(k,f=[[],[],[]]);f[n].push(q)}}})}
+ const im=(x,y)=>{const V=Wv;if(K3D.M.w<=1000)return null;if(RV!==V.bar||RC!==V.cr)raster(V);return RF.get((Math.floor(y/80)+1)*RB+Math.floor(x/80)+1)||LEER};
+ const wallAt=(x,y,px,py)=>{const f=im(x,y);for(const w of f?f[0]:Wv.wl)if(w.hp>0&&!LEBEN.weg(w)&&Math.abs(x-w.x)<w.w/2+px&&Math.abs(y-w.y)<w.h/2+py)return w;return null};
  const sol=(x,y)=>K3D.solid(x-BR,y)||K3D.solid(x+BR,y)||K3D.solid(x,y-4)||K3D.solid(x,y+4);
  const bl=(x,y,z)=>sol(x,y)||K3D.hAt(x,y)>z+SU||!!wallAt(x,y,BR,4);
- const objAt=(x,y)=>{for(const c of Wv.cr)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<17)return{c,R:17};for(const c of Wv.bar)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<14)return{c,R:14};return LEBEN.hind(x,y)};
+ const objAt=(x,y)=>{const f=im(x,y);for(const c of f?f[1]:Wv.cr)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<17)return{c,R:17};for(const c of f?f[2]:Wv.bar)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<14)return{c,R:14};return LEBEN.hind(x,y)};
  // naechster freier Punkt um (x,y)
  function near(x,y,zm=1e9){for(let r=0;r<200;r+=10)for(let i=0;i<(r?12:1);i++){const a=i*Math.PI/6,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r*.8;if(!bl(X,Y,zm)&&!objAt(X,Y))return[X,Y]}return[x,y]}
  // Schiebt e von (x0,y0) zu seiner Wunschposition (e.x,e.y): an Hindernissen entlang, nie eine Kante hoch. Liefert den geschafften Anteil 0..1

@@ -62,7 +62,7 @@ const POKALE=(()=>{
  // Die Tagesaufgabe im Hauptmenue malt menue.js
 
  // ---------------------------------------------------------- HELDENWAHL: Rahmen, Titel, Zaehler und die Farben
- const wahl=()=>scene==='select'&&sel&&!sel.wsel,FX=i=>[-OX+6,82+i*25,20,20],farbig=()=>wahl()&&sel.gm==='waves'&&!stageMode()&&sel.tab<0;
+ const wahl=()=>scene==='select'&&sel&&!sel.wsel&&!WARTE.an(),FX=i=>[-OX+6,82+i*25,20,20],farbig=()=>wahl()&&sel.gm==='waves'&&!stageMode()&&sel.tab<0;
  {const a0=drawSelect;drawSelect=function(){a0();if(!wahl())return;
    for(let i=0;i<N;i++){const s=stufe(i);if(!s||lobbySlots().some(q=>sel.present[q]&&sel.c[q]===i))continue;const x=PX(i),y=16;ctx.strokeStyle=ST[s].c;ctx.lineWidth=1.4;ctx.strokeRect(x+1.7,y+1.7,33.6,38.6);for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){ctx.fillStyle=ST[s].c;ctx.fillRect(x+1+a*31,y+1+b*36,4,4)}}
    if(stageMode())return;const ci=sel.desc,s=stufe(ci),n=S.p[ci],Z=ziel(n),R=RX+RW(),M=(-OX+RX-5)/2,z=Z?n+'/'+Z.ab:String(n);

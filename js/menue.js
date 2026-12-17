@@ -156,7 +156,7 @@ const ZULETZT=(()=>{
   if(sel.gm==='arena'){if(AMODES[A.a])sel.am=A.a;sel.tm[0]=A.t;sel.v3=sel.v3&&!!A.v3;sel.eb[0]=A.eb.slice()}
   if(sel.gm==='duel'){sel.evoOn=!!A.ev;sel.es[0]=A.es;sel.c[1]=A.h2;if(sel.ctrl==='cpu')do sel.c[1]=Math.random()*CHARS.length|0;while(sel.c[1]===A.h);sel.pv[1]=mkPrev(sel.c[1])}}
  function los(){openLobby(da().m);fuelle();sel.rnd=da().w<0;doStart()}
- const name=()=>({solo:'WELLEN',bots:'3 GEGEN 3',cpu:'DUELL GEGEN CPU',local:'DUELL ZU ZWEIT'})[da().m],klein=()=>{const A=da();return A.m==='bots'?AMODES[A.a].n:A.m==='solo'?'STUFE '+DIFF[A.df].n:A.m==='local'?'GEGEN '+CHARS[A.h2].short:'SOFORT KAEMPFEN'};
+ const name=()=>da().m==='bots'&&AMODES[da().a].k==='ffa'?'SHOWDOWN':({solo:'WELLEN',bots:'3 GEGEN 3',cpu:'DUELL GEGEN CPU',local:'DUELL ZU ZWEIT'})[da().m],klein=()=>{const A=da();return A.m==='bots'?AMODES[A.a].k==='ffa'?'GEGEN 19 BOTS':AMODES[A.a].n:A.m==='solo'?'STUFE '+DIFF[A.df].n:A.m==='local'?'GEGEN '+CHARS[A.h2].short:'SOFORT KAEMPFEN'};
  return{da,fuelle,los,name,klein,neu:()=>{Z=null},held:ci=>{da().h=ci}}})();
 
 // ---------------------------------------------------------- HAUPTMENUE: links die Modi als Kacheln, in der Mitte dein Held vor dem Thron, rechts der grosse Knopf
@@ -165,7 +165,7 @@ function choose(k){sfx('select');if(k==='online'){scene='online';oi=0}else if(k=
 // Alles Anklickbare: k Schluessel, Flaeche, los. Neu berechnet, weil die Breite vom Geraet abhaengt
 const MKB=150,MLX=()=>-OX+8+Math.min(10,OX*.2),MRX=()=>W+OX-8-Math.min(10,OX*.2)-MKB;
 function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),L=[
-  {k:'solo',x:l,y:42,w:MKB,h:66,n:'WELLEN',d:'GEGEN BOSSE'},{k:'bots',x:l,y:112,w:MKB,h:66,n:'3 GEGEN 3',d:'ACHT SPIELARTEN'},
+  {k:'solo',x:l,y:42,w:MKB,h:66,n:'WELLEN',d:'GEGEN BOSSE'},{k:'bots',x:l,y:112,w:MKB,h:66,n:'3 GEGEN 3',d:'UND SHOWDOWN'},
   {k:'cpu',x:l,y:182,w:73,h:40,n:'DUELL',d:'GEGEN CPU'},{k:'local',x:l+77,y:182,w:73,h:40,n:'DUELL',d:'ZU ZWEIT'},{k:'online',x:l,y:226,w:MKB,h:36,n:'ONLINE-PARTY',d:'BIS ZU 6 FREUNDE'},
   {k:'held',x:W/2-56,y:240,w:112,h:20},{k:'spiel',x:r,y:206,w:MKB,h:56}];
  if(S)L.push({k:'weiter',x:r,y:164,w:MKB,h:36,S});const e=W+OX-8;L.push({k:'mus',x:e-24,y:6,w:24,h:22});L.push({k:'tasten',x:e-52,y:6,w:24,h:22});if(vollDa())L.push({k:'voll',x:e-80,y:6,w:24,h:22});return L}   // VOLLBILD kommt erst mit dem ersten Fingertipp dazu und darf dabei keinen Knopf verschieben
@@ -316,4 +316,4 @@ function stepWorlds(online){const can=wKann();
  if(clickR(WX(0),WZY-1,WX(3)+WCW-WX(0),20)){if(ix===4)return doStart();waehleWelt(4)}
  if(sel.gm==='waves'&&(clickR(150,248,180,22)||anyP(['KeyQ']))){sel.diff=(sel.diff+1)%3;sfx('tick');broadcastLobby()}
  if(clickR(W-96,248,90,22)||anyP(['Enter','KeyF','Space']))doStart()}
-function goStart(){sel.wsel=true;sfx('select');broadcastLobby()}
+function goStart(){if(sel.gm==='arena')return doStart();sel.wsel=true;sfx('select');broadcastLobby()}

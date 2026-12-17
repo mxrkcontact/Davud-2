@@ -45,6 +45,8 @@ const SHOWDOWN=(()=>{
   
   if(!A.sx||V.frame>A.sf||Math.hypot(p.x-A.sx,p.y-A.sy)<30||RUNDEN.imGift({x:A.sx,y:A.sy},70)){const q=RUNDEN.frei();A.sf=V.frame+500;for(let i=0;i<14;i++){A.sx=q.x+(Z()*2-1)*Math.max(20,q.w-90)*.85;A.sy=q.y+(Z()*2-1)*Math.max(20,q.h-80)*.85;if(H3.nav().reach[K3D.idx(A.sx,A.sy)]&&!H3.bl(A.sx,A.sy,1e9)&&!H3.objAt(A.sx,A.sy))break}}
   return[A.sx,A.sy]}
+ // Bots, die gerade kein Mensch sieht, denken nur jedes zweite Bild nach und laufen dazwischen weiter. Das spart auf dem Handy viel
+ {const i0=botIn;botIn=function(p){const V=Wv;if(!an()||V.phase!=='fight')return i0(p);if((V.frame+p.slot)&1&&p.li&&!V.P.some(q=>!q.bot&&dist(lebt(V.P[q.zu])&&q.down?V.P[q.zu]:q,p)<340))return{ax:p.li[0],ay:p.li[1]};const o=i0(p);p.li=[o.ax||0,o.ay||0];return o}}
  // ---------------------------------------------------------- NUR WAS NAH IST: Klang, Wackeln und Funken von weit weg stoeren nicht
  // wo = wer gerade handelt. Ereignisse ohne Ort bekommen seinen Ort mit
  let wo=null;const mit=(p,fn)=>{const a=wo;wo=p;try{return fn()}finally{wo=a}};
@@ -57,7 +59,10 @@ const SHOWDOWN=(()=>{
   const x0=execEvent;execEvent=function(e){if(an()&&scene==='arena'&&Wv.phase!=='over'&&fern(e,ichW(),e.k==='shake'?190:e.k==='sfx'?330:430))return;return x0(e)};
   // ONLINE: jeder Gast bekommt nur die Helden in seiner Naehe, die anderen reihum. 0 = unveraendert
   const voll=(V,o,i,f,s,n)=>{const p=V.P[i];return i===s||p===f||i===n%V.np||dist(p,f)<480||p.down&&p.at<12};
-  NET.knapp=function(m,s){const V=Wv;if(!V||!an()||m.t!=='as'||m.ph!=='fight')return m;const me=V.P[s],f=me&&me.down&&lebt(V.P[me.zu])?V.P[me.zu]:me;if(!f)return m;const n=(V.kn=V.kn||{})[s]=(V.kn[s]|0)+1;
+  NET.knapp=function(m,s){const V=Wv;if(!V||!an()||m.t!=='as')return m;
+   // Vorspann und Schluss: niemand bewegt sich, alle zusammen gehen nur zu Beginn und danach dreimal je Sekunde hinaus
+   if(m.ph!=='fight'){const K=V.kz=V.kz||{},k=K[s]&&K[s][0]===m.ph?K[s]:K[s]=[m.ph,0];return k[1]++<4||k[1]%10===0?m:{...m,P:m.P.map((o,i)=>i===s?o:0)}}
+   const me=V.P[s],f=me&&me.down&&lebt(V.P[me.zu])?V.P[me.zu]:me;if(!f)return m;const n=(V.kn=V.kn||{})[s]=(V.kn[s]|0)+1;
    return{...m,P:m.P.map((o,i)=>!o||voll(V,o,i,f,s,n)?o:0),pr:m.pr.filter(a=>Math.hypot(a[1]-f.x,a[2]-f.y)<480),e:(m.e||[]).filter(e=>!fern(e,f,440))}};
   const g0=applyArenaSnap;applyArenaSnap=function(d){const V=Wv;if(V&&V.P&&d.P)d.P.forEach((o,i)=>{const p=V.P[i];if(o===0&&p)d.P[i]=Object.assign({},p,{mk:p.mv?p.mv.kind:0,flash:0})});g0(d)}}
  // ---------------------------------------------------------- ZUSCHAUEN
