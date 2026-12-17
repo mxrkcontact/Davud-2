@@ -6,6 +6,9 @@ Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht 
 
 **Spielen:** https://mxrkcontact.github.io/Davud-2/
 
+## Startbild
+Links wählst du den Modus: **Wellen**, **3 gegen 3** oder **Duell**. Held und Hintergrund passen sich sofort an: Wellen und Duell sind 2D, das 3 gegen 3 ist 3D (unter MEHR auch 2D). Rechts stehen die Einstellungen des Modus, **SPIELEN** startet direkt, **HELD WECHSELN** öffnet die Heldenwahl. **ONLINE** nimmt den gewählten Modus in die Party mit.
+
 ## Steuerung
 | | Laufen | Springen | Blocken | Leicht | Schwer | Spezial | Ultimate |
 |---|---|---|---|---|---|---|---|
@@ -225,7 +228,7 @@ Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mi
 - **Der Boden reagiert:** Fußspuren, nasse Spuren, Risse und Brandflecken verblassen nach einigen Sekunden.
 - **Fässer** explodieren und verletzen alle in der Nähe, auch das eigene Team.
 
-Am Ende jubelt das Siegerteam kurz auf der Karte (nicht im Showdown), dann stehen die Sieger auf einem Siegerbild, danach kommt die Tabelle. Mit NOCHMAL startet sofort dieselbe Runde, mit LOBBY geht es zurück (allein oder als Host).
+Am Ende jubelt das Siegerteam kurz auf der Karte (nicht im Showdown), dann stehen die Sieger auf einem Siegerbild, danach kommt die Tabelle. Mit NOCHMAL startet sofort dieselbe Runde, mit MENUE geht es zurück aufs Startbild (online als Host: LOBBY).
 
 ## Pokale und Tagesaufgabe
 Jeder Held sammelt in Wellen und 3 gegen 3 eigene Pokale. Dafür gibt es nur Aussehen, nie Stärke: Titel, Rahmen und drei Farben für die Wellen.
