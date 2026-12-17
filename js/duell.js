@@ -310,7 +310,7 @@ function drawFight(){
   if(F.rage>0){const g=ctx.createRadialGradient(F.x,F.y-30*C.scale,4,F.x,F.y-30*C.scale,40*C.scale);g.addColorStop(0,'rgba(255,30,20,.35)');g.addColorStop(1,'rgba(255,30,20,0)');ctx.fillStyle=g;ctx.fillRect(F.x-60,F.y-100,120,110)}
   if(F.act==='dash'){const gd=-(F.dashD>=0?F.f:-F.f);for(const[o2,a2]of[[2,.14],[1,.26]])drawFighter(ctx,C,F.x+gd*o2*9,F.y,F.f,poseOf(F),1,{alpha:a2*alpha,tint:'#9fe8ff'})}
   drawFighter(ctx,C,F.x,F.y,F.f,poseOf(F),1,{trail:TRAIL['d'+F.side]||(TRAIL['d'+F.side]=[]),atk:isAtk(F)&&F.at>=F.mv.s-1&&F.at<F.mv.s+F.mv.a+3,flash:F.flash,alpha,shadow:true,tint:F.frz>0?'#a8dcff':F.rage>0&&tick%10<3?'#ff6050':null,flap:F.flying?1:F.ground?0:.35});
-  if(!(mode==='cpu'&&F.side)&&G.phase!=='over')NAME.klein(NAME.duell(F.side),F.x,F.y-60*C.scale-5,.6*alpha,3.6)}
+  if(!(mode==='cpu'&&F.side)&&G.phase!=='over'&&!VORSCHAU.innen())NAME.klein(NAME.duell(F.side),F.x,F.y-60*C.scale-5,.6*alpha,3.6)}
  for(const p of G.proj)drawProj(p,true);
  for(const F of G.F)if(F.gb>0)drawBroken(F);
  for(const p of parts){ctx.fillStyle=p.c;ctx.fillRect(p.x|0,p.y|0,p.s,p.s)}

@@ -5,7 +5,7 @@
 // =====================================================================================
 const VORSCHAU=(()=>{
  const YS=K3D.YS,X0=250,Y0=230,WX=200,WY=186,BLICK=.32,VOR=20;   // Startplatz in der 2D-Karte, in den Wellen; Blickrichtung auf der Buehne; Bilder bis zum Druck
- let S=null,LT=-9,aus=0,WI=BLICK;
+ let S=null,IN=0,LT=-9,aus=0,WI=BLICK;
  const art=k=>k[0]==='a'?'arena':k[0]==='s'?'waves':'fight';
 
  // ---------------------------------------------------------- TAUSCH: fn laeuft in der Welt des Uebungskampfs
@@ -15,10 +15,10 @@ const VORSCHAU=(()=>{
   const e0=execEvent;
   Wv=s.V;G=s.G;scene=s.art;mode='local';parts=s.parts;texts=s.texts;fxs=s.fxs;shake=0;outEv=[];sfx=stumm;gainXP=stumm;exitCheck=()=>false;
   execEvent=e=>{if(e.k==='sfx'||e.k==='shake'||e.k==='kombi'||EREIGNIS[e.k])return;e0(e)};
-  KLANG.merke=stumm;KAM.fokus=stumm;NET.role='none';A3D.on=!!s.d3;
+  IN++;KLANG.merke=stumm;KAM.fokus=stumm;NET.role='none';A3D.on=!!s.d3;
   if(s.art==='arena'){A.x0=22;A.x1=AW.w-22;A.y0=24;A.y1=AW.h-16;APIL.length=0;ABUSCH.length=0}else if(s.art==='waves'){A.x0=18;A.x1=462;A.y0=102;A.y1=262}
   try{return fn()}
-  finally{s.V=Wv;s.G=G;s.parts=parts;s.texts=texts;s.fxs=fxs;[Wv,G,scene,mode,parts,texts,fxs,shake,outEv,PJ,sfx,gainXP,execEvent,inputsAll,exitCheck]=g;[KLANG.merke,KAM.fokus,NET.role,A3D.on]=m;
+  finally{IN--;s.V=Wv;s.G=G;s.parts=parts;s.texts=texts;s.fxs=fxs;[Wv,G,scene,mode,parts,texts,fxs,shake,outEv,PJ,sfx,gainXP,execEvent,inputsAll,exitCheck]=g;[KLANG.merke,KAM.fokus,NET.role,A3D.on]=m;
    [A.x0,A.x1,A.y0,A.y1]=a;[CAM.x,CAM.y]=c;APIL.length=0;APIL.push(...pi);ABUSCH.length=0;ABUSCH.push(...bu)}}
 
  // ---------------------------------------------------------- AUFSTELLUNG der Uebungsgegner: [Winkel zur Blickrichtung, Abstand]
@@ -137,4 +137,4 @@ const VORSCHAU=(()=>{
  // Bilder, die ein Reiter beim Durchlaufen von selbst bekommt
  const dauer=(ci,k)=>k==='a_s'&&ci===5||k==='s1'&&ci===5||k==='d1'&&ci===5||ci===2&&(k==='a_u'||k==='du')?330:k==='a_u'&&ci!==3?250:210;
  const bild3=(s,P)=>{ctx.save();try{ueber(s,P)}catch(e){aus++;console.error('Vorschau 3D '+s.id,e)}ctx.restore()};
- return{lauf,drin,bild3,fenster,blick,dauer,kamera,X0,Y0,BLICK,geht:()=>aus<=2,stand:()=>S}})();
+ return{lauf,drin,innen:()=>IN>0,bild3,fenster,blick,dauer,kamera,X0,Y0,BLICK,geht:()=>aus<=2,stand:()=>S}})();
