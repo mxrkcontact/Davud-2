@@ -301,8 +301,8 @@ const H3B=(()=>{
   zier(C,{k:13,r:7.2,s:[9.6,9]})};
  W.neu(8);
 
- // ============================================================ 9 SYLVA: Wurzelhexe. Geweih aus Aesten, Blaetterrock, Wurzelstab. Schleicht gebueckt, wiegt sich wie ein Baum
- D[9]={zier:false,hh:13.8,ta:2.5,ha:10.6,kh:19,sh:[8,5.5],bm:4.9,oa:6.8,ua:7.1,hw:2.7,os:6.8,us:7,kn:2,ro:4,kl:24,schritt:.0195,griff:-8,
+ // ============================================================ 9 SYLVA: Wurzelhexe, ganz aus Rinde. Geweih, Wurzelkrone, gluehende Risse, Blaetterrock, Wurzelstab. Schleicht gebueckt, wiegt sich wie ein Baum
+ D[9]={zier:false,kk:.84,bl:1.18,hh:13.8,ta:2.5,ha:10.6,kh:19,sh:[8,5.5],bm:4.9,oa:6.8,ua:7.1,hw:2.7,os:6.8,us:7,kn:2,ro:4,kl:24,schritt:.0195,griff:-8,
   busch:[[-4.8,8,0],[-7.2,2.6,0],[-7.8,-4,0],[-8.4,-10.4,0]],
   zusatz(x){schaft(x,17);handG(x);rockS(x,ZUS+1,{t:.8});lid(x,5.9);const S=x.S;   // beim K.o. bleibt der Stab stehen und schlaegt Wurzeln
    if(x.art==='ko'){if(!S.stab||S.stab.t!==S.ko)S.stab={t:S.ko,o:x.we(x.wr)};const t=x.tk-S.ko,u=klemm(t/9,0,1),a=.16*Math.sin(t*.5)*Math.exp(-t*.06),o=S.stab.o,X=x.wd([1,0,0]),Z=x.wd([0,0,1]),Y=nrm([X[0]*a,1,X[2]*a]),Xq=quer([x.R.c,0,x.R.s],Y);x.welt(WPN,Xq,Y,crs(Xq,Y),[o[0],mix(o[1],x.R.y+x.k*15.4,u),o[2]]);x.s.stab=[o[0],o[2]]}}};
@@ -346,7 +346,7 @@ const H3B=(()=>{
    ko(k,m0,S,w,p,v){return spur([[0,v],[6,K1,auf],[12,K2,weich],[27,K3,ab],[30,mi(K3,K2,.06)],[34,K3],[36,mi(K3,K2,.02)],[38,K3]],k)},
    sieg(k){const Z=spur([[0,I],[9,UA,auf],[24,SI,weich]],k).slice();if(k>9&&k<26)Z[O.y]+=(1-weich(klemm((k-9)/17,0,1)))*6.28;if(k>22){const a=Math.sin(k*.06);Z[O.y+2]+=.09*a;Z[O.c+2]+=.1*a;Z[O.n+2]-=.1*a;Z[O.R+2]+=1.6*a;Z[O.L+2]+=1.6*a;Z[O.s]+=.012*Math.sin(k*.12)}return Z},
    verloren(k){const Z=spur([[0,I],[10,UD,weich],[40,VE,weich]],k).slice();Z[O.c+1]+=.04*Math.sin(k*.05);Z[O.L+2]+=.7*Math.sin(k*.05);return Z}})}   // welkt dahin
- FIG[9]=C=>{const herbst=C.col==='#5a4a2a',glut=herbst?'#ffb43a':C.wg||'#9ae04a',bl1=herbst?'#b8742a':'#58b83a',bl2=herbst?'#8a4a1e':'#2a7a3a',bl3=herbst?'#e0a83a':'#9ae04a',rinde='#7a4e2c',rinde2='#4c2f1c',haar=herbst?'#5a2a1a':'#17524a',haar2=herbst?'#c0602a':'#37a070',haut=dk(Q.mixh(C.skin,'#f2e2bc',.5),1.04);
+ FIG[9]=C=>{const herbst=C.col==='#5a4a2a',glut=herbst?'#ffb43a':C.wg||'#9ae04a',bl1=herbst?'#9a5a20':'#4d5c26',bl2=herbst?'#6a3416':'#2b371a',bl3=herbst?'#c88a2c':'#75822e',rinde='#644126',rinde2='#38241a',haar=herbst?'#42200f':'#123a32',haar2=herbst?'#94461c':'#246a4c',haut='#6e5234',riss=herbst?'#ffb02e':'#9cff3c';
   // Blatt: zweifarbig mit Mittelrippe, Wurzel bei o, zeigt nach d, flache Seite nach q
   const blatt=(o,d,q,l,w,c,c2)=>{const Y=nrm(d),Z=quer(q,Y);orte(o,[crs(Y,Z),Y,Z],()=>klinge([[0,-w*.2,w*.2,.12],[l*.4,-w,w,.5],[l*.72,-w*.72,w*.72,.4],[l,0,.05,.05]],c,c2||dk(c,1.25),{m:.5}))};
   // Huefte, zwei Lagen Blaetterrock
@@ -357,23 +357,28 @@ const H3B=(()=>{
   // Mieder aus Rinde, Blattkragen
   an(CH);dreh([[-1,2.7,3.3],[2,2.8,3.4],[5.4,3.9,4.6],[7.6,4,5],[9.4,3.2,4.3],[10.6,2,2.3]],{c:rinde,n:11,e:.95});dreh([[9.6,1.8,1.9],[12.4,1.6,1.7]],{c:haut,n:8});for(const s of SEI)rohr([[3.2,-.6,s*.8],[4.2,3.4,s*2.2],[3.6,8.6,s*2.8]],.5,rinde2,5);
   for(let i=0;i<9;i++){const a=i/9*TAU+.35,c=Math.cos(a),s=Math.sin(a);blatt([c*2.6,10.2,s*3.4],[c*.95,-.28,s*1.1],[0,1,0],5.6+(i%2),1.9,i%2?bl1:bl2)}an(CH,2);kug(4.2,8,0,.8,1.1,1.1,hell(glut,1.15),{n:7,m:4});
+  // Panzer aus Rinde, aus den Rissen gluehts
+  {an(CH);dreh([[-1,3.2,3.8],[2,3.4,4],[5.4,4.9,5.6],[8,4.8,6],[10,3.4,4.6],[12,2,2.2]],{c:rinde,n:9,e:.85,sh:[.75,1.15]});for(const s of SEI){for(const[y,z,l]of[[9.6,4.6,9],[8.4,6,7.6],[7,6.4,6]])zacke([-1,y,s*z],[-2.4,y+l*.5,s*(z+2.4)],[-3.4,y+l,s*(z+3)],1.9,y>9?rinde:rinde2,6);rohr([[4.6,1,s*.6],[5.6,4.4,s*2.4],[5,8,s*1.2]],.6,rinde2,5)}an(CH,2);for(const L of[[[4.4,0,.3],[5.3,2.6,-.5],[5.6,4.8,.6],[5.3,7.4,-.3],[4.4,9.4,.5]],[[5.5,4.8,.6],[5.2,5.8,2.6],[3.8,7,4.4]],[[5.2,2.8,-.5],[4.7,3.6,-2.6],[3.4,4.8,-4.2]]])rohr(L,L.length>3?[.25,.5,.75,.5,.15]:[.5,.4,.1],hell(riss,1.15),4)}
   // Arme: duenn, Ranken darum, Holzfinger
-  for(const[a,f,h,s]of[[UAR,FAR,HAR,1],[UAL,FAL,HAL,-1]]){an(a);dreh([[-.6,2],[2,2.1],[6.8,1.6]],{c:haut,n:8});blatt([0,-1.2,s*1],[-.1,.75,s*.7],[0,-.6,s],5.4,2.2,bl1);an(f);dreh([[-.5,1.7],[3,1.9],[7,1.5]],{c:rinde,n:8});rohr([[1.7,.4,0],[0,2,1.9],[-1.8,3.6,0],[0,5.2,-1.8],[1.6,6.4,0]],.5,bl2,4);blatt([0,3,s*1.6],[.2,-.6,s],[1,0,0],3.4,1.2,bl3);an(h);kug(0,.4,0,1.9,1.9,1.9,rinde,{n:8,m:4});for(let i=0;i<3;i++)rohr([[.4,1.2,(i-1)*1.2],[1.2,3.2,(i-1)*1.7],[.4,5.2,(i-1)*1.5]],[.75,.6,.08],rinde2,4)}
+  for(const[a,f,h,s]of[[UAR,FAR,HAR,1],[UAL,FAL,HAL,-1]]){an(a);dreh([[-.6,2],[2,2.1],[6.8,1.6]],{c:haut,n:8});blatt([0,-1.2,s*1],[-.1,.75,s*.7],[0,-.6,s],5.4,2.2,bl1);an(f);dreh([[-.5,1.7],[3,1.9],[7,1.5]],{c:rinde,n:8});rohr([[1.7,.4,0],[0,2,1.9],[-1.8,3.6,0],[0,5.2,-1.8],[1.6,6.4,0]],.5,bl2,4);blatt([0,3,s*1.6],[.2,-.6,s],[1,0,0],3.4,1.2,bl3);an(h);kug(0,.4,0,1.9,1.9,1.9,rinde,{n:8,m:4});for(let i=0;i<4;i++)rohr([[.4,1.2,(i-1.5)*1.1],[1.5,4,(i-1.5)*1.7],[.2,7.4,(i-1.5)*1.6]],[.85,.65,.05],rinde2,4);an(a);for(const[y,l]of[[-1.4,6],[.6,4.4],[2.6,3]])zacke([0,y,s*1.2],[-.6,y-l*.35,s*(1.6+l*.4)],[-1.4,y-l*.95,s*(2+l*.62)],1.15,rinde)}
   // Beine: Wurzeln mit drei Zehen
   for(const[t,s,f]of[[THR,SHR,FTR],[THL,SHL,FTL]]){an(t);dreh([[-.8,2.3],[2,2.4],[7,1.8]],{c:rinde2,n:8});an(s);dreh([[-.8,2.1],[3,2],[7.4,1.5]],{c:rinde,n:8});an(f);kug(.2,.4,0,2.1,1.8,2,rinde,{n:8,m:4});for(const z of[-1,0,1])rohr([[.6,.4,z*1.1],[3,0,z*2.4],[5.4-Math.abs(z),-1.7,z*3.2]],[1.2,.9,.1],rinde,5);rohr([[-.8,.4,0],[-3.4,-1.6,0]],[1.1,.1],rinde2,5)}
-  // Kopf: Moosspuren, leuchtende Augen, Haar aus Laub
-  const E={x:.3,y:6,z:0,rx:6,ry:6.2,rz:6.1};an(HD);kug(E.x,E.y,0,E.rx,E.ry,E.rz,haut,{n:17,m:10,sh:[.97,1.03]});
-  an(AUG);for(const s of SEI)auge(E,s,{z:2.6,y:5.9,w:1.6,h:2,iris:herbst?'#ffa41e':'#5fd02a',schraeg:.34,lid:'#20361a'});an(HD);for(const s of SEI){braue(E,s,2.7,8.8,1.5,.45,.3,haar,.35);for(const[z,y]of[[3.6,3.6],[4.5,4.2],[4.2,2.8]])fleck(E,ov(s*z,y,.42,.42,6),.18,bl2);rohr([[-.2,6,s*5.4],[-1.2,7.2,s*8],[-2.6,8.6,s*10.2]],[1.5,1.2,.1],haut,6)}mund(E,2.6,1.2,.4,'#7a3a3a',.4);kug(E.x+E.rx-.1,4.3,0,.5,.5,.5,dk(haut,.9),{n:6,m:4});
-  kappe(E,[[-1.4,1,2],[2,1.3,1.5],[5.4,1.3,1.14],[8.4,1.2,.82],[10.8,1,.4],[12.2,.9,0],[13,.2,0]],haar,{n:18});for(const s of SEI)rohr([[1,12,s*1],[4.4,9.6,s*4],[3.4,5,s*6.2],[3,0,s*6.2],[3.8,-4.6,s*5.2]],[1,1.8,1.6,1.4,.1],haar2,6);
-  strang(haar,haar2,[2.4,5.4],v=>(.6+.6*Math.sin(Math.min(1,v+.08)*2.9))*(v>.95?.2:1),{welle:.16});
-  for(const[y,z,d]of[[11.6,-1.6,-.5],[12,1.8,.55],[11,4.2,1.1],[10.8,-4.2,-1.1]])blatt([2.4,y,z],[.75,.35,d],[0,1,-.2],4.6,1.7,y>11.5?bl1:bl3);
+  // Kopf: Gesicht aus Rinde, Augen gluehen ohne Pupille, Maul wie ein Astloch, Wurzelkrone
+  {const E={x:.3,y:6,z:0,rx:5.6,ry:6.4,rz:5};an(HD);kopf(E,haut,{kinn:[2.2,1.7],nase:.8,wange:rinde2});
+   // Gesicht aus Rinde: tiefe Hoehlen, gluehende Risse, Maul wie ein Astloch
+   for(const s of SEI){fleck(E,[[s*.6,6.6],[s*1.8,8.4],[s*4.4,9],[s*4.6,6.6],[s*3,4.8],[s*1.4,5]],.1,'#100a06');for(const L of[[[4.8,4.4],[3.8,3],[4.2,1.6]],[[1,9.2],[1.8,11]],[[3.4,9.4],[4.2,10.8]]])rohr(L.map(([z,y])=>auf3(E,s*z,y,.1)),L.length>2?[.55,.5,.1]:[.5,.1],rinde2,4);rohr([auf3(E,s*.5,7.2,.5),auf3(E,s*2.8,8.8,1),auf3(E,s*5,10.6,.6)],[.9,1.15,.06],rinde2,5)}
+   an(AUG);for(const s of SEI)blick(E,s,{z:2.6,y:6.6,w:1.6,h:1.15,iris:hell(riss,1.1),weiss:herbst?'#d06a10':'#4fae20',schraeg:.6,lid:'#0c0704',blind:1});
+   an(HD);hart(E,2.5,2.4,'#0c0704',-.35,.75);for(const z of[-1.7,-.9,0,.9,1.7])fleck(E,[[z-.26,3],[z+.26,3],[z,1.7]],.42,'#d6c79a');an(HD,2);rohr([auf3(E,.4,12,.1),auf3(E,-.4,10.2,.15),auf3(E,.3,8.6,.15)],[.1,.4,.1],hell(riss,1.15),4);for(const s of SEI)rohr([auf3(E,s*4.7,6,.12),auf3(E,s*4.2,4.2,.15),auf3(E,s*4.6,2.4,.12)],[.1,.32,.08],hell(riss,1.1),4);
+   // Krone aus Wurzeln statt Haar, Moos am Hinterkopf
+   an(HD);kappe(E,[[-.4,.5,2.2],[3,.8,1.8],[6,.9,1.55],[9,.9,1.3],[11,.8,.8],[12.4,.6,0],[13,.2,0]],bl2,{n:14,w:.5});for(let i=0;i<11;i++){const a=mix(.35,TAU-.35,i/10),c=Math.cos(a),s=Math.sin(a),l=6+((i*5)%4)*1.5;rohr([[c*4.6,9.4,s*4.4],[c*6.4,11.6+l*.25,s*6],[c*6.8-1,12+l*.65,s*6.6],[c*5.8-2.4,12+l,s*6]],[1.2,1.2,.8,.05],i%2?rinde:rinde2,5)}
+   for(const s of SEI)for(const[x,z,l]of[[.6,5.4,9],[-2.6,5,11]])rohr([[x,8,s*z],[x-.6,3,s*(z+1.6)],[x+.2,8-l,s*(z+1)],[x+.8,6-l*1.2,s*z]],[1,1.1,.8,.05],rinde2,5);strang(rinde2,bl2,[1.8,4.4],v=>(.6+.5*Math.sin(Math.min(1,v+.08)*2.9))*(v>.95?.1:1),{welle:.3})}
   // Geweih aus Aesten mit Knospen
-  for(const s of SEI){an(HD);rohr([[-.6,10.6,s*3.4],[-1.2,14.6,s*6],[-.4,18.6,s*8.2],[-2.2,22.6,s*8.8]],[1.35,1.1,.85,.1],rinde,6);rohr([[-1.1,14.4,s*5.9],[1.8,16.4,s*8.6],[2.6,19.4,s*11]],[.9,.7,.08],rinde,5);rohr([[-.5,18.2,s*8],[2,20.4,s*7.6],[3,23,s*6.6]],[.75,.55,.08],rinde,5);blatt([-1,16.4,s*7],[-.5,.5,s*.9],[0,1,0],4,1.5,bl1);blatt([-.4,19,s*8.3],[-.7,.6,s*.2],[0,0,1],3.6,1.3,bl3);an(HD,2);kug(2.6,19.6,s*11,.95,.95,.95,hell(glut,1.15),{n:6,m:4});kug(-2.2,22.6,s*8.8,.85,.85,.85,hell(glut,1.15),{n:6,m:4})}
+  for(const s of SEI){an(HD);rohr([[-.6,10.6,s*3.4],[-1.4,14.8,s*6.4],[-.6,19.4,s*9.2],[-3.4,25.4,s*9.6]],[1.9,1.6,1.2,.06],rinde,6);rohr([[-1.1,14.4,s*5.9],[2,16.2,s*9.4],[3,20.6,s*12.8]],[1.3,1,.06],rinde,5);rohr([[-.5,18.2,s*8.4],[2.6,21,s*7.8],[4,25,s*6.4]],[1,.8,.06],rinde,5);zacke([-1,16.6,s*7.6],[-4,18.6,s*9.4],[-6.6,22,s*10.6],1,rinde);blatt([-1,16.4,s*7],[-.5,.5,s*.9],[0,1,0],4,1.5,bl1);blatt([-.4,19,s*8.3],[-.7,.6,s*.2],[0,0,1],3.6,1.3,bl3);an(HD,2);for(const L of[[[-.2,13,s*5.8],[.1,15.2,s*7.2],[.6,17.6,s*8.8]],[[.6,19.6,s*9.2],[-.6,22,s*9.8]]])rohr(L,L.length>2?[.3,.4,.2]:[.4,.1],hell(glut,1.1),4)}
   // Wurzelstab: verdreht, oben eingerollt um eine Samenkugel
   an(WPN);rohr([[.6,-17,0],[-.6,-11,.4],[.5,-5,-.3],[-.5,1,.3],[.4,7,-.3],[-.6,12,0]],[.5,1.3,1.1,1.25,1.2,1.6],rinde,7);rohr([[-.6,11,0],[-4.6,14.4,0],[-5.4,19.6,0],[-1.6,24,0],[3.6,23.4,0],[5.2,19.4,0],[3.4,17,0]],[1.6,1.7,1.6,1.4,1.1,.8,.1],rinde,7);rohr([[-.4,11,.4],[3,13.4,1.6],[5.6,13,1.4]],[1.2,.8,.08],rinde2,5);rohr([[-.6,9,0],[-3.4,10.4,-1.6],[-6.6,9.4,-1.4]],[1,.7,.08],rinde2,5);rohr([[1.4,-9,0],[0,-6,1.6],[-1.5,-3,0],[0,0,-1.7],[1.6,3,0],[0,6,1.7],[-1.6,9,0]],.45,bl2,4);blatt([-5.2,18.6,0],[-.9,.5,0],[0,0,1],5,1.9,bl1);blatt([-1.4,24,0],[-.2,1,.1],[0,0,1],4.6,1.7,bl3);blatt([1.2,4,0],[1,.3,0],[0,0,1],3.6,1.3,bl1);
   an(WPN,2);kug(0,18.4,0,3.1,3.1,3.1,hell(glut,1.2),{n:9,m:6});
   if(C.fur){an(CH);for(const s of SEI)for(const[x,y,z,r]of[[0,10.2,6,2.4],[-2.6,9.4,5,2],[2.2,9.4,5.4,1.8]])kug(x,y,z*s,r,r*.8,r,x?'#6a7a30':'#82943a',{n:6,m:4})}
-  zier(Object.assign({},C,{fur:false}),{k:12.8,r:6.8,s:[9,5.8]})};
+  zier(Object.assign({},C,{fur:false}),{k:12.8,r:6.4,s:[9,5.8]})};
  W.neu(9);
 
  // ============================================================ 10 ZEPHIRA: Sturmtaenzerin, vermummt als Schattenjaegerin. Zwei Sicheln, leichte Schritte, springt statt zu laufen
