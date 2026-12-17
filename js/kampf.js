@@ -29,7 +29,7 @@ function hurtP(p,dmg,src){if(p.inv>0&&!p.down&&!p.gone)perfekt(p,src);if(p.inv>0
 function zielW(p){const t=nearestMon(p,150);p.aim=t?Math.atan2((t.y-p.y)*1.25,t.x-p.x):(p.f>0?0:Math.PI);p.f=Math.cos(p.aim)>=0?1:-1}
 function startWAtk(p,kind){const C=CHARS[p.ci];zielW(p);
  p.ko=kind==='light'?(p.koT>0?p.ko+1:1):0;p.koT=0;p.lad=0;p.mv=zug(p.ci,kind,p.ko);p.act=kind;p.at=0;p.hitC=false;p.aid=(p.aid||0)+1;
- if(kind==='special'){p.cdm=Math.round(C.cd*1.6*(1-p.st.cdr));p.cd=p.cdm;ev({k:'sfx',s:'magic'})}else ev({k:'sfx',s:'swing',w:p.ci,x:r1(p.x),y:r1(p.y),h:kind==='heavy'?1:p.ko===3?2:0})}
+ if(kind==='special'){p.cdm=Math.round(C.cd*1.6*(Wv.arena?AH.RUHE:1)*(1-p.st.cdr));p.cd=p.cdm;ev({k:'sfx',s:'magic'})}else ev({k:'sfx',s:'swing',w:p.ci,x:r1(p.x),y:r1(p.y),h:kind==='heavy'?1:p.ko===3?2:0})}
 function doStrike(p,kind){
  const C=CHARS[p.ci];if(kind==='special'){coopSpecial(p);if(p.pas==='echo')p.echo=36;return}
  const heavy=kind==='heavy',ko=heavy?0:p.ko||1,k3=ko===3,lad=heavy?p.mv&&p.mv.lad||0:0,kon=p.kt>0,K=KF.K3,mul=(k3?K.dmg:1)*(1+KF.LDMG*lad)*(kon?KF.KON:1);
@@ -82,7 +82,7 @@ function updWP(p,inp){
  if(p.st.meteor>0&&Wv.phase==='fight'&&++p.metT>=Math.max(110,420-p.st.meteor*90)){p.metT=0;const al=Wv.M.filter(m=>m.act!=='die');if(al.length){const m=al[Math.random()*al.length|0];Wv.proj.push({t:'meteor',x:m.x,y:m.y,o:p.slot,dmg:45,age:0})}}
  if(p.after>0&&--p.after===0)quakeAt(p,82*(p.evo[0]===1?1.5:1),.7*(p.evo[1]===1?1.6:1));
  inp=inp||{ax:0,ay:0};
- const ax=inp.ax||0,ay=inp.ay||0,mag=Math.hypot(ax,ay),nx=mag>1?ax/mag:ax,ny=mag>1?ay/mag:ay,spd=C.speed*.85*p.st.spd*(p.spin>0&&p.evo[1]===0?1.4:1);
+ const ax=inp.ax||0,ay=inp.ay||0,mag=Math.hypot(ax,ay),nx=mag>1?ax/mag:ax,ny=mag>1?ay/mag:ay,spd=(Wv.arena?AH.W[p.ci].v:C.speed*.85)*p.st.spd*(p.spin>0&&p.evo[1]===0?1.4:1);
  if(p.dash>0){if(p.st.dashd>0){if(!p.dashHit||p.dash>=10)p.dashHit=[];for(const m of Wv.M)if(m.act!=='die'&&!p.dashHit.includes(m.id)&&dist(p,m)<MT[m.t].r+14){p.dashHit.push(m.id);hitMon(p,m,p.st.dashd,{kb:3,chain:true,col:'#9fe8ff'});ev({k:'spark',x:m.x,y:m.y-16,c:'#9fe8ff'})}}
   p.dash--;p.x+=Math.cos(p.dashA)*(p.dashS||5.2);p.y+=Math.sin(p.dashA)*(p.dashS||5.2)*.8;p.act='dash';p.at++;if(p.dash===0){p.act='idle';p.at=0}}
  else if(p.rush){const R=p.rush;R.t--;p.x+=Math.cos(R.a)*R.step;p.y+=Math.sin(R.a)*R.step*.8;p.act='dash';p.at++;p.inv=Math.max(p.inv,R.inv?4:2);
@@ -92,7 +92,7 @@ function updWP(p,inp){
   // Dash: hier jederzeit, auch mitten im Schlag (nur dcd bremst). Die Treffer-Regel gilt nur im Duell
   const B=p.stun>0?null:p.buf,bk=B?B.k:'';let dA=null,dS=5.2,dD=1;
   if(bk==='dash'&&p.dcd<=0){if(B.a!=null){dA=B.a;dS=B.s;dD=B.d}else dA=mag>.2?Math.atan2(ny,nx):(p.f>0?0:Math.PI)}
-  if(dA!==null){p.buf=null;p.dF=Wv.frame-(p.dT??-999)>=KF.PFRI?1:0;p.dT=Wv.frame;p.dX=p.x;p.dY=p.y;p.lad=0;p.dash=dD<0?9:11;p.dashA=dA;p.dashS=dS;p.dashD=dD;p.inv=14;p.dcd=32;p.at=0;p.act='dash';p.mv=null;if(dD>0&&Math.abs(Math.cos(dA))>.5)p.f=Math.cos(dA)>0?1:-1;ev({k:'sfx',s:'dash'});ev({k:'dust',x:p.x,y:p.y,d:Math.cos(p.dashA)>0?1:-1})}
+  if(dA!==null){p.buf=null;p.dF=Wv.frame-(p.dT??-999)>=KF.PFRI?1:0;p.dT=Wv.frame;p.dX=p.x;p.dY=p.y;p.lad=0;p.dash=dD<0?9:11;p.dashA=dA;p.dashS=dS;p.dashD=dD;p.inv=14;p.dcd=32;if(Wv.arena){p.dash+=AH.DASHT;p.dashS*=AH.DASHV;p.inv+=AH.DASHT;p.dcd=AH.PAUSE}p.at=0;p.act='dash';p.mv=null;if(dD>0&&Math.abs(Math.cos(dA))>.5)p.f=Math.cos(dA)>0?1:-1;ev({k:'sfx',s:'dash'});ev({k:'dust',x:p.x,y:p.y,d:Math.cos(p.dashA)>0?1:-1})}
   else{const atk=isAtk(p),mul=p.lad>0&&p.mv&&!p.mv.lad?.5:atk?Wv.arena?AH.LAUF:.35:1;
    p.x+=nx*spd*mul;p.y+=ny*spd*.8*mul;
    if(!atk){if(mag>.2){if(p.act!=='walk')p.act='walk';if(Math.abs(nx)>.15)p.f=nx>0?1:-1}else if(p.act==='walk'||p.act==='dash'||p.act==='hit'&&!(p.stun>0))p.act='idle'}

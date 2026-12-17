@@ -57,7 +57,7 @@
    if(art==='light'){const L=S.nr%2?[HO,NI]:[H2,N2];Z=spur([[0,S.von||I],[q.s-1.5,L[0],auf],[q.s+.4,L[1],ab],[q.s+3,plus(L[1],{H:[0,.9,0],s:[.05,0,0]}),auf],[q.s+6,L[1]],[e,mi(L[1],I,.35)]],k);return w.v>.6?beine(Z,S.ph,6,3.4,5.8,w):Z}
    if(art==='special'){Z=spur([[0,S.von||I],[3,TI,auf],[q.s-2,plus(HO,{s:[.06,0,7]}),auf],[q.s+.3,LA,ab],[q.s+5,LA],[e,mi(LA,I,.4)]],k);return Z}
    if(art==='ult')return spur([[0,S.von||I],[q.s,TI,auf],[e,TI]],k);
-   if(art==='sprung')return spur([[0,TI],[4,FL,auf],[19,plus(FL,{c:[0,-.1,0]})],[27,FS],[32,LA,ab]],k);
+   if(art==='sprung')return spur([[0,TI],[4,FL,auf],[19,plus(FL,{c:[0,-.1,0]})],[27,FS],[32,LA,ab]],k*32/44);
    if(art==='landung')return spur([[0,LA],[3,plus(LA,{s:[-.06,0,0]})],[9,LA],[15,mi(LA,I,.5)]],w.tk-S.lT);
    if(art==='dash'||art==='sturm'){const r=p.dashD<0;Z=beine(DA,k*.09,8,4.6,5.8,{v:1,vf:r?-1:1,vs:0});Z[O.H+1]+=1.2*Math.abs(sin(k*.56));return Z}
    if(art==='hit')return spur([[0,TR,auf],[4,TR],[11,I]],k);
@@ -121,7 +121,7 @@
    if(art==='light'){const r=S.nr%2,A=r?C1:C2,g=r?1:-1,y0=A[O.y],u=k<q.s-1?0:klemm((k-q.s+1)/7,0,1),dr=y0+g*(TAU+(r?.6:.5))*(1-(1-u)*(1-u));if(k<q.s-1)return spur([[0,S.von||I],[q.s-1,A,auf]],k);
      Z=spur([[q.s-1,A],[q.s+.6,SW,ab],[q.s+5,SW],[e,mi(ENDE,I,.4)]],k).slice();Z[O.y]=u<1?dr:y0+g*(TAU+(r?.6:.5));if(u>=1)Z[O.y]=mix(Z[O.y],g*TAU+I[O.y],weich(klemm((k-q.s-6)/(e-q.s-6),0,1)));Z[O.c+2]*=g;if(!r)Z[O.E+2]=1;const s=u*TAU;Z[O.A]=-5*cos(s);Z[O.A+1]=Math.max(0,sin(s))*3;Z[O.B]=5*cos(s);Z[O.B+1]=Math.max(0,-sin(s))*3;Z[O.H+1]+=1.4*sin(u*3.14);return Z}   // ganze Drehung, die Axt trifft rundum
    if(art==='special')return spur([[0,S.von||I],[3,TI,auf],[e,TI]],k);
-   if(art==='sprung')return spur([[0,TI],[4,FL,auf],[14,plus(FL,{c:[0,-.12,0]})],[19,FS],[22,LA,ab]],k);
+   if(art==='sprung')return spur([[0,TI],[4,FL,auf],[14,plus(FL,{c:[0,-.12,0]})],[19,FS],[22,LA,ab]],k*22/AH.SPR[2]);
    if(art==='landung')return spur([[0,LA],[4,plus(LA,{s:[-.05,0,0]})],[12,mi(LA,I,.5)]],w.tk-S.lT);
    if(art==='wirbel'){const t=w.tk-S.t0,a=t*.44;Z=mi(LA,SW,auf(klemm(t/6,0,1))).slice();Z[O.y]=a%TAU;Z[O.y+1]=-.16;Z[O.y+2]=.1;Z[O.c+1]=-.1;Z[O.R]=13.4;Z[O.W+1]=.02+.1*sin(t*.19);Z[O.H+1]=-2.6+.9*sin(a*2);const u=a*1;Z[O.A]=-4.6*cos(u);Z[O.A+1]=Math.max(0,sin(u))*4;Z[O.B]=4.6*cos(u);Z[O.B+1]=Math.max(0,-sin(u))*4;Z[O.n]=0;return Z}
    if(art==='ult')return spur([[0,S.von||I],[q.s-3,plus(TI,{L:[2,2,-4]}),auf],[q.s+1,BR,ab],[q.s+5,plus(BR,{c:[0,-.12,0],n:[0,-.15,0],s:[.06,0,0]})],[e,mi(BR,I,.4)]],k);

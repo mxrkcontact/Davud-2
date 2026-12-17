@@ -39,12 +39,12 @@ const AU=(()=>{
  // ---------------------------------------------------------- DIE 12 ULTIMATES (R = Reichweite, in der Bots sie einsetzen)
  const lauf=(p,t,a,v,o)=>neu(p,t,p.x+Math.cos(a)*10,p.y+Math.sin(a)*8,Object.assign({vx:Math.cos(a)*v,vy:Math.sin(a)*v*.8},o));
  // Brakk: weiter Sprung ueber Mauern. Die Landung zerschlaegt zerstoerbare Mauern im Umkreis
- function satz(p){const a=ort(p);AA.sprung(p,a.x,a.y,32,86,()=>{p.inv=Math.max(p.inv,8);neu(p,'beben',p.x,p.y,{r:74});if(Wv.v3)for(const w of Wv.wl)if(w.hp>0&&!LEBEN.weg(w)&&w.sg.some(s=>dist(p,s)<74)){w.hp=0;H3.broke(w,p)}})}
+ function satz(p){const a=ort(p);AA.sprung(p,a.x,a.y,44,86,()=>{p.inv=Math.max(p.inv,8);neu(p,'beben',p.x,p.y,{r:74});if(Wv.v3)for(const w of Wv.wl)if(w.hp>0&&!LEBEN.weg(w)&&w.sg.some(s=>dist(p,s)<74)){w.hp=0;H3.broke(w,p)}})}
  // Kael: springt fuenfmal von Gegner zu Gegner, zuerst entlang der gezielten Linie
  function jagd(p){const S=p.uS,L=p.zL||0,a=p.aim,hs=[];let n=0;const C=Math.cos(a),I=Math.sin(a);
   const wahl=()=>{let b=null,bs=1e9;for(const m of Wv.P){if(!m||!ok(p,m)||m.luft||arFriend(p,m))continue;const dx=m.x-p.x,dy=(m.y-p.y)/.8,d=Math.hypot(dx,dy);if(d>(n?130:AH.W[3].u.r+20))continue;if(!n&&(dx*C+dy*I<-12||Math.abs(dy*C-dx*I)>34))continue;const s=d+hs.filter(h=>h===m).length*200;if(s<bs){bs=s;b=m}}return b};
-  const los=()=>{const m=n<5?wahl():null;if(!m){if(!n){n=9;const R=AH.W[3].u.r;AA.sprung(p,p.x+C*R,p.y+I*R*.8,12,4,()=>{p.inv=Math.max(p.inv,6)})}else p.inv=Math.max(p.inv,10);return}
-   n++;hs.push(m);const w=Math.atan2((m.y-p.y)/.8,m.x-p.x),x0=p.x,y0=p.y;AA.sprung(p,m.x+Math.cos(w)*15,m.y+Math.sin(w)*12,7,6,()=>{const q={x:p.x,y:p.y,S};if(!m.down&&dist(p,m)<46){hau(p,q,m,24,{frz:40,kb:n===5?5:0,sx:x0,sy:y0,col:'#d0a0ff',ur:'u'});ev({k:'slash',x:m.x,y:m.y-20})}ev({k:'puff',x:r1(p.x),y:r1(p.y-14),c:'#5b2a8c',n:8});p.f=m.x>=p.x?1:-1;p.aim=Math.atan2((m.y-p.y)/.8,m.x-p.x);if(Wv.phase==='fight')los()})};los()}
+  const los=()=>{const m=n<5?wahl():null;if(!m){if(!n){n=9;const R=AH.W[3].u.r;AA.sprung(p,p.x+C*R,p.y+I*R*.8,18,4,()=>{p.inv=Math.max(p.inv,6)})}else p.inv=Math.max(p.inv,10);return}
+   n++;hs.push(m);const w=Math.atan2((m.y-p.y)/.8,m.x-p.x),x0=p.x,y0=p.y;AA.sprung(p,m.x+Math.cos(w)*15,m.y+Math.sin(w)*12,10,6,()=>{const q={x:p.x,y:p.y,S};if(!m.down&&dist(p,m)<46){hau(p,q,m,24,{frz:40,kb:n===5?5:0,sx:x0,sy:y0,col:'#d0a0ff',ur:'u'});ev({k:'slash',x:m.x,y:m.y-20})}ev({k:'puff',x:r1(p.x),y:r1(p.y-14),c:'#5b2a8c',n:8});p.f=m.x>=p.x?1:-1;p.aim=Math.atan2((m.y-p.y)/.8,m.x-p.x);if(Wv.phase==='fight')los()})};los()}
  // n Einschlaege nacheinander um die gezielte Stelle F: zuerst auf Gegner, die dort im Umkreis R stehen, sonst verteilt
  const folge=(p,t,n,R,gap,o)=>{const F=ort(p),L=Wv.P.filter(q=>q&&!arFriend(p,q)&&ok(p,q)&&!q.luft&&dist(F,q)<R+9);for(let i=0;i<n;i++){const z=L.length?L[i%L.length]:null,a=i*2.4,x=z?z.x:F.x+(i?Math.cos(a)*R*.6:0),y=z?z.y:F.y+(i?Math.sin(a)*R*.48:0);neu(p,t,x,y,Object.assign({age:-(L.length?Math.floor(i/L.length):i*.5)*gap|0,z2:z},o))}};
  const U=[
@@ -52,13 +52,13 @@ const AU=(()=>{
   {n:'BERGSTURZ',R:150,weg:1,f:satz},
   {n:'BLUTRAUSCH',R:85,f:p=>{p.br=300;neu(p,'blut',p.x,p.y,{r:58})}},
   {n:'TAUSEND SCHNITTE',R:135,weg:1,f:jagd},
-  {n:'FENRISKS JAGD',R:210,weg:1,f:p=>{const a=winkel(p);for(const d of[-.4,0,.4])lauf(p,'wolf',a+d,4.6,{r:14})}},
+  {n:'FENRISKS JAGD',R:210,weg:1,f:p=>{const a=winkel(p);for(const d of[-.4,0,.4])lauf(p,'wolf',a+d,3.5,{r:14})}},
   {n:'SEELENERNTE',R:200,f:p=>folge(p,'hand',3,AH.W[5].u.k,24,{r:27})},
-  {n:'ROTE MONDSICHEL',R:170,weg:1,f:p=>lauf(p,'mond',winkel(p),5.6,{r:34})},
+  {n:'ROTE MONDSICHEL',R:170,weg:1,f:p=>lauf(p,'mond',winkel(p),3.9,{r:34})},
   {n:'URTEIL DES HIMMELS',R:210,f:p=>{folge(p,'licht',5,AH.W[7].u.k,24,{r:28});const F=ort(p);for(const q of Wv.P)if(q&&!q.down&&!q.gone&&arFriend(p,q)&&(dist(p,q)<110||dist(F,q)<90)){q.hp=Math.min(q.maxhp,q.hp+q.maxhp*.15);ev({k:'heal',x:q.x,y:q.y-30,c:'#7dff9a'})}}},
   {n:'GEWITTERZORN',R:190,f:p=>{const a=ort(p);neu(p,'wolke',a.x,a.y,{r:88})}},
   {n:'WURZELGRIFF',R:180,f:p=>{const a=ort(p);neu(p,'wurz',a.x,a.y,{r:80})}},
-  {n:'STURMSICHEL',R:180,weg:1,f:p=>{const a=winkel(p);for(const d of[-.3,0,.3])lauf(p,'sturm',a+d,7.2,{r:24})}},
+  {n:'STURMSICHEL',R:180,weg:1,f:p=>{const a=winkel(p);for(const d of[-.3,0,.3])lauf(p,'sturm',a+d,4.8,{r:24})}},
   {n:'BESTIENBEBEN',R:75,f:p=>neu(p,'wogen',p.x,p.y,{r:116})}];
 
  function start(p){const m=getMove(p.ci,'ult');m.a=Math.min(m.a,10);m.r=Math.min(m.r,18);p.mv=m;p.act='ult';p.at=0;p.hitC=false;p.aid=(p.aid||0)+1;p.buf=null;
@@ -88,16 +88,16 @@ const AU=(()=>{
    if(k===14){alle(q,q.r+44,m=>{if(!q.hs.includes(m))hau(o,q,m,34,{kb:5,sx:q.x,sy:q.y})});ev({k:'ring',x:q.x,y:q.y,r:q.r+44,c:'#d8a060'})}if(k>44)q.dead=true;return;
   case'u_wogen':for(let i=0;i<3;i++)if(k===12+i*26){const r=[54,86,116][i];alle(q,r,m=>hau(o,q,m,44,{kb:3,frz:40,sx:q.x,sy:q.y}));wumm(q,r,'#c8a070',6)}if(k>92)q.dead=true;return;
   case'u_blut':if(o.down||!(o.br>0)){q.dead=true;return}q.x=o.x;q.y=o.y;if(k===1){alle(q,q.r,m=>hau(o,q,m,24,{kb:6}));wumm(q,q.r,'#ff3040',5)}if(k%40===0)ev({k:'ring',x:q.x,y:q.y,r:20,c:'#ff3040'});return;
-  case'u_wolf':{const v=4.6,t=ziele({x:q.x,y:q.y,team:o.team,slot:o.slot,z:hz(o)},120).find(m=>m!==o&&!q.hs.includes(m));let a=Math.atan2(q.vy/.8,q.vx);if(t){const d=Math.atan2((t.y-q.y)/.8,t.x-q.x)-a;a+=clamp(Math.atan2(Math.sin(d),Math.cos(d)),-.07,.07)}
-   q.vx=Math.cos(a)*v;q.vy=Math.sin(a)*v*.8;if(!flug(q))return;alle(q,q.r,m=>{if(q.hs.includes(m))return;q.hs.push(m);if(hau(o,q,m,42,{kb:3,frz:50,sx:q.x-q.vx*3,sy:q.y-q.vy*3}))ev({k:'slash',x:m.x,y:m.y-20})});if(k%7===0)ev({k:'dust',x:q.x,y:q.y,d:q.vx>0?-1:1});if(k>80)aus(q,'#bfe8ff');return}
+  case'u_wolf':{const v=3.5,t=ziele({x:q.x,y:q.y,team:o.team,slot:o.slot,z:hz(o)},120).find(m=>m!==o&&!q.hs.includes(m));let a=Math.atan2(q.vy/.8,q.vx);if(t){const d=Math.atan2((t.y-q.y)/.8,t.x-q.x)-a;a+=clamp(Math.atan2(Math.sin(d),Math.cos(d)),-.055,.055)}
+   q.vx=Math.cos(a)*v;q.vy=Math.sin(a)*v*.8;if(!flug(q))return;alle(q,q.r,m=>{if(q.hs.includes(m))return;q.hs.push(m);if(hau(o,q,m,42,{kb:3,frz:50,sx:q.x-q.vx*3,sy:q.y-q.vy*3}))ev({k:'slash',x:m.x,y:m.y-20})});if(k%7===0)ev({k:'dust',x:q.x,y:q.y,d:q.vx>0?-1:1});if(k>104)aus(q,'#bfe8ff');return}
   case'u_hand':case'u_licht':{const h=q.t==='u_hand',T=h?34:26;if(k<=0){if(q.z2&&!q.z2.down&&!(q.z2.invis>0)){q.x=q.z2.x;q.y=q.z2.y}return}
    if(k===T){const n=alle(q,q.r,m=>{const d=hau(o,q,m,h?64:42,h?{frz:140}:{kb:2,frz:40});if(h&&d&&m.isHero&&!o.down)o.hp=Math.min(o.maxhp,o.hp+14)});wumm(q,q.r,h?'#3ddc84':'#fff2a0',4);if(h&&n)ev({k:'heal',x:o.x,y:o.y-30,c:'#3ddc84'})}if(k>(h?78:46))q.dead=true;return}
   case'u_wolke':if(k>=18&&k<=150&&k%18===0){const L=Wv.M.filter(m=>m.isHero&&!m.down&&dist(q,m)<q.r+6),t=L[Math.random()*L.length|0],a=Math.random()*TAU,d=Math.sqrt(Math.random())*q.r*.8;V.proj.push({t:'u_blitz',x:t?t.x:q.x+Math.cos(a)*d,y:t?t.y:q.y+Math.sin(a)*d*.8,vx:0,vy:0,age:0,r:22,o:q.o,S:q.S,hs:[]})}if(k>176)q.dead=true;return;
   case'u_blitz':if(k===14){alle(q,q.r,m=>hau(o,q,m,27,{frz:45,col:'#9fe8ff'}));ev({k:'zap',p:[[q.x+rnd(-10,10),q.y-92],[q.x,q.y]],c:'#9fe8ff'});ev({k:'spark',x:q.x,y:q.y-6,c:'#ffffff'});ev({k:'shake',v:3});ev({k:'sfx',s:'zap'})}if(k>24)q.dead=true;return;
   case'u_wurz':if(k===36){alle(q,q.r,m=>hau(o,q,m,44,{frz:150,col:'#9ae04a'}));wumm(q,q.r,'#7a5a30',6)}else if(k>36&&k<=132&&(k-36)%24===0)alle(q,q.r,m=>hau(o,q,m,12,{frz:40,col:'#9ae04a'}));if(k>150)q.dead=true;return;
-  case'u_mond':{if(!q.zu&&k>40)q.zu=1;if(q.zu){const dx=o.x-q.x,dy=(o.y-q.y)/.8,L=Math.hypot(dx,dy);if(o.down||L<14||k>140){aus(q,'#ff4060');return}q.vx=dx/L*6;q.vy=dy/L*6*.8}
-   if(!flug(q,()=>{if(q.zu)return true;q.zu=1;return false}))return;if(k%8===0)alle(q,q.r,m=>hau(o,q,m,30,{kb:1,heal:.35,dt:true,col:'#ff6070'}));return}
-  case'u_sturm':if(!flug(q))return;alle(q,q.r,m=>{if(q.hs.includes(m))return;q.hs.push(m);hau(o,q,m,50,{kb:9,sx:q.x-q.vx*4,sy:q.y-q.vy*4,col:'#bff4ff'})});if(k>40)aus(q,'#bff4ff');return}}
+  case'u_mond':{if(!q.zu&&k>57)q.zu=1;if(q.zu){const dx=o.x-q.x,dy=(o.y-q.y)/.8,L=Math.hypot(dx,dy);if(o.down||L<14||k>210){aus(q,'#ff4060');return}q.vx=dx/L*4.2;q.vy=dy/L*4.2*.8}
+   if(!flug(q,()=>{if(q.zu)return true;q.zu=1;return false}))return;if(k%11===0)alle(q,q.r,m=>hau(o,q,m,30,{kb:1,heal:.35,dt:true,col:'#ff6070'}));return}
+  case'u_sturm':if(!flug(q))return;alle(q,q.r,m=>{if(q.hs.includes(m))return;q.hs.push(m);hau(o,q,m,50,{kb:9,sx:q.x-q.vx*4,sy:q.y-q.vy*4,col:'#bff4ff'})});if(k>60)aus(q,'#bff4ff');return}}
  const aus=(q,c)=>{q.dead=true;ev({k:'puff',x:q.x,y:q.y-14,c,n:12})};
  // Weiterfliegen; an Mauer, Felswand oder Rand zerplatzen (oder stopp() entscheidet). false = diesen Schritt nicht bewegt
  function flug(q,stopp){const L=Math.hypot(q.vx,q.vy)||1;if(frei(q.x,q.y,q.vx/L,q.vy/L,17)){q.x+=q.vx;q.y+=q.vy;return true}if(!stopp||stopp())aus(q,'#d0d8e0');return false}
@@ -172,7 +172,7 @@ const AU=(()=>{
  // Kopfgeld-Zeichen: Goldmuenze mit Totenkopf, Mitte bei (x,y)
  function schild(x,y,n){const b=Math.sin(tick*.12)*.6;circ(ctx,x,y+b,5.4,'#3a2400');circ(ctx,x,y+b,4.5,n>=7?'#ff9030':n>=5?'#ffb838':GOLD);circ(ctx,x,y-.6+b,2.7,'#fff8e0');ctx.fillStyle='#fff8e0';ctx.fillRect(x-1.4,y+1.2+b,2.8,1.8);ctx.fillStyle='#3a2400';ctx.fillRect(x-1.7,y-1+b,1.3,1.4);ctx.fillRect(x+.5,y-1+b,1.3,1.4)}
  const dx=p=>-26;
- const v0=drawWPlayer;drawWPlayer=function(p){v0(p);const V=Wv;if(!V||!V.arena||A3D.on||!(p.sr>=3)||p.down)return;schild(p.x+dx(p),p.y-(50*lookC(p.ci,p.evo).scale*.82+8)-6+ANZ.dy(p),p.sr)};
+ const v0=drawWPlayer;drawWPlayer=function(p){v0(p);const V=Wv;if(!V||!V.arena||A3D.on||!(p.sr>=3)||p.down)return;schild(p.x+dx(p),p.y-(50*lookC(p.ci,p.evo).scale*AH.BILD+8)-6+ANZ.dy(p),p.sr)};
 
  // ---------------------------------------------------------- HUD: goldene Leiste, Assists, Ansagen
  // Platz der laufenden Ansage {y,w} oder null

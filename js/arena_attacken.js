@@ -12,7 +12,7 @@ const AA=(()=>{
 
  // ---------------------------------------------------------- TREFFER
  // d in Prozent. Nach einem Treffer schuetzt das Spiel fuenf Bilder lang; mehrere Splitter oder Federn eines Angriffs sollen aber alle zaehlen
- function tr(p,m,d,o){const t=m.wl||m;if(m.isHero&&m.inv>0&&m.inv<=5&&Wv.frame-(m.trF??-9)<6)m.inv=0;const n=hitArena(p,m,ba(d),Object.assign({st:2,ur:'l',kb:1.4},o));if(n>0&&m.isHero)m.trF=Wv.frame;return n>0||t.isWall?1:0}
+ function tr(p,m,d,o){const t=m.wl||m;if(m.isHero&&m.inv>0&&m.inv<=5&&Wv.frame-(m.trF??-9)<6)m.inv=0;const n=hitArena(p,m,ba(d)*(t.isWall?AH.MAUER:1),Object.assign({st:2,ur:'l',kb:1.4},o));if(n>0&&m.isHero)m.trF=Wv.frame;return n>0||t.isWall?1:0}
  function alle(q,R,fn){let n=0;for(const m of Wv.M.slice())if(lebt(m)&&dist(q,m)<R+MT[m.t].r){fn(m);n++}return n}
  // Konter nach perfektem Ausweichen: die naechste Attacke ist staerker. Einmal je Attacke holen
  function konter(p){if(!(p.kt>0))return 1;p.kt=0;ev({k:'num',x:p.x,y:p.y-60,v:'KONTER!',c:'#7df4ff'});return KF.KON}
@@ -43,21 +43,21 @@ const AA=(()=>{
   a_speer:(q,o)=>{flieg(q,o,'#cfeeff',()=>q.d*(q.nah+(1-q.nah)*Math.min(1,q.age/q.n)))},   // weiter weg staerker
   a_frost:(q,o)=>{flieg(q,o,'#bfe8ff')},
   a_sichel:(q,o,k)=>{if(!q.zu){if(k>=q.n||wand(q)){q.zu=1;q.hs=[]}}                                // hin und zurueck, trifft je Weg einmal
-   if(q.zu){const dx=o.x-q.x,dy=(o.y-q.y)*YS,L=Math.hypot(dx,dy);if(o.down||L<14||k>150){q.dead=true;return}q.vx=dx/L*7.2;q.vy=dy/L*7.2/YS}q.n=999;flieg(q,o,'#bff4ff');if(!q.zu)q.n=q.n0},
+   if(q.zu){const dx=o.x-q.x,dy=(o.y-q.y)*YS,L=Math.hypot(dx,dy);if(o.down||L<14||k>220){q.dead=true;return}q.vx=dx/L*4.4;q.vy=dy/L*4.4/YS}q.n=999;flieg(q,o,'#bff4ff');if(!q.zu)q.n=q.n0},
   a_knochen:(q,o,k)=>{if(k<=FLUG){q.x+=q.vx;q.y+=q.vy;if(k<FLUG)return;q.vx=q.vy=0;const n=alle(q,q.r,m=>tr(o,m,q.d,{kb:2,sx:q.x,sy:q.y,mul:q.mul}));if(n&&q.aid===o.aid)o.hitC=true;wumm(q,q.r,'#c8e8b0',1);eis(q.x,q.y,q.r*.5);stelle(o,'gift',q.x,q.y,q.r,{})}if(k>FLUG+10)q.dead=true},
   a_gift:(q,o,k)=>{if(k%34===0)alle(q,q.r-4,m=>{if(m.isHero||m.isComp)tr(o,m,6,{st:0,kb:0,dt:true,sx:q.x,sy:q.y,col:'#7dff7a'})});if(k>112)q.dead=true},
   a_riss:(q,o,k)=>{if(k>q.n||wand(q)){q.dead=true;return}q.x+=q.vx;q.y+=q.vy;alle(q,q.r,m=>{const id=m.wl||m;if(q.hs.includes(id)||zu(q,m))return;q.hs.push(id);if(tr(o,m,q.d,{kb:2,ur:'s1',sx:q.x-q.vx*4,sy:q.y-q.vy*4})&&m.isHero)m.langs=Math.max(m.langs||0,q.la)});
-   if(k%4===0){stelle(o,'spalt',q.x,q.y,q.r,{nb:q.nb});eis(q.x,q.y,q.r*.5);ev({k:'sfx',s:'heavy',x:r1(q.x),y:r1(q.y)});if(k%8===0)ev({k:'shake',v:2})}},
+   if(k%6===0){stelle(o,'spalt',q.x,q.y,q.r,{nb:q.nb});eis(q.x,q.y,q.r*.5);ev({k:'sfx',s:'heavy',x:r1(q.x),y:r1(q.y)});if(k%12===0)ev({k:'shake',v:2})}},
   a_spalt:(q,o,k)=>{if(q.nb&&k===34){alle(q,q.r,m=>{if(zu(q,m)||m.isHero&&Wv.frame-(m.nbF??-99)<40)return;m.nbF=Wv.frame;tr(o,m,55,{kb:2,ur:'s1',sx:q.x,sy:q.y})});ev({k:'puff',x:r1(q.x),y:r1(q.y-6),c:'#c8a070',n:8})}if(k>(q.nb?58:40))q.dead=true},
   a_wirbel:(q,o,k)=>{if(o.down||!(o.wi>0)){q.dead=true;return}q.x=o.x;q.y=o.y;if(k%18===0){const n=alle(q,q.r,m=>{if(!zu(q,m)&&tr(o,m,22,{kb:1,ur:'s1',dt:true,st:1})&&m.isHero&&evo(o,1)){o.hp=Math.min(o.maxhp,o.hp+o.maxhp*.035);ev({k:'heal',x:r1(o.x),y:r1(o.y-30),c:'#ff6070'})}});ev({k:'sfx',s:n?'hit':'swing',w:2,x:r1(q.x),y:r1(q.y)})}},
-  a_kugel:(q,o)=>{const t=q.z2;if(t){if(!lebt(t)||q.age>q.n){aus(q,'#9fe8ff');return}const dx=t.x-q.x,dy=(t.y-q.y)*YS,L=Math.hypot(dx,dy)||1;q.vx=dx/L*6.4;q.vy=dy/L*6.4/YS}flieg(q,o,'#9fe8ff')},
+  a_kugel:(q,o)=>{const t=q.z2;if(t){if(!lebt(t)||q.age>q.n){aus(q,'#9fe8ff');return}const dx=t.x-q.x,dy=(t.y-q.y)*YS,L=Math.hypot(dx,dy)||1;q.vx=dx/L*4.2;q.vy=dy/L*4.2/YS}flieg(q,o,'#9fe8ff')},
   a_siegel:(q,o,k)=>{const licht=(d,h)=>{alle(q,q.r,m=>tr(o,m,d,{kb:1,ur:'s1',sx:q.x,sy:q.y}));for(const f of Wv.P)if(f&&!f.down&&!f.gone&&(f===o||arFriend(o,f))&&dist(q,f)<q.r+9&&f.hp<f.maxhp){f.hp=Math.min(f.maxhp,f.hp+f.maxhp*h);ev({k:'heal',x:r1(f.x),y:r1(f.y-30),c:'#7dff9a'})}ev({k:'ring',x:r1(q.x),y:r1(q.y),r:q.r,c:'#fff2b0'});ev({k:'sfx',s:'magic'})};
    if(k===22)licht(q.d,.18);else if(k===56&&q.e===0)licht(q.d*.5,.09);else if(k>22&&k<=142&&k%30===22&&q.e===1)alle(q,q.r,m=>tr(o,m,11,{st:0,kb:0,dt:true,ur:'s1',sx:q.x,sy:q.y}));if(k>(q.e===0?72:q.e===1?150:44))q.dead=true},
   a_wurz:(q,o,k)=>{if(k===20){alle(q,q.r,m=>{if(tr(o,m,q.d,{kb:0,ur:'s1',sx:q.x,sy:q.y})&&m.isHero){m.fest=Math.max(m.fest||0,q.la);m.dash=0}});wumm(q,q.r,'#7a5a30',2);eis(q.x,q.y,q.r*.6)}if(k>20+q.la)q.dead=true},
   a_wind:(q,o)=>{if(!flieg(q,o,'#bff4ff'))return;for(const m of Wv.M)if(m.isHero&&lebt(m)&&!(m.inv>5)&&dist(q,m)<q.r+9&&!zu(q,m)){m.kvx=q.vx;m.kvy=q.vy;if(m.rush)m.rush.t=0}if(q.age%6===0)ev({k:'dust',x:r1(q.x),y:r1(q.y),d:q.vx>0?-1:1})},
   a_samen:(q,o,k)=>{if(k<=FLUG){q.x+=q.vx;q.y+=q.vy;if(k===FLUG){q.vx=q.vy=0;ev({k:'dust',x:r1(q.x),y:r1(q.y),d:1})}return}if(k===FLUG+ZUND){const n=alle(q,q.r,m=>tr(o,m,q.d,{kb:3,sx:q.x,sy:q.y,mul:q.mul}));if(n&&q.aid===o.aid)o.hitC=true;wumm(q,q.r,'#b4e04a',2);eis(q.x,q.y,q.r*.6)}if(k>FLUG+ZUND+14)q.dead=true}};
  // Eigene Wandpruefung fuer alles, was am Hindernis umkehrt oder endet, statt zu zerplatzen
- const wand=q=>{const x=q.x+q.vx*2,y=q.y+q.vy*2;return Wv.v3?!H3.los(q.x,q.y,K3D.hAt(q.x,q.y),x,y):fest2(q.x+q.vx,q.y+q.vy)};
+ const wand=q=>{const v=Math.max(2,13/(Math.hypot(q.vx,q.vy*YS)||1)),x=q.x+q.vx*v,y=q.y+q.vy*v;return Wv.v3?!H3.los(q.x,q.y,K3D.hAt(q.x,q.y),x,y):fest2(q.x+q.vx,q.y+q.vy)};   // schaut mindestens 13 Punkte voraus, sonst liegt bei langsamen Schuessen kein Pruefpunkt in der Mauer
  // Breite Attacken reichen nicht durch Mauern: Helden dahinter sind sicher
  const zu=(q,m)=>m.isHero&&!STEUER.bahn(q,m);
  const eis=(x,y,r)=>{if(Wv.v3)LEBEN.brich(x,y,r)};                    // Eis auf dem Spiegelsee
@@ -102,8 +102,8 @@ const AA=(()=>{
  // Ohne Hand am Ziel: im Moment des Schlags noch einmal auf das gewaehlte Ziel richten
  function nach(p,k){if(p.zH)return;const m=p.zM;if(!lebt(m)||!STEUER.sieht(p,m))return;p.aim=Math.atan2((m.y-p.y)*YS,m.x-p.x);p.zL=Math.min(dist(p,m),AH.form(p,k).r||0)}
  const d0=doStrike;doStrike=function(p,kind){const f=an()&&(kind==='special'?S:kind==='ult'?null:A);if(!f||!f[p.ci])return d0(p,kind);nach(p,kind==='special'?'special':'light');f[p.ci](p,AH.form(p,kind==='special'?'special':'light'),wa(p))};
- // Spezialattacken holen kuerzer aus als in den Wellen
- const g0=getMove;getMove=function(ci,k){const m=g0(ci,k);if(scene==='arena'&&an()&&k==='special'&&S[ci]){m.s=Math.min(m.s,9);m.a=Math.min(m.a,5);m.r=Math.min(m.r,10)}return m};
+ // Jeder Angriff dauert rund eine halbe Sekunde und ist einzeln zu sehen: grosse Helden holen laenger aus, Kael kuerzer. Spezialattacken holen kuerzer aus als in den Wellen
+ const g0=getMove;getMove=function(ci,k){const m=g0(ci,k);if(scene==='arena'&&an())if(k==='special'&&S[ci]){m.s=Math.min(m.s,10);m.a=Math.min(m.a,5);m.r=Math.min(m.r,14)}else if(k==='light'){m.s=ci===1||ci===11?8:ci===3?5:6;m.a=5;m.r=ci===3?15:18}return m};
 
  // ---------------------------------------------------------- DIE HELDEN
  A[8]=(p,F,w)=>{schuss(p,'blitz',p.aim,F.r,F.v,F.b,w.d,{o1:{mul:konter(p)}});ev({k:'sfx',s:'zap'})};
@@ -124,18 +124,18 @@ const AA=(()=>{
  // Spezial
  S[0]=(p,F)=>sturm(p,F.r,F.v,{w:F.b,d:F.d,o1:{kb:evo(p,0)?9:5},schild:1,ende:q=>{if(evo(q,1))q.shield=Math.max(q.shield|0,110)}});
  S[11]=(p,F)=>{if(evo(p,1))p.shield=Math.max(p.shield|0,Math.ceil(F.r/F.v)+20);sturm(p,F.r,F.v,{w:F.b,d:F.d,o1:{kb:4,tau:26}})};
- S[6]=(p,F)=>sturm(p,F.r,F.v,{w:0,d:0,hs:[],schritt:q=>{const n=q.rush?q.rush.t:0;if(n%5)return;const h=alle(q,F.b,m=>!zu(q,m)&&tr(q,m,F.d,{ur:'s1',dt:true,kb:.5,st:1,heal:m.isHero?evo(q,1)?.9:.45:0}));ev({k:'ring',x:r1(q.x),y:r1(q.y),r:F.b+8,c:'#ff3050'});if(h)ev({k:'slash',x:r1(q.x),y:r1(q.y-20)})}});
+ S[6]=(p,F)=>sturm(p,F.r,F.v,{w:0,d:0,hs:[],schritt:q=>{const n=q.rush?q.rush.t:0;if(n%7)return;const h=alle(q,F.b,m=>!zu(q,m)&&tr(q,m,F.d,{ur:'s1',dt:true,kb:.5,st:1,heal:m.isHero?evo(q,1)?.9:.45:0}));ev({k:'ring',x:r1(q.x),y:r1(q.y),r:F.b+8,c:'#ff3050'});if(h)ev({k:'slash',x:r1(q.x),y:r1(q.y-20)})}});
  S[1]=(p,F)=>{schuss(p,'riss',p.aim,F.r,F.v,F.b,F.d,{k3:0,z:undefined,gerade:0,la:evo(p,1)?160:90,nb:evo(p,0)?1:0});ev({k:'shake',v:4})};
- S[2]=(p,F)=>{const z=punkt(p);sprung(p,z.x,z.y,22,44,q=>{alle(q,F.k,m=>tr(q,m,F.d,{ur:'s1',kb:3,st:3}));wumm(q,F.k,'#ffb0a0',4);eis(q.x,q.y,F.k*.6);q.wi=evo(q,0)?110:72;stelle(q,'wirbel',q.x,q.y,F.k,{})})};
+ S[2]=(p,F)=>{const z=punkt(p);sprung(p,z.x,z.y,AH.SPR[2],44,q=>{alle(q,F.k,m=>tr(q,m,F.d,{ur:'s1',kb:3,st:3}));wumm(q,F.k,'#ffb0a0',4);eis(q.x,q.y,F.k*.6);q.wi=evo(q,0)?110:72;stelle(q,'wirbel',q.x,q.y,F.k,{})})};
  S[3]=(p,F)=>{const z=punkt(p),x=p.x,y=p.y;ev({k:'puff',x:r1(x),y:r1(y-16),c:'#5b2a8c'});if(evo(p,0)){if(p.dop>Wv.frame)p.dop=0;else{p.dop=Wv.frame+170;p.cdR=p.cd;p.cd=12}}
-  sprung(p,z.x,z.y,9,3,q=>{const n=alle(q,F.k,m=>{if(tr(q,m,F.d,{ur:'s1',kb:1,st:4,sx:q.x,sy:q.y})&&m.isHero&&evo(q,1))m.gf={o:q.slot,t:0,n:3}});ev({k:'puff',x:r1(q.x),y:r1(q.y-16),c:'#5b2a8c'});ev({k:n?'slash':'spark',x:r1(q.x),y:r1(q.y-20),c:'#c08aff'});const m=STEUER.auto(q).m;if(m)q.f=m.x>q.x?1:-1})};
+  sprung(p,z.x,z.y,AH.SPR[3],3,q=>{const n=alle(q,F.k,m=>{if(tr(q,m,F.d,{ur:'s1',kb:1,st:4,sx:q.x,sy:q.y})&&m.isHero&&evo(q,1))m.gf={o:q.slot,t:0,n:3}});ev({k:'puff',x:r1(q.x),y:r1(q.y-16),c:'#5b2a8c'});ev({k:n?'slash':'spark',x:r1(q.x),y:r1(q.y-20),c:'#c08aff'});const m=STEUER.auto(q).m;if(m)q.f=m.x>q.x?1:-1})};
  S[4]=(p,F)=>{const n=F.n||1,hs=[];for(let i=0;i<n;i++)schuss(p,'frost',p.aim+(i-(n-1)/2)*(F.sp||0),F.r,F.v,F.b,F.d,{hs,durch:evo(p,1)?1:0,o1:{ur:'s1',frz:evo(p,1)?150:125,kb:0,st:3},nach:evo(p,1)?(m,k)=>{if(k&&m.isHero)m.langs=150}:null});ev({k:'sfx',s:'freeze'})};
  S[5]=p=>{const n=Wv.al.length,z=punkt(p),L=landung(p,z.x,z.y);d0(p,'special');Wv.al.slice(n).forEach((a,i)=>{a.x=clamp(L.x+i*14,ARENA.x0,ARENA.x1);a.y=L.y+(i%2?8:0);ev({k:'puff',x:r1(a.x),y:r1(a.y),c:'#3ddc84'})})};
  S[7]=(p,F)=>{const z=punkt(p);stelle(p,'siegel',z.x,z.y,F.k,{d:F.d,e:p.evo?p.evo[0]:-1,col:p.evo&&p.evo[0]===1?1:0})};
  S[8]=(p,F)=>{const q=schuss(p,'kugel',p.aim,F.r,F.v,F.b,F.d,{durch:1,o1:{ur:'s1',kb:1,st:3}});q.sp=evo(p,0)?5:3;q.nach=(m,n)=>{if(!n||!m.isHero){if(!m.isHero)q.dead=true;return}
    if(evo(p,1)&&!q.ex){q.ex=1;alle(q,46,g=>{if(g!==m)tr(p,g,60,{ur:'s1',kb:3,sx:q.x,sy:q.y})});wumm(q,46,'#9fe8ff',3)}
    let b=null,bd=112;for(const g of Wv.P){if(!g||!lebt(g)||g===p||arFriend(p,g)||q.hs.includes(g)||g.invis>0)continue;const d=dist(q,g);if(d<bd){bd=d;b=g}}
-   if(!b||q.sp--<=0){aus(q,'#9fe8ff');return}q.z2=b;q.n=q.age+40;q.d=Math.max(30,q.d*(evo(p,0)?.85:.65));if(q.hs.length>1)q.hs=[m];ev({k:'sfx',s:'zap'})};ev({k:'sfx',s:'zap'})};
+   if(!b||q.sp--<=0){aus(q,'#9fe8ff');return}q.z2=b;q.n=q.age+60;q.d=Math.max(30,q.d*(evo(p,0)?.85:.65));if(q.hs.length>1)q.hs=[m];ev({k:'sfx',s:'zap'})};ev({k:'sfx',s:'zap'})};
  S[9]=(p,F)=>{const z=punkt(p);stelle(p,'wurz',z.x,z.y,F.k,{d:F.d+(evo(p,1)?40:0),la:evo(p,1)?125:80,col:evo(p,1)?1:0});ev({k:'sfx',s:'summon'})};
  S[10]=(p,F)=>{const n=F.n||1;for(let i=0;i<n;i++)schuss(p,'wind',p.aim+(i-(n-1)/2)*(F.sp||0),F.r,F.v,F.b,F.d,{durch:1,gerade:0,o1:{ur:'s1',kb:0}});ev({k:'sfx',s:'dash'})};
 

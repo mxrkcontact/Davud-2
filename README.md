@@ -20,7 +20,7 @@ Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht 
 - **Schlagfolge (Wellen):** Drei leichte Schläge hintereinander, der dritte ist stärker und reicht weiter.
 - **Aufladen (Wellen):** Den schweren Schlag halten. Voll geladen macht er etwa doppelt so viel Schaden.
 - **Perfektes Ausweichen (Wellen und 3 gegen 3):** Ganz knapp vor dem Treffer dashen. Das gibt eine kurze Zeitlupe und einen starken Konter. Dauerndes Dashen zählt nicht.
-- **Dash-Abbruch:** Im Duell bricht ein Dash den Schlag ab, wenn er getroffen hat. Am Handy gibt es dafür den Knopf **DASH**. In Wellen und 3 gegen 3 geht der Dash jederzeit.
+- **Dash-Abbruch:** Im Duell bricht ein Dash den Schlag ab, wenn er getroffen hat. Am Handy gibt es dafür den Knopf **DASH**. In Wellen und 3 gegen 3 geht der Dash auch mitten im Schlag, im 3 gegen 3 alle 3 Sekunden.
 - **Block-Leiste (Duell):** Geblockte Treffer leeren die Leiste unter dem Leben. Ist sie leer, bricht die Deckung und du bist kurz wehrlos.
 
 - **Runde Symbole unten (Wellen und 3 gegen 3):** Sie laden sich auf und zeigen, wann Spezial und Dash bereit sind, in den Wellen auch das zweite Spezial, im 3 gegen 3 das Ultimate.
@@ -175,12 +175,13 @@ Jeder Modus hat genau ein Ziel. Dein Team ist immer blau, der Gegner rot, du ste
 - **Vier Aktionen:** Angriff (**F**), Spezial (**H**), Dash (**Leertaste**), Ultimate (**R**).
 - **Zielen:** Antippen zielt von selbst. Ziehen zielt genau, Loslassen löst aus, zurück zur Mitte bricht ab. Das gilt für alle vier Aktionen. Am PC zielt die Maus. Am Boden sieht man dabei Form und Reichweite.
 - **Drei Ladungen:** Jeder Angriff kostet eine. Wie schnell sie nachladen, hängt vom Helden ab.
+- **Tempo:** Jeder Angriff ist einzeln zu sehen, und Schüssen aus der Ferne kann man ausweichen. Ein K.o. braucht meist 4 bis 7 Treffer. Beim Angreifen läuft man normal weiter.
 - **Entwicklung:** Man wählt sie vor dem Kampf in der Heldenwahl (**X**), sie gilt die ganze Runde.
 - **Heilung:** Wer 3 Sekunden weder trifft noch getroffen wird, heilt von selbst.
 - **Büsche:** Darin ist man unsichtbar, bis ein Gegner nah kommt, man angreift oder getroffen wird.
 - **Ultimate:** lädt durch Treffer, Kills und Vorlagen.
 - **Matchball:** Fehlt einer Seite nur noch ein Punkt, kommen Ansage, leuchtender Rand und schnellere Musik. Der letzte Treffer läuft in Zeitlupe.
-- **Schwung:** Wer aus der eigenen Basis kommt, läuft kurz viel schneller, bis ein Gegner nah ist oder er zuschlägt.
+- **Schwung:** Wer aus der eigenen Basis kommt, läuft kurz schneller, bis ein Gegner nah ist oder er zuschlägt.
 
 ### Helden im 3 gegen 3
 Hier hat jeder Held eigene Attacken. In Wellen und Duell gelten die Tabellen weiter oben und unten. Mauern stoppen Schüsse und Stürme, Würfe und Sprünge gehen darüber.
@@ -201,7 +202,7 @@ Hier hat jeder Held eigene Attacken. In Wellen und Duell gelten die Tabellen wei
 | Malachar | Werfer | Knochenbombe mit Giftpfütze | Ruft Knechte |
 
 ### 3D-Ansicht
-Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mit **ANSICHT** (Taste **V**) auf 2D um und wählt **KARTE** (**K**) und **GRAFIK** (**G**). Jede Welt hat ihre eigene 3D-Karte mit eigenem Licht. Standard ist **GRAFIK: HOCH**. Bei **AUTOMATISCH** rechnet das Spiel auf langsamen Geräten von selbst einfacher. Online legt der Host Ansicht und Karte fest.
+Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mit **ANSICHT** (Taste **V**) auf 2D um und wählt **KARTE** (**K**) und **GRAFIK** (**G**). Jede Welt hat ihre eigene 3D-Karte mit eigenem Licht. Standard ist **GRAFIK: HOCH**. Bei **AUTOMATISCH** rechnet das Spiel auf langsamen Geräten von selbst einfacher. Online legt der Host Ansicht und Karte fest. Auch Malachars Knechte stehen hier als eigene 3D-Figuren: Skelett, Knochenritter in schwarzer Rüstung und Knochenriese mit Doppelaxt.
 
 | Karte | Aufbau |
 |---|---|

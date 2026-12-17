@@ -17,7 +17,7 @@ const TOD=(()=>{
  const a0=hitArena;hitArena=function(p,m,base,o){return mit(a0,p,m,base,o)};
  const k0=killMon;killMon=function(p,m){const T=MT[m.t],a=T.boss?'boss':art(p,m),d=richtung(p,m,jetzt&&jetzt.m===m&&jetzt.o),r=k0(p,m);
   if(m.act==='die'&&T.tod!==false)ev({k:'tod',t:m.t,x:r1(m.x),y:r1(m.y),a,d,h:T.h});return r};
- const r0=arKO;arKO=function(v,k){if(Wv.phase==='over')return r0(v,k);const a=jetzt&&jetzt.m===v?art(k,v):'glut',d=richtung(k,v,jetzt&&jetzt.o),r=r0(v,k);ev({k:'tod',t:'hero',x:r1(v.x),y:r1(v.y),a,d,h:46*(CHARS[v.ci].scale||1)*.82,s:v.slot});return r};
+ const r0=arKO;arKO=function(v,k){if(Wv.phase==='over')return r0(v,k);const a=jetzt&&jetzt.m===v?art(k,v):'glut',d=richtung(k,v,jetzt&&jetzt.o),r=r0(v,k);ev({k:'tod',t:'hero',x:r1(v.x),y:r1(v.y),a,d,h:46*(CHARS[v.ci].scale||1)*AH.BILD,s:v.slot});return r};
 
  // ---------------------------------------------------------- ANFANG: Scherben, Funken und Pfuetzen werden einmal ausgewuerfelt, danach rechnet jedes Bild nur noch den Ort
  const KL={eis:'toteis',glut:'totglut',blitz:'totblitz',gift:'totgift',wucht:'totwucht'};

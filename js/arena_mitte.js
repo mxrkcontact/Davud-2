@@ -65,7 +65,7 @@ const MITTE=(()=>{
  function pfeile(p){for(let i=0;i<4;i++){const v=(tick*.022+i*.27)%1,x=p.x+[-15,13,-9,17][i],y=p.y-2-v*38;ctx.save();ctx.globalAlpha=(1-v)*.9;ctx.strokeStyle=C;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x-3.4,y+3);ctx.lineTo(x,y);ctx.lineTo(x+3.4,y+3);ctx.stroke();ctx.restore()}}
  const zeichen=(x,y)=>{ctx.save();for(const[w,c]of[[4,'#04131c'],[1.8,C]]){ctx.strokeStyle=c;ctx.lineWidth=w;for(const d of[-2.5,1.5]){ctx.beginPath();ctx.moveTo(x-3.5,y+d+3);ctx.lineTo(x,y+d);ctx.lineTo(x+3.5,y+d+3);ctx.stroke()}}ctx.restore()};
  const b0=drawArenaBG;drawArenaBG=function(){b0();const m=Wv.mi;if(m)withP(m.x,m.y,()=>{boden(m);hoch(m)})};
- const v0=drawWPlayer;drawWPlayer=function(p){const V=Wv,j=V&&V.arena&&!A3D.on&&an(p);if(j)ring(p);v0(p);if(j){pfeile(p);zeichen(p.x-AU.dx(p),p.y-(50*lookC(p.ci,p.evo).scale*.82+8)-7+ANZ.dy(p))}};
+ const v0=drawWPlayer;drawWPlayer=function(p){const V=Wv,j=V&&V.arena&&!A3D.on&&an(p);if(j)ring(p);v0(p);if(j){pfeile(p);zeichen(p.x-AU.dx(p),p.y-(50*lookC(p.ci,p.evo).scale*AH.BILD+8)-7+ANZ.dy(p))}};
  // Minikarte: pulsierende Raute, schon waehrend der Ankuendigung
  function karte(x,y){const m=Wv.mi,r=3.4+Math.sin(tick*.16)*.9,c=m.tm>=0&&m.pr>0?farbe(m.tm):C;if(!m.da&&tick%30>=20)return;poly(ctx,[{x,y:y-r-1.2},{x:x+r+1.2,y},{x,y:y+r+1.2},{x:x-r-1.2,y}],'#04131c');poly(ctx,[{x,y:y-r},{x:x+r,y},{x,y:y+r},{x:x-r,y}],c)}
  const m0=H3.mini;H3.mini=function(){const r=m0(),V=Wv;if(V.mi){const M=K3D.M,v=K3D.view(V,mySlot()),YS=K3D.YS,tw=v?M.h*YS:M.w,th=v?M.w:M.h*YS,s=v?84/th:98/tw,[a,b]=K3D.toView(v,V.mi.x-M.w/2,(V.mi.y-M.h/2)*YS);karte(W-4-tw*s/2+a*s,4+th*s/2+b*s)}return r};

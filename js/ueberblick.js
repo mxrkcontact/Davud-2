@@ -28,7 +28,7 @@ const BLICK=(()=>{
   pfeil(p.x,p.y-h-22);ctx.restore()}
  function pfeil(x,y){y+=Math.sin(tick*.15)*1.5;poly(ctx,[{x:x-6.4,y:y-7},{x:x+6.4,y:y-7},{x,y:y+1.6}],'#06121c');poly(ctx,[{x:x-4.4,y:y-5.8},{x:x+4.4,y:y-5.8},{x,y}],'#ffffff')}
  // 3 gegen 3 in 2D: Pfeil ueber dem eigenen Namen (3D hat ihn schon)
- const w0=drawWPlayer;drawWPlayer=function(p){w0(p);if(Wv&&Wv.arena&&!A3D.on&&p.slot===mySlot()&&!p.down)pfeil(p.x,p.y-50*lookC(p.ci,p.evo).scale*.82-22)};
+ const w0=drawWPlayer;drawWPlayer=function(p){w0(p);if(Wv&&Wv.arena&&!A3D.on&&p.slot===mySlot()&&!p.down)pfeil(p.x,p.y-50*lookC(p.ci,p.evo).scale*AH.BILD-22)};
  function ueber(V){lauf();raender(V);const p=ich();if(p)held(p)}
  // Boss-Leiste oben: Name steht in der Leiste; beim Auftritt ist sie weg. Kommt der Kopf des Bosses darunter, gleitet sie nach rechts oben
  const rechts=()=>({x:W-129.5,y:5,w:125});let lu=0,lt=-9,lz=0;
