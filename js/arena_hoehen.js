@@ -153,7 +153,7 @@ const H3=(()=>{
   const m=Math.hypot(o.ax,o.ay);if(m>1){o.ax/=m;o.ay/=m}TB.weich(p,o,A);LEBEN.bot(p,o,A,tg,bd);return o}
  // ---------------------------------------------------------- MINIMAP (dreht sich mit der Kamera). Liefert die Unterkante fuer die Kill-Liste
  let mc=null,mk='';
- function mini(){const V=Wv,M=K3D.M,me=V.P[mySlot()],v=K3D.view(V,mySlot()),tw=v?M.h*YS:M.w,th=v?M.w:M.h*YS,s=v?84/th:98/tw,w=tw*s,h=th*s,X=W-4-w,Y=4,P=AP[V.world]||AP[0];
+ function mini(){const V=Wv,M=K3D.M,me=V.P[mySlot()],v=K3D.view(V,mySlot()),tw=v?M.h*YS:M.w,th=v?M.w:M.h*YS,s=(v?84/th:98/tw)*(TOUCH.on?.8:1),w=tw*s,h=th*s,X=W-4-w,Y=4,P=AP[V.world]||AP[0];
   const at=(x,y)=>{const[a,b]=K3D.toView(v,x-M.w/2,(y-M.h/2)*YS);return[X+w/2+a*s,Y+h/2+b*s]};
   const al=V.wl.filter(q=>q.hp>0&&!LEBEN.weg(q)).length,key=[M.id,v,V.world,al,LEBEN.mk()].join();
   if(key!==mk){mk=key;const q=4;mc=document.createElement('canvas');mc.width=Math.round(w*q);mc.height=Math.round(h*q);const c=mc.getContext('2d'),cs=20*s*q;
