@@ -40,10 +40,10 @@ const WARTE=(()=>{
   if(anyP(['KeyD','ArrowRight','KeyK']))return dreh((wIx()+1)%5);if(anyP(['KeyA','ArrowLeft']))return dreh((wIx()+4)%5);
   if(clickR(...START())||anyP(['Enter','Space','KeyF'])){if(bereit())doStart();else{sfx('block');say(zuVoll()>=0?'Team '+TNM[zuVoll()]+' hat mehr als 3 Spieler':'Alle muessen BEREIT sein')}}}
  // ---------------------------------------------------------- BILD
- // Kartenbild: je Bild entsteht hoechstens ein neuer Plan
- let gebaut=-1;const da=new Set();function plan(i,x,y,w,h){ctx.save();ST.rund(x,y,w,h,3);ctx.clip();ctx.fillStyle='#0a1722';ctx.fillRect(x,y,w,h);
+ // Kartenbild: Foto aus dem Spiel (KFOTO in warten.js)
+ function bildK(i,x,y,w,h){ctx.save();ST.rund(x,y,w,h,3);ctx.clip();ctx.fillStyle='#0a1722';ctx.fillRect(x,y,w,h);
   if(i===4){const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#2c4a6a');g.addColorStop(1,'#5a3060');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);txt('?',x+w/2,y+h/2-12,24,'#ffe9a0','center')}
-  else if(gross3()){const k=K3D.karte(i,ffa()),s=k+'|'+i;if(da.has(s)||gebaut!==tick){if(!da.has(s)){da.add(s);gebaut=tick}const G=A3D.plan(k,i),f=Math.max(w/G.width,h/G.height);ctx.drawImage(G,x+(w-G.width*f)/2,y+(h-G.height*f)/2,G.width*f,G.height*f)}}
+  else if(gross3())KFOTO.mal(K3D.karte(i,ffa()),x,y,w,h,1.5);
   else ctx.drawImage(ARNS[i],150,40,360,196,x+(w-h*1.84)/2,y,h*1.84,h);ctx.restore()}
  const helden=reihe=>{const b=besetzung(),R=reihenfolge(b);return reihe(R.map((s,i)=>{const[x,,w]=platz(i),m=b.hum[s],lo=!m||sel.lock[s];return{id:'p'+s,ci:b.c[s],x:x+w/2,al:m?lo?1:.5:.72,lo:m&&lo?sel.lt[s]||0:null,c:ffa()?(s===mySlot()?'#4fa8ff':'#ff6a6a'):TCOL[m?sel.tm[s]:b.tm[s]]}}),1.6,GY,30)};
  function schild(s,i,b){const[x,y,w,h]=platz(i),cx=x+w/2,m=b.hum[s],ich=s===mySlot(),lo=sel.lock[s],F=ffa(),t=m?sel.tm[s]:b.tm[s],c=F?(ich?'#4fa8ff':'#8a5a5a'):TCOL[t],ci=b.c[s];
@@ -64,7 +64,7 @@ const WARTE=(()=>{
    if(can)ANZ.zeile('TIPPEN ZUM WECHSELN',x+w/2,y+53,w-10,'#9fd0e4');else ANZ.zeile('WAEHLT DER HOST',x+w/2,y+53,w-10,'#8aa4b0')}
   // Karte
   {const[x,y,w,h]=KAR();ST.tafel(x,y,w,h-1,{c:'#3f7088',bg:'rgba(6,18,28,.9)'});txt('KARTE',x+7,y+5,6,'#a3c0cc','left',null);ANZ.zeile(name(ix),x+w/2+14,y+4,w-76,'#f0d080');
-   for(let i=0;i<5;i++){const[a,c,d,e]=feld(i),jetzt=i===ix;plan(i,a,c,d,e);if(!jetzt){ctx.fillStyle='rgba(2,8,16,.4)';ST.rund(a,c,d,e,3);ctx.fill()}ctx.strokeStyle=jetzt?'#ffe070':can?'#3f7088':'#26424f';ctx.lineWidth=jetzt?2:1;ST.rund(a,c,d,e,3);ctx.stroke();if(jetzt)ST.rahmen(a,c,d,e,3)}}
+   for(let i=0;i<5;i++){const[a,c,d,e]=feld(i),jetzt=i===ix;bildK(i,a,c,d,e);if(!jetzt){ctx.fillStyle='rgba(2,8,16,.4)';ST.rund(a,c,d,e,3);ctx.fill()}ctx.strokeStyle=jetzt?'#ffe070':can?'#3f7088':'#26424f';ctx.lineWidth=jetzt?2:1;ST.rund(a,c,d,e,3);ctx.stroke();if(jetzt)ST.rahmen(a,c,d,e,3)}}
   schalter(0,'BOTS','E',DIFF[sel.diff].n,DIFF[sel.diff].c,can);if(ar3Rows()){schalter(1,'ANSICHT','V',sel.v3?'3D':'2D',sel.v3?'#7dff9a':'#ffffff',can);if(sel.v3)schalter(2,'GRAFIK','G',K3D.grafikName?K3D.grafikName():K3D.quality()?'HOCH':'NIEDRIG','#9fe8ff',true)}
   btn(...ZUR(),'HELD WECHSELN',false);if(NET.role==='host')btn(...SPIEL(),'SPIEL: 3 GEGEN 3',false);else if(!netz())ANZ.zeile(satz(ix),(ZUR()[0]+112+START()[0])/2,255,START()[0]-ZUR()[0]-124,'#a8c4d0');
   if(can)ST.knopf(...START(),'START',{art:bereit()?'gold':'aus',g:8,hi:bereit()&&!TOUCH.on});else txt(tick%60<40?'WARTE AUF DEN HOST':'',START()[0]+96,255,8,GOLDF,'right');
