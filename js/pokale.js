@@ -59,9 +59,7 @@ const POKALE=(()=>{
   ANZ.zeile(txtN,x+w/2,y+27,w-16,neu?E.t%30<20?ST[sE].c:'#ffffff':'#8aa4b0');tagZeile(x+8,y+39,w-16)}
  {const a0=arOver;arOver=function(){a0();ende(W/2-118+OX*.15,209,350,true)}}
 
- // Hauptmenue: eine Zeile unter dem Spruch
- {const a0=drawMenu;drawMenu=function(){a0();if(toast&&toast.l>0)return;const A=aufgabe(),f=fertig(),t=(f?'GESCHAFFT: ':'HEUTE: ')+A.t,w=t.length*8+(f?30:62),x=W/2-w/2,y=79;
-  ctx.fillStyle='rgba(6,14,24,.82)';ctx.fillRect(x,y,w,16);ctx.strokeStyle=f?'#3a8a58':'#b08a3a';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,15);txt(t,x+9,y+4,8,f?'#7dff9a':'#ffe9a0');if(f)pokal(x+w-12,y+8,'#7dff9a',.95);else{txt('+'+TAGLOHN,x+w-20,y+4,8,'#ffd040','right');pokal(x+w-11,y+8,'#ffd040',.95)}}}
+ // Die Tagesaufgabe im Hauptmenue malt menue.js
 
  // ---------------------------------------------------------- HELDENWAHL: Rahmen, Titel, Zaehler und die Farben
  const wahl=()=>scene==='select'&&sel&&!sel.wsel,FX=i=>[-OX+6,82+i*25,20,20],farbig=()=>wahl()&&sel.gm==='waves'&&!stageMode()&&sel.tab<0;
