@@ -107,4 +107,33 @@ const FX3B=(()=>{
   mal(3,p.x,f.h+1.4,z,r*1.1,p.age*.05,.8,ROT,'#ffb0b8');if(f.m!==tick){f.m=tick;if(tick%3===0)flocke('kugel',p.x+rn(-12,12),y,z+rn(-12,12),{g:.2,s:rn(2.4,4.4),c:rn(0,1)<.5?'#b00a28':ROT,boden:1,flach:1,l:80});if(tick%2===0){const b=a+rn(-1,1);flocke('kristall',p.x+Math.cos(b)*r,y,z+Math.sin(b)*r,{vx:-Math.sin(b)*2,vz:Math.cos(b)*2,vy:.8,g:.1,s:rn(3,5),c:ROT,l:16,richt:1})}if(p.age===3)stern(p.x,y,z,34,ROT,10)}};
  ENDE.u_mond=e=>{stern(e.x,e.y,e.z,34,ROT,11);tropf(e.x,e.y,e.z,16,3.2);streu('kristall',e.x,e.y,e.z,10,3,{s:5,c:[ROT,'#ff8090'],vy:2.4,g:.14,l:26,richt:1})};
 
+ // ============================================================ 7 SERAPHINE: Licht. Leuchtfedern, Heiliges Siegel, Saeulen vom Himmel. Gold fuer Schaden, weiss fuer Schwingen
+ const GOLD='#ffc93a',GOLDH='#fff0a8',WEI='#ffffff',federn=(x,y,z,n,v,o)=>streu('feder',x,y,z,n,v,Object.assign({c:[WEI,'#fff6d8',GOLDH],s:5,g:.035,vy:1.5,l:60,leicht:1,boden:1},o));
+ HELD[7]=(p,s,S,art,o)=>{const g=o.y,k=p.at,m=p.mv,c=Math.cos(o.a),d=Math.sin(o.a);
+  if((art==='lauf'||art==='dash')&&tick%(art==='dash'?2:15)===0)flocke('feder',o.x-c*9+rn(-8,8),g+rn(18,30),o.z-d*9+rn(-8,8),{vx:-c*.4,vz:-d*.4,vy:.3,g:.03,leicht:1,l:54,s:rn(3.4,4.8),c:WEI,boden:1});
+  if(art==='dash'&&einmal(S,'da',true))bogen(1,o.x,g+1.4,o.z,{w:3.1416,r0:5,r1:34,l:15,c:GOLD,c2:WEI});
+  if(art==='light'&&m&&einmal(S,'sl',k>=m.s)){const x=S.nr%2?1:-1;bogen(0,o.x,g,o.z,{a:o.a,w:1.35,r0:12,r1:42,h:17,ki:x>0?5:-11,st:x>0?-3:7,d:-x,l:12,c:GOLD,c2:'#8a5a10'});federn(o.x+c*14,g+22,o.z+d*14,3,1.6,{a:o.a,weit:1.2,s:4,l:44});spane(o.x+c*20,g+18,o.z+d*20,6,[WEI,GOLDH,GOLD],3.2,{a:o.a,w:.5,h:.3})}
+  if(art==='special'&&m){if(k<m.s&&tick%2===0&&s.spitze)spane(s.spitze[0]+rn(-12,12),s.spitze[1]+rn(-14,6),s.spitze[2]+rn(-12,12),2,[WEI,GOLDH],.6,{h:2});if(einmal(S,'si',k>=m.s+1)){bogen(1,o.x+c*8,g+1.4,o.z+d*8,{w:3.1416,r0:4,r1:34,l:18,c:GOLD,c2:WEI});if(s.spitze)stern(s.spitze[0],s.spitze[1],s.spitze[2],20,GOLD,9);federn(o.x,g+26,o.z,5,1.8)}}
+  if(art==='ult'&&m){if(einmal(S,'u0',k>=4))bogen(1,o.x,g+1.4,o.z,{w:3.1416,r0:5,r1:44,l:20,c:GOLD,c2:WEI});if(k>4&&tick%3===0){const a=rn(0,TAU),r=rn(12,30);flocke('feder',o.x+Math.cos(a)*r,g+rn(0,10),o.z+Math.sin(a)*r,{vy:rn(.8,1.5),g:0,leicht:0,d:1,l:34,s:rn(3.4,5),c:rn(0,1)<.5?WEI:GOLDH,w:.1})}
+   if(k>4&&k<30)mal(0,o.x,g+1.3,o.z,30,kl((k-4)/9,0,1),kl((30-k)/6,0,1),GOLD,WEI,k*.03);if(s.spitze&&einmal(S,'u1',k>=m.s-1)){stern(s.spitze[0],s.spitze[1],s.spitze[2],26,GOLD,11);bogen(2,o.x,g,o.z,{w:3.1416,r0:15,r1:12,h:0,st:120,l:24,c:GOLD})}}
+  if(art==='ko'&&einmal(S,'ko',tick-S.ko>=2))federn(o.x,g+26,o.z,12,2.4,{l:90});
+  if(art==='sieg'&&tick%9===0)flocke('feder',o.x+rn(-30,30),g+rn(58,74),o.z+rn(-24,24),{vy:-.25,g:.01,leicht:1,l:110,s:rn(4,6),c:rn(0,1)<.6?WEI:GOLDH,boden:1});
+  if(art==='sieg'&&einmal(S,'s1',tick-S.t0>=26))bogen(1,o.x,g+1.4,o.z,{w:3.1416,r0:4,r1:40,l:20,c:GOLD,c2:WEI})};
+ // Leuchtfeder: fliegt wie ein Pfeil, um die eigene Achse drehend
+ WEG.a_feder=true;PROJ.a_feder=(p,f,g,z)=>{const v=richt(p),y=hoehe(p,g)+16,a=p.age*.35,e=kl(p.age/3,.3,1);hier(p,f,p.x,y,z);zeig('feder',p.x-v[0]*3,y,z-v[2]*3,v,[-v[2]*Math.cos(a),Math.sin(a),v[0]*Math.cos(a)],19*e,17*e,19*e,GOLDH);zeig('stab',p.x-v[0]*26*e,y,z-v[2]*26*e,v,[0,1,0],1.5,18*e,1.5,WEI);zeig('stabh',p.x-v[0]*30*e,y,z-v[2]*30*e,v,[0,1,0],1.7,22*e,1.7,GOLD);if(f.m!==tick){f.m=tick;if(tick%4===0)spane(p.x-v[0]*12,y,z-v[2]*12,1,[WEI,GOLD],.5,{h:.5})}};
+ ENDE.a_feder=e=>{stern(e.x,e.y,e.z,12,GOLD,7);federn(e.x,e.y,e.z,2,1.1,{s:4,l:36})};
+ // Heiliges Siegel: zeichnet sich, dann bricht Licht heraus. col 1 = brennt weiter, sonst zweiter Blitz bei Bild 56
+ WEG.a_siegel=true;PROJ.a_siegel=(p,f,g,z)=>{const k=p.age,br=p.col===1,r=p.r;hier(p,f,p.x,g,z);const en=br?150:72,a=k<22?.95:kl((en-k)/16,0,1);
+  mal(0,p.x,g+1.4,z,r+2,k<22?.15+.85*kl(k/20,0,1):1,a,br?'#ff9a2a':GOLD,WEI,k*(k<22?.05:.012));if(k<22)mal(6,p.x,g+1.7,z,r+2,1-k/22*.98,.8,GOLD,WEI);
+  // Vier Lichtschwerter steigen rund um das Siegel auf
+  const h=k<22?kl((k-8)/14,0,1)*.5:kl(1.4-(k-22)/(br?100:40),0,1);if(h>.02)for(let i=0;i<6;i++){const w=i*1.0472+k*.03,x=p.x+Math.cos(w)*r*.8,q=z+Math.sin(w)*r*.8;zeig('kristall',x,g+6+h*13,q,[0,1,0],[Math.cos(w),0,Math.sin(w)],8*h+1,15*h+2,8*h+1,i%2?GOLD:GOLDH)}
+  if(f.m===tick)return;f.m=tick;if(k<22&&tick%2===0){const w=rn(0,TAU);spane(p.x+Math.cos(w)*r*.9,g+3,z+Math.sin(w)*r*.9,1,[WEI,GOLDH,GOLD],.5,{h:2.6})}
+  const licht=(n,ho)=>{bogen(2,p.x,g,z,{w:3.1416,r0:r*.72,r1:r*.56,h:0,st:ho,l:n,c:br?'#ffb04a':GOLD});bogen(1,p.x,g+1.5,z,{w:3.1416,r0:r*.3,r1:r*1.12,l:16,c:GOLD,c2:WEI});stern(p.x,g+12,z,r*.8,GOLD,10);federn(p.x,g+10,z,10,2.6,{vy:2.4,l:70});spane(p.x,g+6,z,18,[WEI,GOLDH,GOLD],3.4,{h:2})};
+  if(!f.a&&k>=22&&k<30){f.a=1;licht(26,110)}if(!br&&!f.b&&k>=56&&k<62){f.b=1;licht(20,84)}
+  if(br&&k>24&&k<142&&tick%3===0){const w=rn(0,TAU),q=Math.sqrt(rn(0,1))*r*.85;flocke('kristall',p.x+Math.cos(w)*q,g+2,z+Math.sin(w)*q,{vy:rn(.7,1.3),g:0,d:1,l:20,s:rn(3,5.4),c:rn(0,1)<.5?'#ff9a2a':GOLDH,richt:1,auf:1})}};
+ // Urteil des Himmels: erst ein duenner Strahl und das Siegel, dann faellt ein Lichtspeer mit einer Saeule
+ WEG.u_licht=true;PROJ.u_licht=(p,f,g,z)=>{const k=p.age,r=p.r;if(k<=0)return;hier(p,f,p.x,g,z);const a=k<26?1:kl((46-k)/12,0,1);mal(0,p.x,g+1.4,z,r+1,k<26?.2+.8*kl(k/22,0,1):1,a,GOLD,WEI,k*.06);
+  if(k<26){mal(6,p.x,g+1.7,z,r+1,1-k/26*.98,.85,GOLD,WEI);const b=.5+k*.03;zeig('stab',p.x,g+1,z,[0,1,0],[1,0,0],b,150,b,WEI);zeig('stabh',p.x,g+1,z,[0,1,0],[1,0,0],b*1.5,150,b*1.5,GOLD)}
+  if(k>=19){const u=kl((k-19)/7,0,1),y=g+(1-u*u)*190+22,w=kl((46-k)/8,0,1);zeig('kristall',p.x,y,z,[0,-1,0],[1,0,0],26*w,34,26*w,GOLDH);for(const s of[-1,1]){zeig('feder',p.x+s*7*w,y+14,z,[s*.75,.66,0],[0,0,1],17*w,20*w,17*w,WEI);zeig('feder',p.x+s*6*w,y+9,z,[s*.95,.3,0],[0,0,1],14*w,16*w,14*w,GOLDH)}}
+  if(f.m===tick)return;f.m=tick;if(!f.a&&k>=26&&k<34){f.a=1;bogen(2,p.x,g,z,{w:3.1416,r0:r*.85,r1:r*.6,h:0,st:170,l:22,c:GOLD});bogen(1,p.x,g+1.5,z,{w:3.1416,r0:5,r1:r*1.5,l:18,c:GOLD,c2:'#ff9a2a'});stern(p.x,g+10,z,36,GOLD,10);federn(p.x,g+12,z,6,2.8,{vy:2.6,l:70});spane(p.x,g+6,z,14,[WEI,GOLDH,GOLD],4);brocken(p.x,g+3,z,6,STEIN(),1.7)}};
  return{zeig,mal,hose,flocke,streu,blitz,info:()=>({fl:FL.length,leb:LEB.size,da:!!N})}})();
