@@ -289,7 +289,7 @@ const H3B=(()=>{
   // Ruecken: Tornister mit zwei Spulen, zwischen denen es funkt
   an(CH,.7);orte([-7.6,6,0],null,()=>{dreh([[-4.6,2.4,5.4],[-3,3.2,6.4],[3.4,3.2,6.4],[5,2.4,5.2]],{c:stahl2,n:8,e:.6})});an(CH,1);for(const s of SEI)orte([-7.4,9.4,s*5],rot(0,-.1,s*.8),()=>{dreh([[-1,2.2],[1,1.9],[7.4,1]],{c:stahl,n:8});for(const y of[1.8,3.6,5.4])dreh([[y-.6,2.5-y*.14],[y+.5,2.4-y*.14]],{c:kupfer,n:8});W.GL=2;dreh([[7.2,1.5],[9,1.7],[10.4,1],[14,.05]],{c:hell(blitz,1.25),n:6});W.GL=1});an(CH,2);kug(-11,6,0,.6,2,2,hell(blitz,1.1),{n:8,m:4});
   // Arme: nackt, dick, dann die Riesenfaeuste
-  for(const[a,f,h,s]of[[UAR,FAR,HAR,1],[UAL,FAL,HAL,-1]]){an(a);kug(0,.4,0,4.1,4,4.1,haut,{n:10,m:4});dreh([[1,3.3],[4,3.5],[7.4,2.6]],{c:haut,n:10});an(a,.6);dreh([[-1.4,4.5],[1.2,4.4],[2.2,3.9]],{c:leder2,n:11,auf:1});an(f);dreh([[-.6,2.7],[2.6,2.9]],{c:haut,n:9});
+  for(const[a,f,h,s]of[[UAR,FAR,HAR,1],[UAL,FAL,HAL,-1]]){an(a);kug(0,.7,0,3.9,3.4,3.9,haut,{n:10,m:4});dreh([[1,3.3],[4,3.5],[7.4,2.6]],{c:haut,n:10});an(a,.6);dreh([[-1.4,4.5],[1.2,4.4],[2.2,3.9]],{c:leder2,n:11,auf:1});an(f);dreh([[-.6,2.7],[2.6,2.9]],{c:haut,n:9});
    an(f,1);dreh([[.6,3.4],[2,4.6],[7.4,4.2]],{c:stahl2,n:11,e:.9});dreh([[1.4,4.9],[2.8,4.9]],{c:gold,n:11});
    an(h,.9);kug(0,4.4,0,5.7,5.2,6,stahl,{n:11,m:6,e:.72});an(h,1);dreh([[-1.6,4.7,4.9],[.4,5,5.2]],{c:gold,n:12,e:.9});for(let i=0;i<4;i++)kug(0,8.8,(i-1.5)*3,2.7,1.9,1.5,i%2?hl:'#a8bce0',{n:6,m:4,e:.8});orte([2.6,4.6,-s*5.6],rot(s*.5,0,-s*.4),()=>kug(0,0,0,2.2,3.4,1.9,hl,{n:7,m:4,e:.85}));an(h,2);for(const x of SEI)for(const z of[-1.9,1.9])rohr([[x*5.5,1.4,z],[x*5.9,4.4,z*1.1],[x*5,7.2,z]],[.6,.75,.5],hell(blitz,1.2),5);kug(0,4.4,s*5.9,2,2,.7,hell(blitz,1.2),{n:8,m:4})}
   // Beine, schwere Stiefel mit Stahlkappe

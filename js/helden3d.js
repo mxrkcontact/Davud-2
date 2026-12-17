@@ -207,6 +207,7 @@ const H3D=(()=>{
  A.vor=function*(T3,scene3,q,V){T=T3;sc=scene3;qual=q;A.proben=[];let s=null;
   const eine=(id,key,C,b)=>{if(bad.has(b))return;try{const N=A.NEU[b];let g=geos.get(key);if(!g){g=N?N.bau(C,q):build(C);geos.set(key,g)}s=slot(id);s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=key;s.mesh.castShadow=q>0}catch(e){bad.add(b);console.error('3D-Figur '+b+' faellt auf die Bildtafel zurueck',e)}};
   for(const p of V.P)if(p&&!p.gone){eine('h'+p.slot,p.ci+':'+(p.evo?p.evo.join():''),lookC(p.ci,p.evo),p.ci);yield}
+  if(V.P.some(p=>p&&p.ci===5))for(const kd of['skel','knight','giant'])if(A.NEU[kd]&&!bad.has(kd)&&!geos.has(kd)){try{geos.set(kd,A.NEU[kd].bau(ALLY[kd].C,q))}catch(e){bad.add(kd);console.error('3D-Knecht '+kd+' faellt auf die Bildtafel zurueck',e)}yield}
   for(const p of V.prin){eine('q'+p.t,'pr'+p.t,PRC[p.t],'pr');yield}
   if(typeof FX3!=='undefined')A.proben0=FX3.proben(T,sc,q);if(s){const m=new T.SkinnedMesh(s.mesh.geometry,s.matT);m.bind(s.sk,new T.Matrix4());A.proben=[m,new T.Mesh(sh.star,sh.bas),new T.Mesh(sh.bub,sh.bubM),...(A.proben0||[])];const N=Object.keys(A.NEU)[0];if(N!==undefined){const n=new T.SkinnedMesh(s.mesh.geometry,A.NEU[N].stoff(s,{al:1,C:CHARS[N],h:{flash:0}},q));n.bind(s.sk,new T.Matrix4());A.proben.push(n)}}};
  function uhr(){const V=typeof Wv!=='undefined'?Wv:null,d=tick-uT;uT=tick;if(!V||!V.arena||V.phase!=='over'){uL=uR=0;return}if(d>0&&d<30&&V.pt<0&&NET.role!=='host'&&NET.role!=='guest'){uR+=d/3;const g=Math.floor(uR+1e-6);uR-=g;uL+=d-g}}
@@ -228,6 +229,17 @@ const H3D=(()=>{
     const f=fig('q'+q.t,{h:{ci:'pr',act:'idle',at:0,team:q.t,slot:-9,getr:car,liegt:q.st==='drop'},key:'pr'+q.t,C,x,y:y+h,z,a,k:.9,al:1,flash:false,ring:car?null:'#ffb0d8',sil:'#ffb0d8'});return(car?h+16:f.top)}
    const ps=poseOf(car?{act:'hit',at:tick%12,ground:false,stunMax:12}:{act:'idle',at:tick,ground:true});
    return fig('q'+q.t,{key:'pr'+q.t,C,p:ps,x,y:y+(car?29:0),z,a,k:.85,al:1,flash:false,ring:car?null:'#ffb0d8',sil:'#ffb0d8'}).top+(car?29:0)}catch(e){bad.add('pr');console.error('3D-Prinzessin faellt auf die Bildtafel zurueck',e);return 0}};
+ // Feste Nummer je Knecht, auch beim Gast, wo die Liste in jedem Bild neu kommt: erst dasselbe Objekt, sonst der naechste gleicher Art. null = keine 3D-Figur
+ let KN=[];
+ A.knechte=function(al){KN=KN.filter(k=>tick-k.tk<4&&tick>=k.tk);const frei=new Set(KN),R=al.map(()=>null),pa=(i,k)=>{const a=al[i];frei.delete(k);k.neu=false;k.ref=a;k.x=a.x;k.y=a.y;k.act=a.act;k.at=a.at;k.tk=tick;R[i]=k},geht=a=>!!A.NEU[a.kind||'skel']&&!!ALLY[a.kind||'skel']&&!bad.has(a.kind||'skel');
+  if(OFF)return R;al.forEach((a,i)=>{if(geht(a))for(const k of frei)if(k.ref===a){pa(i,k);break}});
+  al.forEach((a,i)=>{if(R[i]||!geht(a))return;let b=null,bd=34;for(const k of frei){if(k.kind!==(a.kind||'skel')||k.o!==a.o||k.act==='die'&&a.act!=='die'||a.act==='rise'&&(k.act!=='rise'||a.at<k.at))continue;const d=Math.hypot(k.x-a.x,k.y-a.y);if(d<bd){bd=d;b=k}}
+   if(b)pa(i,b);else{let n=0;while(KN.some(k=>k.n===n))n++;b={n,kind:a.kind||'skel',o:a.o};KN.push(b);pa(i,b);b.neu=true}});return R};
+ // Malachars Knechte (helden3d_k.js): a wie in V.al, id = fester Schluessel je Knecht. Rueckgabe: Hoehe oder 0 = bitte Bildtafel
+ A.ally=function(a,id,x,y,z,w,tc){const kd=a.kind||'skel';if(OFF||!A.NEU[kd]||bad.has(kd))return 0;
+  try{const K=ALLY[kd],st=a.act==='rise',ti=a.act==='die',o=typeof Wv!=='undefined'&&Wv&&Wv.P&&Wv.P[a.o],al=ti?klemm01(1-(a.at-16)/14):1,q=pool.get('k'+id);if(q&&q.n3&&st&&q.n3.act!=='steigt')q.n3=null;if(al<=0)return 1;
+   return fig('k'+id,{h:{ci:kd,act:ti?'ko':a.act==='light'?'light':a.act==='walk'?'walk':'idle',steigt:st,at:a.at,mv:a.act==='light'?{s:14,a:3,r:13}:null,team:o?o.team:-9,slot:a.o,down:ti},key:kd,C:K.C,x,y,z,a:w,k:K.k,al,flash:false,ring:st||ti?null:tc||null,sil:null,rand:null,du:KLAR3.duenn(o||a)}).top}catch(e){bad.add(kd);console.error('3D-Knecht '+kd+' faellt auf die Bildtafel zurueck',e);return 0}};
+ const klemm01=v=>v<0?0:v>1?1:v;
  A.release=function(){if(!T)return;if(typeof FX3!=='undefined')FX3.release();for(const s of pool.values())if(s.neuM)for(const m of s.neuM)m.dispose();for(const s of pool.values()){sc.remove(s.mesh,s.sil,s.rnd3,s.kon,s.ring);for(const k in s.ex)sc.remove(s.ex[k]);s.sk.dispose();for(const m of[s.mat,s.matT,s.silM,s.randM,s.konM,s.ringM])m.dispose()}pool.clear();for(const g of geos.values())g.dispose();geos.clear();
   if(sh){for(const k in sh)sh[k].dispose();sh=null}};
  A.zustand=id=>{const s=pool.get("h"+id);return s&&s.n3||null};

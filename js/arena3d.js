@@ -410,7 +410,7 @@ const A3D=(()=>{
    if(it&&al===1&&AA.zeichen(p)){add('proj',p,21,21,13,13,()=>AA.amBoden(p),{flat:true});add('proj',p,16,16,24,8,()=>AA.amHeld(p))}
    if(it&&al===1&&KFZ.an(p)){add('proj',p,24,24,15,15,()=>KFZ.boden(p),{flat:true});add('proj',p,44,44,74,12,()=>KFZ.hoch(p))}
    if(it&&al===1&&PASSIV.an(p)){add('proj',p,26,26,15,15,()=>PASSIV.boden(p),{flat:true});add('proj',p,60,60,74,12,()=>PASSIV.hoch(p))}}
-  let ai=0;for(const a of V.al){const key='a'+(a.id!=null?a.id:a.kind+(a.o??'')+'_'+ai++);a.kind==='comp'?add('al',a,28,28,46,8,faced(key,a,drawComp)):add('al',a,a.kind==='giant'?44:32,a.kind==='giant'?44:32,a.kind==='giant'?92:66,10,faced(key,a,drawAlly))}
+  let ai=0;const kn=h3&&h3.knechte?h3.knechte(V.al):null;for(let i=0;i<V.al.length;i++){const a=V.al[i],kt=kn&&kn[i],key=kt?'k'+kt.n:'a'+(a.id!=null?a.id:a.kind+(a.o??'')+'_'+ai++);if(kt&&kt.neu)HDG.delete(key);const it=a.kind==='comp'?add('al',a,28,28,46,8,faced(key,a,drawComp)):add('al',a,a.kind==='giant'?44:32,a.kind==='giant'?44:32,a.kind==='giant'?92:66,10,faced(key,a,drawAlly));if(kt&&it&&h3.ally(a,kt.n,a.x,it.z,a.y*YS,head(key,a).a))it.fig=true}   // Malachars Knechte als echte 3D-Figuren
   for(const t of V.tw)add('tw',t,28,28,84,10,()=>{drawTowerHL(t);drawTower(t);drawTowerBlink(t)});
   for(const k of V.pk)add('pk',k,26,26,42,8,()=>drawPickup(k));
   if(KRI.an()){const q=KRI.mitte();add('proj',q,30,30,17,17,()=>KRI.boden(q),{flat:true});for(const k of V.kl||[])add('pk',{x:k.x,y:k.y},k.a<26?64:14,k.a<26?64:14,k.a<26?90:34,k.a<26?40:6,()=>KRI.liegt(k))}

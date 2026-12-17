@@ -115,7 +115,7 @@ const VORSCHAU=(()=>{
    try{
     for(const q of V.proj){if(q.dead||FX3.weg(q))continue;const B=q.t.startsWith('u_')?AU:AA.ist(q)?AA:null;if(!B){steh(q.x,q.y,()=>drawWProj(q));continue}const b=FX3.box(q,B.box(q)),e=B===AA&&AA.einschlag(q);if(e)flach(e.x,e.y,e.f);if(b.f)flach(q.x,q.y,()=>B.boden(q));if(b.h)steh(q.x,q.y,()=>drawWProj(q))}
     for(const q of V.P)if(!q.down&&AA.zeichen(q)){flach(q.x,q.y,()=>AA.amBoden(q));steh(q.x,q.y,()=>AA.amHeld(q))}
-    for(const a of V.al)steh(a.x,a.y,()=>drawAlly(a));
+    for(const a of V.al)if(!(s.k3&&s.k3.has(a)))steh(a.x,a.y,()=>drawAlly(a));   // k3: steht schon als 3D-Figur auf der Buehne
     for(const p of parts){let b=PB.get(p);if(!b)PB.set(p,b={x:p.x,g:p.gy<900?p.gy:anch(p.x,p.y,0)});const q=gr(b.x,b.g),z=Math.max(1,p.s*q.s);ctx.fillStyle=p.c;ctx.fillRect(q.x+(p.x-b.x)*q.s,q.y-(b.g-p.y)*q.s,z,z)}
     for(const q of s.puppen)if(q.stun>0)sterne(gr(q.x,q.y));
     arFX()}
