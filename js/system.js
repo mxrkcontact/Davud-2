@@ -63,7 +63,7 @@ function genCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=
 // Haengt eine Leitung nach, laesst sie Kampfbilder aus, statt sie anzustauen. Die Ereignisse daraus kommen mit dem naechsten Bild
 const STAU=96e3;
 function sendAll(o){for(const s in NET.conns){const c=NET.conns[s];if(!c||!c.open)continue;let m=o;
- if(o.t==='as'){if(c.dataChannel&&c.dataChannel.bufferedAmount>STAU){c.nach=(c.nach||[]).concat(o.e||[]).slice(-60);continue}if(c.nach){m={...o,e:c.nach.concat(o.e||[])};c.nach=null}}
+ if(o.t==='as'){if(c.dataChannel&&c.dataChannel.bufferedAmount>STAU){c.nach=(c.nach||[]).concat(o.e||[]).slice(-60);continue}if(c.nach){m={...o,e:c.nach.concat(o.e||[])};c.nach=null}if(NET.knapp)m=NET.knapp(m,+s)}   // knapp: im SHOWDOWN nur, was dieser Gast gerade sieht
  try{c.send(m)}catch(e){}}}
 function sendHost(o){const c=NET.host;if(c&&c.open)try{c.send(o)}catch(e){}else if(c&&o.t!=='in'){(NET.q||(NET.q=[])).push(o)}}
 function netReset(){try{for(const s in NET.conns)NET.conns[s].close()}catch(e){}try{NET.host&&NET.host.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}

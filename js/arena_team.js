@@ -11,11 +11,12 @@ const AT=(()=>{
   [1.06,1.06,1.06]/*Ulric*/, [.8,.8,1.175]/*Malachar*/, [1.28,1.28]/*Lyra*/, [1.02,1.02,1.03]/*Seraphine*/,
   [1.02,1.02,1.09]/*Voltar*/, [1.11,1.11,1.03]/*Sylva*/, [1.28,1.28,1.01]/*Zephira*/, [.8,.8]/*Ogruk*/];
  const z3=ci=>Wv&&Wv.v3&&HB[ci][2]||1;
- const r0=recalcHP;recalcHP=function(p){if(!Wv||!Wv.arena)return r0(p);const n=Math.round(p.base*p.st.hp*(1+LV.hp*(p.lvl-1)));p.hp+=n-p.maxhp;p.maxhp=n};
+ const r0=recalcHP;recalcHP=function(p){if(!Wv||!Wv.arena)return r0(p);const n=Math.round(p.base*p.st.hp*(1+LV.hp*(p.lvl-1))*AT.kw(p));p.hp+=n-p.maxhp;p.maxhp=n};
  const l0=levelUp;levelUp=function(p){if(!Wv||!Wv.arena)return l0(p);const h=p.hp/p.maxhp;l0(p);if(!p.down)p.hp=Math.min(p.maxhp,p.maxhp*(h+LV.heil))};
- return{LV,HB,hpf:ci=>HB[ci][1]*z3(ci),dmf:ci=>HB[ci][0]*z3(ci)}})();
+ return{LV,HB,kw:p=>1+.1*(p.kw|0),hpf:ci=>HB[ci][1]*z3(ci),dmf:ci=>HB[ci][0]*z3(ci)}})();
 // Schadens-Faktor eines Helden im 3 gegen 3: Level und Ausgleich
-const arKraft=p=>(1+AT.LV.dmg*((p.lvl||1)-1))*(p.ci!=null?AT.dmf(p.ci):1);
+// p.kw = aufgesammelte Upgrades im SHOWDOWN: je 10 Prozent mehr Schaden und mehr Leben
+const arKraft=p=>(1+AT.LV.dmg*((p.lvl||1)-1))*AT.kw(p)*(p.ci!=null?AT.dmf(p.ci):1);
 
 // ---------------------------------------------------------- BOTS ALS TEAM (2D: botIn in arena.js, 3D: H3.bot in arena_hoehen.js)
 // wert: Zielwahl, hilf: Verletzten beistehen, prinz: Wege im Prinzessin-Modus, weg: Rueckzug und Sammeln. Schlagen und Ausweichen: arena_bots.js

@@ -315,7 +315,7 @@ const A3D=(()=>{
   yield;
   // Boden-Zeichen: Basen, FFA-Startpunkte, Heimplaetze der Prinzessinnen, Ei-Plaetze
   if(V.am!=='ffa')M.base.forEach((b,t)=>{const c=colL(TCOL[t]);ring(D,b.x,b.y,0,56,c,.1,36);ring(D,b.x,b.y,54.4,56,c,.5,36)});
-  else M.ffa.forEach(([x,y],i)=>{const c=colL(FFAC[i]);ring(D,x,y,16.5,18.5,c,.9,24);ring(D,x,y,0,16.5,c,.12,24)});
+  else M.ffa.forEach(([x,y])=>{const c=colL('#cfe0e8');ring(D,x,y,16.5,18.5,c,.9,24);ring(D,x,y,0,16.5,c,.12,24)});
   if(V.am==='ctp')M.prin.forEach(([x,y])=>{const c=colL('#ffb0d8');ring(D,x,y,0,14,c,.14,20);ring(D,x,y,13,14.6,c,.9,20)});
   if(REGEL.ei)for(const[x,y]of M.eggs){const c=colL('#b060ff');ring(D,x,y,0,15,c,.14,24);ring(D,x,y,15,17,c,.85,24);ring(D,x,y,22,22.8,TR,.6,24)}
   if(q&&!KBILD.eigen(K3D.idx(M.w/2+64,M.h/2))){ring(D,M.w/2,M.h/2,64,66,TR,.4,40);ring(D,M.w/2,M.h/2,70,70.8,TR,.3,40)}
@@ -347,8 +347,9 @@ const A3D=(()=>{
   for(const b of V.bar||[])if(b.hp>0){const g=hg(b.x,b.y),z=b.y*YS,fl=b.flash>0,c=fl?WH:colL('#7a4426'),m=colL('#2c2c34'),w=colL('#d03018');
    prism(B,b.x,z,g,g+20,8,7.2,8,mul(c,.8),c,.39,mul(c,.7));prism(B,b.x,z,g+3,g+5.5,8.7,8.6,8,m,m,.39);prism(B,b.x,z,g+14,g+16.5,8.3,8.2,8,m,m,.39);prism(B,b.x,z,g+8,g+11.5,8.6,8.5,8,w,w,.39);prism(B,b.x,z,g+20,g+20.8,3,2.6,6,colL('#ffb040'),colL('#ffb040'));blob(b.x+2,g,z+2,13)}
   const g=new T.Group(),lam=LOOK.stoff({satt:1.3}),mB=mesh(B,lam),mD=mesh(D,decM);koP=mK=mK||LOOK.kontur(B);koK=kk;if(mB){mB.castShadow=mB.receiveShadow=q>0;g.add(mB)}if(mK)g.add(mK);if(mD){mD.renderOrder=1;g.add(mD)}g.userData.mats=[lam];scene3.add(g);pgrp=g}
- function dyn(V,q,me){let s='';for(const c of V.cr){s+=c.hp>0?(c.hp<c.maxhp*.5?'b':'a')+(c.flash>0?'f':''):'0';if(c.flash>0)c.flash--}s+='|';
-  for(const w of V.wl||[]){const fr=w.hp/(w.maxhp||1);s+=LEBEN.weg(w)?'w':(w.hp<=0?0:fr>.66?3:fr>.33?2:1)+(w.flash>0?'f':'');if(w.flash>0)w.flash--}s+='|';
+ // Auf den grossen Karten (SHOWDOWN) zaehlt nur, was nah am Bild ist: ferne Kisten und Mauern behalten ihren letzten Stand (sw)
+ function dyn(V,q,me){let s='';const fern=V.am==='ffa'?c=>psig&&(Math.abs(c.x-fcx)>440||Math.abs(c.y-fcy)>380):()=>false;for(const c of V.cr){if(fern(c)&&c.sw){s+=c.sw;c.flash=0;continue}s+=c.sw=c.hp>0?(c.hp<c.maxhp*.5?'b':'a')+(c.flash>0?'f':''):'0';if(c.flash>0)c.flash--}s+='|';
+  for(const w of V.wl||[]){if(fern(w)&&w.sw){s+=w.sw;w.flash=0;continue}const fr=w.hp/(w.maxhp||1);s+=w.sw=LEBEN.weg(w)?'w':(w.hp<=0?0:fr>.66?3:fr>.33?2:1)+(w.flash>0?'f':'');if(w.flash>0)w.flash--}s+='|';
   for(const b of V.bar||[]){s+=b.hp>0?(b.flash>0?'1f':'1'):'0';if(b.flash>0)b.flash--}
   if(s!==psig){psig=s;buildProps(V,q)}
   if(wgrp&&wgrp.userData.bu)BUSCH.licht(wgrp.userData.bu,me);
@@ -401,7 +402,7 @@ const A3D=(()=>{
     add('proj',p,c[0],c[1],c[2],c[3],()=>drawWProj(p),{flat:true})}
    else{const c=t==='slam'?[82,82,100,22]:t==='zbolt'&&p.r>0?[44,44,50,14]:PC[t]||[24,24,44,8];add('proj',p,c[0],c[1],c[2],c[3],()=>{const vx=p.vx,vy=p.vy,fv=vw!==0&&typeof vy==='number'&&typeof vx==='number',o=p.o;if(fv){const q=K3D.toView(vw,vx,vy*YS);p.vx=q[0];p.vy=q[1]*.8}if(t==='hook')p.o=-1;try{drawWProj(p)}finally{if(fv){p.vx=vx;p.vy=vy}if(t==='hook')p.o=o}})}}
   const zm=STEUER.marke();
-  for(const p of V.P)if(p&&!p.gone){const C=lookC(p.ci,p.evo),sc=(C.scale||1)*AH.BILD,hw=34+24*sc+(C.wings?14:0),fr=!!me&&(p===me||(V.am!=='ffa'&&p.team===me.team)),al=p.invis>0?(fr?.5:.15):BUSCH.halb(p)?.5:1;
+  for(const p of V.P)if(p&&!p.gone&&!arWeg(p)){const C=lookC(p.ci,p.evo),sc=(C.scale||1)*AH.BILD,hw=34+24*sc+(C.wings?14:0),fr=!!me&&(p===me||(V.am!=='ffa'&&p.team===me.team)),al=p.invis>0?(fr?.5:.15):BUSCH.halb(p)?.5:1;
    const it=add('hero',p,hw,hw,26+62*sc,18,faced('h'+p.slot,p,drawWPlayer),{al,fr,sil:al<.3?null:hexRGB(arCol(p)),hh:50*(C.scale||1)*AH.BILD})
    if(h3&&it){const t=h3.hero(p,p.x,it.z-LEBEN.tief(p),p.y*YS,head('h'+p.slot,p).a,al,arCol(p),AH.BILD);if(t){it.fig=true;it.hh=t*CP+2}}
    if(it&&al===1&&MITTE.an(p)){add('proj',p,20,20,12,12,()=>MITTE.ring(p),{flat:true});add('proj',p,22,22,48,4,()=>MITTE.pfeile(p))}
@@ -471,13 +472,14 @@ const A3D=(()=>{
    // Aura der 3D-Figuren (bei Tafeln steckt sie in der Zeichnung)
    for(const it of L)if(it.fig&&it.k==='hero'&&!it.e.down&&vis(it.e,'aura')>0){const S=it.S;ctx.save();ctx.translate(S.x,S.y);ctx.scale(S.s,S.s);ctx.translate(-it.x,-it.y);drawAura(it.e);ctx.restore()}
    for(const it of L)if(it.k==='waechter'&&it.e.da===1&&it.S.s){ctx.save();ctx.globalAlpha=it.al;WAECHTER.leiste(it.e,it.S.x,it.S.y-102*it.S.s);ctx.restore()}
+   if(V.am==='ffa')SHOWDOWN.kisten((x,y)=>ts(x,y,hg(x,y)));
    // Namen und segmentierte Lebensbalken ueber allen Koepfen, der eigene hervorgehoben
    const HL=L.filter(it=>it.k==='hero'),NK=it=>clamp(it.S.s,.8,1.25),NT=it=>it.S.y-(it.e.down?24:it.hh+12)*it.S.s;ANZ.F3.length=0;for(const it of HL)if(!it.e.down)ANZ.F3.push([it.S.x,it.S.y,12*it.S.s,it.hh*it.S.s]);
-   const NP=ANZ.ordne(HL.map(it=>({id:it.e.slot,x:it.S.x,y:NT(it)+6*NK(it),w:42*NK(it),h:(it.e===me?20:it.e.kr>0?24:9)*NK(it),me:it.e===me})));
+   const NP=ANZ.ordne(HL.map(it=>({id:it.e.slot,x:it.S.x,y:NT(it)+6*NK(it),w:42*NK(it),h:(V.am==='ffa'?it.e===me?30:21:it.e===me?20:it.e.kr>0?24:9)*NK(it),me:it.e===me})));
    for(const it of HL){const p=it.e,S=it.S,mine=p===me,c=arCol(p),k=NK(it),np=NP[p.slot],top=NT(it)+np.d;
     ctx.save();ctx.globalAlpha=it.al*(p.down?.6:1)*np.a;ctx.translate(S.x,top);ctx.scale(k,k);
     if(!p.down)hpBar(0,0,mine?36:28,mine?5:4,p,mine&&p.hp/p.maxhp<=.35?'#e03040':c,mine);if(mine&&!p.down)STEUER.striche(0,7.4,36,p,2.8);
-    if(p.kr>0)KRI.kopf(p,0,mine?-18:-9);SPIEL.kopf(p,0,mine?-18:-9);
+    if(p.kr>0)KRI.kopf(p,0,mine?-18:-9);SPIEL.kopf(p,0,mine?-20:-11);
     if(p.sr>=3&&!p.down)AU.schild(AU.dx(p),-7,p.sr);if(MITTE.an(p))MITTE.zeichen(-AU.dx(p),-8);
     if(mine&&!p.down)txt(String(Math.ceil(Math.max(0,p.hp))),0,-9,6,p.hp/p.maxhp<=.35?'#ff9a8a':'#ffffff','center','#02101c');
     ctx.restore()}}
@@ -561,7 +563,7 @@ const A3D=(()=>{
 
  // ---------------------------------------------------------- EINHAENGEN: drawArena von aussen umwickeln
  const draw2D=drawArena;
- drawArena=function(){const V=Wv;if(!V||!V.v3){if(A.on||ld)release();return draw2D()}
+ drawArena=function(){const V=Wv;if(!V||!V.v3||V.flach){if(A.on||ld)release();return draw2D()}
   if(st===0)A.preload();if(spaet&&V.phase==='intro'&&V.pt<5){spaet=false;st=2;A.ok=true}
   if(st===-1||verl){if(A.on||ld)release();return draw2D()}   // ohne WebGL still im 2D-Bild weiter
   try{
@@ -576,7 +578,7 @@ const A3D=(()=>{
    drawLade3D(V,ld.u,grundriss(V),ACC[clamp(V.world|0,0,3)])}
   catch(e){console.error('3D-Darstellung abgebrochen',e);st=-1;A.ok=false;try{kill()}catch(e2){}return draw2D()}};
  // Ohne Netz wartet das Intro, solange nur das Ladebild zu sehen ist. Danach bleiben noch 1,5 Sekunden bis zum Kampf.
- const step0=stepArena;stepArena=function(){const V=Wv,h=V.v3&&V.phase==='intro'&&NET.role==='none'&&st!==-1&&!A.on&&!A.lost;step0();if(h&&Wv===V&&V.phase==='intro'&&V.pt>40)V.pt=40};
+ const step0=stepArena;stepArena=function(){const V=Wv,h=V.v3&&!V.flach&&V.phase==='intro'&&NET.role==='none'&&st!==-1&&!A.on&&!A.lost;step0();if(h&&Wv===V&&V.phase==='intro'&&V.pt>40)V.pt=40};
  return A})();
 
 // ---------------------------------------------------------- TESTHILFE (nur mit ?v3test=0..3)

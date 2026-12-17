@@ -28,7 +28,7 @@ function canStart(){const pr=PLAETZE.filter(s=>sel.present[s]);if(sel.gm==='duel
 function arCfg(){const hum=PLAETZE.map(s=>!!sel.present[s]),c=[],tm=[],cnt=[0,0],ffa=AMODES[sel.am].k==='ffa';
  for(let s=0;s<6;s++)if(hum[s]){c[s]=sel.c[s];tm[s]=ffa?s:cnt[sel.tm[s]]>2?1-sel.tm[s]:sel.tm[s];if(!ffa)cnt[tm[s]]++}
  const used=new Set(c.filter(v=>v!=null));
- for(let s=0;s<6;s++){if(hum[s])continue;const free=CHARS.map((_,i)=>i).filter(i=>!used.has(i)),ci=free.length?free[Math.random()*free.length|0]:Math.random()*NCH()|0;used.add(ci);c[s]=ci;
+ for(let s=0;s<arZahl(AMODES[sel.am].k);s++){if(hum[s])continue;if(used.size>=NCH())used.clear();const free=CHARS.map((_,i)=>i).filter(i=>!used.has(i)),ci=free.length?free[Math.random()*free.length|0]:Math.random()*NCH()|0;used.add(ci);c[s]=ci;
   if(ffa)tm[s]=s;else{const t=cnt[0]<=cnt[1]?0:1;tm[s]=t;cnt[t]++}}
  return{am:sel.am,...(sel.v3?{v3:true,mp:sel.world}:null),wd:sel.world,df:sel.diff,c,tm,hum,ev:c.map((_,s)=>hum[s]?AEVO.wahl(s):Math.random()*2|0)}}
 function doStart(){if(sel.rnd)sel.world=Math.random()*4|0;   // ZUFALL: nur wer startet wuerfelt, alle bekommen dieselbe Karte

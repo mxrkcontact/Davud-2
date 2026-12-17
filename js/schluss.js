@@ -3,7 +3,7 @@
 // =====================================================================================
 const SCHLUSS=(()=>{
  const f2d=f=>H/2/(.2309*f),S={da:false};
- const welt=V=>V.v3?V.map3d|0:V.world|0;
+ const welt=V=>V.v3?(V.map3d|0)%4:V.world|0;
  // Kamera: f Bildpunkte je Laengeneinheit, der Boden liegt bei gy, die Mitte bei mx
  const kam=(f,gy,mx=W/2,pitch=.06)=>({d:f2d(f),hh:33,pitch,sx:mx,sy:gy-33*f,x:0});
  const blick=(ci,x,f)=>B3D.blick(ci)+Math.atan(x/f2d(f));
@@ -12,7 +12,7 @@ const SCHLUSS=(()=>{
 
  // ---------------------------------------------------------- 3 GEGEN 3
  let T0=-1,TV=null;
- function helden(V,f){const L=V.P.filter(p=>p&&!p.gone),un=V.win===-2,ffa=V.am==='ffa',rang=(a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a),sieger=p=>un||(ffa?p.slot===V.win:p.team===V.win),A=L.filter(sieger).sort(rang),B=L.filter(p=>!sieger(p)).sort(rang),e=CW/2/f-26,t=tick-T0;
+ function helden(V,f){const L=V.P.filter(p=>p&&!p.gone),un=V.win===-2,ffa=V.am==='ffa',rang=(a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a),sieger=p=>un||(ffa?p.slot===V.win:p.team===V.win),A=L.filter(sieger).sort(rang),B=L.filter(p=>!sieger(p)).sort(ffa?(a,b)=>a.pl-b.pl:rang).slice(0,ffa?6:9),e=CW/2/f-26,t=tick-T0;
   const h=(p,x,z,art)=>({id:'s'+p.slot,ci:p.ci,evo:p.evo&&p.evo.some(v=>v>=0)?p.evo:null,x,z,a:blick(p.ci,x,f),art,ring:arCol(p)});
   if(un)return A.map((p,i)=>h(p,(i-(A.length-1)/2)*Math.min(48,2*e/Math.max(1,A.length-1)),i%2?-16:0));
   return[...A.map((p,i)=>h(p,[0,-44,44][i]||0,i?-12:4,'sieg')),...B.map((p,i)=>{const s=i%2?1:-1,k=i>>1;return h(p,s*(e-k*34),-16-k*30,'verloren')})].map((q,i)=>Object.assign(q,{y:Math.max(0,1-(t-i*3)/12)**2*(i<A.length?40:0)}))}

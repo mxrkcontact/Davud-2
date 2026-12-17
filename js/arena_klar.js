@@ -5,7 +5,7 @@ const KLAR3=(()=>{
  const ZEIT=46,DA=200;                                                       // Bilder, die eine Zahl steht; Bilder, die eine Zeile der K.o.-Liste steht
  const ROT='#ff6a5a',WEISS='#ffffff',GOLD='#ffd040';
  // Meldungen, die bleiben: was man zum Spielen wissen muss. Alles andere zeigt schon das Bild (Ring, Funken, Figur)
- const BLEIBT=/^(KEIN ZIEL|NICHT AUF|PUNKT FUER|MOERSER|BOGENTURM|PHOENIX)/;
+ const BLEIBT=/^(KEIN ZIEL|NICHT AUF|PUNKT FUER|MOERSER|BOGENTURM|PHOENIX|LEVEL \d)/;
  function ziel(x,y){let b=null,bd=44;for(const p of Wv.P)if(p&&!p.gone){const d=Math.abs(p.x-x)+Math.abs(p.y-46-y)*.8;if(d<bd){bd=d;b=p}}return b}
  // Schaden an Gegnern weiss, am eigenen Helden rot; Treffer an Mitspielern zeigt ihr Balken
  function zahl(e,n,hart){const p=ziel(e.x,e.y),ich=mySlot(),me=Wv.P[ich];if(!p)return;if(p!==me&&me&&p.team===me.team)return;
