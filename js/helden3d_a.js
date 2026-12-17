@@ -100,11 +100,10 @@
   const st=C.wg?Q.mixh('#86817a',C.wg,.16):'#86817a';G(.1);kug(0,25.4,0,9.6,7.2,6.8,st,{e:.34,n:12,m:6});G(.3);for(const s of[-1,1])orte([s*7.2,25.4,0],XY,()=>dreh([[-1.7,7.9,7.5],[1.7,7.9,7.5]],{c:'#5a5e68',n:12,e:.4}));G(.6);orte([0,25.4,0],XY,()=>dreh([[-1.5,7.6,7.2],[1.5,7.6,7.2]],{c:kup,n:12,e:.4,auf:1}));dreh([[32.4,2.6],[33.6,2.2],[37.6,.1]],{c:hell,n:6});
   G(2);for(const s of[-1,1])for(const x of[-3.9,3.9])rohr([[x-1.2,22.6,s*7],[x+.7,25,s*7.2],[x-.7,26,s*7.2],[x+1.2,28.6,s*7]],.62,g0,4)};
  W.neu(1);
- // ============================================================ 2 VORGATH: Hornfuerst. Breite nackte Brust, schmale Huefte, Tierschaedel mit Riesenhoernern, Doppelaxt
- D[2]={hh:13.4,ta:2.6,ha:12.6,kh:17,sh:[9.6,9.4],bm:6.4,oa:7.8,ua:8.2,hw:3.6,os:6.8,us:6.9,kn:2.4,ro:5.2,kl:31,wirf:30,schritt:.0165,zwei:-9.5,
-  tuch:{x:-5.2,y:10.8,b:7,w:.7,l:3.9,d:5.6},zier:{kr:[10.6,6.6,6.2],hs:21,au:[7.4,5.8,2.6],fl:[-1,11],ho:[-2,9,4.4],st:[-3.8,5],pe:0,rue:[-6,8,3]},
-  art:(p,art,S)=>{if(p.down||p.act==='ko')return;if(p.spin>0)return'wirbel';return D[2].lt(p,art,S)},lt:landet(12),
-  zusatz(c){pendel(c,'zo',c.we(add(c.ko,ap(c.Mk,[5.6,.6,0]))),ZUS,2,4.2,{d:.88,weg:c.lieg?null:vorn(c,8.4)})}};
+ // ============================================================ 2 VORGATH: Minotaurus. Stierkopf mit Riesenhoernern und Nasenring, Maehne, breite Brust, Hufe, Doppelaxt
+ D[2]={kk:.95,hh:13.4,ta:2.6,ha:12.8,kh:17,busch:[[-3,12,0],[-8.4,12.4,0],[-12.6,8,0],[-14.4,1.6,0]],sh:[9.6,9.4],bm:6.4,oa:7.8,ua:8.2,hw:3.6,os:6.8,us:6.9,kn:2.4,ro:5.2,kl:31,wirf:30,schritt:.0165,zwei:-9.5,
+  tuch:{x:-5.2,y:10.8,b:7,w:.7,l:3.9,d:5.6},zier:{kr:[11.6,5.6,5.2],hs:22,au:[5,7.2,3.1],fl:[-1,12.4],ho:[-2.6,11,3],st:[-3.8,5],pe:0,rue:[-6,8,3]},
+  art:(p,art,S)=>{if(p.down||p.act==='ko')return;if(p.spin>0)return'wirbel';return D[2].lt(p,art,S)},lt:landet(12)};
  {const m=satz({H:[.4,-1.4,0],y:[-.34,.08,0],c:[-.2,.02,0],n:[0,.02,0],R:[7.4,-3.4,8.6],L:[6,-8,-3],W:[.1,.8,.6],E:[.95,0,-.3],N:[.4,.1,-1],A:[-5.4,0,5.6,.05],B:[5,0,-4.8,0],s:[1,0,0]}),I=m({}),
    BR=m({H:[.6,-2.6,0],y:[0,-.04,0],c:[0,-.34,0],n:[0,-.42,0],R:[1,-2,16],L:[1,-2,-16.4],W:[.25,.45,.8],E:[1,0,0],A:[-2,0,7.4,0],B:[2,0,-7.4,0],s:[1.03,0,0]}),
    C1=m({H:[-1.4,-3.4,1],y:[-1.05,.14,.05],c:[-.85,.08,.1],n:[.6,0,0],R:[3,-1,11],L:[4,-4,4],W:[-.55,.3,.78],E:[.6,0,.8],A:[-7,0,6,0],B:[5,0,-5.4,0],s:[.9,0,0]}),
@@ -138,7 +137,7 @@
    if(art==='sieg'){const t=w.tk-S.t0,a=(t-10)*.3;Z=spur([[0,I],[9,S1,auf],[16,S2,auf]],t).slice();if(t>10){Z[O.W]=cos(a);Z[O.W+1]=.1;Z[O.W+2]=sin(a);Z[O.R]+=1.6*cos(a);Z[O.R+2]+=1.6*sin(a);Z[O.H+2]-=1.2*sin(a);Z[O.H]-=1.2*cos(a);Z[O.c+2]+=.06*sin(a);Z[O.L+1]+=1.4*sin(t*.3)}return Z}   // die Axt kreist ueber dem Kopf
    if(art==='verloren'){const t=w.tk-S.t0,u=(t-20)%34;Z=spur([[0,I],[16,VE,ab]],t);return t>20?mi(Z,VF,u<6?ab(u/6):1-weich(klemm((u-6)/20,0,1))):Z}   // schlaegt mit der Faust auf den Boden
    return I}}
- FIG[2]=C=>{const haut=Q.mixh(C.skin||'#a8826a','#e08a52',.6),haut2=ton(haut,.72),hell=ton(haut,1.28),pelz='#4a3224',pelz2='#6d4c34',led='#3a2418',led2='#57371f',kn='#eee2c0',kn2='#c9b88e',eis='#565a66',stahl='#c9d2de',kf=C.acc,glut=C.wg||'#ff3a20',g0=farb(Q.col(glut),1.3),cape=C.cape||'#3b2a1e';
+ FIG[2]=C=>{const fell='#7a4526',haut=ton(fell,1.7),haut2=ton(fell,1.3),hell=ton(fell,1.85),pelz='#4a3224',pelz2='#6d4c34',led='#3a2418',led2='#57371f',kn='#eee2c0',kn2='#c9b88e',eis='#565a66',stahl='#c9d2de',kf=C.acc,glut=C.wg||'#ff3a20',g0=farb(Q.col(glut),1.3),cape=C.cape||'#3b2a1e';
   // Huefte: Fellschurz, Guertel mit Schaedel, Stoffbahn in der Kriegsfarbe
   K(HIP);G(0);dreh([[-3.6,4.6,5.8],[0,4.9,5.8],[3,4.7,5.5]],{c:led,n:9,e:.9});dreh([[-5.4,6.2,7.4],[-2.6,5.9,7],[.4,5,6]],{c:pelz2,n:9,auf:1,sh:[.7,1.1]});for(let i=0;i<9;i++){const a=.55+i/8*5.17;orte([cos(a)*5.9,-4.6,sin(a)*7],rot(-a,0,0),()=>dreh([[-3.2,.1,.1,.6],[-1,1.1,1.6,.2],[1,.9,1.3]],{c:i%2?pelz:pelz2,n:5,auf:1,sh:[.8,1.1]}))}
   dreh([[-.4,5.4,6.4],[2.2,5.3,6.2]],{c:led2,n:10,auf:1});tot(kn,5.4,.9,0,2.3);
@@ -155,14 +154,17 @@
    K(f);G(0);kug(0,.2,0,3.9,3.7,3.9,haut2,{n:8,m:4});dreh([[2.4,3.8],[3,4.1],[6.8,3.4]],{c:led2,n:8,auf:1});for(const y of[3,6])dreh([[y,4.25-(y-3)*.16],[y+.9,4.2-(y-3)*.16]],{c:led,n:10,auf:1});G(.2);for(const t of[0,2.1,4.2])rohr([[cos(t)*3.4,4.8,sin(t)*3.4],[cos(t)*6.2,4.2,sin(t)*6.2]],[1,.08],kn,5);
    K(h);G(0);kug(0,0,0,3.9,3.6,3.8,haut,{n:9,m:5,e:.78})}
   // Beine: Lederhose, Fellstiefel
-  for(const[t,s,f]of BE){K(t);G(0);dreh([[-1.4,3.9],[2,4.4],[6.8,3.5]],{c:C.leg,n:10});K(s);G(0);kug(.5,-.2,0,3.2,2.8,3.2,led2,{n:8,m:4});dreh([[.2,3],[5,3.4]],{c:C.leg,n:6,auf:1});dreh([[1.4,4.9],[3.2,4.5],[7,3.6]],{c:pelz2,n:10,sh:[1.1,.8]});for(const y of[3.8,5.8])dreh([[y,4.5-(y-3.8)*.2],[y+.8,4.5-(y-3.8)*.2]],{c:led,n:9,auf:1});stiefel(f,1.06,pelz,led)}
-  // Kopf: Gesicht im Dunkeln, darueber der Schaedel eines Hornviehs; Bart
-  K(HD);G(0);dreh([[-1,3.6,4],[1.6,5,5],[6,5.4,5.3],[9,4.4,4.6]],{c:'#1c1210',n:8});kug(3.4,1.6,0,3,2.8,4,'#7a2e16',{n:8,m:4});for(const s of[-1,1])kug(2.6,3.4,s*3.2,2.6,2.4,1.9,'#8a3a1c',{n:8,m:4});
-  G(.12);dreh([[5.8,6.2,5.5,.8],[8,6.8,6.3,.2],[10.8,6.2,6,-.4],[13,3.8,4,-1],[13.9,.6,.8,-1.2]],{c:kn,n:12,e:.9,sh:[.82,1.08]});kug(7.2,5.8,0,3.6,2.1,2.9,kn,{n:8,m:4,e:.85});G(0);for(const s of[-1,1])kug(10.3,6.1,s*.95,.6,.7,.5,'#1a1210',{n:5,m:3});G(.12);for(const s of[-1,1]){rohr([[9,4.4,s*2],[9.4,1.9,s*1.8]],[.95,.1],kn2,5);rohr([[6.8,4.2,s*3.2],[7,1.6,s*3.2]],[.95,.1],kn2,5);kug(4.6,8.6,s*3.7,2.2,1.3,2,kn,{n:8,m:4})}
-  G(0);for(const s of[-1,1])kug(6.3,6.9,s*3,1.5,1.35,1.5,'#120a0a',{n:7,m:4});G(2);for(const s of[-1,1])kug(7.5,6.85,s*3,.75,.85,.95,farb(Q.col(C.wg?glut:'#ff3a20'),1.5),{n:7,m:4});G(0);dreh([[9.6,7.1,6.5,.2],[10.9,6.6,6.3,-.2]],{c:kf,n:8,auf:1,a0:-.3,a1:.3,e:.9});
-  for(const s of[-1,1]){G(.3);rohr([[-.4,9.4,s*4],[-.8,10.6,s*8],[.2,12.6,s*11.6],[1.6,16.4,s*13.4],[3.6,20.6,s*12.4],[5,23,s*10]],[2.9,2.8,2.4,1.8,1,.08],kn2,8);G(0);for(const[y,z,r]of[[9.9,5.8,3.1],[11.2,9,2.95]])orte([-.6,y,s*z],[[1,0,0],[0,.36,s*.93],[0,-s*.93,.36]],()=>dreh([[-.6,r],[.6,r]],{c:'#7a5a38',n:8,auf:1}))}
-  // Bartzopf (zwei Glieder)
-  for(const[b,l,r]of[[ZUS,4.2,1.9],[ZUS+1,4.2,1.5]]){K(b);G(0);dreh([[-.6,r*.9],[l*.45,r*1.1],[l,r*.75]],{c:b===ZUS?'#8a3a1c':'#7a2e16',n:8});G(.8);dreh([[l-.7,r*.95],[l+.5,r*.95]],{c:b===ZUS?'#d9a640':kn,n:8})}
+  for(const[t,s,f]of BE){K(t);G(0);dreh([[-1.4,3.9],[2,4.4],[6.8,3.5]],{c:C.leg,n:10});K(s);G(0);kug(.5,-.2,0,3.2,2.8,3.2,led2,{n:8,m:4});dreh([[.2,3],[5,3.4]],{c:C.leg,n:6,auf:1});dreh([[1.4,4.9],[3.2,4.5],[7,3.6]],{c:pelz2,n:10,sh:[1.1,.8]});for(const y of[3.8,5.8])dreh([[y,4.5-(y-3.8)*.2],[y+.8,4.5-(y-3.8)*.2]],{c:led,n:9,auf:1});K(f);G(0);dreh([[2.6,3.4,3.4,0],[.6,3.6,3.5,.6]],{c:'#3a1e12',n:9});G(.25);for(const s of[-1,1])dreh([[-2.4,3.6,1.9,1.9,s*1.75],[.8,2.5,1.5,1,s*1.4]],{c:'#2a2220',n:8})}   // gespaltene Hufe
+  // Kopf: Stier. Schnauze mit Nasenring, Glutaugen unter schweren Brauen, Ohren, geschnuerte Riesenhoerner, Stirnlocke und Maehne
+  {const f1='#6b3a20',f2='#8f5530',fd='#3a1e12',schw='#1a0f0c',gl=farb(Q.col(glut),1.5),S2=[-1,1];
+   K(HD);G(0);kug(-.4,6.4,0,5.6,5.8,5.4,f1,{n:12,m:7,e:.9});kug(-.6,11,0,4.6,2.4,4.6,fd,{n:9,m:4});
+   orte([2.6,4.2,0],rot(0,.24,0),()=>{orte([0,0,0],XY,()=>dreh([[0,3.9,4.5],[3.4,3.3,3.6],[6,2.9,3.3],[7.6,2.2,2.8],[8.2,.8,1.2]],{c:f2,n:11,e:.85}));kug(7,.2,0,1.9,2.2,3.1,'#c49a78',{n:9,m:5,e:.85});for(const s of S2)kug(8.5,.7,s*1.5,.6,.75,.8,schw,{n:6,m:3});
+    G(1);rohr([0,1,2,3,4,5,6,7,8,9,10].map(i=>{const a=(-.5+i*.414)*.76;return[8.8+.5*sin(a),-.4-1.9*sin(a),cos(a)*1.9]}),.55,'#e0aa3c',6);G(0);dreh([[-3.3,2.2,2.6,4.6],[-2.2,2.8,2.9,4.4]],{c:schw,n:9})});
+   for(const s of S2){G(0);kug(3.9,7.3,s*3.2,1.1,1,1.6,schw,{n:7,m:4});G(2);orte([4.7,7.2,s*3.1],rot(0,0,s*-.35),()=>kug(0,0,0,.55,.55,1.05,gl,{n:7,m:3}));G(0);rohr([[5.4,7.6,s*1.2],[5,8.6,s*3],[3.2,9,s*5]],[1,1.25,.4],fd,6);
+    rohr([[-.6,7.6,s*5],[-1.2,7.2,s*8],[-.8,5.8,s*10.6]],[1.5,1.7,.1],f2,6);G(.3);rohr([[-.6,10,s*4],[-1,11,s*8.6],[1,12,s*12.6],[4,15.4,s*14.2],[7,19.6,s*12.4]],[2.9,2.8,2.2,1.4,.06],kn,9);G(0);for(const[y,z]of[[10.3,6],[11,8.8]])orte([-.8,y,s*z],[[1,0,0],[0,.2,s*.98],[0,-s*.98,.2]],()=>dreh([[-.6,3.1],[.6,3.05]],{c:'#7a5a38',n:9,auf:1}));
+    rohr([[4.6,5.8,s*4.2],[6.8,4.6,s*4],[8.6,3.6,s*3.5]],[.1,.5,.1],kf,4)}
+   for(const[z,l]of[[-1.8,4.2],[0,5.6],[1.8,4.2]])rohr([[2,12.4,z],[5,11.2,z],[6.2,11.4-l,z*.7]],[1.4,1.3,.06],fd,6);
+   W.strang(fd,'#8e2418',[2.6,4.6],v=>(.8+.5*sin(v*2.9))*(v>.93?.12:1),{welle:.16})}
   // Doppelaxt: zwei breite Mondklingen, Knochenschaedel in der Mitte, Runen
   K(WPN);G(0);dreh([[-15,1.35],[30,1.5]],{c:led2,n:7});for(const y of[-12,-9.6,-7.2,-1.4,1])dreh([[y,1.9],[y+1.3,1.9]],{c:led,n:7,auf:1});G(.2);kug(0,-16.4,0,2.1,1.9,2.1,kn,{n:8,m:4});rohr([[0,30,0],[0,37.5,0]],[2,.08],kn2,6);
   const bl=C.wg?Q.mixh('#6a7080',C.wg,.2):'#6a7080';for(const s of[-1,1]){const L=[],n=W.fein<1?6:8;for(let i=0;i<=n;i++){const t=i/n*2-1,a=Math.abs(t);L.push([s*(1+8*Math.pow(a,2.2)),24+t*(4.6+7*a),s*(12.4-4*t*t),24+t*12,1.6*(1-.75*a*a)])}G(.8);klinge(L,bl,stahl,.66);G(2);for(const z of[-1,1])rohr([[s*4.4,20,z*1.15],[s*5.8,24,z*1.25],[s*4.4,28,z*1.15]],[.3,.8,.3],g0,4)}

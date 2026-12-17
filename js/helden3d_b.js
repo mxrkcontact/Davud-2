@@ -533,5 +533,5 @@ const H3B=(()=>{
   an(WPN,.8);klinge([[9.4,6.4,8.2,.1],[12,3.4,10.2,1],[15.6,1.2,11.2,1.5],[19.4,1,11.5,1.6],[23.2,1.2,11.2,1.5],[26.8,3.4,10.2,1],[29.4,6.4,8.2,.06]],kno2,'#fffaf0',{m:.6});klinge([[14,-3.2,-5,.1],[16.4,-1.2,-6.8,1.1],[19.4,-1,-7.4,1.3],[22.4,-1.2,-6.8,1.1],[24.8,-3.2,-5,.06]],kno2,'#fffaf0',{m:.6});an(WPN,1);rohr([[0,22.6,0],[0,30.4,0]],[1.9,.05],kno,6);an(WPN,2);for(const s of SEI)kug(3.6,19.4,s*1.5,1.5,1.5,.5,glut,{n:8,m:4});
   zier(C,{k:13,r:7.6,s:[9,10.6]})};
  W.neu(11);
- Object.assign(W,{kopf,blick,band,fleck,hart,kappe});   // Gesichter, die auch Morvak (helden3d_neu.js) und Teil A brauchen: erst beim Bauen benutzt
+ Object.assign(W,{kopf,blick,band,fleck,hart,kappe,strang});   // Gesichter, die auch Morvak (helden3d_neu.js) und Teil A brauchen: erst beim Bauen benutzt
  return{bew,satz,AUG,griff}})();
