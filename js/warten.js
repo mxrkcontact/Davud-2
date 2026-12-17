@@ -64,16 +64,20 @@ function drawAufmarsch(){const gy=230,S=lobbySlots(),solo=S.length===1,voll=S.ev
  const b=solo?CHARS[sel.c[0]].short:voll?'GLEICH GEHT ES LOS':'DIE CPU WAEHLT';ST.gross(b,W/2,66,16,solo?'#fff6d8':ST.F.gold);if(voll)ST.balken(W/2-90,88,180,5,sel.st/70,'#ffc93a');if(solo)txt('GLEICH GEHT ES LOS',W/2,98,8,'#ffe9a0','center');
  if(!solo){ST.gross('VS',W/2,146,24);S.forEach(s=>{const X=s?W/2+104:W/2-104;ST.marke(slotLabel(s)+' - '+CHARS[sel.c[s]].short,X,98,{al:'center',c:'#ffffff',rand:PCOL[s]})})}}
 
-// ---------------------------------------------------------- 3D-LADEBILD: u = Fortschritt 0..1, G = Grundriss-Canvas, acc = Akzentfarbe der Welt
-// Bleibt leicht: ein fertiges Bild, zwei Figuren, wenige Flaechen. Nebenher wird die 3D-Welt gebaut.
+// ---------------------------------------------------------- KARTENFOTOS: echte Bilder aus dem Spiel (karten/<id>.webp, hohe Grafik, herausgezoomt). Fuer Ladebild und Wartelobby
+// da(nr) = fertig geladenes Bild oder null, mal = fuellt ein Feld (z = wie nah heran), waehrend des Ladens bleibt das Feld dunkel
+const KFOTO=(()=>{const L=new Map();
+ function da(nr){const m=K3D.MAPS[nr|0];if(!m||typeof Image==='undefined')return null;let b=L.get(m.id);if(!b){b=new Image();L.set(m.id,b);b.src='karten/'+m.id+'.webp'}return b.complete&&b.naturalWidth?b:null}
+ function mal(nr,x,y,w,h,z=1,px=.5){const b=da(nr);if(!b)return false;const f=Math.min(b.naturalWidth/w,b.naturalHeight/h)/z,bw=w*f,bh=h*f;ctx.imageSmoothingEnabled=true;ctx.drawImage(b,(b.naturalWidth-bw)*px,(b.naturalHeight-bh)/2,bw,bh,x,y,w,h);return true}
+ return{da,mal}})();
+
+// ---------------------------------------------------------- 3D-LADEBILD: u = Fortschritt 0..1, acc = Akzentfarbe der Welt. Das Kartenfoto fuellt das ganze Bild und zieht langsam vorbei
+// Bleibt leicht: ein fertiges Bild, wenige Flaechen. Nebenher wird die 3D-Welt gebaut.
 let ladeT=-9;   // zuletzt gemalt: solange bleiben die Daumenknoepfe weg (schluss.js)
-function drawLade3D(V,u,G,acc){ladeT=tick;const MP=K3D.MAPS[V.map3d|0]||K3D.MAPS[0],me=V.P[mySlot()]||V.P[0],wen=V.P.find(p=>p&&p!==me&&(V.am==='ffa'||p.team!==me.team));weltBild(V.world,.74);
- ST.gross(MP.n,W/2,28,16);txt(MP.d,W/2,50,8,'#d8e8ee','center');
- const w=Math.min(140,104*G.width/G.height),h=w*G.height/G.width,x=W/2-w/2,y=64,f=Math.round(G.height*u)/G.height;tafel(x-5,y-5,w+10,h+10,{c:acc});ctx.save();ctx.globalAlpha=.16;ctx.drawImage(G,x,y,w,h);ctx.globalAlpha=1;
- if(f>0){ctx.drawImage(G,0,G.height*(1-f),G.width,G.height*f,x,y+h*(1-f),w,h*f);if(f<1){ctx.fillStyle=acc;ctx.fillRect(x-4,y+h*(1-f)-.5,w+8,1)}}ctx.restore();
- const gy=170,dx=152+OX*.3,LB=ci=>['lauf','ganz'].find(a=>B3D.foto(ci,a)),drei=[me,wen].every(p=>!p||LB(p.ci));for(const[p,sd]of[[me,-1],[wen,1]]){if(!p)continue;const X=W/2+sd*dx;ell(ctx,X,gy+1,30,5,'rgba(0,0,0,.45)');if(drei)B3D.bild(p.ci,LB(p.ci),X,gy-Math.abs(Math.sin(tick*.16+sd))*3,70,-sd);else figur(p.ci,X,gy,-sd,66,{p:laufPose(p.ci,sd*12)});txt(CHARS[p.ci].short,X,gy+8,8,arCol(p),'center');
-  for(let i=0;i<4;i++){const q=((tick*2+i*23)%90)/90;ctx.fillStyle=`rgba(255,255,255,${.25*(1-q)})`;ctx.fillRect(X+sd*(8+q*46),gy-3-i*4,9,1)}}
- const by=y+h+14;balken(W/2-110,by,220,6,u);txt('KARTE WIRD AUFGEBAUT '+Math.round(u*100)+'%',W/2,by+12,8,'#ffffff','center');
+function drawLade3D(V,u,acc){ladeT=tick;const MP=K3D.MAPS[V.map3d|0]||K3D.MAPS[0];
+ if(KFOTO.mal(V.map3d,-OX,0,CW,H,1.12,.5+.5*Math.sin(tick*.004))){for(const[y,h,a,b]of[[0,96,.82,0],[H-150,150,0,.92]]){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,`rgba(2,8,16,${a})`);g.addColorStop(1,`rgba(2,8,16,${b})`);ctx.fillStyle=g;ctx.fillRect(-OX,y,CW,h)}}else weltBild(V.world,.6);
+ ST.gross(MP.n,W/2,28,16);txt(MP.d,W/2,50,8,'#ffffff','center');
+ const by=202;balken(W/2-110,by,220,6,u,acc);txt('KARTE WIRD AUFGEBAUT '+Math.round(u*100)+'%',W/2,by+12,8,'#ffffff','center');
  tafel(W/2-230,by+28,460,30);txt('TIPP',W/2-220,by+39,8,'#ffd040');const L=wrap(tipp([...(TIPPS[V.am]?[V.am]:[]),'hoch','arena'],tick/280|0),50);L.slice(0,2).forEach((l,i)=>txt(l,W/2-178,by+(L.length>1?34:39)+i*11,8,'#ffffff'));
  drawExit()}
 
