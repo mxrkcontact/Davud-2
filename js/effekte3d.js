@@ -72,12 +72,14 @@ const FX3=(()=>{
   const riesen=[gs];while(riesen.length<NR)riesen.push(gs.clone());for(const r of riesen)r.visible=false;                                // je Morvak eines, Form und Farbe sind geteilt
   N={ballen,span,brock,boegen,sterne,riesen,decken};sc.add(ballen,span,brock,...riesen,...boegen,...sterne,...decken)}
  // ---------------------------------------------------------- EINWERFEN
- const kn=n=>Math.max(1,Math.round(n*(q?1:.5)));
- function ball(x,y,z,r,c,o={}){if(bal.length>=NB)bal.shift();bal.push(Object.assign({x,y,z,r,c,vx:0,vy:.25,vz:0,t:0,l:26,d:.9},o))}
- function spane(x,y,z,n,c,v,o={}){for(let i=0;i<kn(n);i++){if(spa.length>=NS)spa.shift();const a=o.a!==undefined?o.a+rn(-1,1)*(o.w??.7):rn(0,6.283),w=v*rn(.45,1.15);spa.push({x,y,z,vx:Math.cos(a)*w,vz:Math.sin(a)*w,vy:rn(.3,1)*v*(o.h??.7),c:Array.isArray(c)?c[i%c.length]:c,t:0,l:rn(12,24),s:rn(.7,1.3)*(o.s||1),st:0})}}
+ // GR: Groesse und Menge von Staub, Funken und Sternen, 1 = voll (eigener Held), kleiner bei allen anderen (KLAR3.fremd). Schlagboegen und Bodenbilder bleiben, sie zeigen die Trefferflaeche
+ let GR=1;A.gross=(g,fn)=>{const a=GR;GR=g;try{return fn()}finally{GR=a}};
+ const kn=n=>Math.max(1,Math.round(n*(q?1:.5)*GR));
+ function ball(x,y,z,r,c,o={}){if(bal.length>=NB)bal.shift();bal.push(Object.assign({x,y,z,r:r*(.3+.7*GR),c,vx:0,vy:.25,vz:0,t:0,l:26,d:.9},o))}
+ function spane(x,y,z,n,c,v,o={}){for(let i=0;i<kn(n);i++){if(spa.length>=NS)spa.shift();const a=o.a!==undefined?o.a+rn(-1,1)*(o.w??.7):rn(0,6.283),w=v*rn(.45,1.15);spa.push({x,y,z,vx:Math.cos(a)*w,vz:Math.sin(a)*w,vy:rn(.3,1)*v*(o.h??.7),c:Array.isArray(c)?c[i%c.length]:c,t:0,l:rn(12,24),s:rn(.7,1.3)*(o.s||1)*(.3+.7*GR),st:0})}}
  const BR=[];function brocken(x,y,z,n,c,v){for(let i=0;i<kn(n);i++){if(BR.length>=40)BR.shift();const a=rn(0,6.283),w=v*rn(.3,1);BR.push({x,y,z,vx:Math.cos(a)*w,vz:Math.sin(a)*w,vy:rn(1.6,3.6),r:rn(1.4,3.6),c,t:0,l:52,w:rn(0,6),d:rn(-.3,.3)})}}
  function bogen(art,x,y,z,o){const f=Object.assign({art,x,y,z,a:0,w:1,r0:10,r1:40,h:0,ki:0,st:0,d:1,l:12,t:0,c:'#ffe0a0',c2:'#ffffff'},o);if(bog.length>=NF)bog.shift();bog.push(f);return f}
- function stern(x,y,z,r,c,l=9){if(ste.length>=NT)ste.shift();ste.push({x,y,z,r,c,t:0,l,w:rn(0,6)})}
+ function stern(x,y,z,r,c,l=9){if(ste.length>=NT)ste.shift();ste.push({x,y,z,r:r*GR,c,t:0,l:GR<1?Math.max(5,l*.8):l,w:rn(0,6)})}
  function decke(art,x,y,z,o){const f=Object.assign({art,x,y,z,r:30,g:6,l:40,aus:12,t:0,s:rn(0,9),c:'#ffb050',c2:'#1c0e06',d:1},o);if(dek.length>=ND)dek.shift();dek.push(f);return f}
  A.treffer=(x,g,z,f=1)=>{if(!N)return;stern(x,g+24*f,z,23*f,'#ffb020',8);spane(x,g+24*f,z,9,['#fff4c0','#ffb020','#ff5a20'],2.6)};
  A.staub=(x,y,z,n,c,v=1)=>{for(let i=0;i<kn(n);i++){const a=rn(0,6.283),w=rn(.4,1.3)*v;ball(x+Math.cos(a)*3,y+2,z+Math.sin(a)*3,rn(2.2,4.4)*v,c,{vx:Math.cos(a)*w,vz:Math.sin(a)*w,vy:rn(.1,.5),l:rn(16,30)})}};
@@ -85,8 +87,8 @@ const FX3=(()=>{
  // ---------------------------------------------------------- WAS DIE HELDEN MELDEN
  A.held=(p,s,S,art,o)=>{const g=o.y,k=p.at,tick=bt();
   // Jeder Treffer: Stern in der Richtung des Schlags, Funken, kleiner Ruck
-  const gr=clamp((CHARS[p.ci].scale||1)*.85,.75,1.15);if(S.flT===tick&&!p.down)A.treffer(o.x,g,o.z,gr);
-  if(art==='ko'&&S.ko===tick){stern(o.x,g+22*gr,o.z,44*gr,'#ff4030',12);stern(o.x,g+22*gr,o.z,25*gr,'#ffffff',7);spane(o.x,g+22,o.z,16,['#ffffff','#ffd060','#ff4030'],4.4);bogen(1,o.x,g+1.3,o.z,{w:3.1416,r0:5,r1:46,l:15,c:'#ffffff',c2:'#ff5040'});A.staub(o.x,g,o.z,9,ERDE(),1.3)}
+  const gr=clamp((CHARS[p.ci].scale||1)*.85,.75,1.15);if(S.flT===tick&&!p.down)A.gross(KLAR3.stoss(p),()=>A.treffer(o.x,g,o.z,gr));
+  if(art==='ko'&&S.ko===tick)A.gross(Math.max(.8,KLAR3.stoss(p)),()=>{stern(o.x,g+22*gr,o.z,44*gr,'#ff4030',12);stern(o.x,g+22*gr,o.z,25*gr,'#ffffff',7);spane(o.x,g+22,o.z,16,['#ffffff','#ffd060','#ff4030'],4.4);bogen(1,o.x,g+1.3,o.z,{w:3.1416,r0:5,r1:46,l:15,c:'#ffffff',c2:'#ff5040'});A.staub(o.x,g,o.z,9,ERDE(),1.3)});
   if(art==='ko'&&tick-S.ko>=(S.auf||16)&&tick-S.ko<(S.auf||16)+6&&S.auK!==S.ko){S.auK=S.ko;const a=o.a+(S.vorn?0:3.1416),x=o.x+Math.cos(a)*14,z=o.z+Math.sin(a)*14;A.staub(x,g,z,12,ERDE(),1.6);brocken(x,g+2,z,5,STEIN(),1.1);bogen(1,x,g+1.3,z,{w:3.1416,r0:4,r1:30,l:13,c:ERDE(),c2:ERDE()})}
   // Schritte und Dash wirbeln Staub auf
   if(art==='lauf'){const h=Math.floor(S.ph*2);if(h!==S.hs){S.hs=h;ball(o.x-Math.cos(o.a)*5,g+1.5,o.z-Math.sin(o.a)*5,rn(1.8,2.7),ERDE(),{l:15,vy:.3})}}
@@ -98,10 +100,10 @@ const FX3=(()=>{
    if(art==='ult'&&k<14&&s.spitze&&tick%2===0)spane(s.spitze[0]+rn(-14,14),s.spitze[1]-rn(4,26),s.spitze[2]+rn(-14,14),2,['#fff6d0','#ffd060'],.5,{h:2.4});if(art==='ult'&&k>=11&&k<15&&S.ub!==S.t0&&s.spitze&&(S.ub=S.t0,1))stern(s.spitze[0],s.spitze[1],s.spitze[2],30,'#ffd060',11)}};
  // Schwertbogen: genau der Faecher, der trifft (Mitte e.a, halber Winkel e.w, Weite e.r)
  const meins=e=>{if(!N||!A3D.on||scene!=='arena'||!Wv||!Wv.arena)return null;return Wv.P.find(p=>p&&!p.gone&&neu(p.ci)&&Math.abs(p.x-e.x)<3&&Math.abs(p.y-14-e.y)<3)};
- const e0=execEvent;execEvent=function(e){if(e.k==='arc'){const p=meins(e),eig=p&&A.ARC[p.ci];if(eig===0)return e0(e);if(eig){eig(p,e,H3D.zustand(p.slot)||{},typeof p.z==='number'?p.z:K3D.hAt(p.x,p.y),p.y*YS);return}if(p){const fb=A.FARBE[p.ci]||['#ff9418','#7a1c08'];const s=H3D.zustand(p.slot),n=s?s.nr:0,g=typeof p.z==='number'?p.z:K3D.hAt(p.x,p.y),z=p.y*YS,d=n%2?-1:1,kt=e.c==='#7df4ff';
+ const e0=execEvent;execEvent=function(e){if(e.k==='arc'){const p=meins(e),eig=p&&A.ARC[p.ci];if(eig===0)return e0(e);if(eig){A.gross(KLAR3.fremd(p),()=>eig(p,e,H3D.zustand(p.slot)||{},typeof p.z==='number'?p.z:K3D.hAt(p.x,p.y),p.y*YS));return}if(p)return A.gross(KLAR3.fremd(p),()=>{const fb=A.FARBE[p.ci]||['#ff9418','#7a1c08'];const s=H3D.zustand(p.slot),n=s?s.nr:0,g=typeof p.z==='number'?p.z:K3D.hAt(p.x,p.y),z=p.y*YS,d=n%2?-1:1,kt=e.c==='#7df4ff';
     bogen(0,p.x,g,z,{a:e.a,w:e.w,r0:e.r*.16,r1:e.r,h:15,ki:d*3.5,st:-3,d,l:13,c:kt?'#2ab8ff':fb[0],c2:kt?'#08306a':fb[1]});
     for(let i=0;i<kn(7);i++){const a=e.a+mix2(-e.w,e.w,(i+.5)/kn(7)),r=e.r*rn(.78,.96);ball(p.x+Math.cos(a)*r,g+1.5,z+Math.sin(a)*r,rn(1.8,3.2),ERDE(),{vx:Math.cos(a)*.7,vz:Math.sin(a)*.7,l:rn(12,20)})}
-    for(let i=0;i<kn(6);i++){const a=e.a+rn(-e.w,e.w);spane(p.x+Math.cos(a)*e.r*.8,g+15,z+Math.sin(a)*e.r*.8,1,['#ffffff','#ffd890'],2.2,{a:a-d*1.3,w:.3,h:.25})}return}}
+    for(let i=0;i<kn(6);i++){const a=e.a+rn(-e.w,e.w);spane(p.x+Math.cos(a)*e.r*.8,g+15,z+Math.sin(a)*e.r*.8,1,['#ffffff','#ffd890'],2.2,{a:a-d*1.3,w:.3,h:.25})}})}
   return e0(e)};
  const mix2=(a,b,t)=>a+(b-a)*t;
  // ---------------------------------------------------------- ULTIMATE: das Riesenschwert (Geschoss u_schwert: faellt ab Bild 28, trifft bei 42, weg nach 88)
@@ -124,7 +126,7 @@ const FX3=(()=>{
  A.proben=(T3,s,qq)=>{A.begin(T3,s,qq);netze();for(const t of A.TEIL)if(t.an!==sc){t.an=sc;t.netze(T,sc,q)}return[]};
  let MA=null,QA=null,VA=null,VB=null,EU=null,FA=null;
  A.end=()=>{if(!sc||!Wv)return;netze();if(!MA){MA=new T.Matrix4();QA=new T.Quaternion();VA=new T.Vector3();VB=new T.Vector3();EU=new T.Euler();FA=new T.Color()}
-  if(Wv.proj){ulti();MERK=MERK.filter(m=>tick>=m.tk&&tick-m.tk<60);for(const p of Wv.proj)if(!p.dead&&A.PROJ[p.t])A.PROJ[p.t](p,A.merk(p),K3D.hAt(p.x,p.y),p.y*YS)}for(const t of A.TEIL){if(t.an!==sc){t.an=sc;t.netze(T,sc,q)}}const jt=bt(),n=lt<0||jt<lt?1:Math.min(4,jt-lt);A.dt=n;for(const t of A.TEIL)t.je&&t.je(n);lt=jt;
+  if(Wv.proj){ulti();MERK=MERK.filter(m=>tick>=m.tk&&tick-m.tk<60);for(const p of Wv.proj)if(!p.dead&&A.PROJ[p.t])A.gross(KLAR3.fremd(Wv.P[p.o]),()=>A.PROJ[p.t](p,A.merk(p),K3D.hAt(p.x,p.y),p.y*YS))}for(const t of A.TEIL){if(t.an!==sc){t.an=sc;t.netze(T,sc,q)}}const jt=bt(),n=lt<0||jt<lt?1:Math.min(4,jt-lt);A.dt=n;for(const t of A.TEIL)t.je&&t.je(n);lt=jt;
   for(let i=0;i<n;i++){for(const b of bal){b.t++;b.x+=b.vx;b.y+=b.vy;b.z+=b.vz;b.vx*=b.d;b.vy*=.94;b.vz*=b.d}for(const b of spa){b.t++;b.vy-=.14;b.x+=b.vx;b.y+=b.vy;b.z+=b.vz;b.vx*=.95;b.vz*=.95}
    for(const b of BR){b.t++;b.vy-=.2;b.x+=b.vx;b.y+=b.vy;b.z+=b.vz;b.w+=b.d;const g=hg(b.x,b.z)+b.r*.5;if(b.y<g&&b.vy<0){b.y=g;b.vy*=-.35;b.vx*=.55;b.vz*=.55;b.d*=.5}}for(const b of bog)b.t++;for(const b of ste)b.t++;for(const b of dek)b.t++}
   for(const L of[bal,spa,BR,bog,ste,dek])for(let i=L.length-1;i>=0;i--)if(L[i].t>=L[i].l||L[i].m!==undefined&&jt-L[i].m>2)L.splice(i,1);
@@ -141,7 +143,7 @@ const FX3=(()=>{
  // HELD[ci](p,s,S,art,o) je Schritt der Figur | ARC[ci](p,e,s,g,z) eigener Schlagbogen, 0 = alter Bogen | FARBE[ci]=[hell,dunkel] fuer den Standardbogen
  // PROJ[t](p,f,g,z) je Bild und Geschoss (f = Gedaechtnis) | BOX[t](p,b) alte Tafel aendern, {f:b.f,h:null} = nur das Bodenbild | WEG[t]=true keine Tafel
  // TEIL.push({netze(T,sc,q),je(),weg(sc)}) eigene Netze (wenige, fest angelegt, in weg() aufraeumen)
- {const h0=A.held;A.held=(p,s,S,art,o)=>{h0(p,s,S,art,o);const f=A.HELD[p.ci];if(f)f(p,s,S,art,o)}}
+ {const h0=A.held;A.held=(p,s,S,art,o)=>A.gross(KLAR3.fremd(p),()=>{h0(p,s,S,art,o);const f=A.HELD[p.ci];if(f)f(p,s,S,art,o)})}
  // Eigene kleine 3D-Dinge (Geschosse, Felsen, Geister): const m=FX3.W.modell(()=>{Formen wie in FIG, K bleibt 0},hoechstens,{rand:Konturbreite})
  //  m.zeig(x,y,z,{a Blickwinkel,n Nase hoch,r Rolle,s Groesse oder [vorn,hoch,seit],c Toenung}) gilt fuer EIN Bild: aus PROJ rufen, das laeuft jedes Bild
  //  m.lass(x,y,z,{l Dauer,vx,vy,vz,schwer,je(b,u)}) bleibt von selbst liegen und laeuft weiter; je darf jeden Wert aendern (u = 0 bis 1)
@@ -155,6 +157,6 @@ const FX3=(()=>{
     jetzt.length=0;H.count=K.count=i;H.visible=K.visible=i>0;if(i){H.instanceMatrix.needsUpdate=K.instanceMatrix.needsUpdate=H.instanceColor.needsUpdate=true}},
    weg(sc){if(H){sc.remove(H,K);g.dispose();gr.dispose();K.material.dispose();H.dispose();K.dispose();H=K=null}if(MG){MG.dispose();MG=null}jetzt.length=lang.length=0}};
   A.TEIL.push(t);return{zeig,lass,get lang(){return lang}}}
- A.W={decke,modell,bt,ball,spane,brocken,bogen,stern,rn,kn,hg,ERDE,STEIN,YS,get q(){return q},get T(){return T}};
+ A.W={get gr(){return GR},decke,modell,bt,ball,spane,brocken,bogen,stern,rn,kn,hg,ERDE,STEIN,YS,get q(){return q},get T(){return T}};
  A.info=()=>({bal:bal.length,spa:spa.length,bog:bog.length,ste:ste.length,b:bog.map(b=>[b.art,b.t,b.l,+b.a.toFixed(2),b.r1,Math.round(b.x),Math.round(b.y),Math.round(b.z),b.c])});
  return A})();

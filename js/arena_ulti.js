@@ -176,7 +176,7 @@ const AU=(()=>{
 
  // ---------------------------------------------------------- HUD: goldene Leiste, Assists, Ansagen
  // Platz der laufenden Ansage {y,w} oder null
- function kasten(){const V=Wv,a=V.an&&V.an[0];return a&&V.phase!=='over'?{y:arEvoPending()?94:V.am==='ctp'?58:V.kc?73:49,w:a.s.length*8+14}:null}
+ function kasten(){const V=Wv,a=V.an&&V.an[0];return a&&V.phase!=='over'?{y:arEvoPending()?94:V.am==='ctp'?42:V.kc?53:30,w:a.s.length*8+14}:null}
  function hud(){const V=Wv,me=V.P[mySlot()];
   if(me&&V.phase!=='over'){const u=clamp((me.uc||0)/100,0,1),full=u>=1;if(full&&!V.uR&&V.phase==='fight')sfx('select');V.uR=full;}   // gezeichnet wird die Ladung von ANZ (anzeige.js)
   const Q=V.an;if(!Q||!Q.length||V.phase==='over')return;const a=Q[0];if(a.t<0)a.t=tick;const d=tick-a.t,D=Q.length>1?50:105;if(d>=D){Q.shift();return}

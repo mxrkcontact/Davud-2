@@ -251,3 +251,10 @@ Morvak: Heiliger Sprung · Brakk: Felswurf · Vorgath: Kettenhaken · Kael: Rauc
 | Ogruk | Bestienbändiger, Riese | Stieransturm | Kriegsschrei | Bestienbeben |
 
 Entwicklungen: Spezial auf Level 5/10/17/23, Spezial 2 auf Level 7/13/20/24.
+
+## Klang
+
+- Geräusche aus echten Aufnahmen: jede Waffe, jede Attacke der zwölf Helden, Treffer, K.o., Menü und Umgebung. Alle liegen in einer Datei (`ton/klaenge.m4a`).
+- Eigene Musik für Menü, Atlantis, Aschenreich, Eiskrone, Totenwald, Thronsaal, Boss und Endphase (Matchball, im Showdown ab drei Teams). Jedes Lied lädt erst, wenn es gebraucht wird.
+- Lädt eine Datei nicht, springen die alten errechneten Töne ein.
+- Alle Aufnahmen sind gemeinfrei (CC0). Quellen: `ton/LIZENZEN.txt`.

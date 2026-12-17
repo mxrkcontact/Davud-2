@@ -60,6 +60,8 @@ const H3N=(()=>{
  function stoff(s,o){if(!s.neuM||s.neuT!==T){s.neuT=T;s.uGl={value:1};s.uBl={value:0};s.uRa={value:new T.Color('#ffffff')};s.neuM=[0,1].map(t=>{const m=new T.MeshToonMaterial({vertexColors:true,gradientMap:s.mat.gradientMap,side:T.DoubleSide,...(t?{transparent:true,opacity:.5}:{})});
     m.onBeforeCompile=q=>{q.uniforms.uGl=s.uGl;q.uniforms.uBl=s.uBl;q.uniforms.uRa=s.uRa;q.vertexShader='attribute float gl;varying float vGl;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGl=gl;');
      q.fragmentShader='uniform float uGl;uniform float uBl;uniform vec3 uRa;varying float vGl;\n'+q.fragmentShader.replace('#include <opaque_fragment>',`
+      float dk=(1.-smoothstep(.015,.12,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))))*step(vGl,.5);   // dunkler Stoff bekommt etwas mehr Licht und einen helleren Saum, sonst ist er nur ein Fleck
+      outgoingLight+=(diffuseColor.rgb*1.1+vec3(.010,.011,.017))*dk;
       outgoingLight=max(mix(vec3(dot(outgoingLight,vec3(.2126,.7152,.0722))),outgoingLight,1.28),vec3(0.));
       {vec3 V0=normalize(vViewPosition);float li=0.;vec3 hf=V0;
       #if NUM_DIR_LIGHTS > 0
@@ -67,7 +69,7 @@ const H3N=(()=>{
       #endif
        float sp=max(dot(normal,hf),0.),me=clamp(vGl,0.,1.)*step(vGl,1.5);
        outgoingLight+=me*(smoothstep(.955,.965,sp)*.75+smoothstep(.86,.9,sp)*.16);
-       float ra=1.-max(dot(normal,V0),0.);outgoingLight+=mix(diffuseColor.rgb*1.5,uRa*.5,me)*smoothstep(.62,.7,ra)*smoothstep(-.1,.35,li);
+       float ra=1.-max(dot(normal,V0),0.);outgoingLight+=(mix(diffuseColor.rgb*1.5,uRa*.5,me)+vec3(.07,.08,.115)*dk)*smoothstep(.62,.7,ra)*smoothstep(-.1,.35,li);
        if(vGl>1.5)outgoingLight=diffuseColor.rgb*uGl;
        outgoingLight=mix(outgoingLight,vec3(1.),uBl);}
       #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'comic2';return m})}

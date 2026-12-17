@@ -170,7 +170,7 @@ function stepArena(){const I=inputsAll();if(exitCheck()){quitToMenu();return}ste
  V.frame++;if(V.phase==='over'){V.pt++;if(V.pt>=ARENDE){arEnd();return}if(V.pt>=0||V.pt%3){sendArenaSnap();arCam();return}}   // pt<0: Zeitlupe nach dem letzten Treffer (MB in arena_team.js)
  if(V.phase==='intro'){if(++V.pt>=130){V.phase='fight';V.banner='';V.bsub='';ev({k:'sfx',s:'wave'})}}else if(V.phase==='fight'&&--V.timer<=0){V.timer=0;arCheckWin()}
  arEnemies();
- for(const p of V.P){if(!p)continue;const rem=!p.bot&&p.slot!==mySlot()?remoteIn(p.slot):null;if(p.down){if(p.stp>0)p.stp--;else p.at++;if(V.v3)H3.fall(p);if(--p.rsp<=0)arRespawn(p);continue}
+ for(const p of V.P){if(!p)continue;const rem=!p.bot&&p.slot!==mySlot()?remoteIn(p.slot):null;if(p.down){if(p.stp>0)p.stp--;else{p.at++;if(p.flash>0)p.flash--}if(V.v3)H3.fall(p);if(--p.rsp<=0)arRespawn(p);continue}
   let inp=V.phase!=='fight'?{ax:0,ay:0}:p.bot?botIn(p):rem||I.all;
   if(p.zl>0&&--p.zl%3){if(!p.bot)bufW(p,inp);continue}   // Zeitlupe nach perfektem Ausweichen: nur die Beteiligten
   if(p.stun>0){if(!p.bot)bufW(p,inp);p.stun--;inp={ax:0,ay:0};if(p.stun%12===0)ev({k:'spark',x:p.x,y:p.y-48,c:'#ffe080'})}
@@ -261,11 +261,9 @@ const arName=p=>p.bot?CHARS[p.ci].short:NAME.von(p.slot);   // Menschen mit User
 // SHOWDOWN: der eigene Held ist blau, der Partner tuerkis, alle anderen sind rot. Besiegte verschwinden nach drei Sekunden (arWeg)
 const arCol=p=>Wv.am==='ffa'?p.slot===mySlot()?'#4fa8ff':Wv.duo&&p.team===(Wv.P[mySlot()]||{}).team?'#5fe8d0':'#ff5a5a':TCOL[p.team],arWeg=p=>Wv.am==='ffa'&&p.down&&p.at>180;
 function arenaHUD(){const V=Wv,me=V.P[mySlot()];
- ANZ.tafel(W/2-66,17,132,24);
- if(V.am!=='ffa')txt(fmtT(V.timer),W/2,20,8,V.timer<1800?'#ff8080':'#f0d080','center');
- if(V.am!=='ffa'){txt(String(V.score[0]),W/2-46,20,16,TCOL[0],'center');txt(String(V.score[1]),W/2+46,20,16,TCOL[1],'center');
-  if(V.am==='ctp')V.prin.forEach((q,t)=>q.st==='home'||txt(q.st==='home'?'SICHER':q.st==='carried'?'ENTFUEHRT!':'AM BODEN',t?W/2+44:W/2-44,46,8,q.st==='home'?'#7a9aaa':'#ffb0d8','center'))}
- else SHOWDOWN.tafel(V,me);
+ ANZ.oben(()=>{ANZ.tafel(W/2-66,17,132,24);if(V.am!=='ffa')txt(fmtT(V.timer),W/2,20,8,V.timer<1800?'#ff8080':'#f0d080','center');
+ if(V.am!=='ffa'){txt(String(V.score[0]),W/2-46,20,16,TCOL[0],'center');txt(String(V.score[1]),W/2+46,20,16,TCOL[1],'center')}else SHOWDOWN.tafel(V,me)});
+ if(V.am==='ctp')V.prin.forEach((q,t)=>q.st==='home'||txt(q.st==='home'?'SICHER':q.st==='carried'?'ENTFUEHRT!':'AM BODEN',t?W/2+44:W/2-44,27,8,q.st==='home'?'#7a9aaa':'#ffb0d8','center'));
  // Keine Minikarte beim Spielen (Wunsch des Nutzers). H3.mini gibt es noch, es wird nur nicht mehr gezeichnet
  V.feed.filter(KLAR3.frisch).forEach(([kc,ks,vc,vs],i)=>{const y=8+i*11,K=V.P[ks],Vv=V.P[vs],nk=K?NAME.kurz(arName(K),10):'',nv=Vv?NAME.kurz(arName(Vv),10):'',fb=p=>p===me?'#ffffff':arCol(p),b=nk.length*6,c=nv.length*6,x=W-4-c-4;ctx.fillStyle='rgba(2,16,28,.7)';ctx.fillRect(x-b-16,y-2,b+c+24,10);if(K)txt(nk,x-13,y,6,fb(K),'right');poly(ctx,[{x:x-10,y:y},{x:x-4,y:y+3},{x:x-10,y:y+6}],'#fff');if(Vv)txt(nv,x,y,6,fb(Vv))});
  if(me){if(!(me.down&&V.phase==='fight'))ANZ.kasten(me,arCol(me));

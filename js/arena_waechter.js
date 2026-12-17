@@ -119,7 +119,7 @@ const WAECHTER=(()=>{
   oval(x,y+1,25,'#000000',null,w.da===1?.35:.15);ctx.save();ctx.translate(x,y);ctx.scale(w.f<0?-1:1,1);figur(ctx,wd,lage(w));ctx.restore();if(w.da===1&&!ohne){const q=pj(x,y),Y=q.y-102*q.s;leben(w,x,y-102+(platz(q.x,Y)-Y)/q.s)}}
  function leben(w,x,y){ctx.fillStyle=OUT;ctx.fillRect(x-27,y-1,54,6);ctx.fillStyle='#3a1410';ctx.fillRect(x-26,y,52,4);ctx.fillStyle=C;ctx.fillRect(x-26,y,52*clamp(w.hp/w.maxhp,0,1),4);txt('WAECHTER',x,y-11,8,C,'center')}
  // Liegt oben die Ansage oder der Spielstand, rutscht die Leiste weich darunter (x,y im Bild). leiste: 3D-Anzeige
- let yl=0,tl=-9;function platz(x,y){const a=AU.kasten(),fr=(u,b)=>Math.abs(x-W/2)<u+30&&y-12<b&&y>0?b+12:0,z=Math.max(y,fr(78,44),a?fr(a.w/2,a.y+12):0);yl=tick-tl>20?z:yl+(z-yl)*.25;tl=tick;return Math.max(y,yl)}
+ let yl=0,tl=-9;function platz(x,y){const a=AU.kasten(),fr=(u,b)=>Math.abs(x-W/2)<u+30&&y-12<b&&y>0?b+12:0,z=Math.max(y,fr(90,24),a?fr(a.w/2,a.y+12):0);yl=tick-tl>20?z:yl+(z-yl)*.25;tl=tick;return Math.max(y,yl)}
  const leiste=(w,x,y)=>leben(w,x,platz(x,y));
  // Bild fuer "Besiegt vom Waechter" (warten.js)
  function bild(x,y,k,t){ctx.save();ctx.translate(x,y);ctx.scale(k,k);ell(ctx,0,1,26,6,'rgba(0,0,0,.4)');figur(ctx,Wv?Wv.world|0:0,{ak:1,u:Math.min(1,(t%110)/52),n:clamp((t%110-52)/30,0,1),da:1,flash:0,t});ctx.restore()}

@@ -21,7 +21,7 @@ const ZONE=(()=>{
   return[q[0],q[1],150]}
  // ---------------------------------------------------------- BILD
  function boden(V){const m=SPIEL.mitte(),c=farbe(),z=V.zo,s=z.w>=0;ctx.save();ctx.globalAlpha=s?.26+.06*Math.sin(tick*.1):.12;gPoly(m.x,m.y,R,c,null);ctx.globalAlpha=1;gPoly(m.x,m.y,R,null,'#02101c',5);gPoly(m.x,m.y,R,null,c,3);ctx.globalAlpha=.6;gPoly(m.x,m.y,R*(1-(tick%90)/90*.5),null,c,1.2);ctx.restore()}
- function hud(V){const z=V.zo;for(const t of[0,1]){const x=W/2+(t?46:-46)-20;ctx.fillStyle='#0a1a26';ctx.fillRect(x,38,40,3);ctx.fillStyle=TCOL[t];ctx.fillRect(x,38,40*clamp((V.score[t]+z.t[t]/60)/60,0,1),3)}
+ function hud(V){const z=V.zo;ANZ.oben(()=>{for(const t of[0,1]){const x=W/2+(t?46:-46)-20;ctx.fillStyle='#0a1a26';ctx.fillRect(x,38,40,3);ctx.fillStyle=TCOL[t];ctx.fillRect(x,38,40*clamp((V.score[t]+z.t[t]/60)/60,0,1),3)}});
   if(V.phase!=='fight')return;const me=V.P[mySlot()],y=V.vl?57:46,[a,b]=z.n;
   if(z.w>=0)SPIEL.schild('TEAM '+TNM[z.w]+' HAELT DIE ZONE  '+Math.max(a,b)+' : '+Math.min(a,b),TCOL[z.w],y);else SPIEL.schild(a?'GLEICH VIELE IN DER ZONE':'ZONE IST LEER: LAUF HINEIN',a?'#ffd040':WEISS,y)}
  const punkte=V=>{const m=SPIEL.mitte();return[[m.x,m.y,farbe()]]};

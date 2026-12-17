@@ -9,6 +9,7 @@ const KOFX=(()=>{
  const k0=arKO;arKO=function(v,k){const war=Wv.phase==='over',r=k0(v,k);if(!war)ev({k:'kok',x:r1(v.x),y:r1(v.y),s:v.slot,o:k&&k.isHero&&k!==v?k.slot:-1});return r};
  EREIGNIS.kok=e=>{const V=Wv,p=V&&V.arena&&V.P[e.s];if(!p)return;const ich=mySlot(),L=fxs.filter(f=>f.k==='krone');if(L.length>=VOLL)fxs.splice(fxs.indexOf(L[0]),1);
   fxs.push({k:'krone',x:e.x,y:e.y,c:KLAR3.rand(p),m:e.o===ich||e.s===ich,d:e.x>=(V.P[e.o]||p).x?1:-1,l:LG,L:LG});
+  const K=V.P[e.o];if(K&&(e.s===ich||e.o===ich))KAM.stoss(e.x-K.x,(e.y-K.y)*1.25,e.o===ich?9:13);
   if(e.s===ich)brumme(170);else if(e.o===ich)brumme([35,45,70])};
  // ---------------------------------------------------------- BILD
  const zacken=(n,r0,r1,w)=>{const P=[];for(let i=0;i<n*2;i++){const a=w+i/n*Math.PI,r=i%2?r0:r1*(i%4?1:.72);P.push({x:Math.cos(a)*r,y:Math.sin(a)*r*.86})}return P};

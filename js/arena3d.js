@@ -242,7 +242,7 @@ const A3D=(()=>{
  // Entsteht in zwei Schritten. Wird dazwischen abgebrochen (Kampf startet), gibt es R ohne scene3: dann wirft kill() ihn weg und es geht von vorn los
  function* mkR(q){gl=document.createElement('canvas');gl.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;touch-action:none;z-index:0;display:none;image-rendering:auto';
   document.body.insertBefore(gl,cv);
-  R=new T.WebGLRenderer({canvas:gl,antialias:q>0,alpha:false,powerPreference:'high-performance'});rq=q;R.shadowMap.enabled=q>0;R.shadowMap.type=T.PCFShadowMap;yield;
+  R=new T.WebGLRenderer({canvas:gl,antialias:q>0,alpha:false,stencil:true,powerPreference:'high-performance'});rq=q;R.shadowMap.enabled=q>0;R.shadowMap.type=T.PCFShadowMap;yield;
   gl.addEventListener('webglcontextlost',e=>{e.preventDefault();verl=true});gl.addEventListener('webglcontextrestored',()=>{verl=false});
   scene3=new T.Scene();cam3=new T.PerspectiveCamera(FOV,16/9,40,2600);hemi=new T.AmbientLight(0xffffff,1);scene3.add(hemi);
   sun=new T.DirectionalLight(0xffffff,1);scene3.add(sun);scene3.add(sun.target);
@@ -380,11 +380,12 @@ const A3D=(()=>{
  // Blickrichtung: K3D.view liefert 1 Blau (schaut nach +x), -1 Rot (nach -x), 0 FFA. R = Bild-rechts, T = zur Kamera hin (Welt-X/Z).
  // m0/m1 = Abstand zum Kartenrand quer zum Bild bzw. davor/dahinter
  function setView(v){vw=v;[RX,RZ]=K3D.toWorld(v,1,0);[TX,TZ]=K3D.toWorld(v,0,1)}
+ const VORN=52;   // so weit schaut die Kamera vor den eigenen Helden (er steht darum im unteren Drittel)
  function camUpd(me,dt){const M=K3D.M;me=KAM.zug(MB.blick()||STEUER.blick(me));let tx=M.w/2,ty=M.h/2,tz=0;
-  if(me&&isFinite(me.x+me.y)){const ax=TX>0?[120,116]:TX<0?[116,120]:[190,190],ay=TZ?[112,106]:[128,128];tx=clamp(me.x-TX*30,ax[0],M.w-ax[1]);ty=clamp(me.y-TZ*22,ay[0],M.h-ay[1]);tz=gz(me)||0}
+  if(me&&isFinite(me.x+me.y)){const ax=TX>0?[92,116]:TX<0?[116,92]:[190,190],ay=TZ?[88,106]:[128,128];tx=clamp(me.x-TX*VORN,ax[0],M.w-ax[1]);ty=clamp(me.y-TZ*VORN/YS,ay[0],M.h-ay[1]);tz=gz(me)||0}
   let k=camInit?1-Math.exp(-dt*.0077):1;if(Math.abs(tx-fcx)+Math.abs(ty-fcy)>460)k=1;fcx+=(tx-fcx)*k;fcy+=(ty-fcy)*k;fcz+=(tz-fcz)*(k===1?1:k*.6);camInit=true;
   let sx=0,sy=0;if(shake>0){sx=rnd(-shake,shake);sy=rnd(-shake,shake)*.7}
-  const fx=fcx+sx,fy=fcz+sy,fz=fcy*YS;D=DIST/KAM.zoom();cam3.position.set(fx+TX*D*CP,fy+D*SP,fz+TZ*D*CP);cam3.lookAt(fx,fy,fz);cam3.updateMatrixWorld(true);E=cam3.matrixWorldInverse.elements;
+  const ru=KAM.ruck(),fx=fcx+sx+ru.x,fy=fcz+sy,fz=fcy*YS+ru.y;D=DIST/KAM.zoom();cam3.position.set(fx+TX*D*CP,fy+D*SP,fz+TZ*D*CP);cam3.lookAt(fx,fy,fz);cam3.updateMatrixWorld(true);E=cam3.matrixWorldInverse.elements;
   // Licht kommt immer von schraeg vorn links (aus Sicht der Kamera); Schattenkarte folgt dem Blickpunkt in festen Schritten
   const gx=Math.round(fcx/16)*16,gzz=Math.round(fz/16)*16;sun.target.position.set(gx,0,gzz);sun.target.updateMatrixWorld();sun.position.set(gx-RX*330+TX*250,620,gzz-RZ*330+TZ*250)}
  // Blickwinkel einer Figur in der Welt (a) und links/rechts im Bild (s): im Angriff die Zielrichtung, sonst die Laufrichtung

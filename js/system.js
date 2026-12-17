@@ -45,11 +45,12 @@ function inputsAll(){const k1=readKeys(SETS.p1),k2=readKeys(SETS.p2),kt=readTouc
 const inR=(x,y,w,h)=>mouse.x>=x&&mouse.x<x+w&&mouse.y>=y&&mouse.y<y+h;
 const clickR=(x,y,w,h)=>mouse.click&&inR(x,y,w,h);
 let exitArm=0;
-const EXX=()=>scene==='waves'?Wv&&!Wv.arena&&(HANDEL.ov()||evoOverlay())?W+OX-44:305:222;   // in den Wellen bleibt die Mitte oben frei (Boss-Leiste, Koenig auf dem Thron), beim Haendler und bei der Entwicklung auch die Ueberschrift
+const EXX=()=>scene==='waves'?Wv&&!Wv.arena&&(HANDEL.ov()||evoOverlay())?W+OX-44:305:scene==='arena'?298:222;   // in den Wellen bleibt die Mitte oben frei (Boss-Leiste, Koenig auf dem Thron), beim Haendler und bei der Entwicklung auch die Ueberschrift
 // Knopf oben: gemalt 44x15, getroffen wird er auch ein gutes Stueck daneben
 const EXR=()=>[EXX()-16,0,68,28],exitHit=q=>{const[x,y,w,h]=EXR();return(scene==='waves'||scene==='arena'||scene==='fight')&&!overlayUp()&&q.x>=x&&q.x<x+w&&q.y>=y&&q.y<y+h};
 function exitCheck(){if(exitArm>0)exitArm--;if(anyP(['Escape']))return true;if(clickR(...EXR())){if(exitArm>0){exitArm=0;return true}exitArm=180;sfx('tick')}return false}
-function drawExit(){btn(EXX()-4,1,44,15,'X',exitArm>0);if(exitArm>0){const x=EXX()+18;ctx.fillStyle='rgba(40,4,8,.94)';ctx.fillRect(x-82,18,164,15);ctx.strokeStyle='#ff6060';ctx.lineWidth=1;ctx.strokeRect(x-81.5,18.5,163,14);txt('NOCHMAL = VERLASSEN',x,22,8,'#ffb0b0','center')}}
+const EXA=()=>scene==='arena'?[EXX()+5,2,26,16]:[EXX()-4,1,44,15];   // im 3 gegen 3 klein und rechts neben der Punktetafel
+function drawExit(){ctx.save();if(scene==='arena'&&!(exitArm>0))ctx.globalAlpha*=.6;btn(...EXA(),'X',exitArm>0);ctx.restore();if(exitArm>0){const x=EXX()+18;ctx.fillStyle='rgba(40,4,8,.94)';ctx.fillRect(x-82,18,164,15);ctx.strokeStyle='#ff6060';ctx.lineWidth=1;ctx.strokeRect(x-81.5,18.5,163,14);txt('NOCHMAL = VERLASSEN',x,22,8,'#ffb0b0','center')}}
 
 // ---------------------------------------------------------- NETZWERK (PeerJS / WebRTC, bis 3 Spieler, im 3 gegen 3 bis 6)
 // Plaetze 0 bis 5, Platz 0 ist der Host. Wellen und Duell kennen nur 0 bis 2, erst im 3 gegen 3 gehen 3 bis 5 auf

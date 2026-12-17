@@ -90,8 +90,8 @@ const MB=(()=>{const DAUER=78,GOLD='#ffd040';
  function rand(c,a,d){ctx.save();for(const[x,y,w,h,gx,gy]of[[0,0,d,H,1,0],[W-d,0,d,H,-1,0],[0,H-d,W,d,0,-1]]){const g=ctx.createLinearGradient(gx<0?W:0,gy<0?H:0,gx<0?W-d:gx>0?d:0,gy<0?H-d:0);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(x,y,w,h)}ctx.restore()}
  function zeichne(){const V=Wv,L=V.score.map((s,i)=>i).filter(hat);if(!L.length)return;const p=.5+.5*Math.sin(tick*.14),ffa=V.am==='ffa',ich=mySlot();
   L.forEach((i,j)=>{const c=farbe(i);if(L.length===1||ffa)j||rand(c,.2+.22*p,26);else{ctx.save();ctx.beginPath();ctx.rect(i?W/2:0,0,W/2,H);ctx.clip();rand(c,.2+.22*p,26);ctx.restore()}
-   const x=W/2+(ffa?i===ich?-50:50:i?46:-46);ctx.save();ctx.globalAlpha=.35+.65*p;ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.strokeRect(x-18.5,18.5,37,ffa?26:SPIEL.S()?17.5:20);ctx.restore()});
-  ctx.fillStyle='#02101c';ctx.fillRect(W/2-27,30,54,11);txt('MATCHBALL',W/2,32,6,p>.4?GOLD:'#fff6d0','center')}
+   const x=W/2+(ffa?i===ich?-50:50:i?46:-46);ANZ.oben(()=>{ctx.globalAlpha*=.35+.65*p;ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.strokeRect(x-18.5,18.5,37,ffa?26:SPIEL.S()?17.5:20)})});
+  ANZ.oben(()=>{ctx.fillStyle='#02101c';ctx.fillRect(W/2-27,30,54,11);txt('MATCHBALL',W/2,32,6,p>.4?GOLD:'#fff6d0','center')})}
  function letzter(){const V=Wv,d=V.pt+DAUER,h=Math.min(1,d/10)*26;ctx.save();if(d<7){ctx.globalAlpha=.55*(1-d/7);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,h);ctx.fillRect(0,H-h,W,h);const w=V.win,c=w>=0?farbe(w):GOLD;ctx.globalAlpha=clamp((d-8)/10,0,1);
   txt(SPIEL.schluss()||V.am==='kri'&&'KRISTALLE GEHALTEN!'||(V.am==='ctp'?'ENTSCHEIDENDER PUNKT!':'LETZTER TREFFER!'),W/2,H-19,16,GOLD,'center','#3a2a00');if(w>=0)txt(V.am==='ffa'?V.P[mySlot()]&&w===V.P[mySlot()].team?V.duo?'DEIN TEAM GEWINNT':'DU GEWINNST':V.P.filter(p=>p.team===w).map(p=>V.duo?arName(p):p.bot?CHARS[p.ci].name:arName(p)).join(' UND ')+(V.duo?' GEWINNEN':' GEWINNT'):'TEAM '+TNM[w]+' GEWINNT',W/2,9,8,c,'center');ctx.restore()}

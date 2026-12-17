@@ -34,8 +34,8 @@ const RUNDEN=(()=>{
  function boden(V){if(!V.au.g)return;const q=frei(),M=arSz(),x0=q.x-q.w,x1=q.x+q.w,y0=q.y-q.h,y1=q.y+q.h,P=(x,y)=>pj(x,y);ctx.save();ctx.globalAlpha=.36+.06*Math.sin(tick*.08);
   for(const[a,b,c,d]of[[0,0,M.w,y0],[0,y1,M.w,M.h],[0,y0,x0,y1],[x1,y0,M.w,y1]])if(c>a&&d>b)qd(P(a,b),P(c,b),P(c,d),P(a,d),C);
   ctx.globalAlpha=.95;ctx.strokeStyle='#e8c0ff';ctx.lineWidth=2.5;ctx.beginPath();[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].forEach(([x,y],i)=>{const p=P(x,y);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)});ctx.closePath();ctx.stroke();ctx.restore()}
- function hud(V){for(const t of[0,1]){const L=V.P.filter(p=>p&&!p.gone&&p.team===t),X=W/2+(t?46:-46);L.forEach((p,i)=>{const x=X+(i-(L.length-1)/2)*9;circ(ctx,x,39.8,2.8,'#02101c');circ(ctx,x,39.8,2.3,p.down?'#3a4650':TCOL[t])})}
-  if(!SPIEL.mb(V))txt(V.au.g?'GIFT!':'BIS GIFT',W/2,32,6,V.au.g?C:'#9ab8c4','center');
+ function hud(V){ANZ.oben(()=>{for(const t of[0,1]){const L=V.P.filter(p=>p&&!p.gone&&p.team===t),X=W/2+(t?46:-46);L.forEach((p,i)=>{const x=X+(i-(L.length-1)/2)*9;circ(ctx,x,39.8,2.8,'#02101c');circ(ctx,x,39.8,2.3,p.down?'#3a4650':TCOL[t])})}
+  if(!SPIEL.mb(V))txt(V.au.g?'GIFT!':'BIS GIFT',W/2,32,6,V.au.g?C:'#9ab8c4','center')});
   const me=V.P[mySlot()];if(V.phase!=='fight'||!V.au.g||!lebt(me))return;if(imGift(me)){ctx.save();ctx.globalAlpha=.2+.1*Math.sin(tick*.25);ctx.fillStyle=C;ctx.fillRect(-OX,0,CW,H);ctx.restore();SPIEL.schild('RAUS AUS DEM GIFT!',tick%20<12?'#ffffff':'#e0a0ff',46)}else if(V.au.g<240)SPIEL.schild('GIFT! AB IN DIE MITTE',C,46)}
  // 3D: kleine Felder auf dem Boden, sortiert nach dem Zeitpunkt, an dem das Gift sie erreicht. Gezeigt wird nur der Anfang der Liste
  function netz(R,V){const{K}=R,M=arSz(),gr=M.w>1000?2:1,dx=10*gr,dy=8*gr,L=[];for(let y=0;y<M.h;y+=dy)for(let x=0;x<M.w;x+=dx){const u=Math.max(Math.abs(x+dx/2-M.w/2)/(M.w/2),Math.abs(y+dy/2-M.h/2)/(M.h/2));L.push([1-u,x,y])}L.sort((a,b)=>a[0]-b[0]);
