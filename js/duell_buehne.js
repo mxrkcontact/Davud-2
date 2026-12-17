@@ -23,7 +23,8 @@ const DBUEHNE=(()=>{
  function vorn(wd){for(const s of[-1,1]){const rand=W/2+s*CW/2;ctx.save();ctx.globalAlpha=.9;ctx.translate(rand-(cx-W/2)*(z-.3)*.55,H+4);ctx.scale(z*.95,z*.95);VORN[wd](-s);ctx.restore()}}
  // Lichtschein auf dem Boden unter den Kaempfern und dunkler Bildrand
  let rk='',rb=null;const RF=['0,12,24','24,4,0','4,14,40','0,8,6'],LF=['150,240,255','255,150,70','210,235,255','190,255,170'];
- function licht(wd){for(const F of G.F){const g=ctx.createRadialGradient(F.x,0,2,F.x,0,46);g.addColorStop(0,`rgba(${LF[wd]},.3)`);g.addColorStop(1,`rgba(${LF[wd]},0)`);ctx.save();ctx.translate(0,B+3);ctx.scale(1,.2);ctx.fillStyle=g;ctx.fillRect(F.x-46,-46,92,92);ctx.restore()}}
+ const LB=[];function licht(wd){let b=LB[wd];if(!b){b=LB[wd]=document.createElement('canvas');b.width=96;b.height=24;const c=b.getContext('2d'),g=c.createRadialGradient(48,0,2,48,0,48);g.addColorStop(0,`rgba(${LF[wd]},.3)`);g.addColorStop(1,`rgba(${LF[wd]},0)`);c.translate(0,12);c.scale(1,.25);c.fillStyle=g;c.fillRect(0,-48,96,96)}
+  for(const F of G.F)ctx.drawImage(b,F.x-46,B-7,92,20)}
  function rand(wd){const k=wd+'|'+CW;if(k!==rk){rk=k;rb=document.createElement('canvas');rb.width=Math.ceil(CW/2);rb.height=H/2;const c=rb.getContext('2d'),g=c.createRadialGradient(CW/4,H/4*1.2,H*.22,CW/4,H/4,CW*.32);g.addColorStop(0,`rgba(${RF[wd]},0)`);g.addColorStop(1,`rgba(${RF[wd]},.6)`);c.fillStyle=g;c.fillRect(0,0,rb.width,rb.height)}ctx.drawImage(rb,-OX,0,CW,H)}
  return{schritt,ebene,vorn,licht,rand,
   start(){an=true;schritt()},ende(){an=false},an:()=>an,stand:()=>({z,cx,dy})}})();
