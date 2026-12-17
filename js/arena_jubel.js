@@ -11,8 +11,10 @@ const JUBEL3=(()=>{
   for(let R=0;R<320;R+=14)for(let i=0,w=R?16:1;i<w;i++){const a=x+Math.cos(i/w*6.2832)*R,b=y+Math.sin(i/w*6.2832)*R/YS,L=orte(a,b);if(M&&!K3D.inside(a,b))continue;const z=M?K3D.hAt(a,b):0;if(L.every(([u,v])=>frei(u,v,z)))return L}
   return orte(B.x,B.y)}
  function stell(){const V=Wv;V.jb=1;const L=V.P.filter(p=>p&&!p.gone&&p.team===V.win).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a));if(!L.length)return;const B=arBs(V.win),F=V.fh||[B.x,B.y],O=platz(F[0],F[1],L.length,!!V.v3&&K3D.view(V,L[0].slot)!==0),[mx,my]=O[0];
-  const hin=(p,x,y)=>{p.x=p.lx=x;p.y=p.ly=y;p.z=V.v3?K3D.hAt(x,y):0;Object.assign(p,{act:'idle',at:0,mv:null,buf:null,rush:null,dash:0,flug:0,fl:null,kvx:0,kvy:0,vz:0,stun:0,flash:0,inv:0,drain:null,spin:0})};
-  L.forEach((p,i)=>{hin(p,O[i][0],O[i][1]);p.down=false;p.invis=0;p.hm=0;p.f=p.team?-1:1;p.hp=p.maxhp});
+  const hin=(p,x,y)=>{p.x=p.lx=x;p.y=p.ly=y;p.z=V.v3?K3D.hAt(x,y):0;if(!p.down){p.act='idle';p.at=0}Object.assign(p,{mv:null,buf:null,rush:null,dash:0,flug:0,fl:null,kvx:0,kvy:0,vz:0,stun:0,flash:0,inv:0,drain:null,spin:0})};
+  L.forEach((p,i)=>{p.down=false;hin(p,O[i][0],O[i][1]);p.invis=0;p.hm=0;p.f=p.team?-1:1;p.hp=p.maxhp});
+  // Besiegte liegen schon: im Jubel zaehlt at nicht weiter, sonst bleiben sie mitten im Fallen stehen
+  for(const p of V.P)if(p&&p.down)p.at=Math.max(p.at,60);
   // Platz machen: wer vom anderen Team zu nah steht oder liegt, kommt in die fernere Basis
   const nah=q=>Math.hypot(q.x-mx,(q.y-my)*YS)<120,E=[arBs(0),arBs(1)].sort((a,b)=>Math.hypot(b.x-mx,b.y-my)-Math.hypot(a.x-mx,a.y-my))[0];
   V.P.filter(p=>p&&!p.gone&&p.team!==V.win&&nah(p)).forEach((p,i)=>hin(p,E.x,E.y+(i-1)*26));V.al=V.al.filter(a=>!nah(a));V.proj=[];
