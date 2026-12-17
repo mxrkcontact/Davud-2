@@ -87,7 +87,7 @@ const FX3=(()=>{
   // Jeder Treffer: Stern in der Richtung des Schlags, Funken, kleiner Ruck
   const gr=clamp((CHARS[p.ci].scale||1)*.85,.75,1.15);if(S.flT===tick&&!p.down)A.treffer(o.x,g,o.z,gr);
   if(art==='ko'&&S.ko===tick){stern(o.x,g+22*gr,o.z,44*gr,'#ff4030',12);stern(o.x,g+22*gr,o.z,25*gr,'#ffffff',7);spane(o.x,g+22,o.z,16,['#ffffff','#ffd060','#ff4030'],4.4);bogen(1,o.x,g+1.3,o.z,{w:3.1416,r0:5,r1:46,l:15,c:'#ffffff',c2:'#ff5040'});A.staub(o.x,g,o.z,9,ERDE(),1.3)}
-  if(art==='ko'&&tick-S.ko===(S.auf||16)){const a=o.a+(S.vorn?0:3.1416),x=o.x+Math.cos(a)*14,z=o.z+Math.sin(a)*14;A.staub(x,g,z,12,ERDE(),1.6);brocken(x,g+2,z,5,STEIN(),1.1);bogen(1,x,g+1.3,z,{w:3.1416,r0:4,r1:30,l:13,c:ERDE(),c2:ERDE()})}
+  if(art==='ko'&&tick-S.ko>=(S.auf||16)&&tick-S.ko<(S.auf||16)+6&&S.auK!==S.ko){S.auK=S.ko;const a=o.a+(S.vorn?0:3.1416),x=o.x+Math.cos(a)*14,z=o.z+Math.sin(a)*14;A.staub(x,g,z,12,ERDE(),1.6);brocken(x,g+2,z,5,STEIN(),1.1);bogen(1,x,g+1.3,z,{w:3.1416,r0:4,r1:30,l:13,c:ERDE(),c2:ERDE()})}
   // Schritte und Dash wirbeln Staub auf
   if(art==='lauf'){const h=Math.floor(S.ph*2);if(h!==S.hs){S.hs=h;ball(o.x-Math.cos(o.a)*5,g+1.5,o.z-Math.sin(o.a)*5,rn(1.8,2.7),ERDE(),{l:15,vy:.3})}}
   if(art==='dash'||art==='sturm'){const c=Math.cos(o.a),d=Math.sin(o.a),r=p.dashD<0?-1:1;if(S.t0===tick){bogen(1,o.x,g+1.2,o.z,{w:3.1416,r0:4,r1:30,l:13,c:ERDE(),c2:ERDE()});A.staub(o.x,g,o.z,6,ERDE(),1.1)}
@@ -95,7 +95,7 @@ const FX3=(()=>{
   if(p.ci===0){
    if(art==='sturm'){if(!S.we||S.we.t>=S.we.l||!bog.includes(S.we))S.we=bogen(3,o.x,g,o.z,{l:9999,w:1.15,r0:9,r1:27,h:5,ki:0,st:13,c:'#ffb84a'});const w=S.we;w.x=o.x;w.y=g;w.z=o.z;w.a=o.a;w.m=tick;w.d=1}
    else if(S.we){const w=S.we;S.we=null;w.l=w.t;bogen(1,o.x+Math.cos(o.a)*12,g+1.4,o.z+Math.sin(o.a)*12,{w:3.1416,r0:6,r1:38,l:16,c:'#ffb84a',c2:'#ff7a20'});stern(o.x+Math.cos(o.a)*15,g+20,o.z+Math.sin(o.a)*15,22,'#ffb84a',9);A.staub(o.x+Math.cos(o.a)*10,g,o.z+Math.sin(o.a)*10,8,ERDE(),1.2)}
-   if(art==='ult'&&k<14&&s.spitze&&tick%2===0)spane(s.spitze[0]+rn(-14,14),s.spitze[1]-rn(4,26),s.spitze[2]+rn(-14,14),2,['#fff6d0','#ffd060'],.5,{h:2.4});if(art==='ult'&&k===11&&s.spitze)stern(s.spitze[0],s.spitze[1],s.spitze[2],30,'#ffd060',11)}};
+   if(art==='ult'&&k<14&&s.spitze&&tick%2===0)spane(s.spitze[0]+rn(-14,14),s.spitze[1]-rn(4,26),s.spitze[2]+rn(-14,14),2,['#fff6d0','#ffd060'],.5,{h:2.4});if(art==='ult'&&k>=11&&k<15&&S.ub!==S.t0&&s.spitze&&(S.ub=S.t0,1))stern(s.spitze[0],s.spitze[1],s.spitze[2],30,'#ffd060',11)}};
  // Schwertbogen: genau der Faecher, der trifft (Mitte e.a, halber Winkel e.w, Weite e.r)
  const meins=e=>{if(!N||!A3D.on||scene!=='arena'||!Wv||!Wv.arena)return null;return Wv.P.find(p=>p&&!p.gone&&neu(p.ci)&&Math.abs(p.x-e.x)<3&&Math.abs(p.y-14-e.y)<3)};
  const e0=execEvent;execEvent=function(e){if(e.k==='arc'){const p=meins(e),eig=p&&A.ARC[p.ci];if(eig===0)return e0(e);if(eig){eig(p,e,H3D.zustand(p.slot)||{},typeof p.z==='number'?p.z:K3D.hAt(p.x,p.y),p.y*YS);return}if(p){const fb=A.FARBE[p.ci]||['#ff9418','#7a1c08'];const s=H3D.zustand(p.slot),n=s?s.nr:0,g=typeof p.z==='number'?p.z:K3D.hAt(p.x,p.y),z=p.y*YS,d=n%2?-1:1,kt=e.c==='#7df4ff';

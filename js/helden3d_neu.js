@@ -105,7 +105,7 @@ const H3N=(()=>{
    if(S.von){const u=(tk-S.vt)/S.vd;if(u<1)Z=mi(S.von,Z,auf(klemm(u,0,1)));else S.von=null}S.v=Z;
    const[H,y,c,n,Rh,Lh,Wd,Ed,Nd,Fa,Fb,sq]=FE.map(q=>hol(Z,q)),b=s.bones,lieg=Math.abs(sq[1])>.5;
    // Grundlage: Stauchen, Kippen (K.o.), dann Ort und Blickrichtung in der Welt
-   const sy=klemm(sq[0]+(lieg?0:S.sq[0]),.6,1.35),sx=1/Math.sqrt(sy),Rk=sq[1]?rot(0,-sq[1],0):null,we=q=>{let a=[q[0]*sx,q[1]*sy,q[2]*sx];if(Rk)a=ap(Rk,a);a[1]+=sq[2];return[R.x+k*(a[0]*R.c-a[2]*R.s),R.y+k*a[1],R.z+k*(a[0]*R.s+a[2]*R.c)]},wd=q=>{let a=[q[0]*sx,q[1]*sy,q[2]*sx];if(Rk)a=ap(Rk,a);return[a[0]*R.c-a[2]*R.s,a[1],a[0]*R.s+a[2]*R.c]};
+   const sy=klemm(sq[0]+(lieg?0:S.sq[0]),.6,1.35),sx=1/Math.sqrt(sy),Rk=sq[1]?rot(0,-sq[1],0):null,we=q=>{let a=[q[0]*sx,q[1]*sy,q[2]*sx];if(Rk)a=ap(Rk,a);a[1]+=sq[2];a[0]+=S.dx||0;return[R.x+k*(a[0]*R.c-a[2]*R.s),R.y+k*a[1],R.z+k*(a[0]*R.s+a[2]*R.c)]},wd=q=>{let a=[q[0]*sx,q[1]*sy,q[2]*sx];if(Rk)a=ap(Rk,a);return[a[0]*R.c-a[2]*R.s,a[1],a[0]*R.s+a[2]*R.c]};
    const setz=(i,F,O)=>{const e=b[i].matrixWorld.elements,X=wd(F[0]),Y=wd(F[1]),Z=wd(F[2]),P=we(O);for(let j=0;j<3;j++){e[j]=k*X[j];e[4+j]=k*Y[j];e[8+j]=k*Z[j];e[12+j]=P[j]}e[3]=e[7]=e[11]=0;e[15]=1};
    const welt=(i,X,Y,Z,P,f=1)=>{const e=b[i].matrixWorld.elements;for(let j=0;j<3;j++){e[j]=k*f*X[j];e[4+j]=k*f*Y[j];e[8+j]=k*f*Z[j];e[12+j]=P[j]}e[3]=e[7]=e[11]=0;e[15]=1};
    const hp=[H[0],B.hh+H[1],H[2]],ste=lieg?0:1,Mh=rot(y[0],y[1]+S.le[0]*.55*ste,y[2]+S.se[0]*.5*ste),Mc=mm(Mh,rot(c[0],c[1]+(S.le[0]*.45+S.st[0])*ste,c[2]+S.se[0]*.6*ste)),cb=add(hp,ap(Mh,[0,B.ta,0])),cm=add(cb,ap(Mc,[0,B.bm,0]));
