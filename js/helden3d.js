@@ -9,9 +9,9 @@ const H3D=(()=>{
  const OFF=/[?&]fig=2d/.test(location.search),FS=1.5,WK=1.16,STRICH=1.2,
   // Comic-Figur: Kopf, Haende, Waffen und Schild groesser als natuerlich, damit man jeden Helden am Handy an der Form erkennt. Nur Bild: Treffer und Reichweite rechnet das Spiel ohne diese Masse
   KOPF=1.36,HAND=1.26,WAFFE=[1.26,1.1,1.5],SCHILD=1.2;
- const TOR=0,HED=1,UAR=2,FAR=3,HAR=4,UAL=5,FAL=6,HAL=7,THR=8,SHR=9,FTR=10,THL=11,SHL=12,FTL=13,WPR=14,WPL=15,SHD=16,CAP=17,CP2=18,WGR=19,WGL=20,SKT=21,GND=22,ORB=23,NB=24;
+ const TOR=0,HED=1,UAR=2,FAR=3,HAR=4,UAL=5,FAL=6,HAL=7,THR=8,SHR=9,FTR=10,THL=11,SHL=12,FTL=13,WPR=14,WPL=15,SHD=16,CAP=17,CP2=18,WGR=19,WGL=20,SKT=21,GND=22,ORB=23,NB=40;   // neue Figuren (helden3d_neu.js) belegen bis zu 40 Knochen anders
  let T=null,sc=null,qual=1,fr=0,sh=null;const geos=new Map(),pool=new Map(),bad=new Set(),CC={};
- const A={FS,on:!OFF};
+ const A={FS,on:!OFF,NEU:{}};   // NEU[ci] = {bau(C,q), pose(s,C,o,R), stoff(s,o,q)}: Held mit eigener Figur und eigenen 3D-Bewegungen
 
  // ---------------------------------------------------------- FORMEN (schreiben in G: Punkte, Normalen, Farben, Knochen)
  let G=null,K=0;   // K = aktueller Knochen
@@ -193,9 +193,9 @@ const H3D=(()=>{
 
  // ---------------------------------------------------------- AUFRUFE AUS arena3d.js
  // o: key (Aussehen), C, p (Pose), x,y,z (Welt), a (Blickwinkel), k (Groesse), al, flash, ring (Farbe oder null), sil (Farbe oder null)
- function fig(id,o){const C=o.C,s=slot(id);if(s.ph===undefined)s.ph=pool.size*1.7;if(s.key!==o.key){let g=geos.get(o.key);if(!g){g=build(C);geos.set(o.key,g)}s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=o.key}
-  const k=C.scale*o.k*FS*(1+.09*(o.flash||0));R.x=o.x;R.y=o.y;R.z=o.z;R.c=Math.cos(o.a);R.s=Math.sin(o.a);R.k=k;const r=pose(s,C,o.p);s.fr=fr;
-  const m=o.al<1?s.matT:s.mat;s.mesh.material=m;if(o.al<1)m.opacity=o.al;if(o.flash){const f=.5+1.3*o.flash;m.emissive.setRGB(f,f,f)}else if(o.hell)m.emissive.setRGB(o.hell,o.hell,o.hell);else if(C.glow){const g=col(C.glow);m.emissive.setRGB(g[0]*.14,g[1]*.14,g[2]*.14)}else m.emissive.setRGB(0,0,0);
+ function fig(id,o){const C=o.C,s=slot(id),N=o.h&&A.NEU[o.h.ci];if(s.ph===undefined)s.ph=pool.size*1.7;if(s.key!==o.key){let g=geos.get(o.key);if(!g){g=N?N.bau(C,qual):build(C);geos.set(o.key,g)}s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=o.key}
+  const k=C.scale*o.k*FS*(N?1:1+.09*(o.flash||0));R.x=o.x;R.y=o.y;R.z=o.z;R.c=Math.cos(o.a);R.s=Math.sin(o.a);R.k=k;const r=N?N.pose(s,C,o,R):pose(s,C,o.p);s.fr=fr;
+  const m=N?N.stoff(s,o,qual):o.al<1?s.matT:s.mat;s.mesh.material=m;if(o.al<1)m.opacity=o.al;if(N);else if(o.flash){const f=.5+1.3*o.flash;m.emissive.setRGB(f,f,f)}else if(o.hell)m.emissive.setRGB(o.hell,o.hell,o.hell);else if(C.glow){const g=col(C.glow);m.emissive.setRGB(g[0]*.14,g[1]*.14,g[2]*.14)}else m.emissive.setRGB(0,0,0);
   s.mesh.visible=true;s.mesh.castShadow=qual>0&&o.al>=1;s.mesh.receiveShadow=false;s.sil.visible=!!o.sil;if(o.sil)s.silM.color.set(o.sil);
   s.rnd3.visible=!!o.rand&&o.al>=.5;if(o.rand){s.randM.color.set(o.rand);s.uW.value=(o.rb||1.5)+STRICH*.6}s.uK.value=STRICH*(.5+.5*(o.du??1));s.kon.visible=o.al>=.9;
   s.ring.visible=!!o.ring;if(o.ring){s.ringM.color.set(o.ring);s.ringM.opacity=.9*Math.min(1,o.al+.1);s.ring.position.set(o.x,o.y+.8,o.z)}
@@ -203,16 +203,16 @@ const H3D=(()=>{
  // Vorbauen waehrend des Ladebilds (Generator, eine Figur je Stueck). proben = Netze, deren Shader erst im Kampf gebraucht werden
  A.proben=[];
  A.vor=function*(T3,scene3,q,V){T=T3;sc=scene3;qual=q;A.proben=[];let s=null;
-  const eine=(id,key,C,b)=>{if(bad.has(b))return;try{let g=geos.get(key);if(!g){g=build(C);geos.set(key,g)}s=slot(id);s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=key;s.mesh.castShadow=q>0}catch(e){bad.add(b);console.error('3D-Figur '+b+' faellt auf die Bildtafel zurueck',e)}};
+  const eine=(id,key,C,b)=>{if(bad.has(b))return;try{const N=typeof b==='number'&&A.NEU[b];let g=geos.get(key);if(!g){g=N?N.bau(C,q):build(C);geos.set(key,g)}s=slot(id);s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=key;s.mesh.castShadow=q>0}catch(e){bad.add(b);console.error('3D-Figur '+b+' faellt auf die Bildtafel zurueck',e)}};
   for(const p of V.P)if(p&&!p.gone){eine('h'+p.slot,p.ci+':'+(p.evo?p.evo.join():''),lookC(p.ci,p.evo),p.ci);yield}
   for(const p of V.prin){eine('q'+p.t,'pr'+p.t,PRC[p.t],'pr');yield}
-  if(s){const m=new T.SkinnedMesh(s.mesh.geometry,s.matT);m.bind(s.sk,new T.Matrix4());A.proben=[m,new T.Mesh(sh.star,sh.bas),new T.Mesh(sh.bub,sh.bubM)]}};
- A.begin=function(T3,scene3,q){T=T3;sc=scene3;qual=q;fr++};
- A.end=function(){for(const s of pool.values()){const v=s.fr===fr;if(!v)s.mesh.visible=s.sil.visible=s.rnd3.visible=s.kon.visible=s.ring.visible=false;for(const k in s.ex)if(s.ex[k].userData.fr!==fr)s.ex[k].visible=false}};
+  if(typeof FX3!=='undefined')A.proben0=FX3.proben(T,sc,q);if(s){const m=new T.SkinnedMesh(s.mesh.geometry,s.matT);m.bind(s.sk,new T.Matrix4());A.proben=[m,new T.Mesh(sh.star,sh.bas),new T.Mesh(sh.bub,sh.bubM),...(A.proben0||[])];const N=Object.keys(A.NEU)[0];if(N!==undefined){const n=new T.SkinnedMesh(s.mesh.geometry,A.NEU[N].stoff(s,{al:1,C:CHARS[N],h:{flash:0}},q));n.bind(s.sk,new T.Matrix4());A.proben.push(n)}}};
+ A.begin=function(T3,scene3,q){T=T3;sc=scene3;qual=q;fr++;if(typeof FX3!=='undefined')FX3.begin(T3,scene3,q)};
+ A.end=function(){for(const s of pool.values()){const v=s.fr===fr;if(!v)s.mesh.visible=s.sil.visible=s.rnd3.visible=s.kon.visible=s.ring.visible=false;for(const k in s.ex)if(s.ex[k].userData.fr!==fr)s.ex[k].visible=false}if(typeof FX3!=='undefined')FX3.end()};
  // Held. Rueckgabe: Hoehe ueber dem Fusspunkt (fuer Name und Balken) oder 0 = bitte Bildtafel
  A.hero=function(p,x,y,z,a,al,tc){if(OFF||bad.has(p.ci))return 0;
   try{const C=lookC(p.ci,p.evo),pf={act:p.down?'ko':p.act,at:p.at,mv:p.mv,ground:true,stunMax:12,dashD:p.dashD||1,ci:p.ci},ps=poseOf(pf),hell=p.inv>0&&!p.down&&al>=1?.2+.15*Math.sin(tick*.55):0;   // Schutz: hell pulsieren statt durchsichtig werden, sonst scheint der farbige Rand durch den Koerper
-   const r=fig('h'+p.slot,{key:p.ci+':'+(p.evo?p.evo.join():''),C,p:ps,x,y,z,a,k:.82,al,hell,flash:p.flash>0?Math.min(1,p.flash/7):0,ring:KLAR3.ich(p)?'#ffffff':tc,sil:al<.3||p.down?null:tc,rand:p.down||al<1?null:KLAR3.rand(p),rb:(KLAR3.ich(p)?2.9:2.1)*KLAR3.duenn(p),du:KLAR3.duenn(p)}),s=r.s,h=r.top;
+   const r=fig('h'+p.slot,{h:p,key:p.ci+':'+(p.evo?p.evo.join():''),C,p:ps,x,y,z,a,k:.82,al,hell,flash:p.flash>0?Math.min(1,p.flash/7):0,ring:KLAR3.ich(p)?'#ffffff':tc,sil:al<.3||p.down?null:tc,rand:p.down||al<1?null:KLAR3.rand(p),rb:(KLAR3.ich(p)?2.9:2.1)*KLAR3.duenn(p),du:KLAR3.duenn(p)}),s=r.s,h=r.top;
    if(p.stun>0&&!p.down){const e=extra(s,'st',sh.star,sh.bas);e.position.set(x,y+h+3,z);e.rotation.y=tick*.12}
    if(p.shield>0&&!p.down){const e=extra(s,'bub',sh.bub,sh.bubM);e.position.set(x,y+h*.5,z);const f=1+.04*Math.sin(tick*.3);e.scale.set(h*.42*f,h*.6*f,h*.42*f)}
    if(!p.down){const ob=vis(p,'orbit')|0,fa=vis(p,'falcon')|0;for(let i=0;i<ob;i++){const t=tick*.08+i*6.2832/ob,e=extra(s,'ob'+i,sh.blade,sh.bas);e.position.set(x+Math.cos(t)*27,y+20,z+Math.sin(t)*27);e.rotation.set(Math.PI/2,0,t)}
@@ -222,7 +222,9 @@ const H3D=(()=>{
  A.princess=function(q,x,y,z,a){if(OFF||bad.has('pr'))return 0;
   try{const C=PRC[q.t],car=q.st==='carried',ps=poseOf(car?{act:'hit',at:tick%12,ground:false,stunMax:12}:{act:'idle',at:tick,ground:true});
    return fig('q'+q.t,{key:'pr'+q.t,C,p:ps,x,y:y+(car?29:0),z,a,k:.85,al:1,flash:false,ring:car?null:'#ffb0d8',sil:'#ffb0d8'}).top+(car?29:0)}catch(e){bad.add('pr');console.error('3D-Prinzessin faellt auf die Bildtafel zurueck',e);return 0}};
- A.release=function(){if(!T)return;for(const s of pool.values()){sc.remove(s.mesh,s.sil,s.rnd3,s.kon,s.ring);for(const k in s.ex)sc.remove(s.ex[k]);s.sk.dispose();for(const m of[s.mat,s.matT,s.silM,s.randM,s.konM,s.ringM])m.dispose()}pool.clear();for(const g of geos.values())g.dispose();geos.clear();
+ A.release=function(){if(!T)return;if(typeof FX3!=='undefined')FX3.release();for(const s of pool.values())if(s.neuM)for(const m of s.neuM)m.dispose();for(const s of pool.values()){sc.remove(s.mesh,s.sil,s.rnd3,s.kon,s.ring);for(const k in s.ex)sc.remove(s.ex[k]);s.sk.dispose();for(const m of[s.mat,s.matT,s.silM,s.randM,s.konM,s.ringM])m.dispose()}pool.clear();for(const g of geos.values())g.dispose();geos.clear();
   if(sh){for(const k in sh)sh[k].dispose();sh=null}};
+ A.zustand=id=>{const s=pool.get("h"+id);return s&&s.n3||null};
  A.info=()=>({figuren:pool.size,formen:geos.size,tafel:[...bad],dreiecke:[...geos.entries()].map(([k,g])=>k+'='+g.attributes.position.count/3).join(' ')});
+ A.teile={get T(){return T},col,sd,hot,mixh};
  return A})();
