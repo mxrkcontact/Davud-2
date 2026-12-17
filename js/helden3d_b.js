@@ -1,0 +1,137 @@
+// Fallen Thrones - NEUE 3D-HELDEN 6 bis 11: Lyra, Seraphine, Voltar, Sylva, Zephira, Ogruk. Figur und eigene Bewegungen, nur Bild, nie Spielregel
+// =====================================================================================
+// Baukasten: H3N.W (Ende von helden3d_neu.js). Je Held D[ci] Masse, BEW[ci] Bewegungen, FIG[ci] Figur, dann W.neu(ci).
+// Hier oben das gemeinsame Werkzeug: Gesicht, Haare, Klingen, schwingender Rock, zweite Waffe, Lidschlag, Zierrat der Entwicklungen.
+// Pose: N ist bei diesen Helden die Richtung der ZWEITEN Waffe (linke Hand), ein Schild traegt keiner.
+const H3B=(()=>{
+ if(typeof H3N==='undefined'||!H3N)return null;
+ const W=H3N.W,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,SHD,TAB,GND,ORB,ZUS,Q,add,sub,mul,dot,crs,len,nrm,quer,mix,klemm,ap,mm,rot,orte,tx,ecke,dr,farb,dreh,kug,rohr,umhang,flach,hol,mi,auf,ab,weich,spur,OFS:O,schritt,D,BEW,FIG}=W;
+ const an=(k,g=0)=>{W.K=k;W.GL=g},TAU=6.28318,SEI=[-1,1],AUG=ZUS+7,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),hell=(c,f)=>farb(Q.col(c),f),dk=hell;
+ // ---------------------------------------------------------- FORMEN
+ // E = Kopf oder Koerper als Ellipsoid {x,y,z,rx,ry,rz}: flache Farbflecken liegen genau auf der Flaeche
+ const auf3=(E,z,y,d)=>{const u=(y-E.y)/E.ry,v=(z-(E.z||0))/E.rz;return[E.x+E.rx*Math.sqrt(Math.max(.01,1-u*u-v*v))+d,y,z]};
+ function fleck(E,P,d,c){W.neuesTeil();const k=Q.col(c),L=P.map(p=>tx(auf3(E,p[0],p[1],d)));let z=0,y=0;for(const p of P){z+=p[0]/P.length;y+=p[1]/P.length}const m=tx(auf3(E,z,y,d)),I=tx([E.x,E.y,E.z||0]);for(let i=0;i<L.length;i++)dr(m,L[i],L[(i+1)%L.length],k,k,k,I)}
+ function band(E,A,B,d,c){W.neuesTeil();const k=Q.col(c),a=A.map(p=>tx(auf3(E,p[0],p[1],d))),b=B.map(p=>tx(auf3(E,p[0],p[1],d))),I=tx([E.x,E.y,E.z||0]);for(let i=0;i<a.length-1;i++){dr(a[i],a[i+1],b[i+1],k,k,k,I);dr(a[i],b[i+1],b[i],k,k,k,I)}}
+ const ov=(z,y,w,h,n=10)=>{const L=[];for(let i=0;i<n;i++)L.push([z+Math.cos(i/n*TAU)*w,y+Math.sin(i/n*TAU)*h]);return L};
+ // Auge: Weiss, Iris, Pupille, Lichtpunkt und kraeftiger Lidstrich. o: z Abstand, y Hoehe, w/h Groesse, iris, leucht = leuchtende Iris, schraeg = Winkel des Lids
+ function auge(E,s,o){const{z,y,w,h}=o,n=W.fein<1?8:12,sch=o.schraeg??.35,zi=s*(z-.12*w);W.GL=0;fleck(E,ov(s*z,y,w,h,n),.22,o.weiss||'#fbf6ee');W.GL=o.leucht?2:0;fleck(E,ov(zi,y-.1*h,w*.7,h*.78,n),.34,o.iris);W.GL=0;fleck(E,ov(zi,y-.12*h,w*.36,h*.46,8),.46,o.pupille||'#14080c');W.GL=2;fleck(E,ov(zi+w*.22,y+h*.3,w*.24,h*.22,6),.58,'#ffffff');
+  W.GL=0;const A=[],B=[];for(let i=0;i<=6;i++){const t=i/6,u=-1+2*t,zz=s*z+s*u*w*1.16,yy=y+Math.sqrt(Math.max(0,1-u*u*.72))*h*.92+u*sch;A.push([zz,yy+h*(.1+.24*t)]);B.push([zz,yy-h*.12])}band(E,A,B,.5,o.lid||'#150a0e')}
+ const braue=(E,s,z,y,w,h,kipp,c,d=.3)=>band(E,[[s*(z-w),y+h-kipp],[s*z,y+h*1.3],[s*(z+w),y+h*.7+kipp]],[[s*(z-w),y-h*.5-kipp],[s*z,y],[s*(z+w),y+kipp]],d,c);
+ const mund=(E,y,w,h,c,kr=.35)=>band(E,[-1,-.5,0,.5,1].map(u=>[u*w,y+u*u*kr+h*(1-u*u)*.5]),[-1,-.5,0,.5,1].map(u=>[u*w,y+u*u*kr-h*(1-u*u)*.5-.12]),.26,c);
+ // Haarkappe: R = [[Hoehe, Abstand, Oeffnung vorn (Winkel), Radius statt Kopfform]], Straehnen durch Wellen
+ function kappe(E,R,c,o={}){W.neuesTeil();const n=Math.round((o.n||20)*(W.fein<1?.7:1)),k=Q.col(c),w=o.w??.35,S=R.map(([y,d,a,r],j)=>{const u=(y-E.y)/E.ry,f=r!==undefined?r:Math.sqrt(Math.max(0,1-u*u)),L=[];for(let i=0;i<=n;i++){const t=mix(a,TAU-a,i/n),q=d+(i%2?w:-w*.5)*(f>.1?1:0);L.push({p:tx([E.x+Math.cos(t)*(E.rx*f+q),y,(E.z||0)+Math.sin(t)*(E.rz*f+q)]),k:farb(k,mix(.78,1.16,j/(R.length-1))*(i%2?1.07:.9))})}return{L,m:tx([E.x,y,E.z||0])}});
+  for(let j=0;j<S.length-1;j++)for(let i=0;i<n;i++){const A=S[j].L,B=S[j+1].L,m=mul(add(S[j].m,S[j+1].m),.5);dr(A[i].p,A[i+1].p,B[i+1].p,A[i].k,A[i+1].k,B[i+1].k,m);dr(A[i].p,B[i+1].p,B[i].p,A[i].k,B[i+1].k,B[i].k,m)}}
+ // Klinge entlang y: P = [[y, x hinten, x vorn (Schneide), halbe Dicke]], c Ruecken, cs Schneide, m = Lage des Grats. Die Kontur laeuft in einem Zug um die Schneide
+ function klinge(P,c,cs,o={}){const a=Q.col(c),b=Q.col(cs),m0=o.m??.45,nt=v=>sub(tx(v),tx([0,0,0]));for(const s of SEI)for(const[teil,k]of[[0,a],[1,b]])for(let j=0;j<P.length-1;j++){const q=i=>{const[y,h,v,d]=P[i],m=mix(h,v,m0),e=i===P.length-1?[0,1,0]:0;return teil?[[[m,y,s*d],e||[0,0,s]],[[v,y,0],e||[1,0,s*.12]]]:[[[h,y,0],e||[-1,0,s*.12]],[[m,y,s*d],e||[0,0,s]]]},[A,B]=q(j),[F,E]=q(j+1),f=farb(k,s>0?1:.88);
+   for(let t of[[A,B,E],[A,E,F]]){let n=crs(sub(t[1][0],t[0][0]),sub(t[2][0],t[0][0]));if(n[2]*s<0){t=[t[0],t[2],t[1]];n=mul(n,-1)}n=nrm(nt(n));for(const v of t)ecke(tx(v[0]),f,n,nrm(nt(v[1])))}}}
+ const ring=(y,r,d,c,n=10,rz)=>dreh([[y-d,r,rz||r],[y+d,r,rz||r]],{c,n});
+ // Rock: haengt an der Huefte und an vier Schwenkern (vorn, rechts, hinten, links ab Knochen b). P = [[y, rx, rz, wie stark er schwingt, Farbe]], a0/a1 Schlitz vorn, zack = Saum
+ function rock(b,P,c,o={}){const n=Math.round((o.n||20)*(W.fein<1?.7:1)),a0=o.a0??0,a1=o.a1??TAU,kn=W.K,fal=o.fal??.3,ki=o.innen&&Q.col(o.innen);
+  const S=P.map(([y,rx,rz,w,f],j)=>{const k=Q.col(f||c),L=[],v=P[Math.max(0,j-1)],u0=P[Math.min(P.length-1,j+1)],st=(u0[1]-v[1])/Math.max(.1,v[0]-u0[0]);for(let i=0;i<=n;i++){const u=i/n,t=mix(a0,a1,u),co=Math.cos(t),si=Math.sin(t),q=1+(i%2?fal:-fal)*.12*w,saum=j===P.length-1,z=saum&&o.zack?o.zack(u,i):0,g=[Math.max(0,co),Math.max(0,si),Math.max(0,-co),Math.max(0,-si)],s=g[0]+g[1]+g[2]+g[3],B=[[kn,1-w]];g.forEach((v,e)=>{if(v>.001)B.push([b+e,v/s*w])});
+     L.push({p:[(o.x||0)+co*rx*q,y+z,si*rz*q],n:nrm([co*rz,st*Math.max(rx,rz)*.8,si*rx]),g:nrm([co,saum?-.7:0,si]),B,k:farb(k,mix(1.1,.86,j/(P.length-1))*(i%2?1.06:.92))})}return L});
+  for(const s of ki?[1,-1]:[1])for(let j=0;j<S.length-1;j++)for(let i=0;i<n;i++){const A=S[j],B=S[j+1];for(const t of[[A[i],A[i+1],B[i+1]],[A[i],B[i+1],B[i]]]){const V=t.map(q=>s>0?q.p:[q.p[0]*.955,q.p[1]+.05,q.p[2]*.955]),nn=crs(sub(V[1],V[0]),sub(V[2],V[0])),id=dot(nn,t[0].n)*s<0?[0,2,1]:[0,1,2];for(const e of id)ecke(V[e],s>0?t[e].k:farb(ki,j?.8:1),mul(t[e].n,s),t[e].g,t[e].B)}}}
+ // Fluegel, Kronen, Hoerner, Flammen ... der Entwicklungen. m = {k: Kopf oben, r: Kopfbreite, s: [Hoehe, Breite] der Schulter im Brustraum}
+ function zier(C,m){const gc=C.glow||'#ffe080',K0=W.K;
+  if(C.spikes)for(const[b,s]of[[UAR,1],[UAL,-1]]){an(b,.6);for(const[x,y,l]of[[1.6,1,5.6],[-2,.8,5],[0,-1.8,6.4]])orte([x,y,0],null,()=>rohr([[0,0,0],[x*.5,-l*.35-.6,s*l*.45],[x*.7,-l*.9-1,s*l*.7]],[1.5,.9,.08],'#e0d8c4',6))}
+  if(C.fur){an(CH);for(let i=0;i<11;i++){const t=i/11*TAU+.2;kug(Math.cos(t)*m.s[1]*.66-.6,m.s[0]+1.2+(i%2)*.8,Math.sin(t)*m.s[1]*1.02,2.5,2.1,2.5,i%2?'#7a5a36':'#5c4226',{n:7,m:4})}}
+  if(C.mark==='halo'){an(HD,2);const L=[];for(let i=0;i<=18;i++)L.push([Math.cos(i/18*TAU)*6.4-.6,m.k+3.4,Math.sin(i/18*TAU)*6.4]);rohr(L,.7,Q.hot(gc,1.1),5)}
+  if(C.mark==='crown'){an(HD,1);dreh([[m.k-3.4,m.r*.82],[m.k-1.4,m.r*.86]],{c:'#f0c040',n:12,auf:1});for(let i=0;i<6;i++){const t=i/6*TAU;rohr([[Math.cos(t)*m.r*.82,m.k-2,Math.sin(t)*m.r*.82],[Math.cos(t)*m.r*.95,m.k+2.4,Math.sin(t)*m.r*.95]],[1.3,.1],'#ffd860',5)}}
+  if(C.mark==='flames')for(const[b,x,y,z,f]of[[CH,-1,m.s[0]+2,m.s[1],1],[CH,-1,m.s[0]+2,-m.s[1],1],[HD,-2,m.k-1,0,1.3]]){an(b,2);for(const i of[-1,0,1])rohr([[x+i*1.8,y,z],[x+i*2.2-1,y+3*f,z],[x+i*1.2-2.6,y+(7-Math.abs(i)*2.4)*f,z]],[1.7*f,1.3*f,.1],i?Q.hot(gc,1.1):'#fff6c0',6)}
+  if(C.mark==='eyes'){an(HD,2);for(const s of SEI)rohr([[m.r*.86,6.4,s*3.4],[m.r*.5,7.2,s*(m.r+.6)],[-m.r*.7,8.6,s*(m.r+1.4)]],[.8,.6,.05],Q.hot(gc,1.1),5)}
+  if(C.horns){an(HD,.4);for(const s of SEI)rohr([[.6,m.k-3,s*m.r*.55],[.2,m.k+.4,s*m.r*1.05],[1.6,m.k+5.4,s*m.r*1.2]],[1.7,1.2,.1],C.horns,7)}
+  if(C.wings&&!m.fl){an(CH,2);for(const s of SEI)for(let i=0;i<4;i++)rohr([[-4,m.s[0]-1-i*2,s*2.5],[-8-i,m.s[0]+5-i*4,s*(11-i)],[-10-i*1.5,m.s[0]+8-i*6.4,s*(19-i*2.6)]],[1,1.5,.1],Q.hot(gc,.9),5)}
+  if(C.sigil){an(GND,2);for(const[a,b]of[[11.4,12.4],[16.4,17.6]]){W.neuesTeil();const c=Q.hot(C.sigil,1.6);for(let i=0;i<24;i++){const t=i/24*TAU,u=(i+1)/24*TAU,p=(w,r)=>[Math.cos(w)*r,.9,Math.sin(w)*r];dr(p(t,a),p(u,a),p(u,b),c,c,c,[0,-9,0]);dr(p(t,a),p(u,b),p(t,b),c,c,c,[0,-9,0])}}}
+  if(C.orbs){an(ORB,2);for(let i=0;i<3;i++)kug(Math.cos(i*2.094)*16,0,Math.sin(i*2.094)*16,2.2,2.2,2.2,Q.hot(C.orbs,1.8),{n:8,m:5})}W.K=K0}
+ // ---------------------------------------------------------- FREIE KNOCHEN
+ // Zweite Waffe in der linken Hand: zeigt nach N, bleibt ueber dem Boden
+ function zweite(x,i,kl){let Y=x.Zs;if(!x.lieg&&x.wl[1]+kl*Y[1]<1.2){const u=klemm((1.2-x.wl[1])/kl,-1,1),l=Math.hypot(Y[0],Y[2])||1,q=Math.sqrt(1-u*u)/l;Y=[Y[0]*q,u,Y[2]*q]}const e=hol(x.S.v,'E'),X=quer(ap(x.Mc,[e[0],e[1],-e[2]]),Y),F=[X,Y,crs(X,Y)];x.setz(HAL,F,x.wl);x.setz(i,F,x.wl);x.s.spitzeL=x.we(add(x.wl,mul(Y,kl)))}
+ // Linke Hand folgt einfach dem Unterarm (leere Hand oder Faust)
+ function handL(x){const e=x.s.bones[FAL].matrixWorld.elements,h=x.s.bones[HAL].matrixWorld.elements;for(let i=0;i<12;i++)h[i]=e[i]}
+ function handR(x){const e=x.s.bones[FAR].matrixWorld.elements,h=x.s.bones[HAR].matrixWorld.elements;for(let i=0;i<12;i++)h[i]=e[i]}
+ // Vier Rock-Schwenker: Beine schieben, Tempo und Drehung lassen ihn fliegen
+ function rockS(x,b,o={}){const S=x.S,A=hol(S.v,'A'),B=hol(S.v,'B'),H=hol(S.v,'H'),hh=x.B.hh;if(!S.rk)S.rk=[0,0,0,0,0,0,0,0];const r=S.rk,vo=f=>Math.atan2(f[0]-H[0],hh*.95),se=f=>Math.atan2(Math.abs(f[2])-(x.B.hw+1.5),hh*.95),a=Math.max(vo(A),vo(B)),z=Math.min(vo(A),vo(B)),y=hol(S.v,'y'),dr=Math.abs(wrap(y[0]-(S.yv??y[0])));S.yv=y[0];const fl=klemm((x.dt?dr/x.dt:0)*1.3,0,.95),tr=(o.t??1),zi=[Math.max(.02,a*.8)-klemm(x.vf*.1,-.35,.3)*tr+fl+y[1]*.5,Math.max(0,se(A)*.6)+fl-klemm(x.vs*.12,-.35,.35)*tr,Math.max(.04,-z*.85)+klemm(x.vf*.13,-.2,.5)*tr+fl-y[1]*.5,Math.max(0,se(B)*.6)+fl+klemm(x.vs*.12,-.35,.35)*tr];
+  for(let t=0;t<x.dt;t++)for(let i=0;i<4;i++){r[i+4]+=(zi[i]+Math.sin(x.tk*.07+i*1.7)*.02-r[i])*.11;r[i+4]*=.8;r[i]+=r[i+4]}if(x.lieg)for(let i=0;i<4;i++)r[i]=Math.min(r[i],.3);
+  const q=[[0,-Math.max(r[0],-.2),0],[0,0,-Math.max(r[1],-.12)],[0,Math.max(r[2],-.2),0],[0,0,Math.max(r[3],-.12)]];for(let i=0;i<4;i++)x.setz(b+i,mm(x.Mh,rot(...q[i])),x.hp)}
+ // Lidschlag: die Augen haengen an einem eigenen Knochen und werden flach gedrueckt
+ function lid(x,y){const t=(x.tk+x.p.ci*41)%210,a=x.art;let f=t<3?.5:t<6?.1:t<9?.6:t>60&&t<64?.12:1;if(a==='ko')f=x.tk-x.S.ko>5?.1:.5;else if(a==='hit')f=x.p.at<9?.28:.8;else if(a==='verloren')f=.35;else if(a==='ult'||a==='light'||a==='sturm')f=Math.max(f,.82);x.setz(AUG,[x.Mk[0],mul(x.Mk[1],f),x.Mk[2]],add(x.ko,ap(x.Mk,[0,y*(1-f),0])))}
+ // ---------------------------------------------------------- BEWEGUNG
+ const satz=ST=>{ST=Object.assign({H:[0,0,0],y:[0,0,0],c:[0,0,0],n:[0,0,0],R:[6,-6,8],L:[6,-6,-8],W:[0,1,0],E:[1,0,0],N:[1,0,0],A:[4,0,4,0],B:[-4,0,-4,0],s:[1,0,0]},ST);return o=>flach(Object.assign({},ST,o))};
+ // Beine fuer die Laufrichtung: g Weite, h Hub, b halbe Spur
+ const beine=(Z,ph,g,h,w,b=4.2,x0=-.5)=>{const l=w.v>.05?1/w.v:0,fx=l?w.vf*l:1,fz=l?w.vs*l:0,a=schritt(ph,g,h,fx,fz),c=schritt(ph+.5,g,h,fx,fz),r=fx<-.2?-.6:1;Z=Z.slice();const A=O.A,B=O.B;Z[A]=a[0]+x0;Z[A+1]=a[1];Z[A+2]=b+a[2];Z[A+3]=a[3]*r;Z[B]=c[0]+x0;Z[B+1]=c[1];Z[B+2]=-b+c[2];Z[B+3]=c[3]*r;return Z};
+ // Fuesse mit dem Koerper drehen (Pirouette)
+ const dreheF=(Z,a)=>{const c=Math.cos(a),s=Math.sin(a);for(const i of[O.A,O.B]){const x=Z[i],z=Z[i+2];Z[i]=x*c+z*s;Z[i+2]=-x*s+z*c}return Z};
+ // Nach einer Drehung auf kuerzestem Weg zurueck
+ const kurz=S=>{if(S.von&&Math.abs(S.von[O.y])>3.1416){S.von=S.von.slice();S.von[O.y]=wrap(S.von[O.y])}};
+ // Bewegungen eines Helden: f = {lauf(S,w), steh(S,w,k), light(k,m,S,w), special, sturm, dash, ult, hit, ko(t), sieg(t), verloren(t)}
+ const bew=(ci,IDL,f)=>{BEW[ci]=(art,p,S,w)=>{kurz(S);const m=p.mv||{s:5,a:4,r:9},M=art==='ult'?{s:m.s,a:Math.min(m.a,10),r:Math.min(m.r,18)}:m,k=art==='ko'?w.tk-S.ko:art==='sieg'||art==='verloren'?w.tk-S.t0:p.at;return(f[art]||(()=>IDL))(k,{s:M.s,a:M.a,r:M.r,e:M.s+M.a+M.r},S,w,p,S.von||IDL)}};
+ const warte=(S,ab,lang,f)=>{const i=S.idle%(ab+lang+170)-ab;return i>0&&i<lang?f(i,weich(klemm(Math.min(i/16,(lang-i)/18),0,1))):null};
+
+ // ============================================================ 6 LYRA: Fechterin mit zwei Saebeln. Schnell, tief, dreht sich durch alles hindurch
+ D[6]={zier:false,hh:14.6,ta:2.6,ha:11.2,kh:17,sh:[8.3,6.1],bm:5.2,oa:6.7,ua:6.9,hw:2.8,os:7.1,us:7.3,kn:2.2,ro:4,kl:30,wirf:27,schritt:.0215,
+  busch:[[-5.2,12.6,0],[-10.4,12.2,0],[-13.6,5.4,0],[-14.2,-4,0]],tuch:{x:-3.4,y:9.4,b:5,w:.9,l:5.4,d:5},
+  zusatz(x){zweite(x,ZUS,30);rockS(x,ZUS+1);lid(x,6.1)}};
+ {const m=satz({H:[0,-1.4,0],y:[.42,.06,0],c:[.16,.02,0],n:[0,.02,0],R:[9.6,-1.4,5],L:[-4,-4.6,-10.6],W:[.66,.72,.16],E:[.72,-.66,0],N:[-.62,-.28,-.72],A:[5.8,0,2.8,0],B:[-5.6,0,-3.8,.2]}),I=m({}),
+   LA=m({H:[-2,-2.6,0],y:[0,.18,0],c:[0,.22,0],R:[7,2.6,-5],L:[5.6,.4,5.4],W:[-.25,.76,-.6],E:[.8,.3,.5],N:[-.25,.76,.6],A:[3,0,3.6,0],B:[-6,0,-4,.2],s:[.92,0,0]}),
+   LB=m({H:[4,-2.2,0],y:[0,.2,0],c:[0,.12,0],R:[10.6,1.4,8.6],L:[10.2,.2,-8.8],W:[.78,.06,.62],E:[.6,0,-.8],N:[.78,.06,-.62],A:[8.4,0,3.4,0],B:[-7.6,0,-4,.5],s:[1.07,0,0]}),
+   LC=m({H:[4.4,-3,0],y:[0,-.02,0],c:[0,-.16,0],n:[0,.1,0],R:[-1,1.6,13.4],L:[-1.4,1,-13.4],W:[-.42,.3,.86],E:[.8,0,-.5],N:[-.42,.3,-.86],A:[8.8,0,3.4,0],B:[-7.4,0,-4,.6],s:[.98,0,0]}),
+   RA=m({H:[-1.6,-3.4,-1],y:[-.75,.16,-.1],c:[-.6,.12,0],R:[-1,-4.6,9.6],L:[-5,-3,-9],W:[-.82,-.3,.48],E:[.3,-.95,0],N:[-.9,-.1,-.4],A:[-5.4,0,3.4,.2],B:[4.4,0,-4,0],s:[.92,0,0]}),
+   RB=m({H:[4,-1.4,0],y:[.3,.1,0],c:[.3,.04,0],R:[12.4,3,1],L:[9,-2,-5],W:[.84,.5,-.2],E:[-.4,.9,0],N:[.92,.2,-.3],A:[8.6,0,3,0],B:[-7,0,-4,.5],s:[1.08,0,0]}),
+   RC=m({H:[3.6,-1.2,.6],y:[.8,-.06,.08],c:[.6,-.14,.1],R:[4,9.4,2.4],L:[8.4,-1,3],W:[-.4,.84,-.36],E:[-.9,-.4,0],N:[.5,.2,.84],A:[8.4,0,3,0],B:[-6.6,0,-4.4,.6],s:[1.02,0,0]}),
+   SA=m({H:[-2.4,-4.6,0],y:[-1,.24,0],c:[-.6,.16,0],R:[6,0,-6],L:[6,-2,5.6],W:[-.3,.5,-.8],E:[1,0,0],N:[-.3,.4,.86],A:[-4,0,3.4,.2],B:[4.4,0,-4,0],s:[.86,0,0]}),
+   SB=m({H:[0,-1.6,0],y:[0,.1,0],c:[0,0,0],n:[0,-.05,0],R:[2,1.6,13.2],L:[-2,.6,-13.2],W:[-.16,.1,.98],E:[-1,0,0],N:[.16,.02,-.98],A:[.6,0,1,.35],B:[-5.4,4.2,-3,.8],s:[1.03,0,1]}),
+   DV=m({H:[3.4,-5.4,0],y:[.95,.46,.1],c:[.2,.2,0],n:[0,-.28,0],R:[-8.6,.8,8.8],L:[2,2.4,-10.6],W:[-.95,.22,.2],E:[0,-1,0],N:[-.82,.4,-.4],A:[10.6,0,2.6,-.25],B:[-10.4,.6,-3.4,.95],s:[.96,0,0]}),
+   DR=m({H:[-2,-4,0],y:[-.2,-.34,0],c:[0,-.1,0],n:[0,.34,0],R:[9.6,1.4,7],L:[9,.4,-7],W:[.5,.7,-.5],E:[.8,-.5,0],N:[.5,.7,.5],A:[7.4,1.4,3.4,-.5],B:[-7.4,0,-3.6,.4]}),
+   UA=m({H:[-1.6,-5.4,0],y:[0,.42,0],c:[0,.3,0],n:[0,.3,0],R:[5,-5,-5],L:[5,-6,5],W:[-.5,-.1,-.86],E:[.8,0,0],N:[-.5,-.1,.86],A:[3.4,0,4,0],B:[-6.4,0,-4,.6],s:[.85,0,0]}),
+   UB=m({H:[0,2,0],y:[0,-.26,0],c:[0,-.24,0],n:[0,-.2,0],R:[-1,13.4,4.4],L:[-1,13.4,-4.4],W:[-.5,.62,.6],E:[.8,.5,0],N:[-.5,.62,-.6],A:[2,1,3,.5],B:[-3.4,4.4,-3,.8],s:[1.13,0,7]}),
+   UC=m({H:[5.4,-4.8,0],y:[0,.4,0],c:[0,.3,0],n:[0,-.3,0],R:[12.8,-1.4,6],L:[12.6,-2,-6],W:[.9,-.16,.4],E:[.1,-1,0],N:[.9,-.16,-.4],A:[10,0,3.6,0],B:[-9,0,-4,.7],s:[.92,0,0]}),
+   UD=m({H:[4.4,-3.6,0],y:[-.3,.1,0],c:[-.2,0,0],R:[-3,-3,12.6],L:[6,2,-9],W:[-.7,-.1,.7],E:[0,-1,0],N:[.7,.6,-.3],A:[9.4,0,3.6,0],B:[-8,0,-4,.6]}),
+   TR=m({H:[-3.6,-1.4,0],y:[-.6,-.2,-.16],c:[-.36,-.3,-.1],n:[-.6,-.42,-.28],R:[-2,5,11.8],L:[3,-3,-9],W:[-.3,.86,.4],E:[1,0,0],N:[.3,-.5,-.76],A:[-6.4,0,4,.4],B:[4,1.6,-4,-.4],s:[.95,0,0]}),
+   K1=m({H:[-4,3,0],y:[2.4,-.3,.3],c:[.3,-.3,.2],n:[.3,-.4,.2],R:[3,9,11],L:[2,8,-11],W:[.2,.9,.3],E:[1,0,0],N:[-.3,.7,-.6],A:[3,6,5,-.6],B:[-3,8,-4,-.4],s:[1.08,.4,12]}),
+   K2=m({H:[-1,-2,0],y:[.5,0,.2],c:[.2,-.1,.1],n:[.7,0,.1],R:[0,12.4,6],L:[3,-5,-9],W:[.1,.6,.8],E:[1,0,0],N:[.15,-.5,-.85],A:[1,0,4.6,-.3],B:[6,5,-2,-.5],s:[.9,1.5,4]}),K3=m({H:[-1,-1.4,0],y:[.42,0,.16],c:[.2,-.06,.1],n:[.7,0,.1],R:[-.6,11.8,6.4],L:[2,-5,-10],W:[.1,.6,.8],E:[1,0,0],N:[.1,-.4,-.9],A:[.4,0,4.4,-.3],B:[5,4,-2.4,-.5],s:[1,1.52,3.7]}),
+   SI=m({H:[0,-.4,1],y:[-.5,-.05,.14],c:[.1,-.08,-.22],n:[.36,-.12,.12],R:[2.4,13.2,6.4],L:[-5.4,-4.4,-8],W:[.1,.98,.2],E:[1,0,0],N:[-.8,.3,-.5],A:[2.6,0,4.4,0],B:[-2,0,-2,.3],s:[1.03,0,0]}),
+   VB=m({H:[-1,-4.6,0],y:[0,.62,0],c:[0,.36,0],n:[0,.4,0],R:[3,-2,12.6],L:[4,-4,-4],W:[-.2,-.1,.97],E:[0,-1,0],N:[-.5,.2,-.84],A:[5,0,2.6,0],B:[-7.6,0,-3.4,.7]}),
+   VE=m({H:[-1,-8.4,0],y:[.2,.34,.06],c:[.1,.36,.04],n:[-.2,.5,.1],R:[7.4,-7,7],L:[3,-7.6,-9],W:[.62,-.3,.72],E:[0,-1,0],N:[.4,-.3,-.86],A:[-7.4,0,3.4,1],B:[5.4,0,-4,0]});
+  bew(6,I,{
+   steh(k,m0,S,w){const Z=I.slice(),b=Math.sin(w.tk*.07+6),c=Math.sin(w.tk*.035);Z[O.H+1]+=.5*b;Z[O.H+2]+=.9*c;Z[O.y+2]+=.05*c;Z[O.c+2]-=.06*c;Z[O.R+1]+=.7*b;Z[O.W+2]+=.1*c;Z[O.L+1]+=.5*Math.sin(w.tk*.07+5);Z[O.N+1]+=.07*b;Z[O.n]+=.12*Math.sin(w.tk*.02);
+    return warte(S,200,96,(i,u)=>{const a=i*.36,q=I.slice();q[O.R]=10;q[O.R+1]=2;q[O.R+2]=6;q[O.W]=Math.sin(a)*.95;q[O.W+1]=Math.cos(a)*.95;q[O.W+2]=.3;q[O.E]=Math.cos(a);q[O.E+1]=-Math.sin(a);q[O.y]=.1;q[O.H+2]=1.6;q[O.n+2]=.14;return mi(Z,q,u)})||Z},   // wirbelt den Saebel ums Handgelenk
+   lauf(k,m0,S,w){const ph=S.ph,c=Math.cos(ph*TAU),s=Math.sin(ph*TAU),d=Math.cos(ph*TAU*2),P=beine(I,ph,9.4,5.6,w,2.6);P[O.H]=2.4;P[O.H+1]=-2.4-1.5*d;P[O.y]=-.34*c;P[O.y+1]=.34;P[O.y+2]=.08*s;P[O.c]=.4*c;P[O.c+1]=.12;P[O.n+1]=-.22;P[O.R]=-6.6-2*c;P[O.R+1]=-1.4+.8*d;P[O.R+2]=10.4;P[O.W]=-.8;P[O.W+1]=.1+.08*d;P[O.W+2]=.58;P[O.E]=0;P[O.E+1]=-1;P[O.L]=-6.6+2*c;P[O.L+1]=-1.4+.8*d;P[O.L+2]=-10.4;P[O.N]=-.8;P[O.N+1]=.1+.08*d;P[O.N+2]=-.58;P[O.s]=1+.03*d;return P},
+   light(k,m0,S,w,p,v){const L=S.nr%2?[LA,LB,LC]:[RA,RB,RC],Z=spur([[0,v],[m0.s-1,L[0],auf],[m0.s+.6,L[1],ab],[m0.s+3,L[2],auf],[m0.e,mi(L[2],I,.3)]],k);return w.v>.5?beine(Z,S.ph,8,4.4,w,2.8):Z},
+   special(k,m0,S,w,p,v){return spur([[0,v],[m0.s,SA,auf],[m0.e,I]],k)},
+   sturm(k){const a=k*.74,Z=SB.slice();Z[O.y]=a;Z[O.y+2]=.1*Math.sin(a);Z[O.H+1]+=Math.sin(k*.5)*.8;Z[O.s+2]+=Math.abs(Math.sin(k*.37))*1.6;return dreheF(Z,a)},
+   dash(k,m0,S,w,p){const Z=(p.dashD<0?DR:DV).slice(),u=auf(klemm(k/5,0,1));Z[O.s]*=mix(.84,1.02,u);Z[O.H+1]+=Math.sin(k*.5)*.5;return Z},
+   ult(k,m0,S,w,p,v){const Z=spur([[0,v],[5,UA,auf],[m0.s-3,UB,auf],[m0.s,mi(UB,UC,.1)],[m0.s+2,UC,ab],[m0.s+8,UD,auf],[m0.e-2,UD],[m0.e+6,I]],k);return Z},
+   hit(k){return spur([[0,TR,auf],[5,TR],[12,I]],k)},
+   ko(k,m0,S,w,p,v){return spur([[0,v],[9,K1,auf],[18,K2,ab],[23,mi(K2,K1,.1)],[29,K3]],k)},
+   sieg(k){const t=Math.min(k,24),Z=spur([[0,I],[6,UA,auf],[22,SI,auf]],k).slice();if(k>5&&k<24)Z[O.y]+=(1-weich(klemm((k-5)/19,0,1)))*-6.28;if(k<24)Z[O.s+2]=Math.sin(t/24*Math.PI)*8;const i=k%130-70;if(k>24&&i>0&&i<52){const u=weich(klemm(Math.min(i/12,(52-i)/12),0,1));return mi(Z,VB,u)}Z[O.H+2]+=.8*Math.sin(k*.08);Z[O.W+2]+=.1*Math.sin(k*.12);return Z},   // Pirouette, Saebel hoch, dann ein Hofknicks
+   verloren(k){const Z=spur([[0,I],[8,TR,auf],[24,VE,weich]],k).slice();Z[O.c+1]+=.04*Math.sin(k*.09);return Z}})}
+ FIG[6]=C=>{const gold=C.acc,gold2=Q.sd(C.acc,-.3),karm=Q.mixh(C.col,C.col==='#8a2626'?'#ff1830':'#a0103c',.4),dun=Q.mixh(C.col,'#000000',.55),futter=Q.mixh(C.col,'#ff2a3c',.72),haut=dk(Q.mixh(C.skin,'#ffe2cc',.6),1.08),haar='#34182a',haar2='#7a1a32',schwarz='#241a22',glut=C.wg||'#ff3048',kl0=C.wg?Q.mixh('#f2eef4',C.wg,.35):'#f2eef4';
+  // Huefte, Guertel, Mantelschoesse mit Fledermaus-Saum (vorn offen)
+  an(HIP);dreh([[-3,3.4,4.2],[0,3.8,4.6],[3.2,2.9,3.5]],{c:schwarz,n:12});an(HIP,.9);dreh([[.5,4.2,4.9],[2.4,3.8,4.4]],{c:gold,n:12,auf:1});kug(4.3,1.4,0,.7,1.5,1.5,gold2,{n:8,m:4});
+  an(HIP);rock(ZUS+1,[[2.2,4,4.6,0],[-1.5,5.2,6.1,.35],[-6,6.6,7.8,.85],[-10.4,8,9.4,1]],karm,{a0:.62,a1:TAU-.62,n:21,innen:futter,zack:(u,i)=>[-3.4,-.6,0][i%3]});
+  an(HIP,.9);rock(ZUS+1,[[2.4,4.15,4.75,0],[-1.5,5.35,6.25,.35],[-6,6.75,7.95,.85],[-10.2,8.15,9.55,1]],gold,{a0:.62,a1:.78,n:1,fal:0});rock(ZUS+1,[[2.4,4.15,4.75,0],[-1.5,5.35,6.25,.35],[-6,6.75,7.95,.85],[-10.2,8.15,9.55,1]],gold,{a0:TAU-.78,a1:TAU-.62,n:1,fal:0});
+  // Brust: Mieder, weisses Jabot, Goldknoepfe, hoher Kragen
+  an(CH);dreh([[-1,2.9,3.5],[1.6,3,3.6],[5,4.1,4.9],[7.6,4.4,5.4],[9.6,3.5,4.8],[11,2,2.4]],{c:karm,n:14});dreh([[11,1.8,1.9],[13,1.7,1.8]],{c:haut,n:8});dreh([[-.6,3.05,3.65],[1.6,3.15,3.75],[4.6,4.1,4.9]],{c:dun,n:14,auf:1,a0:-.8,a1:.8});
+  for(const[y,r]of[[10.2,1.5],[8.4,1.7],[6.4,1.3]])kug(3.7+(10.2-y)*.22,y,0,1.1,1.4,r,'#fff4ea',{n:7,m:4});an(CH,1);for(const s of SEI){rohr([[3.4,10.6,s*1.6],[4.9,7.4,s*2.2],[4.4,4,s*1.5],[3.5,.6,s*1]],.5,gold,5)}kug(4.6,9.2,0,.8,1.1,1.1,C.wg?glut:'#c01030',{n:8,m:4});
+  an(CH);{const f=(s0,c,d)=>{W.neuesTeil();for(const s of SEI){const P=[[2.6,10.2,s*2.6],[-.6,10.4,s*4.4],[-3.6,10.2,s*2.4],[-3.8,10.2,0]],T3=[[4,12.6,s*4],[-1.6,16.6,s*7.4],[-5.4,14.8,s*3.4],[-5.8,15.4,0]];for(let i=0;i<3;i++){const q=v=>tx([v[0]*d,v[1],v[2]*d]),k=Q.col(c),I=s0>0?[0,12,0]:tx([P[i][0]*9,14,P[i][2]*9+s*9]);dr(q(P[i]),q(P[i+1]),q(T3[i+1]),k,k,k,I);dr(q(P[i]),q(T3[i+1]),q(T3[i]),k,k,k,I)}}};f(1,dun,1.03);f(-1,futter,.97)}
+  if(C.cape)umhang(C.cape,dk(futter,.75),gold2);
+  // Arme: Puffaermel, Handschuhe mit Goldstulpen
+  for(const[a,f,h]of[[UAR,FAR,HAR],[UAL,FAL,HAL]]){an(a);kug(0,.6,0,3.1,3.2,3.1,karm,{n:11,m:6});dreh([[2,2.2],[6.8,1.8]],{c:karm,n:9});an(a,1);dreh([[2.5,2.6],[3.5,2.5]],{c:gold,n:10});an(f);dreh([[-.4,1.9],[2.4,2],[4,2.3]],{c:karm,n:9});an(f,.9);dreh([[3.6,2.9],[4.8,2.6]],{c:gold,n:10});an(f);dreh([[4.6,2.3],[7,1.9]],{c:schwarz,n:9});an(h);kug(0,0,0,2.6,2.5,2.6,schwarz,{n:9,m:5,e:.9})}
+  // Beine: helle Hose, hohe schwarze Stiefel mit Goldkante
+  for(const[t,s,f]of[[THR,SHR,FTR],[THL,SHL,FTL]]){an(t);dreh([[-.8,2.9],[2,3.1],[7.2,2.4]],{c:schwarz,n:10});an(s);kug(0,0,0,2.4,2.3,2.4,schwarz,{n:8,m:4});dreh([[.6,2.5],[3.4,2.6],[7.4,1.9]],{c:dun,n:10});an(s,1);dreh([[-1.2,2.9,2.8],[.8,3,2.9]],{c:gold,n:10,auf:1});an(f);dreh([[-2.2,3.6,2,1.4],[-1.4,3.8,2.2,1.5],[.2,2.5,2,.5],[2,1.9,1.9,-.1]],{c:dun,n:11});dreh([[-2.2,.9,1,-2],[0,1.2,1.3,-1.6]],{c:gold2,n:7})}
+  // Kopf
+  const E={x:.3,y:6.2,z:0,rx:6.2,ry:6.4,rz:6.3};an(HD);kug(E.x,E.y,0,E.rx,E.ry,E.rz,haut,{n:18,m:11,sh:[.97,1.03]});
+  an(AUG);for(const s of SEI)auge(E,s,{z:2.6,y:6,w:1.5,h:2,iris:'#e8203a',schraeg:.5,lid:'#1a0810'});an(HD);for(const s of SEI){braue(E,s,2.7,9,1.5,.5,.35,haar,.35);fleck(E,ov(s*4,3.9,1,.55,8),.16,'#f29a90')}mund(E,2.7,1.15,.4,'#b01830',.34);fleck(E,[[.5,2.6],[.85,2.6],[.7,1.8]],.36,'#ffffff');an(HD);kug(E.x+E.rx-.1,4.4,0,.5,.5,.55,dk(haut,.9),{n:6,m:4});
+  for(const s of SEI){rohr([[.4,6.4,s*5.6],[-.4,7.4,s*7.2],[-1.6,9.6,s*9]],[1.5,1.1,.1],haut,6)}   // spitze Ohren
+  an(HD,1);for(const s of SEI)kug(.8,4.6,s*6.5,.7,1.1,.7,gold,{n:7,m:4});
+  an(HD);kappe(E,[[.4,.9,1.75],[3,1.1,1.3],[6,1.1,1.02],[8.6,1,.86],[10.4,1,.62],[11.8,1,.3],[12.9,.9,0],[13.5,.2,0]],haar,{n:22});
+  // Stirnstraehnen, zum Scheitel hin, eine rote
+  for(const[z0,y0,z1,y1,r,c]of[[.6,12.4,3.4,8.7,1.5,haar],[1.8,12,5.4,7,1.4,haar],[-.6,12.6,-2.6,9.2,1.5,haar2],[-1.8,12.2,-5.2,7.4,1.5,haar],[3.6,10.6,6.4,3.4,1.2,haar],[-3.6,10.6,-6.5,3,1.2,haar]]){const a=auf3(E,z0*.8,y0-.2,.3),b=auf3(E,(z0+z1)/2,(y0+y1)/2+.7,1),e=auf3(E,z1*.9,y1,.5);rohr([a,b,e],[r*.8,r,.12],c,6)}
+  an(HD,1);orte([-5,11.8,0],rot(0,-1.05,0),()=>{ring(0,2.3,1.1,gold,10);ring(1,2.6,.4,gold2,10)});
+  // Pferdeschwanz: lang, schwingt an vier Gliedern, Spitze karm
+  {const n=W.fein<1?6:8,q=W.fein<1?8:14,a=Q.col(haar),b=Q.col(haar2),B0=W.CRE;an(HD);W.neuesTeil();const pt=(v,t)=>{const x=v*3,i=Math.min(2,x|0),f=x-i,d=(.35+.75*Math.sin(Math.min(1,v*.88+.12)*3.1416)**.7)*(1+.12*Math.sin(v*22)),w=1+.16*Math.cos(t*3);return[[Math.cos(t)*2.9*d*w,0,Math.sin(t)*3.3*d*w],[[B0+i,1-f],[B0+i+1,f]]]};for(let j=0;j<q;j++)for(let i=0;i<n;i++){const v=j/q,V=(j+1)/q,t=i/n*TAU,U=(i+1)/n*TAU;for(const[x,y]of[[v,t],[V,U],[v,U],[v,t],[V,t],[V,U]]){const e=pt(x,y),f=klemm((x-.5)*2,0,1),k=[0,1,2].map(o=>mix(a[o],b[o],f)*(Math.cos(y*3)>0?1.25:.85));ecke(e[0],k,[Math.cos(y),0,Math.sin(y)],null,e[1])}}}
+  // Zwei Saebel: breite geschwungene Klinge, Goldkorb, Blutrinne
+  const P=[[3,-1.5,1.7,.8],[9,-1,2.7,.85],[16,-1.3,2.9,.8],[22,-2.9,1.8,.7],[27,-5.6,-1,.5],[31,-9,-8.6,.1]];
+  for(const b of[WPN,ZUS]){an(b);dreh([[-4,1.1],[2,1.2]],{c:dun,n:7});an(b,1);kug(0,-4.6,0,1.5,1.4,1.5,gold,{n:8,m:4});dreh([[1.6,3.4,2],[2.8,3.2,1.8]],{c:gold,n:10});rohr([[3,2,0],[4.2,-.8,0],[2.6,-3.6,0],[.2,-4.6,0]],[.75,.8,.7,.5],gold,6);an(b,.9);klinge(P,dk(C.wg?kl0:'#c4c0d0',.92),dk(kl0,1.12),{m:.3});an(b,2);for(const s of SEI){W.neuesTeil();const c=hell(glut,C.wg?1.5:1.1),L=[[4.4,0],[10,.6],[16,.4],[22,-1],[26,-3.4]];for(let i=0;i<4;i++){const[y,x]=L[i],[Y,X]=L[i+1],w=.42*(1-i*.15),z=s*(.98-i*.1);dr([x-w,y,z],[x+w,y,z],[X+w*.8,Y,z-s*.08],c,c,c,[x,y,-s*9]);dr([x-w,y,z],[X+w*.8,Y,z-s*.08],[X-w*.8,Y,z-s*.08],c,c,c,[x,y,-s*9])}}}
+  zier(C,{k:13.4,r:7.2,s:[9.6,6.4]})};
+ W.neu(6);
+ return{bew,satz,AUG}})();

@@ -1,0 +1,110 @@
+// Fallen Thrones - EFFEKTE IN 3D fuer die Helden 6 bis 11. Nur Bild, nie Spielregel. Anschluss an effekte3d.js (FX3)
+// =====================================================================================
+// Alles liegt in wenigen festen Netzen: FORM = je Form ein Netz mit vielen Kopien (Splitter, Federn, Blaetter, Dornen, Blitze, Kugeln, Sicheln, Felsen),
+// BILD = Zeichen am Boden (Siegel, Wurzeln, Risse, Wind, Sturm), HOSE = Wirbelstuerme. zeig() und mal() gelten genau fuer ein Bild, flocke() lebt von allein weiter.
+// Ausgeloest wird nur aus dem, was auch der Online-Gast hat: Geschosse (t,x,y,vx,vy,age,r,col,o) und die Bewegung der Figur. Gemerkt wird nur in f (FX3.merk), nie am Geschoss.
+const FX3B=(()=>{
+ if(typeof FX3==='undefined'||!FX3.an||typeof H3B==='undefined'||!H3B)return null;
+ const{ball,spane,brocken,bogen,stern,rn,kn,hg,ERDE,STEIN,YS}=FX3.W,TAU=Math.PI*2,kl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t;
+ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const zu=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};   // fester Zufall: gleiche Zahl, gleiches Ergebnis
+ // ---------------------------------------------------------- FORMEN. y = Laengsachse. w: 0 nimmt die Farbe der Kopie, 1 bleibt weiss, -1 behaelt die eigene Farbe
+ let B=null;const LI=nrm([.45,.75,.5]);
+ const tri=(a,b,c,h=1,w=0)=>{let n=nrm(crs(sub(b,a),sub(c,a)));if(B.m&&dot(n,sub([(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3,(a[2]+b[2]+c[2])/3],B.m))<0){const t=b;b=c;c=t;n=n.map(v=>-v)}const f=h*(.74+.36*Math.max(0,dot(n,LI)));for(const v of[a,b,c]){B.p.push(...v);B.c.push(f,f,f);B.w.push(w)}},quad=(a,b,c,d,h,w)=>{tri(a,b,c,h,w);tri(a,c,d,h,w)};
+ // Dunkle Huelle: dieselbe Form etwas groesser und umgestuelpt, das gibt die Kontur
+ const huelle=(d,mi=[0,0,0])=>{const n=B.p.length/9,P=B.p.slice(),M=new Map(),k=i=>P.slice(i*3,i*3+3).map(v=>Math.round(v*200)).join();for(let i=0;i<n;i++){const a=P.slice(i*9,i*9+3),b=P.slice(i*9+3,i*9+6),c=P.slice(i*9+6,i*9+9),N=crs(sub(b,a),sub(c,a));for(let j=0;j<3;j++){const q=k(i*3+j),g=M.get(q)||[0,0,0];M.set(q,[g[0]+N[0],g[1]+N[1],g[2]+N[2]])}}
+  for(let i=0;i<n;i++)for(const j of[0,2,1]){const e=i*3+j,g=nrm(M.get(k(e)));B.p.push(P[e*3]+g[0]*d,P[e*3+1]+g[1]*d,P[e*3+2]+g[2]*d);B.c.push(.012,.012,.03);B.w.push(-1)}};
+ const spindel=(R,n,o={})=>{for(let j=0;j<R.length-1;j++)for(let i=0;i<n;i++){const p=(r,i)=>{const t=(i+(o.dreh||0)*r[0])/n*TAU;return[Math.cos(t)*r[1]+(r[2]||0),r[0],Math.sin(t)*r[1]+(r[3]||0)]};B.m=[(R[j][2]||0),(R[j][0]+R[j+1][0])/2,(R[j][3]||0)];const a=p(R[j],i),b=p(R[j],i+1),c=p(R[j+1],i+1),d=p(R[j+1],i),h=(o.h?o.h(j,i):1),w=o.w?o.w(j,i):0;if(R[j][1]>.001)tri(a,b,c,h,w);if(R[j+1][1]>.001)tri(a,c,d,h,w)}B.m=null};
+ const FM={
+  kristall:{n:70,f(){spindel([[-.5,0],[-.1,.2],[.2,.17],[1,0]],5,{h:(j,i)=>i%2?1.25:.8,w:(j,i)=>i===1&&j===1?.8:0});huelle(.07)}},
+  feder:{n:60,f(){const P=[[-.62,.02],[-.4,.1],[-.1,.2],[.3,.2],[.62,.12],[.86,0]];for(const s of[-1,1])for(let j=0;j<P.length-1;j++)for(const z of[-1,1]){B.m=[s*.05,0,-z];const a=[0,P[j][0],z*.05],b=[0,P[j+1][0],z*.05],c=[s*P[j+1][1],P[j+1][0]-.07,0],d=[s*P[j][1],P[j][0]-.07,0];quad(a,b,c,d,j%2?1.15:.92,j%2?.75:.45)}B.m=null;huelle(.05)}},
+  blatt:{n:70,f(){const P=[[-.6,.02],[-.2,.24],[.15,.26],[.5,.14],[.8,0]];for(const s of[-1,1])for(let j=0;j<P.length-1;j++)for(const z of[-1,1]){B.m=[s*.05,0,-z*5];quad([0,P[j][0],z*.03],[0,P[j+1][0],z*.03],[s*P[j+1][1],P[j+1][0],.1],[s*P[j][1],P[j][0],.1],s>0?1.2:.78)}B.m=null;huelle(.045)}},
+  dorn:{n:90,f(){spindel([[0,.26,0],[.22,.2,.03],[.45,.15,.1],[.7,.09,.22],[.88,.045,.35],[1,0,.48]],6,{h:(j,i)=>(.62+j*.12)*(i%2?1.12:.9)});huelle(.04)}},
+  stab:{n:150,f(){spindel([[0,.5],[1,.5]],4,{w:()=>1});for(let i=0;i<B.c.length;i++)B.c[i]=1}},
+  stabh:{n:150,f(){spindel([[-.02,1],[1.02,1]],4,{});const n=B.p.length/9;for(let i=0;i<n;i++){const q=B.p.slice(i*9+3,i*9+6);for(let j=0;j<3;j++){B.p[i*9+3+j]=B.p[i*9+6+j];B.p[i*9+6+j]=q[j]}}for(let i=0;i<B.c.length;i++)B.c[i]=1}},
+  kugel:{n:110,q:1,f(q){const n=q?12:8,m=q?8:6,R=[];for(let j=0;j<=m;j++){const t=-1.5708+j/m*Math.PI;R.push([Math.sin(t),Math.max(0,Math.cos(t))*(j===0||j===m?0:1)])}spindel(R,n,{h:j=>mix(.7,1.16,j/m)});huelle(.1)}},
+  blase:{n:40,f(q){const n=q?12:8,m=q?8:6,R=[];for(let j=0;j<=m;j++){const t=-1.5708+j/m*Math.PI;R.push([Math.sin(t),Math.max(0,Math.cos(t))*(j===0||j===m?0:1)])}spindel(R,n,{w:()=>0});for(let i=0;i<B.c.length;i++)B.c[i]=1}},   // ohne Kontur, gleichmaessig hell: leuchtende Kerne
+  mond:{n:26,f(q){const n=q?18:12,P=t=>{const a=t*1.72,w=.5*Math.pow(1-Math.abs(t)**2.4,.8)+.004,o=[Math.sin(a),Math.cos(a)],i=[o[0]*(1-w),o[1]*(1-w)-.02],m=[mix(i[0],o[0],.62),mix(i[1],o[1],.62)];return{o:[o[0],o[1],0],i:[i[0],i[1],0],m:z=>[m[0],m[1],z*.13*w*2]}};for(let j=0;j<n;j++){const a=P(-1+2*j/n),b=P(-1+2*(j+1)/n);for(const z of[-1,1]){B.m=[(a.m(0)[0]+b.m(0)[0])/2,(a.m(0)[1]+b.m(0)[1])/2,-z*3];quad(a.m(z),b.m(z),b.o,a.o,1.2,.82);quad(a.i,b.i,b.m(z),a.m(z),.95)}}B.m=null;huelle(.05)}},
+  fels:{n:60,f(){spindel([[-.1,.4],[.3,.34,.02],[.62,.2,.06],[1,0,.1]],5,{h:(j,i)=>[.72,1.18,.9,1.05,.8][i]*(.85+j*.14)});huelle(.05)}},
+  ring:{n:24,f(q){const n=q?20:12,m=5;for(let i=0;i<n;i++)for(let j=0;j<m;j++){const p=(i,j)=>{const a=i/n*TAU,b=j/m*TAU,r=1+Math.cos(b)*.09;return[Math.cos(a)*r,Math.sin(b)*.09,Math.sin(a)*r]};const a=(i+.5)/n*TAU;B.m=[Math.cos(a),0,Math.sin(a)];quad(p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1),1,j===1||j===2?.7:0)}B.m=null}}};
+ const VS='attribute float wei;varying vec3 vC;void main(){vec3 k=vec3(1.);\n#ifdef USE_INSTANCING_COLOR\nk=instanceColor;\n#endif\nvC=wei<0.?color:mix(color*k,vec3(1.),wei);gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
+  FS='varying vec3 vC;void main(){gl_FragColor=vec4(vC,1.);\n#include <colorspace_fragment>\n}';
+ // Zeichen am Boden. uK = Zeit 0..1 oder frei, uA = Deckkraft
+ const BV='uniform float uW;varying vec2 vP;void main(){vP=position.xy;float c=cos(uW),s=sin(uW);vP=vec2(vP.x*c-vP.y*s,vP.x*s+vP.y*c);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  BF=`uniform float uT;uniform float uK;uniform float uA;uniform vec3 c0;uniform vec3 c1;varying vec2 vP;
+  float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+  float li(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}
+  void main(){float r=length(vP),w=atan(vP.y,vP.x),a=0.;vec3 c=c0;if(r>1.)discard;
+   if(uT<.5){float s=9.;for(int i=0;i<6;i++){float t=float(i)*1.0472;vec2 A=vec2(cos(t),sin(t))*.78,E=vec2(cos(t+2.0944),sin(t+2.0944))*.78;s=min(s,li(vP,A,E));}   // Siegel: Stern im Doppelring mit Runen
+     float g=min(abs(r-.94),abs(r-.8)),ru=step(.83,r)*step(r,.91)*step(.45,fract(w*3.8197))*step(.35,h(vec2(floor(w*3.8197),3.)));float L=max(max(step(g,.022),step(s,.026)),ru);float off=step(r,uK*1.05);a=L*off;c=mix(c0,c1,step(.5,L)*step(s,.012)+step(g,.009));if(L<.5){a=(.2+.16*step(r,.3+.1*sin(uK*20.)))*off;c=c0;}float ko=max(step(g,.04),step(s,.045));if(L<.5&&ko>.5){a=.75*off;c=c1*.12;}}
+   else if(uT<1.5){float q=w*1.273,i=floor(q+.5),x=(q-i)*r*.785+.09*sin(r*9.+i*2.)+.05*sin(r*21.+i),d=.075*(1.-r*.8)+.012,v=abs(x);float zw=abs(abs(x)-.13*smoothstep(.45,1.,r)*step(.4,h(vec2(i,1.))));v=min(v,zw+.01);float o=step(r,uK);a=step(v,d+.028)*o;c=v<d*.45?c0*1.35:v<d?c0:vec3(.03,.02,.03);if(a<.5){a=.34*o*(1.-r*.4);c=c1;}}   // Wurzeln
+   else if(uT<2.5){float q=w*1.1141+.4,i=floor(q+.5),j=n(vec2(r*7.,i*5.))-.5,x=abs((q-i)*r*.9+j*.2),d=.07*(1.-r)+.008;float o=step(r,uK*1.02),e=step(x,d);a=e*o;c=x<d*.45?c1:c0*.16;if(e<.5&&r<.3*uK+.06*n(vP*9.)){a=.8;c=c0*.2;}}   // Risse
+   else if(uT<3.5){float t=fract(w/6.2832*3.+r*1.7-uK*3.),b=step(t,.34*(1.-r*.6))*step(.12,r);a=b*(1.-r)*1.5;c=t<.1?c1:c0;}   // Windspirale
+   else if(uT<4.5){float R=.62+.3*n(vec2(cos(w),sin(w))*2.6+uK*0.);a=step(r,R*uK);c=r>R*uK-.07?c0*.35:c0;if(length(vP-vec2(-.15,.2))<.16)c=mix(c0,c1,.6);}   // Pfuetze
+   else if(uT<5.5){float s=n(vP*3.+uK*4.)+.5*n(vP*7.-uK*5.);a=(.34+.22*step(.8,s))*smoothstep(1.,.93,r);c=c0;if(r>.955){a=.9;c=c1;}}   // Sturmschatten
+   else{float b=abs(r-uK);a=step(b,.05*(1.-uK)+.015);c=c1;if(b>.03*(1.-uK)+.006)c=c0;}   // einfacher Ring
+   a*=uA;if(a<.01)discard;gl_FragColor=vec4(c,a);
+   #include <colorspace_fragment>
+  }`;
+ // Wirbelsturm: Trichter aus laufenden Baendern mit dunkler Kante
+ const HV='uniform float uK;varying vec2 vU;void main(){vU=uv;float v=uv.y,a=uv.x*6.28318,r=mix(.3,1.,pow(v,.85))*(1.+.05*sin(v*9.+uK*9.));vec2 m=vec2(sin(uK*5.+v*3.2),cos(uK*4.3+v*2.6))*.16*v;gl_Position=projectionMatrix*modelViewMatrix*vec4(cos(a)*r+m.x,v,sin(a)*r+m.y,1.);}',
+  HF=`uniform float uK;uniform float uA;uniform vec3 c0;uniform vec3 c1;varying vec2 vU;void main(){float v=vU.y,t=fract(vU.x*2.+v*2.1-uK*3.6),u=fract(vU.x*3.-v*1.3-uK*2.7+.4);float b=step(t,.5),e=step(u,.2);if(b+e<.5||v>.97)discard;vec3 c=t<.05||t>.45&&t<.5?vec3(.05,.1,.16):t<.2?c1:c0;if(b<.5)c=c1;if(!gl_FrontFacing)c*=.62;float a=uA*(b>.5?.92:.7)*smoothstep(1.,.86,v+.1*step(.5,t));if(a<.03)discard;gl_FragColor=vec4(c,a);
+   #include <colorspace_fragment>
+  }`;
+ let N=null,T=null,sc=null,lt=-1;const FL=[],LEB=new Map(),ENDE={},ND=12,NW=5,NFL=170,BI=[],HO=[];let nb=0,nh=0;
+ function netze(T3,s,q){if(N)weg();T=T3;sc=s;N={F:{},B:[],H:[]};const mat=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,vertexColors:true});
+  for(const k in FM){const F=FM[k];B={p:[],c:[],w:[],m:null};F.f(q);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(B.p,3));g.setAttribute('color',new T.Float32BufferAttribute(B.c,3));g.setAttribute('wei',new T.Float32BufferAttribute(B.w,1));B=null;
+   const o=new T.InstancedMesh(g,mat,F.n);o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.setColorAt(0,new T.Color());o.count=0;o.visible=false;o.renderOrder=k==='stabh'?3.9:k==='stab'?4:2.1;sc.add(o);N.F[k]={o,L:F.L=F.L||[],max:F.n}}
+  const C=()=>({value:new T.Color()});
+  const bg=new T.BufferGeometry();{const p=[],id=[0,2,1,2,3,1],e=[[-1,1],[1,1],[-1,-1],[1,-1]];for(const i of id)p.push(e[i][0],e[i][1],0);bg.setAttribute('position',new T.Float32BufferAttribute(p,3))}
+  for(let i=0;i<ND;i++){const m=new T.Mesh(bg,new T.ShaderMaterial({vertexShader:BV,fragmentShader:BF,uniforms:{uT:{value:0},uK:{value:0},uA:{value:1},uW:{value:0},c0:C(),c1:C()},transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8}));m.rotation.x=-Math.PI/2;m.frustumCulled=false;m.visible=false;m.renderOrder=1.8;sc.add(m);N.B.push(m)}
+  const hgeo=new T.CylinderGeometry(1,1,1,q?28:16,q?14:8,true);for(let i=0;i<NW;i++){const m=new T.Mesh(hgeo,new T.ShaderMaterial({vertexShader:HV,fragmentShader:HF,uniforms:{uK:{value:0},uA:{value:1},c0:C(),c1:C()},transparent:true,depthWrite:true,side:T.DoubleSide}));m.frustumCulled=false;m.visible=false;m.renderOrder=3.2;sc.add(m);N.H.push(m)}}
+ function weg(){if(!N)return;const G=new Set(),M=new Set(),a=[...Object.values(N.F).map(f=>f.o),...N.B,...N.H];for(const o of a){o.parent&&o.parent.remove(o);G.add(o.geometry);M.add(o.material);if(o.dispose)o.dispose()}for(const g of G)g.dispose();for(const m of M)m.dispose();N=null;FL.length=0;LEB.clear();for(const k in FM)if(FM[k].L)FM[k].L.length=0;BI.length=HO.length=0;lt=-1}
+ // ---------------------------------------------------------- ZEICHNEN FUER EIN BILD
+ // Form zeigen: Ort, Richtung der Laengsachse, Querrichtung (ungefaehr), Groesse [quer, lang, dick], Farbe
+ const zeig=(k,x,y,z,Y,X,sx,sy,sz,c)=>{const L=FM[k].L=FM[k].L||[];if(L.length<FM[k].n)L.push([x,y,z,Y,X,sx,sy,sz,c])};
+ // Zeichen am Boden: art 0 Siegel, 1 Wurzeln, 2 Risse, 3 Wind, 4 Pfuetze, 5 Sturm, 6 Ring
+ const mal=(art,x,y,z,r,k,a,c0,c1,w=0)=>{if(BI.length<ND&&a>.01)BI.push([art,x,y,z,r,k,a,c0,c1,w])};
+ const hose=(x,y,z,r,h,k,a,c0,c1)=>{if(HO.length<NW&&a>.01)HO.push([x,y,z,r,h,k,a,c0,c1])};
+ // Lebt von allein: g Schwerkraft, d Bremse, l Dauer, s Groesse, w Drehung je Schritt, boden = bleibt liegen, richt = zeigt in Flugrichtung
+ const flocke=(k,x,y,z,o)=>{if(FL.length>=NFL)FL.shift();FL.push(Object.assign({k,x,y,z,vx:0,vy:0,vz:0,g:.1,d:.97,l:30,s:3,c:'#ffffff',a:rn(0,6),b:rn(0,6),w:rn(-.2,.2),t:0,sy:1,sx:1},o))};
+ const streu=(k,x,y,z,n,v,o={})=>{for(let i=0;i<kn(n);i++){const a=o.a!==undefined?o.a+rn(-1,1)*(o.weit??.6):rn(0,TAU),q=v*rn(.4,1.1);flocke(k,x,y,z,Object.assign({},o,{vx:Math.cos(a)*q,vz:Math.sin(a)*q,vy:(o.vy??1)*rn(.4,1.1),s:(o.s||3)*rn(.7,1.25),l:(o.l||30)*rn(.7,1.2),c:Array.isArray(o.c)?o.c[i%o.c.length]:o.c||'#ffffff',a:rn(0,6)}))}};
+ // Blitz zwischen zwei Punkten: gezackt, springt alle zwei Schritte um. b Dicke, w Ausschlag
+ const blitz=(A,E,b,w,c,n=6,saat=0)=>{const d=sub(E,A),l=Math.hypot(...d)||1,u=nrm(d),q=nrm(Math.abs(u[1])<.9?crs(u,[0,1,0]):crs(u,[1,0,0])),r=crs(u,q),t0=(tick>>1)+saat*13;let v=A;for(let i=1;i<=n;i++){const t=i/n,f=i===n?0:Math.sin(t*3.1416)**.5,a=(zu(t0+i*3.7)-.5)*2*w*f,e=(zu(t0*1.7+i*5.1)-.5)*2*w*f,p=[0,1,2].map(j=>A[j]+d[j]*t+q[j]*a+r[j]*e),D=sub(p,v),L=Math.hypot(...D)||.01;const Y=D.map(x=>x/L);zeig('stabh',v[0],v[1],v[2],Y,q,b,L,b,c);zeig('stab',v[0],v[1],v[2],Y,q,b*.95,L,b*.95,'#ffffff');v=p}};
+ // Jedes Geschoss meldet sich je Bild; verschwindet es, laeuft einmal ENDE[t](letzter Stand)
+ const hier=(p,f,x,y,z)=>{let e=LEB.get(f);if(!e)LEB.set(f,e={t:p.t,f});e.x=x;e.y=y;e.z=z;e.vx=p.vx;e.vy=p.vy;e.age=p.age;e.tk=tick;e.r=p.r;e.bild=bild};
+ let bild=0;
+ const einmal=(S,id,ok)=>{if(!ok||S['e'+id]===S.t0)return false;S['e'+id]=S.t0;return true};
+ const richt=p=>{const z=p.vy*YS,l=Math.hypot(p.vx,z)||1;return[p.vx/l,0,z/l]},hoehe=(p,g)=>typeof p.z==='number'?p.z:g;
+ function je(){if(!N)return;bild++;const n=lt<0||tick<lt?1:Math.min(4,tick-lt);lt=tick;
+  for(const[f,e]of LEB)if(e.bild<bild-1&&tick-e.tk>0){LEB.delete(f);if(tick-e.tk<14&&ENDE[e.t])ENDE[e.t](e)}
+  for(let i=FL.length-1;i>=0;i--){const b=FL[i];for(let j=0;j<n;j++){b.t++;if(b.da)continue;b.vy-=b.g;b.x+=b.vx;b.y+=b.vy;b.z+=b.vz;b.vx*=b.d;b.vz*=b.d;if(b.leicht)b.vy*=.9;b.a+=b.w;if(b.leicht){b.x+=Math.sin(b.t*.12+b.b)*.25;b.z+=Math.cos(b.t*.1+b.b)*.25}if(b.vy<0&&b.g>0){const g=hg(b.x,b.z)+.6;if(b.y<g){b.y=g;if(b.boden){b.da=1}else{b.vy*=-.3;b.vx*=.6;b.vz*=.6;b.w*=.6}}}}if(b.t>=b.l){FL.splice(i,1);continue}
+   const u=b.t/b.l,s=b.s*(b.auf&&u<.15?u/.15:1)*(u>.7?(1-u)/.3:1);let Y,X;if(b.flach&&b.da){zeig(b.k,b.x,b.y,b.z,[0,1,0],[1,0,0],s*1.5,s*.12,s*1.5,b.c);continue}if(b.richt){const v=Math.hypot(b.vx,b.vy,b.vz)||1;Y=[b.vx/v,b.vy/v,b.vz/v];X=[Math.cos(b.a),.3,Math.sin(b.a)]}else{const c=Math.cos(b.a),d=Math.sin(b.a);Y=[c*Math.cos(b.b),d,c*Math.sin(b.b)];X=[-Math.sin(b.b),.4*c,Math.cos(b.b)]}
+   zeig(b.k,b.x,b.y,b.z,Y,X,s*b.sx,s*b.sy,s*b.sx,b.c)}
+  const M=je.M||(je.M=new T.Matrix4()),F=je.F||(je.F=new T.Color());for(const k in N.F){const{o,L}=N.F[k];o.count=L.length;o.visible=L.length>0;if(!L.length)continue;L.forEach((q,i)=>{const Y=q[3],d=dot(q[4],Y);let X=nrm(sub(q[4],[Y[0]*d,Y[1]*d,Y[2]*d]));if(X[0]!==X[0]||Math.abs(dot(X,Y))>.5)X=nrm(crs(Y,[.3,.5,.8]));const Z=crs(X,Y);M.set(X[0]*q[5],Y[0]*q[6],Z[0]*q[7],q[0],X[1]*q[5],Y[1]*q[6],Z[1]*q[7],q[1],X[2]*q[5],Y[2]*q[6],Z[2]*q[7],q[2],0,0,0,1);o.setMatrixAt(i,M);F.set(q[8]);o.setColorAt(i,F)});o.instanceMatrix.needsUpdate=true;o.instanceColor.needsUpdate=true;L.length=0}
+  N.B.forEach((m,i)=>{const q=BI[i];m.visible=!!q;if(!q)return;const U=m.material.uniforms;m.position.set(q[1],q[2],q[3]);m.scale.setScalar(q[4]);U.uT.value=q[0];U.uK.value=q[5];U.uA.value=q[6];U.c0.value.set(q[7]);U.c1.value.set(q[8]);U.uW.value=q[9]});BI.length=0;
+  N.H.forEach((m,i)=>{const q=HO[i];m.visible=!!q;if(!q)return;const U=m.material.uniforms;m.position.set(q[0],q[1],q[2]);m.scale.set(q[3],q[4],q[3]);U.uK.value=q[5];U.uA.value=q[6];U.c0.value.set(q[7]);U.c1.value.set(q[8])});HO.length=0}
+ FX3.TEIL.push({netze,je,weg});
+ // Netze schon im Ladebild anlegen, damit der erste Einsatz nicht ruckelt
+ {const p0=FX3.proben;FX3.proben=(T3,s,q)=>{const r=p0(T3,s,q);for(const t of FX3.TEIL)if(t.an!==s){t.an=s;t.netze(T3,s,q)}return r}}
+ const HELD=FX3.HELD,PROJ=FX3.PROJ,WEG=FX3.WEG,BOX=FX3.BOX,nurBoden=(p,b)=>({f:b.f,h:null}),nichts=()=>({f:0,h:null});
+
+ // ============================================================ 6 LYRA: Blut. Kristallsplitter, Blutwirbel, Rote Mondsichel
+ const ROT='#ff2445',ROTD='#5a0418',tropf=(x,y,z,n,v,o)=>streu('kugel',x,y,z,n,v,Object.assign({c:[ROT,'#c00c2c','#ff5a70'],s:1.5,g:.17,vy:1.6,l:46,boden:1,flach:1},o));
+ HELD[6]=(p,s,S,art,o)=>{const g=o.y,k=p.at,m=p.mv,c=Math.cos(o.a),d=Math.sin(o.a);
+  if(art==='light'&&m&&einmal(S,'sl',k>=m.s)){const x=S.nr%2?1:-1;bogen(0,o.x,g,o.z,{a:o.a,w:1.15,r0:7,r1:34,h:15,ki:8*x,st:2,d:x,l:11,c:ROT,c2:ROTD});bogen(0,o.x,g,o.z,{a:o.a,w:1.15,r0:7,r1:34,h:17,ki:-8*x,st:2,d:-x,l:12,c:'#ff6a80',c2:ROTD});spane(o.x+c*18,g+17,o.z+d*18,6,['#ffffff','#ff8a9a',ROT],3.4,{a:o.a,w:.6,h:.3})}
+  if(art==='sturm'){const a=-tick*.74;if(tick%3===0)bogen(0,o.x,g,o.z,{a:a+(tick%6?3.14:0),w:1.5,r0:9,r1:27,h:13,ki:3,st:-2,d:-1,l:9,c:ROT,c2:ROTD});if(tick%2===0){const b=a+rn(0,6),r=20;flocke('kristall',o.x+Math.cos(b)*r,g+rn(8,22),o.z+Math.sin(b)*r,{vx:-Math.sin(b)*-2.2,vz:Math.cos(b)*-2.2,vy:rn(.2,1.2),g:.08,l:16,s:rn(2.4,4),c:ROT,richt:1})}if(tick%5===0)flocke('kugel',o.x+rn(-6,6),g+10,o.z+rn(-6,6),{vy:.4,g:.2,s:rn(2,3.4),c:'#b00a28',boden:1,flach:1,l:70});
+   if(einmal(S,'wi',true))tropf(o.x,g+14,o.z,8,2.2)}
+  if(art==='ult'&&m){if(k<m.s&&tick%2===0)for(let i=0;i<2;i++){const a=rn(0,TAU),r=rn(24,38);flocke('kristall',o.x+Math.cos(a)*r,g+rn(4,34),o.z+Math.sin(a)*r,{vx:-Math.cos(a)*r*.085,vz:-Math.sin(a)*r*.085,vy:.6,g:0,d:1,l:12,s:rn(2.6,4.4),c:ROT,richt:1})}
+   if(einmal(S,'u1',k>=m.s-3))stern(o.x,g+52,o.z,30,ROT,12);if(einmal(S,'u2',k>=m.s+1)){for(const x of[-1,1])bogen(0,o.x,g,o.z,{a:o.a,w:1.4,r0:8,r1:46,h:14,ki:12*x,st:2,d:x,l:15,c:ROT,c2:ROTD});bogen(1,o.x,g+1.3,o.z,{w:3.1416,r0:6,r1:52,l:18,c:ROT,c2:'#ffb0b8'});tropf(o.x+c*10,g+16,o.z+d*10,14,3,{a:o.a,weit:1})}}
+  if(art==='ko'&&einmal(S,'ko',tick-S.ko>=2))tropf(o.x,g+20,o.z,10,2);
+  if(art==='sieg'&&tick%7===0)flocke('blatt',o.x+rn(-26,26),g+rn(50,64),o.z+rn(-22,22),{vy:-.3,g:.015,leicht:1,l:90,s:rn(3,4.4),c:rn(0,1)<.7?ROT:'#ff7a8c',boden:1})};
+ WEG.a_splitter=true;PROJ.a_splitter=(p,f,g,z)=>{const v=richt(p),y=hoehe(p,g)+15,a=p.age*.5+(p.vy*31);hier(p,f,p.x,y,z);const e=kl(p.age/3,.3,1);zeig('kristall',p.x-v[0]*4,y,z-v[2]*4,v,[Math.cos(a)*-v[2],Math.sin(a),Math.cos(a)*v[0]],11*e,14*e,11*e,ROT);if(tick%3===(Math.abs(p.vy*50|0))%3&&f.m!==tick){f.m=tick;flocke('kugel',p.x-v[0]*8,y,z-v[2]*8,{vy:.2,g:.12,s:rn(1,1.7),c:'#d01030',boden:1,flach:1,l:34})}};
+ ENDE.a_splitter=e=>{streu('kristall',e.x,e.y,e.z,3,1.8,{s:3.4,c:[ROT,'#ff8090'],vy:1.6,g:.14,l:18,richt:1});stern(e.x,e.y,e.z,10,ROT,7)};
+ // Mondsichel: dreht sich flach und so gross, wie sie trifft
+ WEG.u_mond=false;BOX.u_mond=nurBoden;PROJ.u_mond=(p,f,g,z)=>{if(f.h===undefined)f.h=g;f.h+=(g-f.h)*.25;const a=p.age*.42,v=richt(p),e=kl(p.age/8,.2,1),y=f.h+15,r=p.r*1.02*e;hier(p,f,p.x,y,z);
+  const D=(q,x,yy,zz,s,c)=>zeig('mond',x,yy,zz,[Math.cos(q),.06*Math.sin(q*2),Math.sin(q)],[-Math.sin(q),.16,Math.cos(q)],s,s,s*1.4,c);D(a,p.x,y,z,r,ROT);D(a-.5,p.x-v[0]*7,y-2,z-v[2]*7,r*.8,'#a80826');D(a-.95,p.x-v[0]*14,y-4,z-v[2]*14,r*.6,'#5c0418');
+  mal(3,p.x,f.h+1.4,z,r*1.1,p.age*.05,.8,ROT,'#ffb0b8');if(f.m!==tick){f.m=tick;if(tick%3===0)flocke('kugel',p.x+rn(-12,12),y,z+rn(-12,12),{g:.2,s:rn(2.4,4.4),c:rn(0,1)<.5?'#b00a28':ROT,boden:1,flach:1,l:80});if(tick%2===0){const b=a+rn(-1,1);flocke('kristall',p.x+Math.cos(b)*r,y,z+Math.sin(b)*r,{vx:-Math.sin(b)*2,vz:Math.cos(b)*2,vy:.8,g:.1,s:rn(3,5),c:ROT,l:16,richt:1})}if(p.age===3)stern(p.x,y,z,34,ROT,10)}};
+ ENDE.u_mond=e=>{stern(e.x,e.y,e.z,34,ROT,11);tropf(e.x,e.y,e.z,16,3.2);streu('kristall',e.x,e.y,e.z,10,3,{s:5,c:[ROT,'#ff8090'],vy:2.4,g:.14,l:26,richt:1})};
+
+ return{zeig,mal,hose,flocke,streu,blitz,info:()=>({fl:FL.length,leb:LEB.size,da:!!N})}})();
