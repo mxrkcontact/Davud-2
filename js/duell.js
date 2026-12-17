@@ -300,7 +300,7 @@ function drawBroken(F){const C=CHARS[F.ci],q=1-F.gb/GBREAK,hy=F.y-58*C.scale;ctx
 function drawFight(){
  ctx.save();if(shake>0){ctx.translate(rnd(-shake,shake)|0,rnd(-shake,shake)|0)}
  const beasts=G.F.map((F,i)=>{lerpBS(BS[i],beastTarget(F,i));const bx=i?W-70-(W-F.x)*.18:70+F.x*.18;return{b:CHARS[F.ci].beast,x:bx,gy:214,f:i?-1:1,st:BS[i],k:1,seed:i*77}});
- drawDuelBG(G.wd,beasts);
+ DBUEHNE.start();try{drawDuelBG(G.wd,beasts)}finally{DBUEHNE.ende()}ctx.save();DBUEHNE.ebene(1);DBUEHNE.licht(G.wd);
  for(const p of G.proj)if(['hand','pillar','shock','bigsword'].includes(p.t))drawProj(p,false);
  for(const m of G.min)drawMinionD(m);
  for(const F of G.F){const C=(G.lc&&G.lc[F.side])||CHARS[F.ci];let alpha=1;
@@ -313,7 +313,7 @@ function drawFight(){
  for(const p of G.proj)drawProj(p,true);
  for(const F of G.F)if(F.gb>0)drawBroken(F);
  for(const p of parts){ctx.fillStyle=p.c;ctx.fillRect(p.x|0,p.y|0,p.s,p.s)}
- ctx.restore();
+ ctx.restore();DBUEHNE.vorn(G.wd);ctx.restore();DBUEHNE.rand(G.wd);
  const me=mode==='guest'?1:0;
  for(let i=0;i<2;i++){const F=G.F[i],C=CHARS[F.ci],r=F.hp/F.maxhp;G.dh[i]+=(r-G.dh[i])*.04;if(G.dh[i]<r)G.dh[i]=r;
   const bw=190,x=i?W-12-bw:12,y=10,al=i?'right':'left';

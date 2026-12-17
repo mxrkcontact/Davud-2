@@ -102,4 +102,5 @@ const DWEIT=[
 // ---------------------------------------------------------- AUSGABE: Ebenen entstehen beim ersten Gebrauch und bleiben gemerkt
 const DEBENE=[null,null,null,null];
 function duellEbene(wd){if(DEBENE[wd])return DEBENE[wd];const b=document.createElement('canvas');b.width=660*HDL;b.height=(H-DNY)*HDL;b._ss=HDL;const g=b.getContext('2d');g.scale(HDL,HDL);g.translate(90,-DNY);DNAH[wd](g);return DEBENE[wd]=[mkLayer(DFERN[wd]),b]}
-function drawDuelBG(wd,beasts){wd=clamp(wd|0,0,3);const[f,n]=duellEbene(wd);ctx.save();ctx.drawImage(f,-90,0);DWEIT[wd]();ctx.restore();if(beasts)renderBeasts(beasts,.85,DTON[wd]);ctx.save();ctx.drawImage(n,-90,DNY);DVORN[wd]();ctx.restore()}
+function drawDuelBG(wd,beasts){wd=clamp(wd|0,0,3);const[f,n]=duellEbene(wd),D=DBUEHNE.an();ctx.save();if(D)DBUEHNE.ebene(.3);ctx.drawImage(f,-90,0);DWEIT[wd]();ctx.restore();
+ if(beasts){ctx.save();if(D)DBUEHNE.ebene(.55);renderBeasts(beasts,.85,DTON[wd]);ctx.restore()}ctx.save();if(D)DBUEHNE.ebene(1);ctx.drawImage(n,-90,DNY);DVORN[wd]();ctx.restore()}
