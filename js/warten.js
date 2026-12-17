@@ -120,7 +120,7 @@ const thronSieg=()=>!!(Wv&&Wv.over&&Wv.over.sieg);
 function stepStats(){statT++;if(statT===1)checkRecord();const host=NET.role!=='guest',sg=thronSieg(),[bn,bm]=sg?[SBT[1],SBT[2]]:SB,ok=statT>60&&anyP(['Enter','KeyF','Space']);
  if(sg&&host&&(clickR(...SBT[0])||ok)){sfx('select');REISE.weiter();return}
  if(host&&(clickR(...bn)||ok)){if(NET.role==='host'){sendAll({t:'sel'});openLobby('online',true)}else openLobby('solo',true);return}
- if(clickR(...bm)||anyP(['Escape']))quitToMenu()}
+ if(clickR(...bm)||anyP(['Escape']))zurAuswahl()}
 function drawStats(){const o=Wv&&Wv.over;if(!o){scene='menu';return}const df=o.df??1,wd=o.wd||0;
  const mv=o.rows.find(r=>r.s===o.mvp)||o.rows[0],X=W/2-156-OX*.3,drei=SCHLUSS.wellen(o,mv,X,()=>{ctx.drawImage(ARNS[wd],-90,0);arenaFX();ctx.fillStyle='rgba(2,8,16,.74)';ctx.fillRect(-OX,0,CW,H)});
  ST.gross(o.sieg?'DER THRON IST EROBERT':'GAME OVER',W/2,o.sieg?9:5,o.sieg?16:24,o.sieg?GOLDF:'#ff7a7a');txt('WELLE '+o.wave+(o.sieg?' GESCHAFFT  -  ':' ERREICHT  -  ')+DIFF[df].n+'  -  '+WORLDS[wd].n,W/2,34,8,'#ffffff','center');
@@ -136,4 +136,4 @@ function drawStats(){const o=Wv&&Wv.over;if(!o){scene='menu';return}const df=o.d
   ANZ.zeile(NAME.von(r.s),180,y+2,98,'#ffffff','left');ANZ.zeile(CHARS[r.ci].short+' LV'+(r.lvl||1),180,y+14,122,PCOL[r.s],'left');txt('REKORD '+recTxt(recFor(r.s,df)),468,y+14,8,'#c8a050','right');
   txt(fmt(r.dmg*prog),322,y+2,8,'#ffd040','right');txt(String(Math.round(r.kills*prog)),368,y+2,8,'#ffffff','right');txt(String(Math.round(r.coins*prog)),418,y+2,8,'#ffd040','right');txt(String(r.tw),468,y+2,8,'#ffffff','right')});
  const host=NET.role!=='guest';POKALE.ende(x0,187,308);if(!host)txt('WARTE AUF DEN HOST'+'.'.repeat((tick/20|0)%4),x0+4,251,8,GOLDF);
- if(o.sieg){if(host){ST.knopf(...SBT[0],'WEITER',{art:'gold',g:8});btn(...SBT[1],'NOCHMAL',false)}btn(...SBT[2],'MENUE',false)}else{if(host)ST.knopf(...SB[0],'NOCHMAL',{art:'gold',g:8});btn(...SB[1],'MENUE',false)}}
+ const raus=NET.role==='none'?'MENUE':'AUSWAHL';if(o.sieg){if(host){ST.knopf(...SBT[0],'WEITER',{art:'gold',g:8});btn(...SBT[1],'NOCHMAL',false)}btn(...SBT[2],raus,false)}else{if(host)ST.knopf(...SB[0],'NOCHMAL',{art:'gold',g:8});btn(...SB[1],raus,false)}}

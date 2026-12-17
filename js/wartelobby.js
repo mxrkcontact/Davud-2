@@ -57,7 +57,7 @@ const WARTE=(()=>{
   if(m&&!lo)ANZ.zeile('WAEHLT NOCH',cx,y+24,w-6,tick%40<28?'#ffd060':'#a88a40');else if((!F||D&&netz())&&ich)ANZ.zeile((D?'TEAM '+(sel.du[s]+1):'TEAM')+' <>'+(TOUCH.on?'':' [T]'),cx,y+24,w-6,c);else if(pa)ANZ.zeile('PARTNER',cx,y+24,w-6,c);else if(m)ANZ.zeile('BEREIT',cx,y+24,w-6,'#7dff9a')}
  function schalter(i,l,code,v,c,aktiv){const[x,y,w,h]=SCH(i);ST.form(x,y,w,h,{art:aktiv?'norm':'aus',r:4});txt(l+(aktiv&&!TOUCH.on?' ['+code+']':''),x+w/2,y+2.5,6,'#a3c0cc','center',null);ANZ.zeile(v,x+w/2,y+10,w-6,c)}
  function stand(){const L=PLAETZE.filter(s=>sel.present[s]),off=L.filter(s=>!sel.lock[s]),v=zuVoll(),n=L.length,F=ffa(),bots=zahl()-n;
-  if(v>=0)return[voll(v).toUpperCase(),0];if(off.length)return['WARTE AUF '+NAME.reihe(off),0];
+  if(NET.raus)return[RAUS_T,0];if(v>=0)return[voll(v).toUpperCase(),0];if(off.length)return['WARTE AUF '+NAME.reihe(off),0];
   if(!kann())return['ALLE BEREIT: DER HOST WAEHLT UND STARTET',1];return[F?(duoAn()?'10 TEAMS ZU ZWEIT: ':'20 KAEMPFER: ')+(n>1?n+' SPIELER UND ':'DU UND ')+bots+' BOTS':bots?'WAEHLE MODUS UND KARTE, DANN START':'ALLE BEREIT: TIPPE START',1]}
  function bild(){const me=mySlot(),can=kann(),M=AMODES[sel.am],F=ffa(),b=besetzung(),R=reihenfolge(b),ix=wIx();SEL3.mal(me);ST.schleier('u',120,.75);
   txt('WARTELOBBY',6-E(),4,8,'#f0d080');if(netz()){txt('CODE: '+NET.code,TEIL()[0]-8,5,8,'#fff2c0','right');btn(...TEIL(),'TEILEN',false)}

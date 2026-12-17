@@ -207,7 +207,7 @@ function aiInput(F,O){
 }
 function stepFight(){
  const I=inputsAll();
- if(exitCheck()){quitToMenu();return}
+ if(exitCheck()){zurAuswahl();return}
  if(mode==='guest'){if(!NET.spect)sendIn(I.all);return}
  // Eingaben genau einmal je Bild lesen, auch wenn das Spiel gerade anhaelt; ausserhalb der Runde verfallen sie
  const go=G.phase==='go';let i0=null,i1=null;G.tk++;

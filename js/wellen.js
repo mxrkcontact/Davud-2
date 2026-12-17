@@ -475,7 +475,7 @@ function makeSummary(){const V=Wv,rows=V.P.filter(Boolean).map(p=>({s:p.slot,ci:
  V.over={wave:V.wave,rows,mvp:mvp.s,df:V.df,wd:V.world||0};const best=+store.get('davud_best')||0;if(V.wave>best)store.set('davud_best',V.wave)}
 function stepWaves(){
  const I=inputsAll();
- if(exitCheck()){quitToMenu();return}
+ if(exitCheck()){zurAuswahl();return}
  stepUpgInput();stepBuildMenu(I);
  if(NET.role==='guest'){sendIn(overlayUp()?{ax:0,ay:0}:I.all);return}
  const V=Wv;V.frame++;

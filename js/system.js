@@ -50,27 +50,39 @@ const EXX=()=>scene==='waves'?Wv&&!Wv.arena&&(HANDEL.ov()||evoOverlay())?W+OX-44
 const EXR=()=>[EXX()-16,0,68,28],exitHit=q=>{const[x,y,w,h]=EXR();return(scene==='waves'||scene==='arena'||scene==='fight')&&!overlayUp()&&q.x>=x&&q.x<x+w&&q.y>=y&&q.y<y+h};
 function exitCheck(){if(exitArm>0)exitArm--;if(anyP(['Escape']))return true;if(clickR(...EXR())){if(exitArm>0){exitArm=0;return true}exitArm=180;sfx('tick')}return false}
 const EXA=()=>scene==='arena'?[EXX()+5,2,26,16]:[EXX()-4,1,44,15];   // im 3 gegen 3 klein und rechts neben der Punktetafel
-function drawExit(){ctx.save();if(scene==='arena'&&!(exitArm>0))ctx.globalAlpha*=.6;btn(...EXA(),'X',exitArm>0);ctx.restore();if(exitArm>0){const x=EXX()+18;ctx.fillStyle='rgba(40,4,8,.94)';ctx.fillRect(x-82,18,164,15);ctx.strokeStyle='#ff6060';ctx.lineWidth=1;ctx.strokeRect(x-81.5,18.5,163,14);txt('NOCHMAL = VERLASSEN',x,22,8,'#ffb0b0','center')}}
+function drawExit(){ctx.save();if(scene==='arena'&&!(exitArm>0))ctx.globalAlpha*=.6;btn(...EXA(),'X',exitArm>0);ctx.restore();if(exitArm>0){const x=EXX()+18;ctx.fillStyle='rgba(40,4,8,.94)';ctx.fillRect(x-82,18,164,15);ctx.strokeStyle='#ff6060';ctx.lineWidth=1;ctx.strokeRect(x-81.5,18.5,163,14);txt(NET.role==='none'?'NOCHMAL = VERLASSEN':'NOCHMAL = AUSWAHL',x,22,8,'#ffb0b0','center')}}
 
 // ---------------------------------------------------------- NETZWERK (PeerJS / WebRTC, bis 3 Spieler, im 3 gegen 3 bis 6)
 // Plaetze 0 bis 5, Platz 0 ist der Host. Wellen und Duell kennen nur 0 bis 2, erst im 3 gegen 3 gehen 3 bis 5 auf
 const PLAETZE=[0,1,2,3,4,5],maxPl=()=>sel&&sel.gm==='arena'?6:3;
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
  {urls:'turn:eu-0.turn.peerjs.com:3478',username:'peerjs',credential:'peerjsp'},{urls:'turn:us-0.turn.peerjs.com:3478',username:'peerjs',credential:'peerjsp'}]};
-const NET={role:'none',peer:null,conns:{},host:null,slot:0,code:'',status:'',rin:{},spect:false,nm:[]};   // nm: Usernamen je Platz (namen.js)
+const NET={role:'none',peer:null,conns:{},host:null,slot:0,code:'',status:'',rin:{},spect:false,nm:[],weg:{},raus:false};   // nm: Usernamen je Platz (namen.js). weg (Host) und raus (Gast): schon zurueck in der Auswahl, waehrend die Runde weiterlaeuft
 let outEv=[],toast=null;
 function say(t){toast={t,l:240}}
 function genCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.random()*a.length|0];return s}
 // Haengt eine Leitung nach, laesst sie Kampfbilder aus, statt sie anzustauen. Die Ereignisse daraus kommen mit dem naechsten Bild
-const STAU=96e3;
-function sendAll(o){for(const s in NET.conns){const c=NET.conns[s];if(!c||!c.open)continue;let m=o;
+const STAU=96e3,RUNDE_T=new Set(['st','ws','as','start']);   // RUNDE_T: gehoert zur laufenden Runde, wer schon in der Auswahl ist bekommt es nicht
+function sendAll(o){if(o.t==='sel')NET.weg={};for(const s in NET.conns){const c=NET.conns[s];if(!c||!c.open||NET.weg[s]&&RUNDE_T.has(o.t))continue;let m=o;
  if(o.t==='as'){if(c.dataChannel&&c.dataChannel.bufferedAmount>STAU){c.nach=(c.nach||[]).concat(o.e||[]).slice(-60);continue}if(c.nach){m={...o,e:c.nach.concat(o.e||[])};c.nach=null}if(NET.knapp)m=NET.knapp(m,+s)}   // knapp: im SHOWDOWN nur, was dieser Gast gerade sieht
  try{c.send(m)}catch(e){}}}
 function sendHost(o){const c=NET.host;if(c&&c.open)try{c.send(o)}catch(e){}else if(c&&o.t!=='in'){(NET.q||(NET.q=[])).push(o)}}
 function netReset(){try{for(const s in NET.conns)NET.conns[s].close()}catch(e){}try{NET.host&&NET.host.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}
- Object.assign(NET,{role:'none',peer:null,conns:{},host:null,slot:0,code:'',status:'',rin:{},spect:false,q:[],nm:[]})}
+ Object.assign(NET,{role:'none',peer:null,conns:{},host:null,slot:0,code:'',status:'',rin:{},spect:false,q:[],nm:[],weg:{},raus:false})}
 function leaveNet(msg){netReset();scene='menu';G=null;Wv=null;if(msg)say(msg)}
 function quitToMenu(){if(NET.role==='host')sendAll({t:'bye'});if(NET.role==='guest')sendHost({t:'bye'});if(NET.role!=='none')leaveNet('');scene='menu';G=null;Wv=null}
+// Eine Online-Runde verlassen heisst: zurueck in die Auswahl, der Raum bleibt offen. Erst ZURUECK in der Auswahl trennt die Verbindung
+// Der Host nimmt alle mit, denn nur er rechnet die Runde. Geht ein Gast, laeuft sie fuer die anderen weiter (ausRunde), am Ende treffen sich alle in der Auswahl
+const inRunde=()=>scene==='fight'||scene==='waves'||scene==='arena'||scene==='stats';
+function zurAuswahl(){
+ if(NET.role==='host'){sendAll({t:'sel',h:1});openLobby('online',true)}
+ else if(NET.role==='guest'){NET.raus=true;sendHost({t:'raus'});openLobby('online',true)}
+ else quitToMenu()}
+// Host: der Platz spielt nicht mehr mit. 3 gegen 3: ein Bot uebernimmt, Duell: die Runde endet fuer alle
+function ausRunde(slot){
+ if(scene==='waves'&&Wv&&Wv.P[slot]){Wv.P[slot].gone=true;Wv.P[slot].down=true}
+ if(scene==='arena'&&Wv&&Wv.P[slot])Wv.P[slot].bot=true;
+ if(scene==='fight'&&G&&G.opp===slot){sendAll({t:'sel'});openLobby('online',true)}}
 function hostRoom(){
  netReset();if(typeof Peer==='undefined'){say('Online geht nicht: kein Internet?');return}
  NET.role='host';NET.slot=0;NET.code=genCode();NET.status='Verbinde mit Server...';
@@ -103,33 +115,32 @@ function joinRoom(code){
   setTimeout(()=>{if(NET.host===c&&!c.open&&NET.role==='guest')NET.status='Keine Verbindung! VPN aus? Gleiches WLAN?'},12000)});
  p.on('error',e=>{NET.status=e.type==='peer-unavailable'?'Raum '+NET.code+' nicht gefunden!':'Fehler: '+e.type});
 }
-function dropGuest(slot,c){if(NET.conns[slot]!==c)return;delete NET.conns[slot];delete NET.rin[slot];if(!sel)return;sel.present[slot]=false;sel.lock[slot]=false;say(NAME.von(slot)+' hat verlassen');
- if(scene==='waves'&&Wv&&Wv.P[slot]){Wv.P[slot].gone=true;Wv.P[slot].down=true}
- if(scene==='arena'&&Wv&&Wv.P[slot])Wv.P[slot].bot=true;
- if(scene==='fight'&&G&&G.opp===slot){sendAll({t:'sel'});openLobby('online',true)}
+function dropGuest(slot,c){if(NET.conns[slot]!==c)return;delete NET.conns[slot];delete NET.rin[slot];delete NET.weg[slot];if(!sel)return;sel.present[slot]=false;sel.lock[slot]=false;say(NAME.von(slot)+' hat verlassen');ausRunde(slot);
  broadcastLobby()}
 function broadcastLobby(){if(NET.role==='host'&&sel)sendAll({t:'lobby',pr:sel.present,c:sel.c,l:sel.lock,gm:sel.gm,df:sel.diff,am:sel.am,tm:sel.tm,duo:sel.duo?1:0,du:sel.du,eo:sel.evoOn,es:sel.es,eb:sel.eb,ws:sel.wsel,bc:sel.gm==='arena'?WARTE.besetzung().c.slice(0,6):0,v3:sel.v3?1:0,mp:sel.mp|0,wd:sel.world,rw:sel.rnd?1:0,nm:NAME.alle(),rc:PLAETZE.map(s=>s?sel.recs&&sel.recs[s]||null:REC)})}
 function onHostData(slot,d){
- if(d.t==='pick'&&sel&&scene==='select'){if(d.l&&!sel.lock[slot]){sel.lt[slot]=tick;charSfx(d.c)}sel.c[slot]=d.c;sel.lock[slot]=d.l;if(d.es!=null){sel.es[slot]=d.es;sel.eb[slot]=d.eb}if(d.tm!=null)sel.tm[slot]=d.tm;if(d.du>=0&&d.du<3)sel.du[slot]=d.du|0;if(sel.pv[slot].ci!==d.c)sel.pv[slot]=mkPrev(d.c);broadcastLobby()}
+ if(d.t==='pick'&&sel&&(scene==='select'||NET.weg[slot])){if(d.l&&!sel.lock[slot]){sel.lt[slot]=tick;if(scene==='select')charSfx(d.c)}sel.c[slot]=d.c;sel.lock[slot]=d.l;if(d.es!=null){sel.es[slot]=d.es;sel.eb[slot]=d.eb}if(d.tm!=null)sel.tm[slot]=d.tm;if(d.du>=0&&d.du<3)sel.du[slot]=d.du|0;if(sel.pv[slot].ci!==d.c)sel.pv[slot]=mkPrev(d.c);broadcastLobby()}
  else if(d.t==='name'){if(sel)NAME.kommt(slot,d.n)}
  else if(d.t==='rec'&&sel){sel.recs[slot]=d.r;broadcastLobby()}
  else if(d.t==='in'){const r=NET.rin[slot]||(NET.rin[slot]={ax:0,ay:0,h:0,p:0});r.ax=d.ax;r.ay=d.ay;r.h=d.h;r.p|=d.p}
  else if(d.t==='up'){if(Wv)chooseUp(slot,d.i)}
  else if(d.t==='bld'){if(Wv&&Wv.P[slot])tryBuild(Wv.P[slot],d.k)}
  else if(d.t==='evo'){if(Wv)chooseEvo(slot,d.i)}
+ else if(d.t==='raus'){if(inRunde()&&NET.conns[slot]&&!NET.weg[slot]){NET.weg[slot]=1;delete NET.rin[slot];say(NAME.von(slot)+' ist in der Auswahl');ausRunde(slot)}}
  else if(d.t==='bye'){const c=NET.conns[slot];if(c){dropGuest(slot,c);try{c.close()}catch(e){}}}}
 function onGuestData(d){
+ if(NET.raus&&RUNDE_T.has(d.t))return;
  if(d.t==='welcome'){NET.slot=d.slot;NET.code=d.code;openLobby('online');NAME.schicke()}
  else if(d.t==='full')leaveNet(d.nur3?'Raum voll. 6 Spieler: nur im 3 GEGEN 3':'Raum ist voll oder Spiel laeuft schon');
  else if(d.t==='platz'){if(sel)tauschePlatz(NET.slot,d.slot);NET.slot=d.slot}
- else if(d.t==='lobby'){if(scene!=='select')openLobby('online');const me=NET.slot;NAME.setze(d.nm);for(const s of PLAETZE){if(s===me&&sel.mine>0)continue;if(s===me&&(!sel.dz||sel.c[s]!==d.c[s])){sel.dz=1;sel.desc=d.c[s]}sel.c[s]=d.c[s];if(sel.pv[s].ci!==d.c[s])sel.pv[s]=mkPrev(d.c[s])}
-  for(const s of PLAETZE)if(s!==me&&d.l[s]&&!sel.lock[s]){sel.lt[s]=tick;charSfx(d.c[s])}
+ else if(d.t==='lobby'){if(scene!=='select'&&!(sel&&inRunde()))openLobby('online');const me=NET.slot;NAME.setze(d.nm);for(const s of PLAETZE){if(s===me&&sel.mine>0)continue;if(s===me&&(!sel.dz||sel.c[s]!==d.c[s])){sel.dz=1;sel.desc=d.c[s]}sel.c[s]=d.c[s];if(sel.pv[s].ci!==d.c[s])sel.pv[s]=mkPrev(d.c[s])}
+  for(const s of PLAETZE)if(s!==me&&d.l[s]&&!sel.lock[s]){sel.lt[s]=tick;if(scene==='select')charSfx(d.c[s])}
   sel.present=d.pr;sel.lock=d.l.map((v,s)=>s===me&&sel.mine>0?sel.lock[s]:v);sel.gm=d.gm;sel.diff=d.df??1;sel.am=d.am||0;sel.duo=!!d.duo;if(d.tm)for(const s of PLAETZE){if(s===me&&sel.mine>0)continue;sel.tm[s]=d.tm[s];if(d.du)sel.du[s]=d.du[s]}sel.evoOn=!!d.eo;if(d.es)for(const s of PLAETZE){if(s===me&&sel.mine>0)continue;sel.es[s]=d.es[s];sel.eb[s]=d.eb[s]}sel.wsel=!!d.ws;sel.v3=!!d.v3&&typeof K3D!=='undefined';sel.mp=d.mp|0;sel.world=d.wd||0;sel.rnd=!!d.rw;sel.bc=d.bc||null;if(d.rc)sel.recs=d.rc;if(!sel.recSent){sel.recSent=1;sendHost({t:'rec',r:REC})}}
  else if(d.t==='start'){if(d.gm==='duel'){mode='guest';NET.spect=NET.slot!==d.opp;startMatch(d.a,d.b,d.ea,d.eb,d.wd);G.opp=d.opp}else if(d.gm==='arena')startArena(d.cfg);else startWaves(d.c,d.pr,d.df,d.wd)}
  else if(d.t==='st'){if(scene==='fight'||scene==='select')applySnap(d)}
  else if(d.t==='ws'){applyWaveSnap(d)}
  else if(d.t==='as'){applyArenaSnap(d)}
- else if(d.t==='sel'){openLobby('online',true)}
+ else if(d.t==='sel'){if(d.h&&!NET.raus&&inRunde())say('Der Host geht zurueck in die Auswahl');NET.raus=false;openLobby('online',true)}
  else if(d.t==='bye')leaveNet('Host hat das Spiel beendet')}
 // Tasten merken: der neueste Druck (Reihenfolge = Vorrang bei gleichzeitigen Tasten) bleibt BUFN Bilder gueltig
 const BUFN=10,BUFK=['ulti','dash','ult','light','heavy','special'],bufKey=i=>BUFK.find(k=>i[k]);

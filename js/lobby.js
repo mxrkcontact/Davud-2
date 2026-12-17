@@ -17,6 +17,7 @@ function openLobby(ctrl,keep){
  if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});
 }
 const PX=i=>6+i*39,NCH=()=>CHARS.length;
+const RAUS_T='DIE RUNDE LAEUFT NOCH. BITTE WARTEN';   // Gast, der vor dem Ende zurueckgegangen ist (NET.raus)
 function lobbySlots(){return sel.ctrl==='solo'||sel.ctrl==='bots'?[0]:sel.ctrl==='online'?PLAETZE.slice(0,maxPl()):[0,1]}
 function slotLabel(s){if(s&&sel.ctrl==='cpu')return'CPU';if(s&&sel.ctrl==='local')return'SPIELER 2';return NAME.von(s)}
 function setCur(side,i){if(sel.lock[side]||sel.c[side]===i)return;sel.c[side]=i;sel.ct=tick;sel.pv[side]=mkPrev(i);sel.desc=i;sfx('tick');syncPick(side)}
@@ -404,6 +405,7 @@ function drawSelect(){   // im 3 gegen 3 und Showdown gehoert der Bildschirm nac
  const ml=sel.lock[me],rl=online&&host&&ml?'START':ml&&sel.ctrl!=='local'?'BEREIT X':'BEREIT';
  {const st=rl==='START',aus=st&&!canStart();ST.knopf(...BER(),rl,{art:aus?'aus':st||!ml?'gold':'norm',g:8,hi:!TOUCH.on&&!aus&&(st||!ml)})}
  if(online&&host&&NET.status&&!NET.status.startsWith('Raum offen')){ctx.fillStyle='rgba(40,10,10,.92)';ctx.fillRect(-OX,44,CW,14);txt(NET.status,W/2,47,8,'#ffb0a0','center')}
+ if(NET.raus){const m=(RX-5-OX)/2,b=Math.min(290,RX-5+OX-64);ST.tafel(m-b/2,81,b,14,{c:'#b08a3a',bg:'rgba(54,38,12,.9)'});ANZ.zeile(RAUS_T,m,84,b-8,'#ffe9a0')}
  meldung(150)
 }
 
