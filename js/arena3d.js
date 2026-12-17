@@ -269,7 +269,7 @@ const A3D=(()=>{
  // Grafik AUTOMATISCH: ruckelt es, wird das 3D-Bild in kleinen Schritten groeber (PRF, sofort, ohne Neuaufbau). Reicht das nicht, startet die naechste Runde auf NIEDRIG.
  // Laeuft NIEDRIG eine ganze Runde lang spielend leicht, probiert die naechste Runde HOCH, aber nur, solange das nicht schon einmal zu viel war (k3db)
  const PRF=[1,.82,.66,.52];let aS=0,aN=0,aT=0,aL=0,aG=0,aV=null;
- function wache(V,q,dt){if(V!==aV){aV=V;aN=aT=aL=aG=0}if(!K3D.auto()||V.phase!=='fight'||document.hidden){aN=aT=0;return}if(dt>=100)return;aN++;aT+=dt;if(aN<90)return;const m=aT/aN;aN=aT=0;
+ function wache(V,q,dt){if(V!==aV){aV=V;aN=aT=aL=aG=0}if(!K3D.auto()||V.phase!=='fight'||document.hidden){aN=aT=0;return}if(dt>=400)return;aN++;aT+=Math.min(dt,100);if(aN<90&&(aT<2000||aN<15))return;const m=aT/aN;aN=aT=0;
   if(m>21.5){aG=0;if(++aL<2)return;aL=0;if(aS<3)aS++;else if(q){store.set('k3da','0');store.set('k3db','1')}}
   else{aL=0;if(!q&&!aS&&m<17.6&&A.ms<5&&++aG===12&&store.get('k3db')!=='1')store.set('k3da','1')}}
  A.stufe=()=>aS;
