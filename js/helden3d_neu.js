@@ -99,11 +99,11 @@ const H3N=(()=>{
    if(art!==S.act||p.at<S.at&&art!=='lauf'&&art!=='steh'){if(S.v){S.von=S.v;S.vt=tk;S.vd=art==='ko'?3:art==='light'||art==='special'||art==='ult'?2:art==='dash'||art==='sturm'||art==='hit'?3:S.act==='light'||S.act==='ult'||S.act==='sturm'?11:8}if(art==='light')S.nr++;if(art==='ko')S.ko=tk;S.act=art;S.t0=tk}S.at=p.at;
    S.ph+=dt*Math.max(v*B.schritt,art==='lauf'?.05:0);S.idle=art==='steh'?S.idle+dt:0;
    // Treffer spueren: kurzer weisser Blitz, dann federt der Koerper nach
-   const fl=p.flash|0;if(fl>S.fl){S.flT=tk;S.st[1]-=.13;S.nk[1]-=.12;S.sq[1]-=.05;S.seite=S.seite===1?-1:1;S.se[1]+=.1*S.seite}S.fl=fl;const fa=tk-S.flT;s.bl=fa<2?.7:fa<7?.34*(1-(fa-2)/5):0;
+   const fl=p.flash|0;if(fl>S.fl){S.flT=tk;S.st[1]-=.13;S.nk[1]-=.12;S.sq[1]-=.05;S.seite=S.seite===1?-1:1;S.se[1]+=.1*S.seite}S.fl=fl;const fa=tk-S.flT;s.bl=fa<2?.56:fa<7?.3*(1-(fa-2)/5):0;
    for(let i=0;i<dt;i++){federn(S.le,klemm(vf*.1,-.16,.34),.07,.82);federn(S.se,klemm(vs*.09+dre*1.2,-.3,.3),.08,.82);federn(S.sq,0,.2,.76);federn(S.st,0,.12,.78);federn(S.nk,0,.1,.8)}
    let Z=BEW[ci](art,p,S,{v,vf,vs,tk,k});
    if(S.von){const u=(tk-S.vt)/S.vd;if(u<1)Z=mi(S.von,Z,auf(klemm(u,0,1)));else S.von=null}S.v=Z;
-   const[H,y,c,n,Rh,Lh,Wd,Ed,Nd,Fa,Fb,sq]=FE.map(q=>hol(Z,q)),b=s.bones,lieg=sq[1]>.5;
+   const[H,y,c,n,Rh,Lh,Wd,Ed,Nd,Fa,Fb,sq]=FE.map(q=>hol(Z,q)),b=s.bones,lieg=Math.abs(sq[1])>.5;
    // Grundlage: Stauchen, Kippen (K.o.), dann Ort und Blickrichtung in der Welt
    const sy=klemm(sq[0]+(lieg?0:S.sq[0]),.6,1.35),sx=1/Math.sqrt(sy),Rk=sq[1]?rot(0,-sq[1],0):null,we=q=>{let a=[q[0]*sx,q[1]*sy,q[2]*sx];if(Rk)a=ap(Rk,a);a[1]+=sq[2];return[R.x+k*(a[0]*R.c-a[2]*R.s),R.y+k*a[1],R.z+k*(a[0]*R.s+a[2]*R.c)]},wd=q=>{let a=[q[0]*sx,q[1]*sy,q[2]*sx];if(Rk)a=ap(Rk,a);return[a[0]*R.c-a[2]*R.s,a[1],a[0]*R.s+a[2]*R.c]};
    const setz=(i,F,O)=>{const e=b[i].matrixWorld.elements,X=wd(F[0]),Y=wd(F[1]),Z=wd(F[2]),P=we(O);for(let j=0;j<3;j++){e[j]=k*X[j];e[4+j]=k*Y[j];e[8+j]=k*Z[j];e[12+j]=P[j]}e[3]=e[7]=e[11]=0;e[15]=1};

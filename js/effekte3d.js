@@ -6,7 +6,7 @@
 const FX3=(()=>{
  const A={an:false,HELD:{},ARC:{},FARBE:{},BOX:{},PROJ:{},WEG:{},TEIL:[],weg:()=>false,merk:()=>({}),box:(q,b)=>b,held(){},staub(){},begin(){},end(){},release(){},treffer(){},proben:()=>[]};
  if(typeof H3N==='undefined'||!H3N)return A;
- const YS=K3D.YS,NB=130,NS=140,NF=18,NT=10,ND=12,NR=3,bt=()=>H3D.takt(),neu=ci=>!!H3D.NEU[ci];
+ const YS=K3D.YS,NB=130,NS=140,NF=18,NT=10,ND=20,NR=3,bt=()=>H3D.takt(),neu=ci=>!!H3D.NEU[ci];
  let T=null,sc=null,q=1,N=null,lt=-1,zf=1;                           // N = Netze, lt = letzter Schritt
  const bal=[],spa=[],bog=[],ste=[],dek=[],rn=(a,b)=>a+Math.random()*(b-a),hg=(x,z)=>K3D.hAt(x,z/YS);
  A.an=true;
@@ -39,7 +39,7 @@ const FX3=(()=>{
   DF=`uniform float uT;uniform float uG;uniform float uD;uniform float uS;uniform float uZ;uniform vec3 c0;uniform vec3 c1;varying vec2 vP;
   float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
-  float spalt(float a,float r,float m,float s,float r0){float q=a/6.28318*m,i=mod(floor(q),m),f=fract(q),l=.6+.4*h(vec2(i,s)),o=(h(vec2(s,i+3.))-.5)*.4+(n(vec2(r*7.,i*9.+s))-.5)*.5*min(1.,r*2.);float w=.085*(1.-r/l)+.012;return r<r0||r>l*uG?1.:abs(f-.5-o)*6.28318/m*r/w;}
+  float spalt(float a,float r,float m,float s,float r0){float q=a/6.28318*m,i=mod(floor(q),m),f=fract(q),l=.6+.4*h(vec2(i,s)),o=(h(vec2(s,i+3.))-.5)*.4+(n(vec2(r*7.,i*9.+s))-.5)*.5*min(1.,r*2.);float w=.12*(1.-r/l)+.014;return r<r0||r>l*uG?1.:abs(f-.5-o)*6.28318/m*r/w;}
   float kante(vec2 p,vec2 a,vec2 b){vec2 d=b-a,q=p-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
   void main(){float r=length(vP),a=atan(vP.y,vP.x)+3.14159;vec3 c=c0;float al=0.;
    if(uT<.5){float d=min(spalt(a,r,7.,uS,0.),spalt(a+.4,r,11.,uS+4.,.34));float m=.17*uG*(.8+.5*n(vec2(a*3.,uS)));if(r<m)d=min(d,.3);if(d<.42){c=mix(c0,vec3(1.),d<.2?.6:.1);al=1.;}else if(d<.98||r<m*1.25){c=c1;al=.92;}}
