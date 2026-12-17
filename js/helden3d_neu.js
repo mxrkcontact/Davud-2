@@ -7,7 +7,7 @@
 // Umhang, Helmbusch und Waffenrock haengen an echten kleinen Federn und schwingen von allein nach.
 const H3N=(()=>{
  if(typeof H3D==='undefined')return null;
- const HIP=0,CH=1,HD=2,UAR=3,FAR=4,HAR=5,UAL=6,FAL=7,HAL=8,THR=9,SHR=10,FTR=11,THL=12,SHL=13,FTL=14,WPN=15,SHD=16,CAP=17,CRE=32,TAB=36,GND=38,ORB=39;
+ const HIP=0,CH=1,HD=2,UAR=3,FAR=4,HAR=5,UAL=6,FAL=7,HAL=8,THR=9,SHR=10,FTR=11,THL=12,SHL=13,FTL=14,WPN=15,SHD=16,CAP=17,CRE=32,TAB=36,GND=38,ORB=39,ZUS=40;   // ZUS bis ZUS+7: acht freie Knochen je Held, gesetzt in D[ci].zusatz
  const CR=5,CC=3;                                                    // Umhang: 5 Reihen, 3 Spalten
  const Q=H3D.teile;let T=null;
  // ---------------------------------------------------------- RECHNEN
@@ -123,12 +123,12 @@ const H3N=(()=>{
    const ba=bein(THR,1,Fa),bb=bein(THL,-1,Fb);
    // Waffenrock vorn: wird von den Knien geschoben und schwingt nach
    if(!S.rock)S.rock=[0,0,0,0];for(let i=0;i<dt;i++){const z0=klemm(-vf*.16-S.le[1]*2,-.5,.6),r=S.rock;r[1]+=(z0-r[0])*.1;r[1]*=.82;r[0]+=r[1];r[3]+=(r[0]*1.5-r[2])*.09;r[3]*=.84;r[2]+=r[3]}
-   {const a0=Math.max(S.rock[0],Math.max(ba,bb)*.85)-y[1]*.6,a1=Math.max(S.rock[2],a0*.6),r0=mm(Mh,rot(0,-a0,0)),r1=mm(Mh,rot(0,-a1,0)),o0=add(hp,ap(Mh,[B.ro,-.5,0])),o1=add(o0,ap(r0,[0,-6,0]));setz(TAB,r0,o0);setz(TAB+1,r1,o1)}
+   {const a0=Math.max(S.rock[0],Math.max(ba,bb)*.85)-y[1]*.6,a1=Math.max(S.rock[2],a0*.6),r0=mm(Mh,rot(0,-a0,0)),r1=mm(Mh,rot(0,-a1,0)),o0=add(hp,ap(Mh,[B.ro||0,-.5,0])),o1=add(o0,ap(r0,[0,-6,0]));setz(TAB,r0,o0);setz(TAB+1,r1,o1)}
    // Helmbusch: vier Glieder, jedes traeger als das davor
-   {const Z0=B.busch.map(q=>we(add(ko,ap(Mk,q))));if(!S.kette)S.kette=Z0.map(q=>[q.slice(),[0,0,0]]);const St=[1,.3,.2,.14];for(let i=0;i<dt;i++)S.kette.forEach((q,j)=>{if(!j)return;const z=Z0[j];for(let e=0;e<3;e++){q[1][e]+=(z[e]-q[0][e])*St[j];q[1][e]*=.72;q[0][e]+=q[1][e]}});S.kette[0][0]=Z0[0];
+   if(B.busch){const Z0=B.busch.map(q=>we(add(ko,ap(Mk,q))));if(!S.kette)S.kette=Z0.map(q=>[q.slice(),[0,0,0]]);const St=[1,.3,.2,.14];for(let i=0;i<dt;i++)S.kette.forEach((q,j)=>{if(!j)return;const z=Z0[j];for(let e=0;e<3;e++){q[1][e]+=(z[e]-q[0][e])*St[j];q[1][e]*=.72;q[0][e]+=q[1][e]}});S.kette[0][0]=Z0[0];
      S.kette.forEach((q,j)=>{const l=Z0[j],d=sub(q[0],l),w=len(d),mx=k*j*2.6;if(w>mx&&w>0)q[0]=add(l,mul(d,mx/w))});const seit=wd(Mk[2]);for(let j=0;j<4;j++){const a=S.kette[Math.max(0,j-1)][0],e=S.kette[Math.min(3,j+1)][0],Y=nrm(sub(e,a)),Z=quer(seit,Y);welt(CRE+j,crs(Y,Z),Y,Z,S.kette[j][0])}}
    // Umhang: Stoffpunkte in der Welt, Verlet-Schritte, bleibt hinter dem Ruecken und ueber dem Boden
-   {const V=B.tuch,an=[-1,0,1].map(i=>we(add(cb,ap(Mc,[V.x-(i?0:.9),V.y,i*V.b])))),hin=wd([-1,0,0]),seit=wd(Mc[2]),L=V.l*k;let G=S.tuch;
+   if(B.tuch){const V=B.tuch,an=[-1,0,1].map(i=>we(add(cb,ap(Mc,[V.x-(i?0:.9),V.y,i*V.b])))),hin=wd([-1,0,0]),seit=wd(Mc[2]),L=V.l*k;let G=S.tuch;
      if(!G){G=S.tuch=[];for(let j=0;j<CR;j++)for(let i=0;i<CC;i++){const q=add(an[i],add([0,-L*j,0],mul(hin,j*.8*k)));G.push([q,q.slice()])}}
      const mid=we(add(hp,[0,4,0])),bo=R.y+k*.8;for(let t=0;t<dt;t++){const wi=tk*.06+(s.ph||0);for(let j=0;j<CR;j++)for(let i=0;i<CC;i++){const g=G[j*CC+i];if(!j){g[1]=g[0];g[0]=an[i];continue}const q=g[0],l=g[1],w=[0,1,2].map(e=>(q[e]-l[e])*.9);g[1]=q.slice();q[0]+=w[0]+Math.sin(wi+j*.9+i)*.05*k*j;q[1]+=w[1]-.34*k;q[2]+=w[2]+Math.cos(wi*.8+j*.7)*.05*k*j}
       for(let it=0;it<3;it++){for(let j=1;j<CR;j++)for(let i=0;i<CC;i++){const q=G[j*CC+i][0],u=G[(j-1)*CC+i][0],d=sub(q,u),l=len(d)||1;if(l>L){const f=(l-L)/l;if(j===1){for(let e=0;e<3;e++)q[e]-=d[e]*f}else for(let e=0;e<3;e++){q[e]-=d[e]*f*.75;u[e]+=d[e]*f*.25}}
@@ -137,6 +137,7 @@ const H3N=(()=>{
      for(let i=0;i<CC;i++)if(!dt)G[i][0]=an[i];
      for(let j=0;j<CR;j++)for(let i=0;i<CC;i++){const q=G[j*CC+i][0],Y=nrm(sub(G[Math.min(CR-1,j+1)*CC+i][0],G[Math.max(0,j-1)*CC+i][0])),X=quer(sub(G[j*CC+Math.min(CC-1,i+1)][0],G[j*CC+Math.max(0,i-1)][0]),Y);let Zz=crs(X,Y);if(dot(Zz,hin)<0)Zz=mul(Zz,-1);welt(CAP+j*CC+i,X,Y,Zz,q)}}
    setz(GND,EINS,[0,0,0]);const oa=tk*.06;setz(ORB,rot(oa,0,0),[0,24+Math.sin(tk*.08)*2,0]);
+   if(B.zusatz)B.zusatz({p,s,S,art,tk,dt,k,B,C,o,R,v,vf,vs,Mh,Mc,Mk,hp,cb,cm,ko,wr,wl,Yw,Xw,Zs,setz,welt,we,wd,lieg});   // eigene Teile: Fluegel, Schweif, zweite Waffe, Haare
    // Leuchten der Waffe und Haken fuer die Effekte
    const lad=art==='ult'?klemm(p.at/10,0,1)*2.2:art==='light'?.5:art==='sturm'?1.2:0;s.uGl&&(s.uGl.value=1+lad+.12*Math.sin(tk*.1));S.t=tk;s.spitze=we(add(wr,mul(Yw,B.kl)));s.griff=we(wr);s.schild=we(add(wl,mul(Zs,4)));
    if(typeof FX3!=='undefined'&&dt>0)FX3.held(p,s,S,art,o);
@@ -224,4 +225,11 @@ const H3N=(()=>{
   if(C.orbs){K=ORB;GL=2;for(let i=0;i<3;i++)kug(Math.cos(i*2.094)*16,0,Math.sin(i*2.094)*16,2.2,2.2,2.2,Q.hot(C.orbs,1.8),{n:8,m:5})}};
  const neu=ci=>{H3D.NEU[ci]={bau(C,q){T=Q.T;fein=q?1:.62;neuM();FIG[ci](C);return fertig()},pose:pose(ci),stoff}};
  if(!/[?&]fig=alt/.test(location.search))neu(0);                      // ?fig=alt = alte Figuren zum Vergleichen
- return{D,BEW,FIG}})();
+ // ---------------------------------------------------------- BAUKASTEN fuer weitere Helden (helden3d_a.js, helden3d_b.js)
+ // Ein Held = W.D[ci] (Masse), W.BEW[ci] (Bewegungen), W.FIG[ci] (Figur), dann W.neu(ci). W.K = Knochen, W.GL = Glanz fuer die folgenden Bauteile
+ const W={HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,SHD,CAP,CRE,TAB,GND,ORB,ZUS,CR,CC,
+  get K(){return K},set K(v){K=v},get GL(){return GL},set GL(v){GL=v},get fein(){return fein},get T(){return T},neuesTeil(){teil++},
+  Q,add,sub,mul,dot,crs,len,nrm,quer,mix,klemm,ap,mm,rot,EINS,orte,tx,ecke,dr,farb,dreh,kug,rohr,umhang,busch,
+  flach,hol,mi,auf,ab,weich,gerade,spur,OFS,ik,federn,schritt,D,BEW,FIG,
+  neu(ci){if(!/[?&]fig=alt/.test(location.search))neu(ci)}};
+ return{D,BEW,FIG,W}})();

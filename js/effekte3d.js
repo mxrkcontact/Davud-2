@@ -4,7 +4,7 @@
 // (Ereignisse ueber execEvent, Geschosse in Wv.proj, p.flash), darum sehen Gaeste dasselbe. Alles liegt in wenigen festen Netzen:
 //   ballen = Staub und Rauch (feste Comic-Kugeln), span = Funken und Splitter, boegen = Schwertboegen und Wellen, sterne = Einschlaege
 const FX3=(()=>{
- const A={an:false,box:(q,b)=>b,held(){},staub(){},begin(){},end(){},release(){},proben:()=>[]};
+ const A={an:false,HELD:{},ARC:{},FARBE:{},BOX:{},PROJ:{},WEG:{},TEIL:[],weg:()=>false,merk:()=>({}),box:(q,b)=>b,held(){},staub(){},begin(){},end(){},release(){},proben:()=>[]};
  if(typeof H3N==='undefined'||!H3N)return A;
  const YS=K3D.YS,NB=110,NS=120,NF=14,NT=8,neu=ci=>!!H3D.NEU[ci];
  let T=null,sc=null,q=1,N=null,lt=-1,zf=1;                           // N = Netze, lt = letzter Schritt
@@ -74,16 +74,22 @@ const FX3=(()=>{
    if(art==='ult'&&k<14&&s.spitze&&tick%2===0)spane(s.spitze[0]+rn(-14,14),s.spitze[1]-rn(4,26),s.spitze[2]+rn(-14,14),2,['#fff6d0','#ffd060'],.5,{h:2.4});if(art==='ult'&&k===11&&s.spitze)stern(s.spitze[0],s.spitze[1],s.spitze[2],30,'#ffd060',11)}};
  // Schwertbogen: genau der Faecher, der trifft (Mitte e.a, halber Winkel e.w, Weite e.r)
  const meins=e=>{if(!N||!A3D.on||scene!=='arena'||!Wv||!Wv.arena)return null;return Wv.P.find(p=>p&&!p.gone&&neu(p.ci)&&Math.abs(p.x-e.x)<3&&Math.abs(p.y-14-e.y)<3)};
- const e0=execEvent;execEvent=function(e){if(e.k==='arc'){const p=meins(e);if(p){const s=H3D.zustand(p.slot),n=s?s.nr:0,g=typeof p.z==='number'?p.z:K3D.hAt(p.x,p.y),z=p.y*YS,d=n%2?-1:1,kt=e.c==='#7df4ff';
-    bogen(0,p.x,g,z,{a:e.a,w:e.w,r0:e.r*.16,r1:e.r,h:15,ki:d*3.5,st:-3,d,l:13,c:kt?'#2ab8ff':'#ff9418',c2:kt?'#08306a':'#7a1c08'});
+ const e0=execEvent;execEvent=function(e){if(e.k==='arc'){const p=meins(e),eig=p&&A.ARC[p.ci];if(eig===0)return e0(e);if(eig){eig(p,e,H3D.zustand(p.slot)||{},typeof p.z==='number'?p.z:K3D.hAt(p.x,p.y),p.y*YS);return}if(p){const fb=A.FARBE[p.ci]||['#ff9418','#7a1c08'];const s=H3D.zustand(p.slot),n=s?s.nr:0,g=typeof p.z==='number'?p.z:K3D.hAt(p.x,p.y),z=p.y*YS,d=n%2?-1:1,kt=e.c==='#7df4ff';
+    bogen(0,p.x,g,z,{a:e.a,w:e.w,r0:e.r*.16,r1:e.r,h:15,ki:d*3.5,st:-3,d,l:13,c:kt?'#2ab8ff':fb[0],c2:kt?'#08306a':fb[1]});
     for(let i=0;i<kn(7);i++){const a=e.a+mix2(-e.w,e.w,(i+.5)/kn(7)),r=e.r*rn(.78,.96);ball(p.x+Math.cos(a)*r,g+1.5,z+Math.sin(a)*r,rn(1.8,3.2),ERDE(),{vx:Math.cos(a)*.7,vz:Math.sin(a)*.7,l:rn(12,20)})}
     for(let i=0;i<kn(6);i++){const a=e.a+rn(-e.w,e.w);spane(p.x+Math.cos(a)*e.r*.8,g+15,z+Math.sin(a)*e.r*.8,1,['#ffffff','#ffd890'],2.2,{a:a-d*1.3,w:.3,h:.25})}return}}
   return e0(e)};
  const mix2=(a,b,t)=>a+(b-a)*t;
  // ---------------------------------------------------------- ULTIMATE: das Riesenschwert (Geschoss u_schwert: faellt ab Bild 28, trifft bei 42, weg nach 88)
- A.box=(p,b)=>{if(p.t!=='u_schwert'||!N||!neu(0))return b;return{f:b.f,h:null}};
+ A.box=(p,b)=>{if(N&&A.BOX[p.t])return A.BOX[p.t](p,b);if(p.t!=='u_schwert'||!N||!neu(0))return b;return{f:b.f,h:null}};
+ A.weg=p=>!!N&&!!A.WEG[p.t];                                         // true = keine 2D-Tafel fuer dieses Geschoss, das 3D-Bild kommt aus PROJ
+ // Gedaechtnis je Geschoss. Beim Online-Gast sind die Geschosse nach jedem Paket neue Objekte, darum NIE etwas am Geschoss selbst merken, sondern hier
+ let MERK=[];
+ A.merk=p=>{if(p.fx3m&&p.fx3m.tk>=tick-60){const m=p.fx3m;m.x=p.x;m.y=p.y;m.age=p.age;m.tk=tick;return m.f}
+  let b=null,bd=1e9;for(const m of MERK){if(m.t!==p.t||m.o!==p.o||m.tk===tick||p.age<m.age-4||p.age>m.age+40)continue;const d=Math.hypot(p.x-m.x,p.y-m.y);if(d<bd&&d<30+(tick-m.tk+3)*Math.hypot(p.vx||0,p.vy||0)*2){bd=d;b=m}}
+  if(!b){b={t:p.t,o:p.o,f:{neu:tick}};MERK.push(b)}b.x=p.x;b.y=p.y;b.age=p.age;b.tk=tick;Object.defineProperty(p,'fx3m',{value:b,configurable:true,writable:true,enumerable:false});return b.f};
  function ulti(){const u=N.riese,p=Wv.proj&&Wv.proj.find(p=>p.t==='u_schwert'&&!p.dead);if(!p||!neu(0)){u.visible=false;return}
-  const k=p.age,z=p.y*YS,g=K3D.hAt(p.x,p.y),f=p.fx3||(p.fx3={});
+  const k=p.age,z=p.y*YS,g=K3D.hAt(p.x,p.y),f=A.merk(p);
   if(!f.s){f.s=bogen(2,p.x,g,z,{l:46,w:3.1416,r0:p.r*.62,r1:p.r*.5,h:0,st:120,c:'#ffd978'})}
   u.visible=k>=26;const fall=clamp((k-26)/16,0,1),weg=clamp((k-66)/20,0,1),zi=k>=42?Math.sin((k-42)*1.5)*.06*Math.exp(-(k-42)*.16):0;u.position.set(p.x,g-12-weg*0+(1-fall*fall)*240,z);u.rotation.set(zi,.5+(1-fall)*2.2,.06+zi);u.scale.setScalar(1.06*(1-weg*weg));
   if(k>=28&&k<42&&tick!==f.m){f.m=tick;spane(p.x+rn(-10,10),u.position.y+60,z+rn(-10,10),3,['#ffffff','#ffe9a0'],.6,{h:3})}
@@ -94,7 +100,7 @@ const FX3=(()=>{
  A.proben=(T3,s,qq)=>{A.begin(T3,s,qq);netze();return[]};
  let MA=null,QA=null,VA=null,VB=null,EU=null,FA=null;
  A.end=()=>{if(!sc||!Wv)return;netze();if(!MA){MA=new T.Matrix4();QA=new T.Quaternion();VA=new T.Vector3();VB=new T.Vector3();EU=new T.Euler();FA=new T.Color()}
-  if(Wv.proj)ulti();const n=lt<0||tick<lt?1:Math.min(4,tick-lt);lt=tick;
+  if(Wv.proj){ulti();MERK=MERK.filter(m=>tick>=m.tk&&tick-m.tk<60);for(const p of Wv.proj)if(!p.dead&&A.PROJ[p.t])A.PROJ[p.t](p,A.merk(p),K3D.hAt(p.x,p.y),p.y*YS)}for(const t of A.TEIL){if(t.an!==sc){t.an=sc;t.netze(T,sc,q)}t.je&&t.je()}const n=lt<0||tick<lt?1:Math.min(4,tick-lt);lt=tick;
   for(let i=0;i<n;i++){for(const b of bal){b.t++;b.x+=b.vx;b.y+=b.vy;b.z+=b.vz;b.vx*=b.d;b.vy*=.94;b.vz*=b.d}for(const b of spa){b.t++;b.vy-=.14;b.x+=b.vx;b.y+=b.vy;b.z+=b.vz;b.vx*=.95;b.vz*=.95}
    for(const b of BR){b.t++;b.vy-=.2;b.x+=b.vx;b.y+=b.vy;b.z+=b.vz;b.w+=b.d;const g=hg(b.x,b.z)+b.r*.5;if(b.y<g&&b.vy<0){b.y=g;b.vy*=-.35;b.vx*=.55;b.vz*=.55;b.d*=.5}}for(const b of bog)b.t++;for(const b of ste)b.t++}
   for(const L of[bal,spa,BR,bog,ste])for(let i=L.length-1;i>=0;i--)if(L[i].t>=L[i].l||L[i].m!==undefined&&tick-L[i].m>2)L.splice(i,1);
@@ -104,7 +110,13 @@ const FX3=(()=>{
   setz(N.brock,BR,b=>{const r=b.r*Math.min(1,(b.l-b.t)/12);EU.set(b.w,b.w*.7,0);MA.compose(VA.set(b.x,b.y,b.z),QA.setFromEuler(EU),VB.set(r,r,r))});
   N.boegen.forEach((m,i)=>{const b=bog[i];m.visible=!!b;if(!b)return;const U=m.material.uniforms,k=b.art===3?(b.t*.09)%10:clamp((b.t-.4)/b.l,0,1),e=b.art===1?1-Math.pow(1-k,2.4):1;m.position.set(b.x,b.y,b.z);U.uA.value.set(b.a,b.w,b.art===1?b.r0+(b.r1-b.r0)*e*.35:b.r0,b.art===1?b.r0+(b.r1-b.r0)*e:b.r1);U.uB.value.set(b.h,b.ki,b.st,0);U.uK.value=b.art===2?b.t*.03:k;U.uD.value=b.art===2?Math.sin(clamp(b.t/b.l,0,1)*3.1416):b.d;U.uT.value=b.art;U.c0.value.set(b.c);U.c1.value.set(b.c2)});
   N.sterne.forEach((m,i)=>{const b=ste[i];m.visible=!!b;if(!b)return;const u=b.t/b.l,U=m.material.uniforms;m.position.set(b.x,b.y,b.z);U.uS.value=b.r*(.55+.6*Math.min(1,u*2.6));U.uK.value=u;U.uW.value=b.w;U.c0.value.set(b.c)})};
- function weg(){for(const L of[bal,spa,BR,bog,ste])L.length=0;if(!N)return;const a=[N.ballen,N.span,N.brock,N.riese,...N.boegen,...N.sterne];for(const o of a){if(sc)sc.remove(o);o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose()});if(o.dispose)o.dispose()}N=null;lt=-1}
+ function weg(){MERK=[];for(const t of A.TEIL)if(t.an){t.an=null;t.weg&&t.weg(sc)}for(const L of[bal,spa,BR,bog,ste])L.length=0;if(!N)return;const a=[N.ballen,N.span,N.brock,N.riese,...N.boegen,...N.sterne];for(const o of a){if(sc)sc.remove(o);o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose()});if(o.dispose)o.dispose()}N=null;lt=-1}
  A.release=()=>{weg();sc=null};
+ // ---------------------------------------------------------- ANSCHLUESSE fuer weitere Helden (effekte3d_a.js, effekte3d_b.js)
+ // HELD[ci](p,s,S,art,o) je Schritt der Figur | ARC[ci](p,e,s,g,z) eigener Schlagbogen, 0 = alter Bogen | FARBE[ci]=[hell,dunkel] fuer den Standardbogen
+ // PROJ[t](p,f,g,z) je Bild und Geschoss (f = Gedaechtnis) | BOX[t](p,b) alte Tafel aendern, {f:b.f,h:null} = nur das Bodenbild | WEG[t]=true keine Tafel
+ // TEIL.push({netze(T,sc,q),je(),weg(sc)}) eigene Netze (wenige, fest angelegt, in weg() aufraeumen)
+ {const h0=A.held;A.held=(p,s,S,art,o)=>{h0(p,s,S,art,o);const f=A.HELD[p.ci];if(f)f(p,s,S,art,o)}}
+ A.W={ball,spane,brocken,bogen,stern,rn,kn,hg,ERDE,STEIN,YS,get q(){return q},get T(){return T}};
  A.info=()=>({bal:bal.length,spa:spa.length,bog:bog.length,ste:ste.length,b:bog.map(b=>[b.art,b.t,b.l,+b.a.toFixed(2),b.r1,Math.round(b.x),Math.round(b.y),Math.round(b.z),b.c])});
  return A})();

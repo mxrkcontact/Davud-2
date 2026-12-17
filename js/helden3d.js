@@ -9,7 +9,7 @@ const H3D=(()=>{
  const OFF=/[?&]fig=2d/.test(location.search),FS=1.5,WK=1.16,STRICH=1.2,
   // Comic-Figur: Kopf, Haende, Waffen und Schild groesser als natuerlich, damit man jeden Helden am Handy an der Form erkennt. Nur Bild: Treffer und Reichweite rechnet das Spiel ohne diese Masse
   KOPF=1.36,HAND=1.26,WAFFE=[1.26,1.1,1.5],SCHILD=1.2;
- const TOR=0,HED=1,UAR=2,FAR=3,HAR=4,UAL=5,FAL=6,HAL=7,THR=8,SHR=9,FTR=10,THL=11,SHL=12,FTL=13,WPR=14,WPL=15,SHD=16,CAP=17,CP2=18,WGR=19,WGL=20,SKT=21,GND=22,ORB=23,NB=40;   // neue Figuren (helden3d_neu.js) belegen bis zu 40 Knochen anders
+ const TOR=0,HED=1,UAR=2,FAR=3,HAR=4,UAL=5,FAL=6,HAL=7,THR=8,SHR=9,FTR=10,THL=11,SHL=12,FTL=13,WPR=14,WPL=15,SHD=16,CAP=17,CP2=18,WGR=19,WGL=20,SKT=21,GND=22,ORB=23,NB=48;   // neue Figuren (helden3d_neu.js) belegen bis zu 48 Knochen anders
  let T=null,sc=null,qual=1,fr=0,sh=null;const geos=new Map(),pool=new Map(),bad=new Set(),CC={};
  const A={FS,on:!OFF,NEU:{}};   // NEU[ci] = {bau(C,q), pose(s,C,o,R), stoff(s,o,q)}: Held mit eigener Figur und eigenen 3D-Bewegungen
 

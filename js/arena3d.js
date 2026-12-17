@@ -386,9 +386,9 @@ const A3D=(()=>{
   if(V.mi){const m=V.mi,q=MITTE.R+6;add('proj',m,q,q,q*.55+2,q*.55+2,()=>MITTE.boden(m),{flat:true});add('proj',m,26,26,82,4,()=>MITTE.hoch(m))}   // Kraftfeld in der Mitte
   if(V.wa){const m=V.wa,a=m.ak&&m.da===1?WAECHTER.A[m.ak].r*1.2:0;add('proj',m,76,76,44,44,()=>WAECHTER.boden(m),{flat:true});if(a)add('proj',{x:m.tx,y:m.ty},a,a,a*.55+4,a*.55+4,()=>WAECHTER.warn({...m}),{flat:true});   // Waechter
    add('waechter',m,50,50,118,12,()=>{const f=m.f;if(vw){const q=K3D.toView(vw,m.ak?m.tx-m.x:m.f*9,m.ak?(m.ty-m.y)*YS:4)[0];if(q)m.f=q<0?-1:1}try{WAECHTER.hoch(m,1)}finally{m.f=f}})}
-  for(const p of V.proj){const t=p.t;
+  for(const p of V.proj){const t=p.t;if(FX3.weg(p))continue;
    if(t.startsWith('u_')){const b=FX3.box(p,AU.box(p)),F=b.f*.55+4;if(b.f)add('proj',p,b.f+4,b.f+4,F,F,()=>AU.boden(p),{flat:true});if(!b.h)continue;PC[t]=b.h}
-   if(AA.ist(p)){const b=AA.box(p),e=AA.einschlag(p);if(e)add('proj',{x:e.x,y:e.y},p.r+4,p.r+4,p.r*.55+4,p.r*.55+4,e.f,{flat:true});if(b.f)add('proj',p,b.f+4,b.f+4,b.f*.55+4,b.f*.55+4,()=>AA.boden(p),{flat:true});if(!b.h)continue;PC[t]=b.h}
+   if(AA.ist(p)){const b=FX3.box(p,AA.box(p)),e=AA.einschlag(p);if(e)add('proj',{x:e.x,y:e.y},p.r+4,p.r+4,p.r*.55+4,p.r*.55+4,e.f,{flat:true});if(b.f)add('proj',p,b.f+4,b.f+4,b.f*.55+4,b.f*.55+4,()=>AA.boden(p),{flat:true});if(!b.h)continue;PC[t]=b.h}
    if(AGROUND.includes(t)&&!(t==='slam'&&p.age>=40)){const r=p.r||(t==='sanct'?54:t==='thorns'?52:60),c=t==='trap'?[16,16,10,10]:t==='slam'?[38,38,22,22]:t==='sanct'?[r+6,r+6,Math.max(r*.55+6,66),r*.55+6]:t==='thorns'?[r+8,r+8,r*.55+18,r*.55+8]:[r+4,r+4,r*.55+4,r*.55+4];
     add('proj',p,c[0],c[1],c[2],c[3],()=>drawWProj(p),{flat:true})}
    else{const c=t==='slam'?[82,82,100,22]:t==='zbolt'&&p.r>0?[44,44,50,14]:PC[t]||[24,24,44,8];add('proj',p,c[0],c[1],c[2],c[3],()=>{const vx=p.vx,vy=p.vy,fv=vw!==0&&typeof vy==='number'&&typeof vx==='number',o=p.o;if(fv){const q=K3D.toView(vw,vx,vy*YS);p.vx=q[0];p.vy=q[1]*.8}if(t==='hook')p.o=-1;try{drawWProj(p)}finally{if(fv){p.vx=vx;p.vy=vy}if(t==='hook')p.o=o}})}}
