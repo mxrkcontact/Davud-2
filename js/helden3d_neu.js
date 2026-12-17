@@ -95,7 +95,7 @@ const H3N=(()=>{
    if(dt>0){const dx=(o.x-S.x)/dt,dz=(o.z-S.z)/dt,w=Math.hypot(dx,dz);const f=w>14?0:1;const g=1-Math.pow(.74,dt);S.vx=mix(S.vx,dx*f,g);S.vz=mix(S.vz,dz*f,g);S.x=o.x;S.z=o.z}
    const vf=S.vx*R.c+S.vz*R.s,vs=-S.vx*R.s+S.vz*R.c,v=Math.hypot(vf,vs);let dre=Math.atan2(Math.sin(o.a-S.a),Math.cos(o.a-S.a));if(dt>0){S.a=o.a}else dre=0;
    // Welche Bewegung
-   const atk=!!p.mv&&(p.act==='light'||p.act==='heavy'||p.act==='special'||p.act==='ult'),sieg=typeof Wv!=='undefined'&&Wv&&Wv.arena&&Wv.phase==='over'&&!p.down;
+   const atk=!!p.mv&&(p.act==='light'||p.act==='heavy'||p.act==='special'||p.act==='ult'),sieg=typeof Wv!=='undefined'&&Wv&&Wv.arena&&Wv.phase==='over'&&!p.down&&(Wv.am==='ffa'||!MB.lupe());
    let art=p.down||p.act==='ko'?'ko':sieg?(Wv.win===p.team?'sieg':'verloren'):p.act==='dash'?(p.stu||S.act==='special'||S.act==='sturm'?'sturm':'dash'):atk?p.act:p.act==='hit'?'hit':p.act==='walk'||v>.35?'lauf':'steh';
    if(B.art)art=B.art(p,art,S)||art;                              // eigene Zustaende je Held: Sprung, Wirbel ...
    if(art!==S.act||p.at<S.at&&art!=='lauf'&&art!=='steh'){if(S.v){S.von=S.v;S.vt=tk;S.vd=art==='ko'?3:art==='light'||art==='special'||art==='ult'?2:art==='dash'||art==='sturm'||art==='hit'?3:S.act==='light'||S.act==='ult'||S.act==='sturm'?11:8}if(art==='light')S.nr++;if(art==='ko')S.ko=tk;S.act=art;S.t0=tk}S.at=p.at;

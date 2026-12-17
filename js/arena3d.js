@@ -390,6 +390,7 @@ const A3D=(()=>{
   const gx=Math.round(fcx/16)*16,gzz=Math.round(fz/16)*16;sun.target.position.set(gx,0,gzz);sun.target.updateMatrixWorld();sun.position.set(gx-RX*330+TX*250,620,gzz-RZ*330+TZ*250)}
  // Blickwinkel einer Figur in der Welt (a) und links/rechts im Bild (s): im Angriff die Zielrichtung, sonst die Laufrichtung
  function head(key,e){let h=HDG.get(key);if(!h){h={x:e.x,y:e.y,a:e.f>0?0:Math.PI,s:0,t:-1};HDG.set(key,h)}if(h.t===tick)return h;
+  if(e.isHero&&Wv.win===e.team&&MB.jubel()){h.x=e.x;h.y=e.y;h.t=tick;h.a=Math.atan2(TZ,TX);h.s=1;return h}   // Jubel am Ende: alle schauen in die Kamera
   const dx=e.x-h.x,dy=(e.y-h.y)*YS,d=Math.hypot(dx,dy),n=h.t<0?1:Math.min(6,tick-h.t),atk=!!e.rush||(!!e.mv&&isAtk(e));h.x=e.x;h.y=e.y;h.t=tick;let a=h.a;
   if(atk&&typeof e.aim==='number')a=e.aim;else if(atk&&!e.isHero&&!e.mv)a=h.a;else if(atk&&Math.cos(a)*e.f<-.1)a=Math.PI-a;
   else if(d>.2*n&&d<14*n&&e.act!=='hit'&&!e.down)a=Math.atan2(dy,dx)+(e.act==='dash'&&e.dashD<0?Math.PI:0);
@@ -489,7 +490,7 @@ const A3D=(()=>{
    for(const it of L)if(it.k==='waechter'&&it.e.da===1&&it.S.s){ctx.save();ctx.globalAlpha=it.al;WAECHTER.leiste(it.e,it.S.x,it.S.y-102*it.S.s);ctx.restore()}
    if(V.am==='ffa')SHOWDOWN.kisten((x,y)=>ts(x,y,hg(x,y)));
    // Namen und segmentierte Lebensbalken ueber allen Koepfen, der eigene hervorgehoben
-   const HL=L.filter(it=>it.k==='hero'),NK=it=>clamp(it.S.s,.8,1.25),NT=it=>it.S.y-(it.e.down?24:it.hh+12)*it.S.s;ANZ.F3.length=0;for(const it of HL)if(!it.e.down)ANZ.F3.push([it.S.x,it.S.y,12*it.S.s,it.hh*it.S.s]);
+   const HL=MB.jubel()?[]:L.filter(it=>it.k==='hero'),NK=it=>clamp(it.S.s,.8,1.25),NT=it=>it.S.y-(it.e.down?24:it.hh+12)*it.S.s;ANZ.F3.length=0;for(const it of HL)if(!it.e.down)ANZ.F3.push([it.S.x,it.S.y,12*it.S.s,it.hh*it.S.s]);
    const NP=ANZ.ordne(HL.map(it=>({id:it.e.slot,x:it.S.x,y:NT(it)+6*NK(it),w:Math.max(42,ANZ.nam(it.e).length*NAME.KG)*NK(it),h:((V.am==='ffa'?it.e===me?30:21:it.e===me?20:it.e.kr>0?24:9)+ANZ.nh(it.e))*NK(it),me:it.e===me})));
    for(const it of HL){const p=it.e,S=it.S,mine=p===me,c=arCol(p),k=NK(it),np=NP[p.slot],top=NT(it)+np.d,nh=ANZ.nh(p);
     ctx.save();ctx.globalAlpha=it.al*(p.down?.6:1)*np.a;ctx.translate(S.x,top);ctx.scale(k,k);

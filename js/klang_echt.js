@@ -50,7 +50,7 @@ const AUFNAHME=(()=>{const V='1';   // hochzaehlen, wenn sich Dateien in ton/ ae
  function spiel(n,v=1,p=1,ziel=null){const k=K[n];if(!B||!k||!AC)return false;const m=k.length/2;let i=Math.random()*m|0;if(m>1&&i===zuletzt[n])i=(i+1)%m;zuletzt[n]=i;
   const s=AC.createBufferSource(),g=AC.createGain();s.buffer=B;s.playbackRate.value=p*sP;g.gain.value=v*sV*LAUT;s.connect(g);g.connect(ziel||KLANG.ziel||SG);s.start(0,Math.max(0,k[i*2]+off),k[i*2+1]);return true}
  // ---------------------------------------------------------- GERAEUSCHE austauschen
- for(const n in K){if(/^(w_|u_|wahl|bett)/.test(n))continue;if(SFXV[n]){const alt=SFXV[n];SFXV[n]=alt.map(f=>()=>{spiel(n)||f()})}else{const alt=SFXE[n];SFXE[n]=()=>{spiel(n)||alt&&alt()}}}
+ for(const n in K){if(/^(w_|u_|wahl|bett)/.test(n))continue;if(SFXV[n]){const alt=SFXV[n];SFXV[n]=alt.map(f=>()=>{spiel(n)||f()})}else{const alt=SFXE[n]||(n==='sieg'?SFXE.lvl:n==='niederlage'?SFXE.risiko:null);SFXE[n]=()=>{spiel(n)||alt&&alt()}}}
  // Waffen: Tonhoehe je Held (gedaempft, sonst klingt es nach Zeitraffer), schwere Schlaege tiefer und etwas lauter
  for(const a in WART)for(const t of['s','h']){const alt=WART[a][t];WART[a][t]=(p,g=1)=>{spiel('w_'+a+'_'+t,Math.pow(g,.35),Math.pow(p,.55)/Math.pow(g,.3))||alt(p,g)}}
  for(const n of['sieg','niederlage']){KLANG.weit(n);SFXI.add(n)}for(const n of['ult','finalhit','heavy','ko'])SFXW[n]=.05;SFXW.hit=.09;SFXW.swing=.1;SFXW.tick=.04;
@@ -78,8 +78,8 @@ const AUFNAHME=(()=>{const V='1';   // hochzaehlen, wenn sich Dateien in ton/ ae
  const PLATZ={ult:.5,finalhit:1.6,bossauftritt:2.2,thronsieg:5,sieg:3.2,niederlage:3,waechter:1.4,waechtertod:1.2,matchball:.9,wave:.9,raumwechsel:1};
  function platz(k){if(!DU||!AC)return;const d=PLATZ[k]||(/^h\d+u$/.test(k)?.5:0);if(!d)return;const t=AC.currentTime;if(t+d<endT)return;endT=t+d;const a=DU.gain;a.cancelScheduledValues(t);a.setTargetAtTime(d>2?.25:.5,t,.05);a.setTargetAtTime(1,t+d,.35)}
  {const s0=sfx;sfx=(k,e)=>{s0(k,e);platz(k)}}
- // Runde zu Ende im 3 gegen 3 und Showdown: Sieg oder Niederlage, nach der Zeitlupe
- let ende=null;function schluss(){const V=typeof Wv!=='undefined'&&scene==='arena'?Wv:null;if(!V||!V.arena||V.phase!=='over'){ende=null;return}if(ende===V||V.pt<0)return;ende=V;const me=V.P[mySlot()];if(me&&V.win>=0)sfx(me.team===V.win?'sieg':'niederlage')}
+ // Runde zu Ende im 3 gegen 3 und Showdown: Sieg oder Niederlage, gleich nach der Zeitlupe (mit dem Jubel, arena_jubel.js)
+ let ende=null;function schluss(){const V=typeof Wv!=='undefined'&&scene==='arena'?Wv:null;if(!V||!V.arena||V.phase!=='over'){ende=null;return}if(ende===V||MB.lupe())return;ende=V;const me=V.P[mySlot()];if(me&&V.win>=0)sfx(me.team===V.win?'sieg':'niederlage')}
  const alt0=musicTick;
  musicTick=function(){if(!AC||!MG)return alt0();laden();schluss();if(AC.state!=='running')return;
   will=MUS.on?wunsch():null;if(will&&(!P[will]||!P[will].b))lied(will);

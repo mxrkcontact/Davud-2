@@ -225,7 +225,7 @@ Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mi
 - **Der Boden reagiert:** Fußspuren, nasse Spuren, Risse und Brandflecken verblassen nach einigen Sekunden.
 - **Fässer** explodieren und verletzen alle in der Nähe, auch das eigene Team.
 
-Am Ende stehen die Sieger auf einem Siegerbild, danach kommt die Tabelle.
+Am Ende jubelt das Siegerteam kurz auf der Karte (nicht im Showdown), dann stehen die Sieger auf einem Siegerbild, danach kommt die Tabelle. Mit NOCHMAL startet sofort dieselbe Runde, mit LOBBY geht es zurück (allein oder als Host).
 
 ## Pokale und Tagesaufgabe
 Jeder Held sammelt in Wellen und 3 gegen 3 eigene Pokale. Dafür gibt es nur Aussehen, nie Stärke: Titel, Rahmen und drei Farben für die Wellen.
