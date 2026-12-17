@@ -171,9 +171,9 @@
   G(.7);dreh([[18.6,2.5],[29.4,2.5]],{c:eis,n:8});for(const s of[-1,1])orte([0,24,s*2.2],[[0,0,s],[0,1,0],[-s,0,0]],()=>tot(kn,0,0,0,2.6));
   W.umhang(cape,Q.sd(cape,-.4),C.cape?kf:pelz2)};
  W.neu(2);
- // ============================================================ 3 KAEL: Schattenklinge. Schmal, tief geduckt, Spitzkapuze, zwei Krisdolche, lange Schalenden
- D[3]={hh:13.2,ta:2.4,ha:10.6,kh:17,sh:[8.6,6.3],bm:5,oa:6.6,ua:6.9,hw:2.8,os:6.6,us:6.8,kn:2,ro:3.6,kl:19,wirf:17,schritt:.0225,
-  zier:{kr:[10.2,5.2,5],hs:21,au:[6.6,5.2,2],fl:[-1.6,11.6],ho:[-1,8.6,3.6],st:[-2.6,3.6],pe:[9.4,5,7.2,-.6],rue:[-4,7,2]},art:landet(9),
+ // ============================================================ 3 KAEL: Ronin. Schmal, tief geduckt, weisser Haarschweif, rote Daemonen-Halbmaske, zwei Krisdolche, lange Schalenden
+ D[3]={kk:.95,bl:1.1,hh:13.2,ta:2.4,ha:10.6,kh:17,busch:[[-3.4,12.8,0],[-8.4,13.6,0],[-11.6,8,0],[-12.4,.6,0]],sh:[8.6,6.3],bm:5,oa:6.6,ua:6.9,hw:2.8,os:6.6,us:6.8,kn:2,ro:3.6,kl:19,wirf:17,schritt:.0225,
+  zier:{kr:[10.6,5.8,5.4],hs:22,au:[5.9,6.1,2.4],fl:[-1.2,12.4],ho:[-.4,10,3.8],st:[-2.6,3.6],pe:[9.4,5,7.2,-.6],rue:[-4,7,2]},art:landet(9),
   zusatz(c){const{S,setz,wr,wl,Yw,Xw,Zs,Mc,lieg}=c,wi=c.v*.12,g={g:.2-.08*klemm(c.v,0,1),d:.9,h:.7+wi*8,w:.08,weg:lieg?null:vorn(c,7.4,-1)},n=c.we(add(c.cb,ap(Mc,[-4.6,10,-1.8]))),m=c.we(add(c.cb,ap(Mc,[-4.6,9.8,1.4])));pendel(c,'sa',n,ZUS,3,7.8,g);pendel(c,'sb',m,ZUS+3,2,8,Object.assign({},g,{w:-.09}));
    const dreh2=(X,Y,f)=>[add(mul(X,cos(f)),mul(Y,sin(f))),sub(mul(Y,cos(f)),mul(X,sin(f)))],setzW=(b,X,Y,o,u)=>{if(u>0&&u<1){const f=u*TAU*2,q=dreh2(X,Y,f);X=q[0];Y=q[1];o=add(o,[0,sin(u*3.1416)*15,0])}setz(b,[X,Y,crs(X,Y)],o)};
    if(!lieg&&S.wurf>0)setzW(WPN,Xw,Yw,wr,S.wurf);const Yl=Zs,Xl=quer(ap(Mc,[-.3,-1,0]),Yl);if(c.art==='ko'&&c.tk-S.ko>8){const u=klemm((c.tk-S.ko-8)/14,0,1);if(!S.li||S.li.t!==S.ko)S.li={t:S.ko,o:wl};const q=S.li.o;setz(ZUS+5,[[0,0,-1],[cos(u*9),sin(u*9)*(1-u),0],[0,1,0]].map(nrm),[q[0]+9*u,mix(q[1],.8,ab(u))+sin(u*3.14)*7,q[2]-11*u])}else setzW(ZUS+5,Xl,Yl,wl,S.wurl||0)}};
@@ -205,7 +205,8 @@
    if(art==='sieg'){const t=w.tk-S.t0;Z=spur([[0,I],[10,plus(PO,{H:[0,1.4,0]}),auf]],t);if(t>12){S.wurf=((t-12)%30)/30;S.wurl=((t+3)%30)/30;Z=plus(Z,{R:[2,1.6*Math.max(0,cos(S.wurf*TAU)),0],L:[6,3.4+1.6*Math.max(0,cos(S.wurl*TAU)),0],N:[.4,1.8,.2],y:[.3,0,0],n:[.14*sin(t*.2),-.35,0],H:[0,.5*sin(t*.4),0]})}return Z}   // jongliert beide Dolche
    if(art==='verloren')return plus(spur([[0,I],[8,plus(PO,{n:[0,.4,0]})],[22,VE,weich]],w.tk-S.t0),{c:[0,.03*sin(w.tk*.06),0]});
    return I}}
- FIG[3]=C=>{const tuch=ton(Q.mixh('#4a4460',C.acc,.22),1.15),tuch2=ton(Q.mixh('#8a84a4',C.acc,.4),1.1),nacht='#272236',kap=Q.mixh('#2f2948',C.acc,.1),led='#352c42',band='#7a7296',sch=ton(Q.mixh(C.acc,'#ffffff',.14),1.2),sch2=ton(sch,.62),glut=C.wg||'#c07bff',g0=farb(Q.col(glut),1.35),stahl='#cfd6e6',sil='#9aa0b4';
+ FIG[3]=C=>{if(C.acc==='#7038b0')C=Object.assign({},C,{acc:'#b3202c'});   // Grundlook rot statt violett, die Entwicklungen behalten ihre Farbe
+  const tuch=ton(Q.mixh('#4a4460',C.acc,.22),1.15),tuch2=ton(Q.mixh('#8a84a4',C.acc,.4),1.1),nacht='#272236',kap=Q.mixh('#2f2948',C.acc,.1),led='#352c42',band='#7a7296',sch=ton(Q.mixh(C.acc,'#ffffff',.14),1.2),sch2=ton(sch,.62),glut=C.wg||'#c07bff',g0=farb(Q.col(glut),1.35),stahl='#cfd6e6',sil='#9aa0b4';
   // Huefte und Schoesse
   K(HIP);G(0);dreh([[-3,3.9,4.5],[0,3.8,4.4],[2.8,3.4,4.1]],{c:nacht,n:9});dreh([[-.6,4.3,5],[1.8,4.2,4.9]],{c:led,n:10,auf:1});G(.9);kug(4.2,.6,0,.7,1.3,1.5,sil,{n:7,m:4});G(0);for(const s of[-1,1]){kug(1.4,-.8,s*4.6,1.7,1.9,1.2,led,{e:.6,n:7,m:4});orte([-.6,-1,s*3.9],rot(0,-.06,s*-.2),()=>dreh([[-9.4,1.5,.5,-1],[-4,2.6,.7],[1,2.4,.7]],{c:tuch,n:6,sh:[.7,1.1]}))}
   for(const[b,y0,y1,w0,w1]of[[TAB,.4,-5.4,1.9,2],[TAB+1,.2,-5,2,.5]]){K(b);dreh([[y1,.4,w1],[y0,.45,w0]],{c:sch,n:6,sh:[.8,1.05]})}
@@ -221,10 +222,17 @@
   // Beine: schmal, Wickel, spitze Stiefel
   for(const[t,s,f]of BE){K(t);G(0);dreh([[-1.2,2.9],[2,3.2],[6.6,2.5]],{c:nacht,n:8});dreh([[3.6,3.1],[4.6,3]],{c:sch2,n:8,auf:1});K(s);kug(.4,0,0,2.6,2.4,2.5,led,{n:7,m:4});dreh([[.2,2.5],[2.4,2.8],[6.8,2.1]],{c:band,n:8});for(const y of[1.8,3.8,5.6])dreh([[y,2.95-(y-1.8)*.12],[y+.7,2.9-(y-1.8)*.12]],{c:led,n:8,auf:1});
    K(f);dreh([[-2.1,4.4,2.4,1.5],[-1.2,4.2,2.5,1.4],[.4,2.9,2.2,.4],[2,2.2,2.1,0]],{c:led,n:9,e:.9})}
-  // Kopf: Spitzkapuze, schwarzes Gesicht, schmale Glutaugen, Schal bis ueber die Nase
-  K(HD);G(0);dreh([[-1.4,4.4,4.9,-.4],[1.6,5.8,5.8,-.3],[5.4,6.3,6,-.5],[9,5.2,4.9,-1.3],[11.8,3.1,3,-3],[14,1.5,1.5,-5.2],[15.4,.1,.1,-7.4]],{c:kap,n:13,sh:[.8,1.2]});
-  kug(3.1,4.8,0,3.5,3.7,4.2,'#07050b',{n:11,m:6});{const P=[];for(let i=0;i<=14;i++){const a=i/14*TAU;P.push([4.7-.5*cos(a)-(sin(a)<0?.2:0),4.9+sin(a)*4.4,cos(a)*4.5*(sin(a)>0?1-.32*sin(a):1)])}rohr(P,.75,tuch2,5)}
-  G(0);dreh([[-.6,6,5.4,.2],[1.4,6.9,5.8,.1],[3.2,6.75,5.2,.2]],{c:sch,n:8,a0:-.95,a1:.95,sh:[.75,1.12]});G(2);for(const s of[-1,1])rohr([[6.9,4.9,s*.8],[6.75,5.3,s*2],[5.9,6.2,s*3.3]],[.45,.85,.1],g0,5);
+  // Kopf: kaltes Gesicht mit Narbe, Daemonen-Halbmaske mit Hauern, weisses Haar im Knoten mit langem Schweif
+  {const{kopf,blick,band,kappe,strang}=W,h='#d9ac8c',E={x:.3,y:5.8,z:0,rx:5.3,ry:6.1,rz:5},haar='#e9edf6',haar2='#a9b3cb',rt=ton(Q.mixh(C.acc,'#5a1018',.3),.8),rt2=ton(rt,.3),dunkel='#160608',zahn='#f0e6cc',gold='#d9a23c',S2=[-1,1];
+   K(HD);G(0);kopf(E,h,{kinn:[2.2,1.8],nase:.9,wange:'#b98468'});for(const s of S2){kug(-.4,5.6,s*4.9,.9,1.6,.6,h,{n:7,m:4});blick(E,s,{z:2.15,y:6.1,w:1.25,h:.66,iris:farb(Q.col(glut),1.4),schraeg:.36,lid:'#1c1424',hoehle:'#a0705c'});G(0);rohr([[5.9,7.1,s*.7],[5.8,7.8,s*2.4],[4.4,7.9,s*4.3]],[.5,.7,.1],haar2,5)}
+   band(E,[[2.9,9],[2.5,7.2],[2.3,4.6]],[[3.4,9],[3.1,7.2],[2.8,4.6]],.3,'#f0c4a8');
+   G(.35);dreh([[-1.6,2.6,2.6,3],[-.6,4.2,4,1.9],[.8,5.2,4.8,1],[2.6,5.7,5.4,.5],[4.5,5.7,5.4,.3]],{c:rt,n:13,a0:-1.5,a1:1.5,auf:1});rohr([[5.4,6,0],[6.5,5,0],[6.5,4.2,0]],[.3,.75,.9],rt,6);kug(4.9,.1,0,1.8,1.1,2.8,rt,{n:9,m:4});kug(5.5,3.7,0,1.35,.9,2.7,rt,{n:9,m:4});
+   G(0);dreh([[.9,5.55,4.9,.9],[2.5,5.95,5.2,.6]],{c:dunkel,n:9,a0:-.6,a1:.6,auf:1});kug(5,2,0,1.6,1.3,2.9,dunkel,{n:9,m:4});
+   for(const s of S2){G(0);rohr([[6.3,4.1,s*.7],[6,4.2,s*1.9],[5.2,5,s*3.2]],[.5,.45,.05],rt2,5);rohr([[6.2,3.4,s*.8],[6,3.1,s*2.6],[4.4,1.6,s*4.2]],[.45,.6,.3],rt2,5);G(.3);rohr([[6.1,1,s*1.9],[6.7,2.2,s*2.1],[6.7,3.5,s*2.4]],[.55,.42,.05],zahn,6);G(.8);rohr([[3.6,4.5,s*4.6],[1,4.8,s*5.5],[-2,5.2,s*5]],[.4,.4,.4],gold,4)}
+   G(.2);for(const z of[-1.2,-.4,.4,1.2])rohr([[6.6,2.7,z],[6.7,1.5,z]],[.42,.1],zahn,4);
+   kappe(E,[[-.2,1,2],[3.4,1,1.75],[6.4,1.1,1.5],[8.8,1.2,1.2],[10.8,1.2,.75],[12.2,1,.3],[12.8,.6,0],[13.1,.1,0]],haar,{n:18,w:.35});K(HD);G(0);kug(-3,12.6,0,2.5,2.1,2.3,haar2,{n:9,m:5});dreh([[11.4,1.9,1.9,-2.6],[12.5,1.9,1.9,-2.8]],{c:rt,n:9,auf:1});
+   for(const s of S2){rohr([[3.6,11.2,s*2],[5.6,9.8,s*3.6],[5.2,6,s*5],[4.8,1.2,s*5.2]],[1,1.1,.8,.05],haar,5);rohr([[1,9,s*4.8],[.8,5,s*5.8],[.4,-1.4,s*5.4]],[1.3,1.3,.05],haar2,5)}rohr([[4.4,11.4,-.6],[6.3,10,-1.4],[6.4,7,-1]],[.8,.7,.05],haar,5);
+   strang(haar,haar2,[2.2,3.6],v=>(.8+.55*sin(v*2.9))*(v>.93?.1:1),{welle:.16});G(0)}
   // Schalenden
   for(const[b,w0,w1,c]of[[ZUS,1.9,2.6,sch],[ZUS+1,2.6,3,sch],[ZUS+2,3,1,sch2],[ZUS+3,1.7,2.4,sch2],[ZUS+4,2.4,.7,sch]]){K(b);G(0);dreh([[-.6,1.1,w0],[4,1.2,(w0+w1)/2+.2],[8.2,.8,w1]],{c,n:6,sh:[.9,1.1]})}
   // Zwei Krisdolche: geflammte Klinge, Schlangengriff
