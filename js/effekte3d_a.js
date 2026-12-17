@@ -62,4 +62,27 @@
   if(art==='steh'&&S.ruf&&S.idle%400-210===16||art==='ult'&&p.mv&&p.at===p.mv.s+1)for(let i=0;i<2;i++)bogen(1,o.x+cos(o.a)*8,g+34+i*4,o.z+sin(o.a)*8,{a:o.a,w:.8,r0:6+i*6,r1:30+i*8,l:13+i*3,c:'#ffffff',c2:'#ffffff'});   // das Gebruell
   if(art==='verloren'){const u=(tk-S.t0-20)%34;if(tk-S.t0>20&&u===6)FX3.staub(o.x+cos(o.a)*17+sin(o.a)*6,g,o.z+sin(o.a)*17-cos(o.a)*6,4,ERDE(),.9)}
   if(art==='ko'&&tk-S.ko===13)FX3.staub(o.x,g,o.z,7,ERDE(),1)};
+ // ============================================================ 3 KAEL
+ const GL3=p=>lookC(p.ci,p.evo).wg||'#c07bff',DUNKEL=['#2a1844','#3c2266','#180e28'];
+ FARBE[3]=['#b070ff','#2a1048'];
+ // Schattenbild: bleibt stehen und sinkt in den Boden
+ const schatten=modell(()=>{const k='#ffffff';H.GL=2;H.dreh([[0,3.4,4.4],[6,4.6,5.2,1],[14,5.2,6.4,3.4],[20,3.4,4.4,5.4]],{c:k,n:6,sh:[.5,1]});H.dreh([[19,4.4,4.6,6.4],[25,5.6,5.4,7],[30,3,3,4.6],[34,.2,.2,.4]],{c:k,n:6,sh:[.8,1.2]});H.rohr([[2,16,5],[-6,15,8],[-14,17,9]],[2,1.7,.4],'#cccccc',4);H.rohr([[2,16,-5],[-6,15,-8],[-14,17,-9]],[2,1.7,.4],'#cccccc',4);H.rohr([[0,4,0],[-9,1,3]],[2.6,1],'#888888',4)},24,{rand:.01,schatten:false});
+ const geist=(x,y,z,a,c,l=16)=>schatten.lass(x,y,z,{l,a,c,je(b,u){b.s=[1.1,Math.max(.02,1.1*(1-u*u)),1.1*(1-.5*u)]}});
+ const rauch=(x,y,z,n,v=1)=>{for(let i=0;i<kn(n);i++){const a=rn(0,TAU),w=rn(.4,1.5)*v;ball(x+cos(a)*5,y+rn(3,24),z+sin(a)*5,rn(3,6)*(.7+.3*v),DUNKEL[i%3],{vx:cos(a)*w,vz:sin(a)*w,vy:rn(.2,.9),l:rn(16,30)})}};
+ // Zwei schnelle Stiche, die sich kreuzen
+ ARC[3]=(p,e,s,g,z)=>{const tk=bt(),zwei=tk-(s.s1??-99)<13&&tk!==s.s1;s.s1=zwei?-99:tk;const c=kalt(e)?'#58d0ff':GL3(p),d=zwei?1:-1,R=e.r;
+  bogen(0,p.x,g,z,{a:e.a,w:e.w*1.02,r0:R*.2,r1:R,h:15,ki:d*9,st:-2,d,l:11,c,c2:kalt(e)?'#08306a':'#1c0a34'});bogen(0,p.x,g,z,{a:e.a+d*.06,w:e.w*.8,r0:R*.4,r1:R*.9,h:17,ki:d*9,st:-2,d,l:7,c:'#ffffff',c2:c});
+  for(let i=0;i<kn(6);i++){const a=e.a+rn(-e.w,e.w);spane(p.x+cos(a)*R*.8,g+15,z+sin(a)*R*.8,1,['#ffffff',c],2.8,{a:a+d*1.2,w:.3,h:.2})}if(zwei){stern(p.x+cos(e.a)*R*.8,g+15,z+sin(e.a)*R*.8,15,c,7)}ball(p.x+cos(e.a)*10,g+4,z+sin(e.a)*10,3,DUNKEL[0],{l:16})};
+ HELD[3]=(p,s,S,art,o)=>{const g=o.y,tk=bt(),c=GL3(p),C=cos(o.a),I=sin(o.a);
+  if(art==='sprung'){if(S.t0===tk){geist(o.x,g-(o.lh||0),o.z,o.a,c,18);rauch(o.x,g,o.z,9,1.1);bogen(1,o.x,g+1.3,o.z,{w:PI,r0:5,r1:30,l:12,c,c2:'#1c0a34'})}else if((tk-S.t0)%2===0){geist(o.x,g,o.z,o.a,(tk-S.t0)%4?'#7a4ac0':c,12);ball(o.x,g+12,o.z,rn(4,6),DUNKEL[tk%3],{l:18,vy:.2})}spane(o.x-C*8,g+rn(8,26),o.z-I*8,2,['#ffffff',c],3,{a:o.a+PI,w:.12,h:.05})}
+  if(art==='landung'&&S.t0===tk||art==='sprung'&&S.t0===tk&&tk-(S.sz2??-99)<12){rauch(o.x,g,o.z,11,1.3);bogen(0,o.x,g,o.z,{a:o.a,w:2.2,r0:7,r1:28,h:11,ki:4,d:S.sz%2?1:-1,l:8,c,c2:'#1c0a34'});bogen(1,o.x,g+1.3,o.z,{w:PI,r0:4,r1:34,l:13,c,c2:'#1c0a34'});stern(o.x+C*10,g+16,o.z+I*10,20,c,8)}
+  if(art==='sprung'&&S.t0===tk)S.sz2=tk;
+  if(art==='dash'&&tk%2===0){geist(o.x-C*4,g,o.z-I*4,o.a,'#5a3a90',9)}
+  if((art==='ult'||art==='special')&&p.at<12){const a=rn(0,TAU),r=rn(10,20);ball(o.x+cos(a)*r,g+rn(1,6),o.z+sin(a)*r,rn(2.4,4.4),DUNKEL[tk%3],{vx:-cos(a)*.9,vz:-sin(a)*.9,vy:rn(.5,1.1),l:16});if(p.act==='ult'&&tk%3===0)spane(o.x,g+18,o.z,2,['#ffffff',c],2.4)}
+  if(art==='ult'&&p.mv&&p.at===p.mv.s)decke(3,o.x,g+.9,o.z,{r:30,l:60,g:5,aus:24,c:'#2a1048',c2:'#0c0418'});
+  if(art==='ko'&&tk-S.ko===20)rauch(o.x-C*10,g,o.z-I*10,12,1)};
+ // Tausend Schnitte und Schattensprung: jeder Treffer ein Kreuz aus Licht (Ereignis slash, kommt auch beim Gast an)
+ {const e1=execEvent;execEvent=function(e){if(e.k==='slash'&&A3D.on&&scene==='arena'&&Wv&&Wv.arena&&H3D.NEU[3]){const p=Wv.P.find(q=>q&&!q.gone&&q.ci===3&&Math.hypot(q.x-e.x,q.y-20-e.y)<48&&(S3(q)));if(p){const c=GL3(p),x=e.x,y=(e.y+20)*YS,g=hg(x,y)+18;for(const q of[1,0])schnitt.lass(x,g,y,{l:11,a:rn(-.4,.4),n:(q?1:-1)*rn(.55,1.15),c:q?'#ffffff':c,je(b,u){const t=Math.sin(Math.min(1,u*1.8)*PI*.5);b.s=[2.8*(1-u*u),30*t,2.8*(1-u*u)]}});stern(x,g,y,26,c,9);spane(x,g,y,9,['#ffffff',c],3.4);return}}return e1(e)}}
+ const S3=q=>{const n=H3D.zustand(q.slot);return n&&bt()-n.t<4&&(q.luft||n.act==='sprung'||n.act==='landung'||n.lT!==undefined&&bt()-n.lT<14)};
+ const schnitt=modell(()=>{H.GL=2;H.dreh([[-1,.02,.02],[-.2,.8,.8],[.2,.8,.8],[1,.02,.02]],{c:'#ffffff',n:4,sh:[1,1]})},16,{rand:.02,schatten:false});
 })();

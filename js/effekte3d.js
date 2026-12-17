@@ -79,14 +79,14 @@ const FX3=(()=>{
  function bogen(art,x,y,z,o){const f=Object.assign({art,x,y,z,a:0,w:1,r0:10,r1:40,h:0,ki:0,st:0,d:1,l:12,t:0,c:'#ffe0a0',c2:'#ffffff'},o);if(bog.length>=NF)bog.shift();bog.push(f);return f}
  function stern(x,y,z,r,c,l=9){if(ste.length>=NT)ste.shift();ste.push({x,y,z,r,c,t:0,l,w:rn(0,6)})}
  function decke(art,x,y,z,o){const f=Object.assign({art,x,y,z,r:30,g:6,l:40,aus:12,t:0,s:rn(0,9),c:'#ffb050',c2:'#1c0e06',d:1},o);if(dek.length>=ND)dek.shift();dek.push(f);return f}
- A.treffer=(x,g,z)=>{if(!N)return;stern(x,g+24,z,24,'#ffb020',9);spane(x,g+24,z,9,['#fff4c0','#ffb020','#ff5a20'],2.6)};
+ A.treffer=(x,g,z,f=1)=>{if(!N)return;stern(x,g+24*f,z,23*f,'#ffb020',8);spane(x,g+24*f,z,9,['#fff4c0','#ffb020','#ff5a20'],2.6)};
  A.staub=(x,y,z,n,c,v=1)=>{for(let i=0;i<kn(n);i++){const a=rn(0,6.283),w=rn(.4,1.3)*v;ball(x+Math.cos(a)*3,y+2,z+Math.sin(a)*3,rn(2.2,4.4)*v,c,{vx:Math.cos(a)*w,vz:Math.sin(a)*w,vy:rn(.1,.5),l:rn(16,30)})}};
  const ERDE=()=>({0:'#d8ece4',1:'#e8c8a4',2:'#f4faff',3:'#d6e0b0'})[clamp(Wv.world|0,0,3)],STEIN=()=>({0:'#6fa3a8',1:'#8a5a40',2:'#b8d4ea',3:'#6a5a3c'})[clamp(Wv.world|0,0,3)];
  // ---------------------------------------------------------- WAS DIE HELDEN MELDEN
  A.held=(p,s,S,art,o)=>{const g=o.y,k=p.at,tick=bt();
   // Jeder Treffer: Stern in der Richtung des Schlags, Funken, kleiner Ruck
-  if(S.flT===tick&&!p.down)A.treffer(o.x,g,o.z);
-  if(art==='ko'&&S.ko===tick){stern(o.x,g+22,o.z,46,'#ff4030',13);stern(o.x,g+22,o.z,26,'#ffffff',8);spane(o.x,g+22,o.z,16,['#ffffff','#ffd060','#ff4030'],4.4);bogen(1,o.x,g+1.3,o.z,{w:3.1416,r0:5,r1:46,l:15,c:'#ffffff',c2:'#ff5040'});A.staub(o.x,g,o.z,9,ERDE(),1.3)}
+  const gr=clamp((CHARS[p.ci].scale||1)*.85,.75,1.15);if(S.flT===tick&&!p.down)A.treffer(o.x,g,o.z,gr);
+  if(art==='ko'&&S.ko===tick){stern(o.x,g+22*gr,o.z,44*gr,'#ff4030',12);stern(o.x,g+22*gr,o.z,25*gr,'#ffffff',7);spane(o.x,g+22,o.z,16,['#ffffff','#ffd060','#ff4030'],4.4);bogen(1,o.x,g+1.3,o.z,{w:3.1416,r0:5,r1:46,l:15,c:'#ffffff',c2:'#ff5040'});A.staub(o.x,g,o.z,9,ERDE(),1.3)}
   if(art==='ko'&&tick-S.ko===(S.auf||16)){const a=o.a+(S.vorn?0:3.1416),x=o.x+Math.cos(a)*14,z=o.z+Math.sin(a)*14;A.staub(x,g,z,12,ERDE(),1.6);brocken(x,g+2,z,5,STEIN(),1.1);bogen(1,x,g+1.3,z,{w:3.1416,r0:4,r1:30,l:13,c:ERDE(),c2:ERDE()})}
   // Schritte und Dash wirbeln Staub auf
   if(art==='lauf'){const h=Math.floor(S.ph*2);if(h!==S.hs){S.hs=h;ball(o.x-Math.cos(o.a)*5,g+1.5,o.z-Math.sin(o.a)*5,rn(1.8,2.7),ERDE(),{l:15,vy:.3})}}
