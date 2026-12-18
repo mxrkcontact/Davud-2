@@ -59,10 +59,10 @@ const HERO_ANIM=[
   r:[{lean:.2,hx:1.5,hy:1,fa1:1,fa2:1.2,wa:1.2}]}},
 // 3 KAEL - tief geduckt, Dolche verkehrt herum
 {st:{lean:.3,hy:1.5,fa1:.95,fa2:2.15,wa:1,ba1:-.55,ba2:.75,wbo:-2.6,fl1:.78,fl2:-.15,bl1:-.62,bl2:-.98},
- light:{ // Eins-Zwei: Stich vorn, Schnitt mit der hinteren Hand
-  w:[{lean:.22,hx:-1,fa1:.3,fa2:1.5,wa:1.5}],
-  h:[{lean:.46,hx:4.5,fa1:1.5,fa2:1.57,wa:1.57,ba1:-1,ba2:-.3,fl1:.95,bl1:-.8,bl2:-1.05},{lean:.5,hx:5,fa1:.5,fa2:2,wa:2.3,ba1:1.4,ba2:1.5,wbo:-.5,fl1:.98,bl1:-.82,bl2:-1.06}],
-  r:[{lean:.38,hx:2.5,fa1:.8,fa2:2,wa:1.6,ba1:.5,ba2:1.2,wbo:-1.4}]},
+ light:{ // Eins-Zwei: tief zusammenziehen, Stich vorn, sofort der Schnitt mit der hinteren Hand, geduckt nachgleiten
+  w:[[.4,{lean:.4,hy:2.4,fa1:.6,fa2:1.8,wa:1.2,ba1:-.8,ba2:.5,hd:.05}],[1,{lean:.18,hx:-1.4,hy:2,fa1:.15,fa2:1.3,wa:1.45,ba1:-1,ba2:.3,hd:-.05,fl1:.85,bl1:-.7}]],
+  h:[[.25,{lean:.5,hx:4.8,hy:2,fa1:1.55,fa2:1.57,wa:1.57,ba1:-1.1,ba2:-.4,fl1:.98,bl1:-.82,bl2:-1.06,hd:.1}],[1,{lean:.54,hx:5.3,hy:2.2,fa1:.45,fa2:2,wa:2.3,ba1:1.45,ba2:1.55,wbo:-.45,fl1:1,bl1:-.84,bl2:-1.08,hd:.12}]],
+  r:[[.35,{lean:.46,hx:4,hy:2,fa1:.6,fa2:2.1,wa:2.1,ba1:1.1,ba2:1.4,wbo:-.8}],[.75,{lean:.34,hx:1.4,hy:1.7,fa1:.85,fa2:2.1,wa:1.2,ba1:0,ba2:.9,wbo:-2}]]},
  heavy:{hd:2, // Stichhagel: beide Dolche abwechselnd
   fx:q=>{const z=Math.sin(q*1.3);return{fa1:.9+z*.6,fa2:1.75-z*.2,wa:1.57,ba1:.9-z*.6,ba2:1.75+z*.2,wbo:-.7,lean:.45+Math.cos(q*1.3)*.05,hx:4+z*.8}},
   w:[{lean:.15,hx:-2,hy:2.5,fa1:-.3,fa2:1.2,wa:1.5,ba1:-.6,ba2:1,wbo:-.3}],
