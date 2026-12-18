@@ -106,7 +106,7 @@
  BAU.erde=()=>{H.GL=0;H.dreh([[0,.58,.52],[.45,.55,.5],[.8,.42,.38],[1,.12,.1]],{c:'#7a5434',n:8,sh:[.72,1.2]});H.kug(.1,.78,.1,.34,.2,.3,'#a8804e',{n:7,m:4});
   H.kug(-.2,.98,-.15,.2,.1,.22,'#5a7a3a',{n:6,m:3});H.kug(.3,.35,.38,.16,.14,.14,'#8c8a80',{n:5,m:3});H.kug(-.32,.2,-.4,.14,.12,.12,'#6a6a62',{n:5,m:3})};const erde=modell(BAU.erde,60,{rand:.05});
  const HOLZ='#8a6238',HOLZ2='#6a4a2a',feind=p=>AA.feind(p);
- BOX.a_grube=nurBoden;
+ WEG.a_grube=true;   // nur noch 3D: das alte 2D-Bild der Grube faellt weg
  PROJ.a_grube=(p,f,g,z)=>{const k=p.age,R=p.r,t=bt();
   if(p.col===1){if(!f.zu){f.zu=1;decke(3,p.x,g+.8,z,{r:R*.95,l:60,g:3,c:'#3a2616',c2:'#140a04'});brocken(p.x,g+3,z,10,ERDE(),2.4);stern(p.x,g+10,z,30,'#e8c080',8);spane(p.x,g+8,z,14,ERDE(),3.6);
     for(let i=0;i<10;i++){const a=i/10*TAU+rn(-.15,.15),r=R*rn(.7,.95);pfahl.lass(p.x+cos(a)*r,g-2,z+sin(a)*r,{l:52,a:a+PI,c:i%2?HOLZ:HOLZ2,s:[2.2,.01,2.2],h:rn(18,26),ab:i%3,
