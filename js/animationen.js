@@ -145,10 +145,10 @@ const HERO_ANIM=[
   r:[[.35,{lean:.34,hy:1.5,hx:3.5,fa1:1.6,fa2:1.65,ba1:1.45,ba2:1.55,fl1:.85,bl1:-.7,bl2:-.9}],[.75,{lean:.2,hx:1.5,fa1:1.2,fa2:2.1,ba1:.8,ba2:2}]]}},
 // 9 SYLVA - Stab in einer Hand, die andere zaubert
 {st:{lean:.05,fa1:.65,fa2:1.95,wa:3.06,ba1:-.25,ba2:.45,fl1:.22,fl2:.05,bl1:-.2,bl2:-.35},
- light:{ // Hieb mit dem Stab
-  w:[{lean:-.05,hx:-1,fa1:1.6,fa2:2.6,wa:3.6}],
-  h:[{lean:.22,hx:2.5,fa1:1.45,fa2:1.3,wa:1.25,ba1:-.7,ba2:-.2,fl1:.5,bl1:-.45,bl2:-.6},{lean:.26,hx:3,fa1:1.15,fa2:1.05,wa:1,ba1:-.8,ba2:-.3,fl1:.52,bl1:-.46,bl2:-.6}],
-  r:[{lean:.15,hx:1.2,fa1:.8,fa2:1.5,wa:1.8}]},
+ light:{ // Stabhieb: Stab hoch zurueck, freie Hand sammelt Kraft, mit Schwung herunter, kurz halten, in einem Bogen zurueck
+  w:[[.4,{lean:.12,hy:.8,fa1:1,fa2:2.2,wa:3.1,ba1:-.5,ba2:.2}],[1,{lean:-.1,hx:-1.4,hy:-.4,fa1:1.8,fa2:2.8,wa:3.8,ba1:-.6,ba2:0,hd:-.08,fl1:.3,bl1:-.3}]],
+  h:[[.3,{lean:.28,hx:3,hy:.8,fa1:1.4,fa2:1.25,wa:1.15,ba1:-.75,ba2:-.25,fl1:.55,bl1:-.48,bl2:-.62,hd:.1}],[1,{lean:.32,hx:3.4,hy:1,fa1:1.1,fa2:1,wa:.95,ba1:-.85,ba2:-.35,fl1:.56,bl1:-.5,bl2:-.64,hd:.12}]],
+  r:[[.35,{lean:.24,hx:2.6,hy:.6,fa1:.8,fa2:.9,wa:.8,ba1:-.6,ba2:0}],[.75,{lean:.08,hx:.8,fa1:.6,fa2:1.8,wa:2.6,ba1:-.3,ba2:.4}]]},
  heavy:{ // Wurzelpeitsche: tief von hinten nach vorn oben
   w:[[.5,{lean:.05,hy:1,fa1:.1,fa2:.6,wa:1.2}],[1,{lean:-.12,hx:-2.5,hy:2,fa1:-.7,fa2:-1,wa:-1.5,ba1:1,ba2:1.6,fl1:.5,bl1:-.4,bl2:-.7}]],
   h:[{lean:.3,hx:4,hy:2.5,fa1:.8,fa2:.9,wa:.75,ba1:-.4,ba2:.1,fl1:.8,bl1:-.7,bl2:-.9},{lean:.2,hx:4.5,hy:1,fa1:1.7,fa2:2,wa:2.2,ba1:-.8,ba2:-.3,fl1:.8,bl1:-.7,bl2:-.9}],
@@ -159,10 +159,10 @@ const HERO_ANIM=[
   r:[[.4,{lean:.34,hy:4.5,fa1:1,fa2:1.35,wa:3.2,ba1:.7,ba2:.3,hd:.2,fl1:1.1,fl2:-.25,bl1:-.4,bl2:-1.45}],[.8,{lean:.12,hy:1,fa1:.8,fa2:1.8,wa:3.1}]]}},
 // 10 ZEPHIRA - Taenzerin, immer auf den Zehenspitzen
 {st:{lean:.12,fa1:1.25,fa2:2.4,wa:2.7,ba1:-.85,ba2:-1.35,wbo:-.9,fl1:.5,fl2:-.1,bl1:-.4,bl2:-.8},
- light:{ // Drehschnitt: erst die vordere, dann die hintere Sichel
-  w:[{lean:-.04,hx:-1,fa1:2,fa2:3,wa:3.8,ba1:-.4,ba2:-.6}],
-  h:[{lean:.26,hx:4,fa1:1.45,fa2:1.2,wa:.95,ba1:-1.3,ba2:-1.6,fl1:.8,bl1:-.7,bl2:-.9},{lean:.3,hx:4.5,fa1:.7,fa2:.3,wa:-.1,ba1:1.7,ba2:1.9,wbo:-.6,fl1:.82,bl1:-.72,bl2:-.92}],
-  r:[{lean:.2,hx:2.5,fa1:.6,fa2:1.2,wa:1.4,ba1:1.3,ba2:1.2,wbo:-.8}]},
+ light:{ // Drehschnitt: auf die Zehen, beide Sicheln hoch, erst die vordere, dann die hintere, kurz halten, tanzend zurueck
+  w:[[.4,{lean:.2,hy:1.2,fa1:1.6,fa2:2.6,wa:3.2,ba1:-.6,ba2:-1}],[1,{lean:-.08,hx:-1.2,hy:-.8,fa1:2.1,fa2:3.1,wa:3.9,ba1:-.4,ba2:-.6,hd:-.08}]],
+  h:[[.3,{lean:.3,hx:4.2,hy:.6,fa1:1.4,fa2:1.15,wa:.9,ba1:-1.3,ba2:-1.6,fl1:.82,bl1:-.7,bl2:-.9,hd:.1}],[1,{lean:.34,hx:4.6,hy:.8,fa1:.65,fa2:.25,wa:-.15,ba1:1.75,ba2:1.95,wbo:-.55,fl1:.84,bl1:-.72,bl2:-.92,hd:.12}]],
+  r:[[.35,{lean:.28,hx:3.4,hy:.5,fa1:.5,fa2:.6,wa:.4,ba1:1.4,ba2:1.5,wbo:-.7}],[.75,{lean:.14,hx:1.2,hy:-.2,fa1:1,fa2:2.1,wa:2.4,ba1:-.4,ba2:-.9,wbo:-.85}]]},
  heavy:{ // Sicheltritt: hoher Tritt, der den Gegner hochschleudert
   w:[[.5,{lean:.1,hy:2,fa1:.6,fa2:1.6,ba1:-.3,ba2:-.4,fl1:.5,fl2:-.4}],[1,{lean:.2,hy:3,hx:-1.5,fa1:.3,fa2:1.2,wa:2,ba1:.4,ba2:.9,fl1:.3,fl2:-.7,bl1:-.3,bl2:-.7}]],
   h:[{lean:-.3,hy:-1,fl1:1.7,fl2:1.5,bl1:-.05,bl2:-.2,fa1:-.5,fa2:-.2,wa:.4,ba1:-1.1,ba2:-1.4,hd:.1},{lean:-.5,hy:-3,fl1:2.5,fl2:2.4,bl1:.05,bl2:-.1,fa1:-.8,fa2:-.5,wa:0,ba1:-1.3,ba2:-1.6,hd:.25}],
