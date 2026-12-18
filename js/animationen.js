@@ -24,10 +24,10 @@ const HERO_ANIM=[
   w:[{lean:-.1,hx:-2.4,fa1:-.5,fa2:.9,wa:1.55,ba1:1.3,ba2:1.8,fl1:.3,bl1:-.3},{lean:-.18,hx:-3.4,hy:1,fa1:-.9,fa2:.75,wa:1.6,ba1:1.4,ba2:1.75}],
   h:[{lean:.42,hx:6.5,hy:1.5,fa1:1.5,fa2:1.57,wa:1.57,ba1:-.2,ba2:.9,fl1:.98,fl2:.12,bl1:-.8,bl2:-1},{lean:.46,hx:7,hy:1.5,fa1:1.56,fa2:1.6,wa:1.6,ba1:-.4,ba2:.6,fl1:1,fl2:.12,bl1:-.84,bl2:-1.02}],
   r:[{lean:.3,hx:4,fa1:1.2,fa2:1.5,wa:1.7,fl1:.8,bl1:-.6,bl2:-.8},{lean:.14,hx:1.4,fa1:.7,fa2:1.6,wa:2.1}]},
- special:{hd:3,fx:runFx(.95), // Schildsturm: hinter dem Schild nach vorn rennen
-  w:[{lean:.22,hy:2,hx:-1.5,ba1:1.25,ba2:1.95,fa1:-.5,fa2:.2,wa:-.4,fl1:.7,fl2:-.1,bl1:-.3,bl2:-.9}],
-  h:[{lean:.5,ba1:1.5,ba2:1.65,fa1:-.9,fa2:-.5,wa:-1.25,hd:.1}],
-  r:[{lean:.1,hx:1.5,ba1:1.2,ba2:1.3,fa1:.2,fa2:1.2,wa:1.6,fl1:.7,bl1:-.5}]}},
+ special:{hd:3,fx:runFx(.95), // Schildsturm: tief hinter den Schild ducken, Anlauf nehmen, durchrennen, mit Gegenstemmen abbremsen, Schwert zurueck in die Garde
+  w:[[.4,{lean:.3,hy:2.6,hx:-.6,ba1:1.2,ba2:1.9,fa1:.1,fa2:.9,wa:.6,fl1:.8,fl2:-.2,bl1:-.35,bl2:-.95,hd:.15}],[1,{lean:.18,hy:2.2,hx:-2,ba1:1.4,ba2:1.8,fa1:-.6,fa2:.1,wa:-.6,fl1:.6,fl2:-.1,bl1:-.4,bl2:-1,hd:.05}]],
+  h:[{lean:.52,ba1:1.5,ba2:1.65,fa1:-.9,fa2:-.5,wa:-1.25,hd:.1}],
+  r:[[.3,{lean:-.12,hx:3,hy:2,ba1:1.4,ba2:1.6,fa1:-.4,fa2:.2,wa:-.6,fl1:1,fl2:.1,bl1:-.7,bl2:-.9,hd:-.1}],[.7,{lean:.16,hx:1.2,hy:.6,ba1:1,ba2:1.6,fa1:.3,fa2:1.4,wa:1.8,fl1:.55,bl1:-.45}]]}},
 // 1 BRAKK - Hammer liegt auf der Schulter, alles langsam und wuchtig
 {st:{lean:.16,fa1:.85,fa2:2.5,wa:3.55,fl1:.5,fl2:0,bl1:-.45,bl2:-.5,hd:-.1},
  light:{ // Hammerschlag: weit ueber die Schulter ausholen, mit ganzem Gewicht herunter, beim Treffer kurz stocken, dann zurueckfedern
@@ -181,10 +181,10 @@ const HERO_ANIM=[
   w:[[.5,{lean:.1,hx:-1.5,fa1:-.6,fa2:-.7,wa:-1.4}],[1,{lean:-.18,hx:-3,fa1:-1.1,fa2:-1.5,wa:-2.1,hd:-.1,fl1:.35,bl1:-.4}]],
   h:[{lean:.36,hx:4,hy:2,fa1:.8,fa2:.95,wa:.9,fl1:.9,fl2:.05,bl1:-.75,bl2:-.95},{lean:.12,hx:5,hy:0,fa1:2,fa2:2.5,wa:3,hd:-.2,fl1:.9,fl2:.05,bl1:-.75,bl2:-.95}],
   r:[[.3,{lean:0,hx:4,fa1:2.5,fa2:3,wa:3.7}],[.7,{lean:.15,hx:1.5,fa1:1.2,fa2:1.6,wa:1.6}]]},
- special:{hd:3,fx:runFx(1), // Stieransturm: Kopf runter und durch
-  w:[{lean:.42,hy:2.5,hx:-2,hd:.35,fa1:-.4,fa2:0,wa:-1.6,fl1:.9,fl2:-.4,bl1:-.3,bl2:-1}],
+ special:{hd:3,fx:runFx(1), // Stieransturm: mit dem Fuss scharren, Kopf runter, durch, schwer abbremsen, Kopf schuetteln
+  w:[[.4,{lean:.3,hy:1.5,hx:-.5,hd:.2,fa1:0,fa2:.4,wa:-1.5,fl1:.3,fl2:-.6,bl1:-.4,bl2:-.6}],[1,{lean:.5,hy:2.8,hx:-2.4,hd:.4,fa1:-.5,fa2:-.1,wa:-1.7,fl1:.95,fl2:-.45,bl1:-.3,bl2:-1.05}]],
   h:[{lean:.8,hy:1.5,hd:-.3,fa1:-.8,fa2:-.4,wa:-2.05}],
-  r:[[.4,{lean:.1,hx:2,hd:-.2,fa1:-.3,fa2:.2,wa:-1.6,fl1:.8,fl2:.1,bl1:-.5,bl2:-.7}]]}}];
+  r:[[.3,{lean:-.05,hx:3,hy:2,hd:.1,fa1:-.2,fa2:.3,wa:-1.4,fl1:1.05,fl2:.1,bl1:-.75,bl2:-.95}],[.6,{lean:.3,hx:1.5,hy:.8,hd:-.3,fa1:.15,fa2:.6,wa:-1.5,fl1:.6,bl1:-.5,bl2:-.6}],[.85,{lean:.2,hx:.6,hy:.4,hd:.05}]]}}];
 // ---------------------------------------------------------- SCHLAGFOLGE: zweiter und dritter leichter Schlag (Wellen und 3 gegen 3)
 // [light2, light3] je Held. light2 kommt aus der anderen Richtung zurueck, light3 ist der grosse Abschluss
 [
@@ -279,7 +279,8 @@ function heroAtkPose(F){const m=F.mv,H=HERO_ANIM[F.ci],A=H&&(m.ko>1&&H[m.kind+m.
  const k=F.at,q=k-m.s,hd=A.hd||Math.min(m.a,4);let t;
  if(q<0)t=k/m.s;else if(q<m.a)t=1+Math.min(1,(q+1)/hd);else t=2+Math.min(1,(q-m.a+1)/(m.r+1));
  const p=animAt(A.K,t);
- if(A.fx&&q>=0&&q<m.a){const o=A.fx(q,m,F),w=Math.min(1,(q+1)/3);for(const j in o)p[j]+=(o[j]-p[j])*w}
+ if(A.fx&&q>=0&&q<m.a){const o=A.fx(q,m,F),w=Math.min(1,(q+1)/3,(m.a-q)/3);   // Sturm und Wirbel blenden am Ende weich aus statt zu springen
+ for(const j in o)p[j]+=(o[j]-p[j])*w}
  if(m.lw>0&&q<0){p.hy+=1.5;p.lean+=Math.sin(tick*1.1)*.025;p.fa2+=Math.sin(tick*1.7)*.03}   // Aufladen: gespannt, leichtes Zittern
  if(F.ground===false&&!m.leap){p.fl1=1.1;p.fl2=.1;p.bl1=.4;p.bl2=-.6;p.hx=0;p.hy=Math.min(0,p.hy)}
  return p}
