@@ -117,10 +117,10 @@ const HERO_ANIM=[
   r:[{lean:.2,hx:1.5,fa1:1.3,fa2:1.7,wa:1.8,ba1:-1.2,ba2:-1.5,wbo:-.8}]}},
 // 7 SERAPHINE - Gleve in beiden Haenden
 {st:{lean:.04,fa1:.5,fa2:2.35,wa:2.9,fl1:.2,fl2:.05,bl1:-.15,bl2:-.35},
- light:{ // schraeger Schnitt von oben
-  w:[{lean:-.06,hx:-1,hy:-.5,fa1:1.7,fa2:2.7,wa:3.5}],
-  h:[{lean:.22,hx:3,fa1:1.5,fa2:1.3,wa:1.15,fl1:.55,bl1:-.5,bl2:-.65},{lean:.28,hx:3.5,fa1:1.15,fa2:1,wa:.9,fl1:.57,bl1:-.52,bl2:-.66}],
-  r:[{lean:.16,hx:1.5,fa1:.7,fa2:1.4,wa:1.6}]},
+ light:{ // schraeger Schnitt: Gleve hoch ueber die Schulter, leicht auf die Zehen, schraeg durchziehen, kurz halten, in weitem Bogen zurueck
+  w:[[.4,{lean:.12,hy:1,fa1:1,fa2:2.5,wa:3.1}],[1,{lean:-.12,hx:-1.4,hy:-.6,fa1:1.9,fa2:2.9,wa:3.8,hd:-.1,fl1:.35,bl1:-.3}]],
+  h:[[.3,{lean:.3,hx:3.4,hy:1,fa1:1.4,fa2:1.2,wa:1.05,fl1:.6,bl1:-.52,bl2:-.68,hd:.1}],[1,{lean:.34,hx:3.8,hy:1.2,fa1:1.1,fa2:.95,wa:.82,fl1:.62,bl1:-.54,bl2:-.7,hd:.12}]],
+  r:[[.35,{lean:.26,hx:3,hy:.8,fa1:.75,fa2:.8,wa:.6}],[.75,{lean:.08,hx:1,fa1:.55,fa2:1.9,wa:2.5}]]},
  heavy:{hd:8,e:{wa:-TAU}, // Rundumschlag: die Gleve dreht einen vollen Kreis ueber dem Kopf
   w:[[.5,{lean:.1,hy:1.5,fa1:1.2,fa2:2,wa:2.4}],[1,{lean:-.08,hy:-2,fa1:2.75,fa2:3.14,wa:4.71,hd:-.1}]],
   h:[[.5,{lean:.08,hy:-3,fa1:2.8,fa2:3.14,wa:1.57}],[1,{lean:0,hy:-3,fa1:2.8,fa2:3.14,wa:-1.57}]],
