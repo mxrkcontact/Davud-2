@@ -79,7 +79,7 @@ const WOMIT=(()=>{let ur='',jetzt='';
  const n0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&Wv&&Wv.P&&Wv.P.some(p=>p&&p.down&&p.wm))o.wm=Wv.P.map(p=>p&&p.down&&p.wm||0);return n0(o)};
  const l0=applyArenaSnap;applyArenaSnap=function(d){l0(d);if(Wv&&Wv.arena&&d.wm)Wv.P.forEach((p,i)=>{if(p)p.wm=d.wm[i]||null})};
  // Texte: [Zeile 1 vor dem Namen, womit]
- const WAFFE=['SCHWERT','HAMMER','AXT','DOLCHE','SPEER','SENSE','ZWILLINGSKLINGEN','GLEFE','BLITZFAEUSTE','ZAUBERSTAB','STURMSICHELN','KNOCHENAXT'];
+ const WAFFE=['SCHWERT','HAMMER','AXT','DOLCHE','SPEER','SENSE','ZWILLINGSKLINGEN','GLEFE','BLITZFAEUSTE','ZAUBERSTAB','STURMSICHELN','KNOCHENAXT','SCHAUFEL','KETTENKOPF','SCHATTENKRALLE','LANZE','ZEPTER'];
  function womit(ci,u){return u==='l'?AH.NAME[ci][0]:u==='h'?WAFFE[ci]+', SCHWERER SCHLAG':u==='s1'?AH.NAME[ci][1]:u==='s2'?S2[ci].n:u==='u'?'ULTIMATE '+AU.U[ci].n:u==='tb'?'DEM BOGENTURM':u==='tm'?'DEM MOERSER':u==='k'?(ci===5?'SEINEN KNECHTEN':'DEM BEGLEITER'):u==='f'?'EINEM EXPLODIERTEN FASS':'EINER VERSTAERKUNG'}
  const ART={l:'light',h:'heavy',s1:'special',s2:'heavy',u:'special'};
  // Der Gegner in Pose: wiederholt den Schlag, der getroffen hat

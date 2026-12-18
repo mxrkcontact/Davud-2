@@ -210,6 +210,16 @@ Hier hat jeder Held eigene Attacken. In Wellen und Duell gelten die Tabellen wei
 | Sylva | Werferin | Samenbombe | Wurzelkreis hält Gegner fest |
 | Malachar | Werfer | Knochenbombe mit Giftpfütze | Ruft Knechte |
 
+**Fünf neue Helden, nur im 3 gegen 3 und im Showdown in 3D** (in Wellen, Duell und der 2D-Ansicht gibt es sie nicht):
+
+| Held | Rolle | Angriff | Spezial | Ultimate |
+|---|---|---|---|---|
+| Gretje, die Vogelscheuche | Werferin | Drei Erdklumpen im Fächer | Versteckte Grube, wer hineinfällt, steckt fest | Erdwall: Gegner und ihre Schüsse kommen nicht durch |
+| Rimor, der Geisterkönig | Kämpfer | Kopfschwung an der Kette | Kopf werfen (sieht in Büsche), nochmal drücken: hinspringen | Der Blick: Gegner vor ihm erstarren |
+| Nell, das Kind mit dem Schatten | Jägerin | Schattenkralle in einer langen Linie | Licht aus: 3 Sekunden unsichtbar, stärker | Er steht auf: der Schatten schlägt 6 Sekunden um sich |
+| Tova, die Pandareiterin | Tank | Tatze und Lanze zugleich | Ansturm wirft Gegner um | Gebrüll: Gegner fliehen kurz |
+| Eskaron, der Thronkönig | Tank | Violette Welle | Schattenthron schießt, nochmal drücken: er fliegt zum König | Kniet nieder: alle im Kreis knien |
+
 ### 3D-Ansicht
 Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mit **ANSICHT** (Taste **V**) auf 2D um und wählt **KARTE** (**K**) und **GRAFIK** (**G**). Jede Welt hat ihre eigene 3D-Karte mit eigenem Licht. Standard ist **GRAFIK: HOCH**. Bei **AUTOMATISCH** rechnet das Spiel auf langsamen Geräten von selbst einfacher. Online legt der Host Ansicht und Karte fest. Auch Malachars Knechte stehen hier als eigene 3D-Figuren: Skelett, Knochenritter in schwarzer Rüstung und Knochenriese mit Doppelaxt.
 

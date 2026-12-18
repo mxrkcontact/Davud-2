@@ -9,7 +9,8 @@ const AT=(()=>{
  const HB=[
   [.91,.91]/*Morvak*/, [.815,.815,1.02]/*Brakk*/, [.97,.97]/*Vorgath*/, [1.11,1.11,.97]/*Kael*/,
   [1.06,1.06,1.06]/*Ulric*/, [.8,.8,1.175]/*Malachar*/, [1.28,1.28]/*Lyra*/, [1.02,1.02,1.03]/*Seraphine*/,
-  [1.02,1.02,1.09]/*Voltar*/, [1.11,1.11,1.03]/*Sylva*/, [1.28,1.28,1.01]/*Zephira*/, [.8,.8]/*Ogruk*/];
+  [1.02,1.02,1.09]/*Voltar*/, [1.11,1.11,1.03]/*Sylva*/, [1.28,1.28,1.01]/*Zephira*/, [.8,.8]/*Ogruk*/,
+  [1,1]/*Gretje*/, [1,1]/*Rimor*/, [1,1]/*Nell*/, [1,1]/*Tova*/, [1,1]/*Eskaron*/];
  const z3=ci=>Wv&&Wv.v3&&HB[ci][2]||1;
  const r0=recalcHP;recalcHP=function(p){if(!Wv||!Wv.arena)return r0(p);const n=Math.round(p.base*p.st.hp*(1+LV.hp*(p.lvl-1))*AT.kw(p));p.hp+=n-p.maxhp;p.maxhp=n};
  const l0=levelUp;levelUp=function(p){if(!Wv||!Wv.arena)return l0(p);const h=p.hp/p.maxhp;l0(p);if(!p.down)p.hp=Math.min(p.maxhp,p.maxhp*(h+LV.heil))};

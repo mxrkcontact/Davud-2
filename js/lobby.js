@@ -16,7 +16,7 @@ function openLobby(ctrl,keep){
  if(k3an()&&K3D.webgl()&&NET.role!=='guest'){sel.v3=store.get('davud_ar3d')!=='0'}   // die Karte gehoert zur Welt, ein alter Wert in davud_armp zaehlt nicht mehr
  if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});
 }
-const PX=i=>6+i*39,NCH=()=>CHARS.length;
+const NCH=()=>typeof NEU5!=='undefined'&&NEU5.frei()?CHARS.length:12,KS=()=>Math.min(1,(W-10)/(NCH()*39)),PX=i=>6+i*39*KS();   // KS: Kacheln schrumpfen, wenn mehr als zwoelf Helden in die Reihe muessen
 const RAUS_T='DIE RUNDE LAEUFT NOCH. BITTE WARTEN';   // Gast, der vor dem Ende zurueckgegangen ist (NET.raus)
 function lobbySlots(){return sel.ctrl==='solo'||sel.ctrl==='bots'?[0]:sel.ctrl==='online'?PLAETZE.slice(0,maxPl()):[0,1]}
 function slotLabel(s){if(s&&sel.ctrl==='cpu')return'CPU';if(s&&sel.ctrl==='local')return'SPIELER 2';return NAME.von(s)}
@@ -288,7 +288,7 @@ function stepSelect(){
   const ok=set==='p1'?['KeyF','Space']:['Comma','Numpad1'];if(sel.ctrl!=='local')ok.push('Enter');else if(set==='p2')ok.push('Enter');
   if(anyP(ok)){if(!sel.lock[side])lockCur(side);else if(online&&NET.role==='host'&&side===0&&canStart())goStart()}}
  const mside=pickerSide();stepEvoPick(mside);AEVO.step(mside);if(sel.gm==='arena'&&sel.v3&&!sel.pre3&&A3D.preload){sel.pre3=1;A3D.preload()}if(!stageMode())stepAtt();
- for(let i=0;i<NCH();i++){if(inR(PX(i),16,37,42)){if(mouse.moved&&!sel.lock[mside])sel.desc=i;if(mouse.click){if(sel.c[mside]===i&&!sel.lock[mside])lockCur(mside);else{setCur(mside,i);sel.desc=i}}}}
+ for(let i=0;i<NCH();i++){if(inR(PX(i),16,37*KS(),42*KS())){if(mouse.moved&&!sel.lock[mside])sel.desc=i;if(mouse.click){if(sel.c[mside]===i&&!sel.lock[mside])lockCur(mside);else{setCur(mside,i);sel.desc=i}}}}
  if(clickR(6,248,80,22)||anyP(['Escape'])){if(online){quitToMenu();return}
   if(sel.lock[1]&&sel.ctrl==='local')lockCur(1,false);else if(sel.lock[0])sel.lock=keiner();else{scene='menu';return}}
  if(online&&NET.role==='host'&&stageMode()&&clickR(92,248,110,22))spielWeiter();
@@ -384,15 +384,15 @@ function drawSelect(){   // im 3 gegen 3 und Showdown gehoert der Bildschirm nac
  txt(title,6,3,8,'#f0d080');
  if(online){txt('CODE: '+NET.code,300,3,8,'#fff2c0','right');btn(306,0,66,15,'TEILEN',false);txt({waves:'WELLEN',duel:'DUELL',arena:'3 GEGEN 3'}[sel.gm],112,3,8,'#9fe8ff')}
  if(sel.gm==='waves'&&!online){const r=REC[sel.diff];txt('REKORD '+DIFF[sel.diff].n+': '+recTxt(r),474,3,8,'#ffd040','right')}
- for(let i=0;i<NCH();i++){const x=PX(i),y=16,C=CHARS[i],front=i===sel.c[ps],F=B3D.foto(i,'kopf'),leer=!F&&dreiWartet(),an=i===sel.desc;
+ const ks=KS();for(let i=0;i<NCH();i++){const x=PX(i),y=16,C=CHARS[i],front=i===sel.c[ps],F=B3D.foto(i,'kopf'),leer=!F&&dreiWartet(),an=i===sel.desc;ctx.save();if(ks<1){ctx.translate(x,y);ctx.scale(ks,ks);ctx.translate(-x,-y)}
   if(F){ctx.fillStyle=ST.F.tinte;ST.rund(x-1,y-1,39,45,5);ctx.fill();const g=ctx.createLinearGradient(0,y,0,y+42);g.addColorStop(0,front?'#ffb648':an?'#3a86a8':'#24506a');g.addColorStop(1,front?'#8a3a10':'#0c2030');ctx.fillStyle=g;ST.rund(x,y,37,42,4);ctx.fill();ctx.save();ST.rund(x,y,37,42,4);ctx.clip();const nod=front?Math.sin(clamp((tick-(sel.ct||0))/18,0,1)*Math.PI)*3:0,k=front?48:44;ctx.drawImage(F,x+18.5-k/2,y+43-k+nod*.5,k,k);ctx.restore()}
   else if(leer){ctx.fillStyle='#0c2030';ST.rund(x,y,37,42,4);ctx.fill()}   // das 3D-Bild kommt gleich, kein 2D-Kopf dazwischen
-  else if(front||!KOEPFE.hol(i,x,y)){const g=ctx.createLinearGradient(0,y,0,y+42);g.addColorStop(0,front?'#1a5a74':'#0e3a50');g.addColorStop(1,'#04121c');ctx.fillStyle=g;ctx.fillRect(x,y,37,42);
+  else if(front||ks<1||!KOEPFE.hol(i,x,y)){const g=ctx.createLinearGradient(0,y,0,y+42);g.addColorStop(0,front?'#1a5a74':'#0e3a50');g.addColorStop(1,'#04121c');ctx.fillStyle=g;ctx.fillRect(x,y,37,42);
    ctx.save();ctx.beginPath();ctx.rect(x,y,37,42);ctx.clip();const k=.95,gy=y+5+50*C.scale*k;
-   if(front){const nod=Math.sin(clamp((tick-(sel.ct||0))/18,0,1)*Math.PI)*1.6;drawFront(ctx,C,x+18.5,gy,k,tick,nod)}else drawFighter(ctx,C,x+18.5,gy,1,IDLE,k);ctx.restore();if(!front)KOEPFE.merk(i,x,y)}
+   if(front){const nod=Math.sin(clamp((tick-(sel.ct||0))/18,0,1)*Math.PI)*1.6;drawFront(ctx,C,x+18.5,gy,k,tick,nod)}else drawFighter(ctx,C,x+18.5,gy,1,IDLE,k);ctx.restore();if(!front&&ks===1)KOEPFE.merk(i,x,y)}
   ctx.strokeStyle=an?'#e8faff':'#2a5a6a';ctx.lineWidth=an?1.4:1;ST.rund(x+.5,y+.5,36,41,4);ctx.stroke();
   const hier=lobbySlots().filter(s=>sel.present[s]&&sel.c[s]===i),eng=hier.length>4;hier.forEach((s,j)=>{ctx.strokeStyle=PCOL[s];ctx.lineWidth=2;const o=j*2;ST.rund(x+1+o,y+1+o,35-o*2,40-o*2,4);ctx.stroke();
-   if(lobbySlots().length>1)txt(slotLabel(s).slice(0,4).trim()+(sel.lock[s]?'+':''),x+3+(eng?0:o),y+3+j*(eng?6:8),6,PCOL[s])})}
+   if(lobbySlots().length>1)txt(slotLabel(s).slice(0,4).trim()+(sel.lock[s]?'+':''),x+3+(eng?0:o),y+3+j*(eng?6:8),6,PCOL[s])});ctx.restore()}
  if(stageMode())drawStage();else drawDetail(sel.desc,ps);
  btn(6,250,80,18,'ZURUECK',false);
  const host=NET.role==='host',diffBtn=sel.gm==='waves'&&(sel.ctrl==='solo'||host);

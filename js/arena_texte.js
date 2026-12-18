@@ -14,9 +14,16 @@
   ['Ein schneller Blitz fliegt geradeaus.','Eine Blitzkugel springt vom ersten Gegner auf die naechsten ueber.','Eine Gewitterwolke laesst an der gewaehlten Stelle Blitze fallen.'],
   ['Wirft eine Samenbombe ueber Mauern. Sie explodiert nach kurzer Zeit.','Wurzeln brechen an der gewaehlten Stelle aus und halten Gegner fest.','Ein grosses Wurzelfeld haelt alle darin fest und verletzt sie.'],
   ['Die Sichel fliegt hin und zurueck und kann zweimal treffen.','Ein Wirbelsturm schiebt Gegner vor sich her und von dir weg.','Drei Sturmsicheln fliegen los und schleudern Gegner weit weg.'],
-  ['Ein kraeftiger Schlag mit der Axt nach vorn.','Stuermt geradeaus. Getroffene taumeln, Mauern stoppen dich.','Drei Bebenwellen treffen alle rundum. Jede reicht weiter als die davor.']];
+  ['Ein kraeftiger Schlag mit der Axt nach vorn.','Stuermt geradeaus. Getroffene taumeln, Mauern stoppen dich.','Drei Bebenwellen treffen alle rundum. Jede reicht weiter als die davor.'],
+  ['Wirft drei Erdklumpen im Faecher. Nah treffen alle drei.','Legt eine Grube, die Gegner nicht sehen. Wer hineinfaellt, steckt fest.','Ein Erdwall waechst vor dir. Gegner und ihre Schuesse kommen nicht durch.'],
+  ['Schwingt den Kopf an der Kette in einem weiten Bogen.','Wirft den Kopf weit, auch in Buesche. Nochmal druecken: du springst hin.','Der Blick des Kopfes laesst alle Gegner vor dir zwei Sekunden erstarren.'],
+  ['Der Schatten kratzt in einer langen Linie und trifft alle darauf.','Pustet die Kerze aus: 3 Sekunden unsichtbar, der Schatten trifft haerter.','Der riesige Schatten steht auf und schlaegt 6 Sekunden um sich.'],
+  ['Tatze und Lanze zugleich: breit vorn, die Lanze reicht weiter.','Der Panda stuermt los und wirft Gegner um. Mauern stoppen ihn.','Ein Gebruell nach vorn: getroffene Gegner fliehen kurz vor dir.'],
+  ['Eine violette Welle laeuft nach vorn und trifft alle darin.','Ein Schattenthron bleibt stehen und schiesst. Nochmal druecken: er fliegt zu dir.','Der Thron springt und landet. Alle Gegner im Kreis muessen knien.']];
  // Passive, die sich auf den schweren Schlag bezogen haben
- const P={1:'Nichts bringt dich ins Taumeln, solange du gerade angreifst.',8:'Dein Angriff ist ein Blitz und trifft von weitem.',11:'Nichts bringt dich ins Taumeln, solange du gerade angreifst.'};
+ const P={1:'Nichts bringt dich ins Taumeln, solange du gerade angreifst.',8:'Dein Angriff ist ein Blitz und trifft von weitem.',11:'Nichts bringt dich ins Taumeln, solange du gerade angreifst.',
+  12:'Deine Gruben sieht der Gegner nicht.',13:'Liegt dein Kopf woanders, schlaegst du mit der Faust.',14:'Du bist klein und schwer zu treffen, hast aber wenig Leben.',
+  15:'Nichts bringt dich ins Taumeln, solange du gerade angreifst.',16:'Steht dein Schattenthron, laeufst du schneller.'};
  const an=()=>!!sel&&sel.gm==='arena';
  const t0=attTabs;attTabs=function(ci){const L=t0(ci);if(!an())return L;const N=AH.NAME[ci],Q=L.filter(l=>l[0]!=='s1');for(const l of Q){if(l[0]==='u'){l[0]='a_u';l[4]=T[ci][2]}if(l[0]==='p'&&P[ci])l[4]=P[ci]}
   return[['a_a','ANGRIFF','#a83a2a',N[0],T[ci][0]],['a_s','SPEZIAL','#2a7ab0',N[1],T[ci][1]],...Q]};
