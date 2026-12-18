@@ -117,7 +117,7 @@ const NEU5=(()=>{
  function zwang(p,inp){if(p.dunkel>0)p.dunkel--;if(p.riese>0)p.riese--;
   if(p.angst>0){p.angst--;if(p.down)p.angst=0;else{const a=Math.atan2(p.y-p.angY,p.x-p.angX);if(!p.bot)bufW(p,inp);if(p.buf)p.buf=null;if(p.angst%14===0)ev({k:'num',x:r1(p.x),y:r1(p.y-58),v:'!',c:'#ffd890'});return{ax:Math.cos(a),ay:Math.sin(a)}}}
   return inp}
- const tempo=p=>p.riese>0?.6:fuss(p)?1.3:1;
+ const tempo=p=>(p.riese>0?.6:fuss(p)?1.3:1)*(Wv.v3&&Wv.am!=='ffa'?1.06:1);   // im 3 gegen 3 in 3D laufen alle Helden 6 % schneller
  function lauf(p,inp,f){if(!an()||p.down||p.gone)return f(p,inp);const q=tempo(p),st=p.st;if(q===1)return f(p,zwang(p,inp));const a=st.spd,b=st.spd=a*q;try{return f(p,zwang(p,inp))}finally{st.spd=st.spd===b?a:st.spd/q}}
  const h0=H3.hero;H3.hero=function(p,inp){return lauf(p,inp,h0)};
  const w0=updWP;updWP=function(p,inp){if(an()&&Wv.v3)return w0(p,inp);return lauf(p,inp,w0)};

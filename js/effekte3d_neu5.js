@@ -101,6 +101,26 @@
  PROJ.a_bruell=(p,f,g,z)=>{if(f.e)return;f.e=1;const a=p.col||0,w=W5(15).u.w,R=p.r;for(let i=0;i<3;i++)bogen(1,p.x,g+2+i*4,z,{a,w,r0:8,r1:R*(1-i*.12),l:16+i*6,c:i?'#ffd890':'#ffffff',c2:'#a86a20'});
   spane(p.x,g+12,z,16,['#ffffff','#ffd890'],3.8,{a,w});stern(p.x+cos(a)*14,g+22,z+sin(a)*14,30,'#ffd890',8)};
  PROJ.a_erde=(p,f,g,z)=>{if(!je(f,p.age))return;if(p.age%2===0)ball(p.x,g+10,z,rn(1.8,2.8),ERDE(),{vy:-.1,l:12,d:.88})};
- PROJ.a_wall=(p,f,g,z)=>{const k=p.age;if(f.e||k>4)return;f.e=1;const a=p.col||0,ux=-sin(a),uz=cos(a);for(let i=-2;i<=2;i++){const x=p.x+ux*i*p.r*.4,zz=z+uz*i*p.r*.4;brocken(x,hg(x,zz)+3,zz,3,ERDE(),1.6);ball(x,hg(x,zz)+4,zz,rn(4,6),ERDE(),{vy:.5,l:22})}};
- PROJ.a_grube=(p,f,g,z)=>{const k=p.age;if(f.e)return;f.e=1;if(k<6){decke(3,p.x,g+.8,z,{r:p.r*.9,l:60,g:3,c:'#4a3626',c2:'#20140e'});brocken(p.x,g+3,z,8,ERDE(),2)}};
+ // ---------- Gretje: Grube (Spezial) und Erdwall (Ultimate) als echte Erde und Pfaehle
+ BAU.pfahl=()=>{H.GL=0;H.dreh([[0,.5,.5],[.62,.44,.44],[.8,.3,.3],[1,.02,.02]],{c:'#ffffff',n:6,sh:[.8,1.1]})};const pfahl=modell(BAU.pfahl,70,{rand:.06});          // 1 hoch, 1 breit, Spitze oben
+ BAU.erde=()=>{H.GL=0;H.dreh([[0,.58,.52],[.45,.55,.5],[.8,.42,.38],[1,.12,.1]],{c:'#7a5434',n:8,sh:[.72,1.2]});H.kug(.1,.78,.1,.34,.2,.3,'#a8804e',{n:7,m:4});
+  H.kug(-.2,.98,-.15,.2,.1,.22,'#5a7a3a',{n:6,m:3});H.kug(.3,.35,.38,.16,.14,.14,'#8c8a80',{n:5,m:3});H.kug(-.32,.2,-.4,.14,.12,.12,'#6a6a62',{n:5,m:3})};const erde=modell(BAU.erde,60,{rand:.05});
+ const HOLZ='#8a6238',HOLZ2='#6a4a2a',feind=p=>AA.feind(p);
+ BOX.a_grube=nurBoden;
+ PROJ.a_grube=(p,f,g,z)=>{const k=p.age,R=p.r,t=bt();
+  if(p.col===1){if(!f.zu){f.zu=1;decke(3,p.x,g+.8,z,{r:R*.95,l:60,g:3,c:'#3a2616',c2:'#140a04'});brocken(p.x,g+3,z,10,ERDE(),2.4);stern(p.x,g+10,z,30,'#e8c080',8);spane(p.x,g+8,z,14,ERDE(),3.6);
+    for(let i=0;i<10;i++){const a=i/10*TAU+rn(-.15,.15),r=R*rn(.7,.95);pfahl.lass(p.x+cos(a)*r,g-2,z+sin(a)*r,{l:52,a:a+PI,c:i%2?HOLZ:HOLZ2,s:[2.2,.01,2.2],h:rn(18,26),ab:i%3,
+     je(q,u){const w=klemm((q.t-q.ab)/4,0,1),aus=klemm((q.l-q.t)/12,0,1);q.s=[2.2,q.h*w*(2-w)*aus,2.2];q.n=-.55*w}})}   // Pfaehle schnappen schraeg nach innen zu
+   }return}
+  if(!f.e){f.e=1;if(k<6){brocken(p.x,g+2,z,5,ERDE(),1.4);for(let i=0;i<kn(8);i++){const a=rn(0,TAU);ball(p.x+cos(a)*R*.6,g+2,z+sin(a)*R*.6,rn(3,5),ERDE(),{vy:.4,l:20})}}}
+  if(k<20){const u=k/20;for(let i=0;i<6;i++){const a=i/6*TAU+1;pfahl.zeig(p.x+cos(a)*R*.75,g-1,z+sin(a)*R*.75,{a:a+PI,n:-.3,s:[2,9*(1-u)+.01,2],c:HOLZ})}return}   // wird eingegraben
+  if(feind(p))return;                                                     // Gegner sehen die fertige Grube nicht
+  for(let i=0;i<8;i++){const a=i/8*TAU+.4;pfahl.zeig(p.x+cos(a)*R*.8,g-1,z+sin(a)*R*.8,{a:a+PI,n:-.35,s:[1.6,3.4+sin(t*.12+i)*.4,1.6],c:HOLZ})}};
+ BOX.a_wall=nurBoden;
+ PROJ.a_wall=(p,f,g0,z0)=>{const k=p.age,a=p.col||0,ux=-sin(a),uz=cos(a),R=p.r,la=W5(12).u.la,n=Math.max(5,Math.round(R/8)),h=24*Math.min(1,k/6)*klemm((la+60-k)/20,0,1)*(k<6?1:1+.12*Math.exp(-(k-6)*.3)*sin((k-6)*1.2));
+  if(h<=.5)return;
+  for(let i=0;i<=n;i++){const u=(i/n-.5)*2*R,x=p.x+ux*u,zz=z0+uz*u,g=hg(x,zz),hh=h*(i%2?1:.84)*(i===0||i===n?.7:1),w=(f.w||(f.w=[]))[i]??(f.w[i]=rn(-.25,.25));
+   erde.zeig(x,g-2,zz,{a:a+w,s:[8.5,hh+2,R*2/n*1.1+2]});pfahl.zeig(x,g-2+hh,zz,{a:a,n:w*.6,s:[1.5,6+(i%3)*1.4,1.5],c:i%2?HOLZ:HOLZ2})}
+  if(k<6&&je(f,k)){for(let i=0;i<=n;i+=2){const u=(i/n-.5)*2*R,x=p.x+ux*u,zz=z0+uz*u,g=hg(x,zz);brocken(x,g+3,zz,2,ERDE(),1.8);ball(x,g+4,zz,rn(4,6.5),ERDE(),{vy:.5,l:22})}if(k===1)stern(p.x,g0+14,z0,40,'#e8c080',9)}
+  if(k===la+40&&je(f,k))for(let i=0;i<=n;i+=2){const u=(i/n-.5)*2*R;brocken(p.x+ux*u,g0+6,z0+uz*u,2,ERDE(),1.6)}};
 })();
