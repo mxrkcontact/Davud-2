@@ -44,10 +44,10 @@ const HERO_ANIM=[
   r:[[.35,{lean:.55,hy:3.5,fa1:1.2,fa2:.92,wa:.83,fl1:1.05,fl2:0,bl1:-.8,bl2:-1.15}],[.75,{lean:.25,hy:1,fa1:.8,fa2:1.6,wa:2.2}]]}},
 // 2 VORGATH - wilder Axtkaempfer
 {st:{lean:.14,hy:.5,fa1:.55,fa2:1.85,wa:2.55,fl1:.52,fl2:0,bl1:-.48,bl2:-.6},
- light:{ // schneller Hieb nach unten
-  w:[{lean:-.06,hx:-1,fa1:2.2,fa2:3,wa:3.6}],
-  h:[{lean:.28,hx:3,fa1:1.4,fa2:1.3,wa:1.15,fl1:.7,bl1:-.6,bl2:-.8},{lean:.36,hx:3.6,hy:1.5,fa1:1.05,fa2:.95,wa:.8,fl1:.72,bl1:-.62,bl2:-.82}],
-  r:[{lean:.2,hx:1.5,fa1:.6,fa2:1.2,wa:1.5}]},
+ light:{ // wilder Hieb: in die Knie, Axt hoch in den Nacken, kleiner Satz nach vorn, mit Wucht herunter, kurzes Stocken, die Axt prallt zurueck
+  w:[[.35,{lean:.22,hy:1.6,fa1:1.3,fa2:2.4,wa:3,hd:.1}],[1,{lean:-.2,hx:-1.4,hy:-1.2,fa1:2.7,fa2:3.4,wa:4.2,hd:-.2,fl1:.6,fl2:-.2,bl1:-.3,bl2:-.7}]],
+  h:[[.3,{lean:.42,hx:3.8,hy:2,fa1:1.25,fa2:1.1,wa:.9,hd:.2,fl1:.8,fl2:.05,bl1:-.68,bl2:-.88}],[1,{lean:.46,hx:4.2,hy:2.4,fa1:1.1,fa2:.95,wa:.78,hd:.25,fl1:.82,fl2:.05,bl1:-.7,bl2:-.9}]],
+  r:[[.3,{lean:.34,hx:3.4,hy:1.6,fa1:1.35,fa2:1.5,wa:1.4,hd:.05}],[.7,{lean:.1,hx:1.2,hy:.2,fa1:.7,fa2:2,wa:2.8,hd:-.08}]]},
  heavy:{ // tief geduckt, dann Aufwaertshaken, der den Gegner hochschleudert
   w:[[.5,{lean:.3,hy:2,hx:-1,fa1:.2,fa2:.2,wa:.3}],[1,{lean:.5,hy:3.5,hx:-2.5,fa1:-.5,fa2:-.9,wa:-1.1,fl1:.85,fl2:-.15,bl1:-.55,bl2:-1,hd:.2}]],
   h:[{lean:.15,hy:0,hx:3,fa1:1.5,fa2:1.9,wa:2,fl1:.7,bl1:-.6,bl2:-.7},{lean:-.25,hy:-4,hx:4.5,fa1:2.7,fa2:3.2,wa:3.9,hd:-.3,fl1:.5,fl2:-.2,bl1:-.3,bl2:-.5}],
