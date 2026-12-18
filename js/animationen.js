@@ -173,10 +173,10 @@ const HERO_ANIM=[
   r:[[.35,{lean:.32,hx:3,fa1:1.2,fa2:.8,wa:.5,ba1:.9,ba2:.5,wbo:-.2,fl1:.8,bl1:-.7,bl2:-.9}],[.75,{lean:.15,hx:1.2,fa1:1,fa2:1.8,wa:2,ba1:0,ba2:-.2,wbo:-.6}]]}},
 // 11 OGRUK - schleift die Knochenaxt hinter sich her
 {st:{lean:.22,hy:.5,fa1:.1,fa2:.6,wa:-1.52,fl1:.55,fl2:0,bl1:-.45,bl2:-.55,hd:-.15},
- light:{e:{fa1:-TAU,fa2:-TAU,wa:-TAU}, // Windmuehlen-Hieb: die Axt kommt von hinten einmal ganz herum
-  w:[{lean:.05,hx:-1,fa1:-2.3,fa2:-2.8,wa:-2.9,hd:-.1}],
-  h:[{lean:.34,hx:3.5,fa1:-4.75,fa2:-4.95,wa:-5.2,fl1:.75,bl1:-.65,bl2:-.8},{lean:.42,hx:4,hy:1,fa1:-5.1,fa2:-5.25,wa:-5.5,fl1:.77,bl1:-.67,bl2:-.82}],
-  r:[{lean:.3,hx:2,fa1:-5.9,fa2:-6,wa:-6.5}]},
+ light:{e:{fa1:-TAU,fa2:-TAU,wa:-TAU}, // Windmuehlen-Hieb: Axt tief hinter sich herziehen, hochreissen, einmal ganz herum, schwer aufschlagen und kurz liegen lassen
+  w:[[.4,{lean:.3,hy:1.4,fa1:-.9,fa2:-1.3,wa:-2,hd:-.05}],[1,{lean:-.05,hx:-1.5,hy:-.6,fa1:-2.6,fa2:-3.1,wa:-3.3,hd:-.2,fl1:.45,bl1:-.4}]],
+  h:[[.3,{lean:.45,hx:4,hy:1.6,fa1:-4.85,fa2:-5.05,wa:-5.3,hd:.15,fl1:.8,bl1:-.68,bl2:-.85}],[1,{lean:.5,hx:4.4,hy:2,fa1:-5.1,fa2:-5.25,wa:-5.5,hd:.2,fl1:.82,bl1:-.7,bl2:-.87}]],
+  r:[[.35,{lean:.42,hx:3.4,hy:1.5,fa1:-5.6,fa2:-5.7,wa:-6}],[.75,{lean:.26,hx:1.2,hy:.3,fa1:-6.2,fa2:-6.6,wa:-7.4,hd:-.12}]]},
  heavy:{ // Rundschlag: weit hinten ausholen, flach nach vorn und hoch durchziehen
   w:[[.5,{lean:.1,hx:-1.5,fa1:-.6,fa2:-.7,wa:-1.4}],[1,{lean:-.18,hx:-3,fa1:-1.1,fa2:-1.5,wa:-2.1,hd:-.1,fl1:.35,bl1:-.4}]],
   h:[{lean:.36,hx:4,hy:2,fa1:.8,fa2:.95,wa:.9,fl1:.9,fl2:.05,bl1:-.75,bl2:-.95},{lean:.12,hx:5,hy:0,fa1:2,fa2:2.5,wa:3,hd:-.2,fl1:.9,fl2:.05,bl1:-.75,bl2:-.95}],
