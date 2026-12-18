@@ -16,10 +16,10 @@ const runFx=amp=>q=>{const ph=q*.62,sn=Math.sin(ph);return{fl1:sn*amp,fl2:sn*amp
 const HERO_ANIM=[
 // 0 MORVAK - disziplinierter Ritter: Schild vorn, Schwert bereit
 {st:{lean:.08,fa1:.45,fa2:1.7,wa:2.35,ba1:.8,ba2:1.75,fl1:.42,fl2:.05,bl1:-.36,bl2:-.5},
- light:{ // Hieb von oben
-  w:[{lean:-.04,hx:-1.2,fa1:2,fa2:2.9,wa:3.7,ba1:1,ba2:1.9}],
-  h:[{lean:.24,hx:3,fa1:1.55,fa2:1.5,wa:1.35,ba1:.4,ba2:1.5,fl1:.62,bl1:-.55,bl2:-.75},{lean:.3,hx:3.6,fa1:1.05,fa2:1,wa:.78,ba1:.3,ba2:1.4,fl1:.66,bl1:-.58,bl2:-.78}],
-  r:[{lean:.16,hx:1.6,fa1:.6,fa2:1.2,wa:1.3}]},
+ light:{ // Hieb von oben: Schild vor, Schwert hoch hinter den Kopf, Ausfallschritt mit sauberem Durchzug, kurz halten, zurueck in die Deckung
+  w:[[.4,{lean:.12,hy:.8,fa1:1.2,fa2:2.2,wa:3,ba1:1.15,ba2:1.95}],[1,{lean:-.12,hx:-1.6,hy:-.3,fa1:2.3,fa2:3.1,wa:4,ba1:1.2,ba2:1.95,hd:-.1}]],
+  h:[[.3,{lean:.3,hx:3.4,hy:1,fa1:1.4,fa2:1.3,wa:1.15,ba1:.45,ba2:1.5,fl1:.66,bl1:-.58,bl2:-.78,hd:.1}],[1,{lean:.34,hx:3.8,hy:1.2,fa1:1,fa2:.95,wa:.72,ba1:.35,ba2:1.5,fl1:.68,bl1:-.6,bl2:-.8,hd:.12}]],
+  r:[[.35,{lean:.26,hx:3,hy:.8,fa1:.85,fa2:.9,wa:.7}],[.75,{lean:.1,hx:1,fa1:.5,fa2:1.5,wa:2,ba1:.85,ba2:1.8}]]},
  heavy:{ // weit ausgeholter Stoss mit Ausfallschritt
   w:[{lean:-.1,hx:-2.4,fa1:-.5,fa2:.9,wa:1.55,ba1:1.3,ba2:1.8,fl1:.3,bl1:-.3},{lean:-.18,hx:-3.4,hy:1,fa1:-.9,fa2:.75,wa:1.6,ba1:1.4,ba2:1.75}],
   h:[{lean:.42,hx:6.5,hy:1.5,fa1:1.5,fa2:1.57,wa:1.57,ba1:-.2,ba2:.9,fl1:.98,fl2:.12,bl1:-.8,bl2:-1},{lean:.46,hx:7,hy:1.5,fa1:1.56,fa2:1.6,wa:1.6,ba1:-.4,ba2:.6,fl1:1,fl2:.12,bl1:-.84,bl2:-1.02}],
