@@ -205,6 +205,7 @@ const H3D=(()=>{
   s.rnd3.visible=!!o.rand&&o.al>=.5;if(o.rand){s.randM.color.set(o.rand);s.uW.value=(o.rb||1.5)+STRICH*.6}s.uK.value=STRICH*(.5+.5*(o.du??1));s.kon.visible=o.al>=.9;
   s.ring.visible=!!o.ring;if(o.ring){s.ringM.color.set(o.ring);s.ringM.opacity=.9*Math.min(1,o.al+.1);s.ring.position.set(o.x,o.y+.8,o.z)}
   if(A.glatt)zwischen(s,o);else s.gT=-9;
+  blende(s,o);
   s.top=r.top*k;return{s,k,top:s.top}}
  // Zwischenbilder (Heldenwahl, Menue): Bild = Mischung aus den Haltungen der letzten zwei Schritte, je nach SCHRITTF. Laeuft so einen Schritt hinterher, dafuer ohne Ruckeln bei 120 Hz und schwankendem Takt
  function zwischen(s,o){const b=s.bones,n=b.length;if(!s.gC){s.gC=new Float32Array(n*16);s.gP=new Float32Array(n*16);s.gR=[0,0,0,0];s.gT=-9}
@@ -212,6 +213,18 @@ const H3D=(()=>{
    if(tick!==s.gT+1||s.gK!==o.key||Math.hypot(s.gC[12]-s.gP[12],s.gC[14]-s.gP[14])>30){s.gP.set(s.gC);R0[0]=o.x;R0[1]=o.z}s.gT=tick;s.gK=o.key}   // neu, anderer Held oder Sprung: nicht mischen
   const a=typeof SCHRITTF==='number'?SCHRITTF:1,P=s.gP,C=s.gC;for(let i=0;i<n;i++){const e=b[i].matrixWorld.elements,j0=i*16;for(let j=0;j<16;j++)e[j]=P[j0+j]+(C[j0+j]-P[j0+j])*a}
   if(s.ring.visible){const g=s.gR;s.ring.position.x=g[0]+(g[2]-g[0])*a;s.ring.position.z=g[1]+(g[3]-g[1])*a}}
+ // Weiche Uebergaenge: wechselt der Held die Aktion (Laufen, Attacke, Stehen) oder beginnt eine neue Attacke,
+ // springt die Haltung nicht, sondern blendet ueber UEB Schritte von der zuletzt gezeigten Haltung in die neue. Gerechnet relativ zur Figur, damit Laufen nicht mitgeschleppt wird
+ const UEB=5;
+ function blende(s,o){const h=o.h;if(!h){s.uK=null;return}const b=s.bones,n=b.length,act=h.act||'idle',at=h.at,tF=tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1);
+  if(!s.uL||s.uL.length!==n*16){s.uL=new Float32Array(n*16);s.uA=new Float32Array(n*16);s.uK=null}
+  const neu=s.uK===o.key&&s.uT!==undefined&&tF-s.uT<3&&(act!==s.uAct||(act!=='idle'&&act!=='walk'&&typeof at==='number'&&typeof s.uAt==='number'&&at<s.uAt));
+  if(neu){s.uA.set(s.uL);s.u0=tF}
+  const w=s.u0===undefined?0:1-(tF-s.u0)/UEB;
+  if(w>0&&w<=1){const v=w*w*(3-2*w),A0=s.uA;for(let i=0;i<n;i++){const e=b[i].matrixWorld.elements,j0=i*16;for(let j=0;j<12;j++)e[j]+=(A0[j0+j]-e[j])*v;e[12]+=(A0[j0+12]+o.x-e[12])*v;e[13]+=(A0[j0+13]+o.y-e[13])*v;e[14]+=(A0[j0+14]+o.z-e[14])*v}}
+  else s.u0=undefined;
+  const L=s.uL;for(let i=0;i<n;i++){const e=b[i].matrixWorld.elements,j0=i*16;for(let j=0;j<16;j++)L[j0+j]=e[j];L[j0+12]-=o.x;L[j0+13]-=o.y;L[j0+14]-=o.z}
+  s.uK=o.key;s.uT=tF;s.uAct=act;s.uAt=at}
  // Vorbauen waehrend des Ladebilds (Generator, eine Figur je Stueck). proben = Netze, deren Shader erst im Kampf gebraucht werden
  A.proben=[];
  A.vor=function*(T3,scene3,q,V){T=T3;sc=scene3;qual=q;A.proben=[];let s=null;
