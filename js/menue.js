@@ -257,13 +257,13 @@ const KACHEL=(()=>{
 function menuZeile(q,an){const{x,y,w,h,e}=q,[,l,v,c,fenster]=e;ST.tafel(x,y,w,h,{c:an?'#ffe48a':'#3f7088',bg:an?'rgba(26,52,70,.94)':'rgba(5,15,25,.84)',r:6});ANZ.zeile(l,x+8,y+6,w-26,'#8fb0c0','left',6);ANZ.zeile(v,x+8,y+17,w-28,c,'left');
  const u=x+w-12,m=y+h/2;ctx.fillStyle=an?'#ffe48a':'#8fb4c4';if(fenster){for(const i of[-5,0,5]){ctx.beginPath();ctx.arc(u,m+i,1.5,0,7);ctx.fill()}}else poly(ctx,[{x:u-3,y:m-5},{x:u+4,y:m},{x:u-3,y:m+5}],ctx.fillStyle)}
 // Startbildschirm: den Helden mit Maus oder Finger drehen. Laeuft nach, dreht sich nach einer Weile sanft zurueck
-const MDREH=(()=>{const D={w:0,v:0,an:null,t:-999,lt:performance.now()};
+const MDREH=(()=>{const D={w:0,z:0,v:0,an:null,t:-999,lt:performance.now()};   // z Ziel, w gezeigte Drehung (laeuft weich hinterher)
  const drin=p=>scene==='menu'&&Math.abs(p.x-W/2)<64&&p.y>32&&p.y<236;
  cv.addEventListener('pointerdown',e=>{const p=cpos(e);if(drin(p)){D.an={x:p.x,y:p.y,id:e.pointerId,weg:0};D.v=0}});
- cv.addEventListener('pointermove',e=>{if(!D.an||e.pointerId!==D.an.id)return;const p=cpos(e),d=p.x-D.an.x;D.an.x=p.x;D.an.weg+=Math.abs(d);if(D.an.weg<6)return;D.w+=d*.03;D.v=d*.03;D.t=tick});
+ cv.addEventListener('pointermove',e=>{if(!D.an||e.pointerId!==D.an.id)return;const p=cpos(e),d=p.x-D.an.x;D.an.x=p.x;D.an.weg+=Math.abs(d);if(D.an.weg<6)return;D.z+=d*.03;D.v=d*.03;D.t=tick});
  const los=e=>{if(D.an&&e.pointerId===D.an.id){const p=cpos(e);if(e.type==='pointerup'&&D.an.weg<6&&scene==='menu'&&Math.abs(p.x-W/2)<52&&p.y>62&&p.y<234)D.tap=true;D.an=null}};   // Tipp auf den Helden (ohne Ziehen) oeffnet die Heldenwahl erst beim Loslassen
  D.tipp=()=>{const t=D.tap;D.tap=false;return t};cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los);
- D.je=()=>{const n=performance.now(),f=Math.min(4,(n-D.lt)/16.67);D.lt=n;if(!D.an){D.w+=D.v*f;D.v*=Math.pow(.9,f);if(tick-D.t>120){const z=Math.atan2(Math.sin(D.w),Math.cos(D.w));D.w=z*Math.pow(.95,f)}}return D.w};
+ D.je=()=>{const n=performance.now(),f=Math.min(4,(n-D.lt)/16.67);D.lt=n;if(!D.an){D.z+=D.v*f;D.v*=Math.pow(.9,f);if(tick-D.t>120){const z=Math.atan2(Math.sin(D.z),Math.cos(D.z));D.w+=z-D.z;D.z=z*Math.pow(.95,f)}}D.w+=(D.z-D.w)*(1-Math.pow(.62,f));return D.w};
  return D})();
 function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModus(),u=ease(clamp((tick-mT)/22,0,1));if(tick-mTick>20||tick<mTick)mT=tick;mTick=tick;KACHEL.vor(L);
  const drei=dreiD()&&B3D.zeige({welt:w,helden:[{id:'ich',ci:Z.h,a:B3D.blick(Z.h)+MDREH.je(),...menuGeste(Z.h)}],kam:{d:Math.max(268,4.15*B3D.hoch('ich')),hh:33,pitch:.035,sx:240,sy:172}});
