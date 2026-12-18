@@ -131,10 +131,10 @@ const HERO_ANIM=[
   r:[[.4,{lean:.2,hx:1.5,fa1:-.1,fa2:.9,wa:2.6,ba1:1.4,ba2:1.4,g2:0}],[.8,{lean:.08,ba1:.9,ba2:1.8,g2:.5}]]}},
 // 8 VOLTAR - Boxer mit Metallfaeusten
 {st:{lean:.14,hy:.5,fa1:.7,fa2:2.05,wa:2.3,ba1:.35,ba2:1.9,fl1:.5,fl2:0,bl1:-.45,bl2:-.55},
- light:{ // gerade Linke, aus der Faust springt der Blitz
-  w:[{lean:.06,hx:-1,fa1:.3,fa2:2.1}],
-  h:[{lean:.3,hx:3.5,fa1:1.5,fa2:1.57,ba1:.4,ba2:2.4,fl1:.7,bl1:-.6,bl2:-.7},{lean:.32,hx:4,fa1:1.55,fa2:1.6,ba1:.4,ba2:2.4,fl1:.72,bl1:-.62,bl2:-.72}],
-  r:[{lean:.22,hx:2,fa1:1.1,fa2:2}]},
+ light:{ // gerade Linke: Schulter zurueckziehen, kurz federn, explosiv durchstrecken, Faust stehen lassen (der Blitz), schnell zurueck in die Deckung
+  w:[[.45,{lean:.2,hy:1.2,fa1:.5,fa2:2.3,ba1:.5,ba2:2.2,hd:.08}],[1,{lean:-.04,hx:-1.4,hy:.6,fa1:.15,fa2:2.4,ba1:.45,ba2:2.3,hd:-.05,fl1:.45,bl1:-.42}]],
+  h:[[.25,{lean:.34,hx:4,hy:.8,fa1:1.55,fa2:1.57,ba1:.35,ba2:2.5,fl1:.74,bl1:-.64,bl2:-.74,hd:.12}],[1,{lean:.36,hx:4.3,hy:.9,fa1:1.57,fa2:1.6,ba1:.35,ba2:2.5,fl1:.75,bl1:-.65,bl2:-.75,hd:.12}]],
+  r:[[.3,{lean:.24,hx:2.4,hy:.6,fa1:.9,fa2:2.3,ba1:.4,ba2:2.2}],[.7,{lean:.1,hx:.6,hy:.3,fa1:.6,fa2:2.1}]]},
  heavy:{ // Hammerfaust: die hintere Faust kommt in weitem Bogen ueber den Kopf
   w:[[.5,{lean:0,hx:-1.5,ba1:2.2,ba2:3,fa1:1.2,fa2:2.2}],[1,{lean:-.25,hx:-3,ba1:3.5,ba2:4.2,fa1:1.4,fa2:2,hd:-.15,fl1:.3,bl1:-.35}]],
   h:[{lean:.4,hx:5,hy:1.5,ba1:1.75,ba2:1.35,fa1:-.3,fa2:.8,fl1:.95,fl2:.05,bl1:-.8,bl2:-1},{lean:.55,hx:6,hy:2.5,ba1:1.15,ba2:.6,fa1:-.5,fa2:.5,hd:.15,fl1:1,fl2:.05,bl1:-.85,bl2:-1.02}],
