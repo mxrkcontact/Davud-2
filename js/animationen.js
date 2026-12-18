@@ -38,10 +38,10 @@ const HERO_ANIM=[
   w:[{lean:0,hy:-.5,fa1:2.2,fa2:2.9,wa:3.5},{lean:-.28,hx:-2.5,hy:-1,fa1:2.9,fa2:3.5,wa:4.35,hd:-.2,fl1:.3,bl1:-.35}],
   h:[{lean:.42,hx:3.5,hy:1.5,fa1:1.5,fa2:1.3,wa:1.05,fl1:.85,fl2:.05,bl1:-.7,bl2:-.9},{lean:.6,hx:5,hy:3,fa1:1.15,fa2:.95,wa:.92,hd:.25,fl1:.95,fl2:.05,bl1:-.75,bl2:-1}],
   r:[[.3,{lean:.58,hx:5,hy:3.2,fa1:1.15,fa2:.97,wa:.95,fl1:.95,fl2:.05,bl1:-.75,bl2:-1}],[.7,{lean:.3,hx:2,hy:1,fa1:.8,fa2:1.5,wa:2}]]},
- special:{hd:2, // Erdbeben: hochspringen und den Hammer in den Boden rammen
-  w:[[.45,{lean:.3,hy:3,fa1:.9,fa2:1.7,wa:2.5,fl1:.9,fl2:-.35,bl1:-.15,bl2:-1.05}],[1,{lean:-.15,hy:-9,fa1:2.9,fa2:3.3,wa:3.7,fl1:.8,fl2:-.6,bl1:.25,bl2:-.9,hd:-.2}]],
-  h:[{lean:.55,hy:3.5,fa1:1.2,fa2:.9,wa:.8,fl1:1.05,fl2:0,bl1:-.8,bl2:-1.15,hd:.2}],
-  r:[[.35,{lean:.55,hy:3.5,fa1:1.2,fa2:.92,wa:.83,fl1:1.05,fl2:0,bl1:-.8,bl2:-1.15}],[.75,{lean:.25,hy:1,fa1:.8,fa2:1.6,wa:2.2}]]}},
+ special:{hd:2, // Erdbeben: zweimal tief einfedern, hochspringen, Hammer in den Boden rammen, beim Aufprall noch tiefer sacken, halten, Hammer zurueck auf die Schulter wuchten
+  w:[[.3,{lean:.34,hy:3.4,fa1:.8,fa2:1.6,wa:2.4,fl1:.95,fl2:-.4,bl1:-.18,bl2:-1.1,hd:.1}],[.55,{lean:.3,hy:3,fa1:.9,fa2:1.7,wa:2.5,fl1:.9,fl2:-.35,bl1:-.15,bl2:-1.05}],[1,{lean:-.15,hy:-9,fa1:2.9,fa2:3.3,wa:3.7,fl1:.8,fl2:-.6,bl1:.25,bl2:-.9,hd:-.2}]],
+  h:[[.25,{lean:.6,hy:4.2,fa1:1.15,fa2:.85,wa:.75,fl1:1.1,fl2:0,bl1:-.85,bl2:-1.2,hd:.25}],[1,{lean:.55,hy:3.5,fa1:1.2,fa2:.9,wa:.8,fl1:1.05,fl2:0,bl1:-.8,bl2:-1.15,hd:.2}]],
+  r:[[.35,{lean:.52,hy:3.3,fa1:1.2,fa2:.92,wa:.83,fl1:1.05,fl2:0,bl1:-.8,bl2:-1.15}],[.65,{lean:.2,hy:1.2,fa1:1.4,fa2:2.2,wa:2.8,hd:-.1}],[.85,{lean:.14,hy:.2,fa1:.9,fa2:2.5,wa:3.5}]]}},
 // 2 VORGATH - wilder Axtkaempfer
 {st:{lean:.14,hy:.5,fa1:.55,fa2:1.85,wa:2.55,fl1:.52,fl2:0,bl1:-.48,bl2:-.6},
  light:{ // wilder Hieb: in die Knie, Axt hoch in den Nacken, kleiner Satz nach vorn, mit Wucht herunter, kurzes Stocken, die Axt prallt zurueck
@@ -52,11 +52,11 @@ const HERO_ANIM=[
   w:[[.5,{lean:.3,hy:2,hx:-1,fa1:.2,fa2:.2,wa:.3}],[1,{lean:.5,hy:3.5,hx:-2.5,fa1:-.5,fa2:-.9,wa:-1.1,fl1:.85,fl2:-.15,bl1:-.55,bl2:-1,hd:.2}]],
   h:[{lean:.15,hy:0,hx:3,fa1:1.5,fa2:1.9,wa:2,fl1:.7,bl1:-.6,bl2:-.7},{lean:-.25,hy:-4,hx:4.5,fa1:2.7,fa2:3.2,wa:3.9,hd:-.3,fl1:.5,fl2:-.2,bl1:-.3,bl2:-.5}],
   r:[[.35,{lean:-.2,hy:-1,hx:3.5,fa1:2.6,fa2:3.2,wa:3.9}],[.75,{lean:.05,hx:1.2,fa1:1.2,fa2:2.4,wa:3}]]},
- special:{hd:2, // Klingenwirbel: die Axt kreist drei Mal
+ special:{hd:2, // Klingenwirbel: Axt tief quer vor den Koerper ziehen, dann kreist sie drei Mal, danach taumelt er kurz und faengt sich
   fx:q=>{const a=q*TAU/10,w=1.57+a%TAU,c=Math.cos(a);return{wa:w,fa1:w-.25,fa2:w,lean:.1+Math.sin(a)*.18,hy:2+Math.cos(a*2)*.6,fl1:.6*c,fl2:.6*c-.3,bl1:-.6*c,bl2:-.6*c-.3,hx:0}},
-  w:[{lean:-.1,hx:-1.5,hy:1.5,fa1:-.4,fa2:.5,wa:1}],
+  w:[[.4,{lean:.25,hy:2,hx:-.5,fa1:.2,fa2:1,wa:1.6,fl1:.6,bl1:-.5,bl2:-.7}],[1,{lean:-.12,hx:-1.6,hy:1.6,fa1:-.5,fa2:.4,wa:.9,hd:-.1,fl1:.55,bl1:-.55}]],
   h:[{lean:.1,hy:2,fa1:1.4,fa2:1.57,wa:1.57,fl1:.6,fl2:.3,bl1:-.6,bl2:-.9}],
-  r:[{lean:.2,hx:1.5,hy:1,fa1:1,fa2:1.2,wa:1.2}]}},
+  r:[[.3,{lean:-.05,hx:1.2,hy:1.4,fa1:1.2,fa2:1.4,wa:1.5,hd:.15,fl1:.7,bl1:-.4}],[.6,{lean:.3,hx:1.2,hy:1.2,fa1:.9,fa2:1.3,wa:1.4,hd:-.12}],[.85,{lean:.16,hx:.5,hy:.7,fa1:.6,fa2:1.7,wa:2.3}]]}},
 // 3 KAEL - tief geduckt, Dolche verkehrt herum
 {st:{lean:.3,hy:1.5,fa1:.95,fa2:2.15,wa:1,ba1:-.55,ba2:.75,wbo:-2.6,fl1:.78,fl2:-.15,bl1:-.62,bl2:-.98},
  light:{ // Eins-Zwei: tief zusammenziehen, Stich vorn, sofort der Schnitt mit der hinteren Hand, geduckt nachgleiten
@@ -110,11 +110,11 @@ const HERO_ANIM=[
   w:[[.5,{lean:.3,hy:3,fa1:.5,fa2:.8,wa:.9,ba1:.2,ba2:.6,wbo:-.6}],[1,{lean:.42,hy:4.5,hx:-1.5,fa1:-.2,fa2:.1,wa:-.1,ba1:.5,ba2:.3,wbo:-.5,fl1:.9,fl2:-.2,bl1:-.5,bl2:-1.1,hd:.2}]],
   h:[{lean:.1,hy:0,hx:2.5,fa1:1.6,fa2:1.8,wa:1.9,ba1:1.3,ba2:1.5,wbo:-.4},{lean:-.2,hy:-5,hx:3.5,fa1:2.8,fa2:3.1,wa:3.4,ba1:2.3,ba2:2.7,wbo:.1,hd:-.3,fl1:.7,fl2:-.5,bl1:-.1,bl2:-.5}],
   r:[[.35,{lean:-.12,hy:-2,hx:3,fa1:2.7,fa2:3.1,wa:3.5,ba1:2.2,ba2:2.7,wbo:.1,fl1:.6,fl2:-.3,bl1:-.2,bl2:-.5}],[.75,{lean:.05,hy:1.5,hx:1,fa1:1.6,fa2:2.4,wa:2.6,ba1:.3,ba2:.2,wbo:-.8}]]},
- special:{hd:2, // Blutwirbel: Pirouette mit ausgestreckten Klingen
+ special:{hd:2,e:{ba1:TAU,ba2:TAU}, // Blutwirbel: Klingen sammeln, weit ausbreiten, Pirouette mit ausgestreckten Klingen, ausdrehen und in die Garde gleiten
   fx:q=>{const a=q*TAU/6,w=1.57+a%TAU,c=Math.cos(a);return{wa:w,fa1:w-.1,fa2:w,ba1:w+3.04,ba2:w+3.14,wbo:-.5,lean:.3,hy:1,fl1:.5*c,fl2:.5*c-.2,bl1:-.5*c,bl2:-.5*c-.4,hx:0}},
-  w:[{lean:-.05,hy:2,fa1:1.8,fa2:2.8,wa:3.2,ba1:1.4,ba2:2.6,wbo:.3,bl1:.2,bl2:-.8}],
+  w:[[.4,{lean:.2,hy:2.2,fa1:1.3,fa2:2.4,wa:2.6,ba1:.2,ba2:.8,wbo:-.2}],[1,{lean:-.08,hy:2.2,fa1:1.9,fa2:2.9,wa:3.3,ba1:1.5,ba2:2.7,wbo:.3,bl1:.2,bl2:-.8,hd:-.1}]],
   h:[{lean:.3,hy:1,fa1:1.47,fa2:1.57,wa:1.57,ba1:4.61,ba2:4.71,wbo:-.5,fl1:.5,fl2:.3,bl1:-.5,bl2:-.9}],
-  r:[{lean:.2,hx:1.5,fa1:1.3,fa2:1.7,wa:1.8,ba1:-1.2,ba2:-1.5,wbo:-.8}]}},
+  r:[[.35,{lean:.36,hx:1.6,hy:1.6,fa1:1.6,fa2:1.7,wa:1.6,ba1:4.88,ba2:4.58,wbo:-.7,fl1:.7,bl1:-.6,bl2:-.8}],[.75,{lean:.14,hx:.8,hy:1.1,fa1:1.2,fa2:2.1,wa:2.2,ba1:5.48,ba2:5.08,wbo:-.95}]]}},
 // 7 SERAPHINE - Gleve in beiden Haenden
 {st:{lean:.04,fa1:.5,fa2:2.35,wa:2.9,fl1:.2,fl2:.05,bl1:-.15,bl2:-.35},
  light:{ // schraeger Schnitt: Gleve hoch ueber die Schulter, leicht auf die Zehen, schraeg durchziehen, kurz halten, in weitem Bogen zurueck
@@ -167,9 +167,9 @@ const HERO_ANIM=[
   w:[[.5,{lean:.1,hy:2,fa1:.6,fa2:1.6,ba1:-.3,ba2:-.4,fl1:.5,fl2:-.4}],[1,{lean:.2,hy:3,hx:-1.5,fa1:.3,fa2:1.2,wa:2,ba1:.4,ba2:.9,fl1:.3,fl2:-.7,bl1:-.3,bl2:-.7}]],
   h:[{lean:-.3,hy:-1,fl1:1.7,fl2:1.5,bl1:-.05,bl2:-.2,fa1:-.5,fa2:-.2,wa:.4,ba1:-1.1,ba2:-1.4,hd:.1},{lean:-.5,hy:-3,fl1:2.5,fl2:2.4,bl1:.05,bl2:-.1,fa1:-.8,fa2:-.5,wa:0,ba1:-1.3,ba2:-1.6,hd:.25}],
   r:[[.35,{lean:-.3,hy:-1,fl1:2,fl2:1.2,bl1:0,bl2:-.2,fa1:-.4,fa2:0,wa:.6}],[.7,{lean:.05,hy:1,fl1:.8,fl2:-.3,fa1:.8,fa2:1.9,wa:2.2}]]},
- special:{hd:2, // Wirbelsturm: Pirouette auf einem Bein, dann beide Arme nach vorn schleudern
+ special:{hd:2, // Wirbelsturm: Pirouette auf einem Bein, beide Arme nach vorn schleudern und nachschwingen lassen
   w:[[.5,{lean:-.05,hy:-1,fa1:1.7,fa2:2.8,wa:3.2,ba1:1.4,ba2:2.6,wbo:.4,bl1:.3,bl2:-.9}],[1,{lean:-.18,hy:-2,fa1:2.4,fa2:3.3,wa:3.9,ba1:2.1,ba2:3.1,wbo:.5,bl1:.6,bl2:-1,hd:-.15}]],
-  h:[{lean:.3,hx:3,fa1:1.6,fa2:1.35,wa:1.1,ba1:1.25,ba2:1,wbo:-.2,fl1:.8,bl1:-.7,bl2:-.9}],
+  h:[[.3,{lean:.3,hx:3,fa1:1.6,fa2:1.35,wa:1.1,ba1:1.25,ba2:1,wbo:-.2,fl1:.8,bl1:-.7,bl2:-.9,hd:.1}],[1,{lean:.36,hx:3.4,hy:.4,fa1:1.45,fa2:1.2,wa:.95,ba1:1.15,ba2:.9,wbo:-.2,fl1:.82,bl1:-.72,bl2:-.92,hd:.12}]],
   r:[[.35,{lean:.32,hx:3,fa1:1.2,fa2:.8,wa:.5,ba1:.9,ba2:.5,wbo:-.2,fl1:.8,bl1:-.7,bl2:-.9}],[.75,{lean:.15,hx:1.2,fa1:1,fa2:1.8,wa:2,ba1:0,ba2:-.2,wbo:-.6}]]}},
 // 11 OGRUK - schleift die Knochenaxt hinter sich her
 {st:{lean:.22,hy:.5,fa1:.1,fa2:.6,wa:-1.52,fl1:.55,fl2:0,bl1:-.45,bl2:-.55,hd:-.15},
@@ -275,12 +275,13 @@ function animAt(K,t){let i=0;while(i<K.length-2&&t>=K[i+1].t)i++;
   o[k]=(2*u3-3*u2+1)*p0+(u3-2*u2+u)*dt*m0+(-2*u3+3*u2)*p1+(u3-u2)*dt*m1}
  return o}
 // Helden-Angriff: liefert die Pose oder null, wenn es fuer diesen Zug keine eigene Animation gibt
+const WINKEL=new Set(['wa','fa1','fa2','ba1','ba2','wbo']);
 function heroAtkPose(F){const m=F.mv,H=HERO_ANIM[F.ci],A=H&&(m.ko>1&&H[m.kind+m.ko]||H[m.kind]);if(!A)return null;
  const k=F.at,q=k-m.s,hd=A.hd||Math.min(m.a,4);let t;
  if(q<0)t=k/m.s;else if(q<m.a)t=1+Math.min(1,(q+1)/hd);else t=2+Math.min(1,(q-m.a+1)/(m.r+1));
  const p=animAt(A.K,t);
  if(A.fx&&q>=0&&q<m.a){const o=A.fx(q,m,F),w=Math.min(1,(q+1)/3,(m.a-q)/3);   // Sturm und Wirbel blenden am Ende weich aus statt zu springen
- for(const j in o)p[j]+=(o[j]-p[j])*w}
+ for(const j in o){let v=o[j];if(WINKEL.has(j))v-=TAU*Math.round((v-p[j])/TAU);p[j]+=(v-p[j])*w}}   // Winkel auf dem kurzen Weg mischen: keine Rueckwaerts-Drehung beim Ein- und Ausblenden
  if(m.lw>0&&q<0){p.hy+=1.5;p.lean+=Math.sin(tick*1.1)*.025;p.fa2+=Math.sin(tick*1.7)*.03}   // Aufladen: gespannt, leichtes Zittern
  if(F.ground===false&&!m.leap){p.fl1=1.1;p.fl2=.1;p.bl1=.4;p.bl2=-.6;p.hx=0;p.hy=Math.min(0,p.hy)}
  return p}
