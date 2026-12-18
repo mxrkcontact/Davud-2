@@ -126,7 +126,7 @@ const FX3=(()=>{
  A.proben=(T3,s,qq)=>{A.begin(T3,s,qq);netze();for(const t of A.TEIL)if(t.an!==sc){t.an=sc;t.netze(T,sc,q)}return[]};
  let MA=null,QA=null,VA=null,VB=null,EU=null,FA=null;
  A.end=()=>{if(!sc||!Wv)return;netze();if(!MA){MA=new T.Matrix4();QA=new T.Quaternion();VA=new T.Vector3();VB=new T.Vector3();EU=new T.Euler();FA=new T.Color()}
-  if(Wv.proj){ulti();MERK=MERK.filter(m=>tick>=m.tk&&tick-m.tk<60);for(const p of Wv.proj)if(!p.dead&&A.PROJ[p.t])A.gross(KLAR3.fremd(Wv.P[p.o]),()=>A.PROJ[p.t](p,A.merk(p),K3D.hAt(p.x,p.y),p.y*YS))}for(const t of A.TEIL){if(t.an!==sc){t.an=sc;t.netze(T,sc,q)}}const jt=bt(),n=lt<0||jt<lt?1:Math.min(4,jt-lt);A.dt=n;for(const t of A.TEIL)t.je&&t.je(n);lt=jt;
+  if(Wv.proj){ulti();MERK=MERK.filter(m=>tick>=m.tk&&tick-m.tk<60);for(const p of Wv.proj)if(!p.dead&&A.PROJ[p.t])A.gross(KLAR3.fremd(Wv.P[p.o]),()=>zwP(p))}for(const t of A.TEIL){if(t.an!==sc){t.an=sc;t.netze(T,sc,q)}}const jt=bt(),n=lt<0||jt<lt?1:Math.min(4,jt-lt);A.dt=n;for(const t of A.TEIL)t.je&&t.je(n);lt=jt;
   for(let i=0;i<n;i++){for(const b of bal){b.t++;b.x+=b.vx;b.y+=b.vy;b.z+=b.vz;b.vx*=b.d;b.vy*=.94;b.vz*=b.d}for(const b of spa){b.t++;b.vy-=.14;b.x+=b.vx;b.y+=b.vy;b.z+=b.vz;b.vx*=.95;b.vz*=.95}
    for(const b of BR){b.t++;b.vy-=.2;b.x+=b.vx;b.y+=b.vy;b.z+=b.vz;b.w+=b.d;const g=hg(b.x,b.z)+b.r*.5;if(b.y<g&&b.vy<0){b.y=g;b.vy*=-.35;b.vx*=.55;b.vz*=.55;b.d*=.5}}for(const b of bog)b.t++;for(const b of ste)b.t++;for(const b of dek)b.t++}
   for(const L of[bal,spa,BR,bog,ste,dek])for(let i=L.length-1;i>=0;i--)if(L[i].t>=L[i].l||L[i].m!==undefined&&jt-L[i].m>2)L.splice(i,1);
@@ -157,6 +157,9 @@ const FX3=(()=>{
     jetzt.length=0;H.count=K.count=i;H.visible=K.visible=i>0;if(i){H.instanceMatrix.needsUpdate=K.instanceMatrix.needsUpdate=H.instanceColor.needsUpdate=true}},
    weg(sc){if(H){sc.remove(H,K);g.dispose();gr.dispose();K.material.dispose();H.dispose();K.dispose();H=K=null}if(MG){MG.dispose();MG=null}jetzt.length=lang.length=0}};
   A.TEIL.push(t);return{zeig,lass,get lang(){return lang}}}
+ // In den Menues (Heldenwahl-Vorschau) wird zwischen zwei Spielschritten gemalt: fliegende Geschosse gleiten dann mit (SCHRITTF < 1 gibt es nur dort)
+ function zwP(p){const f=A.merk(p),u=typeof SCHRITTF==='number'?1-SCHRITTF:0,dx=u>0&&u<1?(p.vx||0)*u:0,dy=u>0&&u<1?(p.vy||0)*u:0;if(!dx&&!dy)return A.PROJ[p.t](p,f,K3D.hAt(p.x,p.y),p.y*YS);
+  const x=p.x,y=p.y;p.x-=dx;p.y-=dy;try{A.PROJ[p.t](p,f,K3D.hAt(p.x,p.y),p.y*YS)}finally{p.x=x;p.y=y}}
  A.W={get gr(){return GR},decke,modell,bt,ball,spane,brocken,bogen,stern,rn,kn,hg,ERDE,STEIN,YS,get q(){return q},get T(){return T}};
  A.info=()=>({bal:bal.length,spa:spa.length,bog:bog.length,ste:ste.length,b:bog.map(b=>[b.art,b.t,b.l,+b.a.toFixed(2),b.r1,Math.round(b.x),Math.round(b.y),Math.round(b.z),b.c])});
  return A})();
