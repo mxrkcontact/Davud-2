@@ -74,10 +74,10 @@ const HERO_ANIM=[
   r:[{lean:.25,hx:2.5,fa1:1.8,fa2:2.4,wa:2.2,ba1:-.6,ba2:.2,wbo:-2}]}},
 // 4 ULRIC - Speer und Schild
 {st:{lean:.1,fa1:.25,fa2:1.25,wa:1.72,ba1:.85,ba2:1.7,fl1:.45,fl2:.05,bl1:-.4,bl2:-.5},
- light:{ // gerader Speerstoss
-  w:[{lean:0,hx:-1.6,fa1:-.55,fa2:.75,wa:1.62,ba1:1,ba2:1.75}],
-  h:[{lean:.3,hx:4.5,fa1:1.4,fa2:1.55,wa:1.57,ba1:.5,ba2:1.5,fl1:.75,bl1:-.62,bl2:-.78},{lean:.33,hx:5,fa1:1.5,fa2:1.57,wa:1.57,ba1:.5,ba2:1.5,fl1:.77,bl1:-.64,bl2:-.8}],
-  r:[{lean:.2,hx:2,fa1:.6,fa2:1.3,wa:1.65}]},
+ light:{ // Speerstoss: Schild vor, Speer weit zurueckziehen, Ausfallschritt mit voller Streckung, kurz halten, Speer zurueckreissen
+  w:[[.4,{lean:.18,hy:1.2,fa1:-.2,fa2:1,wa:1.66,ba1:1.15,ba2:1.8}],[1,{lean:-.06,hx:-2,hy:.6,fa1:-.75,fa2:.7,wa:1.6,ba1:1.1,ba2:1.8,hd:-.05,fl1:.5,bl1:-.4}]],
+  h:[[.25,{lean:.36,hx:5,hy:1.2,fa1:1.48,fa2:1.57,wa:1.57,ba1:.45,ba2:1.5,fl1:.8,bl1:-.66,bl2:-.82,hd:.1}],[1,{lean:.38,hx:5.4,hy:1.3,fa1:1.52,fa2:1.58,wa:1.57,ba1:.45,ba2:1.5,fl1:.82,bl1:-.68,bl2:-.84,hd:.1}]],
+  r:[[.35,{lean:.22,hx:3,hy:.8,fa1:-.3,fa2:.9,wa:1.62,ba1:.8,ba2:1.7}],[.75,{lean:.08,hx:.8,fa1:.35,fa2:1.3,wa:1.72}]]},
  heavy:{ // Speer ueber die Schulter, tiefer Ausfallstoss von oben
   w:[[.5,{lean:-.05,hx:-1.5,fa1:1.6,fa2:2.4,wa:1.9}],[1,{lean:-.22,hx:-3,fa1:2.6,fa2:2.1,wa:1.28,ba1:1.2,ba2:1.6,hd:-.1,fl1:.3,bl1:-.3}]],
   h:[{lean:.42,hx:6,hy:1,fa1:1.9,fa2:1.35,wa:1.3,ba1:.4,ba2:1.3,fl1:1,fl2:.1,bl1:-.85,bl2:-1.05},{lean:.5,hx:7,hy:1.5,fa1:1.75,fa2:1.25,wa:1.22,ba1:.3,ba2:1.2,fl1:1.02,fl2:.1,bl1:-.9,bl2:-1.08}],
