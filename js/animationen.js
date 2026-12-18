@@ -68,10 +68,10 @@ const HERO_ANIM=[
   w:[{lean:.15,hx:-2,hy:2.5,fa1:-.3,fa2:1.2,wa:1.5,ba1:-.6,ba2:1,wbo:-.3}],
   h:[{lean:.45,hx:4,fa1:1.5,fa2:1.57,wa:1.57,ba1:.3,ba2:1.4,wbo:-.5,fl1:.9,bl1:-.75,bl2:-1}],
   r:[{lean:.35,hx:2,fa1:1,fa2:2,wa:1.3,ba1:0,ba2:1,wbo:-1.6}]},
- special:{ // Schattensprung: zusammenkauern, verschwinden, mit Kreuzschnitt wieder auftauchen
-  w:[[.45,{lean:.5,hy:4,fa1:1.2,fa2:2.7,wa:2.2,ba1:1,ba2:2.6,wbo:.4,fl1:1,fl2:-.4,bl1:-.3,bl2:-1.2,hd:.3}],[1,{lean:.55,hy:5,fa1:1.3,fa2:2.8,wa:2.4,ba1:1.1,ba2:2.7,wbo:.4,fl1:1.05,fl2:-.45,bl1:-.3,bl2:-1.25,hd:.35}]],
-  h:[{lean:.35,hy:0,hx:3.5,fa1:1.7,fa2:1.5,wa:1.3,ba1:1.5,ba2:1.75,wbo:-.4,fl1:.9,bl1:-.8,bl2:-1},{lean:.2,hy:-1,hx:4.5,fa1:2.5,fa2:2.9,wa:3.3,ba1:-.9,ba2:-.5,wbo:-1,fl1:.9,bl1:-.8,bl2:-1}],
-  r:[{lean:.25,hx:2.5,fa1:1.8,fa2:2.4,wa:2.2,ba1:-.6,ba2:.2,wbo:-2}]}},
+ special:{ // Schattensprung: tief zusammenkauern, verschwinden, aus der Luft mit gekreuzten Dolchen auftauchen, X-Schnitt auseinander, geduckt landen und die Dolche zurueckdrehen
+  w:[[.3,{lean:.42,hy:3,fa1:1.1,fa2:2.5,wa:1.8,ba1:.5,ba2:2,wbo:0,fl1:.95,fl2:-.3,bl1:-.4,bl2:-1.1,hd:.2}],[.7,{lean:.55,hy:5,fa1:1.3,fa2:2.8,wa:2.4,ba1:1.1,ba2:2.7,wbo:.4,fl1:1.05,fl2:-.45,bl1:-.3,bl2:-1.25,hd:.35}],[1,{lean:.58,hy:5.4,fa1:1.35,fa2:2.85,wa:2.45,ba1:1.15,ba2:2.75,wbo:.4,fl1:1.08,fl2:-.48,bl1:-.3,bl2:-1.28,hd:.38}]],
+  h:[[.2,{lean:.32,hy:-1.5,hx:3.5,fa1:2.4,fa2:2.6,wa:2.6,ba1:2.3,ba2:2.6,wbo:.2,fl1:.7,fl2:-.6,bl1:-.2,bl2:-.9}],[.55,{lean:.4,hy:0,hx:4.2,fa1:1.7,fa2:1.5,wa:1.3,ba1:1.5,ba2:1.75,wbo:-.4,fl1:.9,bl1:-.8,bl2:-1}],[1,{lean:.22,hy:-1,hx:4.6,fa1:2.5,fa2:2.9,wa:3.3,ba1:-.9,ba2:-.5,wbo:-1,fl1:.9,bl1:-.8,bl2:-1}]],
+  r:[[.35,{lean:.42,hy:2.6,hx:3.6,fa1:1.6,fa2:2.4,wa:2.4,ba1:-.7,ba2:.1,wbo:-1.6,fl1:.95,fl2:-.2,bl1:-.65,bl2:-1.05}],[.75,{lean:.32,hy:1.7,hx:1.2,fa1:1.1,fa2:2.2,wa:1.3,ba1:-.55,ba2:.6,wbo:-2.4}]]}},
 // 4 ULRIC - Speer und Schild
 {st:{lean:.1,fa1:.25,fa2:1.25,wa:1.72,ba1:.85,ba2:1.7,fl1:.45,fl2:.05,bl1:-.4,bl2:-.5},
  light:{ // Speerstoss: Schild vor, Speer weit zurueckziehen, Ausfallschritt mit voller Streckung, kurz halten, Speer zurueckreissen
@@ -82,10 +82,10 @@ const HERO_ANIM=[
   w:[[.5,{lean:-.05,hx:-1.5,fa1:1.6,fa2:2.4,wa:1.9}],[1,{lean:-.22,hx:-3,fa1:2.6,fa2:2.1,wa:1.28,ba1:1.2,ba2:1.6,hd:-.1,fl1:.3,bl1:-.3}]],
   h:[{lean:.42,hx:6,hy:1,fa1:1.9,fa2:1.35,wa:1.3,ba1:.4,ba2:1.3,fl1:1,fl2:.1,bl1:-.85,bl2:-1.05},{lean:.5,hx:7,hy:1.5,fa1:1.75,fa2:1.25,wa:1.22,ba1:.3,ba2:1.2,fl1:1.02,fl2:.1,bl1:-.9,bl2:-1.08}],
   r:[[.3,{lean:.42,hx:5.5,hy:1,fa1:1.6,fa2:1.3,wa:1.3,fl1:.9,bl1:-.75,bl2:-.95}],[.7,{lean:.18,hx:2,fa1:.7,fa2:1.3,wa:1.6}]]},
- special:{hd:2, // Frostspeer: Wurf aus der Hueftdrehung
-  w:[[.5,{lean:-.1,hx:-1.5,fa1:1.8,fa2:2.4,wa:1.8}],[1,{lean:-.32,hx:-3.5,fa1:2.95,fa2:2.25,wa:1.78,ba1:1.4,ba2:1.5,hd:-.15,fl1:.3,bl1:-.4}]],
-  h:[{lean:.45,hx:5,fa1:1.35,fa2:1,wa:1.25,ba1:-.3,ba2:.6,fl1:.9,bl1:-.75,bl2:-.95}],
-  r:[[.3,{lean:.52,hx:5.5,fa1:.7,fa2:.5,wa:1.15,ba1:-.5,ba2:.3,fl1:.9,bl1:-.75,bl2:-.95}],[.7,{lean:.2,hx:2,fa1:.3,fa2:1,wa:1.5}]]}},
+ special:{hd:2, // Frostspeer: Schildarm zielt auf den Gegner, weit zurueck in die Hueftdrehung, Wurf mit Peitschenarm, voll durchziehen, ausrollen
+  w:[[.35,{lean:.02,hy:.8,hx:-.8,fa1:1.2,fa2:1.9,wa:1.75,ba1:1.2,ba2:1.6}],[.7,{lean:-.2,hx:-2.6,hy:.4,fa1:2.4,fa2:2.4,wa:1.8,ba1:1.5,ba2:1.55,hd:-.08,fl1:.35,bl1:-.42}],[1,{lean:-.34,hx:-3.6,hy:.2,fa1:3,fa2:2.25,wa:1.78,ba1:1.55,ba2:1.57,hd:-.15,fl1:.3,bl1:-.4}]],
+  h:[[.25,{lean:.46,hx:5,hy:1,fa1:1.35,fa2:1,wa:1.25,ba1:-.3,ba2:.6,fl1:.9,bl1:-.75,bl2:-.95,hd:.1}],[1,{lean:.54,hx:5.6,hy:1.3,fa1:.6,fa2:.4,wa:1.1,ba1:-.5,ba2:.3,fl1:.92,bl1:-.77,bl2:-.97,hd:.12}]],
+  r:[[.35,{lean:.44,hx:4.8,hy:1,fa1:.4,fa2:.5,wa:1.15,ba1:-.3,ba2:.6,fl1:.85,bl1:-.72,bl2:-.92}],[.75,{lean:.16,hx:1.6,hy:.3,fa1:.25,fa2:1.05,wa:1.55,ba1:.6,ba2:1.5}]]}},
 // 5 MALACHAR - steht aufrecht, Sense wie ein Stab
 {st:{lean:.03,fa1:.45,fa2:1.75,wa:3.02,fl1:.2,fl2:.05,bl1:-.2,bl2:-.3,hd:.05},
  light:{ // Sensenhaken: Sense ruhig zurueckneigen, Oberkoerper dreht mit, kurzer harter Zug nach vorn, Klinge kurz stehen lassen, gelassen zurueckfuehren
