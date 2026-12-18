@@ -37,7 +37,7 @@
   (p,m,bd,F)=>{const k=NEU5.eigen(p,'a_kopf');if(k)return k.age>AA.FLUG+20&&dist(k,m)<bd-40?{x:k.x,y:k.y,fest:1}:null;return bd>50&&bd<F.r+10?m:null},   // Rimor: Kopf werfen, spaeter hinspringen
   (p,m,bd)=>bd<170&&!(p.invis>0)?m:null,                                                                 // Nell: Licht aus, wenn es eng wird
   (p,m,bd,F)=>vor(p,m,bd,F,40,.9),                                                                       // Tova: Ansturm
-  (p,m,bd,F)=>{const t=NEU5.eigen(p,'a_thron');if(t)return t.age>150&&dist(t,p)>90&&bd<70?m:null;return bd<F.k?m:null}];   // Eskaron: Thron stellen, spaeter heranholen
+  (p,m,bd,F)=>{const t=NEU5.eigen(p,'a_thron');if(t&&t.col===2||!t&&NEU5.fuss(p))return null;if(t)return t.age>150&&dist(t,p)>90&&bd<70?m:null;return bd<F.k?m:null}];   // Eskaron: Thron stellen, spaeter heranholen
  TB.hand=(p,o,A,m,bd,reach,lauf)=>{if(!m)return;merk(A,m);if(p.stun>0||p.luft||p.rush||p.dash>0||m.luft||m.inv>15||m.hm>>p.slot&1||isAtk(p)&&p.at<p.mv.s+p.mv.a)return;
   const lv=S(B.lv),fern=AH.fern(p.ci),n=p.amo??3;
   if(!(p.cd>0)&&m.isHero&&Z()<.045*lv){const F=AH.form(p,'special'),z=SP[p.ci](p,m,bd,F);if(z){richte(p,o,A,'special',z,z.fest);return}}

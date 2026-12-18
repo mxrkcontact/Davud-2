@@ -5,7 +5,7 @@
 // =====================================================================================
 const NEU5=(()=>{
  // ---------------------------------------------------------- TABELLEN: was jeder Held in den alten Tabellen braucht, nehmen die neuen vom verwandten Helden (CHARS[ci].basis)
- const GR={12:1.05,13:1.06,14:1.02,15:1.15,16:1.18};
+ const GR={12:1.05,13:1.12,14:1.02,15:1.15,16:1.18};
  for(let ci=12;ci<CHARS.length;ci++){const b=CHARS[ci].basis;GROESSE[ci]=GR[ci]||1;EVO[ci]=EVO[b].map(t=>t.map(e=>Object.assign({},e,{look:{}})));
   HERO_ANIM[ci]=HERO_ANIM[b];STANCE[ci]=STANCE[b];FINAL[ci]=FINAL[b];STATS[ci]=STATS[b];S2[ci]=S2[b];S2N[ci]=S2N[b];S2X[ci]=S2X[b];ERKL[ci]=Object.assign({},ERKL[b],{q:''})}
  // Nur im 3 gegen 3 und im SHOWDOWN in 3D waehlbar
@@ -52,7 +52,7 @@ const NEU5=(()=>{
  // Der Kopf sieht in die Buesche: Gegner im Umkreis sind fuer Rimors Team sichtbar
  const e0=arEnemies;arEnemies=function(){e0();const V=Wv;if(!an())return;for(const q of V.proj){if(q.t!=='a_kopf'||q.dead||q.age<FLUG)continue;const o=V.P[q.o];if(!o)continue;
    for(const m of V.P)if(m&&m.hm&&!arFriend(o,m)&&Math.hypot(m.x-q.x,(m.y-q.y)*YS)<70)for(const f of V.P)if(f&&(f===o||arFriend(o,f)))m.hm&=~(1<<f.slot)}};
- const ultiR=p=>{const F=W5(13).u,q=UQ(p);let n=0;for(const m of Wv.M)if(m.isHero&&lebt(m)&&kegel(p,m,F.r,F.w)&&!zu(p,m)){AU.hau(p,q,m,F.d,{kb:0,sx:p.x,sy:p.y,col:'#7affc8'});if(!m.down){m.stun=Math.max(m.stun||0,F.st);m.dash=0;m.rush=null;n++;stelle(p,'stein',m.x,m.y,14,{la:F.st})}}
+ const ultiR=p=>{const F=W5(13).u,q=UQ(p);let n=0;for(const m of Wv.M)if(m.isHero&&lebt(m)&&kegel(p,m,F.r,F.w)&&!zu(p,m)){AU.hau(p,q,m,F.d,{kb:1.8,sx:p.x,sy:p.y,col:'#7affc8'});if(!m.down){m.stun=Math.max(m.stun||0,F.st);m.dash=0;m.rush=null;n++;stelle(p,'stein',m.x,m.y,14,{la:F.st})}}
   stelle(p,'blick',p.x,p.y,F.r,{col:Math.round(p.aim*100)/100});ev({k:'shake',v:4});if(n)ev({k:'num',x:r1(p.x),y:r1(p.y-70),v:'ERSTARRT!',c:'#7affc8'})};
  UPD.a_blick=(q,o,k)=>{if(k>40)q.dead=true};
  UPD.a_stein=(q,o,k)=>{if(k>q.la)q.dead=true};
@@ -73,15 +73,33 @@ const NEU5=(()=>{
  UPD.a_bruell=(q,o,k)=>{if(k>36)q.dead=true};
 
  // ======================================================== 16 ESKARON: Koenigswort, Schattenthron, Kniet nieder
- A[16]=(p,F,w)=>{schuss(p,'welle',p.aim,F.r,F.v,F.b,w.d,{durch:1,o1:{mul:konter(p),kb:2.6,st:3}});ev({k:'sfx',s:'magic'})};
+ // Zu Fuss (Thron steht als Kanone, ist zerstoert oder kommt gerade zurueck): Zepterhieb statt Koenigswort
+ A[16]=(p,F,w)=>{if(fuss(p)){hieb(p,{r:64,w:.95},w.d*.85,{kb:3,st:3},'#d8a8ff');ev({k:'ring',x:r1(p.x),y:r1(p.y),r:46,c:'#d8a8ff'});ev({k:'sfx',s:'swing',w:9,x:r1(p.x),y:r1(p.y),h:0});return}schuss(p,'welle',p.aim,F.r,F.v,F.b,w.d,{durch:1,o1:{mul:konter(p),kb:2.6,st:3}});ev({k:'sfx',s:'magic'})};
  UPD.a_welle=(q,o)=>{flieg(q,o,'#b46aff')};
- // Erster Druck: ein Schattenthron bleibt stehen und schiesst auf Gegner in der Naehe, der Koenig laeuft schneller. Zweiter Druck: der Thron fliegt zum Koenig und trifft bei der Ankunft
- S[16]=(p,F)=>{const t=eigen(p,'a_thron');if(t){t.col=1;t.age=0;return}stelle(p,'thron',p.x,p.y,16,{la:F.la,d:F.d,k:F.k,sch:evo(p,0)?32:50});p.cd=Math.min(p.cd||0,40);ev({k:'puff',x:r1(p.x),y:r1(p.y-20),c:'#b46aff',n:16})};
+ // Eskaron sitzt am Anfang auf dem Thron. Erster Druck: der Thron bleibt als Kanone stehen (hat Leben, Gegner koennen ihn zerstoeren), Eskaron geht zu Fuss weiter.
+ // Zweiter Druck: er springt zurueck auf den Thron. Ist der Thron zerstoert, spielt er zu Fuss, bis der Thron nach WEG Bildern wiederkommt und zu ihm laeuft.
+ // a_thron col: <=0 steht (Betrag = Anteil Leben, fuer Gaeste), 2 laeuft zurueck zu Eskaron. a_thronweg: unsichtbare Uhr, solange der Thron zerstoert ist
+ const WEG=600,fuss=p=>!!p&&p.ci===16&&Wv.proj.some(q=>q.o===p.slot&&!q.dead&&(q.t==='a_thron'||q.t==='a_thronweg'));
+ Object.assign(MT,{a_thron:{n:'Thron',r:14,h:44,k:'a_thron',boss:true}});
+ S[16]=(p,F)=>{const t=eigen(p,'a_thron');
+  if(t&&t.col!==2){const x=t.x,y=t.y;sprung(p,x,y,22,40,q=>{const u=eigen(p,'a_thron');if(u&&u.col!==2){u.dead=true;alle(q,50,m=>tr(p,m,F.d,{kb:5,ur:'s1',sx:q.x,sy:q.y}));wumm(q,50,'#b46aff',5);ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#b46aff',n:18})}});ruhe(p,.5);return}
+  if(fuss(p)){ev({k:'num',x:r1(p.x),y:r1(p.y-70),v:'DER THRON KOMMT',c:'#d8a8ff'});p.cd=Math.max(p.cd||0,30);return}
+  const hp=Math.round(p.maxhp*.5);stelle(p,'thron',p.x,p.y,16,{d:F.d,k:F.k,sch:evo(p,0)?32:50,hp,maxhp:hp,col:-1,flash:0});p.cd=Math.min(p.cd||0,40);ev({k:'puff',x:r1(p.x),y:r1(p.y-20),c:'#b46aff',n:16})};
  UPD.a_thron=(q,o,k)=>{if(o.down){aus(q,'#b46aff');return}
-  if(q.col===1){const dx=o.x-q.x,dy=(o.y-q.y)*YS,L=Math.hypot(dx,dy);if(L<14||k>90){q.x=o.x;q.y=o.y;q.dead=true;alle(q,50,m=>tr(o,m,q.d,{kb:5,ur:'s1',sx:q.x,sy:q.y}));wumm(q,50,'#b46aff',5);return}q.vx=dx/L*6;q.vy=dy/L*6/YS;q.x+=q.vx;q.y+=q.vy;return}
-  if(k>q.la){aus(q,'#b46aff');ruhe(o,.5);return}
+  if(q.col===2){const dx=o.x-q.x,dy=(o.y-q.y)*YS,L=Math.hypot(dx,dy);   // laeuft zu Eskaron und setzt ihn wieder auf
+   if(L<14||k>900){q.dead=true;ev({k:'ring',x:r1(o.x),y:r1(o.y),r:40,c:'#d8a8ff'});ev({k:'puff',x:r1(o.x),y:r1(o.y-20),c:'#b46aff',n:20});ev({k:'num',x:r1(o.x),y:r1(o.y-80),v:'AUF DEN THRON!',c:'#d8a8ff'});ev({k:'sfx',s:'magic'});return}
+   const v=Math.min(4.2,L);q.vx=dx/L*v;q.vy=dy/L*v/YS;q.x+=q.vx;q.y+=q.vy;return}
+  if(q.hp<=0){q.dead=true;stelle(o,'thronweg',o.x,o.y,0,{la:evo(o,1)?WEG*.7:WEG});wumm(q,40,'#b46aff',4);ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#2a1240',n:30});ev({k:'shake',v:4});ev({k:'num',x:r1(q.x),y:r1(q.y-70),v:'THRON ZERSTOERT!',c:'#ff8a9a'});ev({k:'sfx',s:'heavy',x:r1(q.x),y:r1(q.y)});return}
+  q.col=-Math.max(.01,Math.round(q.hp/q.maxhp*100)/100);if(q.flash>0)q.flash--;
   if(k%q.sch===q.sch-1){let b=null,bd=q.k;for(const m of Wv.M)if(m.isHero&&lebt(m)&&!(m.invis>0)){const d=dist(q,m);if(d<bd){bd=d;b=m}}
    if(b){const a=Math.atan2((b.y-q.y)*YS,b.x-q.x),v=4.4;stelle(o,'thronschuss',q.x+Math.cos(a)*10,q.y+Math.sin(a)*8,6,{vx:Math.cos(a)*v,vy:Math.sin(a)*v/YS,n:Math.round(q.k/v),d:q.d/2,k3:1,gerade:1,o1:{kb:1.5,ur:'s1'}});ev({k:'sfx',s:'magic'})}}};
+ // Der zerstoerte Thron kommt nach einer Weile wieder: von der eigenen Basis (im Showdown aus einiger Entfernung) laeuft er zu Eskaron
+ UPD.a_thronweg=(q,o,k)=>{if(o.down){q.dead=true;return}q.x=o.x;q.y=o.y;if(k<q.la)return;q.dead=true;
+  let x,y;const B=Wv.am!=='ffa'&&arBs(o.team);if(B&&Math.hypot(B.x-o.x,(B.y-o.y)*YS)>80){x=B.x;y=B.y}else{const a=o.aim+Math.PI;x=o.x+Math.cos(a)*200;y=o.y+Math.sin(a)*200/YS}
+  const s=arSz();x=clamp(x,20,s.w-20);y=clamp(y,20,s.h-20);stelle(o,'thron',x,y,16,{col:2,hp:1,maxhp:1});ev({k:'puff',x:r1(x),y:r1(y-20),c:'#b46aff',n:20});ev({k:'num',x:r1(o.x),y:r1(o.y-70),v:'DER THRON KOMMT!',c:'#d8a8ff'})};
+ // Gegner koennen den stehenden Thron treffen wie einen Begleiter
+ {const e1=arEnemies;arEnemies=function(){e1();const V=Wv;if(!an()||!V.en)return;for(const q of V.proj){if(q.t!=='a_thron'||q.dead||q.col===2||!(q.hp>0))continue;const o=V.P[q.o];if(!o)continue;
+   V.P.forEach((m,i)=>{if(m&&m!==o&&!arFriend(o,m)&&V.en[i])V.en[i].push(q)})}}}
  UPD.a_thronschuss=(q,o)=>{flieg(q,o,'#d8a8ff')};
  const ultiE=p=>{const F=W5(16).u,a=punkt(p);sprung(p,a.x,a.y,40,64,o=>{const q=UQ(o);let n=0;for(const m of Wv.M)if(m.isHero&&lebt(m)&&dist(o,m)<F.k+MT[m.t].r){AU.hau(o,q,m,F.d,{kb:0,sx:o.x,sy:o.y,col:'#b46aff'});if(!m.down){m.stun=Math.max(m.stun||0,F.st);m.dash=0;m.rush=null;n++;stelle(o,'krone',m.x,m.y,10,{la:F.st})}}
    stelle(o,'knie',o.x,o.y,F.k,{});ev({k:'shake',v:8});ev({k:'sfx',s:'heavy',x:r1(o.x),y:r1(o.y)});if(n)ev({k:'num',x:r1(o.x),y:r1(o.y-80),v:'KNIET NIEDER!',c:'#d8a8ff'})})};
@@ -99,12 +117,19 @@ const NEU5=(()=>{
  function zwang(p,inp){if(p.dunkel>0)p.dunkel--;if(p.riese>0)p.riese--;
   if(p.angst>0){p.angst--;if(p.down)p.angst=0;else{const a=Math.atan2(p.y-p.angY,p.x-p.angX);if(!p.bot)bufW(p,inp);if(p.buf)p.buf=null;if(p.angst%14===0)ev({k:'num',x:r1(p.x),y:r1(p.y-58),v:'!',c:'#ffd890'});return{ax:Math.cos(a),ay:Math.sin(a)}}}
   return inp}
- const tempo=p=>p.riese>0?.6:p.ci===16&&eigen(p,'a_thron')?1.3:1;
+ const tempo=p=>p.riese>0?.6:fuss(p)?1.3:1;
  function lauf(p,inp,f){if(!an()||p.down||p.gone)return f(p,inp);const q=tempo(p),st=p.st;if(q===1)return f(p,zwang(p,inp));const a=st.spd,b=st.spd=a*q;try{return f(p,zwang(p,inp))}finally{st.spd=st.spd===b?a:st.spd/q}}
  const h0=H3.hero;H3.hero=function(p,inp){return lauf(p,inp,h0)};
  const w0=updWP;updWP=function(p,inp){if(an()&&Wv.v3)return w0(p,inp);return lauf(p,inp,w0)};
  const k0=arKO;arKO=function(v,k){if(v){v.angst=v.riese=v.dunkel=0}k0(v,k)};
 
+ // ======================================================== MALACHARS KNECHTE: in der Arena haben sie Leben (weniger als ein Held), Gegner koennen sie treffen und toeten
+ Object.assign(MT,{knecht:{n:'Knecht',r:8,h:30,k:'knecht'}});
+ {const s5=S[5];S[5]=function(p,...r){const n=Wv.al.length,e=s5.call(this,p,...r);if(an())for(const a of Wv.al.slice(n)){if(a.o!==p.slot||a.isComp)continue;
+   const hp=Math.round(p.maxhp*(a.kind==='giant'?.6:a.kind==='knight'?.45:.3));Object.assign(a,{knecht:1,t:'knecht',hp,maxhp:hp,flash:0,id:a.id??++Wv.mid})}return e}}
+ {const e2=arEnemies;arEnemies=function(){e2();const V=Wv;if(!an()||!V.en)return;for(const a of V.al){if(a.flash>0)a.flash--;if(!a.knecht||a.act==='die'||a.act==='rise'||!(a.hp>0))continue;const o=V.P[a.o];if(!o)continue;
+   V.P.forEach((m,i)=>{if(m&&m!==o&&!arFriend(o,m)&&V.en[i])V.en[i].push(a)})}}}
+ {const h0=hitArena;hitArena=function(p,m,...r){const d=h0(p,m,...r);if(m&&m.knecht&&m.hp<=0&&m.act!=='die'){m.act='die';m.at=0;m.life=0;ev({k:'puff',x:r1(m.x),y:r1(m.y-10),c:'#3ddc84',n:14});ev({k:'sfx',s:'block'})}return d}}
  // ======================================================== ZEICHNEN (2D-Bild, in 3D als Tafel)
  const ERDE=['#7a5434','#a8804e','#5a3a20'];
  const klumpen=(c,r)=>{circ(c,0,0,r+1.4,OUT);circ(c,0,0,r,ERDE[0]);circ(c,-r*.3,-r*.3,r*.42,ERDE[1])};
@@ -137,9 +162,14 @@ const NEU5=(()=>{
  BILD.a_welle={B:0,H:[30,30,40,8],h:q=>{hdGlow(q.x,q.y-16,22,'180,106,255',.5,1);drehe(q,16,c=>{c.strokeStyle=OUT;c.lineWidth=6;c.beginPath();c.arc(-6,0,q.r,-.9,.9);c.stroke();c.strokeStyle='#b46aff';c.lineWidth=3.6;c.stroke();c.strokeStyle='#f0e0ff';c.lineWidth=1.4;c.stroke()})}};
  function thronB(x,y,f,gl){ctx.save();ctx.globalAlpha=f;hdGlow(x,y-24,30,'180,106,255',.4*f,1.2);poly(ctx,[{x:x-12,y:y},{x:x-13,y:y-50},{x:x-7,y:y-58},{x:x,y:y-54},{x:x+7,y:y-58},{x:x+13,y:y-50},{x:x+12,y:y}],OUT);
   poly(ctx,[{x:x-10,y:y-1},{x:x-11,y:y-48},{x:x-6,y:y-55},{x,y:y-51},{x:x+6,y:y-55},{x:x+11,y:y-48},{x:x+10,y:y-1}],'#3a2a50');rc(ctx,x,y-18,28,8,OUT);rc(ctx,x,y-18,26,6,'#5a3a7a');circ(ctx,x,y-40,3.4,gl);ctx.restore()}
- BILD.a_thron={B:20,H:[22,22,70,8],b:q=>oval(q.x,q.y,q.col===1?10:W5(16).s.k,null,feind(q)?'#ff4050':'#b46aff',q.col===1?.4:.22,1),h:(q,k)=>thronB(q.x,q.y-(q.col===1?Math.sin(Math.min(1,k/20)*Math.PI)*20:0),.85,'#e8d8ff')};
+ // Thron am Boden: Kreis der Reichweite und ein Ring, der sein Leben zeigt (col traegt den Anteil, damit auch Gaeste ihn sehen)
+ BILD.a_thron={B:24,H:[22,22,70,8],b:q=>{if(q.col===2){oval(q.x,q.y,10,null,'#b46aff',.4,1);return}const fe=feind(q),f=clamp(-q.col||1,0,1);oval(q.x,q.y,W5(16).s.k,null,fe?'#ff4050':'#b46aff',.22,1);
+  ctx.save();ctx.translate(q.x,q.y);ctx.scale(1,1/YS);ctx.lineCap='round';ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,21,0,TAU);ctx.stroke();
+   ctx.strokeStyle=fe?'#ff5060':f<.35?'#ff9a6a':'#d8a8ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,21,-Math.PI/2,-Math.PI/2+TAU*f);ctx.stroke();ctx.restore()},
+  h:(q,k)=>thronB(q.x,q.y-(q.col===2?Math.abs(Math.sin(k*.35))*5:0),.85,'#e8d8ff')};
+ BILD.a_thronweg={B:0,H:0,b:()=>{}};
  BILD.a_thronschuss={B:0,H:[12,12,30,6],h:q=>{hdGlow(q.x,q.y-20,10,'216,168,255',.6,1);circ(ctx,q.x,q.y-20,3.6,OUT);circ(ctx,q.x,q.y-20,2.6,'#d8a8ff')}};
  const kronchen=(x,y,c)=>{poly(ctx,[{x:x-7,y},{x:x-8,y:y-8},{x:x-4,y:y-4},{x,y:y-10},{x:x+4,y:y-4},{x:x+8,y:y-8},{x:x+7,y}],OUT);poly(ctx,[{x:x-6,y:y-1},{x:x-6.6,y:y-6},{x:x-3.6,y:y-3},{x,y:y-8},{x:x+3.6,y:y-3},{x:x+6.6,y:y-6},{x:x+6,y:y-1}],c)};
  BILD.a_krone={B:0,H:[14,14,80,4],h:(q,k)=>{const f=Math.min(1,k/6,(W5(16).u.st-k)/10);if(f<=0)return;ctx.save();ctx.globalAlpha=clamp(f,0,1)*.85;hdGlow(q.x,q.y-66,12,'180,106,255',.5,1);kronchen(q.x,q.y-60+Math.sin(k*.15)*2,'#d8a8ff');ctx.restore()}};
  BILD.a_knie={B:q=>q.r+6,H:0,b:(q,k)=>{const u=k/40;oval(q.x,q.y,q.r*(.4+.6*Math.min(1,u*3)),'#2a1240','#d8a8ff',.5*(1-u),3)}};
- return{eigen,kegel,frei}})();
+ return{eigen,kegel,frei,fuss}})();

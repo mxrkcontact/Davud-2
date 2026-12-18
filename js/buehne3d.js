@@ -133,7 +133,7 @@ const B3D=(()=>{
  const KB=new Map();
  function knechte(s){const L=s.V.al,N=H3D.knechte(L),d=s.k3||(s.k3=new Set());d.clear();L.forEach((a,i)=>{const k=N[i];if(!k)return;let z=null,b=1e9;for(const q of s.puppen){const e=Math.hypot(q.x-a.x,(q.y-a.y)*YS);if(e<b){b=e;z=q}}
   const w=z&&b>1?Math.atan2((z.y-a.y)*YS,z.x-a.x):a.f>0?0:Math.PI,w0=k.neu||!KB.has(k.n)?w:KB.get(k.n),n=w0+Math.atan2(Math.sin(w-w0),Math.cos(w-w0))*.2;KB.set(k.n,n);if(H3D.ally(a,k.n,a.x,0,a.y*YS,n))d.add(a)})}
- function kaempfer(h,s){const p=s.held,t=H3D.hero(p,p.x,(h.y||0)+(p.lh||0),p.y*YS,VORSCHAU.blick(s),h.al??1,h.ring||null);if(p.act==='idle'&&t){OBEN.set(h.id,t);const e=HM.get(h.id);if(e&&e.ci===h.ci){e.top=t;e.tk=tick}}}
+ function kaempfer(h,s){const p=s.held,t=H3D.hero(p,p.x,(h.y||0)+(p.lh||0),p.y*YS,VORSCHAU.blick(s),(h.al??1)*(p.invis>0?.3:1),h.ring||null);if(p.act==='idle'&&t){OBEN.set(h.id,t);const e=HM.get(h.id);if(e&&e.ci===h.ci){e.top=t;e.tk=tick}}}
  function puppen(s,tF=tick){const L=s?s.puppen:[];if(PU[0]!==puppe){PU.length=0;PU.push(puppe)}while(PU.length<L.length){const c=puppe.clone();grp.add(c);PU.push(c)}
   PU.forEach((m,i)=>{const q=L[i];m.visible=!!q;if(!q)return;const x=q.x-VORSCHAU.X0,z=(q.y-VORSCHAU.Y0)*YS,u=Math.max(0,tF-(q.vsT??-99));m.position.set(x,0,z);m.rotation.set(u<40?Math.sin(u*.55)*-.3*Math.exp(-u*.09):0,Math.PI*1.5-Math.atan2(z,x),0)})}
 

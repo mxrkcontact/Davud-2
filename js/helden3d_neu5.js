@@ -34,7 +34,7 @@ const BKN=(()=>{
  // Standhaltung nur fuers Auswahlbild: Felder der Pose ersetzen (R, L, W, E, H ...)
  function haltung(ci,P){const b0=H3N.BEW[ci],O=W.OFS;H3N.BEW[ci]=(a,p,S,w)=>{let Z=b0(a,p,S,w);if(a==='steh'){Z=Z.slice();for(const k in P)P[k].forEach((v,i)=>Z[O[k]+i]=v)}return Z}}
  return{g,hei,S2,huefte,rumpf,arme,beine,gesicht,haltung}})();
- const weg=()=>true;
+ const weg=()=>true,BAU={};   // BAU: Bauplaene fuer Effekte (effekte3d_neu5.js): Rimors Kopf, Nells Monster, Eskarons Thronkanone
  // ======================================================== 12 GRETJE: Vogelscheuche mit Schaufel und Kraehe
 (()=>{
  const CI=12,W=H3N.W,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,GND,Q,rot,orte,farb,dreh,kug,rohr,umhang,mix}=W;
@@ -85,19 +85,20 @@ const BKN=(()=>{
 (()=>{
  const W=H3N.W,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,GND,Q,rot,orte,farb,dreh,kug,rohr,umhang,mix}=W;
  const {g,hei,S2,huefte,rumpf,arme,beine,gesicht}=BKN,{kappe,band,fleck,ov,zacke}=WB,weg=()=>true,TAU=6.28318;
+ const RK=W.ZUS+2,SBK=W.ZUS+3;   // eigene Knochen: Rimors Kopf an der Kette, Nells Schatten
  const ringX=(p,r,d,c,n=10)=>{for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU;rohr([[p[0],p[1]+Math.cos(a)*r,p[2]+Math.sin(a)*r],[p[0],p[1]+Math.cos(b)*r,p[2]+Math.sin(b)*r]],d,c,4)}};
  const ringZ=(p,r,d,c,n=10)=>{for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU;rohr([[p[0]+Math.sin(a)*r,p[1]+Math.cos(a)*r,p[2]],[p[0]+Math.sin(b)*r,p[1]+Math.cos(b)*r,p[2]]],d,c,4)}};
  // ======================================================== RIMOR
  const RI=13,RM={zier:false,kk:.9,bl:1.12,hh:12.8,ta:3,ha:11.4,kh:17,sh:[9.4,9.6],bm:5.8,oa:7.2,ua:7.4,hw:4,os:6,us:6.3,kn:2.6,ro:5.6,kl:1,tuch:{x:-5.2,y:10.6,b:7.4,w:1.1,l:6.6,d:6.2}};
- function kettenkopf(haut,bart,auge,o={}){const eisen=o.eisen||'#4a4e5a',C=[3.6,-8.6,8.8],r=4;
-  const A=[1.6,1.6,6.4],B=[C[0],C[1]+r+.4,C[2]];g(HIP,.9);for(let i=0;i<=5;i++){const t=i/5,p=[mix(A[0],B[0],t),mix(A[1],B[1],t),mix(A[2],B[2],t)];(i%2?ringX:ringZ)(p,.85,.26,eisen,8)}
-  if(o.kaefig){g(HIP,.9);for(let i=0;i<7;i++){const a=i/7*TAU;rohr([[C[0]+Math.cos(a)*3.4,C[1]+4.6,C[2]+Math.sin(a)*3.4],[C[0]+Math.cos(a)*4.6,C[1],C[2]+Math.sin(a)*4.6],[C[0]+Math.cos(a)*3.6,C[1]-4.8,C[2]+Math.sin(a)*3.6]],.3,eisen,4)}dreh([[C[1]+4.4,3.8,3.8,C[0],C[2]],[C[1]+5.2,2,2,C[0],C[2]]],{c:eisen,n:10});dreh([[C[1]-5.2,4,4,C[0],C[2]],[C[1]-4.6,4,4,C[0],C[2]]],{c:eisen,n:10});g(HIP,2);for(let i=0;i<5;i++){const a=i*1.3;kug(C[0]+Math.cos(a)*4.6,C[1]-3+i*1.4,C[2]+Math.sin(a)*4.6,.3,.3,.3,hei(o.schein,1.5),{n:4,m:3})}}
-  g(HIP,0);kug(C[0],C[1],C[2],r,r*1.05,r*.95,haut,{n:16,m:10});kug(C[0]+r*.94,C[1]-.3,C[2],.6,.85,.55,farb(Q.col(haut),.88),{n:6,m:3});for(const s of S2)kug(C[0]+r*.6,C[1]-.4,C[2]+s*2.2,1.2,.9,.9,farb(Q.col(haut),.94),{n:6,m:3});
+ function kettenkopf(haut,bart,auge,o={}){const eisen=o.eisen||'#4a4e5a',C=o.C||[3.6,-8.6,8.8],r=4,KB=o.bone??HIP;
+  const A=[1.6,1.6,6.4],B=[C[0],C[1]+r+.4,C[2]];g(KB,.9);if(o.kette!==false)for(let i=0;i<=5;i++){const t=i/5,p=[mix(A[0],B[0],t),mix(A[1],B[1],t),mix(A[2],B[2],t)];(i%2?ringX:ringZ)(p,.85,.26,eisen,8)}
+  if(o.kaefig){g(KB,.9);for(let i=0;i<7;i++){const a=i/7*TAU;rohr([[C[0]+Math.cos(a)*3.4,C[1]+4.6,C[2]+Math.sin(a)*3.4],[C[0]+Math.cos(a)*4.6,C[1],C[2]+Math.sin(a)*4.6],[C[0]+Math.cos(a)*3.6,C[1]-4.8,C[2]+Math.sin(a)*3.6]],.3,eisen,4)}dreh([[C[1]+4.4,3.8,3.8,C[0],C[2]],[C[1]+5.2,2,2,C[0],C[2]]],{c:eisen,n:10});dreh([[C[1]-5.2,4,4,C[0],C[2]],[C[1]-4.6,4,4,C[0],C[2]]],{c:eisen,n:10});g(KB,2);for(let i=0;i<5;i++){const a=i*1.3;kug(C[0]+Math.cos(a)*4.6,C[1]-3+i*1.4,C[2]+Math.sin(a)*4.6,.3,.3,.3,hei(o.schein,1.5),{n:4,m:3})}}
+  g(KB,0);kug(C[0],C[1],C[2],r,r*1.05,r*.95,haut,{n:16,m:10});kug(C[0]+r*.94,C[1]-.3,C[2],.6,.85,.55,farb(Q.col(haut),.88),{n:6,m:3});for(const s of S2)kug(C[0]+r*.6,C[1]-.4,C[2]+s*2.2,1.2,.9,.9,farb(Q.col(haut),.94),{n:6,m:3});
   kug(C[0]-.6,C[1]+1.3,C[2],r*1.02,r*.82,r,o.haar||bart,{n:14,m:8,sh:[.6,1.1]});for(let i=0;i<5;i++)zacke([C[0]-1,C[1]+2,C[2]+(i-2)*1.4],[C[0]-2.6,C[1]+1,C[2]+(i-2)*1.6],[C[0]-3.6,C[1]-2.6,C[2]+(i-2)*1.7],.8,o.haar||bart,4);
-  for(const s of S2){g(HIP,0);kug(C[0]+r*.78,C[1]+.6,C[2]+s*1.35,.6,.8,.75,'#120c14',{n:6,m:3});g(HIP,2);kug(C[0]+r*.86,C[1]+.6,C[2]+s*1.35,.35,.5,.45,hei(auge,1.7),{n:6,m:3});g(HIP,0);rohr([[C[0]+r*.92,C[1]+1.6,C[2]+s*.4],[C[0]+r*.84,C[1]+2.1,C[2]+s*1.4],[C[0]+r*.7,C[1]+1.9,C[2]+s*2.4]],[.42,.38,.15],o.braue||bart,4);
+  for(const s of S2){g(KB,0);kug(C[0]+r*.78,C[1]+.6,C[2]+s*1.35,.6,.8,.75,'#120c14',{n:6,m:3});g(KB,2);kug(C[0]+r*.86,C[1]+.6,C[2]+s*1.35,.35,.5,.45,hei(auge,1.7),{n:6,m:3});g(KB,0);rohr([[C[0]+r*.92,C[1]+1.6,C[2]+s*.4],[C[0]+r*.84,C[1]+2.1,C[2]+s*1.4],[C[0]+r*.7,C[1]+1.9,C[2]+s*2.4]],[.42,.38,.15],o.braue||bart,4);
    rohr([[C[0]+r*.97,C[1]-1.1,C[2]+s*.2],[C[0]+r*.95,C[1]-1.4,C[2]+s*1.4],[C[0]+r*.8,C[1]-2.4,C[2]+s*2.4]],[.45,.38,.08],bart,4)}
-  g(HIP,0);for(let i=0;i<9;i++){const z=(i-4)*.62,l=7-Math.abs(i-4)*.9;rohr([[C[0]+r*.72,C[1]-1.4,C[2]+z],[C[0]+r*.98,C[1]-3.4,C[2]+z*1.1],[C[0]+r*.72,C[1]-1.6-l,C[2]+z*1.2]],[.8,.7,.05],i%2?bart:farb(Q.col(bart),.84),5)}
-  if(o.frost){g(HIP,1);for(let i=0;i<7;i++){const a=-1.4+i*.47;rohr([[C[0]-.6+Math.cos(a)*3,C[1]+3.2,C[2]+Math.sin(a)*3.2],[C[0]-.6+Math.cos(a)*3.6,C[1]+5.4+(i%2)*1.2,C[2]+Math.sin(a)*3.8]],[.5,.03],o.frost,4)}}}
+  g(KB,0);for(let i=0;i<9;i++){const z=(i-4)*.62,l=7-Math.abs(i-4)*.9;rohr([[C[0]+r*.72,C[1]-1.4,C[2]+z],[C[0]+r*.98,C[1]-3.4,C[2]+z*1.1],[C[0]+r*.72,C[1]-1.6-l,C[2]+z*1.2]],[.8,.7,.05],i%2?bart:farb(Q.col(bart),.84),5)}
+  if(o.frost){g(KB,1);for(let i=0;i<7;i++){const a=-1.4+i*.47;rohr([[C[0]-.6+Math.cos(a)*3,C[1]+3.2,C[2]+Math.sin(a)*3.2],[C[0]-.6+Math.cos(a)*3.6,C[1]+5.4+(i%2)*1.2,C[2]+Math.sin(a)*3.8]],[.5,.03],o.frost,4)}}}
  function seelenfeuer(c,c2,krone){g(HD,.9);dreh([[-.6,4.4],[1.4,4.9],[2.4,4.3]],{c:krone.eisen,n:14,auf:1});g(HD,1);for(let i=0;i<8;i++){const a=i/8*TAU;kug(Math.cos(a)*4.7,.4,Math.sin(a)*4.7,.45,.45,.45,krone.rand,{n:5,m:3})}
   g(HD,2);dreh([[0,3.6],[2,3.8],[4.4,2.8],[6.6,1.6],[8.4,.6],[9.4,.03]],{c:hei(c,1.5),n:12});dreh([[1.6,2],[3.8,1.8],[5.6,.8],[6.6,.03]],{c:hei(c2,1.8),n:10});for(let i=0;i<5;i++){const a=i*1.26+.3;dreh([[3,.9,.9,Math.cos(a)*2.4,Math.sin(a)*2.4],[5,.7,.7,Math.cos(a)*2.8,Math.sin(a)*2.8],[7.4,.03,.03,Math.cos(a)*2.6,Math.sin(a)*2.6]],{c:hei(c,1.5),n:6})}}
  function krone(c,c2,y=11.4,o={}){g(HD,o.gl??1);dreh([[y-1,4.1,3.9],[y+1,4.4,4.2]],{c,n:16,auf:1});for(let i=0;i<8;i++){const a=i/8*TAU;g(HD,o.gl??1);rohr([[Math.cos(a)*4.2,y+.6,Math.sin(a)*4],[Math.cos(a)*4.4,y+(i%2?3.2:4.8),Math.sin(a)*4.2]],[.9,.05],c,5);if(!(i%2))kug(Math.cos(a)*4.45,y+5,Math.sin(a)*4.25,.5,.5,.5,c,{n:5,m:3});if(c2&&!(i%2)){g(HD,2);kug(Math.cos(a)*4.4,y,Math.sin(a)*4.2,.6,.6,.5,c2,{n:6,m:3})}}
@@ -119,7 +120,7 @@ const BKN=(()=>{
   for(const b of[FAR,UAL]){g(b,.9);for(let i=0;i<5;i++)(i%2?ringX:ringZ)([3.2,1+i*1.3,0],.7,.2,'#8aa098',8)}g(FAR,.9);rohr([[2.6,5,2.6],[1,1.4,5],[-1,-2.6,6]],.2,'#8aa098',4);
   seelenfeuer('#5affb0','#e0fff0',{eisen:'#3c4a48',rand:rand});krone(hei(geist,1.4),null,11.4,{gl:2,funke:geist});
   g(CH,2);for(let i=0;i<8;i++){const a=i*1.7;kug(Math.cos(a)*9-2,4+i*2,Math.sin(a)*8,.35,.35,.35,hei(geist,1.4),{n:4,m:3})}
-  kettenkopf('#9ab8ac','#5a7a70',geist,{kaefig:1,eisen:'#2e3634',haar:'#3a4a46',schein:'#7affc8'});umhang('#2a3a38','#142220','#5affb0')}});
+  kettenkopf('#9ab8ac','#5a7a70',geist,{kaefig:1,eisen:'#2e3634',haar:'#3a4a46',schein:'#7affc8',bone:RK});umhang('#2a3a38','#142220','#5affb0')}});
  // ======================================================== NELL
  const NI=14,NM={zier:false,kk:1,bl:.82,hh:8.6,ta:1.6,ha:6.4,kh:12,sh:[5.2,3.7],bm:3,oa:3.8,ua:4,hw:1.8,os:3.8,us:4,kn:1.4,ro:3,kl:6,griff:-1};
  const NE={x:.3,y:4.8,z:0,rx:4.3,ry:4.6,rz:4.1};
@@ -131,20 +132,45 @@ const BKN=(()=>{
   g(HD,0);for(const s of S2)kug(3.6,3.4,s*2.4,.8,.5,.8,'#f2a0a0',{n:6,m:3});if(o.sommer){for(const[y,z]of[[3.9,1.5],[3.6,2],[4,2.6],[3.9,-1.5],[3.6,-2],[4,-2.6]])kug(4.2,y,z,.15,.15,.15,o.sommer,{n:4,m:3})}}
  function kerze(o={}){orte([0,-6.4,0],[[1,0,0],[0,1,0],[0,0,1]],()=>{g(WPN,.8);dreh([[-.4,.3],[.3,.35],[.6,1.5,1.5],[.9,1.6,1.6],[1.05,1.2,1.2]],{c:o.halter||'#c9a04a',n:10});rohr([[1.3,.8,0],[1.9,1.4,0],[1.5,2,0]],.2,o.halter||'#c9a04a',4);g(WPN,0);dreh([[1,.55],[3,.5],[3.3,.4]],{c:o.wachs||'#f2ead8',n:8});kug(.45,2.2,0,.25,.5,.25,o.wachs||'#f2ead8',{n:4,m:3});g(WPN,2);dreh([[3.3,.2],[3.9,.5],[4.6,.32],[5.4,.03]],{c:hei(o.flamme||'#ffcf5a',1.6),n:7})})}
  // Schatten: grosse Gestalt hinter ihr mit Kopf, Schultern, langen Armen
- function schatten(c,auge,o={}){const x0=o.x0??-9;g(HIP,0);dreh([[-7.2,12,10,x0],[-3,12.5,10.5,x0-.5],[8,12,10,x0-1],[20,11,9.4,x0-.6],[30,8.6,8,x0],[37,4.8,4.8,x0+.4],[39.6,.4,.4,x0+.6]],{c,n:18,e:.95,sh:[.6,1.25]});
-  if(o.kopf!==false){g(HIP,0);kug(x0+1,31,0,7.6,7.4,8,c,{n:14,m:8});for(const s of S2)kug(x0-1,21,s*9.6,5.4,5,5.4,c,{n:10,m:6})}
-  for(let i=0;i<11;i++){const a=i/11*TAU;g(HIP,0);rohr([[x0+Math.cos(a)*10,-7,Math.sin(a)*9],[x0+Math.cos(a)*14,-7.2,Math.sin(a)*13],[x0+Math.cos(a)*17,-7.3,Math.sin(a)*16]],[2,1.2,.1],c,5)}
-  g(HIP,0);for(let i=0;i<8;i++){const a=2.2+i*.6,y=8+i*3;zacke([x0+Math.cos(a)*9,y,Math.sin(a)*9.6],[x0+Math.cos(a)*10.8,y+1.2,Math.sin(a)*11],[x0+Math.cos(a)*11.2,y+3,Math.sin(a)*11.4],.7,c,4)}
-  if(o.augen!==false){g(HIP,2);for(const[y,z,r]of o.augen||[[31,-3.4,1.5],[31,3.4,1.5],[34.5,0,1],[27.6,-6.2,.9],[27.6,6.2,.9],[35.4,-4.6,.7],[35.4,4.6,.7],[24.6,-7.4,.6],[24.6,7.4,.6]]){const xr=x0+1+Math.sqrt(Math.max(0,1-Math.pow(z/8.4,2)-Math.pow((y-31)/8,2)))*7.6;kug(xr,y,z,r*.7,r*.75,r,hei(auge,1.6),{n:7,m:4});g(HIP,0);kug(xr+.3,y,z,r*.3,r*.55,r*.25,'#0a0610',{n:5,m:3});g(HIP,2)}}
-  if(o.grinsen!==false){g(HIP,0);const yz=o.mundY||24.6;for(let i=-4;i<=4;i++){const z=i*1.4,xr=x0+1+Math.sqrt(Math.max(0,1-Math.pow(z/9,2)))*8.2;rohr([[xr,yz+.6+Math.abs(i)*.3,z],[xr+.6,yz-1.4+Math.abs(i)*.3,z+.3]],[.55,.05],'#f2eef8',4);rohr([[xr,yz-2.6+Math.abs(i)*.3,z+.7],[xr+.6,yz-.8+Math.abs(i)*.3,z+.85]],[.5,.05],'#f2eef8',4)}}
-  if(o.arm!==null)for(const s of S2){const L=[[x0+2,20,s*12],[x0+9,15,s*14],[x0+13.6,9,s*12.6],[x0+15.6,3,s*9.6]];g(HIP,0);rohr(L,[2.8,2.2,1.7,1.2],c,7);const e=L[3];g(HIP,0);kug(e[0]+.6,e[1]-.4,e[2],1.8,1.2,1.6,c,{n:7,m:4});g(HIP,.3);for(let k=-1.5;k<=1.5;k++)rohr([[e[0]+1,e[1]-.4,e[2]+k*.8],[e[0]+3.4,e[1]-1.4+k*.6,e[2]+k*1.1-s*.6],[e[0]+5,e[1]-4+k*1,e[2]+k*1.2-s*1.8]],[.55,.4,.04],o.kralle||'#a77aff',5)}}
+ function schatten(c,auge,o={}){const x0=o.x0??-9,SB=o.bone??HIP;g(SB,0);dreh([[-7.2,12,10,x0],[-3,12.5,10.5,x0-.5],[8,12,10,x0-1],[20,11,9.4,x0-.6],[30,8.6,8,x0],[37,4.8,4.8,x0+.4],[39.6,.4,.4,x0+.6]],{c,n:18,e:.95,sh:[.6,1.25]});
+  if(o.kopf!==false){g(SB,0);kug(x0+1,31,0,7.6,7.4,8,c,{n:14,m:8});for(const s of S2)kug(x0-1,21,s*9.6,5.4,5,5.4,c,{n:10,m:6})}
+  for(let i=0;i<11;i++){const a=i/11*TAU;g(SB,0);rohr([[x0+Math.cos(a)*10,-7,Math.sin(a)*9],[x0+Math.cos(a)*14,-7.2,Math.sin(a)*13],[x0+Math.cos(a)*17,-7.3,Math.sin(a)*16]],[2,1.2,.1],c,5)}
+  g(SB,0);for(let i=0;i<8;i++){const a=2.2+i*.6,y=8+i*3;zacke([x0+Math.cos(a)*9,y,Math.sin(a)*9.6],[x0+Math.cos(a)*10.8,y+1.2,Math.sin(a)*11],[x0+Math.cos(a)*11.2,y+3,Math.sin(a)*11.4],.7,c,4)}
+  if(o.augen!==false){g(SB,2);for(const[y,z,r]of o.augen||[[31,-3.4,1.5],[31,3.4,1.5],[34.5,0,1],[27.6,-6.2,.9],[27.6,6.2,.9],[35.4,-4.6,.7],[35.4,4.6,.7],[24.6,-7.4,.6],[24.6,7.4,.6]]){const xr=x0+1+Math.sqrt(Math.max(0,1-Math.pow(z/8.4,2)-Math.pow((y-31)/8,2)))*7.6;kug(xr,y,z,r*.7,r*.75,r,hei(auge,1.6),{n:7,m:4});g(SB,0);kug(xr+.3,y,z,r*.3,r*.55,r*.25,'#0a0610',{n:5,m:3});g(SB,2)}}
+  if(o.grinsen!==false){g(SB,0);const yz=o.mundY||24.6;for(let i=-4;i<=4;i++){const z=i*1.4,xr=x0+1+Math.sqrt(Math.max(0,1-Math.pow(z/9,2)))*8.2;rohr([[xr,yz+.6+Math.abs(i)*.3,z],[xr+.6,yz-1.4+Math.abs(i)*.3,z+.3]],[.55,.05],'#f2eef8',4);rohr([[xr,yz-2.6+Math.abs(i)*.3,z+.7],[xr+.6,yz-.8+Math.abs(i)*.3,z+.85]],[.5,.05],'#f2eef8',4)}}
+  if(o.arm!==null)for(const s of S2){const L=[[x0+2,20,s*12],[x0+9,15,s*14],[x0+13.6,9,s*12.6],[x0+15.6,3,s*9.6]];g(SB,0);rohr(L,[2.8,2.2,1.7,1.2],c,7);const e=L[3];g(SB,0);kug(e[0]+.6,e[1]-.4,e[2],1.8,1.2,1.6,c,{n:7,m:4});g(SB,.3);for(let k=-1.5;k<=1.5;k++)rohr([[e[0]+1,e[1]-.4,e[2]+k*.8],[e[0]+3.4,e[1]-1.4+k*.6,e[2]+k*1.1-s*.6],[e[0]+5,e[1]-4+k*1,e[2]+k*1.2-s*1.8]],[.55,.4,.04],o.kralle||'#a77aff',5)}}
  // 1 NACHTHEMD: Spitzenhemd, Schlafmuetze mit Bommel, blonde Zoepfe, rosa Pantoffeln, Kerze. Schatten mit Hoernern, vielen Augen, Grinsen
  look(NI,1,{mass:NM,weg,bau(C){const haut='#f4dccb',haar='#f0cf78',haar2='#c9a24a',weiss='#f6f3ec',rosa='#f2a8c0';
   kind(haut,weiss,'#ece8e0',haar2,{iris:'#3a3050',kragen:'#ffffff',knoepfe:'#e8a0b8',saum:'#ffffff',zack:(u,i)=>i%2?-.4:0,schuh:rosa,manschette:'#ffffff'});
   for(const f of[FTR,FTL]){g(f,0);for(const s of S2)kug(.6,1.4,s*.5,.3,.9,.25,rosa,{n:5,m:3});kug(2.2,.2,0,.4,.35,.4,'#ffffff',{n:5,m:3})}
   g(HD,0);kappe(NE,[[2.6,.25,2],[4.6,.4,1.6],[6.6,.5,1.25],[8.4,.4,.7],[9.4,.1,0]],haar,{n:18,w:.3});for(const s of S2){rohr([[-1.6,6.6,s*3.8],[-1.8,3,s*4.6],[-1.2,-1,s*4.4],[-.6,-3.8,s*3.8]],[1.2,1.25,1.1,.6],haar2,6);g(HD,.2);kug(-.6,-4.2,s*3.8,.8,.8,.8,'#e06a8a',{n:6,m:3});g(HD,0)}
   g(HD,0);dreh([[7,4.6,4.4,-.4],[8.6,4.4,4.2,-.6]],{c:'#c8d8ff',n:16,auf:1});rohr([[-.6,8.6,0],[-3,11,0],[-5.4,10.6,0],[-6.4,8,0]],[4.2,3,1.8,.8],'#c8d8ff',8);kug(-6.6,7.2,0,1.2,1.2,1.2,'#ffffff',{n:7,m:4});
-  kerze();schatten('#130d1c','#b77aff');g(HIP,0);for(const s of S2){rohr([[-8,35,s*5],[-8,37.4,s*9],[-7.6,40.6,s*11.6],[-6.8,45.4,s*12.2]],[1.9,1.5,.9,.1],'#241a30',6);for(let k=0;k<3;k++)ringX([-7.9,37+k*1.4,s*(8.4+k*1.3)],1.5-k*.3,.15,'#3a2a4a',8)}}});
+  kerze();schatten('#130d1c','#b77aff',{bone:SBK});g(SBK,0);for(const s of S2){rohr([[-8,35,s*5],[-8,37.4,s*9],[-7.6,40.6,s*11.6],[-6.8,45.4,s*12.2]],[1.9,1.5,.9,.1],'#241a30',6);for(let k=0;k<3;k++)ringX([-7.9,37+k*1.4,s*(8.4+k*1.3)],1.5-k*.3,.15,'#3a2a4a',8)}}});
+ // ======================================================== BEWEGUNG: Rimors Kopf an der Kette, Nells Schatten
+ const {add,sub,mul,dot,crs,len,nrm,ap,mm}=W,hat=(t,o)=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.proj&&Wv.proj.some(q=>q.t===t&&q.o===o&&!q.dead),KLEIN=[[1e-4,0,0],[0,1e-4,0],[0,0,1e-4]];
+ // Drehung, die Richtung a auf Richtung b bringt (beide Laenge 1)
+ const dreheZu=(a,b)=>{const c=dot(a,b),k=crs(a,b),s=len(k);if(s<1e-5){if(c>0)return v=>v;const u=nrm(Math.abs(a[0])<.9?crs(a,[1,0,0]):crs(a,[0,0,1]));return v=>sub(mul(u,2*dot(u,v)),v)}const u=mul(k,1/s);return v=>add(add(mul(v,c),mul(crs(u,v),s)),mul(u,dot(u,v)*(1-c)))};
+ // Kopfschwung: Ausholen ueber den Kopf (rechts, hinten, links), Schlag vorn vorbei nach rechts, dann faellt der Kopf zurueck an die Hueste. q Winkel um die Figur, h Hoehe, w Anteil Hand
+ const schwung=p=>{const m=p.mv;if(!m||p.act!=='light')return null;const k=p.at,s=Math.max(1,m.s),a=Math.max(1,m.a),r=Math.max(1,m.r);let ps,h,w;
+  if(k<s){const u=k/s;ps=90+210*u;h=-.5+1.1*u;w=klemm(u/.5,0,1)}else if(k<s+a){const u=(k-s)/a;ps=300+150*u;h=.6-.8*u;w=1}else{const u=klemm((k-s-a)/r,0,1);ps=450+80*u;h=-.2-.6*u;w=1-u*u*(3-2*u)}
+  return{q:ps*Math.PI/180,h,w}};
+ const AN=[1.6,1.6,6.4],KC=[3.6,-8.6,8.8];
+ {const b0=BEW[RI];BEW[RI]=(art,p,S,w)=>{let Z=b0(art,p,S,w);const g=art==='light'&&schwung(p);if(g&&!hat('a_kopf',p.slot)){Z=Z.slice();const o=W.OFS.R;Z[o]=3+4*Math.cos(g.q);Z[o+1]=7+3*g.h;Z[o+2]=2+4.6*Math.sin(g.q)}return Z}}
+ {const z0=D[RI].zusatz;D[RI]=Object.assign(D[RI],{zusatz(x){if(z0)z0(x);const{Mh,hp,p,S}=x,Ah=add(hp,ap(Mh,AN));
+   if(hat('a_kopf',p.slot)){x.setz(RK,KLEIN,Ah);return}                                        // der Kopf ist geworfen
+   const v0=nrm(ap(Mh,sub(KC,AN)));let d=v0,A=Ah;
+   if(!x.lieg){const ph=x.s.ph||0;d=nrm(add(v0,[-(x.vf||0)*.09+Math.sin(x.tk*.05+ph)*.05,0,-(x.vs||0)*.09+Math.sin(x.tk*.037+ph)*.07]));   // pendelt beim Laufen und im Stand
+    const g=schwung(p);if(g&&!hat('a_kopf',p.slot)){const ds=nrm([Math.cos(g.q),g.h,Math.sin(g.q)]),u=g.w;d=nrm(add(mul(d,1-u),mul(ds,u)));A=add(mul(Ah,1-u),mul(x.wr,u))}}
+   const R=dreheZu(v0,d),F=Mh.map(R);x.setz(RK,F,sub(A,ap(F,AN)))}})}
+ {const z0=D[NI].zusatz;D[NI]=Object.assign(D[NI],{zusatz(x){if(z0)z0(x);const{Mh,hp,p}=x;
+   if(hat('a_riese',p.slot)){x.setz(SBK,KLEIN,hp);return}                                    // der Schatten ist als Monster aufgestanden
+   const ph=x.s.ph||0,F=x.lieg?Mh:mm(Mh,W.rot(Math.sin(x.tk*.031+ph)*.07,Math.sin(x.tk*.047+ph)*.025,Math.sin(x.tk*.023)*.03));x.setz(SBK,F,hp)}})}
+ // Bauplaene fuer die Effekte: Rimors Kopf (Mitte 0), Nells Monster (Koerper am Boden, Arm haengt an der Schulter nach unten)
+ BAU.kopf=()=>kettenkopf('#9ab8ac','#5a7a70','#7affc8',{kaefig:1,eisen:'#2e3634',haar:'#3a4a46',schein:'#7affc8',bone:0,C:[0,0,0],kette:false});
+ BAU.monster=()=>{const c='#130d1c';schatten(c,'#b77aff',{bone:0,x0:0,arm:null});g(0,0);for(const s of S2){rohr([[1,35,s*5],[1,37.4,s*9],[1.4,40.6,s*11.6],[2.2,45.4,s*12.2]],[1.9,1.5,.9,.1],'#241a30',6);for(let k=0;k<3;k++)ringX([1.1,37+k*1.4,s*(8.4+k*1.3)],1.5-k*.3,.15,'#3a2a4a',8)}};
+ BAU.arm=()=>{const c='#130d1c',L=[[0,0,0],[2.6,-9,.6],[4.2,-17,0],[4.4,-24,-.4]];g(0,0);kug(0,0,0,4.4,4.6,4.4,c,{n:10,m:6});rohr(L,[3.4,2.8,2.2,1.6],c,8);const e=L[3];kug(e[0]+.4,e[1]-1.4,e[2],2.6,2,2.4,c,{n:8,m:5});
+  g(0,.4);for(let k=-1.5;k<=1.5;k++)rohr([[e[0]+1,e[1]-2,e[2]+k*1.1],[e[0]+3.6,e[1]-4.6,e[2]+k*1.5],[e[0]+5.2,e[1]-8.4,e[2]+k*1.7]],[.8,.55,.05],'#a77aff',5);
+  g(0,2);for(let i=0;i<3;i++)kug(2.2+i*.6,-6-i*6,1.6+i*.2,.5,.6,.4,hei('#b77aff',1.6),{n:5,m:3})};
 })();
  // ======================================================== 15 TOVA und 16 ESKARON
 (()=>{
@@ -247,8 +273,39 @@ const BKN=(()=>{
    for(const s of S2)rohr([[E.x+2.2,E.y-.5,s*.2],[E.x+2.3,E.y-.8,s*1.3],[E.x+1.9,E.y-.4,s*2.2]],[.35,.3,.12],B,4);
    g(HD,0);kug(0,5.6,0,2.4,1.8,2.4,c.kappe,{n:12,m:6});g(HD,1);dreh([[3.8,2.7,2.6],[5,2.9,2.8]],{c:c.krone,n:16,auf:1});for(let i=0;i<8;i++){const a=i/8*TAU;g(HD,1);rohr([[Math.cos(a)*2.8,4.8,Math.sin(a)*2.7],[Math.cos(a)*2.9,6.8+(i%2?0:.8),Math.sin(a)*2.8]],[.5,.08],c.krone,4);kug(Math.cos(a)*2.9,7+(i%2?0:.8),Math.sin(a)*2.8,.35,.35,.35,c.krone,{n:5,m:3});g(HD,2);kug(Math.cos(a)*2.85,4.4,Math.sin(a)*2.75,.3,.35,.3,hei(i%2?c.stein:c.stein2,1.3),{n:5,m:3})}
    g(HD,0);for(let i=0;i<14;i++){const a=i/14*TAU;kug(Math.cos(a)*2.8,3.7,Math.sin(a)*2.7,.6,.45,.6,c.pelz,{n:5,m:3})}g(HD,2);kug(0,7.9,0,.65,.75,.65,hei(c.stein,1.4),{n:6,m:3})}}}
+ // Thronkanone (Eskarons Spezial, effekte3d_neu5.js): Fuss mit Sitz und Lehnen, zwei Lehnenfluegel (klappen nach hinten) und das Rohr (steht als Saeule zwischen den Fluegeln, klappt nach vorn)
+ {const st='#2a2530',st2='#1a161e',rand='#c8ccd8',fl='#b46aff',ki='#3a1a4a';
+  BAU.thronFuss=()=>{g(0,.3);kug(0,6,0,7.4,2.4,9,st,{n:12,m:5,e:.45});g(0,.9);dreh([[7.6,7.5,9.1],[8.2,7.6,9.2]],{c:rand,n:16,e:.45,auf:1});g(0,.2);kug(3.8,2.6,0,2.4,3.4,8,st2,{n:10,m:5,e:.45});
+   g(0,.9);kug(6,2.6,0,.6,2,2,rand,{n:10,m:5});g(0,2);kug(6.5,2.6,0,.4,1.1,1.1,hei(fl,1.4),{n:8,m:4});g(0,0);kug(.6,8.8,0,5.6,1,7.2,ki,{n:12,m:4,e:.5});g(0,1);for(const s of S2)for(const q of S2)kug(.6+s*5,8.8,q*7,.5,.7,.5,rand,{n:5,m:3});
+   for(const s of S2){g(0,.3);kug(1,12,s*9.6,6.2,1.4,1.7,st,{n:10,m:4,e:.5});rohr([[1,11,s*9.6],[1,6,s*9]],1.2,st2,6);g(0,.9);kug(6.6,12,s*9.6,1.8,1.8,1.9,rand,{n:8,m:4});g(0,2);kug(7.8,13.2,s*9.6,.5,.6,.6,hei(fl,1.5),{n:6,m:3})}
+   for(const s of S2)for(const q of S2){g(0,.2);kug(s*5,1.2,q*7,1.9,1.5,1.9,st2,{n:8,m:4});g(0,.9);for(let i=-1;i<=1;i++)rohr([[s*5+1.4,1,q*7+i*.9],[s*5+3,.2,q*7+i*1.1]],[.45,.05],rand,4)}};
+  {const f0=BAU.thronFuss;BAU.thronFuss=()=>{f0();g(0,0);for(const s of S2){steinhand(st,st2,fl,{p:[1.4,11.2,s*9.6],s:.95,dz:s,nagel:rand});steinhand(st,st2,null,{p:[3.6,-.6,s*7],s:.8,dz:s,nagel:rand})}}}   // Steinhaende als Armlehnen und Fuesse wie beim echten Thron
+  BAU.thronFluegel=s=>{g(0,.3);kug(-.4,14,s*6,1.6,14,4.2,st,{n:12,m:7,e:.45});g(0,.9);kug(.8,14,s*6,.35,12.6,3.6,rand,{n:10,m:6,e:.45});g(0,.3);kug(1.1,14,s*6,.3,11.6,2.9,st2,{n:10,m:6,e:.45});g(0,2);kug(1.3,20,s*6,.4,1.4,1.2,hei(fl,1.5),{n:8,m:4});
+   for(const z of[3.4,8.4]){const h=z<5?9:7;g(0,.3);rohr([[-.4,26,s*z],[-.4,26+h*.5,s*z*1.06],[-.2,26+h,s*z*1.1]],[1.7,1.2,.05],st,6);g(0,.9);dreh([[25.6,1.9,1.9,-.4,s*z],[26.4,2,2,-.4,s*z]],{c:rand,n:10,auf:1});
+    g(0,2);for(const[d,f]of[[0,1],[.9,.7]])dreh([[26.5+h*.6,.8*f,.8*f,-.4+d,s*z*1.1],[27.6+h*.8,1.3*f,1.3*f,-.3+d,s*z*1.1],[29+h,.6*f,.6*f,-.4+d,s*z*1.12],[30.6+h*1.1,.04,.04,-.8+d,s*z*1.14]],{c:hei(d?'#ffffff':fl,1.7),n:6})}};
+  BAU.thronRohr=()=>{g(0,.2);kug(0,0,0,4.2,4.2,4.2,st2,{n:12,m:7});g(0,.4);dreh([[0,4.4],[4,4.8],[9,4.1],[20,3.6],[26,3.9],[28,4.7],[30,4.3]],{c:st,n:16});g(0,.9);for(const[y,q]of[[5,4.9],[17,3.8],[27.4,4.8]])dreh([[y-.6,q],[y+.6,q]],{c:rand,n:16,auf:1});
+   g(0,2);for(let i=0;i<6;i++){const a=i/6*TAU;kug(Math.cos(a)*4.1,11,Math.sin(a)*4.1,.5,.7,.5,hei(fl,1.5),{n:5,m:3})}g(0,0);kug(0,30.2,0,3,.5,3,'#0a0610',{n:12,m:4});g(0,2);kug(0,29.8,0,2.3,.6,2.3,hei(fl,1.6),{n:10,m:4});
+   g(0,.9);for(let i=0;i<8;i++){const a=i/8*TAU;rohr([[Math.cos(a)*4,29.4,Math.sin(a)*4],[Math.cos(a)*5.3,32.6+(i%2?0:1.8),Math.sin(a)*5.3]],[.8,.05],rand,5)}}}
  const OB=()=>thron('#2a2530','#1a161e','#c8ccd8','#b46aff',{glut:hei('#b46aff',1.3),banner:'#4a1a6a',wappen:'#c8ccd8',kissen:'#3a1a4a',juwel:'#b46aff'});
  look(EI,4,{mass:EM,weg,bau(C){OB();koenig(altkoenig({haut:'#efd8cc',robe:'#2a1e34',robe2:'#6a3a8a',krone:'#c8ccd8',stein:'#b46aff',stein2:'#e8d8ff',iris:'#7a5aa8',bart:'#f2eef6',bart2:'#d4cede',pelz:'#f4f0f6',kappe:'#5a2a7a',mantel:'#3a1a4a',hose:'#1a1420',schuh:'#c8ccd8',kette:'#c8ccd8',zepter:'#c8ccd8',backe:'#e8a8b8',nase:'#eab4b4'}))}});
+ // ESKARON ZU FUSS (Schluessel 'ek'): der Koenig ohne Thron, solange der Thron als Kanone steht, zerstoert ist oder zurueckkommt. Gelaufen wird wie Brakk, der Zepter schlaegt wie dessen Hammer
+ {const KO=altkoenig({haut:'#efd8cc',robe:'#2a1e34',robe2:'#6a3a8a',krone:'#c8ccd8',stein:'#b46aff',stein2:'#e8d8ff',iris:'#7a5aa8',bart:'#f2eef6',bart2:'#d4cede',pelz:'#f4f0f6',kappe:'#5a2a7a',mantel:'#3a1a4a',hose:'#1a1420',schuh:'#c8ccd8',kette:'#c8ccd8',zepter:'#c8ccd8',backe:'#e8a8b8',nase:'#eab4b4'});
+  const R=KO.robe,R2=KO.robe2,M=KO.mantel||R2,P=KO.kragen||'#f4f0f6',SI='#c8ccd8',ST='#b46aff',haut=KO.haut;
+  D.ek=Object.assign({},D[1],{zier:false,kk:.9,bl:1,hh:12.4,ta:2.4,ha:11,kh:15,sh:[8.4,7.4],bm:5,oa:7.4,ua:7.6,hw:4.2,os:6.2,us:6.4,kn:2.4,ro:5.2,kl:24});BEW.ek=BEW[1];
+  FIG.ek=C=>{W.K=0;W.GL=0;
+   huefte(R,{c2:SI,sch:ST});rumpf(R,[[-1,4.4,3.8],[3,4.8,4],[7,5.4,4.2],[10,5.8,4.3],[11.8,4.8,3.7],[13,2.6,2.4]]);
+   rumpf(R2,[[1,4.9,4.1],[6,5.6,4.4],[10,6,4.5],[11.8,5.1,3.9]],{a0:.5,a1:5.78,auf:1});
+   g(CH,1);for(let i=0;i<9;i++){const a=-1.1+i*.275;kug(Math.cos(a)*4.6+.4,10.6-Math.cos(a*1.4)*2.4,Math.sin(a)*4.4,.4,.4,.4,SI,{n:4,m:3})}g(CH,2);kug(5.4,6.8,0,.5,1.1,1,hei(ST,1.5),{n:6,m:3});
+   rumpf(M,[[-9,7,5.8],[-2,6.6,5.4],[6,6.4,5],[11,6.2,4.8],[12.8,5.2,4.2]],{a0:2,a1:4.28,auf:1});
+   g(CH,0);for(let i=0;i<16;i++){const a=i/16*TAU;kug(Math.cos(a)*4.3,12.4,Math.sin(a)*4.6,1.5,1.2,1.5,P,{n:6,m:3})}
+   g(HIP,0);WB.rock(HIP,[[2,5,4.4,0],[-4,5.6,5,.3],[-8.6,6.2,5.6,.5],[-10.6,6.6,6,.6]],R2,{a0:.55,a1:5.73,innen:R});
+   BKN.arme(R2,R2,haut,{ci:'ek',r:[2.3,1.9,2,1.5],manschette:P,hr:1.5});BKN.beine(KO.hose,KO.schuh,{ci:'ek',sh:.35,r:[2.3,1.9,1.9,1.4]});
+   g(WPN,.9);rohr([[0,-10,0],[0,17.6,0]],.5,SI,6);for(const y of[-10.4,-2,8])dreh([[y-.4,.75,.75],[y+.4,.75,.75]],{c:SI,n:8,auf:1});kug(0,19.4,0,1.8,1.8,1.8,SI,{n:9,m:6});
+   for(let i=0;i<6;i++){const a=i/6*TAU;rohr([[Math.cos(a)*1.5,20.4,Math.sin(a)*1.5],[Math.cos(a)*1.9,22.8+(i%2?0:.8),Math.sin(a)*1.9]],[.45,.05],SI,4)}g(WPN,2);kug(0,21.6,0,1,1.4,1,hei(ST,1.5),{n:7,m:4});
+   orte([0,0,0],D3(1.65),()=>{const E={x:.4,y:2.9,z:0,rx:2.3,ry:2.6,rz:2.2};g(HD,0);rohr([[0,0,0],[.2,1,0]],1.3,haut,6);
+    gsicht(E,haut,{iris:KO.iris,irisGl:KO.irisGl,braue:KO.braue,backe:KO.backe,boese:KO.boese,grinsen:KO.grinsen,mund:KO.mund,nase:KO.nase});if(KO.kopf)KO.kopf(E,haut)})};
+  W.neu('ek');
+  const h0=H3D.hero;H3D.hero=function(p,...r){if(p&&p.ci===16&&typeof NEU5!=='undefined'&&NEU5&&NEU5.fuss&&NEU5.fuss(p)){if(!LC0.ek){LC0.ek=lookC(16);EVO.ek=EVO[16];CHARS.ek=CHARS[16];GROESSE.ek=GROESSE[16]}p.ci='ek';try{return h0.call(this,p,...r)}finally{p.ci=16}}return h0.call(this,p,...r)}}
  // TOVA 6 PANDA: Riesenpanda mit roter Decke und Goldquasten. Tova mit Haarknoten und Goldnadeln, gruene Jacke, Bambuslanze mit Papierlaterne
  look(TI,6,{mass:TM,weg,bau(C){const ws='#f4f2ee',B='#1c1a1e',gold='#e8c060',rt='#c8302a',gr='#3a8a6a';
   baer(ws,B,ws,{leder:'#8a2a2a',metall:gold,decke:rt,bauch:ws,ohr:B,kralle:'#4a4a4a',ballen:'#2a2a2a',auge:'#2a1a10'});
@@ -266,4 +323,4 @@ const BKN=(()=>{
     g(CH,0);kug(E.x-1.4,E.y+3,0,1.5,1.3,1.5,h,{n:9,m:6});g(CH,1);for(const s of S2)rohr([[E.x-2.6,E.y+3.6,s*1.6],[E.x-.2,E.y+2.6,-s*1.2]],.16,gold,3);for(const s of S2)kug(E.x-2.6,E.y+3.6,s*1.6,.3,.3,.3,gold,{n:4,m:3});
     g(CH,0);for(let i=0;i<5;i++){const a=i/5*TAU;kug(E.x-.2+Math.cos(a)*.5,E.y+2.4+Math.sin(a)*.5,2.2,.45,.45,.3,'#f08ab0',{n:5,m:3})}g(CH,1);kug(E.x-.2,E.y+2.4,2.4,.3,.3,.25,gold,{n:4,m:3})}})}});
 })();
- return{BASIS}})();
+ return{BASIS,BAU}})();
