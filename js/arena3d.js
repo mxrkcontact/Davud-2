@@ -265,8 +265,9 @@ const A3D=(()=>{
   for(let j=0;j<FR.length;j++)for(let i=0;i<=NA;i++)cc.push(1,1,1,AL[j]);
   for(let j=0;j<FR.length-1;j++)for(let i=0;i<NA;i++){const a=j*(NA+1)+i,b=a+NA+1;ci.push(a,b,b+1,a,b+1,a+1)}
   cg.setAttribute('position',dy(coneP,3));cg.setAttribute('color',new T.Float32BufferAttribute(cc,4));cg.setIndex(ci);
-  cone=new T.Mesh(cg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}));
-  cone.frustumCulled=false;cone.renderOrder=2;cone.userData={NA,FR};scene3.add(cone)}   // Form und Punkte kommen aus STEUER (arena_steuer.js)
+  cone=new T.Mesh(cg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.55,depthWrite:false,depthTest:false,side:T.DoubleSide}));
+  cone.frustumCulled=false;cone.renderOrder=6;   // weiss und durchsichtig UEBER allem, auch ueber den Gegnern: man sieht, wen es trifft
+ cone.userData={NA,FR};scene3.add(cone)}   // Form und Punkte kommen aus STEUER (arena_steuer.js)
  function kill(){release();if(sh){sh.weg.forEach(o=>o.dispose());sh=null}if(!R)return;if(!scene3){R.dispose();gl.remove();R=gl=null;verl=false;return}zaun=null;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();if(tusch)tusch.dispose();if(stufB)stufB.dispose();tusch=stufB=null;R.dispose();gl.remove();R=gl=scene3=null;lkey='';verl=false}
  // Aufraeumen beim Verlassen der Arena: Welt und Texturen freigeben, Canvas verstecken (der Renderer bleibt fuer das naechste Match)
  function release(){A.on=not2=false;ld=null;if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
@@ -497,7 +498,7 @@ const A3D=(()=>{
     else if(p.t==='hook'){const o=V.P[p.o];if(o){const a=ts(o.x,o.y,gz(o)),b=ts(p.x,p.y,gz(p));if(a.s&&b.s)for(let i=1;i<9;i++){const u=i/9,ay=a.y-24*a.s,by=b.y-16*b.s;circ(ctx,a.x+(b.x-a.x)*u,ay+(by-ay)*u,1.4*b.s,i%2?'#a0a0a8':'#d0d0d8')}}}}
    for(const p of V.P)if(p&&!p.gone&&!p.down&&(p.drain||p.dr)){const tx=p.drain?p.drx:p.dr[0],ty=p.drain?p.dry:p.dr[1],a=ts(p.x,p.y,gz(p)),b=pj3(tx,ty+20);if(!a.s||!b.s)continue;
     ctx.save();if(sim(p.x+p.f*6,p.y-30,tx,ty,a.x+head('h'+p.slot,p).s*6*a.s,a.y-30*a.s,b.x,b.y-20*b.s))drawDrain(p);ctx.restore()}
-   if(zk){if(zk.R){ctx.save();ctx.globalAlpha=.6;gPoly(zk.p.x,zk.p.y,zk.R,null,zk.c,1.4);ctx.restore()}STEUER.bogen(zk,(x,y,h)=>ts(x,y,hg(x,y)+h))}
+   if(zk){if(zk.R){ctx.save();ctx.globalAlpha=.45;gPoly(zk.p.x,zk.p.y,zk.R,null,zk.c,1.2);ctx.restore()}STEUER.bogen(zk,(x,y,h)=>ts(x,y,hg(x,y)+h))}
    arFX();
    for(const it of L)if(!it.skip&&it.tx.length){const S=it.S;ctx.save();ctx.translate(S.x,S.y);ctx.scale(S.s,S.s);if(it.al<1)ctx.globalAlpha=it.al;for(const t of it.tx)txt(t[0],t[1],t[2],t[3],t[4],t[5],t[6]);ctx.restore()}
    // Aura der 3D-Figuren (bei Tafeln steckt sie in der Zeichnung)
