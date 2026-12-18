@@ -88,10 +88,10 @@ const HERO_ANIM=[
   r:[[.3,{lean:.52,hx:5.5,fa1:.7,fa2:.5,wa:1.15,ba1:-.5,ba2:.3,fl1:.9,bl1:-.75,bl2:-.95}],[.7,{lean:.2,hx:2,fa1:.3,fa2:1,wa:1.5}]]}},
 // 5 MALACHAR - steht aufrecht, Sense wie ein Stab
 {st:{lean:.03,fa1:.45,fa2:1.75,wa:3.02,fl1:.2,fl2:.05,bl1:-.2,bl2:-.3,hd:.05},
- light:{ // kurzer Haken mit der Sense
-  w:[{lean:-.06,hx:-1,fa1:1.2,fa2:2.2,wa:2.7}],
-  h:[{lean:.22,hx:2.5,fa1:1.5,fa2:1.45,wa:1.25,fl1:.5,bl1:-.45,bl2:-.6},{lean:.26,hx:3,fa1:1.35,fa2:1.3,wa:1.12,fl1:.52,bl1:-.46,bl2:-.6}],
-  r:[{lean:.14,hx:1.2,fa1:.8,fa2:1.3,wa:1.6}]},
+ light:{ // Sensenhaken: Sense ruhig zurueckneigen, Oberkoerper dreht mit, kurzer harter Zug nach vorn, Klinge kurz stehen lassen, gelassen zurueckfuehren
+  w:[[.4,{lean:.1,hy:.8,fa1:.8,fa2:1.9,wa:2.9,hd:.05}],[1,{lean:-.1,hx:-1.4,hy:-.3,fa1:1.4,fa2:2.4,wa:2.95,hd:-.08,fl1:.3,bl1:-.3}]],
+  h:[[.3,{lean:.28,hx:3,hy:.8,fa1:1.5,fa2:1.4,wa:1.2,fl1:.55,bl1:-.48,bl2:-.62,hd:.1}],[1,{lean:.32,hx:3.4,hy:1,fa1:1.3,fa2:1.2,wa:1,fl1:.56,bl1:-.5,bl2:-.64,hd:.12}]],
+  r:[[.35,{lean:.24,hx:2.6,hy:.6,fa1:1,fa2:.95,wa:.85}],[.75,{lean:.08,hx:.8,fa1:.55,fa2:1.6,wa:2.4}]]},
  heavy:{ // weite Ernte: von hinten oben durchziehen und den Gegner heranreissen
   w:[[.5,{lean:-.1,hx:-1.2,fa1:1.9,fa2:2.9,wa:3.6}],[1,{lean:-.26,hx:-2.5,fa1:2.5,fa2:3.5,wa:4.5,hd:-.15}]],
   h:[{lean:.36,hx:4.5,fa1:1.6,fa2:1.45,wa:1.15,fl1:.6,bl1:-.55,bl2:-.7},{lean:.3,hx:3.5,fa1:1.3,fa2:1.2,wa:.85,fl1:.6,bl1:-.55,bl2:-.7}],
