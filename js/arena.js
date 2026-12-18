@@ -20,7 +20,7 @@ const S2X=['Laengerer, breiterer Sprung','Wirft 2 Felsen','Laengere Kette, laeng
 const S2D=[['+30% Schaden','-20% Abklingzeit'],[null,'-20% Abklingzeit'],['+40% Schaden','Heilt dich beim Einsatz (10%)'],['Wird doppelt ausgeloest','Halbe Abklingzeit']];
 const EVOLV2=[7,13,20,24];
 const S2E=(ci,t,i)=>({n:S2N[ci][t*2+i],d:S2D[t][i]||S2X[ci]});
-const arFriend=(a,b)=>!Wv||!Wv.arena||a===b||(Wv.am!=='ffa'&&a.team===b.team);
+const arFriend=(a,b)=>!Wv||!Wv.arena||a===b||a.team===b.team;
 function special2(p,again){const E2=p.e2||[-1,-1,-1,-1],dm=1+(E2[0]===0?.3:0)+(E2[2]===0?.4:0),cdM=(E2[0]===1?.8:1)*(E2[1]===1?.8:1)*(E2[3]===1?.5:1),x=E2[1]===0?1:0;
  const C=CHARS[p.ci],s=C.str*dm,S=S2[p.ci],V=Wv,t=nearestMon(p,220);
  p.aim=t?Math.atan2((t.y-p.y)*1.25,t.x-p.x):V&&V.v3&&p.la!=null?p.la:(p.f>0?0:Math.PI);p.f=Math.cos(p.aim)>=0?1:-1;const ca=Math.cos(p.aim),sa=Math.sin(p.aim)*.8;
@@ -48,14 +48,15 @@ function drawDrain(p){if(p.down)return;const tx=p.drain?p.drx:p.dr?p.dr[0]:null;
 
 // ---------------------------------------------------------- 3 GEGEN 3 (ARENA)
 const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 30 K.o. gewinnt',goal:30},{k:'ctp',n:'CAPTURE THE PRINCESS',s:'PRINZESSIN',d:'Hol ihre Prinzessin, deine bleibt daheim',goal:3},
- {k:'ffa',n:'JEDER GEGEN JEDEN',s:'FFA',d:'Wer zuerst 14 K.o. hat, gewinnt',goal:14},
+ {k:'ffa',n:'SHOWDOWN',s:'SHOWDOWN',d:'20 Kaempfer, allein oder zu zweit. Kisten machen stark',goal:999},   // Regeln: arena_showdown.js
  {k:'kri',n:'KRISTALLE',s:'KRISTALLE',d:'Haltet 10 Kristalle, bis der Countdown ablaeuft',goal:999},   // Regeln und Sieg: arena_kristalle.js
  // Neue Spielarten immer HINTEN anhaengen: die Auswahl merkt sich den Platz in der Liste. Geruest: arena_spiele.js
  {k:'ball',n:'BALL',s:'BALL',d:'2 Tore gewinnen. Mit Ball: ANGRIFF schiesst',goal:2},
  {k:'aus',n:'AUSSCHEIDEN',s:'AUSSCHEIDEN',d:'2 Runden gewinnen. Wer besiegt ist, wartet',goal:2},
  {k:'zone',n:'ZONE',s:'ZONE',d:'Mehr Leute im Kreis bringen Punkte, 60 gewinnen',goal:60},
  {k:'tresor',n:'TRESOR',s:'TRESOR',d:'Zerstoert den Tresor der Gegner',goal:999}];
-const AW={w:700,h:460},TCOL=['#4fa8ff','#ff5050'],TNM=['BLAU','ROT'],FFAC=['#ff5a5a','#4fa8ff','#5fe070','#ffd040','#c060ff','#ff9a3a'];
+const AW={w:700,h:460},TCOL=['#4fa8ff','#ff5050'],TNM=['BLAU','ROT'],FFAC=['#ff5a5a','#4fa8ff','#5fe070','#ffd040','#c060ff','#ff9a3a','#ff7ab8','#40d8d0','#b0e040','#8a90ff','#e0a070','#70c8ff','#ff4a90','#a8ffb0','#d890ff','#ffb870','#60a0a8','#e8e070','#c87878','#b8c8d8'];
+const arZahl=am=>am==='ffa'?20:6;   // so viele Helden kaempfen mit
 const ABASE=[{x:96,y:230},{x:604,y:230}],FFASP=[[85,85],[350,65],[615,85],[615,375],[350,395],[85,375]];
 const APIL=[[230,120],[470,120],[230,340],[470,340]],ACRT=[[350,145],[350,315],[265,230],[435,230],[155,75],[545,385],[155,385],[545,75]];
 // Buesche der 2D-Karte (Regeln und Bild: arena_busch.js), punktsymmetrisch, damit beide Seiten gleich stehen
@@ -72,17 +73,18 @@ const PRC=[0,1].map(t=>Object.assign({},CHARS[7],{scale:.8,wings:false,col:t?'#c
 let CAM={x:350,y:230};
 function startArena(cfg){arEvoKey='';   // sonst fehlt die erste Auswahl, wenn die letzte Runde mit derselben endete
  ARENA.x0=22;ARENA.x1=AW.w-22;ARENA.y0=24;ARENA.y1=AW.h-16;const am=AMODES[cfg.am].k;
- Wv={arena:true,am,ami:cfg.am,df:cfg.df??1,world:cfg.wd||0,P:[],M:[],proj:[],tw:[],al:[],wave:4,phase:'intro',pt:0,bt:0,q:[],spT:0,frame:0,mid:1000,np:6,over:null,qn:0,
-  timer:150*60,score:am==='ffa'?[0,0,0,0,0,0]:[0,0],feed:[],pk:[],pkT:600,egT:900,win:-1,en:[],banner:AMODES[cfg.am].n,bsub:AMODES[cfg.am].d,
+ Wv={arena:true,am,duo:am==='ffa'&&!!cfg.duo,ami:cfg.am,df:cfg.df??1,world:cfg.wd||0,P:[],M:[],proj:[],tw:[],al:[],wave:4,phase:'intro',pt:0,bt:0,q:[],spT:0,frame:0,mid:1000,np:arZahl(am),over:null,qn:0,
+  timer:150*60,score:am==='ffa'?Array(arZahl(am)).fill(0):[0,0],feed:[],pk:[],pkT:600,egT:900,win:-1,en:[],banner:AMODES[cfg.am].n,bsub:AMODES[cfg.am].d,
   cr:ACRT.map(([x,y],i)=>({x,y,hp:60,maxhp:60,t:'crate',isCrate:true,id:2000+i,act:'idle',flash:0})),
   prin:am==='ctp'?[0,1].map(t=>({t,hx:t?586:114,hy:230,x:t?586:114,y:230,car:-1,st:'home',dt:0})):[]};
- if(cfg.v3)H3.init(Wv,Wv.world);   // jede Welt hat genau eine 3D-Karte
- for(let s=0;s<6;s++){const p=mkWP(s,cfg.c[s]);Object.assign(p,{team:am==='ffa'?s:cfg.tm[s],bot:!cfg.hum[s],t:'hero',isHero:true,id:900+s,deaths:0,cd2:0,cd2m:1,rsp:0,item:null,stun:0,kvx:0,kvy:0,invis:0});
+ // Jede Welt hat eine 3D-Karte und eine grosse fuer SHOWDOWN. Die gibt es nur so, in der 2D-Ansicht wird sie flach gezeichnet (V.flach)
+ if(cfg.v3||am==='ffa')H3.init(Wv,K3D.karte(Wv.world,am==='ffa'));Wv.flach=am==='ffa'&&!cfg.v3;
+ for(let s=0;s<Wv.np;s++){const p=mkWP(s,cfg.c[s]);Object.assign(p,{team:am==='ffa'&&!Wv.duo?s:cfg.tm[s],bot:!cfg.hum[s],t:'hero',isHero:true,id:900+s,deaths:0,cd2:0,cd2m:1,rsp:0,item:null,stun:0,kvx:0,kvy:0,invis:0});
   p.base=Math.round(CHARS[p.ci].hp*1.4*AT.hpf(p.ci));p.maxhp=p.hp=p.base;Wv.P.push(p)}
  for(const p of Wv.P)arSpawnPos(p);
  parts=[];texts=[];fxs=[];outEv=[];scene='arena';BM.open=false;const me=Wv.P[mySlot()];CAM.x=me.x;CAM.y=me.y;ev({k:'sfx',s:'wave'})}
 function arSpawnPos(p){arSpawnXY(p);if(Wv.v3)H3.place(p)}
-function arSpawnXY(p){const V=Wv;if(V.am==='ffa'){const q=arFf(p.slot);p.x=q[0];p.y=q[1];p.f=p.x<arSz().w/2?1:-1;return}
+function arSpawnXY(p){const V=Wv;if(V.am==='ffa'){const q=arFf(V.sp0?V.sp0[p.slot]:p.slot);p.x=q[0];p.y=q[1];p.f=p.x<arSz().w/2?1:-1;return}
  const idx=V.P.filter(o=>o&&o.team===p.team&&o.slot<p.slot).length,B=arBs(p.team);p.x=B.x+(p.team?12:-12);p.y=B.y+(idx-1)*40;p.f=p.team?-1:1}
 function arRespawn(p){Object.assign(p,{down:false,hp:p.maxhp,act:'idle',at:0,mv:null,rush:null,spin:0,inv:90,stun:0,kvx:0,kvy:0,drain:null,buf:null,stp:0,lad:0,ko:0,koT:0,kt:0,zl:0,tauS:0});arSpawnPos(p);ev({k:'puff',x:p.x,y:p.y-12,c:'#ffffff',n:18});ev({k:'ring',x:p.x,y:p.y,r:30,c:'#ffffff'})}
 function arEnemies(){const V=Wv;V.en=V.P.map(p=>{if(!p)return[];const L=[];
@@ -121,7 +123,7 @@ function hatchComp(p,k){const V=Wv;for(const a of V.al)if(a.isComp&&a.o===p.slot
 function arPickups(){const V=Wv;
  if(REGEL.ei&&--V.egT<=0){V.egT=1500;if(!V.pk.some(k=>k.k==='egg')){const q=V.v3?H3.egg():arFree();V.pk.push({k:'egg',x:q.x,y:q.y});ev({k:'num',x:q.x,y:q.y-40,v:'MAGISCHES EI!',c:'#e0b0ff',b:true});ev({k:'sfx',s:'magic'})}}
  if(REGEL.tuerme&&--V.pkT<=0){V.pkT=900;if(V.pk.filter(k=>k.k!=='egg').length<2){const q=arFree();V.pk.push({k:Math.random()<.5?'mortar':'arrow',x:q.x,y:q.y})}}
- for(const k of V.pk){if(k.dead)continue;for(const p of V.P){if(!p||p.down||p.gone||Math.hypot(p.x-k.x,p.y-k.y)>16||V.v3&&!H3.lvl(p,k.x,k.y))continue;
+ for(const k of V.pk){if(k.dead||k.k==='kraft')continue;for(const p of V.P){if(!p||p.down||p.gone||Math.hypot(p.x-k.x,p.y-k.y)>16||V.v3&&!H3.lvl(p,k.x,k.y))continue;
   if(k.k==='egg'){hatchComp(p,k);k.dead=true;break}
   if(!p.item){p.item=k.k;k.dead=true;ev({k:'num',x:p.x,y:p.y-56,v:(k.k==='mortar'?'MOERSER':'BOGENTURM')+' [B]',c:'#ffd040'});ev({k:'sfx',s:'select'});break}}}
  V.pk=V.pk.filter(k=>!k.dead)}
@@ -162,13 +164,13 @@ function updComp(a,p){const V=Wv,K=COMPS[a.ct];if(a.flash>0)a.flash--;if(!p||p.g
  const dx=gx-a.x,dy=gy-a.y,L=Math.hypot(dx,dy);if(L>4){a.x+=dx/L*Math.min(K.sp,L*.12);a.y+=dy/L*Math.min(K.sp*.8,L*.12);a.act='walk';if(Math.abs(dx)>2)a.f=dx>0?1:-1}else a.act='idle';
  a.x=clamp(a.x,ARENA.x0,ARENA.x1);a.y=clamp(a.y,ARENA.y0,ARENA.y1);arCollide(a,6)}
 const ARENDE=480;   // Bilder vom Ende bis zurueck in die Lobby: erst die Auszeichnungen (arena_ehrung.js), dann die Tabelle
-function arEnd(){if(NET.role==='host'){sendAll({t:'sel'});openLobby('online',true)}else if(NET.role==='guest'){}else openLobby(sel&&sel.ctrl?sel.ctrl:'bots',true)}
-function stepArena(){const I=inputsAll();if(exitCheck()){quitToMenu();return}stepArenaEvo();
+function arEnd(){if(NET.role==='host'){sendAll({t:'sel'});openLobby('online',true)}else if(NET.role==='guest'){}else quitToMenu()}   // allein ist das Startbild die Lobby
+function stepArena(){const I=inputsAll();if(exitCheck()){zurAuswahl();return}stepArenaEvo();
  const V=Wv;if(V.v3)H3.steer(I.all);if(NET.role==='guest'){sendIn(I.all);arCam();return}
- V.frame++;if(V.phase==='over'){V.pt++;if(V.pt>=ARENDE){arEnd();return}if(V.pt>=0||V.pt%3){sendArenaSnap();arCam();return}}   // pt<0: Zeitlupe nach dem letzten Treffer (MB in arena_team.js)
+ V.frame++;if(V.phase==='over'){V.pt++;if(V.pt>=ARENDE){arEnd();return}if(V.pt>=0||V.pt%3||MB.jubel()){sendArenaSnap();arCam();return}}   // pt<0: Zeitlupe nach dem letzten Treffer, dann Jubel auf der Karte (MB in arena_team.js)
  if(V.phase==='intro'){if(++V.pt>=130){V.phase='fight';V.banner='';V.bsub='';ev({k:'sfx',s:'wave'})}}else if(V.phase==='fight'&&--V.timer<=0){V.timer=0;arCheckWin()}
  arEnemies();
- for(const p of V.P){if(!p)continue;const rem=!p.bot&&p.slot!==mySlot()?remoteIn(p.slot):null;if(p.down){if(p.stp>0)p.stp--;else p.at++;if(V.v3)H3.fall(p);if(--p.rsp<=0)arRespawn(p);continue}
+ for(const p of V.P){if(!p)continue;const rem=!p.bot&&p.slot!==mySlot()?remoteIn(p.slot):null;if(p.down){if(p.stp>0)p.stp--;else{p.at++;if(p.flash>0)p.flash--}if(V.v3)H3.fall(p);if(--p.rsp<=0)arRespawn(p);continue}
   let inp=V.phase!=='fight'?{ax:0,ay:0}:p.bot?botIn(p):rem||I.all;
   if(p.zl>0&&--p.zl%3){if(!p.bot)bufW(p,inp);continue}   // Zeitlupe nach perfektem Ausweichen: nur die Beteiligten
   if(p.stun>0){if(!p.bot)bufW(p,inp);p.stun--;inp={ax:0,ay:0};if(p.stun%12===0)ev({k:'spark',x:p.x,y:p.y-48,c:'#ffe080'})}
@@ -183,17 +185,17 @@ function arCam(){const p=KAM.zug(MB.blick()||STEUER.blick(Wv.P[mySlot()]));if(!p
 function sendArenaSnap(){const V=Wv;if(NET.role!=='host'||(V.frame%2&&V.phase!=='over'))return;
  sendAll({t:'as',ph:V.phase,pt:V.pt,tm:V.timer,sc:V.score,win:V.win,fh:V.fh,fd:V.feed,b:V.banner,bs:V.bsub,
   P:V.P.map(p=>p&&{ci:p.ci,x:r1(p.x),y:r1(p.y),f:p.f,act:p.act,at:r1(p.at),mk:p.mv?p.mv.kind:0,hp:Math.ceil(p.hp),maxhp:p.maxhp,cd:p.cd,cdm:p.cdm,cd2:p.cd2,cd2m:p.cd2m,dcd:p.dcd,down:p.down,rsp:p.rsp,
-   flash:p.flash,inv:p.inv,dashD:p.dashD,team:p.team,bot:p.bot,kills:p.kills,deaths:p.deaths,dmg:Math.round(p.dmg),item:p.item,invis:p.invis||0,evo:p.evo,dr:p.drain?[r1(p.drx),r1(p.dry)]:0,shield:p.shield,spin:p.spin,stun:p.stun||0,lvl:p.lvl,xp:Math.round(p.xp),evoQ:p.evoQ,aura:0,light:0,orbit:0,falcon:0,...(V.v3?{z:r1(p.z),aim:Math.round(p.aim*100)/100}:null)}),...(V.v3?{wl:V.wl.map(w=>Math.ceil(w.hp)),ba:V.bar.map(b=>Math.ceil(b.hp))}:null),
+   flash:p.flash,inv:p.inv,dashD:p.dashD,team:p.team,bot:p.bot,kills:p.kills,deaths:p.deaths,dmg:Math.round(p.dmg),item:p.item,invis:p.invis||0,evo:p.evo,dr:p.drain?[r1(p.drx),r1(p.dry)]:0,shield:p.shield,spin:p.spin,stun:p.stun||0,lvl:p.lvl,xp:Math.round(p.xp),evoQ:p.evoQ,aura:0,light:0,orbit:0,falcon:0,...(V.v3?{z:r1(p.z),aim:Math.round(p.aim*100)/100}:null),...(V.am==='ffa'?{kw:p.kw|0,pl:p.pl|0,zu:p.zu??-1}:null)}),...(V.v3?{wl:V.wl.map(w=>Math.ceil(w.hp)),ba:V.bar.map(b=>Math.ceil(b.hp))}:null),
   al:V.al.map(a=>[r1(a.x),r1(a.y),a.f,a.act,a.at,a.kind,a.o,a.tx|0,a.ty|0,a.ct||0,Math.round(a.hp||0),a.maxhp||0,a.flash||0]),
   tw:V.tw.map(t=>[t.o,t.x,t.y,t.f,Math.round(t.hp),t.maxhp,t.sh,t.ty,t.bl|0]),pr:V.proj.map(p=>[p.t,r1(p.x),r1(p.y),r1(p.vx||0),r1(p.vy||0),p.age,p.r||0,p.col||0,p.o].concat(V.v3&&typeof p.z==='number'?[r1(p.z)]:[])),
-  cr:V.cr.map(c=>Math.round(c.hp)),pk:V.pk.map(k=>[k.k,r1(k.x),r1(k.y)]),pn:V.prin.map(q=>[r1(q.x),r1(q.y),q.car,q.st,q.dt]),e:outEv});outEv=[]}
+  cr:V.cr.map(c=>Math.round(c.hp)),pk:V.pk.map(k=>k.k==='kraft'?[k.k,r1(k.x),r1(k.y),Math.min(k.a,40),k.vx,k.vy]:[k.k,r1(k.x),r1(k.y)]),pn:V.prin.map(q=>[r1(q.x),r1(q.y),q.car,q.st,q.dt]),e:outEv});outEv=[]}
 function applyArenaSnap(d){if(!Wv||!Wv.arena)return;const V=Wv;if(scene!=='arena')scene='arena';
  Object.assign(V,{phase:d.ph,pt:d.pt,timer:d.tm,score:d.sc,win:d.win,fh:d.fh,feed:d.fd,banner:d.b,bsub:d.bs});
  V.P=d.P.map((o,s)=>o?Object.assign(o,{slot:s,mv:o.mk?getMove(o.ci,o.mk):null,t:'hero',isHero:true,ups:{length:0}}):null);kfLies(d);
  V.al=d.al.map(a=>({x:a[0],y:a[1],f:a[2],act:a[3],at:a[4],kind:a[5],o:a[6],tx:a[7],ty:a[8],ct:a[9],hp:a[10],maxhp:a[11],flash:a[12],isComp:a[5]==='comp'}));
  V.tw=d.tw.map(a=>({o:a[0],x:a[1],y:a[2],f:a[3],hp:a[4],maxhp:a[5],sh:a[6],ty:a[7],bl:a[8]}));V.proj=d.pr.map(a=>({t:a[0],x:a[1],y:a[2],vx:a[3],vy:a[4],age:a[5],r:a[6],col:a[7]||0,o:a[8],...(a[9]!=null?{z:a[9]}:null)}));
  if(V.v3)for(const[A,B]of[[V.wl,d.wl],[V.bar,d.ba]])if(B)B.forEach((h,i)=>{const w=A[i];if(w){if(h<w.hp)w.flash=5;w.hp=h}});
- d.cr.forEach((h,i)=>{if(V.cr[i])V.cr[i].hp=h});V.pk=d.pk.map(a=>({k:a[0],x:a[1],y:a[2]}));d.pn.forEach((a,i)=>{if(V.prin[i])Object.assign(V.prin[i],{x:a[0],y:a[1],car:a[2],st:a[3],dt:a[4]})});
+ d.cr.forEach((h,i)=>{if(V.cr[i])V.cr[i].hp=h});V.pk=d.pk.map(a=>({k:a[0],x:a[1],y:a[2],a:a[3],vx:a[4],vy:a[5]}));d.pn.forEach((a,i)=>{if(V.prin[i])Object.assign(V.prin[i],{x:a[0],y:a[1],car:a[2],st:a[3],dt:a[4]})});
  for(const e of d.e)execEvent(e)}
 // --- Arena zeichnen (schraege Kamera)
 const AZ=1.2,AD0=420,AHZ=-110,AFY=184;
@@ -212,7 +214,7 @@ function drawArenaBG(){const V=Wv,wd=V.world|0,P=AP[wd],AW=arSz();ctx.fillStyle=
  ctx.drawImage(ARNS[wd],0,0,660,98,-OX-70-par,topY-150,CW+140,154);
  arenaBoden(wd,AW.w,AW.h);if(V.v3)H3.floor();
  if(V.am!=='ffa')[0,1].map(arBs).forEach((B,t)=>{gPoly(B.x,B.y,56,TCOL[t]+(50+15*Math.sin(tick*.08)|0).toString(16),TCOL[t],2);gPoly(B.x,B.y,40,null,TCOL[t],1)});
- else(V.v3?K3D.M.ffa:FFASP).forEach(([x,y],i)=>gPoly(x,y,18,null,FFAC[i],1));
+ else K3D.M.ffa.forEach(([x,y])=>gPoly(x,y,18,null,'#cfe0e8',1));
  for(const q of V.prin)if(q.st!=='home')gPoly(q.hx,q.hy,14,'rgba(255,200,230,.12)','#ffb0d8',1);
  arenaRueckwand(wd,AW.w);arenaSeiten(wd,AW.w,AW.h);arenaLuft(wd,AW.w,AW.h)}
 function drawFrontWall(){const AW=arSz(),a=pj(0,AW.h),b=pj(AW.w,AW.h);if(a.y>H+40)return;arenaVorn(Wv.world|0,a,b,AW.w)}
@@ -247,7 +249,7 @@ function drawArena(){const V=Wv;ctx.save();if(shake>0)ctx.translate(rnd(-shake,s
  drawArenaBG();
  for(const p of V.proj)if(AGROUND.includes(p.t))withP(p.x,p.y,()=>drawWProj(p));
  const L=[];for(const c of V.cr)if(c.hp>0)L.push({y:c.y+9,f:()=>drawCrate(c)});if(V.v3)H3.flat(L);for(const[x,y]of arPl())L.push({y:y+12,f:()=>drawPillar(x,y)});
- for(const p of V.P)if(p&&!p.gone)L.push({y:p.y,f:()=>{const iv=p.invis>0||BUSCH.halb(p);if(iv){ctx.save();ctx.globalAlpha=p.slot===mySlot()||BUSCH.halb(p)?.5:.15}withP(p.x,p.y,()=>{drawWPlayer(p);drawDrain(p)});if(iv)ctx.restore()}});
+ for(const p of V.P)if(p&&!p.gone&&!arWeg(p))L.push({y:p.y,f:()=>{const iv=p.invis>0||BUSCH.halb(p);if(iv){ctx.save();ctx.globalAlpha=p.slot===mySlot()||BUSCH.halb(p)?.5:.15}withP(p.x,p.y,()=>{drawWPlayer(p);drawDrain(p)});if(iv)ctx.restore()}});
  for(const a of V.al)L.push({y:a.y,f:()=>withP(a.x,a.y,()=>a.kind==='comp'?drawComp(a):drawAlly(a))});
  for(const t of V.tw)L.push({y:t.y,f:()=>withP(t.x,t.y,()=>{drawTowerHL(t);drawTower(t);drawTowerBlink(t)})});for(const k of V.pk)L.push({y:k.y,f:()=>withP(k.x,k.y,()=>drawPickup(k))});
  for(const q of V.prin)L.push({y:q.y+.5,f:()=>withP(q.x,q.y,()=>drawPrincess(q))});for(const p of V.proj)if(!AGROUND.includes(p.t))L.push({y:p.y,f:()=>withP(p.x,p.y,()=>drawWProj(p))});
@@ -255,21 +257,15 @@ function drawArena(){const V=Wv;ctx.save();if(shake>0)ctx.translate(rnd(-shake,s
  for(const p of parts){const q=pj(p.x,p.y);ctx.fillStyle=p.c;ctx.fillRect(q.x|0,q.y|0,Math.max(1,p.s*q.s),Math.max(1,p.s*q.s))}
  arFX();ctx.restore();arenaHUD()}
 const fmtT=f=>{const s=Math.ceil(f/60);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
-const arName=p=>p.slot===mySlot()?'DU':p.bot?CHARS[p.ci].short:'P'+(p.slot+1);
-const arCol=p=>Wv.am==='ffa'?FFAC[p.slot]:TCOL[p.team];
+const arName=p=>p.bot?CHARS[p.ci].short:NAME.von(p.slot);   // Menschen mit Usernamen, Bots mit ihrem Helden
+// SHOWDOWN: der eigene Held ist blau, der Partner tuerkis, alle anderen sind rot. Besiegte verschwinden nach drei Sekunden (arWeg)
+const arCol=p=>Wv.am==='ffa'?p.slot===mySlot()?'#4fa8ff':Wv.duo&&p.team===(Wv.P[mySlot()]||{}).team?'#5fe8d0':'#ff5a5a':TCOL[p.team],arWeg=p=>Wv.am==='ffa'&&p.down&&p.at>180;
 function arenaHUD(){const V=Wv,me=V.P[mySlot()];
- ANZ.tafel(W/2-66,17,132,24);
- txt(fmtT(V.timer),W/2,20,8,V.timer<1800?'#ff8080':'#f0d080','center');
- if(V.am!=='ffa'){txt(String(V.score[0]),W/2-46,20,16,TCOL[0],'center');txt(String(V.score[1]),W/2+46,20,16,TCOL[1],'center');
-  if(V.am==='ctp')V.prin.forEach((q,t)=>q.st==='home'||txt(q.st==='home'?'SICHER':q.st==='carried'?'ENTFUEHRT!':'AM BODEN',t?W/2+44:W/2-44,46,8,q.st==='home'?'#7a9aaa':'#ffb0d8','center'))}
- else{const rk=V.P.filter(Boolean).slice().sort((a,b)=>V.score[b.slot]-V.score[a.slot]);txt(String(me?V.score[me.slot]:0),W/2-50,20,16,me?FFAC[me.slot]:'#fff','center');txt(String(V.score[rk[0].slot]),W/2+50,20,16,FFAC[rk[0].slot],'center');txt('DU',W/2-50,36,8,'#9ab','center');txt('BESTER',W/2+50,36,8,'#9ab','center')}
- // Minimap
- const my=4;let mh=64;if(V.v3)mh=H3.mini()-my;else{const mx=W-102,mw=98,sx=mw/AW.w,sy=mh/AW.h;ctx.fillStyle='rgba(2,16,28,.8)';ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle='#1f4a5a';ctx.strokeRect(mx+.5,my+.5,mw-1,mh-1);
- if(V.am!=='ffa')ABASE.forEach((B,t)=>{ctx.globalAlpha=.4;circ(ctx,mx+B.x*sx,my+B.y*sy,5,TCOL[t]);ctx.globalAlpha=1});
- ctx.fillStyle='#6a5030';for(const c of V.cr)if(c.hp>0)ctx.fillRect(mx+c.x*sx-1,my+c.y*sy-1,2,2);ctx.fillStyle='#8a9aa0';for(const[x,y]of APIL)ctx.fillRect(mx+x*sx-1.5,my+y*sy-1.5,3,3);
- ctx.fillStyle='#3f9a58';for(const b of ABUSCH)ctx.fillRect(mx+b.x0*sx,my+b.y0*sy,(b.x1-b.x0)*sx,(b.y1-b.y0)*sy);for(const k of V.pk)if(k.k!=='busch')circ(ctx,mx+k.x*sx,my+k.y*sy,1.6,k.k==='egg'?'#e0b0ff':k.k==='kri'?KRI.C:k.c||'#ffd040');for(const q of V.prin)circ(ctx,mx+q.x*sx,my+q.y*sy,2,'#ffb0d8');
- for(const p of V.P)if(p&&!p.down&&!(p.invis>0&&me&&p.team!==me.team)){circ(ctx,mx+p.x*sx,my+p.y*sy,2.2,arCol(p));if(p===me){ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(mx+p.x*sx,my+p.y*sy,3.5,0,7);ctx.stroke()}}}
- V.feed.filter(KLAR3.frisch).forEach(([kc,ks,vc,vs],i)=>{const y=my+mh+4+i*11,K=V.P[ks],Vv=V.P[vs],b=(K?arName(K):'').length*6,c=(Vv?arName(Vv):'').length*6,x=W-4-c-4;ctx.fillStyle='rgba(2,16,28,.7)';ctx.fillRect(x-b-16,y-2,b+c+24,10);if(K)txt(arName(K),x-13,y,6,arCol(K),'right');poly(ctx,[{x:x-10,y:y},{x:x-4,y:y+3},{x:x-10,y:y+6}],'#fff');if(Vv)txt(arName(Vv),x,y,6,arCol(Vv))});
+ ANZ.oben(()=>{ANZ.tafel(W/2-66,17,132,24);if(V.am!=='ffa')txt(fmtT(V.timer),W/2,20,8,V.timer<1800?'#ff8080':'#f0d080','center');
+ if(V.am!=='ffa'){txt(String(V.score[0]),W/2-46,20,16,TCOL[0],'center');txt(String(V.score[1]),W/2+46,20,16,TCOL[1],'center')}else SHOWDOWN.tafel(V,me)});
+ if(V.am==='ctp')V.prin.forEach((q,t)=>q.st==='home'||txt(q.st==='home'?'SICHER':q.st==='carried'?'ENTFUEHRT!':'AM BODEN',t?W/2+44:W/2-44,27,8,q.st==='home'?'#7a9aaa':'#ffb0d8','center'));
+ // Keine Minikarte beim Spielen (Wunsch des Nutzers). H3.mini gibt es noch, es wird nur nicht mehr gezeichnet
+ V.feed.filter(KLAR3.frisch).forEach(([kc,ks,vc,vs],i)=>{const y=8+i*11,K=V.P[ks],Vv=V.P[vs],nk=K?NAME.kurz(arName(K),10):'',nv=Vv?NAME.kurz(arName(Vv),10):'',fb=p=>p===me?'#ffffff':arCol(p),b=nk.length*6,c=nv.length*6,x=W-4-c-4;ctx.fillStyle='rgba(2,16,28,.7)';ctx.fillRect(x-b-16,y-2,b+c+24,10);if(K)txt(nk,x-13,y,6,fb(K),'right');poly(ctx,[{x:x-10,y:y},{x:x-4,y:y+3},{x:x-10,y:y+6}],'#fff');if(Vv)txt(nv,x,y,6,fb(Vv))});
  if(me){if(!(me.down&&V.phase==='fight'))ANZ.kasten(me,arCol(me));
   if(me.item){const s=(me.item==='mortar'?'MOERSER':'BOGENTURM')+(TOUCH.on?' - ITEM':' [B]'),b=s.length*8+8;ctx.fillStyle='rgba(60,40,8,.85)';ctx.fillRect(W/2-b/2,208,b,13);txt(s,W/2,210,8,tick%40<28?'#ffd040':'#f0d080','center')}
   if(me.down&&V.phase==='fight')drawKO(V,me)}

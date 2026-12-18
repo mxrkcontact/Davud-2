@@ -62,6 +62,19 @@ const CHARS=[
  beast:{type:'trike',name:'GROMHORN',col:'#4a3a28',acc:'#c0a040',eye:'#ff6020',breath:'roar'},
  lore:'Als Kind ritt er auf dem Panzerhorn Gromhorn durch die Steppe. Heute stuermen beide gemeinsam in jede Schlacht.'},
 ];
+// Die neuen fuenf (12 bis 16): nur im 3 gegen 3 und im SHOWDOWN in 3D. Wellen, Duell und 2D zeigen sie nicht (NEU5.frei in arena_neu5.js).
+// Was hier fehlt (Duell-Attacken, Bestie, Koerper), kommt vom verwandten Helden, damit nichts ins Leere greift
+[[4,{name:'GRETJE',short:'GRETJE',title:'Die Vogelscheuche',origin:'Aecker von Dornfeld',sex:'f',kit:'',wv:'nordspear',helm:'hood',weapon:'spear',shield:null,cape:'#3a442c',col:'#4e5a3c',leg:'#4a5a7a',acc:'#d9b45a',skin:'#c9a873',
+   sname:'Grube',uname:'ERDWALL',passive:'Versteckt',lore:'Ein Bauer stellte sie gegen die Kraehen auf. Eine Kraehe blieb und fluestert ihr seither, wo sie graben soll.'}],
+ [8,{name:'RIMOR',short:'RIMOR',title:'Der Geisterkoenig',origin:'Versunkene Gruft von Ral',sex:'m',kit:'',helm:'crown',weapon:'none',cape:'#2a3a38',col:'#5e7a72',leg:'#3c5450',acc:'#7affc8',skin:'#9ab8ac',ranged:false,
+   sname:'Kopf werfen',uname:'DER BLICK',passive:'Kopflos',lore:'Seine Krieger schlugen ihm den Kopf ab. Er hob ihn auf, legte ihn in Ketten und herrscht weiter.'}],
+ [9,{name:'NELL',short:'NELL',title:'Das Kind mit dem Schatten',origin:'Dachkammer im Nebelhaus',sex:'f',scale:.8,kit:'',wv:'rootstaff',helm:'hair',weapon:'staff',cape:null,col:'#f6f3ec',leg:'#c8d8f0',acc:'#b77aff',skin:'#f4dccb',regen:0,
+   sname:'Licht aus',uname:'ER STEHT AUF',passive:'Klein',lore:'Nell hat keine Angst im Dunkeln. Ihr Schatten passt auf sie auf, und er ist sehr gross.'}],
+ [11,{name:'TOVA',short:'TOVA',title:'Die Pandareiterin',origin:'Bambushoehen von Shan',sex:'f',kit:'',wv:'nordspear',helm:'hair',weapon:'spear',col:'#3a8a6a',leg:'#1c1a1e',acc:'#e8c060',skin:'#f0cdb0',fur:false,spikes:false,
+   sname:'Ansturm',uname:'GEBRUELL',passive:'Fester Sitz',lore:'Sie fand den Panda als Junges im Bambus. Heute traegt er sie in jede Schlacht und frisst danach ihr Abendessen.'}],
+ [1,{name:'ESKARON',short:'ESKARON',title:'Der Thronkoenig',origin:'Obsidianhalle von Vael',sex:'m',kit:'',helm:'crown',weapon:'none',cape:'#3a1a4a',col:'#2a2530',leg:'#1a161e',acc:'#b46aff',skin:'#efd8cc',spikes:false,
+   sname:'Schattenthron',uname:'KNIET NIEDER',passive:'Thronlauf',lore:'Er ist zu alt zum Laufen, also laeuft sein Thron. Wer vor ihm nicht kniet, den zwingt er dazu.'}]
+].forEach(([b,o])=>CHARS.push(Object.assign({},CHARS[b],{basis:b},o)));
 const PASSIVE={Leitfaehig:'Leichte Angriffe sind Blitze (Fernkampf)',Wurzelwerk:'Regeneriert staendig Leben',Windlaeufer:'Riesiger Dash',Bestienblut:'Schwere Angriffe unaufhaltsam',Ordensschild:'Blocken kostet kaum Leben',Steinhaut:'Schwere Angriffe unaufhaltsam',Zorn:'Mehr Schaden bei wenig Leben',
  Schattenschritt:'Sprint macht unsichtbar',Nordwind:'Groesste Reichweite',Seelenfresser:'Knechte heilen ihn',Blutdurst:'Heilt sich bei Treffern',Silberschwingen:'Kann fliegen (Duell)'};
 const SKEL={scale:.75,helm:'skull',weapon:'rusty',col:'#4a463e',acc:'#3ddc84',pa:1.6,sex:'m',skin:'#d6cfb5'};

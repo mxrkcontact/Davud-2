@@ -1,7 +1,8 @@
 // Fallen Thrones - Geraeusche und Musik
 // ---------------------------------------------------------- SOUND-EFFEKTE
 let AC=null,NB=null,MG=null,SG=null,UM=null;   // Musik (MG), Geraeusche (SG), Umgebung (UM)
-function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.connect(AC.destination);
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();comp.threshold.value=-12;comp.knee.value=10;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.16;   // nur Spitzen abfangen, sonst pumpt die Musik bei jedem Treffer
+  comp.connect(AC.destination);
   MG=AC.createGain();MG.gain.value=MUS.on?.5:0;MG.connect(comp);SG=AC.createGain();SG.gain.value=.9;SG.connect(comp);UM=AC.createGain();UM.gain.value=.32;UM.connect(comp);KLANG.bau(comp);
   const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
  if(AC&&AC.state!=='running')AC.resume()}
@@ -64,7 +65,7 @@ const SFXE={
  koenigruft(){const w=Wv&&Wv.world||0,f=[98,82,110,73][w];tone(f,.34,'sawtooth',.07,.8);tone(f*.75,.42,'triangle',.1,.7,.1);noise(.3,.06,220,.6)},
  risiko(){tone(147,.7,'sawtooth',.07,.7);tone(208,.7,'sawtooth',.05,.7,.08);wumms(90,.6,.24);noise(.5,.2,300,.7)},
  // Tuerme, Tode, Waechter
- bogen(){WART.bogen.s(1)},moerser(){wumms(105,.3,.3);noise(.2,.4,260,.7);noise(.25,.1,900,1,.05,.4)},
+ herz(){wumms(66,.15,.2);wumms(54,.2,.15,.17)},bogen(){WART.bogen.s(1)},moerser(){wumms(105,.3,.3);noise(.2,.4,260,.7);noise(.25,.1,900,1,.05,.4)},
  toteis(){for(const[f,d]of[[2600,0],[3400,.03],[2100,.07],[4200,.1]])tone(f,.14,'triangle',.022,.7,d);noise(.1,.26,5200,1.4);noise(.2,.12,3000,2,.06,.6)},totglut(){noise(.5,.22,900,.6,0,.25);noise(.25,.1,3600,1.2,.08,.5);tone(140,.4,'sawtooth',.025,.4)},
  totblitz(){noise(.16,.2,4600,2,0,.5);tone(1700,.16,'sawtooth',.022,.2);noise(.1,.12,6000,3,.1)},totgift(){for(let i=0;i<3;i++)tone(260+i*70,.12,'sine',.05,1.9,i*.07);noise(.3,.14,420,1.2,0,.5)},totwucht(){noise(.22,.2,700,.7,0,1.8);wumms(95,.2,.16,.2)},
  waechter(){tone(73,1.6,'sawtooth',.1,1.3);tone(110,1.6,'sawtooth',.06,1.3,.05);noise(1.1,.4,170,.7);for(const d of[0,.3,.6])wumms(80,.35,.3,d)},waechtertod(){wumms(120,1,.4);noise(1,.5,180,.6);for(const[f,d]of[[392,.15],[494,.3],[587,.45],[784,.6]])tone(f,.7,'triangle',.06,0,d)},
@@ -88,7 +89,7 @@ const WART={
 const WHELD=[['klinge',.92],['hammer',.86],['axt',.84],['dolch',1],['speer',1],['sense',.84],['klinge',1.22],['sense',1.2],['faust',1],['stab',1],['klinge',1.42],['axt',1.12]];
 const waffe=(ci,teil,st)=>{const w=(HKL.an()&&HKL.WA[ci])||WHELD[ci]||WHELD[0],a=WART[w[0]];a[teil](w[1],st===1?1.45:st===2?1.2:1)};
 const SFXW={swing:.14,hit:.13,heavy:.1,ko:.1,block:.09,zap:.14,dash:.1,coin:.05,combo3:.05,chargehit:.05,stagger:.07,freeze:.08,jump:.1,roar:.1,magic:.07}; // wie stark gewuerfelt wird
-const SFXL={bogen:70,moerser:120,toteis:70,totglut:70,totblitz:70,totgift:70,totwucht:60,hit:30,heavy:45,swing:30,coin:45,zap:40,block:40,mheal:120};                                                     // Mindestabstand in ms: viele Treffer auf einmal werden kein Brei
+const SFXL={bogen:70,moerser:120,toteis:70,totglut:70,totblitz:70,totgift:70,totwucht:60,herz:250,hit:30,heavy:45,swing:30,coin:45,zap:40,block:40,mheal:120};                                                     // Mindestabstand in ms: viele Treffer auf einmal werden kein Brei
 const SFXI=new Set(['ko','ult','combo3','charge','chargehit','perfect','stagger','matchball','finalhit','kombi','haendler','bossauftritt','raumwechsel','thronsieg','waechter','waechtertod']); // kommen immer durch
 let sfxCount=0;const sfxT={},sfxA={};
 // ---------------------------------------------------------- HELDENKLANG (192): im 3 gegen 3 klingt jede Attacke nach ihrem Helden
@@ -270,13 +271,14 @@ const UMGEB=(()=>{let L=null,key='',naechst=[];const LAUT=.5,z=(a,b)=>a+Math.ran
   [[['esse',2,6]],1,null],[[['grollen',5,10]],.7,[41,.12]],[[['brodeln',.8,2.6],['grollen',4,9]],.85,[38,.16]],[[['knistern',1,3]],.6,[44,.14]],
   [[],1.15,null],[[['tropfen',3,8],['glas',5,12]],.5,[52,.1]],[[['boe',1.5,4],['knarren',5,11]],1.4,null],[[['glas',2,6]],.75,[55,.11]],
   [[['kraehe',8,18]],1,null],[[['knochen',3,8],['tropfen',4,9]],.5,[43,.12]],[[['krabbeln',1.5,4.5]],.8,[47,.08]],[[['geist',4,9]],.6,[41,.14]]];
- function an(w,r){const b=B[w],x=r<0?null:X[w*4+r],t=AC.currentTime,g=AC.createGain(),s=AC.createBufferSource(),f=AC.createBiquadFilter(),h=AC.createGain(),l=AC.createOscillator(),lt=AC.createGain(),[ft,fr,q,v,sp,ti]=b.b;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(LAUT,t+2.5);g.connect(UM);
-  s.buffer=noiseBuf();s.loop=true;s.playbackRate.value=.6;f.type=ft;f.frequency.value=fr*(x?x[1]:1);f.Q.value=q;h.gain.value=v;l.frequency.value=sp;lt.gain.value=v*ti;l.connect(lt);lt.connect(h.gain);s.connect(f).connect(h).connect(g);s.start(t);l.start(t);L={g,q:[s,l]};
+ function an(w,r){const b=B[w],x=r<0?null:X[w*4+r],t=AC.currentTime,g=AC.createGain(),echt=typeof AUFNAHME!=='undefined'&&AUFNAHME.bett(w),s=echt||AC.createBufferSource(),f=AC.createBiquadFilter(),h=AC.createGain(),l=AC.createOscillator(),lt=AC.createGain(),[ft,fr,q,v,sp,ti]=b.b;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(LAUT,t+2.5);g.connect(UM);
+  // Echte Aufnahme (klang_echt.js) oder als Ersatz gefiltertes Rauschen. Enge Raeume klingen dumpfer
+  if(echt){f.type='lowpass';f.frequency.value=9000*Math.min(1,x?x[1]:1)**2}else{s.buffer=noiseBuf();s.loop=true;s.playbackRate.value=.6;f.type=ft;f.frequency.value=fr*(x?x[1]:1);f.Q.value=q}const vv=echt?1:v;h.gain.value=vv;l.frequency.value=sp;lt.gain.value=vv*ti*(echt?.6:1);l.connect(lt);lt.connect(h.gain);s.connect(f).connect(h).connect(g);s.start(t,echt?s.loopStart:0);l.start(t);L={g,q:[s,l]};
   if(x&&x[2]){const o=AC.createOscillator(),p=AC.createGain();o.type='sine';o.frequency.value=x[2][0];p.gain.value=x[2][1];o.connect(p).connect(g);o.start(t);L.q.push(o)}
   naechst=[...b.e,...(x?x[0]:[]),...(r===3?[['glocke',11,20],['chor',7,15]]:[])].map(([k,a,c])=>({k,a,c,t:t+z(.3,1)*c}))}
  function aus(){const a=L,t=AC.currentTime;L=null;naechst=[];a.g.gain.cancelScheduledValues(t);a.g.gain.setTargetAtTime(0,t,.35);for(const q of a.q)q.stop(t+2);setTimeout(()=>{try{a.g.disconnect()}catch(e){}},2600)}
- return{E,key:()=>key,takt(){const o=document.hidden||!UM?null:KLANG.wo(),k=o?o.join():'';if(k!==key){key=k;if(L)aus();if(o)an(o[0],o[1])}if(!L)return;const t=AC.currentTime;for(const n of naechst)if(t>=n.t){n.t=t+z(n.a,n.c);E[n.k]()}}}})();
-setInterval(musicTick,50);
+ return{E,ziel:()=>L&&L.g,key:()=>key,takt(){const o=document.hidden||!UM?null:KLANG.wo(),k=o?o.join():'';if(k!==key){key=k;if(L)aus();if(o)an(o[0],o[1])}if(!L)return;const t=AC.currentTime;for(const n of naechst)if(t>=n.t){n.t=t+z(n.a,n.c);E[n.k]()}}}})();
+setInterval(()=>musicTick(),50);   // ueber den Namen, weil klang_echt.js die Musik austauscht
 const mgWert=()=>MUS.on?MUS.leise?.14:.5:0;
 function toggleMusic(){MUS.on=!MUS.on;store.set('davud_music',MUS.on?'1':'0');if(MG){MG.gain.cancelScheduledValues(0);MG.gain.value=mgWert()}}
 // In der Pause (pause.js) spielen Musik und Umgebung leise weiter

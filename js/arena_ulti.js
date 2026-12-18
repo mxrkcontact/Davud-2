@@ -15,7 +15,7 @@ const AU=(()=>{
  let now=false,out=[];
  const hz=m=>typeof m.z==='number'?m.z:K3D.hAt(m.x,m.y);
  const laden=(p,v)=>{if(p&&p.isHero&&!p.gone)p.uc=Math.min(100,(p.uc||0)+v)};
- const nm=p=>CHARS[p.ci].short;
+ const nm=p=>arName(p);
  function ansage(s,c,w,nur){const V=Wv,a=[s,c||GOLD,w|0];if(nur!==undefined)a.push(nur);   // nur = Platz, der die Ansage allein sieht
   out.push(a);zeige(V,a)}
  function zeige(V,a){if(a[3]!==undefined&&a[3]!==mySlot())return;const Q=V.an||(V.an=[]);Q.push({s:a[0],c:a[1],w:a[2],t:-1});while(Q.length>4){const i=Q.findIndex((q,j)=>j&&!q.w);Q.splice(i<0?1:i,1)}}
@@ -172,14 +172,14 @@ const AU=(()=>{
  // Kopfgeld-Zeichen: Goldmuenze mit Totenkopf, Mitte bei (x,y)
  function schild(x,y,n){const b=Math.sin(tick*.12)*.6;circ(ctx,x,y+b,5.4,'#3a2400');circ(ctx,x,y+b,4.5,n>=7?'#ff9030':n>=5?'#ffb838':GOLD);circ(ctx,x,y-.6+b,2.7,'#fff8e0');ctx.fillStyle='#fff8e0';ctx.fillRect(x-1.4,y+1.2+b,2.8,1.8);ctx.fillStyle='#3a2400';ctx.fillRect(x-1.7,y-1+b,1.3,1.4);ctx.fillRect(x+.5,y-1+b,1.3,1.4)}
  const dx=p=>-26;
- const v0=drawWPlayer;drawWPlayer=function(p){v0(p);const V=Wv;if(!V||!V.arena||A3D.on||!(p.sr>=3)||p.down)return;schild(p.x+dx(p),p.y-(50*lookC(p.ci,p.evo).scale*AH.BILD+8)-6+ANZ.dy(p),p.sr)};
+ const v0=drawWPlayer;drawWPlayer=function(p){v0(p);const V=Wv;if(!V||!V.arena||A3D.on||!(p.sr>=3)||p.down)return;schild(p.x+dx(p),p.y-(50*lookC(p.ci,p.evo).scale*AH.BILD+8)-6-ANZ.nh(p)+ANZ.dy(p),p.sr)};
 
  // ---------------------------------------------------------- HUD: goldene Leiste, Assists, Ansagen
  // Platz der laufenden Ansage {y,w} oder null
- function kasten(){const V=Wv,a=V.an&&V.an[0];return a&&V.phase!=='over'?{y:arEvoPending()?94:V.am==='ctp'?58:V.kc?73:49,w:a.s.length*8+14}:null}
+ function kasten(){const V=Wv,a=V.an&&V.an[0];return a&&V.phase!=='over'?{y:arEvoPending()?94:V.am==='ctp'?42:V.kc?53:30,w:a.s.length*8+14}:null}
  function hud(){const V=Wv,me=V.P[mySlot()];
   if(me&&V.phase!=='over'){const u=clamp((me.uc||0)/100,0,1),full=u>=1;if(full&&!V.uR&&V.phase==='fight')sfx('select');V.uR=full;}   // gezeichnet wird die Ladung von ANZ (anzeige.js)
   const Q=V.an;if(!Q||!Q.length||V.phase==='over')return;const a=Q[0];if(a.t<0)a.t=tick;const d=tick-a.t,D=Q.length>1?50:105;if(d>=D){Q.shift();return}
   const{y,w}=kasten(),f=clamp(Math.min(d/6,(D-d)/10),0,1);ctx.save();ctx.globalAlpha=f;ctx.fillStyle='rgba(2,12,22,.72)';ctx.fillRect(W/2-w/2,y-3,w,14);ctx.fillStyle=a.c;ctx.fillRect(W/2-w/2,y-3,2,14);ctx.fillRect(W/2+w/2-2,y-3,2,14);txt(a.s,W/2,y,8,a.w?a.c:'#ffffff','center');ctx.restore()}
  const r0=arenaHUD;arenaHUD=function(){r0();hud()};
- return{U,start,feuer,laden,ansage,kasten,boden,box,schild,dx,ladung:p=>clamp((p&&p.uc||0)/100,.001,1)}})();
+ return{U,hau,ok,winkel,start,feuer,laden,ansage,kasten,boden,box,schild,dx,ladung:p=>clamp((p&&p.uc||0)/100,.001,1)}})();

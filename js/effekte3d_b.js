@@ -71,17 +71,17 @@ const FX3B=(()=>{
  const feind=p=>{const ich=Wv.P[mySlot()],o=Wv.P[p.o];return!ich||!o||!arFriend(ich,o)},warnt=(p,x,y,z,r,u)=>{const c=feind(p)?'#ff3048':'#49b4ff';mal(7,x,y,z,r,kl(u,0,1),1,c,c)};
  const hose=(x,y,z,r,h,k,a,c0,c1)=>{if(HO.length<NW&&a>.01)HO.push([x,y,z,r,h,k,a,c0,c1])};
  // Lebt von allein: g Schwerkraft, d Bremse, l Dauer, s Groesse, w Drehung je Schritt, boden = bleibt liegen, richt = zeigt in Flugrichtung
- const flocke=(k,x,y,z,o)=>{if(FL.length>=NFL)FL.shift();FL.push(Object.assign({k,x,y,z,vx:0,vy:0,vz:0,g:.1,d:.97,l:30,s:3,c:'#ffffff',a:rn(0,6),b:rn(0,6),w:rn(-.2,.2),t:0,sy:1,sx:1},o))};
+ const flocke=(k,x,y,z,o)=>{if(FL.length>=NFL)FL.shift();const f=Object.assign({k,x,y,z,vx:0,vy:0,vz:0,g:.1,d:.97,l:30,s:3,c:'#ffffff',a:rn(0,6),b:rn(0,6),w:rn(-.2,.2),t:0,sy:1,sx:1},o);f.s*=.3+.7*FX3.W.gr;FL.push(f)};
  const streu=(k,x,y,z,n,v,o={})=>{for(let i=0;i<kn(n);i++){const a=o.a!==undefined?o.a+rn(-1,1)*(o.weit??.6):rn(0,TAU),q=v*rn(.4,1.1);flocke(k,x,y,z,Object.assign({},o,{vx:Math.cos(a)*q,vz:Math.sin(a)*q,vy:(o.vy??1)*rn(.4,1.1),s:(o.s||3)*rn(.7,1.25),l:(o.l||30)*rn(.7,1.2),c:Array.isArray(o.c)?o.c[i%o.c.length]:o.c||'#ffffff',a:rn(0,6)}))}};
  // Blitz zwischen zwei Punkten: gezackt, springt alle zwei Schritte um. b Dicke, w Ausschlag
- const blitz=(A,E,b,w,c,n=6,saat=0)=>{const d=sub(E,A),l=Math.hypot(...d)||1,u=nrm(d),q=nrm(Math.abs(u[1])<.9?crs(u,[0,1,0]):crs(u,[1,0,0])),r=crs(u,q),t0=(uhr()>>1)+saat*13;let v=A;for(let i=1;i<=n;i++){const t=i/n,f=i===n?0:Math.sin(t*3.1416)**.5,a=(zu(t0+i*3.7)-.5)*2*w*f,e=(zu(t0*1.7+i*5.1)-.5)*2*w*f,p=[0,1,2].map(j=>A[j]+d[j]*t+q[j]*a+r[j]*e),D=sub(p,v),L=Math.hypot(...D)||.01;const Y=D.map(x=>x/L);zeig('stabh',v[0],v[1],v[2],Y,q,b,L,b,c);zeig('stab',v[0],v[1],v[2],Y,q,b*.95,L,b*.95,'#ffffff');v=p}};
+ const blitz=(A,E,b,w,c,n=6,saat=0)=>{b*=FX3.W.gr;const d=sub(E,A),l=Math.hypot(...d)||1,u=nrm(d),q=nrm(Math.abs(u[1])<.9?crs(u,[0,1,0]):crs(u,[1,0,0])),r=crs(u,q),t0=(uhr()>>1)+saat*13;let v=A;for(let i=1;i<=n;i++){const t=i/n,f=i===n?0:Math.sin(t*3.1416)**.5,a=(zu(t0+i*3.7)-.5)*2*w*f,e=(zu(t0*1.7+i*5.1)-.5)*2*w*f,p=[0,1,2].map(j=>A[j]+d[j]*t+q[j]*a+r[j]*e),D=sub(p,v),L=Math.hypot(...D)||.01;const Y=D.map(x=>x/L);zeig('stabh',v[0],v[1],v[2],Y,q,b,L,b,c);zeig('stab',v[0],v[1],v[2],Y,q,b*.95,L,b*.95,'#ffffff');v=p}};
  // Jedes Geschoss meldet sich je Bild; verschwindet es, laeuft einmal ENDE[t](letzter Stand)
- const hier=(p,f,x,y,z)=>{let e=LEB.get(f);if(!e)LEB.set(f,e={t:p.t,f});e.x=x;e.y=y;e.z=z;e.vx=p.vx;e.vy=p.vy;e.age=p.age;e.tk=uhr();e.r=p.r;e.bild=bild};
+ const hier=(p,f,x,y,z)=>{let e=LEB.get(f);if(!e)LEB.set(f,e={t:p.t,f});e.x=x;e.y=y;e.z=z;e.vx=p.vx;e.vy=p.vy;e.age=p.age;e.o=p.o;e.tk=uhr();e.r=p.r;e.bild=bild};
  let bild=0;
  const einmal=(S,id,ok)=>{if(!ok||S['e'+id]===S.t0)return false;S['e'+id]=S.t0;return true};
  const richt=p=>{const z=p.vy*YS,l=Math.hypot(p.vx,z)||1;return[p.vx/l,0,z/l]},hoehe=(p,g)=>typeof p.z==='number'?p.z:g;
  function je(){if(!N)return;bild++;const n=lt<0||uhr()<lt?1:Math.min(4,uhr()-lt);lt=uhr();
-  for(const[f,e]of LEB)if(e.bild<bild-1&&uhr()-e.tk>0){LEB.delete(f);if(uhr()-e.tk<14&&ENDE[e.t])ENDE[e.t](e)}
+  for(const[f,e]of LEB)if(e.bild<bild-1&&uhr()-e.tk>0){LEB.delete(f);if(uhr()-e.tk<14&&ENDE[e.t])FX3.gross(KLAR3.fremd(Wv&&Wv.P&&Wv.P[e.o]),()=>ENDE[e.t](e))}
   for(let i=FL.length-1;i>=0;i--){const b=FL[i];for(let j=0;j<n;j++){b.t++;if(b.da)continue;b.vy-=b.g;b.x+=b.vx;b.y+=b.vy;b.z+=b.vz;b.vx*=b.d;b.vz*=b.d;if(b.leicht)b.vy*=.9;b.a+=b.w;if(b.leicht){b.x+=Math.sin(b.t*.12+b.b)*.25;b.z+=Math.cos(b.t*.1+b.b)*.25}if(b.vy<0&&b.g>0){const g=hg(b.x,b.z)+.6;if(b.y<g){b.y=g;if(b.boden){b.da=1}else{b.vy*=-.3;b.vx*=.6;b.vz*=.6;b.w*=.6}}}}if(b.t>=b.l){FL.splice(i,1);continue}
    const u=b.t/b.l,s=b.s*(b.auf&&u<.15?u/.15:1)*(u>.7?(1-u)/.3:1);let Y,X;if(b.flach&&b.da){zeig(b.k,b.x,b.y,b.z,[0,1,0],[1,0,0],s*1.5,s*.12,s*1.5,b.c);continue}if(b.richt){const v=Math.hypot(b.vx,b.vy,b.vz)||1;Y=[b.vx/v,b.vy/v,b.vz/v];X=[Math.cos(b.a),.3,Math.sin(b.a)]}else{const c=Math.cos(b.a),d=Math.sin(b.a);Y=[c*Math.cos(b.b),d,c*Math.sin(b.b)];X=[-Math.sin(b.b),.4*c,Math.cos(b.b)]}
    zeig(b.k,b.x,b.y,b.z,Y,X,s*b.sx,s*b.sy,s*b.sx,b.c)}

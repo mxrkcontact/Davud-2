@@ -16,8 +16,12 @@ const KAM=(()=>{
  // Verschiebt und vergroessert alles, was danach gemalt wird. pr = Abbildung Welt -> Bild (2D-Arena: pj). Das Fenster bleibt immer im Bild
  function welt(pr){lauf();const V=jetzt();
   if(shake>0&&V&&!V.arena)ctx.drawImage(REISE.bild(V),-90-24,-10,660+48,290);   // beim Wackeln liegt hinter dem Rand dasselbe Bild, nie Leere
+  if(V&&V.arena){const r=ruck();if(r.x||r.y)ctx.translate(-r.x,-r.y*.6)}
   if(cz<=1)return;const q=pr?pr(cx,cy):{x:cx,y:cy-18},w=CW/cz,h=H/cz,x=clamp(q.x-w/2,-OX,W+OX-w),y=clamp(q.y-h/2,0,H-h);ctx.scale(cz,cz);ctx.translate(-OX/cz-x,-y)}
- return{fokus,welt,
+ // Kurzer Stoss in eine Richtung (dx,dy in echter Tiefe), st = Weg in Welt-Einheiten: schnell hin, weich zurueck. Nur das eigene Bild
+ let sX=0,sY=0,sT=-99;function stoss(dx,dy,st){const l=Math.hypot(dx,dy);if(!(l>.01))return;const r=ruck();if(Math.hypot(r.x,r.y)>st)return;sX=dx/l*st;sY=dy/l*st;sT=tick}
+ const ruck=()=>{const t=tick-sT,f=t<0||t>22?0:t<2?(t+1)/3:Math.exp(-(t-2)*.2);return{x:sX*f,y:sY*f}};
+ return{fokus,welt,stoss,ruck,
   zoom(){lauf();return cz},
   // Wohin die Arena-Kamera schauen soll: nur ein Stueck in Richtung des Ortes, der eigene Held bleibt im Bild
   zug(p){lauf();if(!Z||!p)return p;const k=Z.kl?.25:.6;return{x:p.x+(Z.x-p.x)*k,y:p.y+(Z.y-p.y)*k,z:p.z}}}})();

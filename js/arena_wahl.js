@@ -1,5 +1,5 @@
 // Fallen Thrones - 3 gegen 3: Auswahl der Spielart als grosse Karten (Handy und Tastatur)
-// SPIELART.auf() oeffnet sie ueber der Heldenwahl, solange sie offen ist, gehoert jede Eingabe ihr. SPIELART.bild(k,x,y,r) malt das Zeichen einer Spielart
+// SPIELART.auf() oeffnet sie ueber dem Startbild oder der Wartelobby, solange sie offen ist, gehoert jede Eingabe ihr. SPIELART.bild(k,x,y,r) malt das Zeichen einer Spielart
 // =====================================================================================
 const SPIELART=(()=>{
  const FA={tdm:'#ff7060',ctp:'#ffb0d8',ffa:'#ffe070',kri:'#7be8ff',ball:'#ffc93a',aus:'#c070ff',zone:'#5fe8c0',tresor:'#ffa060'};let offen=null,cur=0;
@@ -15,16 +15,21 @@ const SPIELART=(()=>{
   zone:(r,c)=>{ctx.lineWidth=r*.2;ctx.strokeStyle=c;ctx.beginPath();ctx.ellipse(0,r*.15,r*.95,r*.6,0,0,7);ctx.stroke();ctx.lineWidth=r*.12;ctx.beginPath();ctx.ellipse(0,r*.15,r*.5,r*.3,0,0,7);ctx.stroke();ctx.fillStyle='#ffffff';ctx.fillRect(-r*.06,-r,r*.12,r*1.15);poly([[r*.06,-r],[r*.7,-r*.72],[r*.06,-r*.44]],c)},
   tresor:(r,c)=>{ctx.fillStyle='#20140a';ctx.fillRect(-r*.9,-r*.8,r*1.8,r*1.6);ctx.fillStyle=c;ctx.fillRect(-r*.78,-r*.68,r*1.56,r*1.36);ctx.fillStyle='#7a4a1a';ctx.fillRect(-r*.6,-r*.5,r*1.2,r);circ(ctx,0,0,r*.36,'#ffe9a0');circ(ctx,0,0,r*.2,'#7a4a1a');ctx.fillStyle='#ffe9a0';ctx.fillRect(-r*.5,-r*.05,r,r*.1);ctx.fillRect(-r*.05,-r*.5,r*.1,r)}};
  function bild(k,x,y,r){ctx.save();ctx.translate(x,y);(Z[k]||Z.tdm)(r,FA[k]||GOLDF);ctx.restore()}
- const an=()=>offen&&offen===sel&&scene==='select'&&sel.gm==='arena'&&!sel.wsel&&arCan();
- function auf(){offen=sel;cur=sel.am;sfx('tick')}
- function nimm(i){sel.am=i;offen=null;sfx('select');broadcastLobby()}
- const s0=stepSelect;stepSelect=function(){if(!an()){offen=null;return s0()}stepDJ();if(toast&&toast.l>0)toast.l--;const n=AMODES.length;
+ const imMenue=()=>offen==='menu'&&scene==='menu',jetztAm=()=>imMenue()?ZULETZT.da().a:sel.am;
+ const an=()=>imMenue()||offen&&offen===sel&&scene==='select'&&sel.gm==='arena'&&!sel.wsel&&arCan();
+ function auf(){offen=scene==='menu'?'menu':sel;cur=jetztAm();sfx('tick')}
+ function nimm(i){const m=imMenue();offen=null;sfx('select');if(m)ZULETZT.setz({a:i});else{sel.am=i;broadcastLobby()}}
+ const m0=stepMenu;stepMenu=function(){if(!an()){offen=null;return m0()}eingabe()};
+ const s0=stepSelect;stepSelect=function(){if(!an()){offen=null;return s0()}stepDJ();eingabe()};
+ function eingabe(){if(toast&&toast.l>0)toast.l--;const n=AMODES.length;
   if(anyP(['Escape'])||clickR(W/2-50,232,100,24)){offen=null;sfx('tick');return}
   const z=[[['KeyA','ArrowLeft'],-1],[['KeyD','ArrowRight','KeyQ'],1],[['KeyW','ArrowUp'],-N],[['KeyS','ArrowDown'],N]].find(q=>anyP(q[0]));if(z){cur=(cur+z[1]+n)%n;sfx('tick')}
   if(anyP(['KeyF','Space','Enter','Comma','Numpad1']))return nimm(cur);
-  for(let i=0;i<n;i++){const f=feld(i);if(mouse.moved&&inR(...f))cur=i;if(clickR(...f))return nimm(i)}};
- const d0=drawSelect;drawSelect=function(){d0();if(!an())return;ctx.fillStyle='rgba(2,8,16,.86)';ctx.fillRect(-OX,0,CW,H);ST.gross('SPIELART WAEHLEN',W/2,18,16);txt('3 gegen 3: Was wollt ihr spielen?',W/2,42,8,'#d8e8ee','center');
-  AMODES.forEach((M,i)=>{const[x,y,w,h]=feld(i),jetzt=i===sel.am,c=FA[M.k]||GOLDF,da=i===cur;ST.tafel(x,y,w,h,{c:jetzt?'#7dff9a':da?'#ffffff':c,bg:da?'rgba(26,60,80,.95)':'rgba(8,24,38,.92)',lw:jetzt||da?1.8:1.2});
+  for(let i=0;i<n;i++){const f=feld(i);if(mouse.moved&&inR(...f))cur=i;if(clickR(...f))return nimm(i)}}
+ const dm=drawMenu;drawMenu=function(){dm();if(an())fenster()};
+ const d0=drawSelect;drawSelect=function(){d0();if(an())fenster()};
+ function fenster(){ctx.fillStyle='rgba(2,8,16,.86)';ctx.fillRect(-OX,0,CW,H);ST.gross('MODUS WAEHLEN',W/2,18,16);txt('Was wollt ihr spielen?',W/2,42,8,'#d8e8ee','center');
+  AMODES.forEach((M,i)=>{const[x,y,w,h]=feld(i),jetzt=i===jetztAm(),c=FA[M.k]||GOLDF,da=i===cur;ST.tafel(x,y,w,h,{c:jetzt?'#7dff9a':da?'#ffffff':c,bg:da?'rgba(26,60,80,.95)':'rgba(8,24,38,.92)',lw:jetzt||da?1.8:1.2});
    bild(M.k,x+w/2,y+20,12);ANZ.zeile(M.n.length>17?M.s:M.n,x+w/2,y+38,w-8,jetzt?'#7dff9a':'#ffffff');const Q=ANZ.passt(M.d,w-10,3,6);Q.L.forEach((l,j)=>txt(l,x+w/2,y+51+j*(Q.g+2),Q.g,'#a8c4d0','center'))});
-  btn(W/2-50,234,100,20,'ZURUECK',false)};
+  btn(W/2-50,234,100,20,'ZURUECK',false)}
  return{auf,bild,an,FA}})();

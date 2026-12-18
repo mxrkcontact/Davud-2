@@ -17,15 +17,19 @@ const TOD=(()=>{
  const a0=hitArena;hitArena=function(p,m,base,o){return mit(a0,p,m,base,o)};
  const k0=killMon;killMon=function(p,m){const T=MT[m.t],a=T.boss?'boss':art(p,m),d=richtung(p,m,jetzt&&jetzt.m===m&&jetzt.o),r=k0(p,m);
   if(m.act==='die'&&T.tod!==false)ev({k:'tod',t:m.t,x:r1(m.x),y:r1(m.y),a,d,h:T.h});return r};
- const r0=arKO;arKO=function(v,k){if(Wv.phase==='over')return r0(v,k);const a=jetzt&&jetzt.m===v?art(k,v):'glut',d=richtung(k,v,jetzt&&jetzt.o),r=r0(v,k);ev({k:'tod',t:'hero',x:r1(v.x),y:r1(v.y),a,d,h:46*(CHARS[v.ci].scale||1)*AH.BILD,s:v.slot});return r};
+ const r0=arKO;arKO=function(v,k){if(Wv.phase==='over')return r0(v,k);const a=jetzt&&jetzt.m===v?art(k,v):'glut',d=richtung(k,v,jetzt&&jetzt.o),w=jetzt&&jetzt.m===v&&jetzt.o.sx!=null?[jetzt.o.sx,jetzt.o.sy]:k&&k!==v?[k.x,k.y]:null,r=r0(v,k);ev({k:'tod',t:'hero',...(w&&Math.hypot(v.x-w[0],v.y-w[1])>1?{w:Math.round(Math.atan2((v.y-w[1])*1.25,v.x-w[0])*100)/100}:{}),x:r1(v.x),y:r1(v.y),a,d,h:46*(CHARS[v.ci].scale||1)*AH.BILD,s:v.slot});return r};
 
  // ---------------------------------------------------------- ANFANG: Scherben, Funken und Pfuetzen werden einmal ausgewuerfelt, danach rechnet jedes Bild nur noch den Ort
  const KL={eis:'toteis',glut:'totglut',blitz:'totblitz',gift:'totgift',wucht:'totwucht'};
- EREIGNIS.tod=e=>{if(A.size>80)A.clear();if(e.s!=null)H[e.s]={a:e.a,d:e.d};else A.set(e.t+'|'+e.x+'|'+e.y,{a:e.a,d:e.d});
+ EREIGNIS.tod=e=>{if(A.size>80)A.clear();if(e.s!=null)H[e.s]={a:e.a,d:e.d,w:e.w,x:e.x,y:e.y,l:e.w===undefined?0:weite(e.x,e.y,e.w,e.a==='wucht'?62:42)};else A.set(e.t+'|'+e.x+'|'+e.y,{a:e.a,d:e.d});
   const L=fxs.filter(f=>f.k==='tod');if(L.length>=VOLL)fxs.splice(fxs.indexOf(L[0]),1);if(KL[e.a])sfx(KL[e.a]);
   const n=Math.round(({eis:11,glut:12,blitz:12,gift:7,wucht:6,norm:6,boss:12}[e.a]||6)*(e.s!=null?1.4:1)*(L.length>5?.5:1)),h=e.h||30,S=[];
   for(let i=0;i<n;i++)S.push({x:rnd(-.3,.3)*Math.min(h,60),h:rnd(.1,1)*h,vx:rnd(-1.7,1.7)+(e.a==='wucht'?e.d*1.6:0),vh:rnd(.4,2.4),s:rnd(.6,1.4),r:rnd(0,6.3),vr:rnd(-.3,.3),u:rnd(0,1)});
   fxs.push({k:'tod',a:e.a,x:e.x,y:e.y,d:e.d,h,S,l:LZ[e.a]||34,L:LZ[e.a]||34,c:WORLDS[Wv&&Wv.world||0].c})};
+ // Helden fliegen in Schlagrichtung davon. Nur Bild: gerechnet wird weiter mit dem Ort des K.o. weite = wie weit es frei ist (Wand, Kante und Kartenrand halten auf)
+ const FL=18;function weite(x,y,w,L){let l=0;const c=Math.cos(w),s=Math.sin(w)/1.25,M=arSz();for(let i=5;i<=L+9;i+=5){const X=x+c*i,Y=y+s*i;if(X<14||Y<14||X>M.w-14||Y>M.h-10)break;if(arV3()){const g=K3D.hAt(x,y);if(H3.bl(X,Y,g+2)||Math.abs(K3D.hAt(X,Y)-g)>6)break}else if(arPl().some(([a,b])=>Math.hypot(X-a,(Y-b)*1.25)<24))break;l=i-9}return clamp(l,0,L)}
+ // Versatz der Figur (keiner, wenn der Besiegte inzwischen woanders hingestellt wurde): x,y in Spiel-Einheiten, h Hoehe, w Richtung, dr 0..1 = wie weit sie sich schon in die Flugrichtung gedreht hat
+ function flug(p){const e=H[p.slot];if(!p.down||!e||e.w===undefined||Math.hypot(p.x-e.x,p.y-e.y)>40)return null;const u=clamp(p.at/FL,0,1),q=1-(1-u)*(1-u),l=e.l*q;return{x:Math.cos(e.w)*l,y:Math.sin(e.w)*l/1.25,h:Math.sin(u*Math.PI)*(e.l>8?e.a==='wucht'?26:17:8),w:e.w,dr:clamp((p.at+1)/5,0,1)}}
  const LZ={eis:46,glut:38,blitz:30,gift:56,wucht:40,norm:38,boss:60};
  // Wurf: Ort einer Scherbe nach t Schritten, bleibt am Boden liegen
  const wurf=(s,t,g)=>{const T=(s.vh+Math.sqrt(s.vh*s.vh+2*g*s.h))/g,u=Math.min(t,T);return[s.x+s.vx*u,Math.max(0,s.h+s.vh*u-g*u*u/2),s.r+s.vr*u]};
@@ -57,9 +61,8 @@ const TOD=(()=>{
    else if(e.a==='norm'){ctx.translate(m.x,m.y);ctx.rotate(e.d*ease(Math.min(1,u*1.3))*1.4);ctx.translate(-m.x,-m.y);m.at=a0*.75;m0(m)}else m0(m)}
   finally{m.at=a0;drawFighter=b;hdSprite=s0;ctx.restore()}};
  // Helden (2D): schwerer Treffer schleudert sie kurz hoch, Eis laesst sie einen Moment erstarren. In 3D zeigen die Scherben und Funken die Art
- const w0=drawWPlayer;drawWPlayer=function(p){const e=p.down&&Wv&&Wv.arena&&!A3D.on&&H[p.slot];if(!e||p.at>=20)return w0(p);
-  if(e.a!=='wucht')return w0(p);const u=p.at/20,y=p.y-18;ctx.save();ctx.translate(p.x-e.d*(1-u)*8,y-Math.sin(u*Math.PI)*24);ctx.rotate(e.d*(u-1)*1.5);ctx.translate(-p.x,-y);try{w0(p)}finally{ctx.restore()}};
- return{art,VOLL}})();
+ const w0=drawWPlayer;drawWPlayer=function(p){const e=p.down&&Wv&&Wv.arena&&!A3D.on&&H[p.slot];const f=e&&flug(p);if(!f)return w0(p);const u=clamp(p.at/20,0,1),y=p.y-18;ctx.save();ctx.translate(p.x+f.x,y+f.y-f.h);if(u<1&&e.a==='wucht')ctx.rotate(e.d*(u-1)*1.5);ctx.translate(-p.x,-y);try{w0(p)}finally{ctx.restore()}};
+ return{art,VOLL,flug}})();
 // ---------------------------------------------------------- WOMIT: wer hat mich besiegt und womit? Nur 3 gegen 3, nur Anzeige (drawKO in warten.js)
 // p.wm = [Platz des Gegners oder -1, Grund, sein Leben in Prozent]. Gruende: l leichter, h schwerer Schlag, s1 Spezial, s2 zweites Spezial, u Ultimate, tb Bogenturm, tm Moerser, k Diener oder Begleiter, p Verstaerkung, f Fass, w Waechter
 const WOMIT=(()=>{let ur='',jetzt='';
@@ -76,7 +79,7 @@ const WOMIT=(()=>{let ur='',jetzt='';
  const n0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&Wv&&Wv.P&&Wv.P.some(p=>p&&p.down&&p.wm))o.wm=Wv.P.map(p=>p&&p.down&&p.wm||0);return n0(o)};
  const l0=applyArenaSnap;applyArenaSnap=function(d){l0(d);if(Wv&&Wv.arena&&d.wm)Wv.P.forEach((p,i)=>{if(p)p.wm=d.wm[i]||null})};
  // Texte: [Zeile 1 vor dem Namen, womit]
- const WAFFE=['SCHWERT','HAMMER','AXT','DOLCHE','SPEER','SENSE','ZWILLINGSKLINGEN','GLEFE','BLITZFAEUSTE','ZAUBERSTAB','STURMSICHELN','KNOCHENAXT'];
+ const WAFFE=['SCHWERT','HAMMER','AXT','DOLCHE','SPEER','SENSE','ZWILLINGSKLINGEN','GLEFE','BLITZFAEUSTE','ZAUBERSTAB','STURMSICHELN','KNOCHENAXT','SCHAUFEL','KETTENKOPF','SCHATTENKRALLE','LANZE','ZEPTER'];
  function womit(ci,u){return u==='l'?AH.NAME[ci][0]:u==='h'?WAFFE[ci]+', SCHWERER SCHLAG':u==='s1'?AH.NAME[ci][1]:u==='s2'?S2[ci].n:u==='u'?'ULTIMATE '+AU.U[ci].n:u==='tb'?'DEM BOGENTURM':u==='tm'?'DEM MOERSER':u==='k'?(ci===5?'SEINEN KNECHTEN':'DEM BEGLEITER'):u==='f'?'EINEM EXPLODIERTEN FASS':'EINER VERSTAERKUNG'}
  const ART={l:'light',h:'heavy',s1:'special',s2:'heavy',u:'special'};
  // Der Gegner in Pose: wiederholt den Schlag, der getroffen hat

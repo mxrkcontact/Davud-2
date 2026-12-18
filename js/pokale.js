@@ -19,7 +19,7 @@ const POKALE=(()=>{
  const LISTE=[{t:'Erreiche Welle 8',w:8},{t:'Gewinne ein 3 gegen 3',sieg:1},{t:'Besiege 40 Gegner in den Wellen',k:40},{t:'Spiele 3 gegen 3 mit #',held:1,ar:1},{t:'Besiege einen Boss in den Wellen',b:1},
   {t:'Schaffe 3 K.o. im 3 gegen 3',ko:3},{t:'Erreiche Welle 5 mit #',held:1,w:5},{t:'Spiele ein 3 gegen 3 zu Ende',ar:1},{t:'Erreiche Welle 10',w:10},{t:'Besiege 60 Gegner in den Wellen',k:60}];
  const tag=(d=new Date())=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
- function aufgabe(n=tag()){const A=LISTE[(n*7+3)%LISTE.length],ci=(n*5+(n/N|0))%N;return Object.assign({},A,{ci,n,t:A.t.replace('#',CHARS[ci].short)})}
+ function aufgabe(n=tag()){const A=LISTE[(n*7+3)%LISTE.length],ci=(n*5+(n/12|0))%12;return Object.assign({},A,{ci,n,t:A.t.replace('#',CHARS[ci].short)})}
  const fertig=()=>S.d===tag();
  const bosse=V=>Math.floor((V.wave-1)/5)+(V.wave%5===0&&(V.phase==='break'||V.over&&V.over.sieg)?1:0);
  // b0 = Stand beim ersten Blick auf die Runde: eine geladene Runde zaehlt erst, was heute dazukommt
@@ -28,9 +28,9 @@ const POKALE=(()=>{
   return A.w?V.wave>=A.w&&(b0.w<2||V.wave>b0.w):A.k?(me.kills|0)-b0.k>=A.k:A.b?bosse(V)-b0.b>=A.b:false}
 
  // ---------------------------------------------------------- RUNDENENDE
- const gewonnen=(V,me)=>V.am==='ffa'?V.win===me.slot:V.win===me.team;
+ const gewonnen=(V,me)=>V.win===me.team;
  const THRON=20;
- function lohn(V,me){if(V.arena)return V.win===-2?6:gewonnen(V,me)?10:4;
+ function lohn(V,me){if(V.arena)return V.am==='ffa'?SHOWDOWN.lohn(me.pl||SHOWDOWN.anzahl(V),V.duo):V.win===-2?6:gewonnen(V,me)?10:4;
   const o=V.over,w=o.erobert&&!o.sieg?Math.max(0,V.wave-THRON):V.wave+(o.sieg?10:0);   // nach dem Thron zaehlt nur noch, was dazukommt
   return Math.round(w*[.75,1,1.5][V.df??1])}
  let V0=null,b0=null,E=null,tagN=0;   // E = Ergebnis dieser Runde fuer die Anzeige, tagN = Pokale aus der Aufgabe in dieser Runde
@@ -62,9 +62,9 @@ const POKALE=(()=>{
  // Die Tagesaufgabe im Hauptmenue malt menue.js
 
  // ---------------------------------------------------------- HELDENWAHL: Rahmen, Titel, Zaehler und die Farben
- const wahl=()=>scene==='select'&&sel&&!sel.wsel,FX=i=>[-OX+6,82+i*25,20,20],farbig=()=>wahl()&&sel.gm==='waves'&&!stageMode()&&sel.tab<0;
+ const wahl=()=>scene==='select'&&sel&&!sel.wsel&&!WARTE.an(),FX=i=>[-OX+6,82+i*25,20,20],farbig=()=>wahl()&&sel.gm==='waves'&&!stageMode()&&sel.tab<0;
  {const a0=drawSelect;drawSelect=function(){a0();if(!wahl())return;
-   for(let i=0;i<N;i++){const s=stufe(i);if(!s||lobbySlots().some(q=>sel.present[q]&&sel.c[q]===i))continue;const x=PX(i),y=16;ctx.strokeStyle=ST[s].c;ctx.lineWidth=1.4;ctx.strokeRect(x+1.7,y+1.7,33.6,38.6);for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){ctx.fillStyle=ST[s].c;ctx.fillRect(x+1+a*31,y+1+b*36,4,4)}}
+   for(let i=0;i<NCH();i++){const s=stufe(i);if(!s||lobbySlots().some(q=>sel.present[q]&&sel.c[q]===i))continue;const x=PX(i),y=16,k=KS();ctx.save();if(k<1){ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y)}ctx.strokeStyle=ST[s].c;ctx.lineWidth=1.4;ctx.strokeRect(x+1.7,y+1.7,33.6,38.6);for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){ctx.fillStyle=ST[s].c;ctx.fillRect(x+1+a*31,y+1+b*36,4,4)}ctx.restore()}
    if(stageMode())return;const ci=sel.desc,s=stufe(ci),n=S.p[ci],Z=ziel(n),R=RX+RW(),M=(-OX+RX-5)/2,z=Z?n+'/'+Z.ab:String(n);
    if(sel.gm!=='duel'){txt(z,R,71,8,s?ST[s].c:'#a8b8c0','right');pokal(R-z.length*8-9,75,s?ST[s].c:'#8a9aa4',.9)}
    if(s&&sel.tab<0&&lobbySlots().length<2){const t=ST[s].t,b=t.length*8+12;ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(M-b/2,64,b,13);txt(t,M,67,8,ST[s].c,'center')}
@@ -75,7 +75,7 @@ const POKALE=(()=>{
  // ---------------------------------------------------------- FARBE AUF DER FIGUR: im Licht-Puffer, nur Bild (Wellen, Heldenwahl, Ergebnis)
  let FB=0,MK=null;
  function toenen(a,bw,bh){const F=FA[FB],q=a.getTransform().a||1,w=Math.ceil(bw*q)+1,h=Math.ceil(bh*q)+1,c=a.canvas;if(!MK)MK=document.createElement('canvas');if(MK.width<w)MK.width=w;if(MK.height<h)MK.height=h;const m=MK.getContext('2d');m.clearRect(0,0,w,h);m.drawImage(c,0,0,w,h,0,0,w,h);
-  a.save();a.setTransform(1,0,0,1,0,0);a.globalAlpha=F.k;a.globalCompositeOperation='color';a.fillStyle=F.col;a.fillRect(0,0,w,h);a.globalAlpha=.3;a.globalCompositeOperation='soft-light';a.fillStyle='#ffffff';a.fillRect(0,0,w,h);a.globalAlpha=1;a.globalCompositeOperation='destination-in';a.drawImage(MK,0,0,w,h,0,0,w,h);a.restore()}
+  a.save();a.setTransform(1,0,0,1,0,0);a.beginPath();a.rect(0,0,w,h);a.clip();a.globalAlpha=F.k;a.globalCompositeOperation='color';/* Rahmen: destination-in rechnet sonst ueber den ganzen Puffer */a.fillStyle=F.col;a.fillRect(0,0,w,h);a.globalAlpha=.3;a.globalCompositeOperation='soft-light';a.fillStyle='#ffffff';a.fillRect(0,0,w,h);a.globalAlpha=1;a.globalCompositeOperation='destination-in';a.drawImage(MK,0,0,w,h,0,0,w,h);a.restore()}
  {const h0=hdSprite;hdSprite=function(bx,by,bw,bh,fn,o={}){if(!FB||o.flat)return h0(bx,by,bw,bh,fn,o);return h0(bx,by,bw,bh,a=>{fn(a);toenen(a,bw,bh)},o)}}
  const mit=(f,fn)=>{const v=FB;FB=FA[f]&&FA[f].col?f:0;try{return fn()}finally{FB=v}};
  // Farben der anderen: jedes Geraet meldet seine, der Host gibt sie weiter

@@ -4,10 +4,11 @@ function step(){
  if(PAUSE.step())return;   // Pause oder Countdown: das Spiel steht
  sfxCount=0;RUNDE.takt();
  for(const b of bubbles){b.y+=b.vy;if(b.y<-4){b.y=H+4;b.x=Math.random()*660-90}}
- for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.l--;if(p.g>0&&p.y>=p.gy){p.y=p.gy;p.vx=0;p.vy=0}}
- parts=parts.filter(p=>p.l>0);if(parts.length>700)parts.splice(0,parts.length-700);
- for(const t of texts){t.y-=.45;t.l--}texts=texts.filter(t=>t.l>0);if(texts.length>60)texts.splice(0,texts.length-60);
- for(const f of fxs)f.l--;fxs=fxs.filter(f=>f.l>0);
+ // Abgelaufenes wird in derselben Liste ausgeraeumt (gleiche Reihenfolge wie filter), so entsteht pro Bild kein neuer Speichermuell
+ {let j=0;for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.l--;if(p.g>0&&p.y>=p.gy){p.y=p.gy;p.vx=0;p.vy=0}if(p.l>0)parts[j++]=p}parts.length=j;
+  if(j>700){parts.copyWithin(0,j-700);parts.length=700}}
+ {let j=0;for(const t of texts){t.y-=.45;t.l--;if(t.l>0)texts[j++]=t}texts.length=j;if(j>60){texts.copyWithin(0,j-60);texts.length=60}}
+ {let j=0;for(const f of fxs){f.l--;if(f.l>0)fxs[j++]=f}fxs.length=j}
  if(shake>0)shake=Math.max(0,shake-.5);
  if(scene==='waves'&&Wv&&tick%3===0)for(const p of Wv.P)if(p&&!p.gone&&!p.down&&vis(p,'aura')>0){const a=Math.random()*6.28;parts.push({x:p.x+Math.cos(a)*15,y:p.y+Math.sin(a)*7,vx:rnd(-.2,.2),vy:rnd(-.9,-.4),l:rnd(14,24),c:Math.random()<.5?'#ff8a30':'#ffd060',s:1,g:-.01,gy:999})}
  MUS.want=musikWunsch();
@@ -22,9 +23,13 @@ function draw(){if(typeof hdFrame==='function')hdFrame();else{ctx.setTransform(1
  if(scene==='menu')drawMenu();else if(scene==='controls')drawControls();else if(scene==='online')drawOnline();else if(scene==='joining')drawJoining();
  else if(scene==='select')drawSelect();else if(scene==='fight'&&G)drawFight();else if(scene==='waves'&&Wv)drawWaves();else if(scene==='arena'&&Wv)drawArena();else if(scene==='stats')drawStats();
  touchOverlay();PAUSE.draw()}
-let last=performance.now(),acc=0,SCHRITTF=1;const DT=1000/60;   // SCHRITTF = wie weit die Zeit schon zum naechsten Schritt ist (0..1), fuer weiche Bilder zwischen zwei Schritten
-function frame(now){acc+=Math.min(100,now-last);last=now;
- while(acc>=DT){acc-=DT;try{step()}catch(e){console.error(e);RUNDE.fehler()}if(!PAUSE.steht())tick++;pressed.clear();mouse.click=false;mouse.moved=false}
- SCHRITTF=PAUSE.steht()?1:Math.min(1,acc/DT);try{draw()}catch(e){console.error(e)}requestAnimationFrame(frame)}
+// Fester Takt von 60 Schritten je Sekunde. Liegt ein Bild nur knapp neben 1/60 Sekunde (Schwanken der Bildschirm-Uhr), zaehlt es als genau ein Schritt:
+// sonst kommen abwechselnd 0 und 2 Schritte, und das Bild stockt. Ohne neuen Schritt (Bildschirme mit 90 oder 120 Hz) wird nicht neu gemalt, das Bild ist ja gleich.
+// Ausnahme: steht die 3D-Buehne (Hauptmenue, Heldenwahl, Siegerbild), wird jedes Bild gemalt, mit Zwischenbildern nach SCHRITTF (0..1 = wie weit die Zeit schon zum naechsten Schritt ist)
+let last=performance.now(),acc=0,gemalt=false,SCHRITTF=1;const DT=1000/60;
+function frame(now){let d=Math.min(100,now-last);last=now;if(Math.abs(d-DT)<1.5)d=DT;acc+=d;if(acc>DT*.92&&acc<DT)acc=DT;let n=0;
+ while(acc>=DT){acc-=DT;n++;try{step()}catch(e){console.error(e);RUNDE.fehler()}if(!PAUSE.steht())tick++;pressed.clear();mouse.click=false;mouse.moved=false}
+ const weich=typeof B3D!=='undefined'&&B3D.an&&!PAUSE.steht();if(n||!gemalt||weich){gemalt=true;SCHRITTF=weich?Math.min(1,acc/DT):1;try{draw()}catch(e){console.error(e)}}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+NAME.start();   // beim ersten Mal: Usernamen waehlen
 {const q=new URLSearchParams(location.search).get('raum');if(q)setTimeout(()=>joinRoom(q),300)}

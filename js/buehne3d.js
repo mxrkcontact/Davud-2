@@ -95,13 +95,13 @@ const B3D=(()=>{
   // Trainingspuppe fuer die Vorfuehrung
   {const P=mk(),h1=col('#8a5c34'),h2=col('#5a3a20'),s1=col('#e0c070'),s2=col('#a8843c'),ro=col('#c8382c'),we=[.95,.92,.85];saule(P,0,0,0,3,13,11,10,h2,h1);saule(P,0,0,3,20,3,3,7,h2,h1);saule(P,0,0,17,24,7,10,9,s2,s1,s1);saule(P,0,0,24,40,10,8,9,s1,s1,s1);saule(P,0,0,27,29.5,10.6,10.4,9,h2,h2,0);saule(P,0,0,40,43,3.5,3.5,8,h1,h1);saule(P,0,0,42,55,6.4,6.8,9,s1,s1,s1);saule(P,0,0,55,58,6.8,3,9,s1,s2,s2);const Ar=mk();saule(Ar,0,0,-19,19,2.4,2.4,6,h2,h1);setz(P,Ar,0,36,0,1,0,1.57);
    const Z1=mk();saule(Z1,0,0,0,1,6,6,14,ro,ro);saule(Z1,0,0,1,1.4,4,4,14,we,we);saule(Z1,0,0,1.4,1.8,2,2,12,ro,ro);setz(P,Z1,0,33,8.2,1,0,0,1.57);puppe=new T.Group();const pn=netz(P,st);pn.castShadow=q>0;puppe.add(pn);const kk=A3D.LOOK.kontur(P,0,P.p.length,1);if(kk)puppe.add(kk);puppe.visible=false;grp.add(puppe)}
-  gw=w;fertig=false;const G0=grp;L.scene.add(grp);puppe.visible=true;L.R.compileAsync(grp,cam,L.scene).then(()=>{if(grp===G0)fertig=true},()=>{if(grp===G0)fertig=true});puppe.visible=false}
+  gw=w;fertig=false;const G0=grp;L.scene.add(grp);puppe.visible=true;A3D.uebersetze(L.R,grp,cam,L.scene).then(()=>{if(grp===G0)fertig=true},()=>{if(grp===G0)fertig=true});puppe.visible=false}
  function wegGrp(){if(!grp)return;const M=new Set();grp.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)M.add(o.material)});const t=A3D.LOOK.tusche&&(()=>{try{return A3D.LOOK.tusche()}catch(e){return null}})();for(const m of M)if(m!==t)m.dispose();if(gS)gS.remove(grp);grp=null;gw=-1;U=puppe=null}
 
  // ---------------------------------------------------------- AN UND AUS
  function rein(){const S=L.scene,s=L.sun,c=s.shadow&&s.shadow.camera;alt={bg:S.background,fog:S.fog&&[S.fog.color.clone(),S.fog.near,S.fog.far],c:c&&[c.left,c.right,c.top,c.bottom,c.near,c.far]};gS=S;
   if(A3D.on)H3D.release();versteckt=S.children.filter(o=>o.visible&&!o.isLight&&o!==grp&&o!==s.target);for(const o of versteckt)o.visible=false;
-  if(c){c.left=-190;c.right=190;c.top=230;c.bottom=-130;c.near=10;c.far=900;c.updateProjectionMatrix()}an=true;frisch=true;kNeu=true;A.da=0}
+  if(c){if(A3D.schattenVoll)A3D.schattenVoll();c.left=-190;c.right=190;c.top=230;c.bottom=-130;c.near=10;c.far=900;c.updateProjectionMatrix()}an=true;frisch=true;kNeu=true;A.da=0}
  // Alles zurueck an den Kampf. Laeuft auch, wenn der Renderer inzwischen weg ist
  function aus(){if(!an)return;an=A.an=false;A.da=0;const n=A3D.leihe&&A3D.leihe(true),S=gS;HM.clear();FO.n=0;
   try{H3D.release()}catch(e){}wegGrp();for(const o of versteckt)o.visible=true;versteckt=[];
@@ -109,7 +109,7 @@ const B3D=(()=>{
   if(!A3D.on&&L&&L.gl){L.gl.style.display='none';cv.style.zIndex=''}L=null;gS=null}
  A.ende=()=>{if(an&&letzte!==bild)aus();else if(!an&&grp&&tick-vT>900){wegGrp();gS=L=null}bild++};let bild=0,vT=0;
  // Welt im Voraus bauen, waehrend noch gekaempft wird, damit das Schlussbild sofort steht. true = fertig
- A.vor=w=>{if(fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style||A3D.state()!==2)return false;vT=tick;if(an)return gw!==w||fertig;try{const l=A3D.leihe(true);if(!l)return false;if(grp&&gw===w&&gS===l.scene)return fertig;wegGrp();L=l;T=l.T;gS=l.scene;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);welt(w);grp.visible=false;return false}catch(e){fehler++;console.error('Buehne vorab',e);return false}};
+ A.vor=w=>{if(!dreiD()||fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style||A3D.state()!==2)return false;vT=tick;if(an)return gw!==w||fertig;try{const l=A3D.leihe(true);if(!l)return false;if(grp&&gw===w&&gS===l.scene)return fertig;wegGrp();L=l;T=l.T;gS=l.scene;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);welt(w);grp.visible=false;return false}catch(e){fehler++;console.error('Buehne vorab',e);return false}};
  A.aus=aus;
 
  // ---------------------------------------------------------- FIGUREN
@@ -140,7 +140,9 @@ const B3D=(()=>{
  // ---------------------------------------------------------- FOTOS: kleine freigestellte Bilder der 3D-Helden fuer Kacheln, Koepfe und Karten
  // B3D.foto(ci,'kopf'|'ganz'|'lauf') -> Canvas oder null (dann das 2D-Bild nehmen). Eins je Bild, solange die Buehne steht. Zwei Aufnahmen vor Schwarz und Weiss ergeben die Deckung
  const FO={M:new Map(),n:0,c:null},FW={kopf:[132,132],ganz:[190,240],lauf:[190,240]};
- A.foto=(ci,art='ganz')=>{const k=art+ci,v=FO.M.get(k);if(v)return v.c;if(v===undefined)FO.M.set(k,0);return null};
+ // Fotos gibt es nur in Menues mit 3D-Look (dreiD, menue.js). fertig und roh fragen nicht danach: damit zeigt die Kachel 3 GEGEN 3 auch dann 3D, wenn gerade ein anderer Modus gewaehlt ist
+ A.fertig=(ci,art)=>{const v=FO.M.get(art+ci);return!!(v&&v.c)};
+ A.foto=(ci,art='ganz')=>{if(!dreiD())return null;const k=art+ci,v=FO.M.get(k);if(v)return v.c;if(v===undefined)FO.M.set(k,0);return null};
  A.fotos=art=>{for(let i=0;i<CHARS.length;i++)A.foto(i,art)};
  A.fotoNeu=()=>FO.n;
  function knips(){let k=null;for(const[q,v]of FO.M)if(v===0){k=q;break}if(!k)return;const art=k.slice(0,4),ci=+k.slice(4),R=L.R,S=L.scene;let[w,h]=FW[art];const pr=R.getPixelRatio(),sz=R.getSize(new T.Vector2()),f=Math.min(1,sz.y*pr/h,sz.x*pr/w);w=Math.floor(w*f);h=Math.floor(h*f);
@@ -154,16 +156,17 @@ const B3D=(()=>{
   catch(e){console.warn('Foto '+k+' uebersprungen',e);FO.M.set(k,{c:null})}
   finally{grp.visible=g0;S.background=bg;S.fog.near=fn;S.fog.far=ff;R.setScissorTest(false);R.setViewport(0,0,sz.x,sz.y);HM.delete('foto')}return ok}
  // Freigestelltes Bild malen: x Mitte, gy Boden, h Hoehe des Helden, f=-1 gespiegelt. false = noch kein Foto
- A.bild=(ci,art,x,gy,h,f=1,al=1)=>{const c=A.foto(ci,art);if(!c)return false;const H0=h*1.32,B=H0*c.width/c.height;ctx.save();ctx.translate(x,gy);ctx.scale(f,1);ctx.globalAlpha*=al;ctx.drawImage(c,-B/2,-H0*.885,B,H0);ctx.restore();return true};
+ A.bild=(ci,art,x,gy,h,f=1,al=1)=>A.foto(ci,art)?A.roh(ci,art,x,gy,h,f,al):false;
+ A.roh=(ci,art,x,gy,h,f=1,al=1)=>{const v=FO.M.get(art+ci),c=v&&v.c;if(!c)return false;const H0=h*1.32,B=H0*c.width/c.height;ctx.save();ctx.translate(x,gy);ctx.scale(f,1);ctx.globalAlpha*=al;ctx.drawImage(c,-B/2,-H0*.885,B,H0);ctx.restore();return true};
 
  // ---------------------------------------------------------- EIN BILD
  // o: welt, helden [{..}], kam {d,hh,pitch,yaw,sx,sy,x,z}, schnell (Kamera springt), sieg (Schlussbild direkt nach einem 3D-Kampf), demo {id,s} = Vorschau aus vorschau.js, licht 0..1
- A.zeige=o=>{if(fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style)return false;
+ A.zeige=o=>{if(!dreiD()||fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style)return false;
   try{if(A3D.state()===0){if(tick>20)A3D.preload();return false}const l=A3D.leihe(!!o.sieg);if(!l){if(an)aus();if(A3D.state()===2&&!A3D.on)A3D.vorab();return false}
    if(an&&(l.scene!==gS||l.q!==L.q)){aus()}L=l;T=l.T;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);
    letzte=bild;
-   // GRAFIK NIEDRIG am Handy: das 3D-Bild nur jedes zweite Mal neu, dazwischen bleibt das letzte stehen
-   if(an&&L.q===0&&TOUCH.on&&A.da===1&&gw===clamp(o.welt|0,0,3)&&fertig&&(bild&1))return true;
+   // Am Handy: das 3D-Bild der Menues nur jedes zweite Mal neu, dazwischen bleibt das letzte stehen (spart die Haelfte, die Kamera gleitet ohnehin langsam)
+   if(an&&TOUCH.on&&A.da===1&&gw===clamp(o.welt|0,0,3)&&fertig&&(bild&1))return true;
    if(!an){if(grp&&gS!==l.scene)wegGrp();rein();if(grp)grp.visible=true}const w=clamp(o.welt|0,0,3),S=L.scene,R=L.R;
    if(gw!==w){wegGrp();welt(w);A.da=0}if(!fertig){S.fog.near=600;return false}
    // Kamera: weich zum Ziel

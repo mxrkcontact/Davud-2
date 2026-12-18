@@ -122,6 +122,6 @@ const LEBEN=(()=>{
  // So tief steckt eine Figur im offenen Eis (nur Bild; in der Flut verdeckt sie das Wasser von selbst)
  const tief=p=>an()&&!p.down&&offen(p.x,p.y)&&Math.abs((p.z||0)-K3D.hAt(p.x,p.y))<6?8:0;
  // Nebel fuers Auge: Kreise [x,y,r], in denen es klar ist (Laternen und das eigene Team); nebelAn = 0 klar bis 1 dicht
- const sichtkreise=()=>{const me=Wv.P[mySlot()],E=[];for(const l of Wv.lat)if(Wv.lb.la[l.i])E.push([l.x,l.y,LICHT]);for(const p of Wv.P)if(lebt(p)&&me&&(p===me||Wv.am!=='ffa'&&p.team===me.team))E.push([p.x,p.y,NAH]);return E};
+ const sichtkreise=()=>{const me=Wv.P[mySlot()],E=[];for(const l of Wv.lat)if(Wv.lb.la[l.i])E.push([l.x,l.y,LICHT]);for(const p of Wv.P)if(lebt(p)&&me&&(p===me||p.team===me.team))E.push([p.x,p.y,NAH]);return E};
  const nebelAn=(E,x,y)=>{let a=1;for(const e of E){const d=Math.hypot(x-e[0],(y-e[1])*YS)/e[2];if(d<1.12)a=Math.min(a,Math.max(0,(d-.78)/.34))}return a};
  return{zaehl,an,init,OFFEN,DUENN,TIEF,NAH,LICHT,LB,LL,SCHUB,platte,offen,aufEis,brich,pegel,kommt,flut,nass,weg,band,trage,lore,hell,nebel,hind,schritt,stoss,sig,kosten,kante,langsam,tief,teuer,wunsch,bot,probe,feld,boden2,flach,zelle,mk,punkte,sichtkreise,nebelAn}})();

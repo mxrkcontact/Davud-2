@@ -6,6 +6,9 @@ Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht 
 
 **Spielen:** https://mxrkcontact.github.io/Davud-2/
 
+## Startbild
+Links wählst du den Modus: **Wellen**, **3 gegen 3** oder **Duell**. Held und Hintergrund passen sich sofort an: Wellen und Duell sind 2D, das 3 gegen 3 ist 3D (unter MEHR auch 2D). Rechts stehen die Einstellungen des Modus, **SPIELEN** startet direkt, **HELD WECHSELN** öffnet die Heldenwahl. **ONLINE** nimmt den gewählten Modus in die Party mit.
+
 ## Steuerung
 | | Laufen | Springen | Blocken | Leicht | Schwer | Spezial | Ultimate |
 |---|---|---|---|---|---|---|---|
@@ -25,6 +28,9 @@ Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht 
 
 - **Runde Symbole unten (Wellen und 3 gegen 3):** Sie laden sich auf und zeigen, wann Spezial und Dash bereit sind, in den Wellen auch das zweite Spezial, im 3 gegen 3 das Ultimate.
 - **Pause (ohne Online-Mitspieler):** **P**, Escape oder der Knopf oben. Versteckt man den Tab, pausiert das Spiel von selbst.
+
+## Username
+Beim ersten Start wählt man einen Namen mit 2 bis 12 Zeichen. Das Gerät merkt ihn sich, ändern kann man ihn im Menü oben. Er steht in der Lobby, klein über der Figur und in den Ergebnissen. Haben zwei in einer Lobby denselben Namen, bekommt der zweite eine Zahl.
 
 ## Kämpfer
 Die Spalte „Passiv“ gilt für das Duell. Was die Passive in Wellen und 3 gegen 3 macht, steht darunter.
@@ -164,13 +170,16 @@ Im Menü **3 GEGEN 3** oder online in der Party mit bis zu 6 Spielern (Host: MOD
 - **Kristalle (voreingestellt):** In der Mitte springen Kristalle heraus. Wer umfällt, verliert seine. Hält ein Team mindestens 10 und mehr als der Gegner, läuft ein Countdown von 15 Sekunden. Ist er um, hat es gewonnen.
 - **Team-Deathmatch:** erstes Team mit 30 Kills
 - **Capture the Princess:** feindliche Prinzessin 3x in die eigene Basis bringen (die eigene muss dabei zuhause sein)
-- **Jeder gegen jeden:** wer zuerst 14 Kills hat
+- **Showdown:** 20 Kämpfer, jeder gegen jeden, nur ein Leben. Wer zuletzt steht, gewinnt. Grüne Kraftkisten aufschlagen gibt Upgrades, jedes macht stärker. Nach 20 Sekunden kommt Gift vom Rand. Du bist blau, alle anderen sind rot. Pokale gibt es nach Platzierung. In der Wartelobby stellt man auf **ALLEIN** oder **ZU ZWEIT**.
+  - **Zu zweit:** 10 Teams mit je 2, der Partner ist ein Mitspieler oder ein Bot. Upgrades zählen für beide, wenn beide stehen. Wer fällt, kommt nach 15 Sekunden ohne Upgrades beim Partner zurück, solange der noch steht. Oben links sieht man Level und Leben des Partners, ein Pfeil am Rand zeigt zu ihm.
 - **Ball:** Wer zuerst 2 Tore hat, gewinnt. Wer den Ball trägt, kann nicht angreifen, sein **ANGRIFF** schießt.
 - **Ausscheiden:** 2 Runden gewinnen. Wer fällt, wartet bis zur nächsten Runde. Nach 60 Sekunden kommt Gift vom Rand.
 - **Zone:** Das Team mit mehr Leuten im Kreis bekommt 1 Punkt je Sekunde, 60 gewinnen.
 - **Tresor:** den gegnerischen Tresor zerstören. Ist die Zeit um, zählt, welcher mehr Leben übrig hat.
 
-Jeder Modus hat genau ein Ziel. Dein Team ist immer blau, der Gegner rot, du stehst auf einem weißen Ring.
+**Wartelobby:** Erst wählt man den Helden, danach Modus und Karte. Dort sieht man alle gewählten Helden. Online stellt der Host ein, alle sehen es live.
+
+Jeder Modus hat genau ein Ziel. In den Teammodi ist dein Team immer blau, der Gegner rot, du stehst auf einem weißen Ring.
 
 - **Vier Aktionen:** Angriff (**F**), Spezial (**H**), Dash (**Leertaste**), Ultimate (**R**).
 - **Zielen:** Antippen zielt von selbst. Ziehen zielt genau, Loslassen löst aus, zurück zur Mitte bricht ab. Das gilt für alle vier Aktionen. Am PC zielt die Maus. Am Boden sieht man dabei Form und Reichweite.
@@ -201,6 +210,16 @@ Hier hat jeder Held eigene Attacken. In Wellen und Duell gelten die Tabellen wei
 | Sylva | Werferin | Samenbombe | Wurzelkreis hält Gegner fest |
 | Malachar | Werfer | Knochenbombe mit Giftpfütze | Ruft Knechte |
 
+**Fünf neue Helden, nur im 3 gegen 3 und im Showdown in 3D** (in Wellen, Duell und der 2D-Ansicht gibt es sie nicht):
+
+| Held | Rolle | Angriff | Spezial | Ultimate |
+|---|---|---|---|---|
+| Gretje, die Vogelscheuche | Werferin | Drei Erdklumpen im Fächer | Versteckte Grube, wer hineinfällt, steckt fest | Erdwall: Gegner und ihre Schüsse kommen nicht durch |
+| Rimor, der Geisterkönig | Kämpfer | Kopfschwung an der Kette | Kopf werfen (sieht in Büsche), nochmal drücken: hinspringen | Der Blick: Gegner vor ihm erstarren |
+| Nell, das Kind mit dem Schatten | Jägerin | Schattenkralle in einer langen Linie | Licht aus: 3 Sekunden unsichtbar, stärker | Er steht auf: der Schatten schlägt 6 Sekunden um sich |
+| Tova, die Pandareiterin | Tank | Tatze und Lanze zugleich | Ansturm wirft Gegner um | Gebrüll: Gegner fliehen kurz |
+| Eskaron, der Thronkönig | Tank | Violette Welle | Schattenthron schießt, nochmal drücken: er fliegt zum König | Kniet nieder: alle im Kreis knien |
+
 ### 3D-Ansicht
 Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mit **ANSICHT** (Taste **V**) auf 2D um und wählt **KARTE** (**K**) und **GRAFIK** (**G**). Jede Welt hat ihre eigene 3D-Karte mit eigenem Licht. Standard ist **GRAFIK: HOCH**. Bei **AUTOMATISCH** rechnet das Spiel auf langsamen Geräten von selbst einfacher. Online legt der Host Ansicht und Karte fest. Auch Malachars Knechte stehen hier als eigene 3D-Figuren: Skelett, Knochenritter in schwarzer Rüstung und Knochenriese mit Doppelaxt.
 
@@ -211,13 +230,15 @@ Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mi
 | Spiegelsee (Eiskrone) | Auf dem Eis rutscht man, wuchtige Attacken brechen es auf. Vier Sprungplatten |
 | Laternenhain (Totenwald) | Im Nebel sieht man Gegner nur nah oder im Laternenlicht. Ein Portalpaar |
 
+**Showdown** hat vier eigene, viel größere Karten, je Welt eine: Tiefer Graben, Alte Gießerei, Weiter Gletscher und Verlorener Hain.
+
 - **Höhen:** Hoch geht es nur über Treppen, runterspringen geht überall. Nahkampf trifft nur auf etwa gleicher Höhe, Fernangriffe nach unten fliegen 15 % weiter.
 - **Deckung:** Mauern halten Geschosse auf und lassen sich zerstören.
 - **Sprungplatten und Portale** bringen dich an einen festen Platz, unterwegs kann dich nichts treffen.
 - **Der Boden reagiert:** Fußspuren, nasse Spuren, Risse und Brandflecken verblassen nach einigen Sekunden.
 - **Fässer** explodieren und verletzen alle in der Nähe, auch das eigene Team.
 
-Am Ende stehen die Sieger auf einem Siegerbild, danach kommt die Tabelle.
+Am Ende jubelt das Siegerteam kurz auf der Karte (nicht im Showdown), dann stehen die Sieger auf einem Siegerbild, danach kommt die Tabelle. Mit NOCHMAL startet sofort dieselbe Runde, mit MENUE geht es zurück aufs Startbild (online als Host: LOBBY).
 
 ## Pokale und Tagesaufgabe
 Jeder Held sammelt in Wellen und 3 gegen 3 eigene Pokale. Dafür gibt es nur Aussehen, nie Stärke: Titel, Rahmen und drei Farben für die Wellen.
@@ -243,3 +264,10 @@ Morvak: Heiliger Sprung · Brakk: Felswurf · Vorgath: Kettenhaken · Kael: Rauc
 | Ogruk | Bestienbändiger, Riese | Stieransturm | Kriegsschrei | Bestienbeben |
 
 Entwicklungen: Spezial auf Level 5/10/17/23, Spezial 2 auf Level 7/13/20/24.
+
+## Klang
+
+- Geräusche aus echten Aufnahmen: jede Waffe, jede Attacke der zwölf Helden, Treffer, K.o., Menü und Umgebung. Alle liegen in einer Datei (`ton/klaenge.m4a`).
+- Eigene Musik für Menü, Atlantis, Aschenreich, Eiskrone, Totenwald, Thronsaal, Boss und Endphase (Matchball, im Showdown ab drei Teams). Jedes Lied lädt erst, wenn es gebraucht wird.
+- Lädt eine Datei nicht, springen die alten errechneten Töne ein.
+- Alle Aufnahmen sind gemeinfrei (CC0). Quellen: `ton/LIZENZEN.txt`.

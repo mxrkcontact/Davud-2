@@ -198,7 +198,9 @@ function updPassive(p,C){if(p.echo>0&&--p.echo===0&&!p.down)coopSpecial(p);
  if(p.pas==='storm'&&p.pasT>=180){p.pasT=0;const al=Wv.M.filter(m=>m.act!=='die'&&dist(p,m)<190).sort(()=>Math.random()-.5).slice(0,3);
   for(const m of al){hitMon(p,m,26*C.str,{chain:true,col,kb:1});ev({k:'zap',p:[[m.x+rnd(-10,10),m.y-90],[m.x,m.y-T0(m)]],c:col})}if(al.length)ev({k:'sfx',s:'zap'})}}
 const T0=m=>MT[m.t].h*.5;
-function lookC(ci,evo){const C=CHARS[ci];if(!evo||evo.every(v=>v<0))return C;const c=Object.assign({},C);
+// GEZEIGTE Groesse je Held (Wellen, 3 gegen 3, Menue): die Riesen nur ein Stueck groesser als die anderen. CHARS.scale bleibt fuers Duell, dort haengen Treffer und Reichweite daran
+const GROESSE=[1.03,1.18,1.15,1.09,1.05,1.02,1.03,1.02,1.05,1.02,1.04,1.15],LC0=[];
+function lookC(ci,evo){const C=LC0[ci]||(LC0[ci]=Object.assign({},CHARS[ci],{scale:GROESSE[ci]}));if(!evo||evo.every(v=>v<0))return C;const c=Object.assign({},C);
  for(let t=0;t<evo.length;t++)if(evo[t]>=0){const L=EVO[ci][t][evo[t]].look;for(const k in L){if(k==='sc')c.scale*=L.sc;else c[k]=L[k]}}return c}
 const SKELK={scale:.95,helm:'skull',weapon:'sword',shield:'kite',col:'#5a5448',acc:'#3ddc84',pa:2.4,sex:'m',skin:'#d6cfb5',spikes:true};
 const SKELG={scale:1.3,helm:'skull',weapon:'axe',col:'#3a3a34',acc:'#3ddc84',pa:3.6,sex:'m',skin:'#e0d8c0',spikes:true,glow:'#3ddc84'};
@@ -473,7 +475,7 @@ function makeSummary(){const V=Wv,rows=V.P.filter(Boolean).map(p=>({s:p.slot,ci:
  V.over={wave:V.wave,rows,mvp:mvp.s,df:V.df,wd:V.world||0};const best=+store.get('davud_best')||0;if(V.wave>best)store.set('davud_best',V.wave)}
 function stepWaves(){
  const I=inputsAll();
- if(exitCheck()){quitToMenu();return}
+ if(exitCheck()){zurAuswahl();return}
  stepUpgInput();stepBuildMenu(I);
  if(NET.role==='guest'){sendIn(overlayUp()?{ax:0,ay:0}:I.all);return}
  const V=Wv;V.frame++;
@@ -798,13 +800,15 @@ function drawFX(){for(const f of fxs){if(f.k==='upfx'){drawUpFx(f);continue}ctx.
  else if(f.k==='crit'){const r=6+(10-f.l)*1.6;ctx.strokeStyle=f.c||'#ff3030';ctx.lineWidth=2;for(let i=0;i<8;i++){const a=i*Math.PI/4+.2;ctx.beginPath();ctx.moveTo(f.x+Math.cos(a)*r*.4,f.y+Math.sin(a)*r*.4);ctx.lineTo(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r);ctx.stroke()}circ(ctx,f.x,f.y,3,'#fff')}
  ctx.restore()}
  for(const t of texts){ctx.save();ctx.globalAlpha=Math.min(1,t.l/14);const sc=t.b&&t.l>34?1+(t.l-34)*.06:1;if(sc>1){ctx.translate(t.x,t.y);ctx.scale(sc,sc);txt(String(t.v),0,0,t.g||(t.b?16:8),t.c,'center','#012')}else txt(String(t.v),t.x,t.y,t.g||(t.b?16:8),t.c,'center','#012');ctx.restore()}}
+const WZL=[],WZO=[],WZcmp=(a,b)=>a.y-b.y,WZadd=(n,y,k,o)=>{const e=WZO[n]||(WZO[n]={y:0,k:0,o:null});e.y=y;e.k=k;e.o=o;WZL[n]=e;return n+1};
 function drawWaves(){const V=Wv;
  ctx.save();if(shake>0)ctx.translate(rnd(-shake,shake)|0,rnd(-shake,shake)|0);KAM.welt();
  ctx.drawImage(REISE.bild(Wv),-90,0);arenaFX();
  // Boden, eigene Wirkungen und Bauten (blass), Figuren, eigener Held, dann alles Gefaehrliche, zuletzt die Zahlen
  FARB.unten(V);
- const L=[];V.P.forEach(p=>p&&!p.gone&&L.push({y:p.y,f:()=>drawWPlayer(p)}));V.M.forEach(m=>L.push({y:MT[m.t].boss?m.y-40:m.y,f:()=>drawMon(m)}));if(HANDEL.steht(V))L.push({y:118,f:HANDEL.figurZ});
- L.sort((a,b)=>a.y-b.y).forEach(o=>o.f());BLICK.ueber(V);ANZ.eigen();FARB.oben(V);
+ // Tiefen-Liste wird wiederverwendet (gleiche Reihenfolge, stabile Sortierung): kein neuer Speichermuell pro Bild
+ const L=WZL;let n=0;const add=WZadd;for(const p of V.P)if(p&&!p.gone)n=add(n,p.y,0,p);for(const m of V.M)n=add(n,MT[m.t].boss?m.y-40:m.y,1,m);if(HANDEL.steht(V))n=add(n,118,2,null);
+ L.length=n;L.sort(WZcmp);for(const e of L){const o=e.o;e.o=null;if(e.k===0)drawWPlayer(o);else if(e.k===1)drawMon(o);else HANDEL.figurZ()}BLICK.ueber(V);ANZ.eigen();FARB.oben(V);
  RISK.dunkel();FARB.zahlen();{const me=V.P[mySlot()];if(me&&!me.gone&&!me.down&&!overlayUp())drawAusSchild(me)}ctx.restore();
  if(!AUFTRITT.an())wavesHUD();   // beim Auftritt gehoert das Bild dem Boss
  if(evoOverlay())drawEvo();

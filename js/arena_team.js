@@ -9,13 +9,15 @@ const AT=(()=>{
  const HB=[
   [.91,.91]/*Morvak*/, [.815,.815,1.02]/*Brakk*/, [.97,.97]/*Vorgath*/, [1.11,1.11,.97]/*Kael*/,
   [1.06,1.06,1.06]/*Ulric*/, [.8,.8,1.175]/*Malachar*/, [1.28,1.28]/*Lyra*/, [1.02,1.02,1.03]/*Seraphine*/,
-  [1.02,1.02,1.09]/*Voltar*/, [1.11,1.11,1.03]/*Sylva*/, [1.28,1.28,1.01]/*Zephira*/, [.8,.8]/*Ogruk*/];
+  [1.02,1.02,1.09]/*Voltar*/, [1.11,1.11,1.03]/*Sylva*/, [1.28,1.28,1.01]/*Zephira*/, [.8,.8]/*Ogruk*/,
+  [1,1]/*Gretje*/, [1,1]/*Rimor*/, [1,1]/*Nell*/, [1,1]/*Tova*/, [1,1]/*Eskaron*/];
  const z3=ci=>Wv&&Wv.v3&&HB[ci][2]||1;
- const r0=recalcHP;recalcHP=function(p){if(!Wv||!Wv.arena)return r0(p);const n=Math.round(p.base*p.st.hp*(1+LV.hp*(p.lvl-1)));p.hp+=n-p.maxhp;p.maxhp=n};
+ const r0=recalcHP;recalcHP=function(p){if(!Wv||!Wv.arena)return r0(p);const n=Math.round(p.base*p.st.hp*(1+LV.hp*(p.lvl-1))*AT.kw(p));p.hp+=n-p.maxhp;p.maxhp=n};
  const l0=levelUp;levelUp=function(p){if(!Wv||!Wv.arena)return l0(p);const h=p.hp/p.maxhp;l0(p);if(!p.down)p.hp=Math.min(p.maxhp,p.maxhp*(h+LV.heil))};
- return{LV,HB,hpf:ci=>HB[ci][1]*z3(ci),dmf:ci=>HB[ci][0]*z3(ci)}})();
+ return{LV,HB,kw:p=>1+.1*(p.kw|0),hpf:ci=>HB[ci][1]*z3(ci),dmf:ci=>HB[ci][0]*z3(ci)}})();
 // Schadens-Faktor eines Helden im 3 gegen 3: Level und Ausgleich
-const arKraft=p=>(1+AT.LV.dmg*((p.lvl||1)-1))*(p.ci!=null?AT.dmf(p.ci):1);
+// p.kw = aufgesammelte Upgrades im SHOWDOWN: je 10 Prozent mehr Schaden und mehr Leben
+const arKraft=p=>(1+AT.LV.dmg*((p.lvl||1)-1))*AT.kw(p)*(p.ci!=null?AT.dmf(p.ci):1);
 
 // ---------------------------------------------------------- BOTS ALS TEAM (2D: botIn in arena.js, 3D: H3.bot in arena_hoehen.js)
 // wert: Zielwahl, hilf: Verletzten beistehen, prinz: Wege im Prinzessin-Modus, weg: Rueckzug und Sammeln. Schlagen und Ausweichen: arena_bots.js
@@ -33,8 +35,8 @@ const TB=(()=>{
  function wert(p,q,A){let w=A.tg===q.slot?-40:0;if(q.inv>25)w+=60;if(frei())return w+60*q.hp/q.maxhp;
   if(fokus(p.team)===q.slot)w-=S([25,75,120]);return w-(Wv.am==='ctp'&&carr(q.team)===q?80:0)-Math.min(110,(q.kr|0)*16)-SPIEL.wert(q)*.7}
  // Wer greift einen verletzten Mitspieler an? Dann dorthin
- function hilf(p,A,tr){if(frei()||tr||p.hp<p.maxhp*.35)return null;const V=Wv;if(V.frame<(A.hn||0)){const q=V.P[A.hq];return lebt(q)&&!(q.invis>0)?q:(A.hn=0,null)}
-  if(V.frame%20!==p.slot*3)return null;for(const a of V.P){if(!lebt(a)||a===p||a.team!==p.team||a.hp>a.maxhp*.6||!a.hb||dist(a,p)>S([160,300,400]))continue;
+ function hilf(p,A,tr){if(frei()&&!Wv.duo||tr||p.hp<p.maxhp*.35)return null;const V=Wv;if(V.frame<(A.hn||0)){const q=V.P[A.hq];return lebt(q)&&!(q.invis>0)?q:(A.hn=0,null)}
+  if(V.frame%20!==p.slot*3%20)return null;for(const a of V.P){if(!lebt(a)||a===p||a.team!==p.team||a.hp>a.maxhp*.6||!a.hb||dist(a,p)>S([160,300,400]))continue;
    for(const s in a.hb){const q=V.P[s];if(V.frame-a.hb[s]<70&&lebt(q)&&!(q.invis>0)&&dist(q,a)<170&&Z()<S([.15,.5,.8])){A.hq=q.slot;A.hn=V.frame+100;return q}}}return null}
  // Prinzessin: Rollen nach Lage. Alle holen gemeinsam (auf Albtraum haelt bei Fuehrung einer das Tor); sind beide geraubt, jagen alle freien Bots den fremden Traeger
  function prinz(p,A,tr){const V=Wv,B=basis(p.team),own=V.prin[p.team],en=V.prin[1-p.team],fest=own.st!=='home';
@@ -77,22 +79,23 @@ const SCHWUNG=(()=>{const T=240,SPD=1.35,NAH=125;
 
 // ---------------------------------------------------------- MATCHBALL: einer Seite (oder einem Spieler) fehlt noch ein Punkt. Letzter Treffer in Zeitlupe
 // Der Stand steht in V.score, darum rechnet auch der Gast alles selbst aus. V.matchball schaltet die Musik um (klang.js). V.fh: Ort des letzten Treffers
-const MB=(()=>{const DAUER=78,GOLD='#ffd040';
- const ziel=()=>AMODES[Wv.ami].goal,hat=i=>(Wv.phase==='fight'||Wv.phase==='pause')&&(SPIEL.hat(i)??Wv.score[i]===ziel()-1),farbe=i=>Wv.am==='ffa'?FFAC[i]:TCOL[i];
- const lupe=()=>Wv.phase==='over'&&Wv.pt<0;
- function schluss(){const V=Wv;V.pt=-DAUER;V.matchball=false;if(V.am==='ctp'||!V.fh){const B=V.am==='ffa'?V.P[V.win]:arBs(V.win);V.fh=[r1(B.x),r1(B.y),r1(B.z||0)]}for(const p of V.P)if(p)p.zl=0;ev({k:'sfx',s:'finalhit'});ev({k:'kam',x:V.fh[0],y:V.fh[1],z:1.4,t:DAUER+20})}
- const blick=()=>{const V=Wv;return lupe()&&V.fh?{x:V.fh[0],y:V.fh[1],z:V.fh[2]}:null};
+// Ende der Runde: pt zaehlt von -(DAUER+JUBEL) bis 0. Erst die Zeitlupe (lupe), dann jubelt das Siegerteam auf der Karte (jubel, arena_jubel.js), ab 0 das Ergebnis. SHOWDOWN ohne Jubel
+const MB=(()=>{const DAUER=78,JUBEL=120,GOLD='#ffd040',lang=()=>Wv.am==='ffa'?0:JUBEL;
+ const ziel=()=>AMODES[Wv.ami].goal,hat=i=>(Wv.phase==='fight'||Wv.phase==='pause')&&(SPIEL.hat(i)??Wv.score[i]===ziel()-1),farbe=i=>Wv.am==='ffa'?FFAC[i]||GOLD:TCOL[i];
+ const lupe=()=>Wv.phase==='over'&&Wv.pt<-lang(),jubel=()=>Wv.phase==='over'&&Wv.pt<0&&Wv.pt>=-lang();
+ function schluss(){const V=Wv;V.pt=-DAUER-lang();V.matchball=false;if(V.am==='ctp'||!V.fh){const B=V.am==='ffa'?SHOWDOWN.sieger(V):arBs(V.win);V.fh=[r1(B.x),r1(B.y),r1(B.z||0)]}for(const p of V.P)if(p)p.zl=0;ev({k:'sfx',s:'finalhit'});ev({k:'kam',x:V.fh[0],y:V.fh[1],z:1.4,t:DAUER+20})}
+ const blick=()=>{const V=Wv;return(lupe()||jubel())&&V.fh?{x:V.fh[0],y:V.fh[1],z:V.fh[2]}:null};
  const k0=arKO;arKO=function(v,k){if(Wv.phase==='over')return;Wv.fh=[r1(v.x),r1(v.y),r1(v.z||0)];k0(v,k)};
  const s0=stepArena;stepArena=function(){s0();const V=Wv;if(!V||!V.arena)return;const da=V.score.some((s,i)=>hat(i));V.matchball=da;if(NET.role==='guest'||!da)return;
-  V.ma=V.ma||[];V.score.forEach((s,i)=>{if(V.ma[i]||!hat(i))return;V.ma[i]=1;AU.ansage('MATCHBALL: '+(V.am==='ffa'?CHARS[V.P[i].ci].short:'TEAM '+TNM[i])+'!',farbe(i),1);ev({k:'sfx',s:'matchball'});ev({k:'shake',v:4})})};
+  V.ma=V.ma||[];V.score.forEach((s,i)=>{if(V.ma[i]||!hat(i))return;V.ma[i]=1;AU.ansage('MATCHBALL: '+(V.am==='ffa'?arName(V.P[i]):'TEAM '+TNM[i])+'!',farbe(i),1);ev({k:'sfx',s:'matchball'});ev({k:'shake',v:4})})};
  // Anzeige: Rahmen am Bildrand in der Farbe der Seite, leuchtender Punktestand, Schriftzug statt des Spielart-Namens
  function rand(c,a,d){ctx.save();for(const[x,y,w,h,gx,gy]of[[0,0,d,H,1,0],[W-d,0,d,H,-1,0],[0,H-d,W,d,0,-1]]){const g=ctx.createLinearGradient(gx<0?W:0,gy<0?H:0,gx<0?W-d:gx>0?d:0,gy<0?H-d:0);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(x,y,w,h)}ctx.restore()}
  function zeichne(){const V=Wv,L=V.score.map((s,i)=>i).filter(hat);if(!L.length)return;const p=.5+.5*Math.sin(tick*.14),ffa=V.am==='ffa',ich=mySlot();
   L.forEach((i,j)=>{const c=farbe(i);if(L.length===1||ffa)j||rand(c,.2+.22*p,26);else{ctx.save();ctx.beginPath();ctx.rect(i?W/2:0,0,W/2,H);ctx.clip();rand(c,.2+.22*p,26);ctx.restore()}
-   const x=W/2+(ffa?i===ich?-50:50:i?46:-46);ctx.save();ctx.globalAlpha=.35+.65*p;ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.strokeRect(x-18.5,18.5,37,ffa?26:SPIEL.S()?17.5:20);ctx.restore()});
-  ctx.fillStyle='#02101c';ctx.fillRect(W/2-27,30,54,11);txt('MATCHBALL',W/2,32,6,p>.4?GOLD:'#fff6d0','center')}
- function letzter(){const V=Wv,d=V.pt+DAUER,h=Math.min(1,d/10)*26;ctx.save();if(d<7){ctx.globalAlpha=.55*(1-d/7);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+   const x=W/2+(ffa?i===ich?-50:50:i?46:-46);ANZ.oben(()=>{ctx.globalAlpha*=.35+.65*p;ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.strokeRect(x-18.5,18.5,37,ffa?26:SPIEL.S()?17.5:20)})});
+  ANZ.oben(()=>{ctx.fillStyle='#02101c';ctx.fillRect(W/2-27,30,54,11);txt('MATCHBALL',W/2,32,6,p>.4?GOLD:'#fff6d0','center')})}
+ function letzter(){const V=Wv,d=V.pt+DAUER+lang(),h=Math.min(1,d/10)*26;ctx.save();if(d<7){ctx.globalAlpha=.55*(1-d/7);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,h);ctx.fillRect(0,H-h,W,h);const w=V.win,c=w>=0?farbe(w):GOLD;ctx.globalAlpha=clamp((d-8)/10,0,1);
-  txt(SPIEL.schluss()||V.am==='kri'&&'KRISTALLE GEHALTEN!'||(V.am==='ctp'?'ENTSCHEIDENDER PUNKT!':'LETZTER TREFFER!'),W/2,H-19,16,GOLD,'center','#3a2a00');if(w>=0)txt(V.am==='ffa'?(w===mySlot()?'DU GEWINNST':CHARS[V.P[w].ci].name+' GEWINNT'):'TEAM '+TNM[w]+' GEWINNT',W/2,9,8,c,'center');ctx.restore()}
- const h0=arenaHUD;arenaHUD=function(){if(lupe())return letzter();h0();if(Wv.phase==='fight')zeichne()};
- return{schluss,blick,hat}})();
+  txt(SPIEL.schluss()||V.am==='kri'&&'KRISTALLE GEHALTEN!'||(V.am==='ctp'?'ENTSCHEIDENDER PUNKT!':'LETZTER TREFFER!'),W/2,H-19,16,GOLD,'center','#3a2a00');if(w>=0)txt(V.am==='ffa'?V.P[mySlot()]&&w===V.P[mySlot()].team?V.duo?'DEIN TEAM GEWINNT':'DU GEWINNST':V.P.filter(p=>p.team===w).map(p=>V.duo?arName(p):p.bot?CHARS[p.ci].name:arName(p)).join(' UND ')+(V.duo?' GEWINNEN':' GEWINNT'):'TEAM '+TNM[w]+' GEWINNT',W/2,9,8,c,'center');ctx.restore()}
+ const h0=arenaHUD;arenaHUD=function(){if(lupe())return letzter();if(jubel())return JUBEL3.bild();h0();if(Wv.phase==='fight')zeichne()};
+ return{schluss,blick,hat,lupe,jubel,JUBEL}})();

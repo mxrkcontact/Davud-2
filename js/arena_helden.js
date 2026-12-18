@@ -27,7 +27,14 @@ const AH=(()=>{
   {hp:88, v:.9, d:58, lade:96, ab:.8, a:{f:'linie',r:190,b:6,v:4.3},   s:{f:'linie',r:200,b:10,d:110,v:3.6},     u:{f:'wurf',r:210,k:88}},             // Voltar
   {hp:80, v:.9, d:66, lade:135,ab:.8, a:{f:'wurf',r:185,k:34},         s:{f:'wurf',r:170,k:40,d:70},             u:{f:'wurf',r:200,k:80}},             // Sylva
   {hp:88, v:1,  d:64, lade:84, ab:.75,a:{f:'linie',r:165,b:11,v:4},    s:{f:'linie',r:190,b:24,d:60,v:2.6},      u:{f:'linie',r:280,b:24,n:3,sp:.3}},  // Zephira
-  {hp:160,v:.83,d:92, lade:112,ab:.7, a:{f:'faecher',r:55,w:.85},      s:{f:'linie',r:175,b:18,d:110,v:4},       u:{f:'kreis',k:116}}];                // Ogruk
+  {hp:160,v:.83,d:92, lade:112,ab:.7, a:{f:'faecher',r:55,w:.85},      s:{f:'linie',r:175,b:18,d:110,v:4},       u:{f:'kreis',k:116}},                 // Ogruk
+  // Die neuen fuenf (Startwerte, nicht gemessen). Eigene Felder: a.d2 Schaden der Faust (Rimor ohne Kopf), s.la Bilder (Grube liegt, Kopf liegt, Thron steht, unsichtbar),
+  // s.fest Bilder festgehalten, s.mul staerkere Angriffe im Dunkeln (Nell), u.d Schaden, u.la Bilder (Wall, Riese), u.st Bilder erstarrt, u.fl Bilder auf der Flucht
+  {hp:100,v:.9, d:60, lade:108,ab:.75,a:{f:'linie',r:160,b:7,n:3,sp:.22,v:4},  s:{f:'wurf',r:150,k:24,d:55,la:480,fest:60}, u:{f:'linie',r:130,b:66,d:30,la:480}},   // Gretje
+  {hp:122,v:.86,d:82, lade:102,ab:.55,a:{f:'faecher',r:72,w:1.1,d2:56},   s:{f:'wurf',r:170,k:30,d:70,la:300},      u:{f:'faecher',r:170,w:.55,d:40,st:120}},  // Rimor
+  {hp:76, v:.96,d:66, lade:96, ab:.75,a:{f:'linie',r:150,b:10,v:5.2},    s:{f:'kreis',k:20,d:0,la:180,mul:1.45},   u:{f:'kreis',k:72,d:30,la:360}},           // Nell
+  {hp:165,v:.84,d:90, lade:110,ab:.65,a:{f:'faecher',r:64,w:.8,r2:100},  s:{f:'linie',r:180,b:20,d:100,v:4.4},     u:{f:'faecher',r:150,w:.7,d:40,fl:90}},    // Tova
+  {hp:175,v:.78,d:94, lade:120,ab:.6, a:{f:'linie',r:115,b:22,v:3.6},    s:{f:'kreis',k:120,d:34,la:360},          u:{f:'sprung',r:150,k:120,d:60,st:90}}];   // Eskaron
  // ENTWICKLUNG (vor dem Kampf gewaehlt, p.evo[0] = 0 oder 1): veraendert die Spezialattacke. e = andere Masse, n/d = Karte in der Heldenwahl. Das Aussehen kommt weiter aus EVO
  const EV=[
   [{n:'STURMBRECHER',d:'Der Sturm reicht weiter und wirft Gegner weg.',e:{r:215}},{n:'BOLLWERK',d:'Nach dem Sturm schuetzt dich kurz ein Schild.'}],
@@ -41,11 +48,17 @@ const AH=(()=>{
   [{n:'STURMKUGELN',d:'Der Kugelblitz springt fuenfmal statt dreimal.'},{n:'EXPLOSIVLADUNG',d:'Der erste Treffer explodiert im Umkreis.'}],
   [{n:'WURZELNETZ',d:'Der Wurzelkreis ist viel groesser.',e:{k:56}},{n:'EISENWURZEL',d:'Die Wurzeln halten laenger und verletzen mehr.'}],
   [{n:'ORKAN',d:'Der Sturm ist groesser und weht weiter.',e:{r:225,b:33}},{n:'ZWILLINGSSTURM',d:'Zwei Wirbelstuerme statt einem.',e:{n:2,sp:.36}}],
-  [{n:'STAMPEDE',d:'Du stuermst weiter und schneller.',e:{r:235,v:4.8}},{n:'PANZERHORN',d:'Im Sturm nimmst du viel weniger Schaden.'}]];
+  [{n:'STAMPEDE',d:'Du stuermst weiter und schneller.',e:{r:235,v:4.8}},{n:'PANZERHORN',d:'Im Sturm nimmst du viel weniger Schaden.'}],
+  [{n:'TIEFE GRUBE',d:'Wer in die Grube faellt, steckt doppelt so lang fest.',e:{fest:120}},{n:'ZWEI GRUBEN',d:'Du kannst zwei Gruben zugleich legen.'}],
+  [{n:'WEITWURF',d:'Der Kopf fliegt viel weiter.',e:{r:230}},{n:'BOESER BLICK',d:'Der Kopf beisst alle in der Naehe, solange er liegt.'}],
+  [{n:'LANGE NACHT',d:'Du bleibst laenger unsichtbar.',e:{la:270}},{n:'SCHATTENHUNGER',d:'Im Dunkeln heilt dich jeder Treffer.'}],
+  [{n:'WILDER LAUF',d:'Der Ansturm reicht weiter.',e:{r:230}},{n:'DICKES FELL',d:'Im Ansturm nimmst du viel weniger Schaden.'}],
+  [{n:'WACHE',d:'Der Schattenthron schiesst schneller.'},{n:'HOFSTAAT',d:'Der Schattenthron bleibt laenger.',e:{la:540}}]];
  W.forEach((w,i)=>EV[i].forEach(v=>v.s=Object.assign({},w.s,v.e)));
  // Namen: [Angriff, Spezial]. Ultimates heissen wie in arena_ulti.js
  const NAME=[['SCHWERTBOGEN','SCHILDSTURM'],['HAMMERSCHLAG','ERDRISS'],['RUNDSCHLAG','AXTSPRUNG'],['DOPPELSTICH','SCHATTENSPRUNG'],['SPEERWURF','FROSTSPEER'],['KNOCHENBOMBE','KNECHTE RUFEN'],
-  ['BLUTSPLITTER','BLUTWIRBEL'],['LICHTFEDERN','LICHTSIEGEL'],['BLITZSCHUSS','KUGELBLITZ'],['SAMENBOMBE','WURZELKREIS'],['WINDSICHEL','WIRBELSTURM'],['AXTSCHLAG','STIERANSTURM']];
+  ['BLUTSPLITTER','BLUTWIRBEL'],['LICHTFEDERN','LICHTSIEGEL'],['BLITZSCHUSS','KUGELBLITZ'],['SAMENBOMBE','WURZELKREIS'],['WINDSICHEL','WIRBELSTURM'],['AXTSCHLAG','STIERANSTURM'],
+  ['ERDKLUMPEN','GRUBE'],['KOPFSCHWUNG','KOPF WERFEN'],['KRALLE','LICHT AUS'],['TATZE UND LANZE','ANSTURM'],['KOENIGSWORT','SCHATTENTHRON']];
  const KURZ={light:'a',special:'s',ulti:'u',ult:'u'},DASH={f:'linie',r:52,b:9},DASHZ={f:'linie',r:68,b:9};
  // Form einer Aktion (light, special, ulti, dash) fuer genau diesen Helden, die gewaehlte Entwicklung eingerechnet
  const evo=(p,i)=>!!(p.evo&&p.evo[0]===i);

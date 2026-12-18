@@ -87,7 +87,7 @@ const STEUER=(()=>{
  const FARB={light:'#1f6dff',special:'#12b8e8',dash:'#2fd89a',ulti:'#ffa51e'};
  const bereit=(p,k)=>k==='light'?(p.amo??N)>=1:k==='special'?!(p.cd>0):k==='dash'?!(p.dcd>0):p.uc>=100;
  // Form am Boden: {art:'faecher'|'linie'|'kreis', a, r, w, b, x,y,k, R = Ring der Reichweite, bg = Wurfbogen, c Farbe}. Gerade Formen enden an der ersten Mauer
- function kegel(){const z=zielt();if(!z||z.ab)return null;const p=ich(),F=AH.form(p,z.k),a=Math.atan2(z.y,z.x),q=Math.min(1,Math.hypot(z.x,z.y)),o={p,a,c:bereit(p,z.k)?FARB[z.k]:'#8a97a4',x:p.x,y:p.y};
+ function kegel(){const z=zielt();if(!z||z.ab)return null;const p=ich(),F=AH.form(p,z.k),a=Math.atan2(z.y,z.x),q=Math.min(1,Math.hypot(z.x,z.y)),o={p,a,c:bereit(p,z.k)?'#ffffff':'#9aa6b2',x:p.x,y:p.y};   // weiss und durchsichtig, grau = noch nicht bereit
   if(F.f==='faecher')return Object.assign(o,{art:F.w>3?'kreis':'faecher',r:F.r,k:F.r,w:F.w});
   if(F.f==='kreis')return Object.assign(o,{art:'kreis',k:F.k});
   if(F.f==='linie'){if(F.n>1)return Object.assign(o,{art:'faecher',r:F.r,w:F.sp*(F.n-1)/2+F.b/F.r*2.2});return Object.assign(o,{art:'linie',r:bisWand(p,a,F.r),b:F.b})}
@@ -95,13 +95,20 @@ const STEUER=(()=>{
  function bisWand(p,a,r){const c=Math.cos(a),s=Math.sin(a)/YS;for(let d=16;d<r;d+=8)if(!bahn(p,{x:p.x+c*d,y:p.y+s*d}))return Math.max(14,d-8);return r}
  // Punkte der Form fuer ein Gitter: u quer 0..1, v laengs 0..1 -> [x,y] in der Welt
  function punkt(Z,u,v){if(Z.art==='linie'){const c=Math.cos(Z.a),s=Math.sin(Z.a),l=(u-.5)*2*Z.b,d=Z.r*v;return[Z.x+c*d-s*l,Z.y+(s*d+c*l)/YS]}const w=Z.art==='kreis'?u*Math.PI*2:Z.a+(u-.5)*2*Z.w,r=(Z.art==='kreis'?Z.k:Z.r)*v;return[Z.x+Math.cos(w)*r,Z.y+Math.sin(w)*r/YS]}
- const b0=drawArenaBG;drawArenaBG=function(){b0();if(A3D.on)return;const Z=kegel();if(Z){const n=32,P=[];
+ const b0=drawArenaBG;drawArenaBG=function(){b0();if(A3D.on)return;const m=marke();if(m)withP(m.x,m.y,()=>markeBild(m))};
+ // 2D-Ansicht: die Zielform liegt UEBER den Figuren (nach allen Figuren, vor der vorderen Mauer), damit man sieht, wen sie trifft
+ const v0=drawFrontWall;drawFrontWall=function(){if(!A3D.on){const Z=kegel();if(Z){const n=32,P=[];
    if(Z.art==='linie')for(const[u,v]of[[0,0],[0,1],[1,1],[1,0]])P.push(punkt(Z,u,v));else{if(Z.art==='faecher')P.push([Z.x,Z.y]);for(let i=0;i<=n;i++)P.push(punkt(Z,i/n,1))}
-   ctx.save();ctx.beginPath();P.forEach(([x,y],i)=>{const q=pj(x,y);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.globalAlpha=.34;ctx.fillStyle=Z.c;ctx.fill();ctx.globalAlpha=.95;ctx.strokeStyle=Z.c;ctx.lineWidth=1.8;ctx.stroke();
-   if(Z.R){ctx.globalAlpha=.5;gPoly(Z.p.x,Z.p.y,Z.R,null,Z.c,1.2)}ctx.restore();bogen(Z,(x,y,h)=>{const q=pj(x,y);return{x:q.x,y:q.y-h*q.s,s:q.s}})}
-  const m=marke();if(m)withP(m.x,m.y,()=>markeBild(m))};
+   ctx.save();ctx.beginPath();P.forEach(([x,y],i)=>{const q=pj(x,y);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.globalAlpha=.17;ctx.fillStyle=Z.c;ctx.fill();
+   ctx.lineJoin='round';ctx.globalAlpha=.3;ctx.strokeStyle='#02101c';ctx.lineWidth=3;ctx.stroke();ctx.globalAlpha=.85;ctx.strokeStyle=Z.c;ctx.lineWidth=1.3;ctx.stroke();
+   if(Z.R){ctx.globalAlpha=.4;gPoly(Z.p.x,Z.p.y,Z.R,null,Z.c,1)}ctx.restore();bogen(Z,(x,y,h)=>{const q=pj(x,y);return{x:q.x,y:q.y-h*q.s,s:q.s}})}}
+  return v0()};
  // Wurfbogen: laufende Punkte vom Helden zum Ziel. auf(x,y,h) = Bildpunkt in Hoehe h ueber dem Boden
- function bogen(Z,auf){if(!Z.bg)return;ctx.save();for(let i=0;i<9;i++){const t=(i+tick*.06%1)/9,q=auf(lerp(Z.p.x,Z.x,t),lerp(Z.p.y,Z.y,t),14*(1-t)+Z.bg*4*t*(1-t));if(!(q.s>0))continue;const r=(1.4+1.1*t)*q.s;circ(ctx,q.x,q.y,r+1,'rgba(2,16,28,.7)');circ(ctx,q.x,q.y,r,'#ffffff')}ctx.restore()}
+ // Saubere Kurve mit dunklem Saum, ein kleiner Punkt laeuft die Flugrichtung entlang
+ function bogen(Z,auf){if(!Z.bg)return;const n=28,P=[];let s=0;for(let i=0;i<=n;i++){const t=i/n,q=auf(lerp(Z.p.x,Z.x,t),lerp(Z.p.y,Z.y,t),14*(1-t)+Z.bg*4*t*(1-t));if(q.s>0){P.push(q);s+=q.s}}if(P.length<2)return;s/=P.length;
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();P.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));
+  ctx.globalAlpha=.3;ctx.strokeStyle='#02101c';ctx.lineWidth=3.4*s;ctx.stroke();ctx.globalAlpha=.85;ctx.strokeStyle=Z.c;ctx.lineWidth=1.5*s;ctx.stroke();
+  const e=P[P.length-1];ctx.globalAlpha=.9;circ(ctx,e.x,e.y,2*e.s,Z.c);const q=P[Math.round((tick*.022%1)*(P.length-1))];circ(ctx,q.x,q.y,2.3*q.s,'#ffffff');ctx.restore()}
 
  // ---------------------------------------------------------- MARKIERUNG: diesen Gegner trifft der naechste Tipp
  let mT=-1,mM=null,mV=null;function marke(){if(mT===tick&&mV===Wv)return mM;mT=tick;if(mV!==Wv)mM=null;mV=Wv;const p=ich();if(!p||p.down||p.gone||Wv.phase!=='fight'||zielt()){mM=null;return null}

@@ -150,6 +150,7 @@ const H3D=(()=>{
    blade:mk(()=>{plate([[-7,-1.3],[6,-1.3],[10,0],[6,1.3],[-7,1.3]],.7,'#e8f0ff','#ffffff');box(-3,3,-8.4,-7,-.8,.8,'#d4b050');box(-.6,.6,-12,-8.4,-.6,.6,'#6a4428')}),
    bird:mk(()=>{const k=col('#7fffd4');tri([3,0,0],[-2,0,1],[-1,2.4,8],k);tri([3,0,0],[-1,2.4,-8],[-2,0,-1],k);tri([4,0,0],[-5,.4,1.4],[-5,.4,-1.4],col('#e0fff4'))}),
    bas:new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),bubM:new T.MeshBasicMaterial({color:'#ffe080',transparent:true,opacity:.24,depthWrite:false})}}
+ const stempel=(m,nr)=>Object.assign(m,{stencilWrite:true,stencilRef:nr,stencilFunc:519,stencilZPass:7681});
  function slot(id){let s=pool.get(id);if(s)return s;shared();const bones=[];for(let i=0;i<NB;i++){const b=new T.Bone();b.matrixAutoUpdate=false;b.matrixWorldAutoUpdate=false;bones.push(b)}
   const sk=new T.Skeleton(bones,bones.map(()=>new T.Matrix4())),o={satt:1.3,side:T.DoubleSide},LK=A3D.LOOK,mat=LK.stoff(o),matT=LK.stoff({transparent:true,opacity:.5,...o}),
    // Umriss hinter Waenden: vor der Figur, nach der Welt gezeichnet, nur wo schon etwas davor liegt
@@ -160,8 +161,10 @@ const H3D=(()=>{
    // Kontur: duenner, dunkler und naeher dran, zeichnet deshalb auch Arme und Waffen vor dem Koerper nach
    uK={value:STRICH},konM=LK.saum(LK.tinte,uK,3),
    mesh=new T.SkinnedMesh(g0,mat),sil=new T.SkinnedMesh(g0,silM),rnd3=new T.SkinnedMesh(g0,randM),kon=new T.SkinnedMesh(g0,konM),ring=new T.Mesh(sh.ring,ringM);
-  for(const m of[mesh,sil,rnd3,kon]){m.bind(sk,new T.Matrix4());m.frustumCulled=false;sc.add(m)}mesh.renderOrder=2;sil.renderOrder=1;rnd3.renderOrder=1.5;kon.renderOrder=1.6;rnd3.visible=false;ring.renderOrder=2;ring.frustumCulled=false;sc.add(ring);
-  s={mesh,sil,rnd3,kon,konM,randM,uW,uK,ring,bones,sk,mat,matT,silM,ringM,ex:{},key:'',fr:0};pool.set(id,s);return s}
+  for(const m of[mesh,sil,rnd3,kon]){m.bind(sk,new T.Matrix4());m.frustumCulled=false;sc.add(m)}mesh.renderOrder=2;sil.renderOrder=1;kon.renderOrder=1.6;rnd3.renderOrder=2.5;
+  // Der Teamrand liegt nur aussen: Koerper und Kontur stempeln ihre Nummer ins Bild (Stencil), der Rand kommt danach und laesst diese Stellen aus. 519 = immer, 7681 = eintragen, 517 = ungleich
+  const nr=pool.size%250+1;for(const m of[mat,matT,konM])stempel(m,nr);Object.assign(randM,{stencilWrite:true,stencilRef:nr,stencilFunc:517});rnd3.visible=false;ring.renderOrder=2;ring.frustumCulled=false;sc.add(ring);
+  s={nr,mesh,sil,rnd3,kon,konM,randM,uW,uK,ring,bones,sk,mat,matT,silM,ringM,ex:{},key:'',fr:0};pool.set(id,s);return s}
  // Zusatz-Netze je Figur (Sterne, Schutzblase, Schwerter, Falken), erst bei Bedarf
  function extra(s,k,g,m){let e=s.ex[k];if(!e){e=s.ex[k]=new T.Mesh(g,m);e.frustumCulled=false;e.renderOrder=4;sc.add(e)}e.visible=true;e.userData.fr=fr;return e}
 
@@ -197,14 +200,14 @@ const H3D=(()=>{
  function fig(id,o){const C=o.C,s=slot(id),N=o.h&&A.NEU[o.h.ci];if(s.ph===undefined)s.ph=pool.size*1.7;if(s.key!==o.key){let g=geos.get(o.key);if(!g){g=N?N.bau(C,qual):build(C);geos.set(o.key,g)}s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=o.key}
   const fj=o.h?o.h.flash|0:0;if(fj>(s.fv|0)){s.fT=A.takt();if(!N&&typeof FX3!=='undefined')FX3.treffer(o.x,o.y,o.z)}s.fv=fj;const fa=A.takt()-(s.fT??-99),bl=o.flash&&fa>=0?fa<2?1:Math.max(0,.45*(1-(fa-2)/6)):0;   // kurz weiss, dann schnell zurueck zur Farbe
   const k=C.scale*o.k*FS*(N?1:1+.09*bl);R.x=o.x;R.y=o.y;R.z=o.z;R.c=Math.cos(o.a);R.s=Math.sin(o.a);R.k=k;const r=N?N.pose(s,C,o,R):pose(s,C,o.p);s.fr=fr;
-  const m=N?N.stoff(s,o,qual):o.al<1?s.matT:s.mat;s.mesh.material=m;if(o.al<1)m.opacity=o.al;if(N);else if(bl>0){const f=.1+.95*bl;m.emissive.setRGB(f,f,f)}else if(o.hell)m.emissive.setRGB(o.hell,o.hell,o.hell);else if(C.glow){const g=col(C.glow);m.emissive.setRGB(g[0]*.14,g[1]*.14,g[2]*.14)}else m.emissive.setRGB(0,0,0);
+  const m=N?N.stoff(s,o,qual):o.al<1?s.matT:s.mat;s.mesh.material=m;if(m.stencilRef!==s.nr)stempel(m,s.nr);if(o.al<1)m.opacity=o.al;if(N);else if(bl>0){const f=.1+.95*bl;m.emissive.setRGB(f,f,f)}else if(o.hell)m.emissive.setRGB(o.hell,o.hell,o.hell);else if(C.glow){const g=col(C.glow);m.emissive.setRGB(g[0]*.14,g[1]*.14,g[2]*.14)}else m.emissive.setRGB(0,0,0);
   s.mesh.visible=true;s.mesh.castShadow=qual>0&&o.al>=1;s.mesh.receiveShadow=false;s.sil.visible=!!o.sil;if(o.sil)s.silM.color.set(o.sil);
   s.rnd3.visible=!!o.rand&&o.al>=.5;if(o.rand){s.randM.color.set(o.rand);s.uW.value=(o.rb||1.5)+STRICH*.6}s.uK.value=STRICH*(.5+.5*(o.du??1));s.kon.visible=o.al>=.9;
   s.ring.visible=!!o.ring;if(o.ring){s.ringM.color.set(o.ring);s.ringM.opacity=.9*Math.min(1,o.al+.1);s.ring.position.set(o.x,o.y+.8,o.z)}
-  if(A.glatt)glatt(s,o);else s.gT=-9;
+  if(A.glatt)zwischen(s,o);else s.gT=-9;
   s.top=r.top*k;return{s,k,top:s.top}}
  // Zwischenbilder (Heldenwahl, Menue): Bild = Mischung aus den Haltungen der letzten zwei Schritte, je nach SCHRITTF. Laeuft so einen Schritt hinterher, dafuer ohne Ruckeln bei 120 Hz und schwankendem Takt
- function glatt(s,o){const b=s.bones,n=b.length;if(!s.gC){s.gC=new Float32Array(n*16);s.gP=new Float32Array(n*16);s.gR=[0,0,0,0];s.gT=-9}
+ function zwischen(s,o){const b=s.bones,n=b.length;if(!s.gC){s.gC=new Float32Array(n*16);s.gP=new Float32Array(n*16);s.gR=[0,0,0,0];s.gT=-9}
   if(tick!==s.gT){const t=s.gP;s.gP=s.gC;s.gC=t;for(let i=0;i<n;i++)s.gC.set(b[i].matrixWorld.elements,i*16);const R0=s.gR;R0[0]=R0[2];R0[1]=R0[3];R0[2]=o.x;R0[3]=o.z;
    if(tick!==s.gT+1||s.gK!==o.key||Math.hypot(s.gC[12]-s.gP[12],s.gC[14]-s.gP[14])>30){s.gP.set(s.gC);R0[0]=o.x;R0[1]=o.z}s.gT=tick;s.gK=o.key}   // neu, anderer Held oder Sprung: nicht mischen
   const a=typeof SCHRITTF==='number'?SCHRITTF:1,P=s.gP,C=s.gC;for(let i=0;i<n;i++){const e=b[i].matrixWorld.elements,j0=i*16;for(let j=0;j<16;j++)e[j]=P[j0+j]+(C[j0+j]-P[j0+j])*a}
@@ -217,11 +220,12 @@ const H3D=(()=>{
   if(V.P.some(p=>p&&p.ci===5))for(const kd of['skel','knight','giant'])if(A.NEU[kd]&&!bad.has(kd)&&!geos.has(kd)){try{geos.set(kd,A.NEU[kd].bau(ALLY[kd].C,q))}catch(e){bad.add(kd);console.error('3D-Knecht '+kd+' faellt auf die Bildtafel zurueck',e)}yield}
   for(const p of V.prin){eine('q'+p.t,'pr'+p.t,PRC[p.t],'pr');yield}
   if(typeof FX3!=='undefined')A.proben0=FX3.proben(T,sc,q);if(s){const m=new T.SkinnedMesh(s.mesh.geometry,s.matT);m.bind(s.sk,new T.Matrix4());A.proben=[m,new T.Mesh(sh.star,sh.bas),new T.Mesh(sh.bub,sh.bubM),...(A.proben0||[])];const N=Object.keys(A.NEU)[0];if(N!==undefined){const n=new T.SkinnedMesh(s.mesh.geometry,A.NEU[N].stoff(s,{al:1,C:CHARS[N],h:{flash:0}},q));n.bind(s.sk,new T.Matrix4());A.proben.push(n)}}};
- function uhr(){const V=typeof Wv!=='undefined'?Wv:null,d=tick-uT;uT=tick;if(!V||!V.arena||V.phase!=='over'){uL=uR=0;return}if(d>0&&d<30&&V.pt<0&&NET.role!=='host'&&NET.role!=='guest'){uR+=d/3;const g=Math.floor(uR+1e-6);uR-=g;uL+=d-g}}
+ function uhr(){const V=typeof Wv!=='undefined'?Wv:null,d=tick-uT;uT=tick;if(!V||!V.arena||V.phase!=='over'){uL=uR=0;return}if(d>0&&d<30&&MB.lupe()&&NET.role!=='host'&&NET.role!=='guest'){uR+=d/3;const g=Math.floor(uR+1e-6);uR-=g;uL+=d-g}}
  A.begin=function(T3,scene3,q){T=T3;sc=scene3;qual=q;fr++;uhr();if(typeof FX3!=='undefined')FX3.begin(T3,scene3,q)};
  A.end=function(){for(const s of pool.values()){const v=s.fr===fr;if(!v)s.mesh.visible=s.sil.visible=s.rnd3.visible=s.kon.visible=s.ring.visible=false;for(const k in s.ex)if(s.ex[k].userData.fr!==fr)s.ex[k].visible=false}if(typeof FX3!=='undefined')FX3.end()};
  // Held, gr = Groesse (3 gegen 3: AH.BILD). Rueckgabe: Hoehe ueber dem Fusspunkt (fuer Name und Balken) oder 0 = bitte Bildtafel
  A.hero=function(p,x,y,z,a,al,tc,gr=.82){if(OFF||bad.has(p.ci))return 0;
+  if(p.down){const f=TOD.flug(p);if(f){x+=f.x;z+=f.y*1.25;y+=f.h;const S=A.zustand(p.slot),b=f.w+(S&&S.vorn?0:Math.PI);a+=Math.atan2(Math.sin(b-a),Math.cos(b-a))*f.dr}}
   try{const C=lookC(p.ci,p.evo),pf={act:p.down?'ko':p.act,at:p.at,mv:p.mv,ground:true,stunMax:12,dashD:p.dashD||1,ci:p.ci},ps=poseOf(pf),hell=p.inv>0&&!p.down&&al>=1?.2+.15*Math.sin(tick*.55):0;   // Schutz: hell pulsieren statt durchsichtig werden, sonst scheint der farbige Rand durch den Koerper
    const r=fig('h'+p.slot,{h:p,key:p.ci+':'+(p.evo?p.evo.join():''),C,p:ps,x,y,z,a,k:gr,al,hell,flash:p.flash>0?Math.min(1,p.flash/7):0,ring:KLAR3.ich(p)?'#ffffff':tc,sil:al<.3||p.down?null:tc,rand:p.down||al<1?null:KLAR3.rand(p),rb:(KLAR3.ich(p)?2.9:2.1)*KLAR3.duenn(p),du:KLAR3.duenn(p)}),s=r.s,h=r.top;
    if(p.stun>0&&!p.down){const e=extra(s,'st',sh.star,sh.bas);e.position.set(x,y+h+3,z);e.rotation.y=tick*.12}

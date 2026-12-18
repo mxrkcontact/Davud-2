@@ -5,7 +5,7 @@
 //  - y ist gestaucht wie ueberall im Spiel: echte Tiefe = y * K3D.YS (siehe dist() in wellen.js)
 //  - Hoehen (hAt, ht, z) sind in denselben Einheiten wie x. Eine Stufe = K3D.LV. Ein Held ist ca. 46 hoch.
 //  - Raster: Zelle = K3D.CX breit, K3D.CY tief (in echter Tiefe also quadratisch 20 x 20).
-// Jede Welt hat genau eine Karte: Karte i gehoert zu Welt i (Atlantis, Aschenreich, Eiskrone, Totenwald).
+// Karte i gehoert zu Welt i (Atlantis, Aschenreich, Eiskrone, Totenwald). Fuer SHOWDOWN hat jede Welt eine zweite, grosse Karte: karten_showdown.js, Nummer 4 + i.
 // Aktive Karte: K3D.use(i) baut sie, danach liegt sie in K3D.M.
 //  M.id, M.n (Name), M.d (Beschreibung), M.w, M.h (Groesse in Spiel-Einheiten), M.nx, M.ny (Zellen)
 //  M.lv[cy*nx+cx]   ganze Stufe der Zelle (0,1,2). Auf Rampen: die untere Stufe.
@@ -90,19 +90,26 @@ const K3D=(()=>{
   return{i,pl:platten.length?pl:null,platten,flut,band,baender,gleis:R.gleis!=null?(R.gleis+1)*CX:0,latern:(R.latern||[]).map(cc),nebel:!!R.nebel,sprung:(R.sprung||[]).map(([x,y,X,Y])=>({x:(x+.5)*CX,y:(y+.5)*CY,X:(X+.5)*CX,Y:(Y+.5)*CY})),portal:(R.portal||[]).map(cc),id:R.id,n:R.n,d:R.d,w:nx*CX,h:ny*CY,nx,ny,lv,rp,sol,ramps,walls:R.walls.map(box(WH)),mauern:R.mauern.map(box(MH)).map(nass),
    bush,crates:R.crates.map(cc),barrels:R.barrels.map(cc),eggs:R.eggs,mitte:R.mitte||[nx*CX/2,ny*CY/2],ffa:R.ffa,base:R.bases.map(([x,y])=>({x,y})),prin:R.prin}}
  const cl=(v,a,b)=>v<a?a:v>b?b:v;
+ // Werte der aktiven Karte griffbereit: die Bots fragen tausende Male je Bild nach Wand und Hoehe (gleiches Ergebnis, nur schneller)
+ let cM=null,cNX=0,cX1=0,cY1=0,cW=0,cH=0,cRP=null,cLV=null,cSOL=null;
+ const merk=M=>{cM=M;cNX=M.nx;cX1=M.nx-1;cY1=M.ny-1;cW=M.w;cH=M.h;cRP=M.rp;cLV=M.lv;cSOL=M.sol};
  const K={CX,CY,LV,YS,M:null,
   // Freigabe-Schalter: solange false, ist der 3D-Modus nur mit ?3d=1 in der Adresse waehlbar (fuer sichere Zwischenstaende)
   frei:true,
   an(){return K.frei||/[?&]3d=1/.test(location.search)},
   // Kartenliste fuer das Menue: [{id,n,d}]
   MAPS:RAW.map(R=>({id:R.id,n:R.n,d:R.d})),
+  // Weitere Karten anhaengen (karten_showdown.js). Nummer der Karte einer Welt, gross = die fuer SHOWDOWN
+  dazu(L){for(const R of L){RAW.push(R);K.MAPS.push({id:R.id,n:R.n,d:R.d})}},karte:(welt,gross)=>cl(welt|0,0,3)+(gross?4:0),
+  // Kartendaten ohne Umschalten (Vorschaubild in der Wartelobby)
+  daten:i=>build(cl(i|0,0,RAW.length-1)),
   // Karte i aktiv schalten (baut sie neu) und zurueckgeben
   use(i){K.M=build(cl(i|0,0,RAW.length-1));return K.M},
   // Zellen-Index zu einer Position (am Rand geklemmt)
-  idx(x,y){const M=K.M;return cl(Math.floor(y/CY),0,M.ny-1)*M.nx+cl(Math.floor(x/CX),0,M.nx-1)},
-  inside(x,y){const M=K.M;return x>=0&&y>=0&&x<M.w&&y<M.h},
+  idx(x,y){if(K.M!==cM)merk(K.M);const a=Math.floor(y/CY),b=Math.floor(x/CX);return(a<0?0:a>cY1?cY1:a)*cNX+(b<0?0:b>cX1?cX1:b)},
+  inside(x,y){if(K.M!==cM)merk(K.M);return x>=0&&y>=0&&x<cW&&y<cH},
   // Stufe als Kommazahl (auf Treppen fliessend zwischen unten und oben)
-  lvAt(x,y){const M=K.M,k=K.idx(x,y),n=M.rp[k];if(n<0)return M.lv[k];const r=M.ramps[n];
+  lvAt(x,y){const k=K.idx(x,y),n=cRP[k];if(n<0)return cLV[k];const r=cM.ramps[n];
    const t=r.dir==='e'?(x-r.x0)/(r.x1-r.x0):r.dir==='w'?(r.x1-x)/(r.x1-r.x0):r.dir==='s'?(y-r.y0)/(r.y1-r.y0):(r.y1-y)/(r.y1-r.y0);
    return r.lo+(r.hi-r.lo)*cl(t,0,1)},
   // Bodenhoehe in Spiel-Einheiten
@@ -110,7 +117,7 @@ const K3D=(()=>{
   // Treppe an der Stelle oder null
   rampAt(x,y){const M=K.M,n=M.rp[K.idx(x,y)];return n<0?null:M.ramps[n]},
   // true = feste Wand oder ausserhalb der Karte (zerstoerbare Mauern stehen NICHT hier, sondern in Wv.wl)
-  solid(x,y){return!K.inside(x,y)||K.M.sol[K.idx(x,y)]===1},
+  solid(x,y){return!K.inside(x,y)||cSOL[K.idx(x,y)]===1},
   // Blickrichtung der Kamera UND der Steuerung (ersetzt flip): die eigene Basis liegt immer unten im Bild.
   //  1 = Blau: Bild-oben ist +x, Bild-rechts ist +y   -1 = Rot: Bild-oben ist -x, Bild-rechts ist -y   0 = FFA: wie im 2D-Modus
   // Faellt 3D aus (2D-Notbild), wird auch die Steuerung nicht gedreht.
@@ -120,11 +127,12 @@ const K3D=(()=>{
   toView(v,ax,ay){return v===1?[ay,-ax]:v===-1?[-ay,ax]:[ax,ay]},
   // Kann dieses Geraet WebGL? (einmal pruefen)
   webgl(){if(K._gl===undefined){try{const c=document.createElement('canvas');K._gl=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){K._gl=false}}return K._gl},
-  // Grafik-Stufe: 0 = NIEDRIG, 1 = HOCH. Gespeichert: k3dq '0' oder '1' = fest gewaehlt, 'a' = AUTOMATISCH, nichts gewaehlt = HOCH. k3da = was die Automatik fuer dieses Geraet gefunden hat (dort startet ein Handy auf NIEDRIG)
-  quality(){const v=store.get('k3dq');if(v!=='a')return v==='0'?0:1;const a=store.get('k3da');return a==='0'?0:a==='1'?1:(window.matchMedia&&matchMedia('(pointer:coarse)').matches?0:1)},
+  // Grafik-Stufe: 0 = NIEDRIG, 1 = HOCH. Gespeichert: k3dq '0' oder '1' = fest gewaehlt, 'a' = AUTOMATISCH, nichts gewaehlt = HOCH (am Handy mit Automatik: ruckelt es, wird das 3D-Bild von selbst groeber). k3da = was die Automatik fuer dieses Geraet gefunden hat (dort startet ein Handy auf NIEDRIG)
+  quality(){const v=store.get('k3dq');if(v!=='a'&&!K.auto())return v==='0'?0:1;const a=store.get('k3da');return a==='0'?0:a==='1'?1:v==='a'&&K.handy()?0:1},
+  handy:()=>!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),
   setQuality(v){store.set('k3dq',v?'1':'0')},
   // Schalter im Menue: HOCH (Standard, solange nichts gewaehlt wurde) -> AUTOMATISCH -> NIEDRIG -> HOCH
-  auto(){return store.get('k3dq')==='a'},
+  auto(){const v=store.get('k3dq');return v==='a'||v==null&&K.handy()},
   grafikName(){return K.auto()?'AUTOMATISCH':K.quality()?'HOCH':'NIEDRIG'},
-  grafikWeiter(){const v=store.get('k3dq');store.set('k3dq',v==='0'?'1':v==='a'?'0':'a')}};
+  grafikWeiter(){const v=store.get('k3dq')??(K.auto()?'a':'1');store.set('k3dq',v==='0'?'1':v==='a'?'0':'a')}};
  K.use(0);return K})();

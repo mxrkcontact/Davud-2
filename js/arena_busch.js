@@ -21,7 +21,8 @@ const BUSCH=(()=>{
  const s0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&Wv&&Wv.P&&Wv.P.some(p=>p&&p.hm))o.bm=Wv.P.map(p=>p&&p.hm|0);return s0(o)};
  const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);if(an())Wv.P.forEach((p,i)=>{if(p)p.hm=d.bm?d.bm[i]:0})};
  // ---------------------------------------------------------- BILD
- const weg=p=>!!(p&&p.hm>>mySlot()&1),halb=p=>!!(p&&p.hm&&!weg(p)&&platz(p.x,p.y)>=0);
+ const auge=()=>SPIEL.an('ffa')?(SHOWDOWN.ichW()||{slot:mySlot()}).slot:mySlot();   // wer zuschaut, sieht, was der andere sieht
+ const weg=p=>!!(p&&p.hm>>auge()&1),halb=p=>!!(p&&p.hm&&!weg(p)&&platz(p.x,p.y)>=0);
  // Versteckte Gegner gibt es fuer dieses Bild nicht: weder Figur noch Balken, Name oder Punkt auf der Karte
  function ohne(fn){const L=[];if(an()&&Wv.phase==='fight')for(const p of Wv.P)if(p&&!p.gone&&weg(p)){p.gone=true;L.push(p)}try{return fn()}finally{for(const p of L)p.gone=false}}
  const d0=drawArena;drawArena=function(){const V=Wv;if(!an())return d0();if(A3D.on)return ohne(d0);
@@ -31,10 +32,24 @@ const BUSCH=(()=>{
   for(const lage of[0,1])for(let x=-2;x<=w+2;x+=lage?9:7){const X=x+r()*4-2,h=(lage?21:27)+r()*8,n=r()*8-4,b=4.6+r()*1.6;KU.pg(g,[[X-b,0],[X-b*.7+n*.4,-h*.55],[X+n,-h],[X+b*.7+n*.4,-h*.5],[X+b,0]],lage?M:KU.lg(g,0,-h,0,0,[M,D]),'rgba(4,14,12,.55)',1);KU.pg(g,[[X-b*.2+n*.4,-h*.5],[X+n,-h],[X+b*.5+n*.4,-h*.46]],L)}
   return B[k]=c}
  const p0=drawPickup;drawPickup=function(k){if(k.k!=='busch')return p0(k);const b=k.b,w=Math.round(b.x1-b.x0),me=Wv.P[mySlot()],drin=me&&!me.down&&platz(me.x,me.y)===k.i,sw=Math.sin(tick*.03+k.i+k.j)*.8;ctx.save();if(drin)ctx.globalAlpha*=.5;ctx.drawImage(reihe(Wv.world|0,w,(k.i+k.j)%3),b.x0-12+sw,k.y-42,w+24,46);ctx.restore()};
+ // ---------------------------------------------------------- GRAS BIEGT SICH (211)
+ // Wer hindurchlaeuft, drueckt die Halme zur Seite und in Laufrichtung, danach federn sie zurueck. Dazu weht leichter Wind. Nur Bild.
+ // DR: bis zu NW Druckstellen, W = [x,z,Druck] und V = [Richtung x,z] gehen an die Grafikkarte. Versteckte Gegner druecken nichts, sonst waeren sie verraten
+ const NW=8,DR=[],uW={value:new Float32Array(NW*3)},uV={value:new Float32Array(NW*2)},uT={value:0};let dt0=-1,dV=null;
+ function wiege(m){const f=m.onBeforeCompile;m.onBeforeCompile=q=>{f(q);q.uniforms.uW=uW;q.uniforms.uV=uV;q.uniforms.uT=uT;q.vertexShader='attribute float hh;uniform vec3 uW['+NW+'];uniform vec2 uV['+NW+'];uniform float uT;\n'+q.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+{float t=clamp(hh/30.,0.,1.2);t*=t;vec2 o=vec2(sin(uT*.03+transformed.x*.045+transformed.z*.03),sin(uT*.023+transformed.z*.05))*1.5;float s=0.;
+for(int i=0;i<${NW};i++){vec2 d=transformed.xz-uW[i].xy;float l=length(d),k=uW[i].z*(1.-smoothstep(5.,27.,l));o+=(d/max(l,1.)*11.+uV[i]*9.)*k;s=max(s,k);}
+transformed.xz+=o*t;transformed.y-=s*t*hh*.42;}`)};m.customProgramCacheKey=()=>'gras';return m}
+ function druck(me){const V=Wv;if(V!==dV){dV=V;DR.length=0;dt0=tick}const n=Math.min(6,Math.max(0,tick-dt0));dt0=tick;uT.value=tick;if(!n)return;
+  V.P.forEach((p,i)=>{const d=DR[i]||(DR[i]={x:0,z:0,k:0,vx:0,vz:0}),da=p&&!p.gone&&!p.down&&!weg(p)&&!(p.flug>0)&&!(p.invis>0&&p!==me)&&platz(p.x,p.y)>=0;
+   if(da){const x=p.x,z=p.y*1.25;if(d.k<.02){d.x=x;d.z=z;d.vx=d.vz=0}const f=1-Math.pow(.62,n),g=1-Math.pow(.8,n),c=v=>Math.max(-1,Math.min(1,v));d.vx+=(c((x-d.x)*.28)-d.vx)*g;d.vz+=(c((z-d.z)*.28)-d.vz)*g;d.x+=(x-d.x)*f;d.z+=(z-d.z)*f;d.k+=(1-d.k)*g}
+   else if(d.k){d.k*=Math.pow(.9,n);if(d.k<.02)d.k=0}});
+  const L=DR.filter(d=>d&&d.k>0);if(L.length>NW&&me){const x=me.x,z=me.y*1.25;L.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))}
+  for(let i=0;i<NW;i++){const d=L[i];uW.value.set(d?[d.x,d.z,d.k]:[0,0,0],i*3);uV.value.set(d?[d.vx,d.vz]:[0,0],i*2)}}
  // 3D: je Busch ein Netz aus schraegen Halmen; steht der eigene Held darin, wird genau dieser Busch durchscheinend. K = Bauteile aus arena3d.js
- function netze(K,wd,q){const{T,mkB,prism,an:setz,mesh,colL,hg,hs,YS}=K,[D,M,L]=F[wd].map(colL),mat=o=>A3D.LOOK.stoff({satt:1.25,transparent:true,opacity:o,side:T.DoubleSide}),voll=mat(1),klar=mat(.42),R={voll,klar,L:[]};
-  liste().forEach((b,i)=>{const G=mkB(),st=q?13:17;let n=0;for(let z=b.y0*YS+6;z<b.y1*YS-2;z+=st)for(let x=b.x0+6;x<b.x1-2;x+=st){n++;const X=x+(hs(n,i)-.5)*7,Z=z+(hs(i,n+50)-.5)*7,g=hg(X,Z/YS);
-    for(let j=0;j<(q?5:3);j++){const Q=mkB(),h=19+hs(n*5+j,i+9)*13,a=hs(n+j*3,i+20)*6.28;prism(Q,0,0,0,h*.55,5.6,4.4,4,D,M,a);prism(Q,0,0,h*.55,h,4.4,0,4,M,L,a);setz(G,Q,X+Math.cos(a)*3,g,Z+Math.sin(a)*3,1,a,.12+j*.07)}}
-   const m=mesh(G,voll);if(m){m.receiveShadow=m.castShadow=q>0;m.renderOrder=.8;R.L.push([m,i])}});return R}
- function licht(R,me){const i=me&&!me.down?platz(me.x,me.y):-1;for(const[m,n]of R.L){m.visible=!LEBEN.weg(liste()[n]);const z=n===i?R.klar:R.voll;if(m.material!==z)m.material=z}}
- return{NAH,F,liste,platz,fuer,schutz,weg,halb,netze,licht}})();
+ function netze(K,wd,q){const{T,mkB,prism,an:setz,mesh,colL,hg,hs,YS}=K,[D,M,L]=F[wd].map(colL),mat=o=>wiege(A3D.LOOK.stoff({satt:1.25,transparent:true,opacity:o,side:T.DoubleSide})),voll=mat(1),klar=mat(.42),R={voll,klar,L:[]};
+  liste().forEach((b,i)=>{const G=mkB(),st=q?13:17;let n=0;const HH=[];for(let z=b.y0*YS+6;z<b.y1*YS-2;z+=st)for(let x=b.x0+6;x<b.x1-2;x+=st){n++;const a0=G.p.length,X=x+(hs(n,i)-.5)*7,Z=z+(hs(i,n+50)-.5)*7,g=hg(X,Z/YS);
+    for(let j=0;j<(q?5:3);j++){const Q=mkB(),h=19+hs(n*5+j,i+9)*13,a=hs(n+j*3,i+20)*6.28;prism(Q,0,0,0,h*.55,5.6,4.4,4,D,M,a);prism(Q,0,0,h*.55,h,4.4,0,4,M,L,a);setz(G,Q,X+Math.cos(a)*3,g,Z+Math.sin(a)*3,1,a,.12+j*.07)}for(let i=a0+1;i<G.p.length;i+=3)HH.push(Math.max(0,G.p[i]-g))}
+   const m=mesh(G,voll);if(m){m.geometry.setAttribute('hh',new T.Float32BufferAttribute(HH,1));m.receiveShadow=m.castShadow=q>0;m.renderOrder=.8;R.L.push([m,i])}});return R}
+ function licht(R,me){druck(me);const i=me&&!me.down?platz(me.x,me.y):-1;for(const[m,n]of R.L){m.visible=!LEBEN.weg(liste()[n]);const z=n===i?R.klar:R.voll;if(m.material!==z)m.material=z}}
+ return{NAH,F,liste,platz,fuer,schutz,weg,halb,netze,licht,druckstellen:()=>DR}})();

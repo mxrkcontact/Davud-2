@@ -32,12 +32,17 @@
   (p,m,bd,F)=>p.hp<p.maxhp*.3&&bd<100?weg(p,m):bd>45&&bd<F.r+15?m:null,
   (p,m,bd,F)=>vor(p,m,bd,F,0,.9),(p,m,bd)=>bd<220?m:null,(p,m,bd)=>bd<115&&bahn(p,m)?m:null,
   (p,m,bd,F)=>{let b=null,bh=.65;for(const q of Wv.P)if(lebt(q)&&(q===p||arFriend(p,q))&&q.hp/q.maxhp<bh&&dist(p,q)<F.r+20){bh=q.hp/q.maxhp;b=q}return b?{x:b.x,y:b.y,fest:1}:bd<F.r+20?m:null},
-  (p,m,bd,F)=>vor(p,m,bd,F,0,.9),(p,m,bd,F)=>bd<F.r+25?m:null,(p,m,bd,F)=>vor(p,m,bd,F,0,.6),(p,m,bd,F)=>vor(p,m,bd,F,40,.9)];
+  (p,m,bd,F)=>vor(p,m,bd,F,0,.9),(p,m,bd,F)=>bd<F.r+25?m:null,(p,m,bd,F)=>vor(p,m,bd,F,0,.6),(p,m,bd,F)=>vor(p,m,bd,F,40,.9),
+  (p,m,bd,F)=>bd>30&&bd<F.r+10?m:null,                                                                   // Gretje: Grube vor den Gegner
+  (p,m,bd,F)=>{const k=NEU5.eigen(p,'a_kopf');if(k)return k.age>AA.FLUG+20&&dist(k,m)<bd-40?{x:k.x,y:k.y,fest:1}:null;return bd>50&&bd<F.r+10?m:null},   // Rimor: Kopf werfen, spaeter hinspringen
+  (p,m,bd)=>bd<170&&!(p.invis>0)?m:null,                                                                 // Nell: Licht aus, wenn es eng wird
+  (p,m,bd,F)=>vor(p,m,bd,F,40,.9),                                                                       // Tova: Ansturm
+  (p,m,bd,F)=>{const t=NEU5.eigen(p,'a_thron');if(t)return t.age>150&&dist(t,p)>90&&bd<70?m:null;return bd<F.k?m:null}];   // Eskaron: Thron stellen, spaeter heranholen
  TB.hand=(p,o,A,m,bd,reach,lauf)=>{if(!m)return;merk(A,m);if(p.stun>0||p.luft||p.rush||p.dash>0||m.luft||m.inv>15||m.hm>>p.slot&1||isAtk(p)&&p.at<p.mv.s+p.mv.a)return;
   const lv=S(B.lv),fern=AH.fern(p.ci),n=p.amo??3;
   if(!(p.cd>0)&&m.isHero&&Z()<.045*lv){const F=AH.form(p,'special'),z=SP[p.ci](p,m,bd,F);if(z){richte(p,o,A,'special',z,z.fest);return}}
   // Die letzte Ladung spart er sich eher auf; Lyra schiesst lieber von nah
-  if(n>=1&&bd<reach&&Z()<(p.kt>0?.3:S(B.feuer)*(n>=3?1.5:n<2&&m.hp>m.maxhp*.3?.5:1)*(p.ci===6&&bd>65?.35:1))){if(m.isHero)richte(p,o,A,'light',m);else o.light=true;return}
+  if(n>=1&&bd<reach&&Z()<(p.kt>0?.3:S(B.feuer)*(n>=3?1.5:n<2&&m.hp>m.maxhp*.3?.5:1)*(p.ci===6&&bd>65?.35:1))){if(m.isHero)richte(p,o,A,'light',m);else if(m.isCrate&&Wv.am==='ffa')richte(p,o,A,'light',m,1);else o.light=true;return}
   if(p.dcd>0||!m.isHero)return;
   if(!fern&&lauf&&bd>70&&bd<150&&Z()<.012*lv)o.dash=true;
   else if(fern&&bd<52&&Z()<.03*lv){const z=weg(p,m),x=z.x-p.x,y=z.y-p.y;if(geht(p,p.x+x*.35,p.y+y*.35)){o.dash=true;o.zx=x/140;o.zy=y/112}}};

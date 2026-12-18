@@ -6,7 +6,9 @@
 const W=480,H=270,GROUND=236,GRAV=0.32,FONT='"Press Start 2P", monospace';
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let CW=480,OX=0;
-function fit(){const iw=window.innerWidth,ih=window.innerHeight,a=iw/ih;let cw=480;if(a>16/9+.02)cw=Math.min(660,Math.round(270*a/2)*2);
+// Am Handy endet das Bild ueber der Wischleiste unten (sicherer Rand von iOS), sonst loest ein Daumen dort den Wechsel zum Startbildschirm aus
+const RAND=(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none';(document.body||document.documentElement).appendChild(d);return()=>Math.min(40,d.offsetHeight|0)})();
+function fit(){const u=RAND(),iw=window.innerWidth,ih=window.innerHeight-u,a=iw/ih;cv.style.marginBottom=u?u+'px':'';let cw=480;if(a>16/9+.02)cw=Math.min(660,Math.round(270*a/2)*2);
  if(cw!==CW){CW=cw;OX=(CW-480)/2;cv.width=CW;cv.height=270}
  const sc=Math.min(iw/CW,ih/270);cv.style.width=Math.floor(CW*sc)+'px';cv.style.height=Math.floor(270*sc)+'px'}
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
@@ -45,8 +47,12 @@ const IDLE=P({}),
 function lp(a,b,t){const o={};for(const k of PK)o[k]=a[k]+(b[k]-a[k])*t;return o}
 
 // ---------------------------------------------------------- ZEICHEN-HELFER
-function shade(hex,a){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
- const f=v=>clamp(Math.round(a<0?v*(1+a):v+(255-v)*a),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`}
+// shade wird pro Bild hunderte Male mit denselben Farben gerufen (Figuren, Knoepfe): Ergebnis merken, Rechnung unveraendert
+const SHADE_M=new Map();
+function shade(hex,a){let m=SHADE_M.get(hex);if(m){const s=m.get(a);if(s!==undefined)return s}
+ const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+ const f=v=>clamp(Math.round(a<0?v*(1+a):v+(255-v)*a),0,255),s=`rgb(${f(r)},${f(g)},${f(b)})`;
+ if(!m){if(SHADE_M.size>2000)SHADE_M.clear();m=new Map();SHADE_M.set(hex,m)}if(m.size<200)m.set(a,s);return s}
 function Lp(c,a,b,w,col){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}
 function poly(c,pts,col){c.fillStyle=col;c.beginPath();c.moveTo(pts[0].x,pts[0].y);for(const p of pts)c.lineTo(p.x,p.y);c.closePath();c.fill()}
 function circ(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,Math.max(.5,r),0,7);c.fill()}

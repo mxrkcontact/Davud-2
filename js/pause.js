@@ -5,12 +5,13 @@ const PAUSE=(()=>{
  const ZAHL=40,BW=216,BH=22;let an=0,z=0,wahl=0,sicht='',uhr=0;
  const allein=()=>NET.role!=='host'&&NET.role!=='guest',wellen=()=>scene==='waves';
  const darf=()=>allein()&&((scene==='waves'||scene==='arena')&&!!Wv&&Wv.phase!=='over'||scene==='fight'&&!!G);
- const punkte=()=>['WEITER','STEUERUNG',wellen()?RUNDE.da()?'SPEICHERN UND BEENDEN':'BEENDEN':'VERLASSEN'];
+ const punkte=()=>['WEITER','STEUERUNG',wellen()?RUNDE.da()?'SPEICHERN UND BEENDEN':'BEENDEN':zuZweit()?'ZUR AUSWAHL':'VERLASSEN'];
+ const zuZweit=()=>scene==='fight'&&!!sel&&sel.ctrl==='local';   // Duell zu zweit an einem Geraet: zurueck in die Auswahl
  const Y=i=>112+i*28,X=W/2-BW/2;
  function auf(){if(an||!darf())return false;an=1;z=0;wahl=0;sicht='';uhr=0;exitArm=0;shake=0;pressed.clear();mouse.click=false;TOUCH.stick=null;TOUCH.btn={};TOUCH.edge.clear();leiser(true);sfx('tick');return true}
  function weiter(){an=0;z=ZAHL*3;sicht='';sfx('select')}
  const ende=()=>{an=z=0;sicht='';TOUCH.edge.clear();leiser(false)};
- function los(i){if(i===0)return weiter();if(i===1){sicht='tasten';ci_=TOUCH.on?3:wellen()?0:scene==='arena'?1:2;sfx('select');return}const w=wellen();ende();sfx('select');if(w)RUNDE.sichern();quitToMenu()}
+ function los(i){if(i===0)return weiter();if(i===1){sicht='tasten';ci_=TOUCH.on?3:wellen()?0:scene==='arena'?1:2;sfx('select');return}const w=wellen(),l=zuZweit();ende();sfx('select');if(w)RUNDE.sichern();if(l)openLobby('local',true);else quitToMenu()}
  // true = das Spiel steht in diesem Schritt
  function step(){if(!an&&!z)return false;if(!darf()){ende();return false}uhr++;sfxCount=0;
   if(z){if(anyP(['KeyP','Escape'])){z=0;auf();return true}if(--z===0)ende();else if(z%ZAHL===0)sfx('tick');return true}
@@ -26,7 +27,7 @@ const PAUSE=(()=>{
   if(wellen()&&r&&Wv.phase!=='break')txt('WELLE '+Wv.wave+' BEGINNT DANN NEU',W/2,216,8,'#8aa4b0','center');ctx.restore()}
  // Knopf oben und Escape: ohne Mitspieler Pause statt Verlassen. Online bleibt alles beim Alten
  const e0=exitCheck;exitCheck=function(){if(!darf()||Wv&&!Wv.arena&&BUCH.ov())return e0();if(anyP(['Escape','KeyP'])||clickR(...EXR()))auf();return false};
- const d0=drawExit;drawExit=function(){if(!darf())return d0();if(an||z||Wv&&!Wv.arena&&BUCH.ov())return;btn(EXX()-4,1,44,15,'',false);ctx.fillStyle='#e8f4f8';for(const d of[-4,1.5])ctx.fillRect(EXX()+18+d,5,2.5,7)};
+ const d0=drawExit;drawExit=function(){if(!darf())return d0();if(an||z||Wv&&!Wv.arena&&BUCH.ov())return;ctx.save();if(scene==='arena')ctx.globalAlpha*=.6;btn(...EXA(),'',false);ctx.fillStyle='#e8f4f8';for(const d of[-4,1.5])ctx.fillRect(EXX()+18+d,scene==='arena'?6.5:5,2.5,7);ctx.restore()};
  const o0=overlayUp;overlayUp=function(){return!!an||o0()};                                // die Spielknoepfe am Handy ruhen
  const q0=quitToMenu;quitToMenu=function(){if(an||z)ende();q0()};
  if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden)auf()});

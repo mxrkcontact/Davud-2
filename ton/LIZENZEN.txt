@@ -1,0 +1,35 @@
+FALLEN THRONES - KLAENGE UND MUSIK
+Alle Aufnahmen stehen unter CC0 1.0 (gemeinfrei, frei nutzbar, auch kommerziell, ohne Nennung):
+https://creativecommons.org/publicdomain/zero/1.0/
+Die Namen stehen hier freiwillig, als Dank und als Nachweis. Geprueft am 17.12.2026 auf den Seiten der Urheber.
+Die Klaenge in klaenge.m4a sind Mischungen aus mehreren Aufnahmen und eigenen, errechneten Toenen.
+
+MUSIK (OpenGameArt.org)
+menue.m4a        "A Legend Will Rise" - CodeManu
+atlantis.m4a     "Exploration Theme" - CleytonKauffman (Trommeln ergaenzt)
+aschenreich.m4a  "The Fire Dragon" - Umplix
+eiskrone.m4a     "Beyond the Frozen Veil" - Synth-thetic (Trommeln ergaenzt)
+totenwald.m4a    "Dark Forest Theme" - cynicmusic
+boss.m4a         "Boss Battle Music" - Juhani Junkala (SubspaceAudio)
+finale.m4a       "Determined Pursuit" - Emma_MA
+thron.m4a        "Battle Theme A" - cynicmusic
+
+GERAEUSCHE (OpenGameArt.org, jeweils Titel - Urheber)
+150 Combat Sound Effects - untamedpixels, Sammlung aus: CoMiGo's Bleeps and Bloops (Cosmo Myzrail Gorynych),
+  Impact Sounds / RPG Audio / Sci-fi Sounds (Kenney), 200 Free SFX (Kronbits), Basic Spell Impacts /
+  Druid Spell Impacts / Healing Spell Impacts / Sci-Fi Weapon Shots (lentikula)
+80 CC0 creature SFX, 80 CC0 RPG SFX, 100 CC0 SFX, 100 CC0 SFX #2, 100 CC0 metal and wood SFX,
+  75 CC0 breaking / falling / hit sfx, 40 CC0 water / splash / slime SFX, 25 CC0 bang / firework SFX - rubberduck
+RPG Sound Pack, Swishes Sound Pack - artisticdude
+20 Sword Sound Effects - StarNinjas
+Fantasy Sound Effects (Tinysized SFX), Fantasy Weapons and Apparel SFX Library - Vehicle
+Magic Spell SFX - JaggedStone
+50 RPG sound effects, 51 UI sound effects, Interface Sounds, 85 Short music jingles - Kenney
+Wind, Ice breaking/shattering - IgnasD
+Wolf Monster Sound - CaveboyTup
+Fireplace Sound loop - PagDev
+windy ambient noise - Some Weirdo
+underwater or space engine rumble - gmason
+Crickets Ambient Noise - Wolfgang_
+Muffled Distant Explosion - NenadSimic
+Forest Ambience - TinyWorlds
