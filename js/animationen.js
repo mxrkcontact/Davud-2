@@ -102,10 +102,10 @@ const HERO_ANIM=[
   r:[[.4,{lean:.2,hy:1.5,ba1:1.35,ba2:1,g2:0,hd:.15}],[.8,{lean:.06,ba1:.8,ba2:1.6,g2:.4}]]}},
 // 6 LYRA - Fechterin mit zwei Saebeln
 {st:{lean:.1,hy:1,fa1:1.05,fa2:1.95,wa:2.05,ba1:-.75,ba2:-1.15,wbo:-1,fl1:.55,fl2:.05,bl1:-.5,bl2:-.7},
- light:{ // Fecht-Ausfall
-  w:[{lean:.02,hx:-1.4,fa1:.4,fa2:2.3,wa:1.85}],
-  h:[{lean:.36,hx:5.5,hy:2,fa1:1.5,fa2:1.57,wa:1.57,ba1:-1.3,ba2:-1.6,fl1:1.02,fl2:.1,bl1:-.88,bl2:-1.02},{lean:.38,hx:6,hy:2,fa1:1.55,fa2:1.6,wa:1.6,ba1:-1.35,ba2:-1.65,fl1:1.04,fl2:.1,bl1:-.9,bl2:-1.04}],
-  r:[{lean:.24,hx:3,hy:1.5,fa1:1.2,fa2:1.8,wa:1.9}]},
+ light:{ // Fecht-Ausfall: federnd ansetzen, Saebel zurueck, hintere Hand zur Balance raus, tiefer Ausfall, halten, mit einem Schwung zurueck in die Garde
+  w:[[.4,{lean:.04,hy:1.8,fa1:.7,fa2:2.4,wa:2.3,ba1:-1,ba2:-1.4,hd:.05}],[1,{lean:-.08,hx:-1.8,hy:1.2,fa1:.3,fa2:2.5,wa:2,ba1:-1.2,ba2:-1.5,fl1:.6,bl1:-.5}]],
+  h:[[.25,{lean:.4,hx:6,hy:2.2,fa1:1.52,fa2:1.57,wa:1.57,ba1:-1.4,ba2:-1.7,fl1:1.05,fl2:.1,bl1:-.9,bl2:-1.04,hd:.1}],[1,{lean:.42,hx:6.4,hy:2.3,fa1:1.56,fa2:1.6,wa:1.6,ba1:-1.42,ba2:-1.72,fl1:1.06,fl2:.1,bl1:-.92,bl2:-1.06,hd:.1}]],
+  r:[[.35,{lean:.3,hx:4,hy:1.8,fa1:1.4,fa2:2.2,wa:2.6,ba1:-1.1,ba2:-1.4}],[.75,{lean:.12,hx:1,hy:1,fa1:1.1,fa2:2.1,wa:2.2}]]},
  heavy:{ // beide Klingen von unten nach oben gerissen, mit Sprung
   w:[[.5,{lean:.3,hy:3,fa1:.5,fa2:.8,wa:.9,ba1:.2,ba2:.6,wbo:-.6}],[1,{lean:.42,hy:4.5,hx:-1.5,fa1:-.2,fa2:.1,wa:-.1,ba1:.5,ba2:.3,wbo:-.5,fl1:.9,fl2:-.2,bl1:-.5,bl2:-1.1,hd:.2}]],
   h:[{lean:.1,hy:0,hx:2.5,fa1:1.6,fa2:1.8,wa:1.9,ba1:1.3,ba2:1.5,wbo:-.4},{lean:-.2,hy:-5,hx:3.5,fa1:2.8,fa2:3.1,wa:3.4,ba1:2.3,ba2:2.7,wbo:.1,hd:-.3,fl1:.7,fl2:-.5,bl1:-.1,bl2:-.5}],
