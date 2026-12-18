@@ -134,8 +134,8 @@ const B3D=(()=>{
  function knechte(s){const L=s.V.al,N=H3D.knechte(L),d=s.k3||(s.k3=new Set());d.clear();L.forEach((a,i)=>{const k=N[i];if(!k)return;let z=null,b=1e9;for(const q of s.puppen){const e=Math.hypot(q.x-a.x,(q.y-a.y)*YS);if(e<b){b=e;z=q}}
   const w=z&&b>1?Math.atan2((z.y-a.y)*YS,z.x-a.x):a.f>0?0:Math.PI,w0=k.neu||!KB.has(k.n)?w:KB.get(k.n),n=w0+Math.atan2(Math.sin(w-w0),Math.cos(w-w0))*.2;KB.set(k.n,n);if(H3D.ally(a,k.n,a.x,0,a.y*YS,n))d.add(a)})}
  function kaempfer(h,s){const p=s.held,t=H3D.hero(p,p.x,(h.y||0)+(p.lh||0),p.y*YS,VORSCHAU.blick(s),h.al??1,h.ring||null);if(p.act==='idle'&&t){OBEN.set(h.id,t);const e=HM.get(h.id);if(e&&e.ci===h.ci){e.top=t;e.tk=tick}}}
- function puppen(s){const L=s?s.puppen:[];if(PU[0]!==puppe){PU.length=0;PU.push(puppe)}while(PU.length<L.length){const c=puppe.clone();grp.add(c);PU.push(c)}
-  PU.forEach((m,i)=>{const q=L[i];m.visible=!!q;if(!q)return;const x=q.x-VORSCHAU.X0,z=(q.y-VORSCHAU.Y0)*YS,u=tick-(q.vsT??-99);m.position.set(x,0,z);m.rotation.set(u<40?Math.sin(u*.55)*-.3*Math.exp(-u*.09):0,Math.PI*1.5-Math.atan2(z,x),0)})}
+ function puppen(s,tF=tick){const L=s?s.puppen:[];if(PU[0]!==puppe){PU.length=0;PU.push(puppe)}while(PU.length<L.length){const c=puppe.clone();grp.add(c);PU.push(c)}
+  PU.forEach((m,i)=>{const q=L[i];m.visible=!!q;if(!q)return;const x=q.x-VORSCHAU.X0,z=(q.y-VORSCHAU.Y0)*YS,u=Math.max(0,tF-(q.vsT??-99));m.position.set(x,0,z);m.rotation.set(u<40?Math.sin(u*.55)*-.3*Math.exp(-u*.09):0,Math.PI*1.5-Math.atan2(z,x),0)})}
 
  // ---------------------------------------------------------- FOTOS: kleine freigestellte Bilder der 3D-Helden fuer Kacheln, Koepfe und Karten
  // B3D.foto(ci,'kopf'|'ganz'|'lauf') -> Canvas oder null (dann das 2D-Bild nehmen). Eins je Bild, solange die Buehne steht. Zwei Aufnahmen vor Schwarz und Weiss ergeben die Deckung
@@ -167,17 +167,17 @@ const B3D=(()=>{
    if(!an){if(grp&&gS!==l.scene)wegGrp();rein();if(grp)grp.visible=true}const w=clamp(o.welt|0,0,3),S=L.scene,R=L.R;
    if(gw!==w){wegGrp();welt(w);A.da=0}if(!fertig){S.fog.near=600;return false}
    // Kamera: weich zum Ziel
-   const k=o.kam||{},Q=Object.assign({d:250,hh:34,pitch:.1,yaw:0,sx:240,sy:150,x:0,z:0},k),e=kNeu||o.schnell?1:1-Math.pow(1-.13,clamp(tick-(K.tk||tick),0,5));K.tk=tick;kNeu=false;for(const i in Q)K[i]+=(Q[i]-K[i])*e;
-   const mx=TOUCH.on?Math.sin(tick*.006)*.5:clamp((mouse.x-240)/300,-1,1),ya=K.yaw+mx*.035+Math.sin(tick*.0045)*.02,pi=K.pitch+Math.sin(tick*.0062)*.006;K.mx=mx;
+   const k=o.kam||{},Q=Object.assign({d:250,hh:34,pitch:.1,yaw:0,sx:240,sy:150,x:0,z:0},k),tF=tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1),e=kNeu||o.schnell?1:1-Math.pow(1-.13,clamp(tF-(K.tk??tF),0,5));K.tk=tF;kNeu=false;for(const i in Q)K[i]+=(Q[i]-K[i])*e;   // tF = Zeit wie bei den Figuren, mit Bruchteil: Kamera gleitet ohne Stufen
+   const mx=TOUCH.on?Math.sin(tF*.006)*.5:clamp((mouse.x-240)/300,-1,1),ya=K.yaw+mx*.035+Math.sin(tF*.0045)*.02,pi=K.pitch+Math.sin(tF*.0062)*.006;K.mx=mx;
    cam.aspect=CW/H;const vs=o.demo||null,ux=vs?VORSCHAU.X0:0,uz=vs?VORSCHAU.Y0*YS:0;grp.position.set(ux,0,uz);
    cam.position.set(ux+K.x+Math.sin(ya)*Math.cos(pi)*K.d,K.hh+Math.sin(pi)*K.d,uz+K.z+Math.cos(ya)*Math.cos(pi)*K.d);cam.lookAt(ux+K.x,K.hh,uz+K.z);cam.setViewOffset(CW,H,-(K.sx-W/2),-(K.sy-H/2),CW,H);cam.updateProjectionMatrix();cam.updateMatrixWorld();
    const F=FA[w];A3D.LOOK.beleuchte(w,L.q);const s=L.sun;s.position.set(ux+K.x+130,260,uz+K.z+190);s.target.position.set(ux+K.x,10,uz+K.z-40);s.target.updateMatrixWorld();
    if(!FB)FB=new T.Color();FB.set(F.h[2]);S.background=null;S.fog.color.copy(FB).lerp(new T.Color(F.h[1]),.45);S.fog.near=420;S.fog.far=1700;
    if(A.da>.2&&(tick&3)===0)knips();
-   U.teil.uniforms.uT.value=tick;U.teil.uniforms.uP.value=L.gl.height/TF*.5;U.schein.material.uniforms.uS.value=.5+.12*Math.sin(tick*.04);
-   const Ho=o.helden||[];puppen(vs&&vs.s);
-   tausch(()=>{WELT0.proj=[];WELT0.world=w;Wv=WELT0;H3D.begin(T,S,L.q);if(vs)vs.s.V.world=w;
-    for(const h of Ho)if(vs&&h.id===vs.id){Wv=vs.s.V;kaempfer(h,vs.s);knechte(vs.s)}else einer(h);Wv=vs?vs.s.V:WELT0;H3D.end()});
+   U.teil.uniforms.uT.value=tF;U.teil.uniforms.uP.value=L.gl.height/TF*.5;U.schein.material.uniforms.uS.value=.5+.12*Math.sin(tF*.04);
+   const Ho=o.helden||[];puppen(vs&&vs.s,tF);
+   tausch(()=>{WELT0.proj=[];WELT0.world=w;Wv=WELT0;H3D.begin(T,S,L.q);if(vs)vs.s.V.world=w;H3D.glatt=true;
+    try{for(const h of Ho)if(vs&&h.id===vs.id){Wv=vs.s.V;kaempfer(h,vs.s);knechte(vs.s)}else einer(h)}finally{H3D.glatt=false}Wv=vs?vs.s.V:WELT0;H3D.end()});
    for(const[id,p]of HM)if(tick-p.tk>240)HM.delete(id);
    R.render(S,cam);if(frisch){frisch=false;L.gl.style.display='block';cv.style.zIndex='1'}
    A.an=true;A.da=Math.min(1,A.da+(A.daT===tick?0:.05));A.daT=tick;return true}

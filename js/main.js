@@ -22,9 +22,9 @@ function draw(){if(typeof hdFrame==='function')hdFrame();else{ctx.setTransform(1
  if(scene==='menu')drawMenu();else if(scene==='controls')drawControls();else if(scene==='online')drawOnline();else if(scene==='joining')drawJoining();
  else if(scene==='select')drawSelect();else if(scene==='fight'&&G)drawFight();else if(scene==='waves'&&Wv)drawWaves();else if(scene==='arena'&&Wv)drawArena();else if(scene==='stats')drawStats();
  touchOverlay();PAUSE.draw()}
-let last=performance.now(),acc=0;const DT=1000/60;
+let last=performance.now(),acc=0,SCHRITTF=1;const DT=1000/60;   // SCHRITTF = wie weit die Zeit schon zum naechsten Schritt ist (0..1), fuer weiche Bilder zwischen zwei Schritten
 function frame(now){acc+=Math.min(100,now-last);last=now;
  while(acc>=DT){acc-=DT;try{step()}catch(e){console.error(e);RUNDE.fehler()}if(!PAUSE.steht())tick++;pressed.clear();mouse.click=false;mouse.moved=false}
- try{draw()}catch(e){console.error(e)}requestAnimationFrame(frame)}
+ SCHRITTF=PAUSE.steht()?1:Math.min(1,acc/DT);try{draw()}catch(e){console.error(e)}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 {const q=new URLSearchParams(location.search).get('raum');if(q)setTimeout(()=>joinRoom(q),300)}

@@ -201,7 +201,14 @@ const H3D=(()=>{
   s.mesh.visible=true;s.mesh.castShadow=qual>0&&o.al>=1;s.mesh.receiveShadow=false;s.sil.visible=!!o.sil;if(o.sil)s.silM.color.set(o.sil);
   s.rnd3.visible=!!o.rand&&o.al>=.5;if(o.rand){s.randM.color.set(o.rand);s.uW.value=(o.rb||1.5)+STRICH*.6}s.uK.value=STRICH*(.5+.5*(o.du??1));s.kon.visible=o.al>=.9;
   s.ring.visible=!!o.ring;if(o.ring){s.ringM.color.set(o.ring);s.ringM.opacity=.9*Math.min(1,o.al+.1);s.ring.position.set(o.x,o.y+.8,o.z)}
+  if(A.glatt)glatt(s,o);else s.gT=-9;
   s.top=r.top*k;return{s,k,top:s.top}}
+ // Zwischenbilder (Heldenwahl, Menue): Bild = Mischung aus den Haltungen der letzten zwei Schritte, je nach SCHRITTF. Laeuft so einen Schritt hinterher, dafuer ohne Ruckeln bei 120 Hz und schwankendem Takt
+ function glatt(s,o){const b=s.bones,n=b.length;if(!s.gC){s.gC=new Float32Array(n*16);s.gP=new Float32Array(n*16);s.gR=[0,0,0,0];s.gT=-9}
+  if(tick!==s.gT){const t=s.gP;s.gP=s.gC;s.gC=t;for(let i=0;i<n;i++)s.gC.set(b[i].matrixWorld.elements,i*16);const R0=s.gR;R0[0]=R0[2];R0[1]=R0[3];R0[2]=o.x;R0[3]=o.z;
+   if(tick!==s.gT+1||s.gK!==o.key||Math.hypot(s.gC[12]-s.gP[12],s.gC[14]-s.gP[14])>30){s.gP.set(s.gC);R0[0]=o.x;R0[1]=o.z}s.gT=tick;s.gK=o.key}   // neu, anderer Held oder Sprung: nicht mischen
+  const a=typeof SCHRITTF==='number'?SCHRITTF:1,P=s.gP,C=s.gC;for(let i=0;i<n;i++){const e=b[i].matrixWorld.elements,j0=i*16;for(let j=0;j<16;j++)e[j]=P[j0+j]+(C[j0+j]-P[j0+j])*a}
+  if(s.ring.visible){const g=s.gR;s.ring.position.x=g[0]+(g[2]-g[0])*a;s.ring.position.z=g[1]+(g[3]-g[1])*a}}
  // Vorbauen waehrend des Ladebilds (Generator, eine Figur je Stueck). proben = Netze, deren Shader erst im Kampf gebraucht werden
  A.proben=[];
  A.vor=function*(T3,scene3,q,V){T=T3;sc=scene3;qual=q;A.proben=[];let s=null;
