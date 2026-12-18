@@ -96,10 +96,10 @@ const HERO_ANIM=[
   w:[[.5,{lean:-.1,hx:-1.2,fa1:1.9,fa2:2.9,wa:3.6}],[1,{lean:-.26,hx:-2.5,fa1:2.5,fa2:3.5,wa:4.5,hd:-.15}]],
   h:[{lean:.36,hx:4.5,fa1:1.6,fa2:1.45,wa:1.15,fl1:.6,bl1:-.55,bl2:-.7},{lean:.3,hx:3.5,fa1:1.3,fa2:1.2,wa:.85,fl1:.6,bl1:-.55,bl2:-.7}],
   r:[[.35,{lean:.08,hx:.8,hy:1,fa1:.9,fa2:1.3,wa:.75}],[.7,{lean:.02,fa1:.5,fa2:1.2,wa:1.8}]]},
- special:{hd:2, // Knechtruf: freie Hand in die Hoehe, dann nach unten befehlen
-  w:[[.5,{lean:-.06,ba1:1.8,ba2:2.6,g2:0,hd:-.15}],[1,{lean:-.14,hy:-1,fa1:.5,fa2:1.9,wa:3.12,ba1:2.7,ba2:3.05,g2:0,hd:-.35}]],
-  h:[{lean:.2,hy:1.5,fa1:.6,fa2:1.5,wa:3,ba1:1.5,ba2:1.2,g2:0,hd:.15}],
-  r:[[.4,{lean:.2,hy:1.5,ba1:1.35,ba2:1,g2:0,hd:.15}],[.8,{lean:.06,ba1:.8,ba2:1.6,g2:.4}]]}},
+ special:{hd:2, // Knechtruf: Hand steigt langsam in die Hoehe, Kopf in den Nacken, dann mit einem Ruck nach unten befehlen und in die Knie, halten, sich langsam wieder aufrichten
+  w:[[.35,{lean:.02,hy:.6,ba1:1.2,ba2:2.2,g2:0,hd:-.05,fa1:.5,fa2:1.8}],[.7,{lean:-.12,hy:-.6,fa1:.6,fa2:2,wa:3.1,ba1:2.5,ba2:3,g2:0,hd:-.3}],[1,{lean:-.18,hy:-1.2,fa1:.7,fa2:2.1,wa:3.15,ba1:2.9,ba2:3.14,g2:0,hd:-.4}]],
+  h:[[.3,{lean:.26,hy:2,fa1:.6,fa2:1.5,wa:3,ba1:1.4,ba2:1.05,g2:0,hd:.2,fl1:.5,bl1:-.4,bl2:-.6}],[1,{lean:.28,hy:2.2,fa1:.6,fa2:1.5,wa:3,ba1:1.35,ba2:1,g2:0,hd:.22,fl1:.52,bl1:-.42,bl2:-.62}]],
+  r:[[.4,{lean:.18,hy:1.4,ba1:1.1,ba2:1.2,g2:0,hd:.1}],[.8,{lean:.05,hy:.2,ba1:.7,ba2:1.6,g2:.4,hd:0}]]}},
 // 6 LYRA - Fechterin mit zwei Saebeln
 {st:{lean:.1,hy:1,fa1:1.05,fa2:1.95,wa:2.05,ba1:-.75,ba2:-1.15,wbo:-1,fl1:.55,fl2:.05,bl1:-.5,bl2:-.7},
  light:{ // Fecht-Ausfall: federnd ansetzen, Saebel zurueck, hintere Hand zur Balance raus, tiefer Ausfall, halten, mit einem Schwung zurueck in die Garde
@@ -125,10 +125,10 @@ const HERO_ANIM=[
   w:[[.5,{lean:.1,hy:1.5,fa1:1.2,fa2:2,wa:2.4}],[1,{lean:-.08,hy:-2,fa1:2.75,fa2:3.14,wa:4.71,hd:-.1}]],
   h:[[.5,{lean:.08,hy:-3,fa1:2.8,fa2:3.14,wa:1.57}],[1,{lean:0,hy:-3,fa1:2.8,fa2:3.14,wa:-1.57}]],
   r:[[.4,{lean:.06,hy:0,fa1:1.6,fa2:2.6,wa:-2.6}]]},
- special:{hd:2, // Heiliges Siegel: Licht in der freien Hand sammeln und nach vorn stossen
-  w:[[.5,{lean:-.05,fa1:.2,fa2:1.2,wa:2.8,ba1:1.6,ba2:2.4,g2:0}],[1,{lean:-.15,hy:-1.5,fa1:-.2,fa2:.9,wa:2.75,ba1:2.6,ba2:3,g2:0,hd:-.25}]],
-  h:[{lean:.22,hx:2,fa1:-.3,fa2:.7,wa:2.5,ba1:1.5,ba2:1.57,g2:0,hd:.05}],
-  r:[[.4,{lean:.2,hx:1.5,fa1:-.1,fa2:.9,wa:2.6,ba1:1.4,ba2:1.4,g2:0}],[.8,{lean:.08,ba1:.9,ba2:1.8,g2:.5}]]}},
+ special:{hd:2, // Heiliges Siegel: Licht in der Hand sammeln und hoch ueber den Kopf heben, auf die Zehen, dann mit einem Schritt nach vorn stossen, Hand stehen lassen, sanft zurueck
+  w:[[.35,{lean:.02,hy:.6,fa1:.3,fa2:1.4,wa:2.85,ba1:1.1,ba2:2,g2:0,hd:.05}],[.7,{lean:-.1,hy:-.8,fa1:-.1,fa2:1,wa:2.8,ba1:2.3,ba2:2.9,g2:0,hd:-.2}],[1,{lean:-.18,hy:-1.6,hx:-.8,fa1:-.25,fa2:.85,wa:2.75,ba1:2.7,ba2:3.05,g2:0,hd:-.28}]],
+  h:[[.25,{lean:.28,hx:2.6,hy:.6,fa1:-.3,fa2:.7,wa:2.5,ba1:1.55,ba2:1.57,g2:0,hd:.08,fl1:.5,bl1:-.4,bl2:-.55}],[1,{lean:.3,hx:2.9,hy:.7,fa1:-.3,fa2:.7,wa:2.5,ba1:1.57,ba2:1.6,g2:0,hd:.1,fl1:.52,bl1:-.42,bl2:-.57}]],
+  r:[[.4,{lean:.2,hx:1.8,hy:.4,fa1:-.1,fa2:.9,wa:2.6,ba1:1.3,ba2:1.5,g2:0}],[.8,{lean:.06,hx:.4,ba1:.8,ba2:1.9,g2:.5}]]}},
 // 8 VOLTAR - Boxer mit Metallfaeusten
 {st:{lean:.14,hy:.5,fa1:.7,fa2:2.05,wa:2.3,ba1:.35,ba2:1.9,fl1:.5,fl2:0,bl1:-.45,bl2:-.55},
  light:{ // gerade Linke: Schulter zurueckziehen, kurz federn, explosiv durchstrecken, Faust stehen lassen (der Blitz), schnell zurueck in die Deckung
