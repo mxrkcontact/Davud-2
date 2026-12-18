@@ -30,10 +30,10 @@ const HERO_ANIM=[
   r:[{lean:.1,hx:1.5,ba1:1.2,ba2:1.3,fa1:.2,fa2:1.2,wa:1.6,fl1:.7,bl1:-.5}]}},
 // 1 BRAKK - Hammer liegt auf der Schulter, alles langsam und wuchtig
 {st:{lean:.16,fa1:.85,fa2:2.5,wa:3.55,fl1:.5,fl2:0,bl1:-.45,bl2:-.5,hd:-.1},
- light:{ // Stoss mit dem Hammerkopf
-  w:[{lean:-.02,hx:-1.5,fa1:.1,fa2:1.5,wa:1.75}],
-  h:[{lean:.3,hx:4.5,fa1:1.35,fa2:1.5,wa:1.5,fl1:.7,bl1:-.6,bl2:-.7},{lean:.34,hx:5,fa1:1.45,fa2:1.5,wa:1.42,fl1:.72,bl1:-.62,bl2:-.72}],
-  r:[{lean:.2,hx:2,fa1:.9,fa2:1.9,wa:2.3}]},
+ light:{ // Hammerschlag: weit ueber die Schulter ausholen, mit ganzem Gewicht herunter, beim Treffer kurz stocken, dann zurueckfedern
+  w:[[.4,{lean:.06,hy:1,fa1:1.6,fa2:2.6,wa:3.5}],[1,{lean:-.24,hx:-2,hy:-.4,fa1:2.6,fa2:3.3,wa:4.3,hd:-.15,fl1:.38,bl1:-.4}]],
+  h:[[.3,{lean:.5,hx:4.5,hy:2.2,fa1:1.3,fa2:1.15,wa:.95,hd:.18,fl1:.86,fl2:.05,bl1:-.72,bl2:-.92}],[1,{lean:.54,hx:5,hy:2.6,fa1:1.22,fa2:1.08,wa:.88,hd:.22,fl1:.9,fl2:.05,bl1:-.74,bl2:-.94}]],
+  r:[[.35,{lean:.42,hx:4,hy:1.6,fa1:1.2,fa2:1.3,wa:1.1,fl1:.8,bl1:-.65,bl2:-.85}],[.75,{lean:.08,hx:1,hy:-.4,fa1:.8,fa2:2.3,wa:3.1}]]},
  heavy:{ // Schmetterschlag ueber den Kopf
   w:[{lean:0,hy:-.5,fa1:2.2,fa2:2.9,wa:3.5},{lean:-.28,hx:-2.5,hy:-1,fa1:2.9,fa2:3.5,wa:4.35,hd:-.2,fl1:.3,bl1:-.35}],
   h:[{lean:.42,hx:3.5,hy:1.5,fa1:1.5,fa2:1.3,wa:1.05,fl1:.85,fl2:.05,bl1:-.7,bl2:-.9},{lean:.6,hx:5,hy:3,fa1:1.15,fa2:.95,wa:.92,hd:.25,fl1:.95,fl2:.05,bl1:-.75,bl2:-1}],
