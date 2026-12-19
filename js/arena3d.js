@@ -503,6 +503,7 @@ const A3D=(()=>{
    for(const it of L)if(!it.skip&&it.tx.length){const S=it.S;ctx.save();ctx.translate(S.x,S.y);ctx.scale(S.s,S.s);if(it.al<1)ctx.globalAlpha=it.al;for(const t of it.tx)txt(t[0],t[1],t[2],t[3],t[4],t[5],t[6]);ctx.restore()}
    // Aura der 3D-Figuren (bei Tafeln steckt sie in der Zeichnung)
    for(const it of L)if(it.fig&&it.k==='hero'&&!it.e.down&&vis(it.e,'aura')>0){const S=it.S;ctx.save();ctx.translate(S.x,S.y);ctx.scale(S.s,S.s);ctx.translate(-it.x,-it.y);drawAura(it.e);ctx.restore()}
+   for(const it of L)if(it.k==='al'&&it.e.knecht&&it.e.hp>0&&it.e.maxhp>0&&it.e.act!=='die'&&it.e.act!=='rise'&&it.S.s){const a=it.e,S=it.S,o=Wv.P[a.o],k=clamp(S.s,.8,1.25);ctx.save();ctx.globalAlpha=it.al;ctx.translate(S.x,S.y-(it.t*.82+6)*S.s);ctx.scale(k,k);hpBar(0,0,a.kind==='giant'?24:18,3,a,o?arCol(o):'#b77aff');ctx.restore()}   // Malachars Knechte: kleiner Lebensbalken in Teamfarbe
    for(const it of L)if(it.k==='waechter'&&it.e.da===1&&it.S.s){ctx.save();ctx.globalAlpha=it.al;WAECHTER.leiste(it.e,it.S.x,it.S.y-102*it.S.s);ctx.restore()}
    if(V.am==='ffa')SHOWDOWN.kisten((x,y)=>ts(x,y,hg(x,y)));
    // Namen und segmentierte Lebensbalken ueber allen Koepfen, der eigene hervorgehoben

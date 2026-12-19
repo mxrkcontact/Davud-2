@@ -116,7 +116,7 @@
   if(k<20){const u=k/20;for(let i=0;i<6;i++){const a=i/6*TAU+1;pfahl.zeig(p.x+cos(a)*R*.75,g-1,z+sin(a)*R*.75,{a:a+PI,n:-.3,s:[2,9*(1-u)+.01,2],c:HOLZ})}return}   // wird eingegraben
   if(feind(p))return;                                                     // Gegner sehen die fertige Grube nicht
   for(let i=0;i<8;i++){const a=i/8*TAU+.4;pfahl.zeig(p.x+cos(a)*R*.8,g-1,z+sin(a)*R*.8,{a:a+PI,n:-.35,s:[1.6,3.4+sin(t*.12+i)*.4,1.6],c:HOLZ})}};
- BOX.a_wall=nurBoden;
+ WEG.a_wall=true;   // nur noch 3D: der flache 2D-Erdstreifen unter dem Wall faellt weg
  PROJ.a_wall=(p,f,g0,z0)=>{const k=p.age,a=p.col||0,ux=-sin(a),uz=cos(a),R=p.r,la=W5(12).u.la,n=Math.max(5,Math.round(R/8)),h=24*Math.min(1,k/6)*klemm((la+60-k)/20,0,1)*(k<6?1:1+.12*Math.exp(-(k-6)*.3)*sin((k-6)*1.2));
   if(h<=.5)return;
   for(let i=0;i<=n;i++){const u=(i/n-.5)*2*R,x=p.x+ux*u,zz=z0+uz*u,g=hg(x,zz),hh=h*(i%2?1:.84)*(i===0||i===n?.7:1),w=(f.w||(f.w=[]))[i]??(f.w[i]=rn(-.25,.25));

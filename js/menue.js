@@ -265,10 +265,10 @@ const MDREH=(()=>{const D={w:0,z:0,v:0,an:null,t:-999,lt:performance.now()};   /
  D.tipp=()=>{const t=D.tap;D.tap=false;return t};cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los);
  D.je=()=>{const n=performance.now(),f=Math.min(4,(n-D.lt)/16.67);D.lt=n;if(!D.an){D.z+=D.v*f;D.v*=Math.pow(.9,f);if(tick-D.t>120){const z=Math.atan2(Math.sin(D.z),Math.cos(D.z));D.w+=z-D.z;D.z=z*Math.pow(.95,f)}}D.w+=(D.z-D.w)*(1-Math.pow(.62,f));return D.w};
  return D})();
-function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModus(),u=ease(clamp((tick-mT)/22,0,1));if(tick-mTick>20||tick<mTick)mT=tick;mTick=tick;KACHEL.vor(L);
+function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModus(),u=ease(clamp((mTF()-mT)/22,0,1));if(tick-mTick>20||tick<mTick)mT=tick;mTick=tick;KACHEL.vor(L);
  const drei=dreiD()&&B3D.zeige({welt:w,helden:[{id:'ich',ci:Z.h,a:B3D.blick(Z.h)+MDREH.je(),...menuGeste(Z.h)}],kam:{d:Math.max(268,4.15*B3D.hoch('ich')),hh:33,pitch:.035,sx:240,sy:172}});
  if(!drei||B3D.da<1){ctx.save();if(drei)ctx.globalAlpha=1-B3D.da;MSZ(w,!drei);ctx.restore()}
- {const q=(tick-mMT)/16;if(q>=0&&q<1){ctx.fillStyle=`rgba(3,7,14,${.9*(1-q)*(1-q)})`;ctx.fillRect(-OX,0,CW,H)}}   // Moduswechsel: kurz dunkel, dann steht das neue Bild
+ {const q=(mTF()-mMT)/16;if(q>=0&&q<1){ctx.fillStyle=`rgba(3,7,14,${.9*(1-q)*(1-q)})`;ctx.fillRect(-OX,0,CW,H)}}   // Moduswechsel: kurz dunkel, dann steht das neue Bild
  const b=CW*.42;ST.schleier('l',b,.8);ST.schleier('r',b,.72);ST.schleier('u',70,.7);ST.schleier('o',46,.5);
  // Logo klein oben links
  drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));
@@ -290,6 +290,7 @@ function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModu
  if(IOS&&!STANDALONE&&tick%720>360)txt('Vollbild: Teilen > Zum Home-Bildschirm',W/2,262,6,'#c4d8e2','center');
  meldung(120,true)}
 let mT=-99,mTick=-9;
+const mTF=()=>tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1);   // Zeit mit Bruchteil: Ein- und Ueberblenden im Menue laufen bei 120 Hz weich statt in ganzen Spielschritten
 // Sparen am Handy (oder wenn hd.js schon Ruckeln gemessen hat): das 2D-Startbild wird nur jedes zweite Bild neu gemalt, dazwischen kommt die Kopie
 const MSZ=(()=>{let C=null,key='',t=-9;return(w,ganz)=>{const spar=TOUCH.on||HD.qs<1,k=[w,menuModus(),ZULETZT.da().h,ZULETZT.gegner(),cv.width,cv.height,OX].join();
  if(spar&&ganz&&C&&key===k&&tick===t+1&&(tick&1)){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(C,0,0);ctx.restore();return}
