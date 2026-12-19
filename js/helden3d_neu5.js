@@ -323,4 +323,20 @@ const BKN=(()=>{
     g(CH,0);kug(E.x-1.4,E.y+3,0,1.5,1.3,1.5,h,{n:9,m:6});g(CH,1);for(const s of S2)rohr([[E.x-2.6,E.y+3.6,s*1.6],[E.x-.2,E.y+2.6,-s*1.2]],.16,gold,3);for(const s of S2)kug(E.x-2.6,E.y+3.6,s*1.6,.3,.3,.3,gold,{n:4,m:3});
     g(CH,0);for(let i=0;i<5;i++){const a=i/5*TAU;kug(E.x-.2+Math.cos(a)*.5,E.y+2.4+Math.sin(a)*.5,2.2,.45,.45,.3,'#f08ab0',{n:5,m:3})}g(CH,1);kug(E.x-.2,E.y+2.4,2.4,.3,.3,.25,gold,{n:4,m:3})}})}});
 })();
+ // ---------- Schliff fuer die 3D-Angriffe (3 gegen 3, Heldenwahl-Vorschau, Startbildschirm)
+ // Legt sich um die Bewegungen eines Helden: beim Ausholen kurz einfedern, im Treffer die Zeit kurz anhalten (Treffer-Halt),
+ // dabei in die Huefte sacken; danach holt der Ausklang die Zeit wieder auf, die Gesamtdauer bleibt gleich.
+ // halt: wie langsam die Zeit im Treffer laeuft (0..1), dip: Einfedern beim Ausholen, tief: Absacken im Treffer. Erben (12 von 4) bekommen eigene Eintraege
+ const SCHLIFF={0:{halt:.3,dip:1,tief:1.3},4:{halt:.3,dip:1.1,tief:1.2},12:{halt:.32,dip:.9,tief:1.1}};
+ const ANG={light:1,heavy:1,special:1};
+ for(const c in SCHLIFF){const ci=+c,o=SCHLIFF[ci],b0=BEW[ci];if(!b0||b0.schliff)continue;const O=W.OFS;
+  const f=(art,p,S,w)=>{const m=p.mv,k=p.at;if(!m||!ANG[art]||typeof k!=='number')return b0(art,p,S,w);
+   const s=m.s||1,e=s+(m.a||0)+(m.r||0),h0=s+.6,HL=2.4;let k2=k;
+   if(e>h0+HL+2&&k>h0){if(k<h0+HL)k2=h0+(k-h0)*o.halt;else k2=h0+HL*o.halt+(k-h0-HL)*(e-h0-HL*o.halt)/(e-h0-HL)}
+   let Z;p.at=k2;try{Z=b0(art,p,S,w)}finally{p.at=k}
+   if(!Z)return Z;Z=Z.slice();
+   if(k<s)Z[O.H+1]-=o.dip*Math.sin(Math.PI*klemm(k/s,0,1));                       // einfedern beim Ausholen
+   const d=k-s;if(d>=0&&d<7)Z[O.H+1]-=o.tief*Math.sin(Math.PI*d/7)*(d<1.5?d/1.5:1);   // im Treffer kurz in die Huefte sacken
+   return Z};
+  f.schliff=1;BEW[ci]=f}
  return{BASIS,BAU}})();
