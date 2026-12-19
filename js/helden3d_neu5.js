@@ -329,7 +329,8 @@ const BKN=(()=>{
  // halt: wie langsam die Zeit im Treffer laeuft (0..1), dip: Einfedern beim Ausholen, tief: Absacken im Treffer. Erben (12 von 4) bekommen eigene Eintraege
  const SCHLIFF={0:{halt:.3,dip:1,tief:1.3},4:{halt:.3,dip:1.1,tief:1.2},12:{halt:.32,dip:.9,tief:1.1},
   1:{halt:.45,dip:1.3,tief:1.4},ek:{halt:.45,dip:1,tief:1.1},16:{halt:.5,dip:.4,tief:.5},   // Brakk hat schon eigenes Halten: sanfter; Eskaron auf dem Thron nur angedeutet
-  8:{halt:.3,dip:1,tief:1},13:{halt:.35,dip:.8,tief:.9},9:{halt:.35,dip:.8,tief:.9},14:{halt:.35,dip:.7,tief:.8},11:{halt:.3,dip:1.3,tief:1.5},15:{halt:.32,dip:1.1,tief:1.2}};
+  8:{halt:.3,dip:1,tief:1},13:{halt:.35,dip:.8,tief:.9},9:{halt:.35,dip:.8,tief:.9},14:{halt:.35,dip:.7,tief:.8},11:{halt:.3,dip:1.3,tief:1.5},15:{halt:.32,dip:1.1,tief:1.2},
+  2:{halt:.28,dip:1.3,tief:1.4},3:{halt:.35,dip:.9,tief:.8},5:{halt:.45,dip:.5,tief:.6},6:{halt:.35,dip:.8,tief:.9},7:{halt:.38,dip:.7,tief:.9},10:{halt:.4,dip:.6,tief:.6}};   // wild, flink, ruhig, Fechterin, Gleve, Taenzerin
  const ANG={light:1,heavy:1,special:1};
  for(const c in SCHLIFF){const ci=isNaN(+c)?c:+c,o=SCHLIFF[ci],b0=BEW[ci];if(!b0||b0.schliff)continue;const O=W.OFS;
   const f=(art,p,S,w)=>{const m=p.mv,k=p.at;if(!m||!ANG[art]||typeof k!=='number')return b0(art,p,S,w);
