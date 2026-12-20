@@ -1,4 +1,4 @@
-// Fallen Thrones - 3 gegen 3 in 3D, Modus KRISTALLE: Countdown mit Bild und Klang, sobald ein Team 10 Kristalle haelt (arena_kristalle.js)
+// Fallen Thrones - 3 gegen 3 in 3D, Modus KRONEN: Countdown mit Bild und Klang, sobald ein Team 10 Kronen haelt (arena_kristalle.js)
 // Laeuft bei Host und Gast gleich, weil es nur Wv.kc liest (kommt mit dem Schnappschuss). Nur Bild und Klang, an den Regeln aendert sich nichts.
 // Start: Farbblitz, aufsteigender Dreiklang, kleiner Hinweis oben. Jede Sekunde: Pulsieren am Bildrand und ein Piep. Ab 10 Sekunden: Hinweis,
 // die kleine Zahl oben (arena_kristalle.js) springt jede Sekunde kurz auf. Letzte 5 Sekunden: hoeher werdende Doppeltoene, staerkeres Leuchten.
@@ -26,9 +26,9 @@
   rand(TCOL[kc.t],(s<=5?.22+.4*u*u:.1+.18*u*u))}   // Puls je Sekunde, in den letzten 5 Sekunden kraeftiger
  // Ueber der Kopfzeile: die kleine Zahl springt ab 10 Sekunden jede Sekunde kurz auf, darunter der kurze Hinweis
  function oben(V){const kc=V.phase==='fight'?V.kc:null;if(!kc)return;const s=Math.ceil(kc.n/60),u=(kc.n%60)/60,c=TCOL[kc.t];
-  if(s<=10&&s>0&&u>.8){const k=(u-.8)/.2,z=1+.35*k;ctx.save();ctx.fillStyle='#06141f';ctx.fillRect(W/2-21,26,42,19);ctx.translate(W/2,36);ctx.scale(z,z);txt(String(s),0,-8,16,k>.5?'#ffffff':c,'center','#02101c');ctx.restore();
+  if(s<=10&&s>0&&u>.8){const k=(u-.8)/.2,z=1+.35*k;ctx.save();HUDK.platte(W/2-22,25,44,23,{r:6,rand:c});ctx.translate(W/2,36);ctx.scale(z,z);txt(String(s),0,-8,16,k>.5?'#ffffff':c,'center','#02101c');ctx.restore();
    ctx.save();ctx.globalAlpha=k*.9;ctx.strokeStyle=c;ctx.lineWidth=2;const d=2+(1-k)*5;ctx.strokeRect(W/2-22-d,25-d,44+d*2,23+d*2);ctx.restore()}
-  const h=L.hin;if(!h)return;if(--h.n<=0){L.hin=null;return}const a=Math.min(1,h.n/18,(HIN-h.n)/8),b=h.s.length*8+14,y=V.an&&V.an[0]?72:53;
-  ctx.save();ctx.globalAlpha=a;ctx.fillStyle='rgba(2,16,28,.85)';ctx.fillRect(W/2-b/2,y,b,14);ctx.fillStyle=h.c;ctx.fillRect(W/2-b/2,y+12,b,2);txt(h.s,W/2,y+3,8,'#ffffff','center','#02101c');ctx.restore()}
+  const h=L.hin;if(!h)return;if(--h.n<=0){L.hin=null;return}const y=V.an&&V.an[0]?72:53;
+  HUDA.banner(h.s,h.c,y,HIN-h.n,HIN)}
  const h0=arenaHUD;arenaHUD=function(){const V=Wv;if(!an()){L.t=-1;L.blitz=L.stop=0;return h0()}klang(V);bild(V);h0();oben(V)};
 })();

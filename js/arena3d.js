@@ -531,9 +531,7 @@ const A3D=(()=>{
    ctx.save();const ok=sim(a[0],a[1],b[0],b[1],P.x,P.y-(ga-a[1])*P.s,Q.x,Q.y-(gb-b[1])*Q.s);if(ok)fn();ctx.restore();if(ok)return}
   const g=f&&f.k!=='upfx'?f.g3??(f.g3=anch(x,y,0)):y,q=pj3(x,g);if(!q.s||q.y<-100||q.y>H+130||q.x<-OX-130||q.x>W+OX+130)return;
   const arc=f&&f.k==='arc'&&vw,a0=arc?f.a:0;if(arc)f.a=a0-vw*Math.PI/2;ctx.save();ctx.translate(q.x,q.y);ctx.scale(q.s,q.s);ctx.translate(-x,-g);try{fn()}finally{if(arc)f.a=a0;ctx.restore()}}
- function hpBar(x,y,w,h,p,c,me){const fr=clamp(p.hp/p.maxhp,0,1),x0=x-w/2;ctx.fillStyle='#000';ctx.fillRect(x0-1,y-1,w+2,h+2);ctx.fillStyle='#2a0808';ctx.fillRect(x0,y,w,h);ctx.fillStyle=c;ctx.fillRect(x0,y,w*fr,h);
-  ctx.fillStyle='rgba(255,255,255,.32)';ctx.fillRect(x0,y,w*fr,1);const sg=p.maxhp>600?100:p.maxhp>280?50:25;ctx.fillStyle='rgba(0,0,0,.85)';for(let v=sg;v<p.maxhp-1;v+=sg)ctx.fillRect(x0+w*v/p.maxhp-.3,y,.6,h);
-  if(me||p.shield>0){ctx.strokeStyle=p.shield>0?'#ffe080':'#fff';ctx.lineWidth=.8;ctx.strokeRect(x0-1.6,y-1.6,w+3.2,h+3.2)}}
+ const hpBar=(x,y,w,h,p,c,me)=>HUDK.balken(x,y,w,h,p,c,me);   // Bild: hud_kampf.js
  function overlay(V,me,L){const pj0=pj,wp0=withP;pj=pj3;withP=wp3;
   try{
    // Funken: waagerechter Flug bleibt waagerecht im Bild, die Hoehe steckt im Spiel in y

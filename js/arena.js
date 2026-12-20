@@ -49,7 +49,7 @@ function drawDrain(p){if(p.down)return;const tx=p.drain?p.drx:p.dr?p.dr[0]:null;
 // ---------------------------------------------------------- 3 GEGEN 3 (ARENA)
 const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 30 K.o. gewinnt',goal:30},{k:'ctp',n:'CAPTURE THE PRINCESS',s:'PRINZESSIN',d:'Hol ihre Prinzessin, deine bleibt daheim',goal:3},
  {k:'ffa',n:'SHOWDOWN',s:'SHOWDOWN',d:'20 Kaempfer, allein oder zu zweit. Kisten machen stark',goal:999},   // Regeln: arena_showdown.js
- {k:'kri',n:'KRISTALLE',s:'KRISTALLE',d:'Haltet 10 Kristalle, bis der Countdown ablaeuft',goal:999},   // Regeln und Sieg: arena_kristalle.js
+ {k:'kri',n:'KRONEN',s:'KRONEN',d:'Haltet 10 Kronen, bis der Countdown ablaeuft',goal:999},   // Regeln und Sieg: arena_kristalle.js
  // Neue Spielarten immer HINTEN anhaengen: die Auswahl merkt sich den Platz in der Liste. Geruest: arena_spiele.js
  {k:'ball',n:'BALL',s:'BALL',d:'2 Tore gewinnen. Mit Ball: ANGRIFF schiesst',goal:2},
  {k:'aus',n:'AUSSCHEIDEN',s:'AUSSCHEIDEN',d:'2 Runden gewinnen. Wer besiegt ist, wartet',goal:2},
@@ -261,11 +261,10 @@ const arName=p=>p.bot?CHARS[p.ci].short:NAME.von(p.slot);   // Menschen mit User
 // SHOWDOWN: der eigene Held ist blau, der Partner tuerkis, alle anderen sind rot. Besiegte verschwinden nach drei Sekunden (arWeg)
 const arCol=p=>Wv.am==='ffa'?p.slot===mySlot()?'#4fa8ff':Wv.duo&&p.team===(Wv.P[mySlot()]||{}).team?'#5fe8d0':'#ff5a5a':TCOL[p.team],arWeg=p=>Wv.am==='ffa'&&p.down&&p.at>180;
 function arenaHUD(){const V=Wv,me=V.P[mySlot()];
- ANZ.oben(()=>{ANZ.tafel(W/2-66,17,132,24);if(V.am!=='ffa')txt(fmtT(V.timer),W/2,20,8,V.timer<1800?'#ff8080':'#f0d080','center');
- if(V.am!=='ffa'){txt(String(V.score[0]),W/2-46,20,16,TCOL[0],'center');txt(String(V.score[1]),W/2+46,20,16,TCOL[1],'center')}else SHOWDOWN.tafel(V,me)});
+ ANZ.oben(()=>HUDK.tafel(V,me));   // Punktetafel und Feed: hud_kampf.js
  if(V.am==='ctp')V.prin.forEach((q,t)=>q.st==='home'||txt(q.st==='home'?'SICHER':q.st==='carried'?'ENTFUEHRT!':'AM BODEN',t?W/2+44:W/2-44,27,8,q.st==='home'?'#7a9aaa':'#ffb0d8','center'));
  // Keine Minikarte beim Spielen (Wunsch des Nutzers). H3.mini gibt es noch, es wird nur nicht mehr gezeichnet
- V.feed.filter(KLAR3.frisch).forEach(([kc,ks,vc,vs],i)=>{const y=8+i*11,K=V.P[ks],Vv=V.P[vs],nk=K?NAME.kurz(arName(K),10):'',nv=Vv?NAME.kurz(arName(Vv),10):'',fb=p=>p===me?'#ffffff':arCol(p),b=nk.length*6,c=nv.length*6,x=W-4-c-4;ctx.fillStyle='rgba(2,16,28,.7)';ctx.fillRect(x-b-16,y-2,b+c+24,10);if(K)txt(nk,x-13,y,6,fb(K),'right');poly(ctx,[{x:x-10,y:y},{x:x-4,y:y+3},{x:x-10,y:y+6}],'#fff');if(Vv)txt(nv,x,y,6,fb(Vv))});
+ HUDK.feed(V,me);
  if(me){if(!(me.down&&V.phase==='fight'))ANZ.kasten(me,arCol(me));
   if(me.item){const s=(me.item==='mortar'?'MOERSER':'BOGENTURM')+(TOUCH.on?' - ITEM':' [B]'),b=s.length*8+8;ctx.fillStyle='rgba(60,40,8,.85)';ctx.fillRect(W/2-b/2,208,b,13);txt(s,W/2,210,8,tick%40<28?'#ffd040':'#f0d080','center')}
   if(me.down&&V.phase==='fight')drawKO(V,me)}

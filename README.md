@@ -167,7 +167,7 @@ Level 5, 10, 17 und 23, jeweils 2 Wege. Im Duell kann man unter **ENTWICKLUNGEN:
 
 ## 3 gegen 3
 Im Menü **3 GEGEN 3** oder online in der Party mit bis zu 6 Spielern (Host: MODUS → 3 GEG. 3). Freie Plätze füllen Bots auf.
-- **Kristalle (voreingestellt):** In der Mitte springen Kristalle heraus. Wer umfällt, verliert seine. Hält ein Team mindestens 10 und mehr als der Gegner, läuft ein Countdown von 15 Sekunden. Ist er um, hat es gewonnen.
+- **Kronen (voreingestellt):** In der Mitte springen kleine Kronen heraus. Wer umfällt, verliert seine. Hält ein Team mindestens 10 und mehr als der Gegner, läuft ein Countdown von 15 Sekunden. Ist er um, hat es gewonnen.
 - **Team-Deathmatch:** erstes Team mit 30 Kills
 - **Capture the Princess:** feindliche Prinzessin 3x in die eigene Basis bringen (die eigene muss dabei zuhause sein)
 - **Showdown:** 20 Kämpfer, jeder gegen jeden, nur ein Leben. Wer zuletzt steht, gewinnt. Grüne Kraftkisten aufschlagen gibt Upgrades, jedes macht stärker. Nach 20 Sekunden kommt Gift vom Rand. Du bist blau, alle anderen sind rot. Pokale gibt es nach Platzierung. In der Wartelobby stellt man auf **ALLEIN** oder **ZU ZWEIT**.
