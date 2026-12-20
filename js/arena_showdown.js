@@ -1,6 +1,6 @@
 // Fallen Thrones - Spielart SHOWDOWN (Schluessel 'ffa'): 20 Kaempfer, jeder fuer sich, einer bleibt stehen. Oder ZU ZWEIT: 10 Teams mit je 2 (Wv.duo). 2D und 3D
 // =====================================================================================
-// Kisten und Besiegte lassen UPGRADES fallen. Held: kw = Zahl der Upgrades, sein Level ist 1 + kw. Je Upgrade 10 Prozent mehr Schaden und Leben (AT.kw in arena_team.js)
+// Kisten und Besiegte lassen UPGRADES fallen. Held: kw = Zahl der Upgrades, sein Level ist 1 + kw. Je Upgrade 10 Prozent mehr Schaden und Leben, hoechstens 10 Upgrades (AT.kw und AT.KWMAX in arena_team.js)
 // Liegende Upgrades stehen in Wv.pk: {k:'kraft',x,y,a Alter in Bildern,vx,vy Weg vom Ursprung her}. Das Gift kommt aus arena_runden.js (Wv.au.g = Bilder seit Beginn)
 // team = eigene Nummer je Held, ZU ZWEIT haben beide Partner dieselbe. Darum gilt ueberall: gewonnen hat, wessen team gleich Wv.win ist
 // ZU ZWEIT: Upgrades zaehlen fuer beide, wenn beide stehen. Wer faellt, kommt nach WIEDER Bildern ohne Upgrades beim Partner zurueck, solange der noch steht
@@ -26,7 +26,7 @@ const SHOWDOWN=(()=>{
  // ---------------------------------------------------------- UPGRADES
  function fallen(x,y,n){const V=Wv,w0=Z()*6.283;for(let i=0;i<n;i++){let X=x,Y=y;if(n>1)for(const r of[26,18,10]){const a=w0+i*6.283/n,u=x+Math.cos(a)*r,v=y+Math.sin(a)*r/1.25;if(!H3.bl(u,v,K3D.hAt(x,y)+2)){X=u;Y=v;break}}V.pk.push({k:'kraft',x:X,y:Y,a:0,vx:r1(x-X),vy:r1(y-Y)})}}
  function nimm(p,k){k.dead=true;plus(p);const q=partner(p);if(lebt(q))plus(q)}
- function plus(p){p.kw=(p.kw|0)+1;recalcHP(p);ev({k:'ring',x:r1(p.x),y:r1(p.y),r:26,c:C});ev({k:'puff',x:r1(p.x),y:r1(p.y-16),c:C,n:12});ev({k:'num',x:r1(p.x),y:r1(p.y-64),v:'LEVEL '+(p.kw+1),c:C,b:true});ev({k:'sfx',s:p.bot?'coin':'lvl',x:r1(p.x),y:r1(p.y)})}
+ function plus(p){if((p.kw|0)>=AT.KWMAX){ev({k:'num',x:r1(p.x),y:r1(p.y-64),v:'LEVEL MAX',c:GOLD,b:true});return}p.kw=(p.kw|0)+1;recalcHP(p);ev({k:'ring',x:r1(p.x),y:r1(p.y),r:26,c:C});ev({k:'puff',x:r1(p.x),y:r1(p.y-16),c:C,n:12});ev({k:'num',x:r1(p.x),y:r1(p.y-64),v:'LEVEL '+(p.kw+1),c:C,b:true});ev({k:'sfx',s:p.bot?'coin':'lvl',x:r1(p.x),y:r1(p.y)})}
  const b0=arBreak;arBreak=function(c){b0(c);if(an())fallen(c.x,c.y,1)};
  // ---------------------------------------------------------- ABLAUF
  function nachKo(v){const V=Wv,q=partner(v);fallen(v.x,v.y,Math.min(MAXW,1+Math.floor((v.kw|0)/3)));v.zu=-1;if(lebt(q)){v.rsp=WIEDER;return}
