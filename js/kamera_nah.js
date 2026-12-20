@@ -14,7 +14,8 @@ const KAMN=(()=>{
  // ---------------------------------------------------------- EINGABE
  cv.addEventListener('pointerdown',e2=>{if(!frei()||zug)return;const p=cpos(e2);
   if(e2.pointerType==='touch'){if(e2.pointerId===TOUCH.stick||Object.values(TOUCH.btn).includes(e2.pointerId)||p.y<40)return;zug={id:e2.pointerId,x:p.x,w:0}}
-  else if(e2.button===1){e2.preventDefault();zug={id:e2.pointerId,x:p.x,w:0}}});
+  else if(e2.button===1){e2.preventDefault();zug={id:e2.pointerId,x:p.x,w:0}}
+  if(zug)ziel=K3D.dreh||0});   // der Finger uebernimmt dort, wo die Kamera gerade steht (kein Sprung, falls sie noch nachdreht)
  cv.addEventListener('pointermove',e2=>{if(!zug||e2.pointerId!==zug.id)return;if(!frei()){zug=null;return}const p=cpos(e2),dx=p.x-zug.x;zug.x=p.x;zug.w+=Math.abs(dx);ziel+=dx*WISCH;if(zug.w>6)mouse.click=false});
  const los=e2=>{if(zug&&e2.pointerId===zug.id)zug=null};cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los);
  cv.addEventListener('mousedown',e2=>{if(e2.button===1&&an())e2.preventDefault()});   // kein Rollbild beim Mausrad-Druck
@@ -27,7 +28,8 @@ const KAMN=(()=>{
   if(V!==lastV){lastV=V;K3D.dreh=ziel=0;warDown=false;hin=360;za=ZF[zs]}   // neue Runde: gerade zur Gegnerseite
   if(me){if(warDown&&!me.down&&!me.gone)zurueck();warDown=!!(me.down||me.gone)}
   if(frei())ziel+=(e-q)*TASTE*dt;
-  K3D.dreh+=(ziel-K3D.dreh)*(1-Math.pow(zug?.45:.78,dt));za+=(ZF[zs]-za)*(1-Math.pow(.8,dt))}
+  // Beim Wischen folgt die Kamera dem Finger direkt (vorher holte sie nur 55 % je Bild auf und hing nach), sonst (Tasten, Zurueckdrehen) weich
+  if(zug)K3D.dreh=ziel;else K3D.dreh+=(ziel-K3D.dreh)*(1-Math.pow(.78,dt));za+=(ZF[zs]-za)*(1-Math.pow(.8,dt))}
  // Kurzer Hinweis zu Beginn, klein unten ueber der Leiste
  const h0=arenaHUD;arenaHUD=function(){h0();if(knopf())zKnopf();if(!an()||hin<=0||Wv.phase!=='fight')return;hin--;ctx.save();ctx.globalAlpha=Math.min(1,hin/30)*.9;
   const s=TOUCH.on?'WISCHEN ZUM DREHEN':'Q / E ODER MAUSRAD: KAMERA DREHEN',b=s.length*6+14;ctx.fillStyle='rgba(2,16,28,.8)';ctx.fillRect(W/2-b/2,H-58,b,12);txt(s,W/2,H-55.5,6,'#cfe8f2','center','#02101c');ctx.restore()};
