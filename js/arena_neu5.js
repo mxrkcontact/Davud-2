@@ -61,6 +61,7 @@ const NEU5=(()=>{
  A[14]=(p,F,w)=>{const dk=p.dunkel>0,s=W5(14).s;schuss(p,'kralle',p.aim,F.r,F.v,F.b,w.d*(dk?s.mul:1),{durch:1,col:dk?1:0,o1:{mul:konter(p),kb:1.4,heal:dk&&evo(p,1)?.4:0}});
   if(p.invis>20)p.invis=20;ev({k:'sfx',s:'swing',w:9,x:r1(p.x),y:r1(p.y),h:0})};
  UPD.a_kralle=(q,o)=>{flieg(q,o,'#b77aff')};
+ // s.k von Nell ist nur der kleine Zielkreis beim Zielen (arena_steuer.js, vorschau.js), es gibt keine Flaechenwirkung
  S[14]=(p,F)=>{p.invis=F.la;p.dunkel=F.la+60;ev({k:'puff',x:r1(p.x),y:r1(p.y-16),c:'#2a1a3a',n:14});ev({k:'sfx',s:'magic'})};
  const ultiN=p=>{const F=W5(14).u;p.riese=F.la;stelle(p,'riese',p.x,p.y,F.k,{d:F.d,la:F.la});ev({k:'shake',v:5})};
  UPD.a_riese=(q,o,k)=>{if(o.down||k>q.la){q.dead=true;o.riese=0;return}q.x=o.x;q.y=o.y;if(k%30===15){alle(q,q.r,m=>AU.hau(o,UQ(o),m,q.d,{kb:2.5,sx:q.x,sy:q.y,col:'#b77aff'}));ev({k:'ring',x:r1(q.x),y:r1(q.y),r:q.r,c:'#b77aff'})}};
@@ -78,18 +79,19 @@ const NEU5=(()=>{
  UPD.a_welle=(q,o)=>{flieg(q,o,'#b46aff')};
  // Eskaron sitzt am Anfang auf dem Thron. Erster Druck: der Thron bleibt als Kanone stehen (hat Leben, Gegner koennen ihn zerstoeren), Eskaron geht zu Fuss weiter.
  // Zweiter Druck: er springt zurueck auf den Thron. Ist der Thron zerstoert, spielt er zu Fuss, bis der Thron nach WEG Bildern wiederkommt und zu ihm laeuft.
- // a_thron col: <=0 steht (Betrag = Anteil Leben, fuer Gaeste), 2 laeuft zurueck zu Eskaron. a_thronweg: unsichtbare Uhr, solange der Thron zerstoert ist
+ // Der Thron steht s.la Bilder (HOFSTAAT laenger), dann laeuft er von selbst zurueck. a_thron col: <=0 steht (Betrag = Anteil Leben, fuer Gaeste), 2 laeuft zurueck zu Eskaron. a_thronweg: unsichtbare Uhr, solange der Thron zerstoert ist
  const WEG=600,fuss=p=>!!p&&p.ci===16&&Wv.proj.some(q=>q.o===p.slot&&!q.dead&&(q.t==='a_thron'||q.t==='a_thronweg'));
  Object.assign(MT,{a_thron:{n:'Thron',r:14,h:44,k:'a_thron',boss:true}});
  S[16]=(p,F)=>{const t=eigen(p,'a_thron');
   if(t&&t.col!==2){const x=t.x,y=t.y;sprung(p,x,y,22,40,q=>{const u=eigen(p,'a_thron');if(u&&u.col!==2){u.dead=true;alle(q,50,m=>tr(p,m,F.d,{kb:5,ur:'s1',sx:q.x,sy:q.y}));wumm(q,50,'#b46aff',5);ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#b46aff',n:18})}});ruhe(p,.5);return}
   if(fuss(p)){ev({k:'num',x:r1(p.x),y:r1(p.y-70),v:'DER THRON KOMMT',c:'#d8a8ff'});p.cd=Math.max(p.cd||0,30);return}
-  const hp=Math.round(p.maxhp*.5);stelle(p,'thron',p.x,p.y,16,{d:F.d,k:F.k,sch:evo(p,0)?32:50,hp,maxhp:hp,col:-1,flash:0});p.cd=Math.min(p.cd||0,40);ev({k:'puff',x:r1(p.x),y:r1(p.y-20),c:'#b46aff',n:16})};
+  const hp=Math.round(p.maxhp*.5);stelle(p,'thron',p.x,p.y,16,{d:F.d,k:F.k,la:F.la,sch:evo(p,0)?32:50,hp,maxhp:hp,col:-1,flash:0});p.cd=Math.min(p.cd||0,40);ev({k:'puff',x:r1(p.x),y:r1(p.y-20),c:'#b46aff',n:16})};
  UPD.a_thron=(q,o,k)=>{if(o.down){aus(q,'#b46aff');return}
   if(q.col===2){const dx=o.x-q.x,dy=(o.y-q.y)*YS,L=Math.hypot(dx,dy);   // laeuft zu Eskaron und setzt ihn wieder auf
    if(L<14||k>900){q.dead=true;ev({k:'ring',x:r1(o.x),y:r1(o.y),r:40,c:'#d8a8ff'});ev({k:'puff',x:r1(o.x),y:r1(o.y-20),c:'#b46aff',n:20});ev({k:'num',x:r1(o.x),y:r1(o.y-80),v:'AUF DEN THRON!',c:'#d8a8ff'});ev({k:'sfx',s:'magic'});return}
    const v=Math.min(4.2,L);q.vx=dx/L*v;q.vy=dy/L*v/YS;q.x+=q.vx;q.y+=q.vy;return}
   if(q.hp<=0){q.dead=true;stelle(o,'thronweg',o.x,o.y,0,{la:evo(o,1)?WEG*.7:WEG});wumm(q,40,'#b46aff',4);ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#2a1240',n:30});ev({k:'shake',v:4});ev({k:'num',x:r1(q.x),y:r1(q.y-70),v:'THRON ZERSTOERT!',c:'#ff8a9a'});ev({k:'sfx',s:'heavy',x:r1(q.x),y:r1(q.y)});return}
+  if(q.la&&k>=q.la){q.col=2;ev({k:'num',x:r1(q.x),y:r1(q.y-70),v:'DER THRON KOMMT!',c:'#d8a8ff'});return}   // s.la: so lange steht er (HOFSTAAT laenger), dann laeuft er zu Eskaron zurueck
   q.col=-Math.max(.01,Math.round(q.hp/q.maxhp*100)/100);if(q.flash>0)q.flash--;
   if(k%q.sch===q.sch-1){let b=null,bd=q.k;for(const m of Wv.M)if(m.isHero&&lebt(m)&&!(m.invis>0)){const d=dist(q,m);if(d<bd){bd=d;b=m}}
    if(b){const a=Math.atan2((b.y-q.y)*YS,b.x-q.x),v=4.4;stelle(o,'thronschuss',q.x+Math.cos(a)*10,q.y+Math.sin(a)*8,6,{vx:Math.cos(a)*v,vy:Math.sin(a)*v/YS,n:Math.round(q.k/v),d:q.d/2,k3:1,gerade:1,o1:{kb:1.5,ur:'s1'}});ev({k:'sfx',s:'magic'})}}};

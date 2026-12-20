@@ -53,7 +53,7 @@ const AH=(()=>{
   [{n:'WEITWURF',d:'Der Kopf fliegt viel weiter.',e:{r:230}},{n:'BOESER BLICK',d:'Der Kopf beisst alle in der Naehe, solange er liegt.'}],
   [{n:'LANGE NACHT',d:'Du bleibst laenger unsichtbar.',e:{la:270}},{n:'SCHATTENHUNGER',d:'Im Dunkeln heilt dich jeder Treffer.'}],
   [{n:'WILDER LAUF',d:'Der Ansturm reicht weiter.',e:{r:230}},{n:'DICKES FELL',d:'Im Ansturm nimmst du viel weniger Schaden.'}],
-  [{n:'WACHE',d:'Der Schattenthron schiesst schneller.'},{n:'HOFSTAAT',d:'Der Schattenthron bleibt laenger.',e:{la:540}}]];
+  [{n:'WACHE',d:'Der Schattenthron schiesst schneller.'},{n:'HOFSTAAT',d:'Der Thron steht laenger und kommt schneller wieder.',e:{la:540}}]];
  W.forEach((w,i)=>EV[i].forEach(v=>v.s=Object.assign({},w.s,v.e)));
  // Namen: [Angriff, Spezial]. Ultimates heissen wie in arena_ulti.js
  const NAME=[['SCHWERTBOGEN','SCHILDSTURM'],['HAMMERSCHLAG','ERDRISS'],['RUNDSCHLAG','AXTSPRUNG'],['DOPPELSTICH','SCHATTENSPRUNG'],['SPEERWURF','FROSTSPEER'],['KNOCHENBOMBE','KNECHTE RUFEN'],

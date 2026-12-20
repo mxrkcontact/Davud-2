@@ -19,7 +19,7 @@
   ['Schwingt den Kopf an der Kette in einem weiten Bogen.','Wirft den Kopf weit, auch in Buesche. Nochmal druecken: du springst hin.','Der Blick des Kopfes laesst alle Gegner vor dir zwei Sekunden erstarren.'],
   ['Der Schatten kratzt in einer langen Linie und trifft alle darauf.','Pustet die Kerze aus: 3 Sekunden unsichtbar, der Schatten trifft haerter.','Der riesige Schatten steht auf und schlaegt 6 Sekunden um sich.'],
   ['Tatze und Lanze zugleich: breit vorn, die Lanze reicht weiter.','Der Panda stuermt los und wirft Gegner um. Mauern stoppen ihn.','Ein Gebruell nach vorn: getroffene Gegner fliehen kurz vor dir.'],
-  ['Eine violette Welle laeuft nach vorn und trifft alle darin.','Ein Schattenthron bleibt stehen und schiesst. Nochmal druecken: er fliegt zu dir.','Der Thron springt und landet. Alle Gegner im Kreis muessen knien.']];
+  ['Eine violette Welle laeuft nach vorn und trifft alle darin.','Ein Schattenthron steht eine Weile und schiesst. Nochmal: er fliegt zu dir.','Der Thron springt und landet. Alle Gegner im Kreis muessen knien.']];
  // Passive, die sich auf den schweren Schlag bezogen haben
  const P={1:'Nichts bringt dich ins Taumeln, solange du gerade angreifst.',8:'Dein Angriff ist ein Blitz und trifft von weitem.',11:'Nichts bringt dich ins Taumeln, solange du gerade angreifst.',
   12:'Deine Gruben sieht der Gegner nicht.',13:'Liegt dein Kopf woanders, schlaegst du mit der Faust.',14:'Du bist klein und schwer zu treffen, hast aber wenig Leben.',
