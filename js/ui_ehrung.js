@@ -1,10 +1,10 @@
-// Fallen Thrones - Siegerehrung Variante d (UI_WAHL.ehrung==='d'): waehrend der Auszeichnungs-Karten steht nur der beste Spieler gross in 3D in seiner Siegerpose,
-// die drei anderen Karten liegen als Leiste unten (arena_ehrung.js kartenD). Haengt sich an SCHLUSS.arena (schluss.js), deshalb eine eigene Datei nach schluss.js.
+// Fallen Thrones - Siegerehrung: waehrend der Auszeichnungs-Karten steht nur der beste Spieler gross in 3D in seiner Siegerpose,
+// die drei anderen Karten liegen als Leiste unten (arena_ehrung.js karten). Haengt sich an SCHLUSS.arena (schluss.js), deshalb eine eigene Datei nach schluss.js.
 // Nur Bild. Ohne 3D steht der Beste auf dem 2D-Thron (SIEGER)
 // =====================================================================================
 {const a0=SCHLUSS.arena;let T0=-1,TV=null;
- SCHLUSS.arena=function(V){if(UI_WAHL.ehrung!=='d'||!EHRUNG.offen(V)||V.win===-2)return a0(V);if(TV!==V){TV=V;T0=tick}const t=tick-T0;
-  const L=V.P.filter(p=>p&&!p.gone&&p.team===V.win).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a)),b=L[0];if(!b)return a0(V);
+ SCHLUSS.arena=function(V){if(!EHRUNG.offen(V)||V.win===-2)return a0(V);if(TV!==V){TV=V;T0=tick}const t=tick-T0;
+  const E=(V.ehr||(V.ehr=EHRUNG.liste(V)))[0],b=E&&E.da&&E.p;if(!b)return a0(V);   // derselbe Beste wie auf der Tafel (arena_ehrung.js), im Showdown der Sieger
   const w=clamp(V.v3?(V.map3d|0)%4:V.world|0,0,3),hm=Math.max(50,B3D.hoch('s'+b.slot)),f=Math.min(2.4,132/hm),gy=190,X=W/2-96;
   const kam={d:H/2/(.2309*f),hh:33,pitch:.06,sx:X,sy:gy-33*f,x:0};
   const held={id:'s'+b.slot,ci:b.ci,evo:b.evo&&b.evo.some(v=>v>=0)?b.evo:null,x:0,z:0,y:Math.max(0,1-t/14)**2*40,a:B3D.blick(b.ci),art:'sieg',ring:arCol(b)};
