@@ -9,7 +9,7 @@ const AH=(()=>{
  const EINS=38,LEBEN=1.4,LAUF=1;    // LEBEN: Leben im Kampf = hp * LEBEN. LAUF: so schnell laeuft man waehrend einer Attacke (1 = wie immer)
  const FLUG=48,ZUND=18;             // Wurf: Bilder in der Luft, dann bis zur Explosion
  const MAUER=.66;                   // Anteil des Schadens an Mauern: sie halten so viele Treffer aus wie frueher
- const PAUSE=180,DASHV=.77,DASHT=2; // Dash: Bilder bis zum naechsten, Tempo gegenueber den Wellen, Bilder laenger
+ const PAUSE=240,DASHV=.77,DASHT=2; // Dash: Bilder bis zum naechsten (4 s, frueher 3 s), Tempo gegenueber den Wellen, Bilder laenger
  const RUHE=1.4;                    // Spezial: so viel laenger laedt es als in den Wellen
  const BILD=.74;                    // Groesse der Figuren im Bild (Wellen: .82). Getroffen wird unveraendert
  const SPR={2:30,3:12};             // Sprung der Spezialattacke: Bilder in der Luft je Held (Vorgath, Kael)
