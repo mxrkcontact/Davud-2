@@ -7,7 +7,10 @@ const SPIELART=(()=>{
  const poly=(P,f,s)=>{ctx.beginPath();P.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=f;ctx.fill();if(s){ctx.strokeStyle=s;ctx.lineWidth=1.5;ctx.stroke()}};
  const Z={
   tdm:(r,c)=>{for(const s of[-1,1]){ctx.save();ctx.rotate(s*.75);ctx.fillStyle='#e8f0f4';ctx.fillRect(-r*.12,-r,r*.24,r*1.4);ctx.fillStyle=c;ctx.fillRect(-r*.42,r*.36,r*.84,r*.2);ctx.fillRect(-r*.1,r*.5,r*.2,r*.45);ctx.restore()}},
-  ctp:(r,c)=>{poly([[-r*.9,r*.6],[-r,-r*.45],[-r*.45,r*.02],[0,-r*.85],[r*.45,r*.02],[r,-r*.45],[r*.9,r*.6]],'#ffd040','#8a5a10');for(const x of[-.5,0,.5])circ(ctx,x*r,r*.35,r*.13,c)},
+  // PRINZESSIN: Turm mit Fahne in der Spielartfarbe (die Prinzessin muss nach Hause), damit es nicht wie die Krone von KRONEN aussieht
+  ctp:(r,c)=>{const w=r*.5;poly([[-w,r*.95],[-w,-r*.25],[w,-r*.25],[w,r*.95]],'#d8c8b8','#3a2a20');poly([[-w-r*.12,-r*.25],[-w-r*.12,-r*.5],[-w+r*.18,-r*.5],[-w+r*.18,-r*.38],[-r*.12,-r*.38],[-r*.12,-r*.5],[r*.12,-r*.5],[r*.12,-r*.38],[w-r*.18,-r*.38],[w-r*.18,-r*.5],[w+r*.12,-r*.5],[w+r*.12,-r*.25]],'#efe2d2','#3a2a20');
+   ctx.fillStyle='#3a2a20';ctx.beginPath();ctx.arc(0,r*.95,r*.22,Math.PI,0);ctx.fill();ctx.fillRect(-r*.22,r*.6,r*.44,r*.35);ctx.fillStyle='#5a3a6a';ctx.fillRect(-r*.08,r*.05,r*.16,r*.24);
+   ctx.fillStyle='#5a4030';ctx.fillRect(-r*.04,-r*1.05,r*.08,r*.57);poly([[r*.04,-r*1.05],[r*.62,-r*.9],[r*.04,-r*.72]],c,'#7a2a50')},
   ffa:r=>{for(let i=0;i<6;i++){const a=i/6*6.2832-1.57;circ(ctx,Math.cos(a)*r*.72,Math.sin(a)*r*.72,r*.27,'#101820');circ(ctx,Math.cos(a)*r*.72,Math.sin(a)*r*.72,r*.21,FFAC[i])}},
   // KRONEN (intern weiter kri): dieselbe kleine Krone wie im Kampf (arena_kristalle.js krone), Mitte 0,0, halbe Hoehe r
   kri:r=>{const w=r*1.05,h=r*.95,o=Math.max(1,r*.16),b=h*.55,P=e=>[[-w-e,b+e],[-w-e,-h*.35-e],[-w*.5,h*.05-e],[0,-h-e*1.3],[w*.5,h*.05-e],[w+e,-h*.35-e],[w+e,b+e]];
