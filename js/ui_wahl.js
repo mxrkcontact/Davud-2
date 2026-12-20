@@ -2,4 +2,4 @@
 // Standard = Empfehlung. Zum Ansehen: ?ui=1b,2c setzt einzelne Punkte. Nach der Entscheidung wird der nicht gewaehlte Code entfernt und diese Datei mit ihm
 // =====================================================================================
 const UI_WAHL={startbild:'a',auftritt:'a',jubel:'a',ehrung:'a',wahl:'a'};
-(()=>{const K=['startbild','auftritt','jubel','ehrung','wahl'];try{const m=/[?&]ui=([^&]*)/.exec(location.search);if(m)m[1].split(',').forEach(s=>{const k=K[+s[0]-1];if(k&&/^[abc]$/.test(s[1]))UI_WAHL[k]=s[1]})}catch(e){}})();
+(()=>{const K=['startbild','auftritt','jubel','ehrung','wahl'];try{const m=/[?&]ui=([^&]*)/.exec(location.search);if(m)m[1].split(',').forEach(s=>{const k=K[+s[0]-1];if(k&&/^[abcd]$/.test(s[1]))UI_WAHL[k]=s[1]})}catch(e){}})();

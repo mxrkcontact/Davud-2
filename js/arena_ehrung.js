@@ -32,7 +32,7 @@ const EHRUNG=(()=>{
   if(t>0&&t<18){const u=t/18;ctx.save();for(let j=0;j<(gross?14:8);j++){const a=j/(gross?14:8)*6.283+i,r=(gross?26:18)+u*(gross?44:30);ctx.globalAlpha=(1-u)*.9;circ(ctx,x+w/2+Math.cos(a)*r,y+h/2+Math.sin(a)*r*.6,gross?2:1.4,j%2?'#ffffff':E.c)}ctx.restore()}}
  // Varianten (UI_WAHL.ehrung): a = Bester gross vorn, drei kleiner, neue Tabelle. b = wie V48 (vier gleiche Karten, alte Tabelle aus warten.js). c = vier gleiche Karten, der Beste angehoben und leuchtend, neue Tabelle
  const EW=()=>typeof UI_WAHL!=='undefined'?UI_WAHL.ehrung:'a';
- function karten(V){const v=EW();if(v==='b')return kartenB(V);const L=V.ehr||(V.ehr=liste(V)),g=6,breit=468+2*Math.min(OX,48),w=v==='c'?Math.min(132,(breit-3*g)/4):Math.min(124,(breit-3*g)/4.4),W0=v==='c'?w:w*1.4,x0=W/2-(W0+3*w+3*g)/2,unten=240;V.ehS=V.ehS||0;
+ function karten(V){const v=EW();if(v==='b')return kartenB(V);if(v==='d')return kartenD(V);const L=V.ehr||(V.ehr=liste(V)),g=6,breit=468+2*Math.min(OX,48),w=v==='c'?Math.min(132,(breit-3*g)/4):Math.min(124,(breit-3*g)/4.4),W0=v==='c'?w:w*1.4,x0=W/2-(W0+3*w+3*g)/2,unten=240;V.ehS=V.ehS||0;
   L.forEach((E,i)=>{const t=V.pt-6-i*14;if(t<=0)return;if(V.ehS<=i){V.ehS=i+1;sfx(i?'coin':'lvl')}const h=v==='c'?(i?62:66):i?58:76,x=i?x0+W0+g+(i-1)*(w+g):x0;karte(V,E,i,x,unten-h-(v==='c'&&!i?8:0),i?w:W0,h,t)});
   const u=clamp(V.pt/ZEIT_K,0,1);txt(TOUCH.on?'TIPPEN: WEITER ZUR TABELLE':'LEERTASTE: WEITER ZUR TABELLE',W/2,249,8,'#c8dce6','center');ST.balken(W/2-80,261,160,3,1-u,GOLDF)}
  // ---------------------------------------------------------- ERGEBNISTABELLE (nach den Karten). Ersetzt den Tabellenteil von arOver (warten.js) im 3 gegen 3 und Showdown.
@@ -58,6 +58,17 @@ const EHRUNG=(()=>{
    const bw=60,bx=R-6-bw,q=(p.dmg||0)/mx;ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(bx,y+15,bw,2.5);ctx.fillStyle=sieg?'#7fd4ff':'#6a8a9a';ctx.fillRect(bx,y+15,bw*q*ease(clamp((T-10-i*3)/24,0,1)),2.5);txt(fmt(p.dmg),R-6,y+3,8,'#bfe8ff','right');
    ctx.restore();y+=22});
   const u=clamp(V.pt/ARENDE,0,1);txt((NET.role==='none'?'ZURUECK INS MENUE IN ':'ZURUECK IN DIE LOBBY IN ')+Math.max(1,Math.ceil((ARENDE-V.pt)/60)),W/2,243,8,'#ffffff','center');ST.balken(W/2-110,256,220,5,1-u,GOLDF)}
+ // Variante d: der Beste steht gross in 3D (ui_ehrung.js), rechts daneben seine Tafel; die drei anderen Karten als flache Leiste unten
+ function kartenD(V){const L=V.ehr||(V.ehr=liste(V)),E=L[0];V.ehS=V.ehS||0;
+  {const t=V.pt-6;if(t>0){if(!V.ehS){V.ehS=1;sfx('lvl')}const k=zurueck(clamp(t/14,0,1)),x=W/2-6,y=70,me=E.da&&E.p.slot===mySlot();ctx.save();ctx.globalAlpha=clamp(t/8,0,1);ctx.translate((1-k)*60,0);
+   ST.marke(E.t,x,y,{c:'#2a1a00',bg:'#ffd040',g:8});if(E.da){ST.gross(CHARS[E.p.ci].short,x,y+20,20,'#fff6d8','left');ANZ.zeile(E.p.bot?'BOT':NAME.von(E.p.slot),x,y+48,170,me?'#ffe9a0':arCol(E.p),'left');
+    E.w.split('  ').forEach((l,j)=>ST.gross(l,x,y+64+j*18,12,'#ffe48a','left'))}else ANZ.zeile('NIEMAND',x,y+24,170,'#7a8a94','left');ctx.restore()}}
+  const g=6,n=L.length-1,w=Math.min(150,(468+2*Math.min(OX,48)-(n-1)*g)/n),h=40,x0=W/2-(n*w+(n-1)*g)/2,y=200;
+  L.slice(1).forEach((E,j)=>{const i=j+1,t=V.pt-22-j*8;if(t<=0)return;if(V.ehS<=i){V.ehS=i+1;sfx('coin')}const k=zurueck(clamp(t/12,0,1)),x=x0+j*(w+g);ctx.save();ctx.globalAlpha=clamp(t/6,0,1);ctx.translate(0,(1-k)*30);
+   ctx.fillStyle=ST.F.tinte;ST.rund(x-1.5,y-1.5,w+3,h+4,6);ctx.fill();ctx.fillStyle='#0c1e2e';ST.rund(x,y,w,h,5);ctx.fill();ctx.save();ST.rund(x,y,w,h,5);ctx.clip();ctx.fillStyle=E.c;ctx.fillRect(x,y,w,12);ctx.restore();
+   ANZ.zeile(E.t,x+w/2,y+2.5,w-8,'#101418');if(E.da){const F=B3D.foto(E.p.ci,'kopf');ctx.save();ST.rund(x+3,y+14,24,24,3);ctx.clip();ctx.fillStyle='rgba(20,40,60,.8)';ctx.fillRect(x+3,y+14,24,24);if(F)ctx.drawImage(F,x+1,y+12,28,28);ctx.restore();
+    ANZ.zeile(CHARS[E.p.ci].short,x+31,y+15,w-34,'#ffffff','left');ANZ.zeile(E.w.split('  ')[0],x+31,y+26,w-34,E.c,'left')}else ANZ.zeile('NIEMAND',x+w/2,y+20,w-8,'#7a8a94');ST.rahmen(x,y,w,h,5,shade(E.c,-.2));ctx.restore()});
+  const u=clamp(V.pt/ZEIT_K,0,1);txt(TOUCH.on?'TIPPEN: WEITER ZUR TABELLE':'LEERTASTE: WEITER ZUR TABELLE',W/2,249,8,'#c8dce6','center');ST.balken(W/2-80,261,160,3,1-u,GOLDF)}
  // Variante b: die Karten aus Version 48, unveraendert
  function kartenB(V){const L=V.ehr||(V.ehr=liste(V)),g=5,w=Math.min(138,(468+2*Math.min(OX,48)-3*g)/4),h=62,x0=W/2-(4*w+3*g)/2,y=180;V.ehS=V.ehS||0;
   L.forEach((E,i)=>{const t=V.pt-6-i*16;if(t<=0)return;if(V.ehS<=i){V.ehS=i+1;sfx(i?'coin':'lvl')}const k=ease(clamp(t/12,0,1)),x=x0+i*(w+g),me=E.da&&E.p.slot===mySlot(),tx=x+42+(w-44)/2,b=w-46;ctx.save();ctx.globalAlpha=k;ctx.translate(0,(1-k)*40);
