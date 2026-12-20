@@ -2,7 +2,7 @@
 // Wie die Attacken wirken und aussehen: arena_attacken.js. Zielen: arena_steuer.js. Bots: arena_bots.js. Texte und Vorfuehrung: arena_texte.js
 // =====================================================================================
 const AH=(()=>{
- // TEMPO: ein Feld sind rund 22 Punkte. Gelaufen wird mit 2,2 bis 2,8 Feldern je Sekunde, Schuesse fliegen rund 10 bis 12 Felder je Sekunde.
+ // TEMPO: ein Feld sind rund 22 Punkte. Gelaufen wird mit 2,2 bis 3 Feldern je Sekunde (in 3D 6 % mehr, arena_neu5.js), Schuesse fliegen rund 10 bis 12 Felder je Sekunde.
  // Wer laeuft, kann also einem Schuss aus der Ferne noch ausweichen, und jeder Angriff ist einzeln zu sehen.
  // 100 Prozent Schaden sind EINS Punkte auf dem Balken des Gegners (REGEL.schaden ist schon drin). Es wird seltener geschossen als frueher, dafuer zaehlt jeder Treffer mehr:
  // gerechnet, nicht gemessen: 27 Punkte je Treffer bei 153 Leben, also 5 bis 6 Treffer. Der Schaden auf Dauer ist derselbe wie vorher (EINS 25 bei 1,5 mal so schnellem Nachladen)
@@ -35,6 +35,9 @@ const AH=(()=>{
   {hp:86, v:.96,d:66, lade:96, ab:.75,a:{f:'linie',r:150,b:10,v:5.2},    s:{f:'kreis',k:20,d:0,la:180,mul:1.45},   u:{f:'kreis',k:72,d:30,la:360}},           // Nell
   {hp:165,v:.84,d:90, lade:110,ab:.65,a:{f:'faecher',r:64,w:.8,r2:100},  s:{f:'linie',r:180,b:20,d:100,v:4.4},     u:{f:'faecher',r:150,w:.7,d:40,fl:90}},    // Tova
   {hp:160,v:.78,d:94, lade:120,ab:.6, a:{f:'linie',r:115,b:22,v:3.6},    s:{f:'kreis',k:120,d:34,la:360},          u:{f:'sprung',r:150,k:90,d:60,st:50}}];   // Eskaron
+ // SCHNELLER: alle Helden laufen um denselben Faktor schneller als die v oben (Wunsch nach etwas mehr Tempo). Gleicher Faktor fuer alle, damit die Verhaeltnisse bleiben.
+ // Geschosse, Dash und Spezial-Spruenge bleiben gleich schnell. Auf 3 Stellen gerundet, damit das Verhaeltnis zwischen den Helden genau bleibt
+ const SCHNELL=1.04;W.forEach(w=>w.v=Math.round(w.v*SCHNELL*1000)/1000);
  // ENTWICKLUNG (vor dem Kampf gewaehlt, p.evo[0] = 0 oder 1): veraendert die Spezialattacke. e = andere Masse, n/d = Karte in der Heldenwahl. Das Aussehen kommt weiter aus EVO
  const EV=[
   [{n:'STURMBRECHER',d:'Der Sturm reicht weiter und wirft Gegner weg.',e:{r:215}},{n:'BOLLWERK',d:'Nach dem Sturm schuetzt dich kurz ein Schild.'}],
@@ -63,4 +66,4 @@ const AH=(()=>{
  // Form einer Aktion (light, special, ulti, dash) fuer genau diesen Helden, die gewaehlte Entwicklung eingerechnet
  const evo=(p,i)=>!!(p.evo&&p.evo[0]===i);
  const form=(p,k)=>k==='dash'?p.ci===10?DASHZ:DASH:k==='special'&&p.evo&&EV[p.ci][p.evo[0]]?EV[p.ci][p.evo[0]].s:W[p.ci][KURZ[k]];
- return{EINS,LEBEN,LAUF,FLUG,ZUND,MAUER,PAUSE,DASHV,DASHT,RUHE,BILD,SPR,W,EV,NAME,form,evo,reich:(p,k)=>{const F=form(p,k);return F.r||F.k},lade:p=>W[p.ci].lade,fern:ci=>W[ci].a.f!=='faecher'||W[ci].a.r>80,bogen:F=>F.f==='wurf'||F.f==='sprung'}})();
+ return{EINS,LEBEN,LAUF,SCHNELL,FLUG,ZUND,MAUER,PAUSE,DASHV,DASHT,RUHE,BILD,SPR,W,EV,NAME,form,evo,reich:(p,k)=>{const F=form(p,k);return F.r||F.k},lade:p=>W[p.ci].lade,fern:ci=>W[ci].a.f!=='faecher'||W[ci].a.r>80,bogen:F=>F.f==='wurf'||F.f==='sprung'}})();
