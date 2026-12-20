@@ -2,7 +2,7 @@
 // Haengt sich von aussen ein und fasst figuren.js / outfits.js / kern.js nicht an.
 // Vergleich: Taste F2 schaltet im Spiel um. Mit ?hd=0 in der Adresse laedt der alte Look komplett.
 const HD=(()=>{const off=new URLSearchParams(location.search).get('hd')==='0',coarse=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
- return{on:!off,L:off?1:coarse?2:3,cap:coarse?3:4,max:coarse?22:44,sx:1,sy:1,n:0,light:null,inst:false}})();
+ return{on:!off,L:off?1:coarse?2:3,cap:coarse?2:4,max:coarse?22:44,sx:1,sy:1,n:0,light:null,inst:false}})();
 // Lichtstimmung je Welt: Kantenlicht, Lichtfarbe, Schattenfarbe (Atlantis, Aschenreich, Eiskrone, Totenwald)
 const HDLIGHT=[{rim:'#b4f0ff',hi:'255,250,230',lo:'3,22,52'},{rim:'#ffb870',hi:'255,224,176',lo:'46,8,4'},
  {rim:'#e6f8ff',hi:'240,250,255',lo:'14,30,70'},{rim:'#c4ff9a',hi:'232,255,214',lo:'8,24,20'}];
@@ -20,7 +20,7 @@ function hdFit(){const sc=Math.min(innerWidth/CW,innerHeight/270),s=HD.on?clamp(
 // werden die Figuren-Puffer eine Stufe groeber gezeichnet (HD.qs 1 -> .75 -> .5). Hoch geht es erst wieder nach einem Neuladen.
 HD.qs=1;let hdPT=0,hdPA=0,hdPN=0,hdPS=0;
 function hdPace(){const t=performance.now(),d=t-hdPT;hdPT=t;if(d<=0||d>250||document.hidden){hdPA=hdPN=0;return}hdPA+=d;hdPN++;
- if(hdPN>=90){const avg=hdPA/hdPN;hdPA=hdPN=0;if(avg>23){if(++hdPS>=2&&HD.qs>.5){HD.qs=Math.max(.5,HD.qs-.25);hdPS=0;if(HD.cap>2)HD.cap=2}}else hdPS=0}}   // am Handy wird dann auch die 2D-Flaeche kleiner (cap 3 -> 2)
+ if(hdPN>=90){const avg=hdPA/hdPN;hdPA=hdPN=0;if(avg>23){if(++hdPS>=2&&HD.qs>.5){HD.qs=Math.max(.5,HD.qs-.25);hdPS=0;if(HD.cap>2)HD.cap=2}}else hdPS=0}}   // Figuren-Puffer groeber; am Handy ist die 2D-Flaeche schon ab Start klein (cap 2), am Computer wird sie dann kleiner (4 -> 2)
 function hdFrame(){hdPace();
  if(!HD.inst){HD.inst=true;hdInstall()}
  hdFit();HD.n=0;HD.light=HDLIGHT[(scene==='waves'||scene==='arena'||scene==='stats')&&Wv?Wv.world||0:scene==='fight'&&G?G.wd||0:uiWelt()];

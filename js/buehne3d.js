@@ -12,7 +12,7 @@ const B3D=(()=>{
   {h:['#12060c','#541710','#ff8436'],b:['#5c3a30','#4f3129'],s:['#776a6e','#4a3d42','#241b1f'],z:'#cf7a3c',g:'#ff6a18',n:'#6a2214'},
   {h:['#1a4a88','#62a6dc','#dff4ff'],b:['#d3e8f5','#c2dcee'],s:['#d4eaf7','#93bfde','#4c80aa'],z:'#f6fcff',g:'#8ff0ff',n:'#8cc0e2'},
   {h:['#08201f','#28583c','#d2e284'],b:['#5d7d3b','#516f34'],s:['#8f7d5e','#5f4e37','#33291b'],z:'#a2c24e',g:'#baff60',n:'#3f6a42'}];
- let T=null,L=null,grp=null,gw=-1,gS=null,fertig=false,an=false,frisch=false,versteckt=[],alt=null,cam=null,FB=null,letzte=-9,U=null,puppe=null,pW=0,kegel=null,fehler=0;
+ let T=null,L=null,grp=null,gw=-1,gS=null,fertig=false,an=false,frisch=false,versteckt=[],alt=null,cam=null,FB=null,letzte=-9,U=null,puppe=null,pW=0,kegel=null,fehler=0,handy=false,prA=0,prS=0,tT=0,tB=0;
  const K={d:240,hh:30,pitch:.1,yaw:0,sx:240,sy:150,x:0,z:0};let kNeu=true;
 
  // ---------------------------------------------------------- BAUKASTEN
@@ -101,12 +101,18 @@ const B3D=(()=>{
  // ---------------------------------------------------------- AN UND AUS
  function rein(){const S=L.scene,s=L.sun,c=s.shadow&&s.shadow.camera;alt={bg:S.background,fog:S.fog&&[S.fog.color.clone(),S.fog.near,S.fog.far],c:c&&[c.left,c.right,c.top,c.bottom,c.near,c.far]};gS=S;
   if(A3D.on)H3D.release();versteckt=S.children.filter(o=>o.visible&&!o.isLight&&o!==grp&&o!==s.target);for(const o of versteckt)o.visible=false;
-  if(c){if(A3D.schattenVoll)A3D.schattenVoll();c.left=-190;c.right=190;c.top=230;c.bottom=-130;c.near=10;c.far=900;c.updateProjectionMatrix()}an=true;frisch=true;kNeu=true;A.da=0}
+  handy=K3D.handy();   // Am Handy reicht im Menue die halbe Schattenkarte (1024), der Kampf regelt seine Karte danach selbst wieder (schatten in arena3d.js)
+  if(c){if(handy&&s.castShadow){const m=s.shadow;if(m.mapSize.x!==1024||m.mapSize.y!==1024){m.mapSize.set(1024,1024);if(m.map){m.map.dispose();m.map=null}}}else if(A3D.schattenVoll)A3D.schattenVoll();c.left=-190;c.right=190;c.top=230;c.bottom=-130;c.near=10;c.far=900;c.updateProjectionMatrix()}an=true;frisch=true;kNeu=true;A.da=0}
  // Alles zurueck an den Kampf. Laeuft auch, wenn der Renderer inzwischen weg ist
  function aus(){if(!an)return;an=A.an=false;A.da=0;const n=A3D.leihe&&A3D.leihe(true),S=gS;HM.clear();FO.n=0;
   try{H3D.release()}catch(e){}wegGrp();for(const o of versteckt)o.visible=true;versteckt=[];
   if(S&&alt&&L){S.background=alt.bg;if(S.fog&&alt.fog){S.fog.color.copy(alt.fog[0]);S.fog.near=alt.fog[1];S.fog.far=alt.fog[2]}const c=L.sun.shadow&&L.sun.shadow.camera;if(c&&alt.c){[c.left,c.right,c.top,c.bottom,c.near,c.far]=alt.c;c.updateProjectionMatrix()}L.R.renderLists.dispose()}
+  if(L&&prA&&prA!==prS&&L.R.getPixelRatio()===prS)L.R.setPixelRatio(prA);prA=prS=0;
   if(!A3D.on&&L&&L.gl){L.gl.style.display='none';cv.style.zIndex=''}L=null;gS=null}
+ // Takt fuer 60 neue 3D-Bilder je Sekunde: Zeit seit dem letzten Aufruf sammeln, ab rund 14 ms ist ein neues Bild faellig
+ function takt(){const t=performance.now(),d=Math.min(40,Math.max(0,t-tT));tT=t;tB=Math.min(34,tB+d);if(tB<14.2)return false;tB=Math.max(0,tB-16.67);return true}
+ // Pixeldichte der Menues am Handy 1,5 statt 2 (rund 45 % weniger Pixel). Den Wert des Kampfs (layout in arena3d.js) merken und beim Verlassen zurueckgeben
+ function prMenue(R){if(!handy)return;const p=R.getPixelRatio();if(p===prS)return;prA=p;prS=Math.min(1.5,p);if(prS!==p)R.setPixelRatio(prS)}
  A.ende=()=>{if(an&&letzte!==bild)aus();else if(!an&&grp&&tick-vT>900){wegGrp();gS=L=null}bild++};let bild=0,vT=0;
  // Welt im Voraus bauen, waehrend noch gekaempft wird, damit das Schlussbild sofort steht. true = fertig
  A.vor=w=>{if(!dreiD()||fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style||A3D.state()!==2)return false;vT=tick;if(an)return gw!==w||fertig;try{const l=A3D.leihe(true);if(!l)return false;if(grp&&gw===w&&gS===l.scene)return fertig;wegGrp();L=l;T=l.T;gS=l.scene;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);welt(w);grp.visible=false;return false}catch(e){fehler++;console.error('Buehne vorab',e);return false}};
@@ -164,10 +170,11 @@ const B3D=(()=>{
  A.zeige=o=>{if(!dreiD()||fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style)return false;
   try{if(A3D.state()===0){if(tick>20)A3D.preload();return false}const l=A3D.leihe(!!o.sieg);if(!l){if(an)aus();if(A3D.state()===2&&!A3D.on)A3D.vorab();return false}
    if(an&&(l.scene!==gS||l.q!==L.q)){aus()}L=l;T=l.T;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);
-   letzte=bild;
-   // Am Handy: das 3D-Bild der Menues nur jedes zweite Mal neu, dazwischen bleibt das letzte stehen (spart die Haelfte, die Kamera gleitet ohnehin langsam)
-   if(an&&TOUCH.on&&A.da===1&&gw===clamp(o.welt|0,0,3)&&fertig&&(bild&1))return true;
-   if(!an){if(grp&&gS!==l.scene)wegGrp();rein();if(grp)grp.visible=true}const w=clamp(o.welt|0,0,3),S=L.scene,R=L.R;
+   letzte=bild;if(an)prMenue(L.R);
+   // Am Handy hoechstens rund 60 neue 3D-Bilder je Sekunde: bei 60 Hz (Safari am iPhone) jedes Bild, bei 90 oder 120 Hz nur so viele, dass es 60 bleiben (spart Waerme).
+   // Dazwischen bleibt das letzte 3D-Bild stehen, die 2D-Ebene darueber wird trotzdem jedes Bild gemalt
+   const neu=takt();if(an&&TOUCH.on&&A.da===1&&gw===clamp(o.welt|0,0,3)&&fertig&&!neu)return true;
+   if(!an){if(grp&&gS!==l.scene)wegGrp();rein();prMenue(L.R);if(grp)grp.visible=true}const w=clamp(o.welt|0,0,3),S=L.scene,R=L.R;
    if(gw!==w){wegGrp();welt(w);A.da=0}if(!fertig){S.fog.near=600;return false}
    // Kamera: weich zum Ziel
    const k=o.kam||{},Q=Object.assign({d:250,hh:34,pitch:.1,yaw:0,sx:240,sy:150,x:0,z:0},k),tF=tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1),e=kNeu||o.schnell?1:1-Math.pow(1-.13,clamp(tF-(K.tk??tF),0,5));K.tk=tF;kNeu=false;for(const i in Q)K[i]+=(Q[i]-K[i])*e;   // tF = Zeit wie bei den Figuren, mit Bruchteil: Kamera gleitet ohne Stufen
