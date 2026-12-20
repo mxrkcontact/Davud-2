@@ -22,8 +22,16 @@ const NEU5=(()=>{
  const ruhe=(p,f)=>{if(p&&p.cdm)p.cd=Math.max(p.cd||0,Math.round(p.cdm*f))};   // Spezial: nach dem zweiten Druck oder dem Ende wieder laden
 
  // ======================================================== 12 GRETJE: Erdklumpen, Grube, Erdwall
- A[12]=(p,F,w)=>{const o1={mul:konter(p),kb:1.2};for(const i of[-1,0,1])schuss(p,'erde',p.aim+i*F.sp,F.r,F.v,F.b,w.d/3,{o1});ev({k:'sfx',s:'bogen',x:r1(p.x),y:r1(p.y)})};
- UPD.a_erde=(q,o)=>{flieg(q,o,'#b08a5a')};
+ // Angriff: ein Schlammklumpen (Weite a.r, Schaden einer ganzen Ladung). Wer getroffen ist, laeuft KLUMPEN.la Bilder mit KLUMPEN.f Tempo.
+ // Diese zwei Zahlen stehen hier, weil W[12] (arena_helden.js) einem anderen Chat gehoerte; beim Zusammenfuehren nach W[12].a umziehen
+ const KLUMPEN={la:40,f:.75};
+ A[12]=(p,F,w)=>{schuss(p,'klumpen',p.aim,F.r,F.v,F.b+2,w.d,{o1:{mul:konter(p),kb:1.4},nach:(m,n)=>{if(!n||!m.isHero||m.down)return;m.schlamm=KLUMPEN.la;
+   const a=eigen2(m);if(a)a.age=0;else stelle(p,'schlamm',m.x,m.y,12,{col:m.slot,la:KLUMPEN.la})}});ev({k:'sfx',s:'bogen',x:r1(p.x),y:r1(p.y)})};
+ const eigen2=m=>Wv.proj.find(q=>q.t==='a_schlamm'&&q.col===m.slot&&!q.dead);
+ UPD.a_erde=(q,o)=>{flieg(q,o,'#b08a5a')};   // alter Erdklumpen (falls noch einer fliegt)
+ UPD.a_klumpen=(q,o)=>{flieg(q,o,'#8a6034')};
+ // Schlamm an den Fuessen des Getroffenen: zeigt allen (auch Gaesten), dass er gebremst ist. col = Platz des Getroffenen
+ UPD.a_schlamm=(q,o,k)=>{const m=Wv.P[q.col];if(!m||m.down||m.gone||k>q.la){q.dead=true;if(m)m.schlamm=0;return}q.x=m.x;q.y=m.y};
  S[12]=(p,F)=>{const z=punkt(p),L=Wv.proj.filter(q=>q.t==='a_grube'&&q.o===p.slot&&!q.dead);while(L.length>=(evo(p,1)?2:1))L.shift().dead=true;
   stelle(p,'grube',z.x,z.y,F.k,{d:F.d,la:F.la,fe:F.fest});ev({k:'dust',x:r1(z.x),y:r1(z.y),d:1});ev({k:'sfx',s:'heavy',x:r1(z.x),y:r1(z.y)})};
  // col 0 liegt versteckt, col 1 zugeschnappt (age zaehlt dann neu)
@@ -123,14 +131,14 @@ const NEU5=(()=>{
  AU.U[16]={n:'KNIET NIEDER',R:160,f:ultiE};
 
  // ======================================================== ZUSTAENDE: Flucht, Nells Riese, Eskaron ohne Thron schneller
- function zwang(p,inp){if(p.dunkel>0)p.dunkel--;if(p.riese>0)p.riese--;
+ function zwang(p,inp){if(p.dunkel>0)p.dunkel--;if(p.riese>0)p.riese--;if(p.schlamm>0)p.schlamm--;
   if(p.angst>0){p.angst--;if(p.down)p.angst=0;else{const a=Math.atan2(p.y-p.angY,p.x-p.angX);if(!p.bot)bufW(p,inp);if(p.buf)p.buf=null;if(p.angst%14===0)ev({k:'num',x:r1(p.x),y:r1(p.y-58),v:'!',c:'#ffd890'});return{ax:Math.cos(a),ay:Math.sin(a)}}}
   return inp}
- const tempo=p=>(p.riese>0?.6:fuss(p)?1.3:1)*(Wv.v3&&Wv.am!=='ffa'?1.06:1);   // im 3 gegen 3 in 3D laufen alle Helden 6 % schneller
+ const tempo=p=>(p.riese>0?.6:fuss(p)?1.3:1)*(p.schlamm>0?KLUMPEN.f:1)*(Wv.v3&&Wv.am!=='ffa'?1.06:1);   // im 3 gegen 3 in 3D laufen alle Helden 6 % schneller
  function lauf(p,inp,f){if(!an()||p.down||p.gone)return f(p,inp);const q=tempo(p),st=p.st;if(q===1)return f(p,zwang(p,inp));const a=st.spd,b=st.spd=a*q;try{return f(p,zwang(p,inp))}finally{st.spd=st.spd===b?a:st.spd/q}}
  const h0=H3.hero;H3.hero=function(p,inp){return lauf(p,inp,h0)};
  const w0=updWP;updWP=function(p,inp){if(an()&&Wv.v3)return w0(p,inp);return lauf(p,inp,w0)};
- const k0=arKO;arKO=function(v,k){if(v){v.angst=v.riese=v.dunkel=v.pw=0}k0(v,k)};
+ const k0=arKO;arKO=function(v,k){if(v){v.angst=v.riese=v.dunkel=v.pw=v.schlamm=0}k0(v,k)};
 
  // ======================================================== MALACHARS KNECHTE: in der Arena haben sie Leben (weniger als ein Held), Gegner koennen sie treffen und toeten
  Object.assign(MT,{knecht:{n:'Knecht',r:8,h:30,k:'knecht'}});
@@ -142,6 +150,10 @@ const NEU5=(()=>{
  // ======================================================== ZEICHNEN (2D-Bild, in 3D als Tafel)
  const ERDE=['#7a5434','#a8804e','#5a3a20'];
  const klumpen=(c,r)=>{circ(c,0,0,r+1.4,OUT);circ(c,0,0,r,ERDE[0]);circ(c,-r*.3,-r*.3,r*.42,ERDE[1])};
+ BILD.a_klumpen={B:0,H:[18,18,34,8],h:q=>{oval(q.x,q.y,5,'#000',null,.25);const y=q.y-16+Math.sin(q.age*.5)*1.2;circ(ctx,q.x,y,7.4,OUT);circ(ctx,q.x,y,6,'#6a4628');circ(ctx,q.x-2,y-2,2.6,'#9a7048');
+  for(let i=1;i<=3;i++){const u=(q.age*.12+i/3)%1;ctx.save();ctx.globalAlpha=1-u;circ(ctx,q.x-q.vx*i*2.2,y+3+u*12,2.2-u,'#5a3a20');ctx.restore()}}};
+ BILD.a_schlamm={B:16,H:[14,14,20,4],b:(q,k)=>{const f=clamp(Math.min(k/5,(q.la-k)/8),0,1);oval(q.x,q.y+1,15,'#4a3018','#8a6034',.6*f,1.5)},
+  h:(q,k)=>{const f=clamp((q.la-k)/8,0,1);for(let i=0;i<3;i++){const u=(k*.06+i/3)%1;ctx.save();ctx.globalAlpha=(1-u)*f;circ(ctx,q.x+(i-1)*7,q.y-6-u*8,2,'#6a4628');ctx.restore()}}};
  BILD.a_erde={B:0,H:[16,16,30,6],h:q=>{oval(q.x,q.y,4,'#000',null,.25);drehe(q,16,c=>{klumpen(c,4.4);c.fillStyle='rgba(168,128,78,.5)';c.fillRect(-12,-1,8,2)})}};
  BILD.a_grube={B:q=>q.r+4,H:0,b:(q,k)=>{if(q.col===1){const f=clamp((50-k)/14,0,1);oval(q.x,q.y,q.r,'#140a04','#a8804e',.85*f,2.5);for(let i=0;i<7;i++){const a=i/7*TAU;circ(ctx,q.x+Math.cos(a)*q.r,q.y+Math.sin(a)*q.r*.55,3,ERDE[i%3])}return}
    if(k<20){oval(q.x,q.y,q.r*(k/20),'#5a3a20',null,.5);return}if(feind(q))return;oval(q.x,q.y,q.r,null,'#e8c080',.55+.15*Math.sin(tick*.15),1.4);oval(q.x,q.y,q.r*.6,'#3a2414',null,.25)}};

@@ -15,7 +15,7 @@
   ['Wirft eine Samenbombe ueber Mauern. Sie explodiert nach kurzer Zeit.','Wurzeln brechen an der gewaehlten Stelle aus und halten Gegner fest.','Ein grosses Wurzelfeld haelt alle darin fest und verletzt sie.'],
   ['Die Sichel fliegt hin und zurueck und kann zweimal treffen.','Ein Wirbelsturm schiebt Gegner vor sich her und von dir weg.','Drei Sturmsicheln fliegen los und schleudern Gegner weit weg.'],
   ['Ein kraeftiger Schlag mit der Axt nach vorn.','Stuermt geradeaus. Getroffene taumeln, Mauern stoppen dich.','Drei Bebenwellen treffen alle rundum. Jede reicht weiter als die davor.'],
-  ['Wirft drei Erdklumpen im Faecher. Nah treffen alle drei.','Legt eine Grube, die Gegner nicht sehen. Wer hineinfaellt, steckt fest.','Ein Erdwall waechst vor dir. Gegner und ihre Schuesse kommen nicht durch.'],
+  ['Wirft einen Schlammklumpen. Wer getroffen ist, laeuft kurz langsamer.','Legt eine Grube, die Gegner nicht sehen. Wer hineinfaellt, steckt fest.','Ein Erdwall waechst vor dir. Gegner und ihre Schuesse kommen nicht durch.'],
   ['Schwingt den Kopf an der Kette in einem weiten Bogen.','Wirft den Kopf weit, auch in Buesche. Nochmal druecken: du springst hin.','Der Blick des Kopfes laesst alle Gegner vor dir zwei Sekunden erstarren.'],
   ['Der Schatten kratzt in einer langen Linie und trifft alle darauf.','Pustet die Kerze aus: 3 Sekunden unsichtbar, der Schatten trifft haerter.','Der riesige Schatten steht auf und schlaegt 6 Sekunden um sich.'],
   ['Tatze breit vorn, dazu sticht die lange Lanze weit nach vorn.','Der Panda stuermt los und wirft den ersten Getroffenen zur Seite.','Ein Gebruell nach vorn: getroffene Gegner fliehen kurz vor dir.'],
