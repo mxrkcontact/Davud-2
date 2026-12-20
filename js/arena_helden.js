@@ -21,7 +21,7 @@ const AH=(()=>{
   {hp:150,v:.86,d:92, lade:102,ab:.6, a:{f:'faecher',r:50,w:Math.PI},  s:{f:'sprung',r:120,k:50,d:60,w:22},      u:{f:'kreis',k:58}},                  // Vorgath
   {hp:95, v:1.04,d:80,lade:66, ab:.6, a:{f:'faecher',r:44,w:.6},       s:{f:'sprung',r:150,k:34,d:130},          u:{f:'linie',r:170,b:14}},            // Kael
   {hp:78, v:.9, d:62, lade:135,ab:.85,a:{f:'linie',r:225,b:6,nah:.55,v:4.7}, s:{f:'linie',r:215,b:8,d:90,v:4.6}, u:{f:'linie',r:300,b:14,n:3,sp:.4}},  // Ulric
-  {hp:82, v:.88,d:55, lade:135,ab:.8, a:{f:'wurf',r:185,k:32},         s:{f:'wurf',r:90,k:20,d:0},               u:{f:'wurf',r:220,k:46}},             // Malachar
+  {hp:82, v:.88,d:72, lade:115,ab:.8, a:{f:'wurf',r:185,k:32},         s:{f:'wurf',r:90,k:20,d:0},               u:{f:'wurf',r:220,k:46}},             // Malachar
   {hp:95, v:.97,d:85, lade:96, ab:.5, a:{f:'faecher',r:110,w:.46,v:4.2}, s:{f:'linie',r:140,b:18,d:24,v:3.9},    u:{f:'linie',r:225,b:34}},            // Lyra
   {hp:90, v:.92,d:66, lade:102,ab:.8, a:{f:'linie',r:175,b:6,n:3,sp:.15,v:3.9},s:{f:'wurf',r:165,k:46,d:90},     u:{f:'wurf',r:220,k:62}},             // Seraphine
   {hp:88, v:.9, d:58, lade:96, ab:.8, a:{f:'linie',r:190,b:6,v:4.3},   s:{f:'linie',r:200,b:10,d:110,v:3.6},     u:{f:'wurf',r:210,k:88}},             // Voltar
