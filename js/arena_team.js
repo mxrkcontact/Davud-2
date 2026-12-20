@@ -5,17 +5,12 @@ const AT=(()=>{
  // ---------------------------------------------------------- LEVEL: im 3 gegen 3 kaum rohe Staerke (Wellen: +3% Schaden, +4% Leben, 20% Heilung je Level).
  // Der Lohn fuer Level sind Entwicklungen, Spezial 2 und die Faehigkeiten
  const LV={dmg:.006,hp:.008,heil:.06};
- // Ausgleich nur fuers 3 gegen 3, Platz wie in CHARS: [Schaden, Leben, Zusatzfaktor in 3D]. Gemessen mit Bots im Modus Kristalle (300 Kaempfe in 2D, 240 in 3D), Ziel 40 bis 60 % Siege
- const HB=[
-  [.91,.91]/*Morvak*/, [.815,.815,1.02]/*Brakk*/, [.97,.97]/*Vorgath*/, [1.11,1.11,.97]/*Kael*/,
-  [1.06,1.06,1.06]/*Ulric*/, [.8,.8,1.175]/*Malachar*/, [1.28,1.28]/*Lyra*/, [1.02,1.02,1.03]/*Seraphine*/,
-  [1.02,1.02,1.09]/*Voltar*/, [1.11,1.11,1.03]/*Sylva*/, [1.28,1.28,1.01]/*Zephira*/, [.8,.8]/*Ogruk*/,
-  [1,1]/*Gretje*/, [1,1]/*Rimor*/, [1,1]/*Nell*/, [1,1]/*Tova*/, [1,1]/*Eskaron*/];
- const z3=ci=>Wv&&Wv.v3&&HB[ci][2]||1;
+ // Ausgleich je Held: hpf (Leben) und dmf (Schaden) setzt arena_attacken.js aus AH (arena_helden.js). Die alte Tabelle HB mit gemessenen Faktoren ist entfernt,
+ // sie wirkte seit dem Umbau auf AH nicht mehr. Balancewerte des 3 gegen 3 nur in arena_helden.js aendern
  const r0=recalcHP;recalcHP=function(p){if(!Wv||!Wv.arena)return r0(p);const n=Math.round(p.base*p.st.hp*(1+LV.hp*(p.lvl-1))*AT.kw(p));p.hp+=n-p.maxhp;p.maxhp=n};
  const l0=levelUp;levelUp=function(p){if(!Wv||!Wv.arena)return l0(p);const h=p.hp/p.maxhp;l0(p);if(!p.down)p.hp=Math.min(p.maxhp,p.maxhp*(h+LV.heil))};
  const KWMAX=10;   // SHOWDOWN: hoechstens 10 Upgrades (Level 11) zaehlen, also hoechstens doppelt so stark wie am Anfang
- return{LV,HB,KWMAX,kw:p=>1+.1*Math.min(KWMAX,p.kw|0),hpf:ci=>HB[ci][1]*z3(ci),dmf:ci=>HB[ci][0]*z3(ci)}})();
+ return{LV,KWMAX,kw:p=>1+.1*Math.min(KWMAX,p.kw|0),hpf:()=>1,dmf:()=>1}})();
 // Schadens-Faktor eines Helden im 3 gegen 3: Level und Ausgleich
 // p.kw = aufgesammelte Upgrades im SHOWDOWN: je 10 Prozent mehr Schaden und mehr Leben, hoechstens AT.KWMAX (10)
 const arKraft=p=>(1+AT.LV.dmg*((p.lvl||1)-1))*AT.kw(p)*(p.ci!=null?AT.dmf(p.ci):1);
