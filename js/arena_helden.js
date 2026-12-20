@@ -30,7 +30,7 @@ const AH=(()=>{
   {hp:160,v:.83,d:92, lade:112,ab:.7, a:{f:'faecher',r:55,w:.85},      s:{f:'linie',r:175,b:18,d:110,v:4},       u:{f:'kreis',k:116}},                 // Ogruk
   // Die neuen fuenf (Startwerte, nicht gemessen). Eigene Felder: a.d2 Schaden der Faust (Rimor ohne Kopf), s.la Bilder (Grube liegt, Kopf liegt, Thron steht, unsichtbar),
   // s.fest Bilder festgehalten, s.mul staerkere Angriffe im Dunkeln (Nell), u.d Schaden, u.la Bilder (Wall, Riese), u.st Bilder erstarrt, u.fl Bilder auf der Flucht
-  {hp:100,v:.9, d:60, lade:108,ab:.75,a:{f:'linie',r:160,b:7,n:3,sp:.22,v:4},  s:{f:'wurf',r:150,k:24,d:55,la:480,fest:60}, u:{f:'linie',r:130,b:66,d:30,la:480}},   // Gretje
+  {hp:100,v:.9, d:60, lade:108,ab:.75,a:{f:'linie',r:160,b:7,v:4,bla:40,brems:.75},s:{f:'wurf',r:150,k:24,d:55,la:480,fest:60}, u:{f:'linie',r:130,b:66,d:30,la:480}},   // Gretje: a.bla Bilder gebremst nach Klumpen-Treffer, a.brems Tempo dabei
   {hp:122,v:.86,d:82, lade:102,ab:.55,a:{f:'faecher',r:72,w:1.1,d2:56},   s:{f:'wurf',r:170,k:30,d:70,la:300},      u:{f:'faecher',r:170,w:.55,d:40,st:50}},  // Rimor
   {hp:86, v:.96,d:66, lade:96, ab:.75,a:{f:'linie',r:150,b:10,v:5.2},    s:{f:'kreis',k:20,d:0,la:180,mul:1.45},   u:{f:'kreis',k:72,d:30,la:360}},           // Nell
   {hp:165,v:.84,d:90, lade:100,ab:.65,a:{f:'faecher',r:64,w:.8,r2:125,r3:150,la:.4,la3:.5}, s:{f:'linie',r:180,b:20,d:75,v:4.4,wd:15,wk:10,wu:16,pw:120}, u:{f:'faecher',r:150,w:.7,d:40,fl:90}},   // Tova: a.r2/r3 Lanze (LANGE LANZE), a.la/la3 Anteil der Lanze am Schaden; s.wd/wk/wu Seitwurf am Ende des Ansturms (Schaden, Wucht, Bilder betaeubt), s.pw Bilder PANDAWUT
@@ -61,7 +61,7 @@ const AH=(()=>{
  // Namen: [Angriff, Spezial]. Ultimates heissen wie in arena_ulti.js
  const NAME=[['SCHWERTBOGEN','SCHILDSTURM'],['HAMMERSCHLAG','ERDRISS'],['RUNDSCHLAG','AXTSPRUNG'],['DOPPELSTICH','SCHATTENSPRUNG'],['SPEERWURF','FROSTSPEER'],['KNOCHENBOMBE','KNECHTE RUFEN'],
   ['BLUTSPLITTER','BLUTWIRBEL'],['LICHTFEDERN','LICHTSIEGEL'],['BLITZSCHUSS','KUGELBLITZ'],['SAMENBOMBE','WURZELKREIS'],['WINDSICHEL','WIRBELSTURM'],['AXTSCHLAG','STIERANSTURM'],
-  ['ERDKLUMPEN','GRUBE'],['KOPFSCHWUNG','KOPF WERFEN'],['KRALLE','LICHT AUS'],['TATZE UND LANZE','ANSTURM'],['KOENIGSWORT','SCHATTENTHRON']];
+  ['SCHLAMMKLUMPEN','GRUBE'],['KOPFSCHWUNG','KOPF WERFEN'],['KRALLE','LICHT AUS'],['TATZE UND LANZE','ANSTURM'],['KOENIGSWORT','SCHATTENTHRON']];
  const KURZ={light:'a',special:'s',ulti:'u',ult:'u'},DASH={f:'linie',r:52,b:9},DASHZ={f:'linie',r:68,b:9};
  // Form einer Aktion (light, special, ulti, dash) fuer genau diesen Helden, die gewaehlte Entwicklung eingerechnet
  const evo=(p,i)=>!!(p.evo&&p.evo[0]===i);

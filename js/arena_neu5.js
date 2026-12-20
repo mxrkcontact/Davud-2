@@ -24,7 +24,7 @@ const NEU5=(()=>{
  // ======================================================== 12 GRETJE: Erdklumpen, Grube, Erdwall
  // Angriff: ein Schlammklumpen (Weite a.r, Schaden einer ganzen Ladung). Wer getroffen ist, laeuft KLUMPEN.la Bilder mit KLUMPEN.f Tempo.
  // Diese zwei Zahlen stehen hier, weil W[12] (arena_helden.js) einem anderen Chat gehoerte; beim Zusammenfuehren nach W[12].a umziehen
- const KLUMPEN={la:40,f:.75};
+ const KLUMPEN={get la(){return W5(12).a.bla},get f(){return W5(12).a.brems}};   // Zahlen stehen in arena_helden.js (W[12].a)
  A[12]=(p,F,w)=>{schuss(p,'klumpen',p.aim,F.r,F.v,F.b+2,w.d,{o1:{mul:konter(p),kb:1.4},nach:(m,n)=>{if(!n||!m.isHero||m.down)return;m.schlamm=KLUMPEN.la;
    const a=eigen2(m);if(a)a.age=0;else stelle(p,'schlamm',m.x,m.y,12,{col:m.slot,la:KLUMPEN.la})}});ev({k:'sfx',s:'bogen',x:r1(p.x),y:r1(p.y)})};
  const eigen2=m=>Wv.proj.find(q=>q.t==='a_schlamm'&&q.col===m.slot&&!q.dead);
