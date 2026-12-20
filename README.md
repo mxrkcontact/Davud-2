@@ -7,7 +7,7 @@ Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht 
 **Spielen:** https://mxrkcontact.github.io/Davud-2/
 
 ## Startbild
-Links wählst du den Modus: **Wellen**, **3 gegen 3** oder **Duell**. Held und Hintergrund passen sich sofort an: Wellen und Duell sind 2D, das 3 gegen 3 ist 3D (unter MEHR auch 2D). Rechts stehen die Einstellungen des Modus, **SPIELEN** startet direkt, **HELD WECHSELN** öffnet die Heldenwahl. **ONLINE** nimmt den gewählten Modus in die Party mit.
+Links wählst du den Modus: **3 gegen 3** als große Hauptkachel, darunter **Wellen** und **Duell**. Held und Hintergrund passen sich sofort an: Wellen und Duell sind 2D, das 3 gegen 3 ist 3D (unter MEHR auch 2D). Rechts stehen die Einstellungen des Modus, **SPIELEN** startet direkt, **HELD WECHSELN** öffnet die Heldenwahl. **ONLINE** nimmt den gewählten Modus in die Party mit.
 
 ## Steuerung
 | | Laufen | Springen | Blocken | Leicht | Schwer | Spezial | Ultimate |
@@ -170,7 +170,7 @@ Im Menü **3 GEGEN 3** oder online in der Party mit bis zu 6 Spielern (Host: MOD
 - **Kronen (voreingestellt):** In der Mitte springen kleine Kronen heraus. Wer umfällt, verliert seine. Hält ein Team mindestens 10 und mehr als der Gegner, läuft ein Countdown von 15 Sekunden. Ist er um, hat es gewonnen.
 - **Team-Deathmatch:** erstes Team mit 30 Kills
 - **Capture the Princess:** feindliche Prinzessin 3x in die eigene Basis bringen (die eigene muss dabei zuhause sein)
-- **Showdown:** 20 Kämpfer, jeder gegen jeden, nur ein Leben. Wer zuletzt steht, gewinnt. Grüne Kraftkisten aufschlagen gibt Upgrades, jedes macht stärker. Nach 20 Sekunden kommt Gift vom Rand. Du bist blau, alle anderen sind rot. Pokale gibt es nach Platzierung. In der Wartelobby stellt man auf **ALLEIN** oder **ZU ZWEIT**.
+- **Showdown:** 20 Kämpfer, jeder gegen jeden, nur ein Leben. Wer zuletzt steht, gewinnt. Grüne Kraftkisten aufschlagen gibt Upgrades, jedes macht stärker, höchstens 10 zählen. Nach 20 Sekunden kommt Gift vom Rand. Du bist blau, alle anderen sind rot. Pokale gibt es nach Platzierung. In der Wartelobby stellt man auf **ALLEIN** oder **ZU ZWEIT**.
   - **Zu zweit:** 10 Teams mit je 2, der Partner ist ein Mitspieler oder ein Bot. Upgrades zählen für beide, wenn beide stehen. Wer fällt, kommt nach 15 Sekunden ohne Upgrades beim Partner zurück, solange der noch steht. Oben links sieht man Level und Leben des Partners, ein Pfeil am Rand zeigt zu ihm.
 - **Ball:** Wer zuerst 2 Tore hat, gewinnt. Wer den Ball trägt, kann nicht angreifen, sein **ANGRIFF** schießt.
 - **Ausscheiden:** 2 Runden gewinnen. Wer fällt, wartet bis zur nächsten Runde. Nach 60 Sekunden kommt Gift vom Rand.
@@ -187,6 +187,7 @@ Jeder Modus hat genau ein Ziel. In den Teammodi ist dein Team immer blau, der Ge
 - **Tempo:** Jeder Angriff ist einzeln zu sehen, und Schüssen aus der Ferne kann man ausweichen. Ein K.o. braucht meist 4 bis 7 Treffer. Beim Angreifen läuft man normal weiter.
 - **Entwicklung:** Man wählt sie vor dem Kampf in der Heldenwahl (**X**), sie gilt die ganze Runde.
 - **Heilung:** Wer 3 Sekunden weder trifft noch getroffen wird, heilt von selbst.
+- **Dash:** alle 4 Sekunden. Alle Helden laufen seit Version 49 vier Prozent schneller, die Verhältnisse zwischen ihnen sind gleich geblieben.
 - **Büsche:** Darin ist man unsichtbar, bis ein Gegner nah kommt, man angreift oder getroffen wird.
 - **Ultimate:** lädt durch Treffer, Kills und Vorlagen.
 - **Matchball:** Fehlt einer Seite nur noch ein Punkt, kommen Ansage, leuchtender Rand und schnellere Musik. Der letzte Treffer läuft in Zeitlupe.
@@ -214,10 +215,10 @@ Hier hat jeder Held eigene Attacken. In Wellen und Duell gelten die Tabellen wei
 
 | Held | Rolle | Angriff | Spezial | Ultimate |
 |---|---|---|---|---|
-| Gretje, die Vogelscheuche | Werferin | Drei Erdklumpen im Fächer | Versteckte Grube, wer hineinfällt, steckt fest | Erdwall: Gegner und ihre Schüsse kommen nicht durch |
+| Gretje, die Vogelscheuche | Werferin | Ein Schlammklumpen, der kurz bremst | Versteckte Grube, wer hineinfällt, steckt fest | Erdwall: Gegner und ihre Schüsse kommen nicht durch |
 | Rimor, der Geisterkönig | Kämpfer | Kopfschwung an der Kette | Kopf werfen (sieht in Büsche), nochmal drücken: hinspringen | Der Blick: Gegner vor ihm erstarren |
 | Nell, das Kind mit dem Schatten | Jägerin | Schattenkralle in einer langen Linie | Licht aus: 3 Sekunden unsichtbar, stärker | Er steht auf: der Schatten schlägt 6 Sekunden um sich |
-| Tova, die Pandareiterin | Tank | Tatze und Lanze zugleich | Ansturm wirft Gegner um | Gebrüll: Gegner fliehen kurz |
+| Tova, die Pandareiterin | Tank | Tatze und lange Lanze zugleich | Ansturm, schwächer als Ogruks, wirft den ersten Getroffenen zur Seite | Gebrüll: Gegner fliehen kurz |
 | Eskaron, der Thronkönig | Tank | Violette Welle | Schattenthron schießt, nochmal drücken: er fliegt zum König | Kniet nieder: alle im Kreis knien |
 
 ### 3D-Ansicht
@@ -242,7 +243,7 @@ Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mi
 - **Der Boden reagiert:** Fußspuren, nasse Spuren, Risse und Brandflecken verblassen nach einigen Sekunden.
 - **Fässer** explodieren und verletzen alle in der Nähe, auch das eigene Team.
 
-Am Ende jubelt das Siegerteam kurz auf der Karte (nicht im Showdown), dann stehen die Sieger auf einem Siegerbild, danach kommt die Tabelle. Mit NOCHMAL startet sofort dieselbe Runde, mit MENUE geht es zurück aufs Startbild (online als Host: LOBBY).
+Am Ende steht das Siegerteam in fester Siegerpose auf der Karte, die Kamera fährt langsam um die Sieger (nicht im Showdown). Dann zeigt die Siegerehrung den besten Spieler als große Figur mit K.o., Vorlagen und Schaden, darunter drei Auszeichnungen, danach kommt die Tabelle. Mit NOCHMAL startet sofort dieselbe Runde, mit MENUE geht es zurück aufs Startbild (online als Host: LOBBY).
 
 ## Pokale und Tagesaufgabe
 Jeder Held sammelt in Wellen und 3 gegen 3 eigene Pokale. Dafür gibt es nur Aussehen, nie Stärke: Titel, Rahmen und drei Farben für die Wellen.
