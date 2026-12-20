@@ -16,7 +16,7 @@ const WARTE=(()=>{
  function reihenfolge(b){const L=PLAETZE.slice(0,6),D=duoAn();if(ffa()&&!D)return L;const t=s=>b.hum[s]?D?sel.du[s]:sel.tm[s]:b.tm[s];return L.sort((x,y)=>t(x)-t(y)||x-y)}
  // ---------------------------------------------------------- MASSE
  const GY=133,SY=137,SH=33,platz=i=>{const e=E(),D=duoAn(),l=D?24:ffa()?0:16,w=(468+2*e-l-20)/6;return[6-e+i*(w+4)+(D?(i>>1)*12:i>2?l:0),SY,w,SH]};
- const KY=175,KH=68,MOD=()=>[6-E(),KY,118,ffa()?KH-25:KH],DUO=i=>[6-E()+i*60,KY+KH-23,58,23],KAR=()=>[128-E(),KY,256+2*E(),KH],SCH=i=>[388+E(),KY+i*23,86,21.5];
+ const KY=175,KH=68,MOD=()=>[6-E(),KY,118,ffa()?KH-25:KH],DUO=i=>[6-E()+i*60,KY+KH-23,58,23],KAR=()=>[128-E(),KY,256+2*E(),KH],SCH=i=>{const s=sel.v3&&ar3Rows()?17:23;return[388+E(),KY+i*s,86,s-1.5]};   // mit 3D vier Schalter: KAMERA kommt dazu (kamera_nah.js)
  const feld=i=>{const[x,y,w]=KAR(),b=(w-12)/5;return[x+6+i*b,y+20,b-3,44]},START=()=>[378+E(),247,96,21],ZUR=()=>[6-E(),250,112,18],SPIEL=()=>[122-E(),250,112,18],TEIL=()=>[408+E(),2,66,15];
  const kann=()=>arCan(),netz=()=>sel.ctrl==='online',bereit=()=>canStart();
  // ---------------------------------------------------------- EINGABE
@@ -34,6 +34,7 @@ const WARTE=(()=>{
   if(duoAn()&&netz()){const i=R.indexOf(me);if(clickR(...platz(i))||anyP(['KeyT'])){sel.du[me]=(sel.du[me]+1)%3;sfx('tick');syncPick(me);return}}
   if(netz())for(let i=0;i<6;i++)if(R[i]&&!sel.present[R[i]]&&clickR(...platz(i)))return shareRoom();
   if(sel.v3&&(clickR(...SCH(2))||anyP(['KeyG']))){if(K3D.grafikWeiter)K3D.grafikWeiter();else K3D.setQuality(K3D.quality()?0:1);sfx('tick');return}
+  if(sel.v3&&ar3Rows()&&(clickR(...SCH(3))||anyP(['KeyK']))){KAMN.weiter();sfx('tick');return}   // je Geraet, auch fuer Gaeste
   if(!can)return;
   if(clickR(...MOD())||anyP(['KeyQ']))return SPIELART.auf();
   if(ffa()){if(anyP(['KeyZ','KeyY']))return zuZweit(!sel.duo);for(const i of[0,1])if(clickR(...DUO(i)))return zuZweit(!!i)}
@@ -55,7 +56,7 @@ const WARTE=(()=>{
   ST.tafel(x,y,w,h,{c,bg:ich?'rgba(14,44,66,.92)':'rgba(5,13,23,.84)',lw:ich?2:1.1});if(s===0&&netz())ST.marke('HOST',cx,y-11,{al:'center',g:6,c:GOLDF});
   ANZ.zeile(CHARS[ci].short,cx,y+4,w-6,m?'#ffffff':'#b4c6d0');NAME.zeile(m?NAME.von(s):netz()?'BOT - TEILEN':'BOT',cx,y+14,w-6,m?ich?'#fff2c0':'#9fe8ff':'#7f97a4');
   if(m&&!lo)ANZ.zeile('WAEHLT NOCH',cx,y+24,w-6,tick%40<28?'#ffd060':'#a88a40');else if((!F||D&&netz())&&ich)ANZ.zeile((D?'TEAM '+(sel.du[s]+1):'TEAM')+' <>'+(TOUCH.on?'':' [T]'),cx,y+24,w-6,c);else if(pa)ANZ.zeile('PARTNER',cx,y+24,w-6,c);else if(m)ANZ.zeile('BEREIT',cx,y+24,w-6,'#7dff9a')}
- function schalter(i,l,code,v,c,aktiv){const[x,y,w,h]=SCH(i);ST.form(x,y,w,h,{art:aktiv?'norm':'aus',r:4});txt(l+(aktiv&&!TOUCH.on?' ['+code+']':''),x+w/2,y+2.5,6,'#a3c0cc','center',null);ANZ.zeile(v,x+w/2,y+10,w-6,c)}
+ function schalter(i,l,code,v,c,aktiv){const[x,y,w,h]=SCH(i),k=h<18;ST.form(x,y,w,h,{art:aktiv?'norm':'aus',r:4});txt(l+(aktiv&&!TOUCH.on?' ['+code+']':''),x+w/2,y+(k?2:2.5),k?5:6,'#a3c0cc','center',null);ANZ.zeile(v,x+w/2,y+(k?7.5:10),w-6,c,'center',k?6:8)}   // k: vier Schalter, kleinere Schrift
  function stand(){const L=PLAETZE.filter(s=>sel.present[s]),off=L.filter(s=>!sel.lock[s]),v=zuVoll(),n=L.length,F=ffa(),bots=zahl()-n;
   if(NET.raus)return[RAUS_T,0];if(v>=0)return[voll(v).toUpperCase(),0];if(off.length)return['WARTE AUF '+NAME.reihe(off),0];
   if(!kann())return['ALLE BEREIT: DER HOST WAEHLT UND STARTET',1];return[F?(duoAn()?'10 TEAMS ZU ZWEIT: ':'20 KAEMPFER: ')+(n>1?n+' SPIELER UND ':'DU UND ')+bots+' BOTS':bots?'WAEHLE MODUS UND KARTE, DANN START':'ALLE BEREIT: TIPPE START',1]}
@@ -70,7 +71,7 @@ const WARTE=(()=>{
   // Karte
   {const[x,y,w,h]=KAR();ST.tafel(x,y,w,h-1,{c:'#3f7088',bg:'rgba(6,18,28,.9)'});txt('KARTE',x+7,y+5,6,'#a3c0cc','left',null);ANZ.zeile(name(ix),x+w/2+14,y+4,w-76,'#f0d080');
    for(let i=0;i<5;i++){const[a,c,d,e]=feld(i),jetzt=i===ix;bildK(i,a,c,d,e);if(!jetzt){ctx.fillStyle='rgba(2,8,16,.4)';ST.rund(a,c,d,e,3);ctx.fill()}ctx.strokeStyle=jetzt?'#ffe070':can?'#3f7088':'#26424f';ctx.lineWidth=jetzt?2:1;ST.rund(a,c,d,e,3);ctx.stroke();if(jetzt)ST.rahmen(a,c,d,e,3)}}
-  schalter(0,'BOTS','E',DIFF[sel.diff].n,DIFF[sel.diff].c,can);if(ar3Rows()){schalter(1,'ANSICHT','V',sel.v3?'3D':'2D',sel.v3?'#7dff9a':'#ffffff',can);if(sel.v3)schalter(2,'GRAFIK','G',K3D.grafikName?K3D.grafikName():K3D.quality()?'HOCH':'NIEDRIG','#9fe8ff',true)}
+  schalter(0,'BOTS','E',DIFF[sel.diff].n,DIFF[sel.diff].c,can);if(ar3Rows()){schalter(1,'ANSICHT','V',sel.v3?'3D':'2D',sel.v3?'#7dff9a':'#ffffff',can);if(sel.v3){schalter(2,'GRAFIK','G',K3D.grafikName?K3D.grafikName():K3D.quality()?'HOCH':'NIEDRIG','#9fe8ff',true);schalter(3,'KAMERA','K',KAMN.name(),'#ffd27a',true)}}
   btn(...ZUR(),netz()?'HELD WECHSELN':'ZURUECK',false);if(NET.role==='host')btn(...SPIEL(),'SPIEL: 3 GEGEN 3',false);else if(!netz())ANZ.zeile(satz(ix),(ZUR()[0]+112+START()[0])/2,255,START()[0]-ZUR()[0]-124,'#a8c4d0');
   if(can)ST.knopf(...START(),'START',{art:bereit()?'gold':'aus',g:8,hi:bereit()&&!TOUCH.on});else txt(tick%60<40?'WARTE AUF DEN HOST':'',START()[0]+96,255,8,GOLDF,'right');
   meldung(150)}

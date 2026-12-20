@@ -23,7 +23,7 @@ const KLANG=(()=>{const N=9,B=[],WEIT=new Set(['ult','wave','matchball','finalhi
   letzt:()=>ot===tick?[ox,oy]:null,weit:k=>WEIT.add(k),
   // Stellt Regler und Lautstaerke fuer das naechste Geraeusch ein; zurueck kommt der Faktor fuer die Lautstaerke
   ort(k,e){K.ziel=null;if(WEIT.has(k)||!e)return 1;let x=e.x,y=e.y;if(x==null){if(ot!==tick)return 1;x=ox;y=oy}let p=0,v=1;
-   if(scene==='arena'&&Wv){const me=Wv.P[mySlot()]||CAM,w=Wv.v3?K3D.view(Wv,mySlot()):0,dx=x-me.x,dy=(y==null?0:y-me.y),q=K3D.toView(w,dx,dy*1.25);p=q[0]/260;v=clamp(1.2-Math.hypot(q[0],q[1])/560,.22,1)}else p=(x-240)/270;
+   if(scene==='arena'&&Wv){const me=Wv.P[mySlot()]||CAM,w=Wv.v3?K3D.view(Wv,mySlot()):0,dx=x-me.x,dy=(y==null?0:y-me.y),q=Wv.v3?K3D.toViewD(w,dx,dy*1.25):K3D.toView(w,dx,dy*1.25);p=q[0]/260;v=clamp(1.2-Math.hypot(q[0],q[1])/560,.22,1)}else p=(x-240)/270;
    p=clamp(p,-1,1)*.8;const i=Math.round((p+.8)/1.6*(N-1));if(AC.createStereoPanner){if(!B[i]){B[i]=AC.createStereoPanner();B[i].pan.value=i/(N-1)*1.6-.8;B[i].connect(SG)}K.ziel=B[i]}return v}};return K})();
 // sP/sV/sK: Tonhoehe, Lautstaerke und Klangfarbe des gerade laufenden Geraeuschs. sfx() wuerfelt sie leicht, damit kein Treffer wie der vorige klingt
 let sP=1,sV=1,sK=1;

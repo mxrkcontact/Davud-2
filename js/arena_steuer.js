@@ -38,7 +38,7 @@ const STEUER=(()=>{
   const l=LOS.shift();if(l){o[l.k]=true;if(l.m){const z=mausZiel(p,l.k);if(z){o.zx=z[0];o.zy=z[1];o.zw=true}}else if(l.x!=null){o.zx=l.x;o.zy=l.y}}
   gx=o.ax;gy=o.ay;return I};
  // Gezogene Richtung mit der Kamera drehen (die Maus zeigt schon in die Welt) und online mitschicken
- const t0=H3.steer;H3.steer=function(i){t0(i);gx=i.ax;gy=i.ay;const v=K3D.view(Wv,mySlot());if(v&&i.zx!=null&&!i.zw)[i.zx,i.zy]=K3D.toWorld(v,i.zx,i.zy)};
+ const t0=H3.steer;H3.steer=function(i){t0(i);gx=i.ax;gy=i.ay;const v=K3D.view(Wv,mySlot());if((v||K3D.dreh)&&i.zx!=null&&!i.zw)[i.zx,i.zy]=K3D.toWorldD(v,i.zx,i.zy)};
  const r2=v=>Math.round(v*100)/100,AB=AKT.reduce((a,k)=>a|1<<BITS.indexOf(k),0);
  const q0=sendIn;sendIn=function(i){if(!an()||i.zx==null)return q0(i);const h=toBits(i);sendHost({t:'in',ax:r2(i.ax),ay:r2(i.ay),h,p:h&EMASK,z:[r2(i.zx),r2(i.zy)]})};
  // Das Ziel gehoert zum Druck: es bleibt liegen, bis der Host ihn abholt, auch wenn vorher noch ein Paket ohne Druck ankommt
@@ -81,7 +81,7 @@ const STEUER=(()=>{
 
  // ---------------------------------------------------------- VORSCHAU: was wird gerade gezielt? {k Aktion, x,y Vektor in der Welt 0..1, ab = in der Mitte, also Abbruch} oder null
  function zielt(){const p=ich();if(!p||p.down||p.gone||!imKampf())return null;const v=Wv.v3?K3D.view(Wv,mySlot()):0;
-  for(const k in D){const d=D[k];if(!d.zog)continue;const z=zug(d);if(!z)return{k,ab:true,x:0,y:0};const[x,y]=K3D.toWorld(v,z[0],z[1]);return{k,x,y}}
+  for(const k in D){const d=D[k];if(!d.zog)continue;const z=zug(d);if(!z)return{k,ab:true,x:0,y:0};const[x,y]=Wv.v3?K3D.toWorldD(v,z[0],z[1]):K3D.toWorld(v,z[0],z[1]);return{k,x,y}}
   if(maus())for(const k of['ulti','special','light'])if(TA[k]||k==='light'&&MA.l||k==='special'&&MA.r){if(nah(TA[k]?TA[k].t:k==='light'?MA.lt:MA.rt)&&!TA[k])return{k,ab:true,x:0,y:0};const z=mausZiel(p,k);if(z)return{k,x:z[0],y:z[1]}}
   return null}
  const FARB={light:'#1f6dff',special:'#12b8e8',dash:'#2fd89a',ulti:'#ffa51e'};

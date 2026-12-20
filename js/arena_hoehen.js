@@ -57,7 +57,7 @@ const H3=(()=>{
   p.lx=p.x;p.ly=p.y;fall(p);
   if(mag>.2&&!p.down&&!p.rush&&!(p.dash>0)&&!isAtk(p)){let a=p.la;if(Math.abs(Math.cos(a))<=.15)a=(Math.sin(a)>0?1:-1)*(Math.PI/2-.02*p.f);else p.f=Math.cos(a)>0?1:-1;p.aim=a}}
  // Steuerung drehen: Bild-Richtung der Tasten/des Joysticks in Spiel-Richtung
- function steer(i){const v=K3D.view(Wv,mySlot());if(!v)return;const[a,b]=K3D.toWorld(v,i.ax||0,i.ay||0);i.ax=a;i.ay=b;
+ function steer(i){const v=K3D.view(Wv,mySlot());if(!v&&!K3D.dreh)return;const[a,b]=K3D.toWorldD(v,i.ax||0,i.ay||0);i.ax=a;i.ay=b;if(!v)return;
   const{rp,lp,up,dp,r,l,uh,block}=i;if(v===1)Object.assign(i,{rp:up,dp:rp,lp:dp,up:lp,r:uh,block:r,l:block,uh:l});else Object.assign(i,{rp:dp,up:rp,lp:up,dp:lp,r:block,uh:r,l:uh,block:l})}
  // ---------------------------------------------------------- KAMPF
  const lvl=(p,x,y)=>Math.abs(hz(p)-K3D.hAt(x,y))<=HZ;

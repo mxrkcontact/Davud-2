@@ -125,6 +125,10 @@ const K3D=(()=>{
   // Bild-Richtung (sx nach rechts, sy nach unten) in Spiel-Richtung [ax,ay] und zurueck. v = K3D.view(...)
   toWorld(v,sx,sy){return v===1?[-sy,sx]:v===-1?[sy,-sx]:[sx,sy]},
   toView(v,ax,ay){return v===1?[ay,-ax]:v===-1?[-ay,ax]:[ax,ay]},
+  // Dazu der Drehwinkel der Kamera (Bogenmass, kamera_nah.js): nur fuer Kamera, Steuerung, Zielen und Klang. Die Minikarte bleibt ungedreht
+  dreh:0,
+  toWorldD(v,sx,sy){const d=K3D.dreh;if(d){const c=Math.cos(d),s=Math.sin(d);[sx,sy]=[sx*c-sy*s,sx*s+sy*c]}return K3D.toWorld(v,sx,sy)},
+  toViewD(v,ax,ay){const q=K3D.toView(v,ax,ay),d=K3D.dreh;if(!d)return q;const c=Math.cos(d),s=Math.sin(d);return[q[0]*c+q[1]*s,-q[0]*s+q[1]*c]},
   // Kann dieses Geraet WebGL? (einmal pruefen)
   webgl(){if(K._gl===undefined){try{const c=document.createElement('canvas');K._gl=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){K._gl=false}}return K._gl},
   // Grafik-Stufe: 0 = NIEDRIG, 1 = HOCH. Gespeichert: k3dq '0' oder '1' = fest gewaehlt, 'a' = AUTOMATISCH, nichts gewaehlt = HOCH (am Handy mit Automatik: ruckelt es, wird das 3D-Bild von selbst groeber). k3da = was die Automatik fuer dieses Geraet gefunden hat (dort startet ein Handy auf NIEDRIG)
