@@ -1,11 +1,11 @@
-// Fallen Thrones - 3 gegen 3: Modus KRISTALLE (voreingestellt), 2D und 3D
-// In der Mitte springen laufend Kristalle heraus. Wer sie beruehrt, traegt sie ueber dem Kopf und verliert alle beim K.o.
+// Fallen Thrones - 3 gegen 3: Modus KRONEN (voreingestellt, intern weiter 'kri' und KRI), 2D und 3D
+// In der Mitte springen laufend kleine Kronen heraus (im Code heissen sie weiter Kristalle). Wer sie beruehrt, traegt sie ueber dem Kopf und verliert alle beim K.o.
 // Haelt ein Team mindestens ZIEL und mehr als der Gegner, laeuft ein Countdown. Faellt es darunter oder gleicht der Gegner aus, ist er weg.
 // =====================================================================================
 // Wv.kl = [{x,y,x0,y0,a,id}] liegende Kristalle (x0,y0 Absprung, a Alter in Bildern), Wv.kc = {t Team, n Bilder} oder null, Wv.kt = Bilder bis zum naechsten
 // Held: kr = getragene Kristalle. V.score wird in jedem Bild daraus gezaehlt, deshalb stimmen Anzeige und Sieg immer ueberein
 const KRI=(()=>{
- const ZIEL=10,HALT=15*60,ALLE=410,MAX=14,FLUG=26,NAH=19,C='#ff5ad0',CD='#a81c84',CH='#ffd0f4',TAU=Math.PI*2,r1_=v=>Math.round(v*10)/10;
+ const ZIEL=10,HALT=15*60,ALLE=410,MAX=14,FLUG=26,NAH=19,C='#ffd040',CD='#a8700c',CH='#fff0a0',TAU=Math.PI*2,r1_=v=>Math.round(v*10)/10;
  const an=()=>!!(Wv&&Wv.arena&&Wv.am==='kri'),mitte=()=>{if(Wv.v3){const[x,y]=K3D.M.mitte;return{x,y}}const M=arSz();return{x:M.w/2,y:M.h/2}},lebt=q=>q&&!q.down&&!q.gone;
  const frei=(x0,y0,x,y)=>{const V=Wv,M=arSz();if(x<40||y<44||x>M.w-40||y>M.h-34)return false;if(V.v3)return H3.walk(x0,y0,K3D.hAt(x0,y0),x,y,10);
   return APIL.every(q=>Math.hypot(q[0]-x,q[1]-y)>30)&&V.cr.every(c=>c.hp<=0||Math.hypot(c.x-x,c.y-y)>28)};
@@ -62,13 +62,19 @@ const KRI=(()=>{
 
  // ---------------------------------------------------------- ZEICHNEN
  // Ein Kristall: Mitte x,y, halbe Hoehe r
- function stein(x,y,r,dreh=1){const w=r*.62*Math.max(.45,Math.abs(dreh)),o=Math.max(1,r*.16);poly(ctx,[{x,y:y-r-o},{x:x+w+o,y:y-r*.25},{x,y:y+r+o},{x:x-w-o,y:y-r*.25}],'#2a0422');poly(ctx,[{x,y:y-r},{x:x+w,y:y-r*.25},{x,y:y+r},{x:x-w,y:y-r*.25}],C);
-  poly(ctx,[{x,y:y+r},{x:x+w,y:y-r*.25},{x,y:y-r*.1}],CD);poly(ctx,[{x,y:y-r},{x:x+w*.25,y:y-r*.2},{x,y:y-r*.05},{x:x-w,y:y-r*.25}],CH)}
- // Liegender Kristall: springt im Bogen an seinen Platz und schwebt dort. Der Bogen gilt nur fuers Bild
+ // Der Gegenstand ist eine kleine Krone (seit der Ueberarbeitung der Anzeige, frueher ein Kristall). Mitte x,y, halbe Hoehe r, dreh: Breite beim Drehen
+ const DK='#1a0e04';
+ function krone(x,y,r,dreh=1){const w=r*1.05*Math.max(.55,Math.abs(dreh)),h=r*.95,o=Math.max(1,r*.16),b=y+h*.55;
+  const P=(k,e)=>[{x:x-w-e,y:b+e},{x:x-w-e,y:y-h*.35-e},{x:x-w*.5,y:y+h*.05-e},{x,y:y-h-e*1.3},{x:x+w*.5,y:y+h*.05-e},{x:x+w+e,y:y-h*.35-e},{x:x+w+e,y:b+e}];
+  poly(ctx,P(0,o),DK);poly(ctx,P(0,0),'#ffc828');poly(ctx,[{x:x-w,y:b},{x:x-w,y:b-h*.42},{x:x+w,y:b-h*.42},{x:x+w,y:b}],'#e09a10');
+  poly(ctx,[{x:x-w,y:b-h*.42},{x:x-w,y:y-h*.35},{x:x-w*.5,y:y+h*.05},{x,y:y-h}],'#fff0a0');
+  circ(ctx,x,b-h*.21,r*.2,'#ff3048');circ(ctx,x-w*.62,b-h*.21,r*.13,'#49b4ff');circ(ctx,x+w*.62,b-h*.21,r*.13,'#49b4ff');circ(ctx,x,y-h-o*.2,r*.15,'#ffffff')}
+ const stein=krone;
+ // Liegende Krone: springt im Bogen an seinen Platz und schwebt dort. Der Bogen gilt nur fuers Bild
  function liegt(k){const u=Math.min(1,k.a/FLUG),x=k.x0+(k.x-k.x0)*u,y=k.y0+(k.y-k.y0)*u,h=Math.sin(Math.PI*u)*34+(u>=1?3+Math.sin(tick*.09+k.id)*1.6:0);
   ctx.save();ctx.globalAlpha*=.4;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,y+1,6,2.4,0,0,7);ctx.fill();ctx.restore();stein(x,y-9-h,8,Math.cos(tick*.05+k.id))}
  // Schacht in der Mitte: Ring am Boden, der sich bis zum naechsten Kristall fuellt
- function boden(q){const r=24,u=clamp(1-(Wv.kt??ALLE)/ALLE,0,1);ctx.save();ctx.beginPath();ctx.ellipse(q.x,q.y,r,r*.55,0,0,TAU);ctx.fillStyle='rgba(60,8,50,.5)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#2a0422';ctx.stroke();ctx.lineWidth=1.8;ctx.strokeStyle=C;ctx.stroke();
+ function boden(q){const r=24,u=clamp(1-(Wv.kt??ALLE)/ALLE,0,1);ctx.save();ctx.beginPath();ctx.ellipse(q.x,q.y,r,r*.55,0,0,TAU);ctx.fillStyle='rgba(60,40,6,.5)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#2a1a04';ctx.stroke();ctx.lineWidth=1.8;ctx.strokeStyle=C;ctx.stroke();
   ctx.globalAlpha=.55;ctx.beginPath();ctx.ellipse(q.x,q.y,r*.78*u,r*.43*u,0,0,TAU);ctx.fillStyle=C;ctx.fill();ctx.restore()}
  // Getragene Kristalle ueber dem Kopf: Stein und Zahl, Mitte x, Mitte y
  function kopf(p,x,y){const n=p.kr|0;if(!n||p.down)return;const s=String(n),b=s.length*8+13;ctx.save();ctx.fillStyle='rgba(20,2,18,.78)';ctx.fillRect(x-b/2,y-6.5,b,13);ctx.restore();stein(x-b/2+6,y,5.4);txt(s,x-b/2+12,y-3.5,8,'#ffffff')}

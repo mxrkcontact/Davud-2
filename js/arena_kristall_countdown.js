@@ -1,4 +1,4 @@
-// Fallen Thrones - 3 gegen 3 in 3D, Modus KRISTALLE: Countdown mit Bild und Klang, sobald ein Team 10 Kristalle haelt (arena_kristalle.js)
+// Fallen Thrones - 3 gegen 3 in 3D, Modus KRONEN: Countdown mit Bild und Klang, sobald ein Team 10 Kronen haelt (arena_kristalle.js)
 // Laeuft bei Host und Gast gleich, weil es nur Wv.kc liest (kommt mit dem Schnappschuss). Nur Bild und Klang, an den Regeln aendert sich nichts.
 // Start: Farbblitz, aufsteigender Dreiklang, kleiner Hinweis oben. Jede Sekunde: Pulsieren am Bildrand und ein Piep. Ab 10 Sekunden: Hinweis,
 // die kleine Zahl oben (arena_kristalle.js) springt jede Sekunde kurz auf. Letzte 5 Sekunden: hoeher werdende Doppeltoene, staerkeres Leuchten.
