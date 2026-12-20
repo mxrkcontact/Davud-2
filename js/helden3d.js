@@ -11,6 +11,8 @@ const H3D=(()=>{
   KOPF=1.36,HAND=1.26,WAFFE=[1.26,1.1,1.5],SCHILD=1.2;
  const TOR=0,HED=1,UAR=2,FAR=3,HAR=4,UAL=5,FAL=6,HAL=7,THR=8,SHR=9,FTR=10,THL=11,SHL=12,FTL=13,WPR=14,WPL=15,SHD=16,CAP=17,CP2=18,WGR=19,WGL=20,SKT=21,GND=22,ORB=23,NB=48;   // neue Figuren (helden3d_neu.js) belegen bis zu 48 Knochen anders
  let T=null,sc=null,qual=1,fr=0,sh=null;const geos=new Map(),pool=new Map(),bad=new Set(),CC={};
+ // Jede neue Form teilt gleiche Ecken (A3D.idx, Idee 236): das Bild bleibt gleich, die Grafikkarte rechnet je Durchgang nur halb so viele Ecken
+ geos.set=function(k,g){if(typeof A3D!=='undefined'&&A3D.idx)A3D.idx(g,T);return Map.prototype.set.call(this,k,g)};
  let uT=0,uR=0,uL=0;                                              // Bilduhr: in der Zeitlupe nach dem letzten K.o. (nur ohne Online-Mitspieler) laufen Figuren und Effekte auf ein Drittel, das Spiel merkt davon nichts
  const A={FS,on:!OFF,NEU:{},takt:()=>tick-uL};   // NEU[ci] = {bau(C,q), pose(s,C,o,R), stoff(s,o,q)}: Held mit eigener Figur und eigenen 3D-Bewegungen
 
@@ -267,6 +269,6 @@ const H3D=(()=>{
  A.release=function(){if(!T)return;if(typeof FX3!=='undefined')FX3.release();for(const s of pool.values())if(s.neuM)for(const m of s.neuM)m.dispose();for(const s of pool.values()){sc.remove(s.mesh,s.sil,s.rnd3,s.kon,s.ring);for(const k in s.ex)sc.remove(s.ex[k]);s.sk.dispose();for(const m of[s.mat,s.matT,s.silM,s.randM,s.konM,s.ringM])m.dispose()}pool.clear();for(const g of geos.values())g.dispose();geos.clear();
   if(sh){for(const k in sh)sh[k].dispose();sh=null}};
  A.zustand=id=>{const s=pool.get("h"+id);return s&&s.n3||null};
- A.info=()=>({figuren:pool.size,formen:geos.size,tafel:[...bad],dreiecke:[...geos.entries()].map(([k,g])=>k+'='+g.attributes.position.count/3).join(' ')});
+ A.info=()=>({figuren:pool.size,formen:geos.size,tafel:[...bad],dreiecke:[...geos.entries()].map(([k,g])=>k+'='+(g.index?g.index.count:g.attributes.position.count)/3).join(' ')});
  A.teile={get T(){return T},set T(v){if(!T)T=v},col,sd,hot,mixh};
  return A})();

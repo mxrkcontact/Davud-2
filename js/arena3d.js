@@ -92,6 +92,20 @@ const A3D=(()=>{
   for(let i=0;i<n;i++){const a0=i/n*6.2832,a1=(i+1)/n*6.2832;quad(B,pt(a1,r1),pt(a0,r1),pt(a0,r0),pt(a1,r0),k)}}
  function mesh(B,mat){if(!B.p.length)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(B.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(B.n,3));
   g.setAttribute('color',new T.Float32BufferAttribute(B.c,B.al?4:3));const m=new T.Mesh(g,mat);m.frustumCulled=false;return m}
+ // ECKEN TEILEN (236): gleiche Ecken (alle Werte bitgleich) nur einmal speichern und ueber eine Liste zeichnen. Das Bild bleibt genau gleich, die Grafikkarte
+ // rechnet aber jede Ecke nur einmal statt bis zu sechsmal (bei Figuren samt Knochen, und das in jedem Durchgang: Figur, Kontur, Rand, Umriss, Schatten).
+ // Nur feste Netze: wer Ecken spaeter einzeln aendert (DynamicDrawUsage), bleibt, wie er ist. Gruppen und drawRange bleiben gueltig (Listenplatz i zeigt auf die alte Ecke i)
+ function idx(g,T3){if(!g||g.index||g.isInstancedBufferGeometry||!T3)return g;const P=g.attributes.position;if(!P||P.count<64)return g;for(const k in g.morphAttributes)return g;
+  const A=[];for(const k in g.attributes){const a=g.attributes[k];if(a.isInterleavedBufferAttribute||a.usage!==T3.StaticDrawUsage||a.array.length!==a.count*a.itemSize)return g;const r=a.array;A.push([k,a,r instanceof Float32Array?new Uint32Array(r.buffer,r.byteOffset,r.length):r,a.itemSize])}
+  const n=P.count,I=n<65536?new Uint16Array(n):new Uint32Array(n),E=new Int32Array(n),N=new Int32Array(n),M=new Map();let u=0;   // E: eindeutige Ecke -> alte Ecke, N: naechste mit gleichem Schluessel
+  const gleich=(a,b)=>{for(const[,,v,z]of A){const x=a*z,y=b*z;for(let j=0;j<z;j++)if(v[x+j]!==v[y+j])return false}return true};
+  for(let i=0;i<n;i++){let h=-2128831035;for(const[,,v,z]of A){const o=i*z;for(let j=0;j<z;j++)h=Math.imul(h^v[o+j],16777619)}
+   const c0=M.get(h);let c=c0===undefined?-1:c0;while(c>=0&&!gleich(E[c],i))c=N[c];
+   if(c<0){c=u++;E[c]=i;N[c]=c0===undefined?-1:c0;M.set(h,c)}I[i]=c}
+  if(u>n*.85)return g;   // lohnt nicht
+  for(const[k,a,,z]of A){const r=a.array,q=new r.constructor(u*z);for(let c=0;c<u;c++){const o=E[c]*z,w=c*z;for(let j=0;j<z;j++)q[w+j]=r[o+j]}g.setAttribute(k,new T3.BufferAttribute(q,z,a.normalized))}
+  g.setIndex(new T3.BufferAttribute(I,1));g.userData.geteilt=n;return g}
+ A.idx=idx;
  // Grosse Karten (SHOWDOWN): ein festes Netz in Felder von 300 Einheiten teilen. Gezeichnet wird nur, was im Bild oder im Schattenbild liegt
  const gross=()=>!!K3D.M&&K3D.M.w>1000,spanne=g=>{g.computeBoundingSphere();g.boundingSphere.radius+=24};
  function stuecke(m){if(!m||!gross())return m?[m]:[];const G=m.geometry,A=Object.entries(G.attributes),P=G.attributes.position.array,F=new Map(),R=[];
@@ -345,7 +359,8 @@ const A3D=(()=>{
   if(LB.p.length){const m=lebMat();m.uniforms.uF.value.copy(bg);m.uniforms.uN.value.set(DIST+260,DIST+1150);Ud.leb=m;Ud.mats.push(m);g.add(lebNetz(LB,m))}
   if(DU.p.length){const m=dunMat(),o=mesh(DU,m);o.renderOrder=.5;Ud.dun=o;Ud.mats.push(m);g.add(o)}
   {const o=teilchen(wd,q,rng);Ud.par=o.material;Ud.mats.push(o.material);g.add(o)}
-  {const b=Ud.bu=BUSCH.netze({T,mkB,prism,an,mesh,colL,hg,hs,YS},wd,q);Ud.mats.push(b.voll,b.klar);for(const[m]of b.L){if(gross()){spanne(m.geometry);m.frustumCulled=true}g.add(m)}if(b.probe)g.add(b.probe)}Ud.kb=KBILD.netze(KT,V,g);Ud.mats.push(...Ud.kb.mats);scene3.add(g);wgrp=g;
+  {const b=Ud.bu=BUSCH.netze({T,mkB,prism,an,mesh,colL,hg,hs,YS},wd,q);Ud.mats.push(b.voll,b.klar);for(const[m]of b.L){if(gross()){spanne(m.geometry);m.frustumCulled=true}g.add(m)}if(b.probe)g.add(b.probe)}{const L=[];g.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)L.push(o.geometry)});let t=performance.now();for(const G of L){idx(G,T);if(performance.now()-t>12){yield;t=performance.now()}}}   // Ecken teilen in Haeppchen (Showdown-Karte: rund 1,6 Mio. Ecken)
+   Ud.kb=KBILD.netze(KT,V,g);Ud.mats.push(...Ud.kb.mats);scene3.add(g);wgrp=g;
   scene3.background=bg;scene3.fog=new T.Fog(bg,DIST+260,DIST+1150);
   LOOK.beleuchte(wd,q)}
  // Kisten, zerstoerbare Mauern, Faesser: nur neu bauen, wenn sich ihr Zustand aendert

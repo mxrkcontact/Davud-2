@@ -46,10 +46,17 @@ transformed.xz+=o*t;transformed.y-=s*t*hh*.42;}`)};m.customProgramCacheKey=()=>'
    else if(d.k){d.k*=Math.pow(.9,n);if(d.k<.02)d.k=0}});
   const L=DR.filter(d=>d&&d.k>0);if(L.length>NW&&me){const x=me.x,z=me.y*1.25;L.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))}
   for(let i=0;i<NW;i++){const d=L[i];uW.value.set(d?[d.x,d.z,d.k]:[0,0,0],i*3);uV.value.set(d?[d.vx,d.vz]:[0,0],i*2)}}
+ // Halm (Idee 236): dieselbe Form wie zwei prism() aus arena3d.js (unten 5,6 -> 4,4, oben Spitze), aber ohne den Deckel in der Mitte (liegt verdeckt im Halm)
+ // und ohne die leeren Dreiecke an der Spitze (dort fallen zwei Ecken zusammen): 12 statt 24 Dreiecke, gleiches Bild
+ function drei(B,a,b,c,ka,kb,kc,nx,ny,nz){for(const[v,k]of[[a,ka],[b,kb],[c,kc]]){B.p.push(v[0],v[1],v[2]);B.n.push(nx,ny,nz);B.c.push(k[0],k[1],k[2])}}
+ function nrm(a,b,c){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l]}
+ function halm(B,h,rot,D,M,L){const ym=h*.55;for(let i=0;i<4;i++){const a0=rot+i/4*6.2832,a1=rot+(i+1)/4*6.2832,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);
+   const p=[c1*5.6,0,s1*5.6],q=[c0*5.6,0,s0*5.6],r=[c0*4.4,ym,s0*4.4],t=[c1*4.4,ym,s1*4.4],[nx,ny,nz]=nrm(p,q,r);drei(B,p,q,r,D,D,M,nx,ny,nz);drei(B,p,r,t,D,M,M,nx,ny,nz);
+   const S=[0,h,0],[mx,my,mz]=nrm(t,r,S);drei(B,t,r,S,M,M,L,mx,my,mz)}}
  // 3D: je Busch ein Netz aus schraegen Halmen; steht der eigene Held darin, wird genau dieser Busch durchscheinend. K = Bauteile aus arena3d.js
  function netze(K,wd,q){const{T,mkB,prism,an:setz,mesh,colL,hg,hs,YS}=K,[D,M,L]=F[wd].map(colL),mat=o=>wiege(A3D.LOOK.stoff({satt:1.25,transparent:o<1,opacity:o,side:T.DoubleSide})),voll=mat(1),klar=mat(.42),R={voll,klar,L:[],probe:null};   // voll deckend: nicht durchsichtig zeichnen (spart Mischen, die Grafikkarte kann Verdecktes auslassen)
   liste().forEach((b,i)=>{const G=mkB(),st=q?13:17;let n=0;const HH=[];for(let z=b.y0*YS+6;z<b.y1*YS-2;z+=st)for(let x=b.x0+6;x<b.x1-2;x+=st){n++;const a0=G.p.length,X=x+(hs(n,i)-.5)*7,Z=z+(hs(i,n+50)-.5)*7,g=hg(X,Z/YS);
-    for(let j=0;j<(q?5:3);j++){const Q=mkB(),h=19+hs(n*5+j,i+9)*13,a=hs(n+j*3,i+20)*6.28;prism(Q,0,0,0,h*.55,5.6,4.4,4,D,M,a);prism(Q,0,0,h*.55,h,4.4,0,4,M,L,a);setz(G,Q,X+Math.cos(a)*3,g,Z+Math.sin(a)*3,1,a,.12+j*.07)}for(let i=a0+1;i<G.p.length;i+=3)HH.push(Math.max(0,G.p[i]-g))}
+    for(let j=0;j<(q?5:3);j++){const Q=mkB(),h=19+hs(n*5+j,i+9)*13,a=hs(n+j*3,i+20)*6.28;halm(Q,h,a,D,M,L);setz(G,Q,X+Math.cos(a)*3,g,Z+Math.sin(a)*3,1,a,.12+j*.07)}for(let i=a0+1;i<G.p.length;i+=3)HH.push(Math.max(0,G.p[i]-g))}
    const m=mesh(G,voll);if(m){m.geometry.setAttribute('hh',new T.Float32BufferAttribute(HH,1));m.receiveShadow=m.castShadow=q>0;m.renderOrder=.8;R.L.push([m,i])}});
   // klar hat einen eigenen Shader (durchsichtig): ein unsichtbarer Stellvertreter, damit er schon beim Laden entsteht (Probelauf in arena3d.js) und nicht beim ersten Betreten ruckelt
   if(R.L.length){const p=new T.Mesh(R.L[0][0].geometry,klar);p.visible=false;p.renderOrder=.8;R.probe=p}return R}
