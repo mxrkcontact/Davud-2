@@ -188,17 +188,10 @@ function menuEinst(){const A=ZULETZT.da(),d=dreiD(),ffa=AMODES[A.a].k==='ffa',w=
  if(m==='solo'){const r=REC[A.df];return[['welt','WELT',w,wc],['stufe','STUFE'+(r?' - REKORD WELLE '+r.wave:''),DIFF[A.df].n,DIFF[A.df].c]]}
  if(m==='bots')return[['art','SPIELART',AMODES[A.a].n,SPIELART.FA[AMODES[A.a].k]||GOLDF,1],['welt','KARTE',w,wc],['mehr','TEAM, BOTS, ANSICHT','MEHR','#9fe8ff',1]];
  return[['gegen','GEGNER',A.m==='local'?'ZU ZWEIT':'CPU','#ffb08a'],['welt','ARENA',w,wc],['evo','ENTWICKLUNGEN',A.ev?'AN':'AUS',A.ev?'#c080ff':'#a8c4d0']]}
-// Linke Spalte, drei Varianten (UI_WAHL.startbild). a: 3 GEGEN 3 gross oben, WELLEN und DUELL klein nebeneinander, ONLINE unten. b: vier gleiche Kacheln untereinander (wie V48).
-// c: 3 GEGEN 3 noch groesser, WELLEN und DUELL als flache Leisten, ONLINE schmal
-const KACHELN={
- a:(l,S,A)=>[{k:'bots',x:l,y:38,w:MKB,h:120,n:'3 GEGEN 3',d:AMODES[A.a].n},{k:'solo',x:l,y:164,w:MKB/2-2,h:56,n:'WELLEN',d:S?'WELLE '+S.wave:'MONSTER'},
-  {k:'duell',x:l+MKB/2+2,y:164,w:MKB/2-2,h:56,n:'DUELL',d:'1 GEGEN 1'},{k:'online',x:l,y:226,w:MKB,h:36,n:'ONLINE',d:'MIT BIS ZU 5 FREUNDEN'}],
- b:(l,S,A)=>[{k:'solo',x:l,y:40,w:MKB,h:56,n:'WELLEN',d:S?'WELLE '+S.wave+' WARTET':'GEGEN MONSTER UND BOSSE'},{k:'bots',x:l,y:102,w:MKB,h:56,n:'3 GEGEN 3',d:AMODES[A.a].n},
-  {k:'duell',x:l,y:164,w:MKB,h:56,n:'DUELL',d:'EINS GEGEN EINS'},{k:'online',x:l,y:228,w:MKB,h:34,n:'ONLINE',d:'MIT BIS ZU 5 FREUNDEN'}],
- c:(l,S,A)=>[{k:'bots',x:l,y:38,w:MKB,h:152,n:'3 GEGEN 3',d:AMODES[A.a].n},{k:'solo',x:l,y:196,w:MKB/2-2,h:34,n:'WELLEN',d:S?'WELLE '+S.wave:'MONSTER'},
-  {k:'duell',x:l+MKB/2+2,y:196,w:MKB/2-2,h:34,n:'DUELL',d:'1 GEGEN 1'},{k:'online',x:l,y:236,w:MKB,h:26,n:'ONLINE',d:'MIT FREUNDEN'}]};
 function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),m=menuModus(),A=ZULETZT.da(),L=[
-  ...(KACHELN[UI_WAHL.startbild]||KACHELN.a)(l,S,A),
+  // 3 GEGEN 3 ist das Hauptspiel: grosse Kachel oben, WELLEN und DUELL klein nebeneinander darunter, ONLINE unten
+  {k:'bots',x:l,y:38,w:MKB,h:120,n:'3 GEGEN 3',d:AMODES[A.a].n},{k:'solo',x:l,y:164,w:MKB/2-2,h:56,n:'WELLEN',d:S?'WELLE '+S.wave:'MONSTER'},
+  {k:'duell',x:l+MKB/2+2,y:164,w:MKB/2-2,h:56,n:'DUELL',d:'1 GEGEN 1'},{k:'online',x:l,y:226,w:MKB,h:36,n:'ONLINE',d:'MIT BIS ZU 5 FREUNDEN'},
   {k:'name',x:W/2-60,y:6,w:120,h:20},{k:'held',x:W/2-56,y:240,w:112,h:20},{k:'spiel',x:r,y:206,w:MKB,h:56}];
  menuEinst().forEach((e,i)=>L.push({k:'e_'+e[0],x:r,y:88+i*37,w:MKB,h:33,e}));
  if(S&&m==='solo')L.push({k:'weiter',x:r,y:163,w:MKB,h:36,S});const e=W+OX-8;L.push({k:'mus',x:e-24,y:6,w:24,h:22});L.push({k:'tasten',x:e-52,y:6,w:24,h:22});if(vollDa())L.push({k:'voll',x:e-80,y:6,w:24,h:22});return L}   // VOLLBILD kommt erst mit dem ersten Fingertipp dazu und darf dabei keinen Knopf verschieben
