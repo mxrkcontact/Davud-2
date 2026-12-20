@@ -103,7 +103,7 @@
  // Schlammklumpen: brauner Brocken, der im Flug tropft. Schlamm: Pfuetze und Tropfen an den Fuessen des Gebremsten
  const klumpenM=modell(()=>{BAU.erde();H.kug(0,.55,0,.62,.5,.6,'#5a3a20',{n:7,m:4})},30,{rand:.08});
  BOX.a_klumpen=nurBoden;
- PROJ.a_klumpen=(p,f,g,z)=>{const k=p.age,a=Math.atan2(p.vy*YS,p.vx);klumpenM.zeig(p.x,g+12+sin(k*.5)*1.2,z,{a,n:k*.3,s:[7,7,7]});
+ PROJ.a_klumpen=(p,f,g,z)=>{const k=p.age,a=Math.atan2(p.vy*YS,p.vx);klumpenM.zeig(p.x,g+12+sin(k*.5)*1.2,z,{a,n:k*.3,s:[10,10,10]});
   if(je(f,k)&&k%2===0)ball(p.x+rn(-2,2),g+10,z+rn(-2,2),rn(1.6,2.6),'#5a3a20',{vy:-.25,l:14,d:.9})};
  BOX.a_schlamm=nurBoden;
  PROJ.a_schlamm=(p,f,g,z)=>{const k=p.age;if(!f.e){f.e=1;decke(0,p.x,g+.8,z,{r:13,l:p.la||40,g:3,c:'#6a4628',c2:'#2a1a0c'});brocken(p.x,g+3,z,4,ERDE(),1.2)}
