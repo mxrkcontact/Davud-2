@@ -100,6 +100,14 @@
  // ============================================================ 15 TOVA und 12 GRETJE
  PROJ.a_bruell=(p,f,g,z)=>{if(f.e)return;f.e=1;const a=p.col||0,w=W5(15).u.w,R=p.r;for(let i=0;i<3;i++)bogen(1,p.x,g+2+i*4,z,{a,w,r0:8,r1:R*(1-i*.12),l:16+i*6,c:i?'#ffd890':'#ffffff',c2:'#a86a20'});
   spane(p.x,g+12,z,16,['#ffffff','#ffd890'],3.8,{a,w});stern(p.x+cos(a)*14,g+22,z+sin(a)*14,30,'#ffd890',8)};
+ // Schlammklumpen: brauner Brocken, der im Flug tropft. Schlamm: Pfuetze und Tropfen an den Fuessen des Gebremsten
+ const klumpenM=modell(()=>{BAU.erde();H.kug(0,.55,0,.62,.5,.6,'#5a3a20',{n:7,m:4})},30,{rand:.08});
+ BOX.a_klumpen=nurBoden;
+ PROJ.a_klumpen=(p,f,g,z)=>{const k=p.age,a=Math.atan2(p.vy*YS,p.vx);klumpenM.zeig(p.x,g+12+sin(k*.5)*1.2,z,{a,n:k*.3,s:[10,10,10]});
+  if(je(f,k)&&k%2===0)ball(p.x+rn(-2,2),g+10,z+rn(-2,2),rn(1.6,2.6),'#5a3a20',{vy:-.25,l:14,d:.9})};
+ BOX.a_schlamm=nurBoden;
+ PROJ.a_schlamm=(p,f,g,z)=>{const k=p.age;if(!f.e){f.e=1;decke(0,p.x,g+.8,z,{r:13,l:p.la||40,g:3,c:'#6a4628',c2:'#2a1a0c'});brocken(p.x,g+3,z,4,ERDE(),1.2)}
+  if(je(f,k)&&k%4===0)ball(p.x+rn(-7,7),g+rn(6,14),z+rn(-7,7),rn(1.6,2.4),'#5a3a20',{vy:-.2,l:14,d:.9})};
  PROJ.a_erde=(p,f,g,z)=>{if(!je(f,p.age))return;if(p.age%2===0)ball(p.x,g+10,z,rn(1.8,2.8),ERDE(),{vy:-.1,l:12,d:.88})};
  // ---------- Gretje: Grube (Spezial) und Erdwall (Ultimate) als echte Erde und Pfaehle
  BAU.pfahl=()=>{H.GL=0;H.dreh([[0,.5,.5],[.62,.44,.44],[.8,.3,.3],[1,.02,.02]],{c:'#ffffff',n:6,sh:[.8,1.1]})};const pfahl=modell(BAU.pfahl,70,{rand:.06});          // 1 hoch, 1 breit, Spitze oben

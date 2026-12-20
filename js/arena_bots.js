@@ -48,14 +48,35 @@
   else if(fern&&bd<52&&Z()<.03*lv){const z=weg(p,m),x=z.x-p.x,y=z.y-p.y;if(geht(p,p.x+x*.35,p.y+y*.35)){o.dash=true;o.zx=x/140;o.zy=y/112}}};
 
  // ---------------------------------------------------------- AUSWEICHEN. Je Geschoss und Bot faellt die Entscheidung nur einmal
- const FLIEGT=new Set(['a_riss','a_sichel','a_kugel','a_wind','u_mond','u_sturm','u_wolf']),KREIS={a_samen:AH.FLUG+AH.ZUND,a_knochen:AH.FLUG,a_siegel:22,a_wurz:20,a_gift:100,u_schwert:42,u_hand:34,u_licht:26,u_wurz:36,u_wogen:64,u_blitz:14,u_wolke:140};
+ const FLIEGT=new Set(['a_riss','a_sichel','a_kugel','a_wind','u_mond','u_sturm','u_wolf']),KREIS={a_samen:AH.FLUG+AH.ZUND,a_knochen:AH.FLUG,a_siegel:22,a_wurz:20,a_gift:100,u_schwert:42,u_hand:34,u_licht:26,u_wurz:36,u_wogen:64,u_blitz:14,u_wolke:140,a_kopf:AH.FLUG};
+ // Nells Riese schlaegt alle 30 Bilder um sich (erster Schlag bei 15): vor jedem Schlag neu entscheiden. [Abstand der Schlaege, erster Schlag]
+ const PULS={a_riese:[30,15]};
  TB.weich=(p,o,A)=>{const V=Wv;if(p.luft||p.stun>0||p.fest>0||p.rush||p.dash>0){A.aw=null;return}
   const neu=(q,a,t,eil)=>{q.bw|=1<<p.slot;if(Z()>=S(B.aus))return;let x=Math.cos(a),y=Math.sin(a);if(!geht(p,p.x+x*18,p.y+y*15)){x=-x;y=-y;if(!geht(p,p.x+x*18,p.y+y*15))return}A.aw={x,y,t:Math.ceil(t)};
    if(!(p.dcd>0)&&eil&&Z()<S(B.dash)&&!o.light&&!o.special){o.dash=true;o.zx=x;o.zy=y}};
   const bahnen=(q,x,y,vx,vy,r)=>{const X=p.x-x,Y=(p.y-y)*YS,v=vx*vx+vy*vy;if(v<1)return;const t=(X*vx+Y*vy)/v;if(t<S(B.spaet)||t>36)return;const k=(Y*vx-X*vy)/Math.sqrt(v);if(Math.abs(k)>r+12)return;neu(q,Math.atan2(vy,vx)+(k>=0?1:-1)*Math.PI/2,Math.min(26,t+4),t<17)};
-  if(!A.aw)for(const q of V.proj){const e=V.P[q.o];if(!e||q.dead||q.bw>>p.slot&1||e===p||arFriend(p,e))continue;
+  if(!A.aw)for(const q of V.proj){const e=V.P[q.o];if(!e||q.dead||e===p||arFriend(p,e))continue;
+   const P=PULS[q.t];if(P){const n=q.age<=P[1]?P[1]:P[1]+Math.ceil((q.age-P[1])/P[0])*P[0],t=n-q.age,G=q.bz||(q.bz={});if(t<2||t>14||G[p.slot]===n)continue;G[p.slot]=n;
+    const r=q.r+12,d=Math.hypot(p.x-q.x,(p.y-q.y)*YS);if(d<r)neu(q,d<2?Z()*7:Math.atan2((p.y-q.y)*YS,p.x-q.x),Math.min(44,(r-d)/AH.W[p.ci].v+4),t<8);continue}
+   if(q.bw>>p.slot&1)continue;
    if(q.gerade||FLIEGT.has(q.t)){bahnen(q,q.x,q.y,q.vx,q.vy*YS,q.r||10);continue}
    const T=KREIS[q.t];if(!T||q.age<3||q.age>T-6)continue;const z=AA.einschlag(q)||q,r=(q.t==='u_wogen'?116:q.r)+10,d=Math.hypot(p.x-z.x,(p.y-z.y)*YS);if(d<r)neu(q,d<2?Z()*7:Math.atan2((p.y-z.y)*YS,p.x-z.x),Math.min(44,(r-d)/AH.W[p.ci].v+4),T-q.age<14)}
   if(!A.aw)for(const e of V.P)if(e&&e!==p&&!arFriend(p,e)&&e.rush&&e.stu&&!(e.stu.bw>>p.slot&1))bahnen(e.stu,e.x,e.y,Math.cos(e.rush.a)*e.rush.step,Math.sin(e.rush.a)*e.rush.step,(e.stu.w||18)+4);
+  // Landungen aus dem Sprung: Eskarons Ultimate (lu.r) und Brakks Satz (Beben 74). Aus dem Kreis um die Landestelle laufen
+  if(!A.aw)for(const e of V.P){if(!e||e===p||arFriend(p,e)||!e.luft||!e.lu)continue;const l=e.lu,r=(l.r||(e.ci===1?74:0))+12,T=l.T-l.t;if(r<13||T<3||l.bw>>p.slot&1)continue;
+   const d=Math.hypot(p.x-l.x,(p.y-l.y)*YS);if(d<r)neu(l,d<2?Z()*7:Math.atan2((p.y-l.y)*YS,p.x-l.x),Math.min(44,(r-d)/AH.W[p.ci].v+4),T<16)}
   const a=A.aw;if(!a)return;if(a.t--<=0||!geht(p,p.x+a.x*12,p.y+a.y*10)){A.aw=null;return}o.ax=a.x;o.ay=a.y};
+
+ // ---------------------------------------------------------- ULTIMATE: Kegel (Rimor, Tova) und Kreise um sich (Ogruk, Nell) erst, wenn sie zwei Gegner trifft
+ // Einer reicht bei wenig eigenem Leben oder wenn nur noch ein Gegner steht. Die Entscheidung selbst faellt in arena_ulti.js (botWill):
+ // passt es nicht, gilt die Ladung dort fuer diesen Schritt als nicht ganz voll
+ const ZAEHL={11:'kreis',14:'kreis',13:'kegel',15:'kegel'};
+ function trifft(p){const F=AH.W[p.ci].u,L=Wv.P.filter(q=>q&&q!==p&&!arFriend(p,q)&&AU.ok(p,q));if(L.length<=1)return true;
+  const R=ZAEHL[p.ci]==='kreis'?F.k+12:F.r+9;let t=null,td=AU.U[p.ci].R;for(const q of L){const d=dist(p,q);if(d<td){td=d;t=q}}if(!t)return true;   // ohne Ziel entscheidet botWill ohnehin nein
+  const a=Math.atan2((t.y-p.y)*YS,t.x-p.x);let n=0;
+  for(const q of L){const dx=q.x-p.x,dy=(q.y-p.y)*YS,d=Math.hypot(dx,dy);if(d>R)continue;if(ZAEHL[p.ci]==='kegel'&&d>12){let w=Math.atan2(dy,dx)-a;w=Math.atan2(Math.sin(w),Math.cos(w));if(Math.abs(w)>F.w)continue}n++}
+  return n>=(p.hp<p.maxhp*.35?1:2)}
+ TB.ultiTrifft=trifft;
+ const u0=updWP;updWP=function(p,inp){if(!p||!p.bot||!Wv||!Wv.arena||p.down||p.gone||!ZAEHL[p.ci]||!(p.uc>=100)||p.act==='ult'||trifft(p))return u0(p,inp);
+  const VOLL=99.99;p.uc=VOLL;try{return u0(p,inp)}finally{if(p.uc===VOLL)p.uc=100}};
 })();

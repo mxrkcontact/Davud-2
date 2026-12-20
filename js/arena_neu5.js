@@ -22,8 +22,16 @@ const NEU5=(()=>{
  const ruhe=(p,f)=>{if(p&&p.cdm)p.cd=Math.max(p.cd||0,Math.round(p.cdm*f))};   // Spezial: nach dem zweiten Druck oder dem Ende wieder laden
 
  // ======================================================== 12 GRETJE: Erdklumpen, Grube, Erdwall
- A[12]=(p,F,w)=>{const o1={mul:konter(p),kb:1.2};for(const i of[-1,0,1])schuss(p,'erde',p.aim+i*F.sp,F.r,F.v,F.b,w.d/3,{o1});ev({k:'sfx',s:'bogen',x:r1(p.x),y:r1(p.y)})};
- UPD.a_erde=(q,o)=>{flieg(q,o,'#b08a5a')};
+ // Angriff: ein Schlammklumpen (Weite a.r, Schaden einer ganzen Ladung). Wer getroffen ist, laeuft KLUMPEN.la Bilder mit KLUMPEN.f Tempo.
+ // Diese zwei Zahlen stehen hier, weil W[12] (arena_helden.js) einem anderen Chat gehoerte; beim Zusammenfuehren nach W[12].a umziehen
+ const KLUMPEN={la:40,f:.75};
+ A[12]=(p,F,w)=>{schuss(p,'klumpen',p.aim,F.r,F.v,F.b+2,w.d,{o1:{mul:konter(p),kb:1.4},nach:(m,n)=>{if(!n||!m.isHero||m.down)return;m.schlamm=KLUMPEN.la;
+   const a=eigen2(m);if(a)a.age=0;else stelle(p,'schlamm',m.x,m.y,12,{col:m.slot,la:KLUMPEN.la})}});ev({k:'sfx',s:'bogen',x:r1(p.x),y:r1(p.y)})};
+ const eigen2=m=>Wv.proj.find(q=>q.t==='a_schlamm'&&q.col===m.slot&&!q.dead);
+ UPD.a_erde=(q,o)=>{flieg(q,o,'#b08a5a')};   // alter Erdklumpen (falls noch einer fliegt)
+ UPD.a_klumpen=(q,o)=>{flieg(q,o,'#8a6034')};
+ // Schlamm an den Fuessen des Getroffenen: zeigt allen (auch Gaesten), dass er gebremst ist. col = Platz des Getroffenen
+ UPD.a_schlamm=(q,o,k)=>{const m=Wv.P[q.col];if(!m||m.down||m.gone||k>q.la){q.dead=true;if(m)m.schlamm=0;return}q.x=m.x;q.y=m.y};
  S[12]=(p,F)=>{const z=punkt(p),L=Wv.proj.filter(q=>q.t==='a_grube'&&q.o===p.slot&&!q.dead);while(L.length>=(evo(p,1)?2:1))L.shift().dead=true;
   stelle(p,'grube',z.x,z.y,F.k,{d:F.d,la:F.la,fe:F.fest});ev({k:'dust',x:r1(z.x),y:r1(z.y),d:1});ev({k:'sfx',s:'heavy',x:r1(z.x),y:r1(z.y)})};
  // col 0 liegt versteckt, col 1 zugeschnappt (age zaehlt dann neu)
@@ -61,13 +69,21 @@ const NEU5=(()=>{
  A[14]=(p,F,w)=>{const dk=p.dunkel>0,s=W5(14).s;schuss(p,'kralle',p.aim,F.r,F.v,F.b,w.d*(dk?s.mul:1),{durch:1,col:dk?1:0,o1:{mul:konter(p),kb:1.4,heal:dk&&evo(p,1)?.4:0}});
   if(p.invis>20)p.invis=20;ev({k:'sfx',s:'swing',w:9,x:r1(p.x),y:r1(p.y),h:0})};
  UPD.a_kralle=(q,o)=>{flieg(q,o,'#b77aff')};
+ // s.k von Nell ist nur der kleine Zielkreis beim Zielen (arena_steuer.js, vorschau.js), es gibt keine Flaechenwirkung
  S[14]=(p,F)=>{p.invis=F.la;p.dunkel=F.la+60;ev({k:'puff',x:r1(p.x),y:r1(p.y-16),c:'#2a1a3a',n:14});ev({k:'sfx',s:'magic'})};
  const ultiN=p=>{const F=W5(14).u;p.riese=F.la;stelle(p,'riese',p.x,p.y,F.k,{d:F.d,la:F.la});ev({k:'shake',v:5})};
  UPD.a_riese=(q,o,k)=>{if(o.down||k>q.la){q.dead=true;o.riese=0;return}q.x=o.x;q.y=o.y;if(k%30===15){alle(q,q.r,m=>AU.hau(o,UQ(o),m,q.d,{kb:2.5,sx:q.x,sy:q.y,col:'#b77aff'}));ev({k:'ring',x:r1(q.x),y:r1(q.y),r:q.r,c:'#b77aff'})}};
 
  // ======================================================== 15 TOVA: Tatze und Lanze, Ansturm, Gebruell
- A[15]=(p,F,w)=>{hieb(p,F,w.d*.6,{kb:2.4,st:3},'#ffe0b0');hieb(p,{r:F.r2,w:.16},w.d*.4,{kb:1.6,st:2},'#e8d080');ev({k:'shake',v:1})};
- S[15]=(p,F)=>{if(evo(p,1))p.shield=Math.max(p.shield|0,Math.ceil(F.r/F.v)+20);sturm(p,F.r,F.v,{w:F.b,d:F.d,o1:{kb:5,tau:30}});ev({k:'shake',v:3})};
+ // Tatze breit vorn, die Lanze sticht schmal und weit (LANGE LANZE: weiter und haerter). Die Lanze trifft alle auf ihrer Linie
+ A[15]=(p,F,w)=>{const l=evo(p,0)?F.la3:F.la;hieb(p,F,w.d*(1-F.la),{kb:2.4,st:3},'#ffe0b0');hieb(p,{r:evo(p,0)?F.r3:F.r2,w:.14},w.d*l,{kb:1.6,st:2},'#e8d080');ev({k:'shake',v:1})};
+ // Ansturm: schwaecher als Ogruks, dafuer wirft der Panda den ersten getroffenen Helden zur Seite (Ogruk: nach vorn und Taumeln). PANDAWUT: danach kurz schneller angreifen
+ S[15]=(p,F)=>{let erst=null;const a=p.aim;
+  sturm(p,F.r,F.v,{w:F.b,d:F.d,o1:{kb:2,st:3},je:m=>{if(erst||!m.isHero||!lebt(m))return;erst=m;const nx=-Math.sin(a),ny=Math.cos(a),s=(m.x-p.x)*nx+(m.y-p.y)*YS*ny<0?-1:1;
+    tr(p,m,F.wd,{kb:F.wk,st:F.wu,ur:'s1',sx:m.x-s*nx*20,sy:m.y-s*ny*16});ev({k:'dust',x:r1(m.x),y:r1(m.y),d:s*nx>0?-1:1});ev({k:'num',x:r1(m.x),y:r1(m.y-60),v:'WEG!',c:'#ffd890'});ev({k:'shake',v:2})},
+   ende:q=>{if(evo(q,1)){q.pw=F.pw;ev({k:'num',x:r1(q.x),y:r1(q.y-70),v:'PANDAWUT!',c:'#ffd890'})}}});ev({k:'shake',v:3})};
+ // PANDAWUT: p.pw Bilder lang laedt Tova 1,2-mal so schnell nach und schlaegt schneller zu
+ {const w1=updWP;updWP=function(p,inp){if(!an()||!(p.pw>0)||p.down||p.gone)return w1(p,inp);p.pw--;p.amo=Math.min(STEUER.N,(p.amo??STEUER.N)+.2/AH.lade(p));const s=p.st,b=s.as,B=s.as=b*1.2;try{return w1(p,inp)}finally{s.as=s.as===B?b:s.as/1.2}}}
  const ultiT=p=>{const F=W5(15).u,q=UQ(p);for(const m of Wv.M)if(m.isHero&&lebt(m)&&kegel(p,m,F.r,F.w)&&!zu(p,m)){AU.hau(p,q,m,F.d,{kb:6,sx:p.x,sy:p.y,col:'#ffd890'});if(!m.down){m.angst=F.fl;m.angX=p.x;m.angY=p.y}}
   stelle(p,'bruell',p.x,p.y,F.r,{col:Math.round(p.aim*100)/100});ev({k:'shake',v:7});ev({k:'sfx',s:'heavy',x:r1(p.x),y:r1(p.y)})};
  UPD.a_bruell=(q,o,k)=>{if(k>36)q.dead=true};
@@ -78,18 +94,19 @@ const NEU5=(()=>{
  UPD.a_welle=(q,o)=>{flieg(q,o,'#b46aff')};
  // Eskaron sitzt am Anfang auf dem Thron. Erster Druck: der Thron bleibt als Kanone stehen (hat Leben, Gegner koennen ihn zerstoeren), Eskaron geht zu Fuss weiter.
  // Zweiter Druck: er springt zurueck auf den Thron. Ist der Thron zerstoert, spielt er zu Fuss, bis der Thron nach WEG Bildern wiederkommt und zu ihm laeuft.
- // a_thron col: <=0 steht (Betrag = Anteil Leben, fuer Gaeste), 2 laeuft zurueck zu Eskaron. a_thronweg: unsichtbare Uhr, solange der Thron zerstoert ist
+ // Der Thron steht s.la Bilder (HOFSTAAT laenger), dann laeuft er von selbst zurueck. a_thron col: <=0 steht (Betrag = Anteil Leben, fuer Gaeste), 2 laeuft zurueck zu Eskaron. a_thronweg: unsichtbare Uhr, solange der Thron zerstoert ist
  const WEG=600,fuss=p=>!!p&&p.ci===16&&Wv.proj.some(q=>q.o===p.slot&&!q.dead&&(q.t==='a_thron'||q.t==='a_thronweg'));
  Object.assign(MT,{a_thron:{n:'Thron',r:14,h:44,k:'a_thron',boss:true}});
  S[16]=(p,F)=>{const t=eigen(p,'a_thron');
   if(t&&t.col!==2){const x=t.x,y=t.y;sprung(p,x,y,22,40,q=>{const u=eigen(p,'a_thron');if(u&&u.col!==2){u.dead=true;alle(q,50,m=>tr(p,m,F.d,{kb:5,ur:'s1',sx:q.x,sy:q.y}));wumm(q,50,'#b46aff',5);ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#b46aff',n:18})}});ruhe(p,.5);return}
   if(fuss(p)){ev({k:'num',x:r1(p.x),y:r1(p.y-70),v:'DER THRON KOMMT',c:'#d8a8ff'});p.cd=Math.max(p.cd||0,30);return}
-  const hp=Math.round(p.maxhp*.5);stelle(p,'thron',p.x,p.y,16,{d:F.d,k:F.k,sch:evo(p,0)?32:50,hp,maxhp:hp,col:-1,flash:0});p.cd=Math.min(p.cd||0,40);ev({k:'puff',x:r1(p.x),y:r1(p.y-20),c:'#b46aff',n:16})};
+  const hp=Math.round(p.maxhp*.5);stelle(p,'thron',p.x,p.y,16,{d:F.d,k:F.k,la:F.la,sch:evo(p,0)?32:50,hp,maxhp:hp,col:-1,flash:0});p.cd=Math.min(p.cd||0,40);ev({k:'puff',x:r1(p.x),y:r1(p.y-20),c:'#b46aff',n:16})};
  UPD.a_thron=(q,o,k)=>{if(o.down){aus(q,'#b46aff');return}
   if(q.col===2){const dx=o.x-q.x,dy=(o.y-q.y)*YS,L=Math.hypot(dx,dy);   // laeuft zu Eskaron und setzt ihn wieder auf
    if(L<14||k>900){q.dead=true;ev({k:'ring',x:r1(o.x),y:r1(o.y),r:40,c:'#d8a8ff'});ev({k:'puff',x:r1(o.x),y:r1(o.y-20),c:'#b46aff',n:20});ev({k:'num',x:r1(o.x),y:r1(o.y-80),v:'AUF DEN THRON!',c:'#d8a8ff'});ev({k:'sfx',s:'magic'});return}
    const v=Math.min(4.2,L);q.vx=dx/L*v;q.vy=dy/L*v/YS;q.x+=q.vx;q.y+=q.vy;return}
   if(q.hp<=0){q.dead=true;stelle(o,'thronweg',o.x,o.y,0,{la:evo(o,1)?WEG*.7:WEG});wumm(q,40,'#b46aff',4);ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#2a1240',n:30});ev({k:'shake',v:4});ev({k:'num',x:r1(q.x),y:r1(q.y-70),v:'THRON ZERSTOERT!',c:'#ff8a9a'});ev({k:'sfx',s:'heavy',x:r1(q.x),y:r1(q.y)});return}
+  if(q.la&&k>=q.la){q.col=2;ev({k:'num',x:r1(q.x),y:r1(q.y-70),v:'DER THRON KOMMT!',c:'#d8a8ff'});return}   // s.la: so lange steht er (HOFSTAAT laenger), dann laeuft er zu Eskaron zurueck
   q.col=-Math.max(.01,Math.round(q.hp/q.maxhp*100)/100);if(q.flash>0)q.flash--;
   if(k%q.sch===q.sch-1){let b=null,bd=q.k;for(const m of Wv.M)if(m.isHero&&lebt(m)&&!(m.invis>0)){const d=dist(q,m);if(d<bd){bd=d;b=m}}
    if(b){const a=Math.atan2((b.y-q.y)*YS,b.x-q.x),v=4.4;stelle(o,'thronschuss',q.x+Math.cos(a)*10,q.y+Math.sin(a)*8,6,{vx:Math.cos(a)*v,vy:Math.sin(a)*v/YS,n:Math.round(q.k/v),d:q.d/2,k3:1,gerade:1,o1:{kb:1.5,ur:'s1'}});ev({k:'sfx',s:'magic'})}}};
@@ -102,7 +119,7 @@ const NEU5=(()=>{
    V.P.forEach((m,i)=>{if(m&&m!==o&&!arFriend(o,m)&&V.en[i])V.en[i].push(q)})}}}
  UPD.a_thronschuss=(q,o)=>{flieg(q,o,'#d8a8ff')};
  const ultiE=p=>{const F=W5(16).u,a=punkt(p);sprung(p,a.x,a.y,40,64,o=>{const q=UQ(o);let n=0;for(const m of Wv.M)if(m.isHero&&lebt(m)&&dist(o,m)<F.k+MT[m.t].r){AU.hau(o,q,m,F.d,{kb:0,sx:o.x,sy:o.y,col:'#b46aff'});if(!m.down){m.stun=Math.max(m.stun||0,F.st);m.dash=0;m.rush=null;n++;stelle(o,'krone',m.x,m.y,10,{la:F.st})}}
-   stelle(o,'knie',o.x,o.y,F.k,{});ev({k:'shake',v:8});ev({k:'sfx',s:'heavy',x:r1(o.x),y:r1(o.y)});if(n)ev({k:'num',x:r1(o.x),y:r1(o.y-80),v:'KNIET NIEDER!',c:'#d8a8ff'})})};
+   stelle(o,'knie',o.x,o.y,F.k,{});ev({k:'shake',v:8});ev({k:'sfx',s:'heavy',x:r1(o.x),y:r1(o.y)});if(n)ev({k:'num',x:r1(o.x),y:r1(o.y-80),v:'KNIET NIEDER!',c:'#d8a8ff'})});if(p.lu)p.lu.r=F.k};   // lu.r: Bots laufen aus dem Landekreis (arena_bots.js)
  UPD.a_krone=(q,o,k)=>{if(k>q.la)q.dead=true};
  UPD.a_knie=(q,o,k)=>{if(k>40)q.dead=true};
 
@@ -114,14 +131,14 @@ const NEU5=(()=>{
  AU.U[16]={n:'KNIET NIEDER',R:160,f:ultiE};
 
  // ======================================================== ZUSTAENDE: Flucht, Nells Riese, Eskaron ohne Thron schneller
- function zwang(p,inp){if(p.dunkel>0)p.dunkel--;if(p.riese>0)p.riese--;
+ function zwang(p,inp){if(p.dunkel>0)p.dunkel--;if(p.riese>0)p.riese--;if(p.schlamm>0)p.schlamm--;
   if(p.angst>0){p.angst--;if(p.down)p.angst=0;else{const a=Math.atan2(p.y-p.angY,p.x-p.angX);if(!p.bot)bufW(p,inp);if(p.buf)p.buf=null;if(p.angst%14===0)ev({k:'num',x:r1(p.x),y:r1(p.y-58),v:'!',c:'#ffd890'});return{ax:Math.cos(a),ay:Math.sin(a)}}}
   return inp}
- const tempo=p=>(p.riese>0?.6:fuss(p)?1.3:1)*(Wv.v3&&Wv.am!=='ffa'?1.06:1);   // im 3 gegen 3 in 3D laufen alle Helden 6 % schneller
+ const tempo=p=>(p.riese>0?.6:fuss(p)?1.3:1)*(p.schlamm>0?KLUMPEN.f:1)*(Wv.v3&&Wv.am!=='ffa'?1.06:1);   // im 3 gegen 3 in 3D laufen alle Helden 6 % schneller
  function lauf(p,inp,f){if(!an()||p.down||p.gone)return f(p,inp);const q=tempo(p),st=p.st;if(q===1)return f(p,zwang(p,inp));const a=st.spd,b=st.spd=a*q;try{return f(p,zwang(p,inp))}finally{st.spd=st.spd===b?a:st.spd/q}}
  const h0=H3.hero;H3.hero=function(p,inp){return lauf(p,inp,h0)};
  const w0=updWP;updWP=function(p,inp){if(an()&&Wv.v3)return w0(p,inp);return lauf(p,inp,w0)};
- const k0=arKO;arKO=function(v,k){if(v){v.angst=v.riese=v.dunkel=0}k0(v,k)};
+ const k0=arKO;arKO=function(v,k){if(v){v.angst=v.riese=v.dunkel=v.pw=v.schlamm=0}k0(v,k)};
 
  // ======================================================== MALACHARS KNECHTE: in der Arena haben sie Leben (weniger als ein Held), Gegner koennen sie treffen und toeten
  Object.assign(MT,{knecht:{n:'Knecht',r:8,h:30,k:'knecht'}});
@@ -133,6 +150,10 @@ const NEU5=(()=>{
  // ======================================================== ZEICHNEN (2D-Bild, in 3D als Tafel)
  const ERDE=['#7a5434','#a8804e','#5a3a20'];
  const klumpen=(c,r)=>{circ(c,0,0,r+1.4,OUT);circ(c,0,0,r,ERDE[0]);circ(c,-r*.3,-r*.3,r*.42,ERDE[1])};
+ BILD.a_klumpen={B:0,H:[18,18,34,8],h:q=>{oval(q.x,q.y,5,'#000',null,.25);const y=q.y-16+Math.sin(q.age*.5)*1.2;circ(ctx,q.x,y,7.4,OUT);circ(ctx,q.x,y,6,'#6a4628');circ(ctx,q.x-2,y-2,2.6,'#9a7048');
+  for(let i=1;i<=3;i++){const u=(q.age*.12+i/3)%1;ctx.save();ctx.globalAlpha=1-u;circ(ctx,q.x-q.vx*i*2.2,y+3+u*12,2.2-u,'#5a3a20');ctx.restore()}}};
+ BILD.a_schlamm={B:16,H:[14,14,20,4],b:(q,k)=>{const f=clamp(Math.min(k/5,(q.la-k)/8),0,1);oval(q.x,q.y+1,15,'#4a3018','#8a6034',.6*f,1.5)},
+  h:(q,k)=>{const f=clamp((q.la-k)/8,0,1);for(let i=0;i<3;i++){const u=(k*.06+i/3)%1;ctx.save();ctx.globalAlpha=(1-u)*f;circ(ctx,q.x+(i-1)*7,q.y-6-u*8,2,'#6a4628');ctx.restore()}}};
  BILD.a_erde={B:0,H:[16,16,30,6],h:q=>{oval(q.x,q.y,4,'#000',null,.25);drehe(q,16,c=>{klumpen(c,4.4);c.fillStyle='rgba(168,128,78,.5)';c.fillRect(-12,-1,8,2)})}};
  BILD.a_grube={B:q=>q.r+4,H:0,b:(q,k)=>{if(q.col===1){const f=clamp((50-k)/14,0,1);oval(q.x,q.y,q.r,'#140a04','#a8804e',.85*f,2.5);for(let i=0;i<7;i++){const a=i/7*TAU;circ(ctx,q.x+Math.cos(a)*q.r,q.y+Math.sin(a)*q.r*.55,3,ERDE[i%3])}return}
    if(k<20){oval(q.x,q.y,q.r*(k/20),'#5a3a20',null,.5);return}if(feind(q))return;oval(q.x,q.y,q.r,null,'#e8c080',.55+.15*Math.sin(tick*.15),1.4);oval(q.x,q.y,q.r*.6,'#3a2414',null,.25)}};
