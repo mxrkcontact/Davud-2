@@ -5,20 +5,21 @@ const PAUSE=(()=>{
  const ZAHL=40,BW=216,BH=22;let an=0,z=0,wahl=0,sicht='',uhr=0;
  const allein=()=>NET.role!=='host'&&NET.role!=='guest',wellen=()=>scene==='waves';
  const darf=()=>allein()&&((scene==='waves'||scene==='arena')&&!!Wv&&Wv.phase!=='over'||scene==='fight'&&!!G);
- const punkte=()=>['WEITER','STEUERUNG',wellen()?RUNDE.da()?'SPEICHERN UND BEENDEN':'BEENDEN':zuZweit()?'ZUR AUSWAHL':'VERLASSEN'];
+ const zoomDa=()=>scene==='arena'&&typeof KAMN!=='undefined'&&KAMN.an();   // 3D-Kampf mit Kamera NAH: Zoom waehlbar (kamera_nah.js)
+ const punkte=()=>['WEITER','STEUERUNG',...(zoomDa()?['ZOOM: '+KAMN.zoomName()]:[]),wellen()?RUNDE.da()?'SPEICHERN UND BEENDEN':'BEENDEN':zuZweit()?'ZUR AUSWAHL':'VERLASSEN'];
  const zuZweit=()=>scene==='fight'&&!!sel&&sel.ctrl==='local';   // Duell zu zweit an einem Geraet: zurueck in die Auswahl
- const Y=i=>112+i*28,X=W/2-BW/2;
+ const Y=i=>zoomDa()?98+i*25:112+i*28,X=W/2-BW/2;
  function auf(){if(an||!darf())return false;an=1;z=0;wahl=0;sicht='';uhr=0;exitArm=0;shake=0;pressed.clear();mouse.click=false;TOUCH.stick=null;TOUCH.btn={};TOUCH.edge.clear();leiser(true);sfx('tick');return true}
  function weiter(){an=0;z=ZAHL*3;sicht='';sfx('select')}
  const ende=()=>{an=z=0;sicht='';TOUCH.edge.clear();leiser(false)};
- function los(i){if(i===0)return weiter();if(i===1){sicht='tasten';ci_=TOUCH.on?3:wellen()?0:scene==='arena'?1:2;sfx('select');return}const w=wellen(),l=zuZweit();ende();sfx('select');if(w)RUNDE.sichern();if(l)openLobby('local',true);else quitToMenu()}
+ function los(i){const n=punkte().length;if(zoomDa()&&i===2){KAMN.zoomWeiter();return}if(i===n-1)i=2;if(i===0)return weiter();if(i===1){sicht='tasten';ci_=TOUCH.on?3:wellen()?0:scene==='arena'?1:2;sfx('select');return}const w=wellen(),l=zuZweit();ende();sfx('select');if(w)RUNDE.sichern();if(l)openLobby('local',true);else quitToMenu()}
  // true = das Spiel steht in diesem Schritt
  function step(){if(!an&&!z)return false;if(!darf()){ende();return false}uhr++;sfxCount=0;
   if(z){if(anyP(['KeyP','Escape'])){z=0;auf();return true}if(--z===0)ende();else if(z%ZAHL===0)sfx('tick');return true}
   if(sicht){const s=scene;stepControls();if(scene!==s){scene=s;sicht=''}return true}
   if(anyP(['KeyP','Escape'])){weiter();return true}
-  if(anyP(['KeyW','ArrowUp'])){wahl=(wahl+2)%3;sfx('tick')}if(anyP(['KeyS','ArrowDown'])){wahl=(wahl+1)%3;sfx('tick')}
-  for(let i=0;i<3;i++)if(inR(X,Y(i),BW,BH)){if(mouse.moved)wahl=i;if(mouse.click){los(i);return true}}
+  const n=punkte().length;if(wahl>=n)wahl=0;if(anyP(['KeyW','ArrowUp'])){wahl=(wahl+n-1)%n;sfx('tick')}if(anyP(['KeyS','ArrowDown'])){wahl=(wahl+1)%n;sfx('tick')}
+  for(let i=0;i<n;i++)if(inR(X,Y(i),BW,BH)){if(mouse.moved)wahl=i;if(mouse.click){los(i);return true}}
   if(anyP(['Enter','Space','KeyF']))los(wahl);return true}
  function draw(){if(z){const n=Math.ceil(z/ZAHL),u=(z%ZAHL||ZAHL)/ZAHL;ctx.save();ctx.globalAlpha=.4+.6*u;circ(ctx,W/2,H/2-6,24,'rgba(2,10,18,.75)');txt(String(n),W/2,H/2-18,24,'#ffe080','center','#2a1a00');ctx.restore();return}
   if(!an)return;if(sicht){drawControls();return}ctx.save();ctx.fillStyle='rgba(2,8,16,.72)';ctx.fillRect(-OX,0,CW,H);if(wellen()&&!Wv.arena)RUHE.menue(Wv.P[mySlot()]);tafel(W/2-130,66,260,162);titel('PAUSE',80);

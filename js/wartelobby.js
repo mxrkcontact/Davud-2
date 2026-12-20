@@ -34,7 +34,7 @@ const WARTE=(()=>{
   if(duoAn()&&netz()){const i=R.indexOf(me);if(clickR(...platz(i))||anyP(['KeyT'])){sel.du[me]=(sel.du[me]+1)%3;sfx('tick');syncPick(me);return}}
   if(netz())for(let i=0;i<6;i++)if(R[i]&&!sel.present[R[i]]&&clickR(...platz(i)))return shareRoom();
   if(sel.v3&&(clickR(...SCH(2))||anyP(['KeyG']))){if(K3D.grafikWeiter)K3D.grafikWeiter();else K3D.setQuality(K3D.quality()?0:1);sfx('tick');return}
-  if(sel.v3&&ar3Rows()&&(clickR(...SCH(3))||anyP(['KeyK']))){KAMN.weiter();sfx('tick');return}   // je Geraet, auch fuer Gaeste
+  if(sel.v3&&ar3Rows()&&NET.role!=='guest'&&(clickR(...SCH(3))||anyP(['KeyK']))){KAMN.weiter();sfx('tick');broadcastLobby();return}   // allein je Geraet, online waehlt der Host fuer alle
   if(!can)return;
   if(clickR(...MOD())||anyP(['KeyQ']))return SPIELART.auf();
   if(ffa()){if(anyP(['KeyZ','KeyY']))return zuZweit(!sel.duo);for(const i of[0,1])if(clickR(...DUO(i)))return zuZweit(!!i)}
@@ -71,7 +71,7 @@ const WARTE=(()=>{
   // Karte
   {const[x,y,w,h]=KAR();ST.tafel(x,y,w,h-1,{c:'#3f7088',bg:'rgba(6,18,28,.9)'});txt('KARTE',x+7,y+5,6,'#a3c0cc','left',null);ANZ.zeile(name(ix),x+w/2+14,y+4,w-76,'#f0d080');
    for(let i=0;i<5;i++){const[a,c,d,e]=feld(i),jetzt=i===ix;bildK(i,a,c,d,e);if(!jetzt){ctx.fillStyle='rgba(2,8,16,.4)';ST.rund(a,c,d,e,3);ctx.fill()}ctx.strokeStyle=jetzt?'#ffe070':can?'#3f7088':'#26424f';ctx.lineWidth=jetzt?2:1;ST.rund(a,c,d,e,3);ctx.stroke();if(jetzt)ST.rahmen(a,c,d,e,3)}}
-  schalter(0,'BOTS','E',DIFF[sel.diff].n,DIFF[sel.diff].c,can);if(ar3Rows()){schalter(1,'ANSICHT','V',sel.v3?'3D':'2D',sel.v3?'#7dff9a':'#ffffff',can);if(sel.v3){schalter(2,'GRAFIK','G',K3D.grafikName?K3D.grafikName():K3D.quality()?'HOCH':'NIEDRIG','#9fe8ff',true);schalter(3,'KAMERA','K',KAMN.name(),'#ffd27a',true)}}
+  schalter(0,'BOTS','E',DIFF[sel.diff].n,DIFF[sel.diff].c,can);if(ar3Rows()){schalter(1,'ANSICHT','V',sel.v3?'3D':'2D',sel.v3?'#7dff9a':'#ffffff',can);if(sel.v3){schalter(2,'GRAFIK','G',K3D.grafikName?K3D.grafikName():K3D.quality()?'HOCH':'NIEDRIG','#9fe8ff',true);schalter(3,'KAMERA','K',KAMN.name(),'#ffd27a',NET.role!=='guest')}}
   btn(...ZUR(),netz()?'HELD WECHSELN':'ZURUECK',false);if(NET.role==='host')btn(...SPIEL(),'SPIEL: 3 GEGEN 3',false);else if(!netz())ANZ.zeile(satz(ix),(ZUR()[0]+112+START()[0])/2,255,START()[0]-ZUR()[0]-124,'#a8c4d0');
   if(can)ST.knopf(...START(),'START',{art:bereit()?'gold':'aus',g:8,hi:bereit()&&!TOUCH.on});else txt(tick%60<40?'WARTE AUF DEN HOST':'',START()[0]+96,255,8,GOLDF,'right');
   meldung(150)}
