@@ -12,7 +12,7 @@ const B3D=(()=>{
   {h:['#12060c','#541710','#ff8436'],b:['#5c3a30','#4f3129'],s:['#776a6e','#4a3d42','#241b1f'],z:'#cf7a3c',g:'#ff6a18',n:'#6a2214'},
   {h:['#1a4a88','#62a6dc','#dff4ff'],b:['#d3e8f5','#c2dcee'],s:['#d4eaf7','#93bfde','#4c80aa'],z:'#f6fcff',g:'#8ff0ff',n:'#8cc0e2'},
   {h:['#08201f','#28583c','#d2e284'],b:['#5d7d3b','#516f34'],s:['#8f7d5e','#5f4e37','#33291b'],z:'#a2c24e',g:'#baff60',n:'#3f6a42'}];
- let T=null,L=null,grp=null,gw=-1,gS=null,fertig=false,an=false,frisch=false,versteckt=[],alt=null,cam=null,FB=null,letzte=-9,U=null,puppe=null,pW=0,kegel=null,fehler=0,handy=false,prA=0,prS=0,tT=0,tB=0;
+ let T=null,L=null,grp=null,gw=-1,gS=null,fertig=false,an=false,frisch=false,versteckt=[],alt=null,cam=null,FB=null,letzte=-9,FB2=null,PV=null,U=null,puppe=null,pW=0,kegel=null,fehler=0,handy=false,prA=0,prS=0,tT=0,tB=0;
  const K={d:240,hh:30,pitch:.1,yaw:0,sx:240,sy:150,x:0,z:0};let kNeu=true;
 
  // ---------------------------------------------------------- BAUKASTEN
@@ -190,7 +190,7 @@ const B3D=(()=>{
    cam.aspect=CW/H;const vs=o.demo||null,ux=vs?VORSCHAU.X0:0,uz=vs?VORSCHAU.Y0*YS:0;grp.position.set(ux,0,uz);
    cam.position.set(ux+K.x+Math.sin(ya)*Math.cos(pi)*K.d,K.hh+Math.sin(pi)*K.d,uz+K.z+Math.cos(ya)*Math.cos(pi)*K.d);cam.lookAt(ux+K.x,K.hh,uz+K.z);cam.setViewOffset(CW,H,-(K.sx-W/2),-(K.sy-H/2),CW,H);cam.updateProjectionMatrix();cam.updateMatrixWorld();
    const F=FA[w];A3D.LOOK.beleuchte(w,L.q);const s=L.sun;s.position.set(ux+K.x+130,260,uz+K.z+190);s.target.position.set(ux+K.x,10,uz+K.z-40);s.target.updateMatrixWorld();
-   if(!FB)FB=new T.Color();FB.set(F.h[2]);S.background=null;S.fog.color.copy(FB).lerp(new T.Color(F.h[1]),.45);S.fog.near=420;S.fog.far=1700;
+   if(!FB)FB=new T.Color();FB.set(F.h[2]);if(!FB2)FB2=new T.Color();S.background=null;S.fog.color.copy(FB).lerp(FB2.set(F.h[1]),.45);S.fog.near=420;S.fog.far=1700;
    if(A.da>.2&&(tick&3)===0)knips();
    U.teil.uniforms.uT.value=tF;U.teil.uniforms.uP.value=L.gl.height/TF*.5;U.schein.material.uniforms.uS.value=.5+.12*Math.sin(tF*.04);
    const Ho=o.helden||[];puppen(vs&&vs.s,tF);
@@ -203,7 +203,8 @@ const B3D=(()=>{
  // Steht ein Held fast frontal, verdeckt bei den alten Figuren die Waffe das Gesicht: sie drehen sich weiter weg
  A.blick=ci=>typeof H3D!=='undefined'&&H3D.NEU&&H3D.NEU[ci]?1.12:.72;
  // Welt -> Bild
- A.punkt=(x,y,z)=>{if(!cam||!T)return{x:240,y:135};const v=new T.Vector3(x,y,z).project(cam);return{x:-OX+(v.x+1)/2*CW,y:(1-v.y)/2*H}};
+ A.punkt=(x,y,z)=>{if(!cam||!T)return{x:240,y:135};const v=(PV||(PV=new T.Vector3())).set(x,y,z).project(cam);   // Vektor wiederverwendet; das kleine Ergebnis bleibt neu, weil die Vorschau mehrere Punkte zugleich haelt
+ return{x:-OX+(v.x+1)/2*CW,y:(1-v.y)/2*H}};
  A.hoch=id=>{const p=HM.get(id);return p&&p.top||OBEN.get(id)||50};
  A.info=()=>({an,fertig,da:A.da,welt:gw,fotos:FO.n,calls:L&&L.R.info.render.calls,dreiecke:L&&L.R.info.render.triangles,formen:L&&L.R.info.memory.geometries});
  return A})();

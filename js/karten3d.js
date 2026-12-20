@@ -134,7 +134,7 @@ const K3D=(()=>{
   // Grafik-Stufe: 0 = NIEDRIG, 1 = HOCH. Gespeichert: k3dq '0' oder '1' = fest gewaehlt, 'a' = AUTOMATISCH, nichts gewaehlt = am Handy AUTOMATISCH, sonst HOCH.
   // AUTOMATISCH startet wie HOCH (scharf, mit Schatten) und wird nur groeber, wenn die Bildrate wirklich faellt (arena3d.js, wache). k3da = was die Automatik fuer dieses Geraet gefunden hat ('0' = naechste Runde NIEDRIG)
   quality(){const v=store.get('k3dq');if(v!=='a'&&!K.auto())return v==='0'?0:1;return store.get('k3da')==='0'?0:1},
-  handy:()=>!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),
+  handy:()=>{if(K._mq===undefined)K._mq=window.matchMedia?matchMedia('(pointer:coarse)'):null;return!!(K._mq&&K._mq.matches)},   // Abfrage einmal anlegen, matches bleibt aktuell
   setQuality(v){store.set('k3dq',v?'1':'0')},
   // Schalter im Menue: HOCH (Standard, solange nichts gewaehlt wurde) -> AUTOMATISCH -> NIEDRIG -> HOCH
   auto(){const v=store.get('k3dq');return v==='a'||v==null&&K.handy()},

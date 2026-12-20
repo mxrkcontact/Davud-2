@@ -28,7 +28,7 @@ const ST=(()=>{
   if(o.sym)symbol(o.sym,X+9,y+h/2,o.c||F.text,.6);txt(t,X+(o.sym?14:5),y+3.5,g,o.c||F.text,'left',null);return w}
  function balken2(x,y,w,h,u,c){ctx.fillStyle=F.tinte;rund(x-1,y-1,w+2,h+2,h/2+1);ctx.fill();ctx.fillStyle='#1c2c3a';rund(x,y,w,h,h/2);ctx.fill();u=clamp(u,0,1);if(u>.02){ctx.fillStyle=c;rund(x,y,Math.max(h,w*u),h,h/2);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x+h/2,y+.6,Math.max(0,w*u-h),h*.3)}}
  // Titel mit dicker Tinte
- function gross(t,x,y,g,c=F.gold,al='center'){ctx.font=g+'px '+FONT;ctx.textAlign=al;ctx.textBaseline='top';ctx.lineJoin='round';ctx.strokeStyle=F.tinte;ctx.lineWidth=g/3.2;ctx.strokeText(t,x,y+g/12);ctx.fillStyle='#000';ctx.fillText(t,x,y+g/8);ctx.fillStyle=c;ctx.fillText(t,x,y)}
+ function gross(t,x,y,g,c=F.gold,al='center'){schrift(g);ctx.textAlign=al;ctx.textBaseline='top';ctx.lineJoin='round';ctx.strokeStyle=F.tinte;ctx.lineWidth=g/3.2;ctx.strokeText(t,x,y+g/12);ctx.fillStyle='#000';ctx.fillText(t,x,y+g/8);ctx.fillStyle=c;ctx.fillText(t,x,y)}
  // Weicher dunkler Schleier an einer Seite, damit Schrift auf dem 3D-Bild lesbar bleibt. seite: l r o u
  function schleier(seite,tief,a=.8){const q=seite==='l'||seite==='r',x0=-OX,x1=W+OX,g=seite==='l'?ctx.createLinearGradient(x0,0,x0+tief,0):seite==='r'?ctx.createLinearGradient(x1,0,x1-tief,0):seite==='o'?ctx.createLinearGradient(0,0,0,tief):ctx.createLinearGradient(0,H,0,H-tief);
   g.addColorStop(0,`rgba(3,7,14,${a})`);g.addColorStop(.55,`rgba(3,7,14,${a*.55})`);g.addColorStop(1,'rgba(3,7,14,0)');ctx.fillStyle=g;if(q)ctx.fillRect(seite==='l'?x0:x1-tief,0,tief,H);else ctx.fillRect(x0,seite==='o'?0:H-tief,CW,tief)}

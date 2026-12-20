@@ -10,7 +10,8 @@ const VORSCHAU=(()=>{
 
  // ---------------------------------------------------------- TAUSCH: fn laeuft in der Welt des Uebungskampfs
  const stumm=()=>{};
- function drin(s,fn){const A=ARENA,a=[A.x0,A.x1,A.y0,A.y1],c=[CAM.x,CAM.y],pi=APIL.slice(),bu=ABUSCH.slice(),
+ function drin(s,fn){const A=ARENA,a=[A.x0,A.x1,A.y0,A.y1],c=[CAM.x,CAM.y],pi=APIL.length?APIL.slice():null,bu=ABUSCH.length?ABUSCH.slice():null,   // leer (im Menue der Normalfall): nichts kopieren
+  
    g=[Wv,G,scene,mode,parts,texts,fxs,shake,outEv,PJ,sfx,gainXP,execEvent,inputsAll,exitCheck],m=[KLANG.merke,KAM.fokus,NET.role,A3D.on];
   const e0=execEvent;
   Wv=s.V;G=s.G;scene=s.art;mode='local';parts=s.parts;texts=s.texts;fxs=s.fxs;shake=0;outEv=[];sfx=stumm;gainXP=stumm;exitCheck=()=>false;
@@ -19,7 +20,7 @@ const VORSCHAU=(()=>{
   if(s.art==='arena'){A.x0=22;A.x1=AW.w-22;A.y0=24;A.y1=AW.h-16;APIL.length=0;ABUSCH.length=0}else if(s.art==='waves'){A.x0=18;A.x1=462;A.y0=102;A.y1=262}
   try{return fn()}
   finally{IN--;s.V=Wv;s.G=G;s.parts=parts;s.texts=texts;s.fxs=fxs;[Wv,G,scene,mode,parts,texts,fxs,shake,outEv,PJ,sfx,gainXP,execEvent,inputsAll,exitCheck]=g;[KLANG.merke,KAM.fokus,NET.role,A3D.on]=m;
-   [A.x0,A.x1,A.y0,A.y1]=a;[CAM.x,CAM.y]=c;APIL.length=0;APIL.push(...pi);ABUSCH.length=0;ABUSCH.push(...bu)}}
+   [A.x0,A.x1,A.y0,A.y1]=a;[CAM.x,CAM.y]=c;APIL.length=0;if(pi)APIL.push(...pi);ABUSCH.length=0;if(bu)ABUSCH.push(...bu)}}
 
  // ---------------------------------------------------------- AUFSTELLUNG der Uebungsgegner: [Winkel zur Blickrichtung, Abstand]
  function stellung(ci,k,evo){const F=AH.form({ci,evo},k==='a_a'?'light':k==='a_s'?'special':'ulti');
@@ -79,7 +80,8 @@ const VORSCHAU=(()=>{
   updWProj();updTowers();updAllies()}
  function duell(s){const a=G.F[0],b=G.F[1],ta=taste(s),leer=()=>({}),k1={};if(ta)k1[ta]=true;b.hp=b.maxhp;b.gd=100;G.timer=99*60;inputsAll=()=>({k1,k2:leer(),kt:leer(),all:k1});
   if(s.k==='du'&&a.rage>0&&!s.ende&&s.t<300&&!isAtk(a)){if(b.x-a.x>44)k1.r=true;else if(s.t%6===0)k1.light=true}stepFight();G.cine=null}    // ohne das Standbild vor der Ultimate
- const puls=()=>{for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.l--;if(p.g>0&&p.y>=p.gy){p.y=p.gy;p.vx=0;p.vy=0}}parts=parts.filter(p=>p.l>0);if(parts.length>300)parts.splice(0,parts.length-300);for(const t of texts){t.y-=.45;t.l--}texts=texts.filter(t=>t.l>0);for(const f of fxs)f.l--;fxs=fxs.filter(f=>f.l>0)};
+ const puls=()=>{for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.l--;if(p.g>0&&p.y>=p.gy){p.y=p.gy;p.vx=0;p.vy=0}}halt(parts);if(parts.length>300)parts.splice(0,parts.length-300);for(const t of texts){t.y-=.45;t.l--}halt(texts);for(const f of fxs)f.l--;halt(fxs)};
+ const halt=L=>{let j=0;for(let i=0;i<L.length;i++){const o=L[i];if(o.l>0)L[j++]=o}L.length=j};   // Abgelaufenes an Ort und Stelle entfernen, ohne neue Liste je Bild
  // Die Faehigkeit ist vorbei: nichts fliegt mehr, der Held steht. Knechte duerfen eine Weile kaempfen
  function fertig(s){const p=s.held,A=s.art==='fight'?s.G.min:s.V.al,L=s.art==='fight'?s.G.proj:s.V.proj,al=A.length&&s.t<300;
   return s.t>VOR+20&&!al&&!(p.br>0)&&!(p.rage>0&&s.t<330)&&!L.length&&!isAtk(p)&&!p.luft&&!p.rush&&!(p.spin>0)&&!(p.drain>0)&&p.act!=='dash'&&!(s.k==='a_a'&&s.druck<2&&AH.W[s.ci].a.f!=='wurf')}

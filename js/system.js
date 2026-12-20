@@ -20,7 +20,8 @@ addEventListener('blur',()=>{held.clear();TOUCH.stick=null;TOUCH.btn={}});
 // Holt das System den Finger weg (Wischen vom Rand, App-Wechsel), kommt manchmal kein pointerup: dann bleibt nichts gedrueckt
 for(const a of['visibilitychange','pagehide'])(a==='pagehide'?window:document).addEventListener(a,()=>{held.clear();TOUCH.stick=null;TOUCH.btn={}});
 const TOUCH={on:false,stick:null,ox:0,oy:0,x:0,y:0,btn:{},edge:new Set(),prevUp:false};
-function cpos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*CW/r.width-OX,y:(e.clientY-r.top)*H/r.height}}
+// Lage des Canvas nur einmal je Ereignis messen: mehrere Listener fragen dasselbe Ereignis ab, und jede Messung zwingt den Browser, das Layout zu pruefen
+let cpE=null,cpR=null;function cpos(e){if(e!==cpE||!cpR){cpE=e;cpR=cv.getBoundingClientRect()}const r=cpR;return{x:(e.clientX-r.left)*CW/r.width-OX,y:(e.clientY-r.top)*H/r.height}}
 function btnLayout(){
  const R=OX;if(scene==='waves')return[{id:'light',x:438+R,y:228,r:21,l:'ANGRIFF'},{id:'heavy',x:394+R,y:244,r:14,l:'SCHWER'},{id:'special',x:446+R,y:181,r:15,l:'SPEZIAL'},{id:'dash',x:398+R,y:203,r:13,l:'DASH'},{id:'ult',x:418+R,y:150,r:13,l:'SPEZ2'},{id:'build',x:352+R,y:252,r:12,l:BM.open?'ZU':'BAUEN'}].concat(BM.open?[[318,236],[310,206],[332,178],[366,164]].map(([x,y],i)=>({id:'b'+i,x:x+R,y,r:12,l:['BOGEN','MOERS.','BEGL.','KASERN'][i],s:TWD[TWK[i]].c+'$'})):[]);
  if(scene==='arena')return[{id:'light',x:438+R,y:228,r:21,l:'ANGRIFF'},{id:'heavy',x:394+R,y:244,r:14,l:'SCHWER'},{id:'special',x:446+R,y:181,r:15,l:'SPEZIAL'},{id:'ult',x:418+R,y:148,r:13,l:'SPEZ2'},{id:'dash',x:398+R,y:203,r:13,l:'DASH'},{id:'build',x:352+R,y:252,r:12,l:'ITEM'},{id:'ulti',x:452+R,y:146,r:15,l:'ULTI'}];

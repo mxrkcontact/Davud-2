@@ -20,7 +20,9 @@ function goFull(){const d=document.documentElement,rf=d.requestFullscreen||d.web
  else if(IOS&&!STANDALONE)say('Vollbild: Teilen-Knopf > Zum Home-Bildschirm')}
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+// Gelesene Werte bleiben im Speicher (Menues fragen manche Werte viele Male je Bild). Schreiben macht den Wert ungueltig, ein anderer Tab ueber das Ereignis storage
+const store=(()=>{const M=new Map();if(typeof addEventListener==='function')addEventListener('storage',e=>{if(e.key==null)M.clear();else M.delete(e.key)});
+ return{get(k){if(M.has(k))return M.get(k);let v=null;try{v=localStorage.getItem(k)}catch(e){}M.set(k,v);return v},set(k,v){try{localStorage.setItem(k,v)}catch(e){}M.delete(k)}}})();
 let tick=0;
 
 // ---------------------------------------------------------- POSEN
@@ -59,7 +61,9 @@ function circ(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,Math.max(.5,r
 function rc(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x-w/2,y-h/2,w,h)}
 function ell(c,x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,Math.max(.5,rx),Math.max(.5,ry),0,0,7);c.fill()}
 const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
-function txt(s,x,y,size,col,al='left',sh='#000'){ctx.font=size+'px '+FONT;ctx.textAlign=al;ctx.textBaseline='top';
+// Schrift nur neu setzen, wenn sie sich aendert. ctx.font wird mitverglichen, weil save/restore die Schrift zuruecksetzen
+const SCHR={s:'',n:'',z:{}};function schrift(g){const f=SCHR.z[g]||(SCHR.z[g]=g+'px '+FONT);if(f===SCHR.s&&ctx.font===SCHR.n)return;ctx.font=f;SCHR.s=f;SCHR.n=ctx.font}
+function txt(s,x,y,size,col,al='left',sh='#000'){schrift(size);ctx.textAlign=al;ctx.textBaseline='top';
  if(sh){ctx.fillStyle=sh;ctx.fillText(s,x+1,y+1)}ctx.fillStyle=col;ctx.fillText(s,x,y)}
 function wrap(t,n){const w=t.split(' '),out=[];let l='';for(const x of w){if((l+' '+x).trim().length>n){out.push(l.trim());l=x}else l+=' '+x}if(l.trim())out.push(l.trim());return out}
 function btn(x,y,w,h,label,hi,dis){ctx.fillStyle=dis?'rgba(20,30,40,.7)':hi?'rgba(212,169,55,.38)':'rgba(8,40,60,.82)';ctx.fillRect(x,y,w,h);
