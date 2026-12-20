@@ -185,7 +185,7 @@ const B3D=(()=>{
    if(!an){if(grp&&gS!==l.scene)wegGrp();rein();prMenue(L.R);if(grp)grp.visible=true}const w=clamp(o.welt|0,0,3),S=L.scene,R=L.R;
    if(gw!==w){wegGrp();welt(w);A.da=0}if(!fertig){S.fog.near=600;return false}
    // Kamera: weich zum Ziel
-   const k=o.kam||{},Q=Object.assign({d:250,hh:34,pitch:.1,yaw:0,sx:240,sy:150,x:0,z:0},k),tF=tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1),e=kNeu||o.schnell?1:1-Math.pow(1-.13,clamp(tF-(K.tk??tF),0,5));K.tk=tF;kNeu=false;for(const i in Q)K[i]+=(Q[i]-K[i])*e;   // tF = Zeit wie bei den Figuren, mit Bruchteil: Kamera gleitet ohne Stufen
+   const k=o.kam||{},Q=Object.assign({d:250,hh:34,pitch:.1,yaw:0,sx:240,sy:150,x:0,z:0},k),tF=tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1),e=kNeu||o.schnell?1:1-Math.pow(1-.2,clamp(tF-(K.tk??tF),0,5));K.tk=tF;kNeu=false;for(const i in Q)K[i]+=(Q[i]-K[i])*e;   // tF = Zeit wie bei den Figuren, mit Bruchteil: Kamera gleitet ohne Stufen
    const mx=TOUCH.on?Math.sin(tF*.006)*.5:clamp((mouse.x-240)/300,-1,1),ya=K.yaw+mx*.035+Math.sin(tF*.0045)*.02,pi=K.pitch+Math.sin(tF*.0062)*.006;K.mx=mx;
    cam.aspect=CW/H;const vs=o.demo||null,ux=vs?VORSCHAU.X0:0,uz=vs?VORSCHAU.Y0*YS:0;grp.position.set(ux,0,uz);
    cam.position.set(ux+K.x+Math.sin(ya)*Math.cos(pi)*K.d,K.hh+Math.sin(pi)*K.d,uz+K.z+Math.cos(ya)*Math.cos(pi)*K.d);cam.lookAt(ux+K.x,K.hh,uz+K.z);cam.setViewOffset(CW,H,-(K.sx-W/2),-(K.sy-H/2),CW,H);cam.updateProjectionMatrix();cam.updateMatrixWorld();
@@ -198,7 +198,7 @@ const B3D=(()=>{
     try{for(const h of Ho)if(vs&&h.id===vs.id){Wv=vs.s.V;kaempfer(h,vs.s);knechte(vs.s)}else einer(h)}finally{H3D.glatt=false}Wv=vs?vs.s.V:WELT0;H3D.end()});
    for(const[id,p]of HM)if(tick-p.tk>240)HM.delete(id);
    R.render(S,cam);if(frisch){frisch=false;L.gl.style.display='block';cv.style.zIndex='1'}
-   A.an=true;A.da=Math.min(1,A.da+(A.daT===tick?0:.05));A.daT=tick;return true}
+   A.an=true;A.da=Math.min(1,A.da+(A.daT===tick?0:.1));A.daT=tick;return true}
   catch(e){fehler++;console.error('Buehne aus',e);try{aus()}catch(q){}return false}};
  // Steht ein Held fast frontal, verdeckt bei den alten Figuren die Waffe das Gesicht: sie drehen sich weiter weg
  A.blick=ci=>typeof H3D!=='undefined'&&H3D.NEU&&H3D.NEU[ci]?1.12:.72;

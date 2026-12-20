@@ -132,7 +132,8 @@ const VORSCHAU=(()=>{
  function bildDuell(s,x,y,w,h){const k=Math.max(h/186,w/400);ctx.translate(x+w/2,y+h);ctx.scale(k,k);ctx.translate(-W/2,-252);drin(s,()=>ohne([EXIT],()=>drawFight()))}
  function bildWellen(s,x,y,w,h){const V=s.V,k=Math.max(h/150,w/330);ctx.translate(x+w/2,y+h/2);ctx.scale(k,k);ctx.translate(-(WX+52),-(WY-12));
   drin(s,()=>{ctx.drawImage(REISE.bild(V),-90,0);FARB.unten(V);const L=V.P.filter(Boolean).map(p=>({y:p.y,f:()=>{drawWPlayer(p);drawDrain(p)}}));for(const m of V.M)L.push({y:m.y,f:()=>drawMon(m)});L.sort((a,b)=>a.y-b.y).forEach(o=>o.f());FARB.oben(V);FARB.zahlen()})}
- function bildArena(s,x,y,w,h){const b=s.kas||{x0:0,x1:100},k=Math.min(Math.max(h/170,w/300),(w-10)/(b.x1-b.x0+80)),cx=X0+(b.x0+b.x1)/2;s.k2=s.k2?s.k2+(k-s.k2)*.1:k;s.cx=s.cx?s.cx+(cx-s.cx)*.1:cx;drin(s,()=>{const k=s.k2;CAM.x=s.cx;CAM.y=Y0;ctx.translate(x+w/2,y+h/2);ctx.scale(k,k);ctx.translate(-W/2,-(AFY-22));ohne([EXIT,HUDA],()=>drawArena())})}
+ function bildArena(s,x,y,w,h){const b=s.kas||{x0:0,x1:100},k=Math.min(Math.max(h/170,w/300),(w-10)/(b.x1-b.x0+80)),cx=X0+(b.x0+b.x1)/2;const tF=tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1),e=s.kT==null?1:1-Math.pow(.9,clamp(tF-s.kT,0,5));s.kT=tF;s.k2=s.k2?s.k2+(k-s.k2)*e:k;s.cx=s.cx?s.cx+(cx-s.cx)*e:cx;   // Zoom gleitet nach der Zeit, nicht je gemaltem Bild
+ drin(s,()=>{const k=s.k2;CAM.x=s.cx;CAM.y=Y0;ctx.translate(x+w/2,y+h/2);ctx.scale(k,k);ctx.translate(-W/2,-(AFY-22));ohne([EXIT,HUDA],()=>drawArena())})}
 
  // Bilder, die ein Reiter beim Durchlaufen von selbst bekommt
  const dauer=(ci,k)=>k==='a_s'&&ci===5||k==='s1'&&ci===5||k==='d1'&&ci===5||ci===2&&(k==='a_u'||k==='du')?330:k==='a_u'&&ci!==3?250:210;

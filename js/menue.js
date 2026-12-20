@@ -13,8 +13,9 @@ const DREIW={t:0,l:-9};function dreiWartet(){if(!dreiD()||A3D.state()<0)return f
 function grundBild(w){if(dreiWartet())return szeneLaedt(w);const g=scene==='select'&&sel?sel.gm:{solo:'waves',bots:'arena'}[ZULETZT.da().m];if(g==='waves'||g==='arena')ctx.drawImage(ARNS[w],-90,0);else drawDuelBG(w,null)}
 // Weicher Wechsel: das letzte Bild der alten Welt wird einmal festgehalten und ueber der neuen ausgeblendet
 const BL_=document.createElement('canvas');let blW=-1,blT=-99;
-function blende(w,fn){if(blW!==w){if(blW>=0){HD.light=HDLIGHT[blW];fn(blW);HD.light=HDLIGHT[w];BL_.width=cv.width;BL_.height=cv.height;BL_.getContext('2d').drawImage(cv,0,0);blT=tick}blW=w}
- fn(w);const q=1-(tick-blT)/45;if(q>0&&q<=1&&BL_.width>1){ctx.save();ctx.globalAlpha=q;ctx.drawImage(BL_,-OX,0,CW,H);ctx.restore()}}
+function blende(w,fn){if(blW!==w){if(blW>=0){HD.light=HDLIGHT[blW];fn(blW);HD.light=HDLIGHT[w];BL_.width=cv.width;BL_.height=cv.height;BL_.getContext('2d').drawImage(cv,0,0);blT=mTF()}blW=w}
+ fn(w);const q=1-(mTF()-blT)/20;   // Weltwechsel: rund 1/3 Sekunde, nach der Zeit mit Bruchteil (weich bei 120 Hz)
+if(q>0&&q<=1&&BL_.width>1){ctx.save();ctx.globalAlpha=q;ctx.drawImage(BL_,-OX,0,CW,H);ctx.restore()}}
 function uiBG(dunkel=.7){blende(uiWelt(),grundBild);ctx.fillStyle=`rgba(2,8,16,${dunkel})`;ctx.fillRect(-OX,0,CW,H)}
 // Tafel und Titel kommen aus dem gemeinsamen Stil (stil.js)
 function tafel(x,y,w,h,o={}){ST.tafel(x,y,w,h,{c:o.c,bg:o.bg})}
@@ -265,10 +266,10 @@ const MDREH=(()=>{const D={w:0,z:0,v:0,an:null,t:-999,lt:performance.now()};   /
  D.tipp=()=>{const t=D.tap;D.tap=false;return t};cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los);
  D.je=()=>{const n=performance.now(),f=Math.min(4,(n-D.lt)/16.67);D.lt=n;if(D.an){D.w=D.z;return D.w}if(!D.an){D.z+=D.v*f;D.v*=Math.pow(.9,f);if(tick-D.t>120){const z=Math.atan2(Math.sin(D.z),Math.cos(D.z));D.w+=z-D.z;D.z=z*Math.pow(.95,f)}}D.w+=(D.z-D.w)*(1-Math.pow(.62,f));return D.w};
  return D})();
-function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModus(),u=ease(clamp((mTF()-mT)/22,0,1));if(tick-mTick>20||tick<mTick)mT=tick;mTick=tick;KACHEL.vor(L);
+function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModus(),u=ease(clamp((mTF()-mT)/12,0,1));if(tick-mTick>20||tick<mTick)mT=tick;mTick=tick;KACHEL.vor(L);
  const drei=dreiD()&&B3D.zeige({welt:w,helden:[{id:'ich',ci:Z.h,a:B3D.blick(Z.h)+MDREH.je(),sofort:true,...menuGeste(Z.h)}],kam:{d:Math.max(268,4.15*B3D.hoch('ich')),hh:33,pitch:.035,sx:240,sy:172}});
  if(!drei||B3D.da<1){ctx.save();if(drei)ctx.globalAlpha=1-B3D.da;MSZ(w,!drei);ctx.restore()}
- {const q=(mTF()-mMT)/16;if(q>=0&&q<1){ctx.fillStyle=`rgba(3,7,14,${.9*(1-q)*(1-q)})`;ctx.fillRect(-OX,0,CW,H)}}   // Moduswechsel: kurz dunkel, dann steht das neue Bild
+ {const q=(mTF()-mMT)/10;if(q>=0&&q<1){ctx.fillStyle=`rgba(3,7,14,${.9*(1-q)*(1-q)})`;ctx.fillRect(-OX,0,CW,H)}}   // Moduswechsel: kurz dunkel, dann steht das neue Bild
  const b=CW*.42;ST.schleier('l',b,.8);ST.schleier('r',b,.72);ST.schleier('u',70,.7);ST.schleier('o',46,.5);
  // Logo klein oben links
  drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));
@@ -279,8 +280,8 @@ function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModu
  for(const q of L)if(q.e)menuZeile(q,an(q.k));
  const q=p('weiter');if(q){ST.knopf(q.x,q.y,q.w,q.h,'WEITERSPIELEN',{art:'gruen',klein:'WELLE '+q.S.wave+' - '+CHARS[q.S.ci].short,hi:an('weiter')})}
  // Der grosse Knopf atmet leicht
- const z=1+.012*Math.sin(tick*.08)+(an('spiel')?.02:0);ctx.save();ctx.translate(s.x+s.w/2,s.y+s.h/2);ctx.scale(z,z);ctx.translate(-s.w/2,-s.h/2);ST.form(0,0,s.w,s.h,{art:'gold',r:9,lippe:6});if(an('spiel'))ST.rahmen(0,0,s.w,s.h,9);
- const gl=(tick%210)/34;if(gl<1){ctx.save();ST.rund(0,0,s.w,s.h-6,9);ctx.clip();ctx.fillStyle='rgba(255,255,255,.35)';const X=-40+gl*(s.w+60);poly(ctx,[{x:X,y:0},{x:X+16,y:0},{x:X-6,y:s.h},{x:X-22,y:s.h}],'rgba(255,255,255,.35)');ctx.restore()}
+ const z=1+.012*Math.sin(mTF()*.08)+(an('spiel')?.02:0);ctx.save();ctx.translate(s.x+s.w/2,s.y+s.h/2);ctx.scale(z,z);ctx.translate(-s.w/2,-s.h/2);ST.form(0,0,s.w,s.h,{art:'gold',r:9,lippe:6});if(an('spiel'))ST.rahmen(0,0,s.w,s.h,9);
+ const gl=(mTF()%210)/34;if(gl<1){ctx.save();ST.rund(0,0,s.w,s.h-6,9);ctx.clip();ctx.fillStyle='rgba(255,255,255,.35)';const X=-40+gl*(s.w+60);poly(ctx,[{x:X,y:0},{x:X+16,y:0},{x:X-6,y:s.h},{x:X-22,y:s.h}],'rgba(255,255,255,.35)');ctx.restore()}
  txt(q?'NEU STARTEN':'SPIELEN',s.w/2,q?14:11,q?12:16,'#2a1400','center','rgba(255,246,200,.8)');ANZ.zeile(ZULETZT.name(),s.w/2,31,s.w-14,'#5a2c00','center');txt(ZULETZT.klein(),s.w/2,41,6,'#6a3a08','center',null);ctx.restore();
  ctx.restore();
  const C=CHARS[Z.h];if(mo==='duell'){const x=46+Math.min(22,OX*.3),g=CHARS[ZULETZT.gegner()];ST.gross('VS',W/2,150,16,GOLDF);ANZ.zeile(C.short,W/2-x,222,76,PCOL[0]);ANZ.zeile(g.short,W/2+x,222,76,PCOL[1])}else ST.gross(C.short,W/2,217,16,'#fff6d8');

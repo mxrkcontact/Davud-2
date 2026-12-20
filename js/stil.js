@@ -20,7 +20,7 @@ const ST=(()=>{
   if(o.hi)rahmen(x,y,w,h,o.r);if(o.sym)symbol(o.sym,t?tx-misst(t,g)/2-sw*.62:x+w/2,my,A[4],Math.min(1.5,h/22));
   if(t)txt(t,tx,my-(o.klein?g/2+5:g/2)+.5,g,A[4],'center',o.art==='gold'?'rgba(255,246,200,.75)':'rgba(0,0,0,.7)');if(o.klein)txt(o.klein,tx,my+g/2-1,6,A[4],'center',null)}
  // Heller, leicht pulsierender Rand um das Ausgewaehlte
- function rahmen(x,y,w,h,r=5,c='#fff2c0'){ctx.save();ctx.globalAlpha*=.7+.3*Math.sin(tick*.12);ctx.strokeStyle=c;ctx.lineWidth=1.6;rund(x-1.2,y-1.2,w+2.4,h+2.4,r+1.2);ctx.stroke();ctx.restore()}
+ function rahmen(x,y,w,h,r=5,c='#fff2c0'){ctx.save();ctx.globalAlpha*=.7+.3*Math.sin((tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1))*.12);ctx.strokeStyle=c;ctx.lineWidth=1.6;rund(x-1.2,y-1.2,w+2.4,h+2.4,r+1.2);ctx.stroke();ctx.restore()}
  // Tafel: dunkler, runder Grund fuer Texte. o: c Randfarbe, bg Grund, r Rundung
  function tafel(x,y,w,h,o={}){ctx.fillStyle=o.bg||'rgba(5,13,23,.86)';rund(x,y,w,h,o.r??5);ctx.fill();ctx.strokeStyle=o.c||'#2d5266';ctx.lineWidth=o.lw||1.2;rund(x+.6,y+.6,w-1.2,h-1.2,o.r??5);ctx.stroke()}
  // Kleine Marke (Pille) mit Text, al 'left' 'center' 'right'. Gibt ihre Breite zurueck
