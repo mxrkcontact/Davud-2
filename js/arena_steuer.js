@@ -68,7 +68,9 @@ const STEUER=(()=>{
  const s0=startWAtk;startWAtk=function(p,kind){if(!an())return s0(p,kind);if(kind==='heavy')kind='light';
   if(kind==='light'){if(p.amo==null)p.amo=N;if(p.amo<1){p.leN=Wv.frame;return}p.amo-=1;if(p.ko>=2)p.koT=0}   // die Schlagfolge aendert nur noch das Bild: links, rechts
   p.zk=kind;s0(p,kind)};
- const w0=updWP;updWP=function(p,inp){if(!an()||p.down||p.gone)return w0(p,inp);if(p.amo==null)p.amo=N;p.amo=Math.min(N,p.amo+1/AH.lade(p));
+ // Ladung je Bild. Im Blutrausch (Vorgaths Ultimate, p.br) laedt es 1,35-mal so schnell, wie auch Angriff und Tempo dort (arena_ulti.js)
+ const RAUSCH=1.35,nachladen=p=>1/AH.lade(p)*(p.br>0?RAUSCH:1);
+ const w0=updWP;updWP=function(p,inp){if(!an()||p.down||p.gone)return w0(p,inp);if(p.amo==null)p.amo=N;p.amo=Math.min(N,p.amo+nachladen(p));
   if(inp){if(inp.heavy){inp.heavy=false;inp.light=true}inp.hh=false;if(Math.hypot(inp.ax||0,inp.ay||0)>.25)p.lr=Math.atan2(inp.ay,inp.ax);merke(p,inp)}
   // Knapp zu frueh gedrueckt: der Druck wartet noch, bis die Ladung da ist
   if(p.buf&&p.buf.k==='light'&&p.amo<1){if(p.amo>.7)p.buf.t=Math.max(p.buf.t,2);const b=p.buf;p.buf=null;w0(p,inp);if(!p.buf&&!p.down&&--b.t>=0)p.buf=b;else if(!p.down&&b.t<0)p.leN=Wv.frame;return}
@@ -142,5 +144,5 @@ const STEUER=(()=>{
  const d=CHA.findIndex(a=>a[0]==='SCHWER');if(d>=0)CHA[d]=['SCHWER','Schwerer Schlag, halten laedt auf (nicht im 3 gegen 3)'];
  const g=CHA.findIndex(a=>a[0]==='ANGRIFF');if(g>=0)CHA[g]=['ANGRIFF','In Wellen 3x tippen: Der dritte Schlag ist stark. Im Duell: LEICHT'];
  const f=CHA.findIndex(a=>a[0]==='BAUEN');if(f>=0)CHA[f]=['3 GEGEN 3','Knopf ziehen zielt, loslassen schlaegt, zur Mitte bricht ab'];
- return{N,AKT,striche,kegel,punkt,bogen,marke,markeBild,auto,ziele,bahn,sieht,merke,blick,zielt,bereit,
+ return{N,nachladen,AKT,striche,kegel,punkt,bogen,marke,markeBild,auto,ziele,bahn,sieht,merke,blick,zielt,bereit,
   probe:{D,LOS,MA,TA}}})();   // probe: nur fuer die Fehlertests

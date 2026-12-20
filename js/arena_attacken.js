@@ -70,7 +70,7 @@ const AA=(()=>{
  function landung(p,x,y){for(let i=0;i<=20;i++){const t=i/20,X=x+(p.x-x)*t,Y=y+(p.y-y)*t;if(frei(X,Y))return{x:X,y:Y};if(i<20&&i%2===0)for(const a of[1.57,-1.57,0,3.14]){const u=X+Math.cos(a)*11,v=Y+Math.sin(a)*9;if(frei(u,v))return{x:u,y:v}}}return{x:p.x,y:p.y}}
  // T Bilder, h Hoehe, f(p) bei der Landung
  function sprung(p,x,y,T,h,f){const L=landung(p,x,y);Object.assign(p,{luft:true,lu:{x0:p.x,y0:p.y,z0:hz(p),x:L.x,y:L.y,z:K3D.hAt(L.x,L.y),t:0,T,h,f},dash:0,rush:null,stu:null,mv:null,act:'dash',at:0,dashD:1,kvx:0,kvy:0,stun:0,lh:0});if(Math.abs(L.x-p.x)>2)p.f=L.x>p.x?1:-1;ev({k:'dust',x:r1(p.x),y:r1(p.y),d:-p.f});ev({k:'sfx',s:'dash'})}
- function unterwegs(p,inp){const l=p.lu,t=Math.min(1,++l.t/l.T);for(const k of['flash','inv','cd','dcd','kt','shield'])if(p[k]>0)p[k]--;p.amo=Math.min(STEUER.N,(p.amo??STEUER.N)+1/AH.lade(p));
+ function unterwegs(p,inp){const l=p.lu,t=Math.min(1,++l.t/l.T);for(const k of['flash','inv','cd','dcd','kt','shield'])if(p[k]>0)p[k]--;p.amo=Math.min(STEUER.N,(p.amo??STEUER.N)+STEUER.nachladen(p));
   if(!p.bot){bufW(p,inp);if(p.buf)p.buf.t=Math.max(p.buf.t,4)}p.act='dash';p.at++;p.kvx=p.kvy=0;p.stun=0;p.lh=l.h*4*t*(1-t);p.x=l.x0+(l.x-l.x0)*t;p.y=l.y0+(l.y-l.y0)*t;p.lx=p.x;p.ly=p.y;if(Wv.v3)p.z=l.z0+(l.z-l.z0)*t+p.lh;
   if(t>=1){p.luft=false;p.lu=null;p.lh=0;p.vz=0;p.act='idle';p.at=0;if(Wv.v3)p.z=K3D.hAt(p.x,p.y);if(p.ai)p.ai.way=null;ev({k:'dust',x:r1(p.x),y:r1(p.y),d:1});ev({k:'dust',x:r1(p.x),y:r1(p.y),d:-1});l.f&&l.f(p)}}
  const h0=H3.hero;H3.hero=function(p,inp){if(p.luft&&p.lu)return unterwegs(p,inp);return h0(p,inp)};
