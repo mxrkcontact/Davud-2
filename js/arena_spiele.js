@@ -46,7 +46,7 @@ const SPIEL=(()=>{
   if(V.phase==='over'||V.phase==='intro')return;if(s.hud)s.hud(V);if(V.vl&&V.phase==='fight')schild('VERLAENGERUNG','#ffd040',44);if(V.phase==='pause'&&V.pa)meldung(V,s)};
  // Steht gerade MATCHBALL in der Punkteanzeige (arena_team.js)? Dann bleibt die Mitte dort frei
  const mb=V=>V.phase==='fight'&&V.score.some((s,i)=>MB.hat(i));
- function schild(t,c,y){y-=19;const b=t.length*6+10;ctx.fillStyle='rgba(2,16,28,.82)';ctx.fillRect(W/2-b/2,y,b,11);txt(t,W/2,y+3,6,c,'center')}
+ function schild(t,c,y){y-=19;if(HUD_NR('ansage'))return HUDA.banner(t,c,y,99,0,6);const b=t.length*6+10;ctx.fillStyle='rgba(2,16,28,.82)';ctx.fillRect(W/2-b/2,y,b,11);txt(t,W/2,y+3,6,c,'center')}
  function meldung(V,s){const[t,u]=s.meldung?s.meldung(V):['WEITER',''],w=V.pa.w,c=w>=0?TCOL[w]:'#ffd040',vor=V.pa.n>V.pa.m,k=vor?1:Math.min(1,V.pa.n/12);ctx.save();ctx.globalAlpha=k;ctx.fillStyle='rgba(2,10,18,.62)';ctx.fillRect(-OX,78,CW,50);ctx.fillStyle=c;ctx.fillRect(-OX,78,CW,2);ctx.fillRect(-OX,126,CW,2);
   txt(vor?t:'BEREIT?',W/2,86,24,c,'center','#02101c');txt(vor?u:V.score[0]+' : '+V.score[1],W/2,114,8,'#ffffff','center');ctx.restore()}
  // ---------------------------------------------------------- BILD: 3D. R = {K Werkzeuge aus arena3d.js, g Gruppe, mats Stoffe zum Aufraeumen}
