@@ -188,10 +188,17 @@ function menuEinst(){const A=ZULETZT.da(),d=dreiD(),ffa=AMODES[A.a].k==='ffa',w=
  if(m==='solo'){const r=REC[A.df];return[['welt','WELT',w,wc],['stufe','STUFE'+(r?' - REKORD WELLE '+r.wave:''),DIFF[A.df].n,DIFF[A.df].c]]}
  if(m==='bots')return[['art','SPIELART',AMODES[A.a].n,SPIELART.FA[AMODES[A.a].k]||GOLDF,1],['welt','KARTE',w,wc],['mehr','TEAM, BOTS, ANSICHT','MEHR','#9fe8ff',1]];
  return[['gegen','GEGNER',A.m==='local'?'ZU ZWEIT':'CPU','#ffb08a'],['welt','ARENA',w,wc],['evo','ENTWICKLUNGEN',A.ev?'AN':'AUS',A.ev?'#c080ff':'#a8c4d0']]}
+// Linke Spalte, drei Varianten (UI_WAHL.startbild). a: 3 GEGEN 3 gross oben, WELLEN und DUELL klein nebeneinander, ONLINE unten. b: vier gleiche Kacheln untereinander (wie V48).
+// c: 3 GEGEN 3 noch groesser, WELLEN und DUELL als flache Leisten, ONLINE schmal
+const KACHELN={
+ a:(l,S,A)=>[{k:'bots',x:l,y:38,w:MKB,h:120,n:'3 GEGEN 3',d:AMODES[A.a].n},{k:'solo',x:l,y:164,w:MKB/2-2,h:56,n:'WELLEN',d:S?'WELLE '+S.wave:'MONSTER'},
+  {k:'duell',x:l+MKB/2+2,y:164,w:MKB/2-2,h:56,n:'DUELL',d:'1 GEGEN 1'},{k:'online',x:l,y:226,w:MKB,h:36,n:'ONLINE',d:'MIT BIS ZU 5 FREUNDEN'}],
+ b:(l,S,A)=>[{k:'solo',x:l,y:40,w:MKB,h:56,n:'WELLEN',d:S?'WELLE '+S.wave+' WARTET':'GEGEN MONSTER UND BOSSE'},{k:'bots',x:l,y:102,w:MKB,h:56,n:'3 GEGEN 3',d:AMODES[A.a].n},
+  {k:'duell',x:l,y:164,w:MKB,h:56,n:'DUELL',d:'EINS GEGEN EINS'},{k:'online',x:l,y:228,w:MKB,h:34,n:'ONLINE',d:'MIT BIS ZU 5 FREUNDEN'}],
+ c:(l,S,A)=>[{k:'bots',x:l,y:38,w:MKB,h:152,n:'3 GEGEN 3',d:AMODES[A.a].n},{k:'solo',x:l,y:196,w:MKB/2-2,h:34,n:'WELLEN',d:S?'WELLE '+S.wave:'MONSTER'},
+  {k:'duell',x:l+MKB/2+2,y:196,w:MKB/2-2,h:34,n:'DUELL',d:'1 GEGEN 1'},{k:'online',x:l,y:236,w:MKB,h:26,n:'ONLINE',d:'MIT FREUNDEN'}]};
 function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),m=menuModus(),A=ZULETZT.da(),L=[
-  // 3 GEGEN 3 ist das Hauptspiel: grosse Kachel oben, WELLEN und DUELL klein nebeneinander darunter, ONLINE unten
-  {k:'bots',x:l,y:38,w:MKB,h:120,n:'3 GEGEN 3',d:AMODES[A.a].n},{k:'solo',x:l,y:164,w:MKB/2-2,h:56,n:'WELLEN',d:S?'WELLE '+S.wave:'MONSTER'},
-  {k:'duell',x:l+MKB/2+2,y:164,w:MKB/2-2,h:56,n:'DUELL',d:'1 GEGEN 1'},{k:'online',x:l,y:226,w:MKB,h:36,n:'ONLINE',d:'MIT BIS ZU 5 FREUNDEN'},
+  ...(KACHELN[UI_WAHL.startbild]||KACHELN.a)(l,S,A),
   {k:'name',x:W/2-60,y:6,w:120,h:20},{k:'held',x:W/2-56,y:240,w:112,h:20},{k:'spiel',x:r,y:206,w:MKB,h:56}];
  menuEinst().forEach((e,i)=>L.push({k:'e_'+e[0],x:r,y:88+i*37,w:MKB,h:33,e}));
  if(S&&m==='solo')L.push({k:'weiter',x:r,y:163,w:MKB,h:36,S});const e=W+OX-8;L.push({k:'mus',x:e-24,y:6,w:24,h:22});L.push({k:'tasten',x:e-52,y:6,w:24,h:22});if(vollDa())L.push({k:'voll',x:e-80,y:6,w:24,h:22});return L}   // VOLLBILD kommt erst mit dem ersten Fingertipp dazu und darf dabei keinen Knopf verschieben
@@ -235,13 +242,13 @@ const KACHEL=(()=>{
  const flach=(ci,x,y,h,f,act='idle')=>drawFighter(ctx,CHARS[ci],x,y,f,poseOf({act,at:act==='walk'?9:ci*7,ground:true,ci,vx:1,f:1}),h/(54*CHARS[ci].scale),{shadow:true,gy:y,alpha:1});
  const foto=()=>HE.every(([c])=>B3D.fertig(c,'ganz')),karte=w=>KFOTO.da(K3D.karte(w,false)),drei=()=>K3D.webgl()&&ZULETZT.drei();
  function mal(k,w,h){const[a,b]=TON[k],g=ctx.createLinearGradient(0,0,w*.5,h),A=ZULETZT.da(),wd=menuWelt();g.addColorStop(0,b);g.addColorStop(1,a);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-  const sm=w<100,gy=h*.66;   // sm: kleine Kachel (WELLEN, DUELL)
-  if(k==='solo'){ctx.save();ctx.globalAlpha=.8;ctx.drawImage(ARNS[wd],sm?190:130,40,sm?200:400,150,0,0,w,h);ctx.restore();if(sm){mitWelt(wd,()=>mMon(WORLDS[wd].boss[0],w*.7,gy,-1,.34));flach(A.h,w*.28,gy+2,38,1,'walk')}else{mitWelt(wd,()=>mMon(WORLDS[wd].boss[0],114,52,-1,.42));flach(A.h,46,53,44,1,'walk')}}
+  const sm=w<100,gy=h*.66,hz=Math.min(38,h*.7);   // sm: kleine Kachel (WELLEN, DUELL)
+  if(k==='solo'){ctx.save();ctx.globalAlpha=.8;ctx.drawImage(ARNS[wd],sm?190:130,40,sm?200:400,150,0,0,w,h);ctx.restore();if(sm){mitWelt(wd,()=>mMon(WORLDS[wd].boss[0],w*.7,gy,-1,.34*hz/38));flach(A.h,w*.28,gy+2,hz,1,'walk')}else{mitWelt(wd,()=>mMon(WORLDS[wd].boss[0],114,52,-1,.42));flach(A.h,46,53,44,1,'walk')}}
   if(k==='bots'){const d=drei();if(d&&karte(wd))KFOTO.mal(K3D.karte(wd,false),0,0,w,h,1.2);else if(!d){ctx.globalAlpha=.8;ctx.drawImage(ARNS[wd],130,40,400,150,0,0,w,h);ctx.globalAlpha=1}
    ctx.save();ctx.globalAlpha*=.5;poly(ctx,[{x:0,y:0},{x:84,y:0},{x:64,y:h},{x:0,y:h}],TCOL[0]);poly(ctx,[{x:86,y:0},{x:w,y:0},{x:w,y:h},{x:66,y:h}],TCOL[1]);ctx.restore();
-   const g=Math.min(1.3,h/56*.6);ctx.save();ctx.translate(w/2,h*.72);ctx.scale(g,g);ctx.translate(-75,-54);   // grosse Kachel: Helden groesser und tiefer, ueber der Schrift
+   const g=h>60?Math.min(1.4,h/56*.6):1;ctx.save();if(h>60){ctx.translate(w/2,h*.72);ctx.scale(g,g);ctx.translate(-75,-54)}   // grosse Kachel: Helden groesser und tiefer, ueber der Schrift
    if(!d)for(const[ci,x,y,z,f]of HE)flach(ci,x,y,z,f);else if(foto())for(const[ci,x,y,z,f]of HE)B3D.roh(ci,'ganz',x,y,z,f);SPIELART.bild(AMODES[A.a].k,76,24,11);ctx.restore()}
-  if(k==='duell'){ctx.save();ctx.globalAlpha=.8;const v=DVOR[wd];if(v)ctx.drawImage(v,0,-12,w,w*60/110);ctx.restore();for(let i=0;i<9;i++){const a=i/9*6.283;poly(ctx,[{x:w/2,y:26},{x:w/2+Math.cos(a)*90,y:26+Math.sin(a)*90},{x:w/2+Math.cos(a+.3)*90,y:26+Math.sin(a+.3)*90}],'rgba(255,255,255,.07)')}if(sm){flach(A.h,w*.3,gy+2,38,1);flach(ZULETZT.gegner(),w*.72,gy+2,38,-1)}else{flach(A.h,42,53,45,1);flach(ZULETZT.gegner(),108,53,45,-1)}}
+  if(k==='duell'){ctx.save();ctx.globalAlpha=.8;const v=DVOR[wd];if(v)ctx.drawImage(v,0,-12,w,w*60/110);ctx.restore();for(let i=0;i<9;i++){const a=i/9*6.283;poly(ctx,[{x:w/2,y:26},{x:w/2+Math.cos(a)*90,y:26+Math.sin(a)*90},{x:w/2+Math.cos(a+.3)*90,y:26+Math.sin(a+.3)*90}],'rgba(255,255,255,.07)')}if(sm){flach(A.h,w*.3,gy+2,hz,1);flach(ZULETZT.gegner(),w*.72,gy+2,hz,-1)}else{flach(A.h,42,53,45,1);flach(ZULETZT.gegner(),108,53,45,-1)}}
   if(k==='online'){ctx.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(120,24,20+i*18,0,7);ctx.arc(120,24,12+i*18,0,7,true);ctx.fill()}symbol('party',122,17,'#e0fff0',1.7)}}
  const stand=k=>k==='online'?'':k==='bots'?[menuWelt(),ZULETZT.da().a,drei(),drei()&&!!karte(menuWelt()),drei()&&foto()].join():[menuWelt(),ZULETZT.da().h,k==='duell'?ZULETZT.gegner()+(DVOR[menuWelt()]?'b':''):''].join();
  // Vor allem anderen im Bild rufen: malt hoechstens eine Kachel in die Ecke des leeren Canvas, merkt sie sich und wischt die Ecke wieder frei
@@ -253,7 +260,7 @@ const KACHEL=(()=>{
  const mal1=(q,an,ja)=>{const{k,w,h,n,d}=q,e=M.get(k),x=q.x+(ja&&w>100?6:0);
   const dy=an?-1:0;ctx.fillStyle=ST.F.tinte;ST.rund(x-1.5,q.y-1.5+dy,w+3,h+4.5,7);ctx.fill();ctx.fillStyle=ja?'#a8761c':'#12222e';ST.rund(x,q.y+2.5+dy,w,h,6);ctx.fill();const y=q.y;
   ctx.save();ST.rund(x,y+dy,w,h,6);ctx.clip();if(e)ctx.drawImage(e.C,x,y+dy,w,h);if(!ja&&!an&&k!=='online'){ctx.fillStyle='rgba(4,10,20,.42)';ctx.fillRect(x,y+dy,w,h)}const u=ctx.createLinearGradient(0,y+dy+h*.4,0,y+dy+h);u.addColorStop(0,'rgba(4,6,14,0)');u.addColorStop(1,'rgba(4,6,14,.86)');ctx.fillStyle=u;ctx.fillRect(x,y+dy,w,h);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x,y+dy,w,1.4);ctx.restore();
-  if(ja)ST.rahmen(x,y+dy,w,h,6,'#ffe48a');else if(an)ST.rahmen(x,y+dy,w,h,6,'#9fe8ff');const gr=h>100?15:w<100?10:h>50?12:8;ST.gross(n,x+7,y+dy+h-gr-(h>38?12:11),gr,ja?'#fff2c0':'#ffffff','left');if(d)ANZ.zeile(d,x+7,y+dy+h-9.5,w-14,ja?'#ffe9a0':'#cfe0e8','left',6);
+  if(ja)ST.rahmen(x,y+dy,w,h,6,'#ffe48a');else if(an)ST.rahmen(x,y+dy,w,h,6,'#9fe8ff');const gr=h>100?15:w<100?(h<40?9:10):h>50?12:8;ST.gross(n,x+7,y+dy+h-gr-(h>38?12:11),gr,ja?'#fff2c0':'#ffffff','left');if(d)ANZ.zeile(d,x+7,y+dy+h-9.5,w-14,ja?'#ffe9a0':'#cfe0e8','left',6);
   if(ja){poly(ctx,[{x:x+w-15,y:y+dy+6},{x:x+w-7,y:y+dy+11},{x:x+w-15,y:y+dy+16}],'#ffe48a')}};
  return{vor,mal:mal1}})();
 
