@@ -4,7 +4,7 @@
 const EHRUNG=(()=>{
  const ZEIT_K=230,N=v=>fmt(Math.round(v)),sek=v=>Math.round(v/60)+' SEK';
  // Auszeichnung je Spielart: [Titel, Wert eines Helden, Anzeige, Gewicht fuer den besten Spieler]
- const ART={ffa:['MEISTE UPGRADES',p=>p.kw||0,v=>'LEVEL '+(v+1)],kri:['KRISTALLSAMMLER',p=>p.pkt||0,v=>v+(v===1?' KRISTALL':' KRISTALLE')],ctp:['PRINZESSIN GEHOLT',p=>p.pkt||0,v=>v+' MAL'],ball:['TORSCHUETZE',p=>p.pkt||0,v=>v+(v===1?' TOR':' TORE')],aus:['AM LAENGSTEN DABEI',p=>p.pkt||0,sek],
+ const ART={ffa:['MEISTE UPGRADES',p=>p.kw||0,v=>'LEVEL '+(v+1)],kri:['KRONENSAMMLER',p=>p.pkt||0,v=>v+(v===1?' KRONE':' KRONEN')],ctp:['PRINZESSIN GEHOLT',p=>p.pkt||0,v=>v+' MAL'],ball:['TORSCHUETZE',p=>p.pkt||0,v=>v+(v===1?' TOR':' TORE')],aus:['AM LAENGSTEN DABEI',p=>p.pkt||0,sek],
   zone:['HERR DER ZONE',p=>p.pkt||0,sek],tresor:['TRESORKNACKER',p=>p.pkt||0,v=>N(v)+' SCHADEN']},SCHADEN=['MEISTER SCHADEN',p=>p.dmg||0,v=>N(v)];
  const art=V=>{const A=ART[V.am]||SCHADEN;return[A[0],p=>Math.round(A[1](p)),A[2]]};   // gerundet wie im Schnappschuss, damit Host und Gaeste dasselbe zeigen
  // Beitrag: K.o. und Vorlagen, dazu der Anteil am Schaden und am Ziel der Spielart. Das Siegerteam hat einen kleinen Vorsprung
