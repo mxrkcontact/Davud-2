@@ -1,5 +1,5 @@
 // Fallen Thrones - Messanzeige (nur Anzeige, nie Spielregel)
-// Zeigt oben rechts: echte Bilder je Sekunde (Takt des Bildschirms), Zeit zwischen zwei Bildern (Schnitt und langsamstes der letzten Sekunde),
+// Zeigt (im Kampf oben links): echte Bilder je Sekunde (Takt des Bildschirms), Zeit zwischen zwei Bildern (Schnitt und langsamstes der letzten Sekunde),
 // Rechenzeit je Bild (step + draw im Haupt-Thread), im 3D-Kampf dazu Zeichenaufrufe, Dreiecke, Grafik-Stufe und Pixeldichte.
 // Einschalten: Adresse mit ?mess=1 (?mess=0 aus), Taste F3 oder MESSUNG im Pause-Menue. Gemerkt in davud_mess, Standard aus.
 const MESS=(()=>{const KEY='davud_mess',q=new URLSearchParams(location.search).get('mess');
@@ -20,8 +20,8 @@ const MESS=(()=>{const KEY='davud_mess',q=new URLSearchParams(location.search).g
   if(scene==='arena'&&typeof A3D!=='undefined'&&A3D.on&&A3D.info){const I=A3D.info();if(I){L.push(I.calls+' AUFRUFE '+Math.round(I.tris/1000)+'K DREIECKE');
    const st=A3D.stufe?A3D.stufe():0,pr=A3D.dichte?A3D.dichte():0;L.push((I.q?'HOCH':'NIEDRIG')+(typeof K3D!=='undefined'&&K3D.auto()?' AUTO '+st:' FEST')+(pr?' X'+pr.toFixed(2):'')+' 3D '+f1(I.ms))}}
   return L}
- // klein und halb durchsichtig: im Kampf oben rechts in der Ecke (dort liegt kein Knopf), sonst oben in der Mitte unter dem Namen
- function mal(){if(!an)return;const L=zeilen(),hd=typeof HD!=='undefined'&&HD.on,sx=hd?HD.sx:1,sy=hd?HD.sy:1,S=5,LH=7,w=Math.max(...L.map(s=>s.length))*S+6,k=scene==='arena',x=k?W+OX-w-2:W/2-w/2,y=k?2:34;
+ // klein und halb durchsichtig: im Kampf oben links in der Ecke (rechts steht die Abschussliste, der Zoom-Knopf liegt weiter innen), sonst oben in der Mitte unter dem Namen
+ function mal(){if(!an)return;const L=zeilen(),hd=typeof HD!=='undefined'&&HD.on,sx=hd?HD.sx:1,sy=hd?HD.sy:1,S=5,LH=7,w=Math.max(...L.map(s=>s.length))*S+6,k=scene==='arena',x=k?-OX+2:W/2-w/2,y=k?2:34;
   ctx.save();ctx.setTransform(sx,0,0,sy,OX*sx,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   ctx.fillStyle='rgba(0,8,16,.55)';ctx.fillRect(x,y,w,L.length*LH+4);ctx.font=S+'px '+FONT;ctx.textAlign='left';ctx.textBaseline='top';
   L.forEach((s,i)=>{ctx.fillStyle=i===0?(fps>=55?'#8fff9a':fps>=40?'#ffe080':'#ff8a7a'):'#d8f0ff';ctx.fillText(s,x+3,y+3+i*LH)});ctx.restore()}
