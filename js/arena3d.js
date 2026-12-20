@@ -287,7 +287,7 @@ const A3D=(()=>{
   aL=0;if(m>=17.6){aG=0;return}aG++;aR=0;
   if(aS>0&&!aU&&aG>=8){aG=0;aS--;aZ=1;aC=2}
   else if(!q&&!aS&&A.ms<5&&aG>=12&&(+store.get('k3db')||0)<2)store.set('k3da','1')}
- A.stufe=()=>aS;
+ A.stufe=()=>aS;A.dichte=()=>R?R.getPixelRatio():0;
  function layout(q){const r=cv.getBoundingClientRect(),pr=(q?Math.min(2,window.devicePixelRatio||1):1)*(K3D.auto()?PRF[aS]:1),k=r.left+','+r.top+','+r.width+','+r.height+','+pr+','+CW;if(k===lkey||r.width<2)return;lkey=k;
   const s=gl.style;s.left=r.left+'px';s.top=r.top+'px';s.width=r.width+'px';s.height=r.height+'px';R.setPixelRatio(pr);R.setSize(r.width,r.height,false);cam3.aspect=CW/H;cam3.updateProjectionMatrix()}
 
