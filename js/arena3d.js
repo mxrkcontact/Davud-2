@@ -48,7 +48,7 @@ const A3D=(()=>{
  const ACC=LOOK.acc;
  const A={LOOK,ok:false,on:false,ms:0,dt:0,prof:[0,0,0,0]};   // prof: Welt/Kamera, Atlas, Rendern, Anzeige+HUD (ms, geglaettet)
  let T=null,st=0,hooked=false,R=null,gl=null,rq=-1,scene3=null,cam3=null,sun=null,hemi=null,
-  wgrp=null,wsig='',pgrp=null,psig='',decM=null,tex=null,texKey='',bbGeo=null,bbP,bbU,bbC,matBB=null,matSil=null,
+  wgrp=null,wsig='',pgrp=null,psig='',decM=null,tex=null,texKey='',acv=null,actx=null,aKY=1/270,bbGeo=null,bbP,bbU,bbC,matBB=null,matSil=null,
   cone=null,coneP=null,lkey='',E=null,vw=0,RX=1,RZ=0,TX=0,TZ=1,fcx=0,fcy=0,fcz=0,camInit=false,lastT=0,erred=false,
   ld=null,verl=false,not2=false,spaet=false,sh=null,vg=null,vq=-1;   // ld = laufender Aufbau, verl = WebGL verloren, not2 = online im 2D-Bild, bis der Aufbau fertig ist, spaet = Three.js kam erst nach dem Aufgeben
  const YS=K3D.YS,LV=K3D.LV,PB=new WeakMap(),HDG=new Map();   // HDG: Blickrichtung je Figur
@@ -246,7 +246,7 @@ const A3D=(()=>{
   gl.addEventListener('webglcontextlost',e=>{e.preventDefault();verl=true});gl.addEventListener('webglcontextrestored',()=>{verl=false});
   scene3=new T.Scene();cam3=new T.PerspectiveCamera(FOV,16/9,40,2600);hemi=new T.AmbientLight(0xffffff,1);scene3.add(hemi);
   sun=new T.DirectionalLight(0xffffff,1);scene3.add(sun);scene3.add(sun.target);
-  if(q>0){sun.castShadow=true;const s=sun.shadow;s0=2048;s.mapSize.set(s0,s0);s.camera.left=-560;s.camera.right=560;s.camera.top=520;s.camera.bottom=-520;s.camera.near=80;s.camera.far=1500;s.bias=-.0012;s.normalBias=1.2}
+  if(q>0){sun.castShadow=true;const s=sun.shadow;s0=K3D.handy()?1024:2048;s.mapSize.set(s0,s0);s.camera.left=-560;s.camera.right=560;s.camera.top=520;s.camera.bottom=-520;s.camera.near=80;s.camera.far=1500;s.bias=-.0012;s.normalBias=1.2}
   decM=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   // Bildtafeln: ein Netz fuer alle, Textur = Spiel-Canvas (Farben unveraendert, Alpha vormultipliziert)
   bbGeo=new T.BufferGeometry();bbP=new Float32Array(MAXQ*12);bbU=new Float32Array(MAXQ*8);bbC=new Float32Array(MAXQ*16);const ix=new Uint16Array(MAXQ*6);
@@ -270,25 +270,26 @@ const A3D=(()=>{
  cone.userData={NA,FR};scene3.add(cone)}   // Form und Punkte kommen aus STEUER (arena_steuer.js)
  function kill(){release();if(sh){sh.weg.forEach(o=>o.dispose());sh=null}if(!R)return;if(!scene3){R.dispose();gl.remove();R=gl=null;verl=false;return}zaun=null;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();if(tusch)tusch.dispose();if(stufB)stufB.dispose();tusch=stufB=null;R.dispose();gl.remove();R=gl=scene3=null;lkey='';verl=false}
  // Aufraeumen beim Verlassen der Arena: Welt und Texturen freigeben, Canvas verstecken (der Renderer bleibt fuer das naechste Match)
- function release(){A.on=not2=false;ld=null;if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
-  if(tex){tex.dispose();tex=null;texKey=''}wsig=psig='';camInit=false;HDG.clear();E=null;lastT=0;if(R)R.renderLists.dispose()}
+ function release(){A.on=not2=false;ld=null;if(typeof KLOOK!=='undefined'&&KLOOK.randAus)KLOOK.randAus();if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
+  if(tex){tex.dispose();tex=null;texKey=''}acv=actx=null;wsig=psig='';camInit=false;HDG.clear();E=null;lastT=0;if(R)R.renderLists.dispose()}
  function hook(){if(hooked||typeof draw!=='function')return;hooked=true;const d0=draw;draw=function(){if((A.on||ld)&&!(scene==='arena'&&Wv&&Wv.v3)){release();if(typeof B3D!=='undefined'&&B3D.an)B3D.aus()}   // die Buehne nutzt dieselbe Flaeche: neu anfangen lassen, sonst bleibt sie unsichtbar
   else if(scene==='select'&&typeof sel!=='undefined'&&sel&&sel.gm==='arena'&&sel.v3)vorab();return d0()}}
  // WebGL-Canvas exakt unter den Spiel-Canvas legen
- // Grafik AUTOMATISCH (nur Bild, nie Spielregel): misst im Kampf die Zeit zwischen zwei 3D-Bildern, in Fenstern von etwa 1,5 Sekunden. Ein einzelner Haenger zaehlt hoechstens 50 ms.
- // Drei schlechte Fenster in Folge (im Schnitt ueber 21,5 ms, also unter rund 46 Bildern je Sekunde): eine Stufe groeber (PRF, sofort, ohne Neuaufbau). Zwei Fenster spaeter wird geprueft:
+ // Grafik AUTOMATISCH (nur Bild, nie Spielregel): misst im Kampf die Zeit zwischen zwei 3D-Bildern, in Fenstern von etwa 1 Sekunde. Ein einzelner Haenger zaehlt hoechstens 50 ms.
+ // Zwei schlechte Fenster in Folge (im Schnitt ueber 18,2 ms, also unter rund 55 Bildern je Sekunde, etwa jedes zehnte Bild fehlt): eine Stufe groeber (PRF, sofort, ohne Neuaufbau). Zwei Fenster spaeter wird geprueft:
  // hat es kaum geholfen, bremst nicht die Grafik (Bildschirm, Stromsparen), dann zurueck zur schaerferen Stufe und nicht mehr senken, bis es einmal glatt lief (aR).
- // Acht glatte Fenster in Folge (unter 17,6 ms): wieder eine Stufe schaerfer. Wird es danach gleich wieder schlecht, zurueck und bis Rundenende nicht mehr hoch.
+ // Acht glatte Fenster in Folge (unter 17,2 ms): wieder eine Stufe schaerfer. Dazwischen (17,2 bis 18,2) bleibt alles, wie es ist. Wird es danach gleich wieder schlecht, zurueck und bis Rundenende nicht mehr hoch.
  // Reicht die groebste Stufe nicht, obwohl Senken geholfen hat, startet die naechste Runde auf NIEDRIG (k3da). Laeuft NIEDRIG eine Runde lang spielend leicht, probiert die naechste wieder HOCH (k3db zaehlt Fehlversuche, ab 2 nicht mehr)
- const PRF=[1,.82,.66,.52];let aS=0,aN=0,aT=0,aL=0,aG=0,aV=null,aB=0,aC=0,aZ=0,aR=0,aU=0,aY=0;
- function wache(V,q,dt){if(V!==aV){aV=V;aN=aT=aL=aG=aC=aZ=aU=0}if(!K3D.auto()||V.phase!=='fight'||document.hidden){aN=aT=0;return}if(dt>=400)return;aN++;aT+=Math.min(dt,50);if(aN<90&&(aT<2000||aN<15))return;const m=aT/aN;aN=aT=0;
-  if(aC){if(--aC>0)return;if(aZ<0){if(m>aB*.9){aS--;aR=1}else aY=1}else if(m>21.5){aS++;aU=1}aZ=aL=aG=0;return}   // Pruefung nach einem Schritt
-  if(m>21.5){aG=0;if(++aL<3)return;aL=0;if(aR)return;if(aS<3){aB=m;aS++;aZ=-1;aC=2}else if(q&&aY&&store.get('k3da')!=='0'){store.set('k3da','0');store.set('k3db',String((+store.get('k3db')||0)+1))}return}
-  aL=0;if(m>=17.6){aG=0;return}aG++;aR=0;
+ const PRF=[1,.82,.66,.52],SCHL=18.2,GUT=17.2;let aS=0,aN=0,aT=0,aL=0,aG=0,aV=null,aB=0,aC=0,aZ=0,aR=0,aU=0,aY=0;
+ function wache(V,q,dt){if(V!==aV){aV=V;aN=aT=aL=aG=aC=aZ=aU=0}if(!K3D.auto()||V.phase!=='fight'||document.hidden){aN=aT=0;return}if(dt>=400)return;aN++;aT+=Math.min(dt,50);if(aN<60&&(aT<1300||aN<12))return;const m=aT/aN;aN=aT=0;
+  if(aC){if(--aC>0)return;if(aZ<0){if(m>aB*.9){aS--;aR=1}else aY=1}else if(m>SCHL){aS++;aU=1}aZ=aL=aG=0;return}   // Pruefung nach einem Schritt
+  if(m>SCHL){aG=0;if(++aL<2)return;aL=0;if(aR)return;if(aS<3){aB=m;aS++;aZ=-1;aC=2}else if(q&&aY&&store.get('k3da')!=='0'){store.set('k3da','0');store.set('k3db',String((+store.get('k3db')||0)+1))}return}
+  aL=0;if(m>=GUT){aG=0;return}aG++;aR=0;
   if(aS>0&&!aU&&aG>=8){aG=0;aS--;aZ=1;aC=2}
   else if(!q&&!aS&&A.ms<5&&aG>=12&&(+store.get('k3db')||0)<2)store.set('k3da','1')}
- A.stufe=()=>aS;
- function layout(q){const r=cv.getBoundingClientRect(),pr=(q?Math.min(2,window.devicePixelRatio||1):1)*(K3D.auto()?PRF[aS]:1),k=r.left+','+r.top+','+r.width+','+r.height+','+pr+','+CW;if(k===lkey||r.width<2)return;lkey=k;
+ A.stufe=()=>aS;A.dichte=()=>R?R.getPixelRatio():0;
+ // Schaerfe (232): am Handy 1,75 statt 2 bei voller Kantenglaettung, rund 23 % weniger Bildpunkte, kaum sichtbar (2 ohne Glaettung zeigte Treppenkanten)
+ function layout(q){const r=cv.getBoundingClientRect(),pr=(q?Math.min(K3D.handy()?1.75:2,window.devicePixelRatio||1):1)*(K3D.auto()?PRF[aS]:1),k=r.left+','+r.top+','+r.width+','+r.height+','+pr+','+CW;if(k===lkey||r.width<2)return;lkey=k;
   const s=gl.style;s.left=r.left+'px';s.top=r.top+'px';s.width=r.width+'px';s.height=r.height+'px';R.setPixelRatio(pr);R.setSize(r.width,r.height,false);cam3.aspect=CW/H;cam3.updateProjectionMatrix()}
 
  // ---------------------------------------------------------- WELT (einmal je Karte/Welt/Grafik-Stufe)
@@ -344,7 +345,7 @@ const A3D=(()=>{
   if(LB.p.length){const m=lebMat();m.uniforms.uF.value.copy(bg);m.uniforms.uN.value.set(DIST+260,DIST+1150);Ud.leb=m;Ud.mats.push(m);g.add(lebNetz(LB,m))}
   if(DU.p.length){const m=dunMat(),o=mesh(DU,m);o.renderOrder=.5;Ud.dun=o;Ud.mats.push(m);g.add(o)}
   {const o=teilchen(wd,q,rng);Ud.par=o.material;Ud.mats.push(o.material);g.add(o)}
-  {const b=Ud.bu=BUSCH.netze({T,mkB,prism,an,mesh,colL,hg,hs,YS},wd,q);Ud.mats.push(b.voll,b.klar);for(const[m]of b.L){if(gross()){spanne(m.geometry);m.frustumCulled=true}g.add(m)}}Ud.kb=KBILD.netze(KT,V,g);Ud.mats.push(...Ud.kb.mats);scene3.add(g);wgrp=g;
+  {const b=Ud.bu=BUSCH.netze({T,mkB,prism,an,mesh,colL,hg,hs,YS},wd,q);Ud.mats.push(b.voll,b.klar);for(const[m]of b.L){if(gross()){spanne(m.geometry);m.frustumCulled=true}g.add(m)}if(b.probe)g.add(b.probe)}Ud.kb=KBILD.netze(KT,V,g);Ud.mats.push(...Ud.kb.mats);scene3.add(g);wgrp=g;
   scene3.background=bg;scene3.fog=new T.Fog(bg,DIST+260,DIST+1150);
   LOOK.beleuchte(wd,q)}
  // Kisten, zerstoerbare Mauern, Faesser: nur neu bauen, wenn sich ihr Zustand aendert
@@ -369,10 +370,13 @@ const A3D=(()=>{
    prism(B,b.x,z,g,g+20,8,7.2,8,mul(c,.8),c,.39,mul(c,.7));prism(B,b.x,z,g+3,g+5.5,8.7,8.6,8,m,m,.39);prism(B,b.x,z,g+14,g+16.5,8.3,8.2,8,m,m,.39);prism(B,b.x,z,g+8,g+11.5,8.6,8.5,8,w,w,.39);prism(B,b.x,z,g+20,g+20.8,3,2.6,6,colL('#ffb040'),colL('#ffb040'));blob(b.x+2,g,z+2,13)}
   const g=new T.Group(),mB=mesh(B,pgrp.userData.mats[0]),mD=mesh(D,decM);mK=mK||LOOK.kontur(B);if(mB){mB.castShadow=mB.receiveShadow=q>0;g.add(mB)}if(mK)g.add(mK);if(mD){mD.renderOrder=1;g.add(mD)}if(big)for(const o of g.children)if(!o.frustumCulled){spanne(o.geometry);o.frustumCulled=true}pgrp.add(g);return{s:V.s,g,ko:mK,kk}}
  // Auf den grossen Karten (SHOWDOWN) zaehlt nur, was nah am Bild ist: ferne Kisten und Mauern behalten ihren letzten Stand (sw)
- function dyn(V,q,me){let s='';const fern=V.am==='ffa'?c=>psig&&(Math.abs(c.x-fcx)>440||Math.abs(c.y-fcy)>380):()=>false;for(const c of V.cr){if(fern(c)&&c.sw){s+=c.sw;c.flash=0;continue}s+=c.sw=c.hp>0?(c.hp<c.maxhp*.5?'b':'a')+(c.flash>0?'f':''):'0';if(c.flash>0)c.flash--}s+='|';
-  for(const w of V.wl||[]){if(fern(w)&&w.sw){s+=w.sw;w.flash=0;continue}const fr=w.hp/(w.maxhp||1);s+=w.sw=LEBEN.weg(w)?'w':(w.hp<=0?0:fr>.66?3:fr>.33?2:1)+(w.flash>0?'f':'');if(w.flash>0)w.flash--}s+='|';
-  for(const b of V.bar||[]){s+=b.sw=b.hp>0?(b.flash>0?'1f':'1'):'0';if(b.flash>0)b.flash--}
-  if(s!==psig){psig=s;buildProps(V,q)}
+ // Stand je Kiste, Mauer, Fass als kleine Zahl (sw, nie 0), die Signatur als zwei Pruefsummen statt einer langen Zeichenkette je Bild (237): neu gebaut wird nur bei Aenderung
+ let pH1=0,pH2=0;
+ function dyn(V,q,me){let h1=5381,h2=52711;const fern=V.am==='ffa'?c=>psig&&(Math.abs(c.x-fcx)>440||Math.abs(c.y-fcy)>380):()=>false,mi=k=>{h1=(Math.imul(h1,33)^k)|0;h2=(Math.imul(h2,1000003)+k)|0};
+  for(const c of V.cr){if(fern(c)&&c.sw){mi(c.sw);c.flash=0;continue}mi(c.sw=c.hp>0?(c.hp<c.maxhp*.5?4:2)+(c.flash>0?1:0)+1:1);if(c.flash>0)c.flash--}mi(99);
+  for(const w of V.wl||[]){if(fern(w)&&w.sw){mi(w.sw);w.flash=0;continue}const fr=w.hp/(w.maxhp||1);mi(w.sw=LEBEN.weg(w)?20:w.hp<=0?(w.flash>0?2:1):(fr>.66?3:fr>.33?2:1)*2+(w.flash>0?1:0)+1);if(w.flash>0)w.flash--}mi(98);
+  for(const b of V.bar||[]){mi(b.sw=b.hp>0?(b.flash>0?3:2):1);if(b.flash>0)b.flash--}
+  if(!psig||h1!==pH1||h2!==pH2){pH1=h1;pH2=h2;psig='p'+h1;buildProps(V,q)}
   if(wgrp&&wgrp.userData.bu)BUSCH.licht(wgrp.userData.bu,me);
   if(wgrp&&wgrp.userData.kb)KBILD.lebe(wgrp.userData.kb,V,me);
   {const u=KLOOK.drama(V);if(u!==drA){drA=u;LOOK.beleuchte(clamp(V.world|0,0,3),q,u);}}
@@ -400,6 +404,12 @@ const A3D=(()=>{
   else{sMX=Math.max(sMX,nx);sMY=Math.max(sMY,ny);if(++sK>120){sGr(s,sMX,sMY);sK=sMX=sMY=0}}
   const W=s.mapSize.x,Hh=s.mapSize.y,i=ok?clamp(Math.round(((x0+x1)/2+560)/tx-W/2),0,s0-W):(s0-W)>>1,j=ok?clamp(Math.round(((y0+y1)/2+520)/ty-Hh/2),0,s0-Hh):(s0-Hh)>>1;
   c.left=-560+i*tx;c.right=c.left+W*tx;c.bottom=-520+j*ty;c.top=c.bottom+Hh*ty;c.updateProjectionMatrix()}
+ // SCHATTENKARTE SELTENER (233): im Kampf nur jedes zweite Bild neu zeichnen (Figurenschatten laufen hoechstens ein Bild nach).
+ // Sofort neu, sobald sich Sonne, Ausschnitt oder Groesse der Karte aendern (Kamera folgt im 16er-Raster, dreht oder springt), sonst passten Karte und Bild nicht zusammen.
+ // Ausserhalb von frame3 bleibt autoUpdate an (Menue, Siegerbild, Probelaeufe beim Laden). Am Handy ist die volle Karte 1024 statt 2048 (mkR)
+ let sN=0;const sAlt=new Float64Array(11);
+ function neuS(){const s=sun.shadow,c=s.camera,P=sun.position,Q=sun.target.position,v=[P.x,P.y,P.z,Q.x,Q.z,c.left,c.right,c.top,c.bottom,s.mapSize.x,s.mapSize.y];let anders=!s.map;
+  for(let i=0;i<11;i++)if(Math.abs(sAlt[i]-v[i])>.02){sAlt.set(v);anders=true;break}return anders||(++sN&1)===0}   // winzige Reste vom weichen Nachdrehen (unter einem Bildpunkt der Karte) zaehlen nicht
  // Menue und Siegerbild (buehne3d.js) bekommen wieder die volle Schattenkarte
  A.schattenVoll=()=>{if(sun&&sun.castShadow){sGr(sun.shadow,s0,s0);sK=sMX=sMY=0}};
  function setView(v){vw=v;[RX,RZ]=K3D.toWorldD(v,1,0);[TX,TZ]=K3D.toWorldD(v,0,1);const pn=typeof KAMN!=='undefined'?KAMN.neigung():52*Math.PI/180;if(pn!==PITCH){PITCH=pn;SP=Math.sin(pn);CP=Math.cos(pn)}}   // Neigung: NAH flacher (kamera_nah.js)
@@ -481,12 +491,20 @@ const A3D=(()=>{
   try{for(const it of L){if(it.skip)continue;cur=it;skip=0;ctx.save();ctx.beginPath();ctx.rect(it.ax-OX,it.ay,it.cw,it.ch);ctx.clip();ctx.translate(it.ax-OX+it.l*it.kk,it.ay+it.t*it.kk);ctx.scale(it.kk,it.kk);ctx.translate(-it.x,-it.y);
     if(it.al<1)ctx.globalAlpha=it.al;try{it.draw()}catch(e){if(!erred){erred=true;console.error(e)}}ctx.restore()}}
   finally{txt=txt0;if(own)ctx.fillRect=fr0;else delete ctx.fillRect}}
+ // Eigene Tafel-Leinwand (231): der Atlas liegt oben im Spiel-Canvas, kopiert wird nur sein Streifen (volle Breite, Hoehe nach Bedarf in 128er Stufen, waechst nur).
+ // Frueher ging jedes Bild der ganze Spiel-Canvas (am Handy rund 1,4 Mio. Bildpunkte) zur Grafikkarte. Schaerfe und Lage der Tafeln bleiben gleich (gleiche Bildpunkte je Spiel-Einheit).
+ // Liefert die Hoehe des Streifens in Bildpunkten, setzt aKY (Spiel-Einheiten -> Textur-v)
+ function tafeln(L){let y1=0;for(const it of L)if(!it.skip&&it.ay+it.ch>y1)y1=it.ay+it.ch;if(y1<=0)return 0;
+  const w=cv.width,sy=cv.height/H,hp=Math.min(cv.height,Math.ceil((y1+3)*sy)),need=Math.min(cv.height,Math.ceil(hp/128)*128);
+  if(!acv){acv=document.createElement('canvas');actx=acv.getContext('2d');acv.width=acv.height=0}
+  if(acv.width!==w||acv.height<need){acv.height=acv.width===w?Math.max(need,acv.height):need;acv.width=w}
+  actx.clearRect(0,0,w,hp);actx.drawImage(cv,0,0,w,hp,0,0,w,hp);aKY=sy/acv.height;return hp}
  function fill(L){let n=0;const Z0=[0,0,0,0],dep=i=>i.x*TX+i.y*YS*TZ;
   const put=(x0,y0,z0,x1,y1,z1,x2,y2,z2,x3,y3,z3,u0,v0,u1,v1,u2,v2,u3,v3,c)=>{if(n>=MAXQ)return;const p=n*12,u=n*8,k=n*16;
    bbP[p]=x0;bbP[p+1]=y0;bbP[p+2]=z0;bbP[p+3]=x1;bbP[p+4]=y1;bbP[p+5]=z1;bbP[p+6]=x2;bbP[p+7]=y2;bbP[p+8]=z2;bbP[p+9]=x3;bbP[p+10]=y3;bbP[p+11]=z3;
    bbU[u]=u0;bbU[u+1]=v0;bbU[u+2]=u1;bbU[u+3]=v1;bbU[u+4]=u2;bbU[u+5]=v2;bbU[u+6]=u3;bbU[u+7]=v3;for(let i=0;i<4;i++){bbC[k+i*4]=c[0];bbC[k+i*4+1]=c[1];bbC[k+i*4+2]=c[2];bbC[k+i*4+3]=c[3]}n++};
   const ord=L.filter(i=>!i.skip).sort((a,b)=>a.flat!==b.flat?(a.flat?-1:1):dep(a)-dep(b));
-  for(const it of ord){const u0=it.ax/CW,u1=(it.ax+it.cw)/CW,vT=1-it.ay/H,vA=1-(it.ay+it.t*it.kk)/H,vB=1-(it.ay+it.ch)/H,X0=it.x-it.l,X1=it.x+it.r,Zw=it.y*YS,ax=it.x-RX*it.l,az=Zw-RZ*it.l,bx=it.x+RX*it.r,bz=Zw+RZ*it.r,Y=it.z+LIFT,c=it.sil?[it.sil[0],it.sil[1],it.sil[2],1]:Z0;
+  for(const it of ord){const u0=it.ax/CW,u1=(it.ax+it.cw)/CW,vT=1-it.ay*aKY,vA=1-(it.ay+it.t*it.kk)*aKY,vB=1-(it.ay+it.ch)*aKY,X0=it.x-it.l,X1=it.x+it.r,Zw=it.y*YS,ax=it.x-RX*it.l,az=Zw-RZ*it.l,bx=it.x+RX*it.r,bz=Zw+RZ*it.r,Y=it.z+LIFT,c=it.sil?[it.sil[0],it.sil[1],it.sil[2],1]:Z0;
    if(it.flat){const zt=Zw-it.t/.55,zb=Zw+it.b/.55;put(X0,Y,zb,X1,Y,zb,X1,Y,zt,X0,Y,zt,u0,vB,u1,vB,u1,vT,u0,vT,Z0)}
    else{const Yt=Y+it.t/CP;put(ax,Y,az,bx,Y,bz,bx,Yt,bz,ax,Yt,az,u0,vA,u1,vA,u1,vT,u0,vT,c);   // aufrecht (gestreckt, damit die Figur trotz Neigung ihre Form behaelt)
     const fl=it.b/SP,ux=TX*fl,uz=TZ*fl;put(ax+ux,Y,az+uz,bx+ux,Y,bz+uz,bx,Y,bz,ax,Y,az,u0,vB,u1,vB,u1,vA,u0,vA,Z0)}}                                     // Fussteil (Schatten, Ring) flach zur Kamera
@@ -540,17 +558,18 @@ const A3D=(()=>{
  function frame3(V,probe){const t0=performance.now(),dt=lastT?Math.min(100,t0-lastT):16.7;lastT=t0;
   const q=rq;if(!probe)wache(V,q,dt);
   layout(q);const ms=mySlot(),me=V.P[ms];setView(K3D.view(V,ms));camUpd(me,dt);dyn(V,q,me);belebe();
-  const t1=performance.now(),L=collect(V,me),L2=L.filter(i=>!i.fig);pack(L2);atlas(L2);fill(L2);const t2=performance.now();
-  const hd=typeof HD!=='undefined'&&HD.on,tk=cv.width+'x'+cv.height+(hd?'h':'p');
-  if(tk!==texKey){if(tex)tex.dispose();tex=new T.CanvasTexture(cv);tex.generateMipmaps=false;tex.minFilter=tex.magFilter=hd?T.LinearFilter:T.NearestFilter;tex.premultiplyAlpha=true;texKey=tk;matBB.uniforms.map.value=tex}
-  matBB.uniforms.px.value.set(1.3/CW,1.3/H);tex.needsUpdate=true;if(q>0&&sun.castShadow)schatten();R.render(scene3,cam3);const t3=performance.now();
-  // Atlas ist hochgeladen: Spiel-Canvas leeren, dann Effekte, Anzeige und HUD obenauf
-  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();
+  const t1=performance.now(),L=collect(V,me),L2=L.filter(i=>!i.fig);let hp=0;if(L2.length){pack(L2);atlas(L2);hp=tafeln(L2)}fill(L2);const t2=performance.now();
+  if(hp){const hd=typeof HD!=='undefined'&&HD.on,tk=acv.width+'x'+acv.height+(hd?'h':'p');
+   if(tk!==texKey){if(tex)tex.dispose();tex=new T.CanvasTexture(acv);tex.generateMipmaps=false;tex.minFilter=tex.magFilter=hd?T.LinearFilter:T.NearestFilter;tex.premultiplyAlpha=true;texKey=tk;matBB.uniforms.map.value=matSil.uniforms.map.value=tex}
+   matBB.uniforms.px.value.set(1.3/CW,1.3*aKY);tex.needsUpdate=true}   // ohne Tafeln: nichts hochladen (die Tafeln werden dann gar nicht gezeichnet)
+  const sm=R.shadowMap;if(q>0&&sun.castShadow){schatten();sm.autoUpdate=false;sm.needsUpdate=probe||neuS()}R.render(scene3,cam3);sm.autoUpdate=true;const t3=performance.now();
+  // Atlas ist kopiert: nur seinen Streifen im Spiel-Canvas leeren (der Rest ist seit hdFrame leer), dann Effekte, Anzeige und HUD obenauf
+  if(hp){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,hp);ctx.restore()}
   overlay(V,me,L);
   if(probe)return;
   if(!A.on){A.on=true;not2=false;gl.style.display='block';cv.style.zIndex='1'}
   KLOOK.rand(clamp(V.world|0,0,3));arenaHUD();const t4=performance.now(),PR=A.prof;PR[0]+=(t1-t0-PR[0])*.05;PR[1]+=(t2-t1-PR[1])*.05;PR[2]+=(t3-t2-PR[2])*.05;PR[3]+=(t4-t3-PR[3])*.05;A.ms+=(t4-t0-A.ms)*.05;A.dt+=(dt-A.dt)*.05}
- A.info=()=>R?{ms:+A.ms.toFixed(2),dt:+A.dt.toFixed(2),prof:A.prof.map(v=>+v.toFixed(2)),calls:R.info.render.calls,tris:R.info.render.triangles,geo:R.info.memory.geometries,tex:R.info.memory.textures,q:rq}:null;
+ A.info=()=>R?{ms:+A.ms.toFixed(2),dt:+A.dt.toFixed(2),prof:A.prof.map(v=>+v.toFixed(2)),calls:R.info.render.calls,tris:R.info.render.triangles,geo:R.info.memory.geometries,tex:R.info.memory.textures,q:rq,at:acv?acv.height:0}:null;
 
  // ---------------------------------------------------------- AUFBAU IN STUECKEN UND LADEBILD
  // Der Aufbau ist ein Generator: je Bild laufen so viele Stuecke, wie in BUD Millisekunden passen, darueber liegt das Ladebild.

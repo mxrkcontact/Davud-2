@@ -47,9 +47,11 @@ transformed.xz+=o*t;transformed.y-=s*t*hh*.42;}`)};m.customProgramCacheKey=()=>'
   const L=DR.filter(d=>d&&d.k>0);if(L.length>NW&&me){const x=me.x,z=me.y*1.25;L.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))}
   for(let i=0;i<NW;i++){const d=L[i];uW.value.set(d?[d.x,d.z,d.k]:[0,0,0],i*3);uV.value.set(d?[d.vx,d.vz]:[0,0],i*2)}}
  // 3D: je Busch ein Netz aus schraegen Halmen; steht der eigene Held darin, wird genau dieser Busch durchscheinend. K = Bauteile aus arena3d.js
- function netze(K,wd,q){const{T,mkB,prism,an:setz,mesh,colL,hg,hs,YS}=K,[D,M,L]=F[wd].map(colL),mat=o=>wiege(A3D.LOOK.stoff({satt:1.25,transparent:true,opacity:o,side:T.DoubleSide})),voll=mat(1),klar=mat(.42),R={voll,klar,L:[]};
+ function netze(K,wd,q){const{T,mkB,prism,an:setz,mesh,colL,hg,hs,YS}=K,[D,M,L]=F[wd].map(colL),mat=o=>wiege(A3D.LOOK.stoff({satt:1.25,transparent:o<1,opacity:o,side:T.DoubleSide})),voll=mat(1),klar=mat(.42),R={voll,klar,L:[],probe:null};   // voll deckend: nicht durchsichtig zeichnen (spart Mischen, die Grafikkarte kann Verdecktes auslassen)
   liste().forEach((b,i)=>{const G=mkB(),st=q?13:17;let n=0;const HH=[];for(let z=b.y0*YS+6;z<b.y1*YS-2;z+=st)for(let x=b.x0+6;x<b.x1-2;x+=st){n++;const a0=G.p.length,X=x+(hs(n,i)-.5)*7,Z=z+(hs(i,n+50)-.5)*7,g=hg(X,Z/YS);
     for(let j=0;j<(q?5:3);j++){const Q=mkB(),h=19+hs(n*5+j,i+9)*13,a=hs(n+j*3,i+20)*6.28;prism(Q,0,0,0,h*.55,5.6,4.4,4,D,M,a);prism(Q,0,0,h*.55,h,4.4,0,4,M,L,a);setz(G,Q,X+Math.cos(a)*3,g,Z+Math.sin(a)*3,1,a,.12+j*.07)}for(let i=a0+1;i<G.p.length;i+=3)HH.push(Math.max(0,G.p[i]-g))}
-   const m=mesh(G,voll);if(m){m.geometry.setAttribute('hh',new T.Float32BufferAttribute(HH,1));m.receiveShadow=m.castShadow=q>0;m.renderOrder=.8;R.L.push([m,i])}});return R}
+   const m=mesh(G,voll);if(m){m.geometry.setAttribute('hh',new T.Float32BufferAttribute(HH,1));m.receiveShadow=m.castShadow=q>0;m.renderOrder=.8;R.L.push([m,i])}});
+  // klar hat einen eigenen Shader (durchsichtig): ein unsichtbarer Stellvertreter, damit er schon beim Laden entsteht (Probelauf in arena3d.js) und nicht beim ersten Betreten ruckelt
+  if(R.L.length){const p=new T.Mesh(R.L[0][0].geometry,klar);p.visible=false;p.renderOrder=.8;R.probe=p}return R}
  function licht(R,me){druck(me);const i=me&&!me.down?platz(me.x,me.y):-1;for(const[m,n]of R.L){m.visible=!LEBEN.weg(liste()[n]);const z=n===i?R.klar:R.voll;if(m.material!==z)m.material=z}}
  return{NAH,F,liste,platz,fuer,schutz,weg,halb,netze,licht,druckstellen:()=>DR}})();

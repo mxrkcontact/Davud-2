@@ -10,7 +10,7 @@ const SPUREN=(()=>{
  // R = {P,C: Felder des Netzes, S: Plaetze, i,g: naechster freier Platz, H: Zustand je Held}
  function netz(K){const{T}=K,P=new Float32Array(N*VT*3),C=new Float32Array(N*VT*4),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3).setUsage(T.DynamicDrawUsage));g.setAttribute('color',new T.BufferAttribute(C,4).setUsage(T.DynamicDrawUsage));
   const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),m=new T.Mesh(g,mat);m.frustumCulled=false;m.renderOrder=1.05;
-  return{K,P,C,m,mat,S:new Array(N).fill(null),i:GROSS,g:0,H:[],W:[],neu:false,t:tick}}
+  return{K,P,C,m,mat,S:new Array(N).fill(null),i:GROSS,g:0,H:[],W:[],neu:false,t:tick,dP:new Uint8Array(N),dC:new Uint8Array(N)}}   // dP, dC: Plaetze, deren Lage bzw. Farbe neu hochmuss
  // Formen als Dreiecke [x,z,Deckkraft] um den Nullpunkt, +x = Laufrichtung
  const oval=(x,z,a,b,n,k=1)=>{const L=[];for(let i=1;i<n-1;i++)for(const j of[0,i,i+1]){const w=j/n*6.2832;L.push([x+Math.cos(w)*a,z+Math.sin(w)*b,k])}return L};
  const FORM={nass:[...oval(1.6,0,3.6,2,7),...oval(-3.2,0,1.8,1.6,6)],kufe:[[-9,-.5,0],[9,-.35,1],[9,.35,1],[-9,-.5,0],[9,.35,1],[-9,.5,0]]};
@@ -19,7 +19,7 @@ const SPUREN=(()=>{
  function brand(r,hs,s){const L=[];for(let i=0;i<14;i++){const p=j=>{const a=(j%14)/14*6.283,l=r*(.75+hs(s,j%14)*.4);return[Math.cos(a)*l,Math.sin(a)*l,0]};L.push([0,0,1],p(i),p(i+1))}return L}
  const RN=12;
  function leg(R,art,x,y,a,c,o={}){const gr=art==='riss'||art==='brand',i=gr?R.g:R.i;if(gr)R.g=(R.g+1)%GROSS;else R.i=R.i+1>=N?GROSS:R.i+1;
-  const s=R.S[i]={art,x,y,a,c:R.K.colL(c),c2:R.K.colL(o.c2||c),z:o.z||1,t:tick,r:o.r||0,n:0,k:o.k||1,f:FORM[art]||(art==='riss'?riss(o.r,R.K.hs,x*7+y|0):art==='brand'?brand(o.r,R.K.hs,x*5+y|0):null)};form(R,i,s);farbe(R,i,s);R.neu=true;return s}
+  const s=R.S[i]={art,x,y,a,c:R.K.colL(c),c2:R.K.colL(o.c2||c),z:o.z||1,t:tick,r:o.r||0,n:0,k:o.k||1,f:FORM[art]||(art==='riss'?riss(o.r,R.K.hs,x*7+y|0):art==='brand'?brand(o.r,R.K.hs,x*5+y|0):null)};form(R,i,s);farbe(R,i,s);R.dP[i]=R.dC[i]=1;return s}
  function punkt(R,o,x,z,h){const P=R.P;P[o]=x;P[o+1]=h;P[o+2]=z}
  function form(R,i,s){const b=i*VT*3,C=Math.cos(s.a),S=Math.sin(s.a),X=s.x,Z=s.y*YS,hg=R.K.hg;s.n=0;
   if(s.art==='ring'){const u=(tick-s.t)/ART.ring.d,r1=s.r*(.35+.65*Math.sqrt(u)),r0=Math.max(0,r1-2.2*(1-u)-.5),h=s.h;let n=0;for(let j=0;j<RN;j++){const p=j/RN*6.2832,q=(j+1)/RN*6.2832,A=[Math.cos(p),Math.sin(p)],B=[Math.cos(q),Math.sin(q)];for(const[e,r]of[[A,r0],[A,r1],[B,r1],[A,r0],[B,r1],[B,r0]]){punkt(R,b+n*3,X+e[0]*r,Z+e[1]*r,h);n++}}s.n=n}
@@ -27,6 +27,8 @@ const SPUREN=(()=>{
   for(let n=s.n;n<VT;n++)punkt(R,b+n*3,0,0,-999)}
  function farbe(R,i,s){const A=ART[s.art],u=(tick-s.t)/A.d,a=s?A.a*s.k*Math.min(1,(1-u)*2.2):0,glut=s.art==='brand'?Math.max(0,1-u*5):0,b=i*VT*4,C=R.C;for(let n=0;n<s.n;n++){const o=b+n*4,g=s.f?s.f[n][2]:1,h=glut*g*g,c=s.f&&s.f[n][3]?s.c2:s.c;C[o]=c[0]+(1-c[0])*h;C[o+1]=c[1]+(.22-c[1])*h;C[o+2]=c[2]+(.02-c[2])*h;C[o+3]=Math.max(0,a*g)}}
  const ring=(R,x,y,r,k)=>{const h=LEBEN.nass(x,y)?LEBEN.pegel()*LEBEN.TIEF+.9:K3D.hAt(x,y)+1.6;const s=leg(R,'ring',x,y,0,'#f0fcff',{r,k});s.h=h;form(R,R.S.indexOf(s),s)};
+ // Nur geaenderte Plaetze zur Grafikkarte (237): zusammenhaengende Stuecke als Bereiche, statt jedes Mal das ganze Feld (Farben 184 KB, Lage 138 KB)
+ function hoch(at,d,k,ganz){at.clearUpdateRanges();if(!ganz){let a=-1,n=0;for(let i=0;i<=N;i++){if(i<N&&d[i]){if(a<0)a=i;n++;continue}if(a>=0){at.addUpdateRange(a*VT*k,(i-a)*VT*k);a=-1}}if(!n)return}d.fill(0);at.needsUpdate=true}
  // Einschlag: Risse im festen Boden, im Wasser ein grosser Ring, bei Feuer ein Brandfleck
  function schlag(R,x,y,r,feuer){if(R.W.some(w=>tick-w[2]<24&&Math.hypot(w[0]-x,w[1]-y)<14))return;const b=boden(x,y);if(!b)return;R.W.push([x,y,tick]);if(R.W.length>12)R.W.shift();if(b==='wasser'){ring(R,x,y,r*1.3,1);return}
   if(feuer)leg(R,'brand',x,y,0,'#1c1210',{r});else leg(R,'riss',x,y,x*.7+y,b==='eis'?'#eafaff':b==='sand'?'#8a6c38':RISS[Wv.world|0]||RISS[0],{r})}
@@ -39,8 +41,8 @@ const SPUREN=(()=>{
    const f=b==='sand'?SAND:b==='welt'?F[V.world|0]:null,n=1-(tick-h.n)/420;if(n>0)leg(R,'nass',x,y,a,(V.world|0)===2?'#4a7fae':'#2f6672',{k:.4+.6*n,z:q});else if(f)leg(R,'fuss',x,y,a,f,{c2:b==='sand'?SANDH:HELL[V.world|0],z:q})})}
  function lebe(R,V){if(R.t===tick)return;if(tick<R.t||tick-R.t>120){R.S.fill(null);R.P.fill(0);R.C.fill(0);R.H.length=R.W.length=0;R.neu=true}R.t=tick;
   if(V.phase==='fight'||V.phase==='over'){schritte(R,V);for(const q of V.proj){const w=WANN[q.t];if(w&&q.age>=w[0]&&q.age<w[0]+3)schlag(R,q.x,q.y,w[1],FEUER.has(q.t))}}
-  let a=R.neu;const G=R.m.geometry.attributes;let pos=R.neu;for(let i=0;i<N;i++){const s=R.S[i];if(!s)continue;if(tick-s.t>=ART[s.art].d){R.S[i]=null;const b=i*VT*4;for(let n=0;n<VT;n++)R.C[b+n*4+3]=0;a=true;continue}if(s.art==='ring'){form(R,i,s);farbe(R,i,s);pos=a=true}else if((tick+i)%4===0){farbe(R,i,s);a=true}}
-  if(pos)G.position.needsUpdate=true;if(a)G.color.needsUpdate=true;R.neu=false}
+  const G=R.m.geometry.attributes,dP=R.dP,dC=R.dC,vi=tick&3;for(let i=0;i<N;i++){const s=R.S[i];if(!s)continue;if(tick-s.t>=ART[s.art].d){R.S[i]=null;const b=i*VT*4;for(let n=0;n<VT;n++)R.C[b+n*4+3]=0;dC[i]=1;continue}if(s.art==='ring'){form(R,i,s);farbe(R,i,s);dP[i]=dC[i]=1}else if((i*4/N|0)===vi){farbe(R,i,s);dC[i]=1}}   // jedes vierte Bild jede Spur, immer ein Viertel am Stueck
+  hoch(G.position,dP,3,R.neu);hoch(G.color,dC,4,R.neu);R.neu=false}
  // Faesser hinterlassen einen Brandfleck: das Ereignis kommt beim Host und beim Gast an
  let da=null;const e0=execEvent;execEvent=function(e){if(da&&e.k==='ring'&&e.c==='#ff8a30'&&e.r>60&&Wv&&Wv.arena&&Wv.v3&&A3D.on)schlag(da,e.x,e.y,38,true);return e0(e)};
  return{N,netz:K=>da=netz(K),lebe,boden,weg:()=>{da=null}}})();

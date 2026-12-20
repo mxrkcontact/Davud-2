@@ -49,13 +49,20 @@ const KLOOK=(()=>{
  function boden(K,B,G,D,V){saum(K,D);muster(K,D,V);klein(K,B,G);rang(K,B)}
  // Farbverlauf: faerbt alle waagerechten Punkte auf Bodenhoehe
  function fertig(K,B){const M=K3D.M,W1=M.w,H1=M.h*K.YS,P=B.p,N=B.n,C=B.c;for(let i=0;i<P.length;i+=3){if(N[i+1]<.9)continue;const x=P[i],y=P[i+1],z=P[i+2];if(x<0||z<0||x>W1||z>H1||y<-.5||y>2*K.LV+1.2)continue;const f=y%K.LV;if(f>1.1&&f<K.LV-.6)continue;const t=ton(K.wd,x,z);C[i]*=t[0];C[i+1]*=t[1];C[i+2]*=t[2]}}
- // Dunkler, farbiger Bildrand: lenkt den Blick auf den Kampf
- let rk='',rb=null;const RF=['2,26,44','38,8,4','14,34,70','8,20,10'];
- function rand(wd){const k=wd+'|'+CW;if(k!==rk){rk=k;rb=document.createElement('canvas');rb.width=Math.ceil(CW/2);rb.height=H/2;const c=rb.getContext('2d'),g=c.createRadialGradient(CW/4,H/4*.96,H*.24,CW/4,H/4,CW*.31);g.addColorStop(0,`rgba(${RF[wd]},0)`);g.addColorStop(.6,`rgba(${RF[wd]},.14)`);g.addColorStop(1,`rgba(${RF[wd]},.62)`);c.fillStyle=g;c.fillRect(0,0,rb.width,rb.height)}
-  ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(rb,-OX,0,CW,H);ctx.restore()}
+ // Dunkler, farbiger Bildrand: lenkt den Blick auf den Kampf. Seit 237 ein festes Element mit CSS-Verlauf zwischen 3D-Bild und Spiel-Canvas
+ // (vorher jedes Bild formatfuellend mit Deckkraft in den Canvas gemalt). Gleicher Verlauf wie frueher; Namen, Balken und Effekte liegen jetzt darueber statt darunter.
+ // Nur im 3D-Kampf: frame3 ruft rand() jedes Bild; kommt 150 ms kein Aufruf (Menue, Siegerbild, 2D), verschwindet es von selbst, beim Verlassen sofort (randAus)
+ let rk='',rd=null,rt=0,rw=false;const RF=['2,26,44','38,8,4','14,34,70','8,20,10'];
+ function wach(){if(!rd||rd.style.display==='none'){rw=false;return}if(performance.now()-rt>150){randAus();rw=false;return}requestAnimationFrame(wach)}
+ function randAus(){if(rd&&rd.style.display!=='none')rd.style.display='none'}
+ function rand(wd){if(!rd){rd=document.createElement('div');rd.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;touch-action:none;z-index:0;display:none';document.body.insertBefore(rd,cv)}
+  rt=performance.now();const r=cv.getBoundingClientRect(),k=wd+'|'+r.left+'|'+r.top+'|'+r.width+'|'+r.height+'|'+CW,st=rd.style;
+  if(k!==rk){rk=k;const u=r.width/CW,r1=CW*.62*u,r0=H*.48*u,c=RF[wd];st.left=r.left+'px';st.top=r.top+'px';st.width=r.width+'px';st.height=r.height+'px';
+   st.background=`radial-gradient(circle ${r1.toFixed(1)}px at 50% 49%,rgba(${c},0) ${r0.toFixed(1)}px,rgba(${c},.14) ${(r0+.6*(r1-r0)).toFixed(1)}px,rgba(${c},.62) ${r1.toFixed(1)}px)`}
+  if(st.display==='none')st.display='block';if(!rw){rw=true;requestAnimationFrame(wach)}}
  // ---------------------------------------------------------- ULTIMATE: das Licht geht kurz zurueck, damit der Angriff leuchtet. 0 = normal, 1 = ganz dunkel. Folgt nur aus p.act, p.at und den Geschossen (auch beim Gast)
  let dr=0,dt=-1,dV=null;const EIN={u_schwert:42,u_beben:14,u_wogen:64,u_licht:26,u_hand:34,u_wurz:36,u_blitz:14,u_schnitt:48};
  function drama(V){if(V!==dV){dV=V;dr=0;dt=tick}let n=Math.max(0,Math.min(6,tick-dt));dt=tick;let z=0;const me=V.P[mySlot()],nah=o=>!me||Math.hypot(o.x-me.x,(o.y-me.y)*1.25)<260;
   if(V.phase==='fight'){for(const p of V.P)if(p&&!p.gone&&!p.down&&p.act==='ult'&&nah(p))z=1;for(const p of V.proj){const e=EIN[p.t];if(e&&p.age<e+4&&nah(p))z=1}}
   while(n-->0)dr+=(z-dr)*(z?.22:.1);if(dr<.01)dr=0;return dr}
- return{boden,fertig,rand,drama,ton}})();
+ return{boden,fertig,rand,randAus,drama,ton}})();
