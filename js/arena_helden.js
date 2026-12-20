@@ -32,7 +32,7 @@ const AH=(()=>{
   // s.fest Bilder festgehalten, s.mul staerkere Angriffe im Dunkeln (Nell), u.d Schaden, u.la Bilder (Wall, Riese), u.st Bilder erstarrt, u.fl Bilder auf der Flucht
   {hp:100,v:.9, d:60, lade:108,ab:.75,a:{f:'linie',r:160,b:7,n:3,sp:.22,v:4},  s:{f:'wurf',r:150,k:24,d:55,la:480,fest:60}, u:{f:'linie',r:130,b:66,d:30,la:480}},   // Gretje
   {hp:122,v:.86,d:82, lade:102,ab:.55,a:{f:'faecher',r:72,w:1.1,d2:56},   s:{f:'wurf',r:170,k:30,d:70,la:300},      u:{f:'faecher',r:170,w:.55,d:40,st:50}},  // Rimor
-  {hp:76, v:.96,d:66, lade:96, ab:.75,a:{f:'linie',r:150,b:10,v:5.2},    s:{f:'kreis',k:20,d:0,la:180,mul:1.45},   u:{f:'kreis',k:72,d:30,la:360}},           // Nell
+  {hp:86, v:.96,d:66, lade:96, ab:.75,a:{f:'linie',r:150,b:10,v:5.2},    s:{f:'kreis',k:20,d:0,la:180,mul:1.45},   u:{f:'kreis',k:72,d:30,la:360}},           // Nell
   {hp:165,v:.84,d:90, lade:110,ab:.65,a:{f:'faecher',r:64,w:.8,r2:100},  s:{f:'linie',r:180,b:20,d:100,v:4.4},     u:{f:'faecher',r:150,w:.7,d:40,fl:90}},    // Tova
   {hp:160,v:.78,d:94, lade:120,ab:.6, a:{f:'linie',r:115,b:22,v:3.6},    s:{f:'kreis',k:120,d:34,la:360},          u:{f:'sprung',r:150,k:90,d:60,st:50}}];   // Eskaron
  // ENTWICKLUNG (vor dem Kampf gewaehlt, p.evo[0] = 0 oder 1): veraendert die Spezialattacke. e = andere Masse, n/d = Karte in der Heldenwahl. Das Aussehen kommt weiter aus EVO
