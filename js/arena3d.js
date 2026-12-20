@@ -270,7 +270,7 @@ const A3D=(()=>{
  cone.userData={NA,FR};scene3.add(cone)}   // Form und Punkte kommen aus STEUER (arena_steuer.js)
  function kill(){release();if(sh){sh.weg.forEach(o=>o.dispose());sh=null}if(!R)return;if(!scene3){R.dispose();gl.remove();R=gl=null;verl=false;return}zaun=null;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();if(tusch)tusch.dispose();if(stufB)stufB.dispose();tusch=stufB=null;R.dispose();gl.remove();R=gl=scene3=null;lkey='';verl=false}
  // Aufraeumen beim Verlassen der Arena: Welt und Texturen freigeben, Canvas verstecken (der Renderer bleibt fuer das naechste Match)
- function release(){A.on=not2=false;ld=null;if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
+ function release(){A.on=not2=false;ld=null;if(typeof KLOOK!=='undefined'&&KLOOK.randAus)KLOOK.randAus();if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
   if(tex){tex.dispose();tex=null;texKey=''}acv=actx=null;wsig=psig='';camInit=false;HDG.clear();E=null;lastT=0;if(R)R.renderLists.dispose()}
  function hook(){if(hooked||typeof draw!=='function')return;hooked=true;const d0=draw;draw=function(){if((A.on||ld)&&!(scene==='arena'&&Wv&&Wv.v3)){release();if(typeof B3D!=='undefined'&&B3D.an)B3D.aus()}   // die Buehne nutzt dieselbe Flaeche: neu anfangen lassen, sonst bleibt sie unsichtbar
   else if(scene==='select'&&typeof sel!=='undefined'&&sel&&sel.gm==='arena'&&sel.v3)vorab();return d0()}}
@@ -345,7 +345,7 @@ const A3D=(()=>{
   if(LB.p.length){const m=lebMat();m.uniforms.uF.value.copy(bg);m.uniforms.uN.value.set(DIST+260,DIST+1150);Ud.leb=m;Ud.mats.push(m);g.add(lebNetz(LB,m))}
   if(DU.p.length){const m=dunMat(),o=mesh(DU,m);o.renderOrder=.5;Ud.dun=o;Ud.mats.push(m);g.add(o)}
   {const o=teilchen(wd,q,rng);Ud.par=o.material;Ud.mats.push(o.material);g.add(o)}
-  {const b=Ud.bu=BUSCH.netze({T,mkB,prism,an,mesh,colL,hg,hs,YS},wd,q);Ud.mats.push(b.voll,b.klar);for(const[m]of b.L){if(gross()){spanne(m.geometry);m.frustumCulled=true}g.add(m)}}Ud.kb=KBILD.netze(KT,V,g);Ud.mats.push(...Ud.kb.mats);scene3.add(g);wgrp=g;
+  {const b=Ud.bu=BUSCH.netze({T,mkB,prism,an,mesh,colL,hg,hs,YS},wd,q);Ud.mats.push(b.voll,b.klar);for(const[m]of b.L){if(gross()){spanne(m.geometry);m.frustumCulled=true}g.add(m)}if(b.probe)g.add(b.probe)}Ud.kb=KBILD.netze(KT,V,g);Ud.mats.push(...Ud.kb.mats);scene3.add(g);wgrp=g;
   scene3.background=bg;scene3.fog=new T.Fog(bg,DIST+260,DIST+1150);
   LOOK.beleuchte(wd,q)}
  // Kisten, zerstoerbare Mauern, Faesser: nur neu bauen, wenn sich ihr Zustand aendert
@@ -370,10 +370,13 @@ const A3D=(()=>{
    prism(B,b.x,z,g,g+20,8,7.2,8,mul(c,.8),c,.39,mul(c,.7));prism(B,b.x,z,g+3,g+5.5,8.7,8.6,8,m,m,.39);prism(B,b.x,z,g+14,g+16.5,8.3,8.2,8,m,m,.39);prism(B,b.x,z,g+8,g+11.5,8.6,8.5,8,w,w,.39);prism(B,b.x,z,g+20,g+20.8,3,2.6,6,colL('#ffb040'),colL('#ffb040'));blob(b.x+2,g,z+2,13)}
   const g=new T.Group(),mB=mesh(B,pgrp.userData.mats[0]),mD=mesh(D,decM);mK=mK||LOOK.kontur(B);if(mB){mB.castShadow=mB.receiveShadow=q>0;g.add(mB)}if(mK)g.add(mK);if(mD){mD.renderOrder=1;g.add(mD)}if(big)for(const o of g.children)if(!o.frustumCulled){spanne(o.geometry);o.frustumCulled=true}pgrp.add(g);return{s:V.s,g,ko:mK,kk}}
  // Auf den grossen Karten (SHOWDOWN) zaehlt nur, was nah am Bild ist: ferne Kisten und Mauern behalten ihren letzten Stand (sw)
- function dyn(V,q,me){let s='';const fern=V.am==='ffa'?c=>psig&&(Math.abs(c.x-fcx)>440||Math.abs(c.y-fcy)>380):()=>false;for(const c of V.cr){if(fern(c)&&c.sw){s+=c.sw;c.flash=0;continue}s+=c.sw=c.hp>0?(c.hp<c.maxhp*.5?'b':'a')+(c.flash>0?'f':''):'0';if(c.flash>0)c.flash--}s+='|';
-  for(const w of V.wl||[]){if(fern(w)&&w.sw){s+=w.sw;w.flash=0;continue}const fr=w.hp/(w.maxhp||1);s+=w.sw=LEBEN.weg(w)?'w':(w.hp<=0?0:fr>.66?3:fr>.33?2:1)+(w.flash>0?'f':'');if(w.flash>0)w.flash--}s+='|';
-  for(const b of V.bar||[]){s+=b.sw=b.hp>0?(b.flash>0?'1f':'1'):'0';if(b.flash>0)b.flash--}
-  if(s!==psig){psig=s;buildProps(V,q)}
+ // Stand je Kiste, Mauer, Fass als kleine Zahl (sw, nie 0), die Signatur als zwei Pruefsummen statt einer langen Zeichenkette je Bild (237): neu gebaut wird nur bei Aenderung
+ let pH1=0,pH2=0;
+ function dyn(V,q,me){let h1=5381,h2=52711;const fern=V.am==='ffa'?c=>psig&&(Math.abs(c.x-fcx)>440||Math.abs(c.y-fcy)>380):()=>false,mi=k=>{h1=(Math.imul(h1,33)^k)|0;h2=(Math.imul(h2,1000003)+k)|0};
+  for(const c of V.cr){if(fern(c)&&c.sw){mi(c.sw);c.flash=0;continue}mi(c.sw=c.hp>0?(c.hp<c.maxhp*.5?4:2)+(c.flash>0?1:0)+1:1);if(c.flash>0)c.flash--}mi(99);
+  for(const w of V.wl||[]){if(fern(w)&&w.sw){mi(w.sw);w.flash=0;continue}const fr=w.hp/(w.maxhp||1);mi(w.sw=LEBEN.weg(w)?20:w.hp<=0?(w.flash>0?2:1):(fr>.66?3:fr>.33?2:1)*2+(w.flash>0?1:0)+1);if(w.flash>0)w.flash--}mi(98);
+  for(const b of V.bar||[]){mi(b.sw=b.hp>0?(b.flash>0?3:2):1);if(b.flash>0)b.flash--}
+  if(!psig||h1!==pH1||h2!==pH2){pH1=h1;pH2=h2;psig='p'+h1;buildProps(V,q)}
   if(wgrp&&wgrp.userData.bu)BUSCH.licht(wgrp.userData.bu,me);
   if(wgrp&&wgrp.userData.kb)KBILD.lebe(wgrp.userData.kb,V,me);
   {const u=KLOOK.drama(V);if(u!==drA){drA=u;LOOK.beleuchte(clamp(V.world|0,0,3),q,u);}}
