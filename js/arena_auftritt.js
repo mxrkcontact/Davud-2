@@ -104,7 +104,8 @@ const ANFANG=(()=>{
  // Karten: Abstand zum Platz. ein = schnell heran, dann ein kleines festes Nachfedern (hoechstens 5 Punkte, damit sich Nachbarn kaum ueberlappen); weg = 6 Punkte Anlauf, dann beschleunigt hinaus
  const ein=(t,v,n,D)=>{const x=clamp((t-v)/n,0,1);if(x<.6)return D*Math.pow(1-x/.6,3);const y=(x-.6)/.4;return-8*Math.sin(y*Math.PI)*(1-y)},
   weg=(t,v,n,D)=>{const x=clamp((t-AUS-v)/n,0,1);if(x<=0)return 0;if(x<.25)return-6*Math.sin(x/.25*Math.PI/2);return-6+(D+6)*Math.pow((x-.25)/.75,2.2)};
- function zeichne(V){const t=V.pt,M=AMODES[V.ami],ffa=V.am==='ffa',tn=V.duo?'SHOWDOWN ZU ZWEIT':M.n,an=ease(clamp(t/10,0,1)),ab=ease(clamp((t-AUS-6)/12,0,1)),u=an*(1-ab);
+ // Varianten (UI_WAHL.auftritt): a = Karten fliegen einzeln von der Seite und federn nach. b = wie V48 (Teams gleiten als Block, Blende). c = Karten fallen einzeln von oben und federn auf
+ function zeichne(V){const W2=typeof UI_WAHL!=='undefined'?UI_WAHL.auftritt:'a';if(W2==='b')return zeichneB(V);const t=V.pt,M=AMODES[V.ami],ffa=V.am==='ffa',tn=V.duo?'SHOWDOWN ZU ZWEIT':M.n,an=ease(clamp(t/10,0,1)),ab=ease(clamp((t-AUS-6)/12,0,1)),u=an*(1-ab);
   // LOS! kommt zuletzt ins Bild, ueber die Karten, die gerade wegfliegen
   const los=()=>{if(t<AUS)return;const k=clamp((t-AUS)/8,0,1),z=1+(1-zurueck(k))*1.6;ctx.save();ctx.globalAlpha=k*(t>LANG-6?Math.max(0,(LANG-t)/6):1);ctx.translate(W/2,104);ctx.scale(z,z);txt('LOS!',0,-12,32,GOLDF,'center','#3a2a00');ctx.restore()};
   if(u<=0&&t>=AUS)return los();
@@ -122,11 +123,22 @@ const ANFANG=(()=>{
    const k=rein(t,10,14);ctx.save();ctx.globalAlpha=clamp(k,0,1)*(1-ab);ctx.translate(W/2,y+h+16);ctx.scale(k,k);ST.gross(V.duo?'GEGEN 9 TEAMS':'GEGEN '+(V.np-1),0,-8,16,'#ff8a7a');ctx.restore();return los()}
   // Karten der Teams: jede einzeln, die innere zuerst; weg geht zuerst die aeussere, damit keine Karte ueber eine andere fliegt
   const K=[];for(const s of[0,1]){const L=V.P.filter(p=>p&&p.team===s),b=3*(w+g)-g,x0=s?W/2+14:W/2-14-b,off=(3-L.length)*(w+g)/2,d=s?1:-1;
-   L.forEach((p,i)=>{const j=s?i:L.length-1-i,dx=d*(ein(t,2+j*4,16,340)+weg(t,(L.length-1-j)*2,10,360));K.push({p,s,x:x0+off+i*(w+g)+dx})});K.push({s,bar:1,x0,b,dx:d*(ein(t,0,14,340)+weg(t,4,10,360))})}
-  POSE191.haken();da3=POSE191.karten(K.filter(k=>k.p).map(k=>fenster(k.p,k.x,y,w,h,k.s?-1:1)));
-  const me=V.P[mySlot()];for(const k of K){if(k.p){karte(V,k.p,k.x,y,w,h,k.s?-1:1);continue}ctx.save();ctx.translate(k.dx,0);ctx.fillStyle=TCOL[k.s];ctx.fillRect(k.x0,y-5,k.b,3);txt('TEAM '+TNM[k.s]+(me&&me.team===k.s?' - DEIN TEAM':''),k.x0+k.b/2,y+h+6,8,TCOL[k.s],'center');ctx.restore()}
+   L.forEach((p,i)=>{const j=s?i:L.length-1-i;if(W2==='c'){const o=s*3+i;K.push({p,s,x:x0+off+i*(w+g),y:y-ein(t,2+o*3,16,240)+weg(t,(5-o),10,260)});return}const dx=d*(ein(t,2+j*4,16,340)+weg(t,(L.length-1-j)*2,10,360));K.push({p,s,x:x0+off+i*(w+g)+dx,y})});K.push({s,bar:1,x0,b,dx:W2==='c'?0:d*(ein(t,0,14,340)+weg(t,4,10,360))})}
+  POSE191.haken();da3=POSE191.karten(K.filter(k=>k.p).map(k=>fenster(k.p,k.x,k.y,w,h,k.s?-1:1)));
+  const me=V.P[mySlot()];for(const k of K){if(k.p){karte(V,k.p,k.x,k.y,w,h,k.s?-1:1);continue}ctx.save();ctx.translate(k.dx,0);ctx.fillStyle=TCOL[k.s];ctx.fillRect(k.x0,y-5,k.b,3);txt('TEAM '+TNM[k.s]+(me&&me.team===k.s?' - DEIN TEAM':''),k.x0+k.b/2,y+h+6,8,TCOL[k.s],'center');ctx.restore()}
   // VS knallt herein: gross, schrumpft mit Nachfedern, kurzer heller Blitz
   if(t>12){const k=clamp((t-12)/10,0,1),z=1+(1-zurueck(k))*2.2,o=raus(t,0,8);ctx.save();ctx.globalAlpha=clamp(k*3,0,1)*(1-o);ctx.translate(W/2,y+50);ctx.scale(z*(1-o*.6),z*(1-o*.6));
    if(k<.5){ctx.globalAlpha*=(.5-k)*1.6;circ(ctx,0,-2,30*(1+k),'#fff4c0');ctx.globalAlpha=clamp(k*3,0,1)*(1-o)}txt('VS',0,-12,24,GOLDF,'center','#2a1a00');ctx.restore()}
   los()}
+ // Variante b: der Auftritt aus Version 48, unveraendert
+ function zeichneB(V){const t=V.pt,M=AMODES[V.ami],ffa=V.am==='ffa',tn=V.duo?'SHOWDOWN ZU ZWEIT':M.n,rein=ease(clamp(t/14,0,1)),raus=ease(clamp((t-AUS)/12,0,1)),u=rein*(1-raus);
+  if(t>=AUS){const k=clamp((t-AUS)/8,0,1);ctx.save();ctx.globalAlpha=k*(t>LANG-6?Math.max(0,(LANG-t)/6):1);txt('LOS!',W/2,92+(1-k)*14,32,GOLDF,'center','#3a2a00');ctx.restore()}if(u<=0)return;
+  ctx.save();ctx.globalAlpha=u*.78;ctx.fillStyle='#020810';ctx.fillRect(-OX,0,CW,H);ctx.globalAlpha=u;
+  SPIELART.bild(M.k,W/2-tn.length*8-17,39,10);txt(tn,W/2,32,16,GOLDF,'center','#3a2a00');ANZ.zeile(V.duo?'10 Teams mit je 2. Nur ein Team bleibt stehen':ffa?'20 Kaempfer, einer bleibt stehen. Kisten machen stark':M.d,W/2,52,W-30,'#ffffff');ctx.restore();
+  const w=70,g=4,y=72,h=122,weg=(1-u)*300;
+  if(ffa){const L=V.P.filter(p=>p&&V.P[mySlot()]&&p.team===V.P[mySlot()].team).sort((a,b)=>(b.slot===mySlot())-(a.slot===mySlot())),b=L.length*(w+g)-g;POSE191.haken();da3=POSE191.karten(L.map((p,i)=>fenster(p,W/2-b/2+i*(w+g),y+(1-u)*(i%2?260:-260),w,h,1)));L.forEach((p,i)=>karte(V,p,W/2-b/2+i*(w+g),y+(1-u)*(i%2?260:-260),w,h,1));ctx.save();ctx.globalAlpha=u;ST.gross(V.duo?'GEGEN 9 TEAMS':'GEGEN '+(V.np-1),W/2,y+h+8,16,'#ff8a7a');ctx.restore();return}
+  POSE191.haken();{const A=[];for(const s of[0,1]){const L=V.P.filter(p=>p&&p.team===s),b=3*(w+g)-g;L.forEach((p,i)=>A.push(fenster(p,(s?W/2+14+weg:W/2-14-b-weg)+(3-L.length)*(w+g)/2+i*(w+g),y,w,h,s?-1:1)))}da3=POSE191.karten(A)}
+  for(const s of[0,1]){const L=V.P.filter(p=>p&&p.team===s),b=3*(w+g)-g;ctx.save();ctx.translate(s?weg:-weg,0);const x0=s?W/2+14:W/2-14-b,off=(3-L.length)*(w+g)/2;
+   ctx.fillStyle=TCOL[s];ctx.fillRect(x0,y-5,b,3);L.forEach((p,i)=>karte(V,p,x0+off+i*(w+g),y,w,h,s?-1:1));const me=V.P[mySlot()];txt('TEAM '+TNM[s]+(me&&me.team===s?' - DEIN TEAM':''),x0+b/2,y+h+6,8,TCOL[s],'center');ctx.restore()}
+  if(t>10){const k=ease(clamp((t-10)/8,0,1));ctx.save();ctx.globalAlpha=k*(1-raus);ctx.translate(W/2,y+50);ctx.scale(3-2*k,3-2*k);txt('VS',0,-12,24,GOLDF,'center','#2a1a00');ctx.restore()}}
  return{zeichne}})();
