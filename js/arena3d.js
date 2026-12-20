@@ -382,12 +382,13 @@ const A3D=(()=>{
  // m0/m1 = Abstand zum Kartenrand quer zum Bild bzw. davor/dahinter
  // SCHATTEN NUR, WO MAN HINSIEHT: die Schattenkarte deckt nur den sichtbaren Teil des vollen Fensters (+-560 x +-520) ab.
  // Bildpunkte gleich gross und an derselben Stelle wie in der vollen Karte, also gleiche Schatten, aber weit weniger Flaeche je Bild.
- // Groesser wird sie sofort, kleiner erst nach 2 Sekunden. Kein Treffer (Kamera sehr tief) = volles Fenster wie frueher
+ // Groesser wird sie sofort, kleiner erst nach 2 Sekunden. Kein Treffer am Boden = volles Fenster wie frueher. Liegt die Kamera unter der oberen Ebene (NAH ist flach und tief),
+ // beginnt der Sichtstrahl schon in der Schicht: dann zaehlt die Kamera selbst als Eckpunkt (frueher galt das als kein Treffer, und NAH zeichnete immer die ganze Schattenkarte)
  let s0=2048,sRC=null,sK=0,sMX=0,sMY=0;const sEK=[[-1,-1],[1,-1],[-1,1],[1,1]],sH=[-24,320];
  function sGr(s,a,b){if(s.mapSize.x===a&&s.mapSize.y===b)return;s.mapSize.set(a,b);if(s.map){s.map.dispose();s.map=null}}
  function schatten(){const s=sun.shadow,c=s.camera,tx=1120/s0,ty=1040/s0;if(!sRC)sRC={r:new T.Raycaster(),v:new T.Vector2(),p:new T.Plane(new T.Vector3(0,1,0),0),q:new T.Vector3()};
   sun.updateMatrixWorld();s.updateMatrices(sun);cam3.updateMatrixWorld();const inv=c.matrixWorldInverse,{r,v,p,q}=sRC;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,ok=true;
-  for(const h of sH){p.constant=-h;for(const[a,b]of sEK){r.setFromCamera(v.set(a,b),cam3);if(!r.ray.intersectPlane(p,q)){ok=false;break}q.applyMatrix4(inv);if(q.x<x0)x0=q.x;if(q.x>x1)x1=q.x;if(q.y<y0)y0=q.y;if(q.y>y1)y1=q.y}if(!ok)break}
+  for(const h of sH){p.constant=-h;for(const[a,b]of sEK){r.setFromCamera(v.set(a,b),cam3);if(!r.ray.intersectPlane(p,q)){if(h>0&&cam3.position.y<h)q.copy(cam3.position);else{ok=false;break}}q.applyMatrix4(inv);if(q.x<x0)x0=q.x;if(q.x>x1)x1=q.x;if(q.y<y0)y0=q.y;if(q.y>y1)y1=q.y}if(!ok)break}
   const up=n=>Math.min(s0,Math.ceil(n/64)*64);let nx=s0,ny=s0;if(ok){nx=up((x1-x0)/tx+24);ny=up((y1-y0)/ty+24)}
   if(nx>s.mapSize.x||ny>s.mapSize.y){sGr(s,Math.max(nx,s.mapSize.x),Math.max(ny,s.mapSize.y));sK=sMX=sMY=0}
   else{sMX=Math.max(sMX,nx);sMY=Math.max(sMY,ny);if(++sK>120){sGr(s,sMX,sMY);sK=sMX=sMY=0}}
