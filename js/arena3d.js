@@ -275,20 +275,21 @@ const A3D=(()=>{
  function hook(){if(hooked||typeof draw!=='function')return;hooked=true;const d0=draw;draw=function(){if((A.on||ld)&&!(scene==='arena'&&Wv&&Wv.v3)){release();if(typeof B3D!=='undefined'&&B3D.an)B3D.aus()}   // die Buehne nutzt dieselbe Flaeche: neu anfangen lassen, sonst bleibt sie unsichtbar
   else if(scene==='select'&&typeof sel!=='undefined'&&sel&&sel.gm==='arena'&&sel.v3)vorab();return d0()}}
  // WebGL-Canvas exakt unter den Spiel-Canvas legen
- // Grafik AUTOMATISCH (nur Bild, nie Spielregel): misst im Kampf die Zeit zwischen zwei 3D-Bildern, in Fenstern von etwa 1,5 Sekunden. Ein einzelner Haenger zaehlt hoechstens 50 ms.
- // Drei schlechte Fenster in Folge (im Schnitt ueber 21,5 ms, also unter rund 46 Bildern je Sekunde): eine Stufe groeber (PRF, sofort, ohne Neuaufbau). Zwei Fenster spaeter wird geprueft:
+ // Grafik AUTOMATISCH (nur Bild, nie Spielregel): misst im Kampf die Zeit zwischen zwei 3D-Bildern, in Fenstern von etwa 1 Sekunde. Ein einzelner Haenger zaehlt hoechstens 50 ms.
+ // Zwei schlechte Fenster in Folge (im Schnitt ueber 18,2 ms, also unter rund 55 Bildern je Sekunde, etwa jedes zehnte Bild fehlt): eine Stufe groeber (PRF, sofort, ohne Neuaufbau). Zwei Fenster spaeter wird geprueft:
  // hat es kaum geholfen, bremst nicht die Grafik (Bildschirm, Stromsparen), dann zurueck zur schaerferen Stufe und nicht mehr senken, bis es einmal glatt lief (aR).
- // Acht glatte Fenster in Folge (unter 17,6 ms): wieder eine Stufe schaerfer. Wird es danach gleich wieder schlecht, zurueck und bis Rundenende nicht mehr hoch.
+ // Acht glatte Fenster in Folge (unter 17,2 ms): wieder eine Stufe schaerfer. Dazwischen (17,2 bis 18,2) bleibt alles, wie es ist. Wird es danach gleich wieder schlecht, zurueck und bis Rundenende nicht mehr hoch.
  // Reicht die groebste Stufe nicht, obwohl Senken geholfen hat, startet die naechste Runde auf NIEDRIG (k3da). Laeuft NIEDRIG eine Runde lang spielend leicht, probiert die naechste wieder HOCH (k3db zaehlt Fehlversuche, ab 2 nicht mehr)
- const PRF=[1,.82,.66,.52];let aS=0,aN=0,aT=0,aL=0,aG=0,aV=null,aB=0,aC=0,aZ=0,aR=0,aU=0,aY=0;
- function wache(V,q,dt){if(V!==aV){aV=V;aN=aT=aL=aG=aC=aZ=aU=0}if(!K3D.auto()||V.phase!=='fight'||document.hidden){aN=aT=0;return}if(dt>=400)return;aN++;aT+=Math.min(dt,50);if(aN<90&&(aT<2000||aN<15))return;const m=aT/aN;aN=aT=0;
-  if(aC){if(--aC>0)return;if(aZ<0){if(m>aB*.9){aS--;aR=1}else aY=1}else if(m>21.5){aS++;aU=1}aZ=aL=aG=0;return}   // Pruefung nach einem Schritt
-  if(m>21.5){aG=0;if(++aL<3)return;aL=0;if(aR)return;if(aS<3){aB=m;aS++;aZ=-1;aC=2}else if(q&&aY&&store.get('k3da')!=='0'){store.set('k3da','0');store.set('k3db',String((+store.get('k3db')||0)+1))}return}
-  aL=0;if(m>=17.6){aG=0;return}aG++;aR=0;
+ const PRF=[1,.82,.66,.52],SCHL=18.2,GUT=17.2;let aS=0,aN=0,aT=0,aL=0,aG=0,aV=null,aB=0,aC=0,aZ=0,aR=0,aU=0,aY=0;
+ function wache(V,q,dt){if(V!==aV){aV=V;aN=aT=aL=aG=aC=aZ=aU=0}if(!K3D.auto()||V.phase!=='fight'||document.hidden){aN=aT=0;return}if(dt>=400)return;aN++;aT+=Math.min(dt,50);if(aN<60&&(aT<1300||aN<12))return;const m=aT/aN;aN=aT=0;
+  if(aC){if(--aC>0)return;if(aZ<0){if(m>aB*.9){aS--;aR=1}else aY=1}else if(m>SCHL){aS++;aU=1}aZ=aL=aG=0;return}   // Pruefung nach einem Schritt
+  if(m>SCHL){aG=0;if(++aL<2)return;aL=0;if(aR)return;if(aS<3){aB=m;aS++;aZ=-1;aC=2}else if(q&&aY&&store.get('k3da')!=='0'){store.set('k3da','0');store.set('k3db',String((+store.get('k3db')||0)+1))}return}
+  aL=0;if(m>=GUT){aG=0;return}aG++;aR=0;
   if(aS>0&&!aU&&aG>=8){aG=0;aS--;aZ=1;aC=2}
   else if(!q&&!aS&&A.ms<5&&aG>=12&&(+store.get('k3db')||0)<2)store.set('k3da','1')}
  A.stufe=()=>aS;A.dichte=()=>R?R.getPixelRatio():0;
- function layout(q){const r=cv.getBoundingClientRect(),pr=(q?Math.min(2,window.devicePixelRatio||1):1)*(K3D.auto()?PRF[aS]:1),k=r.left+','+r.top+','+r.width+','+r.height+','+pr+','+CW;if(k===lkey||r.width<2)return;lkey=k;
+ // Schaerfe (232): am Handy 1,75 statt 2 bei voller Kantenglaettung, rund 23 % weniger Bildpunkte, kaum sichtbar (2 ohne Glaettung zeigte Treppenkanten)
+ function layout(q){const r=cv.getBoundingClientRect(),pr=(q?Math.min(K3D.handy()?1.75:2,window.devicePixelRatio||1):1)*(K3D.auto()?PRF[aS]:1),k=r.left+','+r.top+','+r.width+','+r.height+','+pr+','+CW;if(k===lkey||r.width<2)return;lkey=k;
   const s=gl.style;s.left=r.left+'px';s.top=r.top+'px';s.width=r.width+'px';s.height=r.height+'px';R.setPixelRatio(pr);R.setSize(r.width,r.height,false);cam3.aspect=CW/H;cam3.updateProjectionMatrix()}
 
  // ---------------------------------------------------------- WELT (einmal je Karte/Welt/Grafik-Stufe)
