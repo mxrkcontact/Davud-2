@@ -2,7 +2,7 @@
 // SPIELART.auf() oeffnet sie ueber dem Startbild oder der Wartelobby, solange sie offen ist, gehoert jede Eingabe ihr. SPIELART.bild(k,x,y,r) malt das Zeichen einer Spielart
 // =====================================================================================
 const SPIELART=(()=>{
- const FA={tdm:'#ff7060',ctp:'#ffb0d8',ffa:'#ffe070',kri:'#7be8ff',ball:'#ffc93a',aus:'#c070ff',zone:'#5fe8c0',tresor:'#ffa060'};let offen=null,cur=0;
+ const FA={tdm:'#ff7060',ctp:'#ffb0d8',ffa:'#ffe070',kri:'#7be8ff',ball:'#ffc93a',aus:'#c070ff',zone:'#5fe8c0',tresor:'#ffa060'};let offen=null,cur=0,T0=-99;const C1=1.70158,C3=C1+1,zurueck=x=>1+C3*Math.pow(x-1,3)+C1*Math.pow(x-1,2);   // Karten springen beim Oeffnen nacheinander auf und federn nach
  const N=4,kw=112,kh=78,feld=i=>[W/2-(N*(kw+5)-5)/2+(i%N)*(kw+5),60+(i/N|0)*(kh+6),kw,kh];
  const poly=(P,f,s)=>{ctx.beginPath();P.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=f;ctx.fill();if(s){ctx.strokeStyle=s;ctx.lineWidth=1.5;ctx.stroke()}};
  const Z={
@@ -17,7 +17,7 @@ const SPIELART=(()=>{
  function bild(k,x,y,r){ctx.save();ctx.translate(x,y);(Z[k]||Z.tdm)(r,FA[k]||GOLDF);ctx.restore()}
  const imMenue=()=>offen==='menu'&&scene==='menu',jetztAm=()=>imMenue()?ZULETZT.da().a:sel.am;
  const an=()=>imMenue()||offen&&offen===sel&&scene==='select'&&sel.gm==='arena'&&!sel.wsel&&arCan();
- function auf(){offen=scene==='menu'?'menu':sel;cur=jetztAm();sfx('tick')}
+ function auf(){offen=scene==='menu'?'menu':sel;cur=jetztAm();T0=mTF();sfx('tick')}
  function nimm(i){const m=imMenue();offen=null;sfx('select');if(m)ZULETZT.setz({a:i});else{sel.am=i;broadcastLobby()}}
  const m0=stepMenu;stepMenu=function(){if(!an()){offen=null;return m0()}eingabe()};
  const s0=stepSelect;stepSelect=function(){if(!an()){offen=null;return s0()}stepDJ();eingabe()};
@@ -28,8 +28,8 @@ const SPIELART=(()=>{
   for(let i=0;i<n;i++){const f=feld(i);if(mouse.moved&&inR(...f))cur=i;if(clickR(...f))return nimm(i)}}
  const dm=drawMenu;drawMenu=function(){dm();if(an())fenster()};
  const d0=drawSelect;drawSelect=function(){d0();if(an())fenster()};
- function fenster(){ctx.fillStyle='rgba(2,8,16,.86)';ctx.fillRect(-OX,0,CW,H);ST.gross('MODUS WAEHLEN',W/2,18,16);txt('Was wollt ihr spielen?',W/2,42,8,'#d8e8ee','center');
-  AMODES.forEach((M,i)=>{const[x,y,w,h]=feld(i),jetzt=i===jetztAm(),c=FA[M.k]||GOLDF,da=i===cur;ST.tafel(x,y,w,h,{c:jetzt?'#7dff9a':da?'#ffffff':c,bg:da?'rgba(26,60,80,.95)':'rgba(8,24,38,.92)',lw:jetzt||da?1.8:1.2});
-   bild(M.k,x+w/2,y+20,12);ANZ.zeile(M.n.length>17?M.s:M.n,x+w/2,y+38,w-8,jetzt?'#7dff9a':'#ffffff');const Q=ANZ.passt(M.d,w-10,3,6);Q.L.forEach((l,j)=>txt(l,x+w/2,y+51+j*(Q.g+2),Q.g,'#a8c4d0','center'))});
-  btn(W/2-50,234,100,20,'ZURUECK',false)}
+ function fenster(){const t=mTF()-T0;ctx.save();ctx.globalAlpha*=ease(clamp(t/8,0,1));ctx.fillStyle='rgba(2,8,16,.86)';ctx.fillRect(-OX,0,CW,H);ST.gross('MODUS WAEHLEN',W/2,18,16);txt('Was wollt ihr spielen?',W/2,42,8,'#d8e8ee','center');
+  AMODES.forEach((M,i)=>{const[x,y,w,h]=feld(i),jetzt=i===jetztAm(),c=FA[M.k]||GOLDF,da=i===cur,k=clamp((t-3-i*2.5)/12,0,1),z=(.6+.4*zurueck(k))*(da?1.04:1);ctx.save();ctx.globalAlpha*=clamp(k*2,0,1);ctx.translate(x+w/2,y+h/2);ctx.scale(z,z);ctx.translate(-x-w/2,-y-h/2);ST.tafel(x,y,w,h,{c:jetzt?'#7dff9a':da?'#ffffff':c,bg:da?'rgba(26,60,80,.95)':'rgba(8,24,38,.92)',lw:jetzt||da?1.8:1.2});
+   bild(M.k,x+w/2,y+20,12);ANZ.zeile(M.n.length>17?M.s:M.n,x+w/2,y+38,w-8,jetzt?'#7dff9a':'#ffffff');const Q=ANZ.passt(M.d,w-10,3,6);Q.L.forEach((l,j)=>txt(l,x+w/2,y+51+j*(Q.g+2),Q.g,'#a8c4d0','center'));ctx.restore()});
+  btn(W/2-50,234,100,20,'ZURUECK',false);ctx.restore()}
  return{auf,bild,an,FA}})();
