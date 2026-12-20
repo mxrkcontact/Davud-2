@@ -3,14 +3,24 @@
 // =====================================================================================
 const JUBEL3=(()=>{
  const YS=1.25;
- // Freier, ebener Platz fuer n Helden in einer Reihe, so nah wie moeglich an (x,y). quer: die Reihe laeuft ueber die Karte (3D schaut von der Seite)
- function platz(x,y,n,quer){const V=Wv,M=V.v3?K3D.M:null,B=arBs(V.win),ab=quer?30:40,orte=(a,b)=>Array.from({length:n},(_,i)=>{const k=i?(i%2?1:-1)*Math.ceil(i/2)*ab:0;return quer?[a,b+k]:[a+k,b]});
+ // Freier, ebener Platz fuer n Helden in einer Reihe, so nah wie moeglich an (x,y). Abstand 58 (40 in der Tiefe), mal gr = Groesse des groessten Siegers, damit sich grosse Helden nicht ueberschneiden. quer: die Reihe laeuft ueber die Karte (3D schaut von der Seite).
+ // Statt quer geht auch eine Richtung [dx,dy] auf der Karte: dann steht die Reihe quer zur Kamera und keiner verdeckt den anderen
+ function platz(x,y,n,quer,gr=1){const V=Wv,M=V.v3?K3D.M:null,B=arBs(V.win),R=Array.isArray(quer)?quer:quer?[0,1]:[1,0],ab=(Math.abs(R[1])>.7?40:58)*gr,orte=(a,b)=>Array.from({length:n},(_,i)=>{const k=i?(i%2?1:-1)*Math.ceil(i/2)*ab:0;return[a+R[0]*k,b+R[1]*k]});
   const frei=(a,b,z)=>{if(!M)return a>ARENA.x0+14&&a<ARENA.x1-14&&b>ARENA.y0+30&&b<ARENA.y1-8&&[...APIL,...ACRT].every(([u,v])=>Math.hypot(u-a,v-b)>34);
    if(!K3D.inside(a,b)||Math.abs(K3D.hAt(a,b)-z)>3||M.gleis&&Math.abs(a-M.gleis)<40||BUSCH.platz(a,b)>=0||LEBEN.offen(a,b))return false;
    if(V.wa&&Math.hypot(V.wa.x-a,(V.wa.y-b)*YS)<80)return false;return[[0,0],[18,0],[-18,0],[0,12],[0,-12]].every(([u,v])=>!H3.bl(a+u,b+v,z)&&Math.abs(K3D.hAt(a+u,b+v)-z)<3)};
   for(let R=0;R<320;R+=14)for(let i=0,w=R?16:1;i<w;i++){const a=x+Math.cos(i/w*6.2832)*R,b=y+Math.sin(i/w*6.2832)*R/YS,L=orte(a,b);if(M&&!K3D.inside(a,b))continue;const z=M?K3D.hAt(a,b):0;if(L.every(([u,v])=>frei(u,v,z)))return L}
   return orte(B.x,B.y)}
- function stell(){const V=Wv;V.jb=1;const L=V.P.filter(p=>p&&!p.gone&&p.team===V.win).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a));if(!L.length)return;const B=arBs(V.win),F=V.fh||[B.x,B.y],O=platz(F[0],F[1],L.length,!!V.v3&&K3D.view(V,L[0].slot)!==0),[mx,my]=O[0];
+ // FESTE SIEGERPOSE (3D): jede Siegerbewegung der Helden (helden3d_*.js, art 'sieg') laeuft nur bis zum Bild FEST, dort bleibt die Pose stehen.
+ // Kein Huepfen und Winken mehr, nur ein leichtes Atmen. Gilt nur im Jubel auf der Karte (MB.jubel), Schlussbilder und Menue bleiben wie sie sind
+ // Varianten (UI_WAHL.jubel): a = feste Pose, Reihe quer zur Kamera. d = wie a, dazu faehrt die Kamera langsam um die Sieger herum. b = wie V48 (Siegerbewegung laeuft, alte Reihe). c = Siegerbewegung laeuft, Reihe quer zur Kamera
+ let KOFF=0;const FEST=30,JW=()=>typeof UI_WAHL!=='undefined'?UI_WAHL.jubel:'a';
+ function posen(){if(typeof H3N==='undefined'||!H3N||!H3N.BEW)return;const{BEW,W}=H3N,H=W.OFS.H;for(const ci in BEW){const b0=BEW[ci];if(typeof b0!=='function'||b0.jb3)continue;
+  const f=function(art,p,S,w){if(art!=='sieg'||JW()!=='a'&&JW()!=='d'||!(Wv&&Wv.arena&&MB.jubel()))return b0(art,p,S,w);const t=w.tk-(S.t0||0);if(t<=FEST)return b0(art,p,S,w);
+   const Z=b0(art,p,S,Object.assign({},w,{tk:(S.t0||0)+FEST})).slice();Z[H+1]+=.22*Math.sin((t-FEST)*.055);return Z};f.jb3=1;BEW[ci]=f}}
+ // Richtung "rechts im Bild" auf der Karte, wie dieser Rechner gerade schaut (Kamera NAH ist gedreht: K3D.dreh)
+ function richtung(V,p){if(!V.v3)return[1,0];const d0=K3D.dreh;K3D.dreh=(d0||0)-KOFF;const D=K3D.toWorldD(K3D.view(V,p.slot),1,0);K3D.dreh=d0,l=Math.hypot(D[0],D[1])||1;return[D[0]/l,D[1]/l]}
+ function stell(){const V=Wv;V.jb=1;posen();const L=V.P.filter(p=>p&&!p.gone&&p.team===V.win).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a));if(!L.length)return;const B=arBs(V.win),F=V.fh||[B.x,B.y],O=platz(F[0],F[1],L.length,JW()==='b'?!!V.v3&&K3D.view(V,L[0].slot)!==0:richtung(V,L[0]),Math.max(1,...L.map(p=>CHARS[p.ci].scale||1))),[mx,my]=O[0];
   const hin=(p,x,y)=>{p.x=p.lx=x;p.y=p.ly=y;p.z=V.v3?K3D.hAt(x,y):0;if(!p.down){p.act='idle';p.at=0}Object.assign(p,{mv:null,buf:null,rush:null,dash:0,flug:0,fl:null,kvx:0,kvy:0,vz:0,stun:0,flash:0,inv:0,drain:null,spin:0})};
   L.forEach((p,i)=>{p.down=false;hin(p,O[i][0],O[i][1]);p.invis=0;p.hm=0;p.f=p.team?-1:1;p.hp=p.maxhp});
   // Besiegte liegen schon: im Jubel zaehlt at nicht weiter, sonst bleiben sie mitten im Fallen stehen
@@ -21,14 +31,18 @@ const JUBEL3=(()=>{
   V.fh=[r1(mx),r1(my),r1(L[0].z||0)];ev({k:'kam',x:V.fh[0],y:V.fh[1],z:1.5,t:MB.JUBEL+20})}   // Sieg und Niederlage klingen ueber klang_echt.js
  // Endet die Runde durch die Zeit, gibt es keine Zeitlupe, aber auch den Jubel
  const c0=arCheckWin;arCheckWin=function(){const V=Wv,war=V.phase;c0();if(war!=='over'&&V.phase==='over'&&V.pt===0&&V.win>=0&&V.am!=='ffa')V.pt=-MB.JUBEL};
- const s0=stepArena;stepArena=function(){const V=Wv;if(V&&V.arena&&NET.role!=='guest'&&MB.jubel()){if(!V.jb)stell();else if(V.pt>40-MB.JUBEL&&V.pt<-2&&(anyP(['Enter','Space','KeyF'])||mouse.click&&!exitHit(mouse))){V.pt=-2;mouse.click=false}}s0()};
- // Im Jubel keine Lebensbalken und Namen (3D: overlay in arena3d.js). Flache Ansicht: die Sieger reissen die Arme hoch, in 3D macht das helden3d_neu.js
+ // Variante d: Kamerafahrt. KAMN.neigung() stellt in jedem Bild K3D.dreh (kamera_nah.js); hier kommt danach ein eigener Winkel dazu und vorher wieder weg,
+ // so kaempft die Fahrt nicht mit dem Nachdrehen von NAH. Von -0,7 bis +0,7 (rund 80 Grad) ueber den ganzen Jubel, weich am Anfang und Ende
+ if(typeof KAMN!=='undefined'&&KAMN.neigung){const n0=KAMN.neigung;KAMN.neigung=function(){K3D.dreh=(K3D.dreh||0)-KOFF;KOFF=0;const r=n0.apply(this,arguments);const V=Wv;
+  if(JW()==='d'&&V&&V.arena&&V.v3&&MB.jubel()){const d=V.pt+MB.JUBEL-1+(typeof SCHRITTF==='number'?SCHRITTF:1),u=clamp(d/MB.JUBEL,0,1);KOFF=-.7+1.4*(u*u*(3-2*u));K3D.dreh=(K3D.dreh||0)+KOFF}return r}}
+ const s0=stepArena;stepArena=function(){const V=Wv;if(V&&V.arena&&MB.jubel())posen();if(V&&V.arena&&NET.role!=='guest'&&MB.jubel()){if(!V.jb)stell();else if(V.pt>40-MB.JUBEL&&V.pt<-2&&(anyP(['Enter','Space','KeyF'])||mouse.click&&!exitHit(mouse))){V.pt=-2;mouse.click=false}}s0()};
+ // Im Jubel keine Lebensbalken und Namen (3D: overlay in arena3d.js). Flache Ansicht: die Sieger reissen die Arme hoch und halten die Pose, in 3D siehe posen()
  let AN=null;const JU=[{lean:-.12,hd:-.2,fa1:2.9,fa2:3.1,wa:3.2,ba1:2.5,ba2:2.9,fl1:.4,bl1:-.4},{lean:.02,hd:-.1,hy:3,fa1:2.5,fa2:2.9,wa:3,ba1:2.9,ba2:3.1,fl1:.55,fl2:.3,bl1:-.55,bl2:-.5}],P0=poseOf;
- poseOf=function(F){if(!AN)return P0(F);const p=P0({act:'idle',at:tick,ground:true,ci:F.ci});return lp(Object.assign({},p,JU[0]),Object.assign({},p,JU[1]),(Math.sin(tick*.16+AN.slot*1.3)+1)/2)};
+ poseOf=function(F){if(!AN)return P0(F);const p=P0({act:'idle',at:tick,ground:true,ci:F.ci});if(JW()!=='a'&&JW()!=='d')return lp(Object.assign({},p,JU[0]),Object.assign({},p,JU[1]),(Math.sin(tick*.16+AN.slot*1.3)+1)/2);const d=Wv.pt+MB.JUBEL-(AN.slot%3)*3;return lp(p,Object.assign({},p,JU[AN.slot%2]),ease(clamp(d/14,0,1)))};
  {const w0=drawWPlayer;drawWPlayer=function(p){AN=!A3D.on&&Wv&&Wv.arena&&MB.jubel()&&p.team===Wv.win?p:null;try{w0(p)}finally{AN=null}};for(const k of['name','eigen']){const a0=ANZ[k];ANZ[k]=function(...a){if(!(Wv&&Wv.arena&&MB.jubel()))return a0(...a)}}}
  // Schriftzug und Konfetti, auf jedem Geraet gleich gerechnet
  const z=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
- function bild(){const V=Wv,d=V.pt+MB.JUBEL,me=V.P[mySlot()],w=V.win,c=TCOL[w]||GOLDF,F=[c,GOLDF,'#ffffff',shade(c,.3)];ctx.save();
+ function bild(){posen();const V=Wv,d=V.pt+MB.JUBEL,me=V.P[mySlot()],w=V.win,c=TCOL[w]||GOLDF,F=[c,GOLDF,'#ffffff',shade(c,.3)];ctx.save();
   if(d<10){ctx.globalAlpha=.8*(1-d/10);ctx.fillStyle='#ffffff';ctx.fillRect(-OX,0,CW,H);ctx.globalAlpha=1}
   ST.schleier('o',64,.75);for(let i=0;i<70;i++){const t=d-z(i,1)*50;if(t<0)continue;const v=1.5+z(i,2)*1.6,y=-8+t*v;if(y>H+8)continue;const x=-OX+z(i,3)*CW+Math.sin(t*.07+i)*9,b=2+z(i,4)*2.4,k=Math.cos(t*(.12+z(i,5)*.14)+i);ctx.save();ctx.translate(x,y);ctx.rotate(z(i,6)*3+t*.03);ctx.fillStyle=F[i%4];ctx.fillRect(-b,-b*.6*Math.abs(k),b*2,Math.max(.6,b*1.2*Math.abs(k)));ctx.restore()}
   const k=ease(clamp((d-4)/12,0,1));ctx.globalAlpha=k;ctx.translate(W/2,18);ctx.scale(1.4-.4*k,1.4-.4*k);ST.gross(me&&me.team===w?'DEIN TEAM GEWINNT!':'TEAM '+TNM[w]+' GEWINNT!',0,0,me&&me.team===w?24:16,c);ctx.restore()}
