@@ -35,11 +35,11 @@ const ANZ=(()=>{
  // Merkt sich, wann etwas bereit wurde. Liefert 0..1 = Alter des Aufleuchtens (1 = vorbei)
  function blitz(id,q,n,c){if(fV!==Wv){fV=Wv;for(const k in F)delete F[k];LB=null}const z=F[id]||(F[id]={b:q>=1,t:-99});if(q>=1&&!z.b){z.t=tick;if(n)LB={t:tick,s:n,c}}z.b=q>=1;return clamp((tick-z.t)/26,0,1)}
  // q 0..1 Ladung, sek Restsekunden (0 = keine Zahl), an = gedrueckt
- function rund(id,x,y,r,q,c,sek,u,an){const b=q>=1,T=Math.PI*2;ctx.save();circ(ctx,x,y,r+1.4,'rgba(2,10,18,.85)');circ(ctx,x,y,r,b?shade(c,an?-.15:-.6):'#0c1a24');
+ function rund(id,x,y,r,q,c,sek,u,an){const b=q>=1,T=Math.PI*2;ctx.save();const L3=HUDK.look()===3;circ(ctx,x,y,r+(L3?1.2:1.8),L3?'rgba(2,10,18,.55)':HUDK.DUN);ctx.fillStyle=b?HUDK.verlauf(y-r,2*r,c,an?.02:-.3,an?-.4:-.68):HUDK.verlauf(y-r,2*r,'#183042',.12,-.5);ctx.beginPath();ctx.arc(x,y,r,0,T);ctx.fill();
   if(!b&&q>.01){ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,T);ctx.clip();ctx.fillStyle=shade(c,-.62);ctx.fillRect(x-r,y+r-2*r*q,2*r,2*r*q);ctx.fillStyle=shade(c,-.2);ctx.fillRect(x-r,y+r-2*r*q,2*r,1);ctx.restore()}
   const k=r/10;zeichen(id,x,y+.5*k,k,b?shade(c,.25):sek?shade(c,-.5):shade(c,-.25));if(sek)txt(String(sek),x+.5,y-3.5,8,'#ffffff','center','#02101c');
   ctx.lineWidth=b?1.6:1.2;ctx.strokeStyle=b?c:'rgba(130,160,180,.35)';ctx.beginPath();ctx.arc(x,y,r,0,T);ctx.stroke();if(!b){ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,-T/4,-T/4+T*q);ctx.stroke()}
-  if(b&&id==='ulti'){ctx.globalAlpha=.35+.35*Math.sin(tick*.15);ctx.lineWidth=2;ctx.strokeStyle='#fff0a0';ctx.beginPath();ctx.arc(x,y,r+2.2,0,T);ctx.stroke()}
+  ctx.lineWidth=1.2;ctx.strokeStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.arc(x,y,r-2.2,Math.PI*1.18,Math.PI*1.82);ctx.stroke();if(b&&id==='ulti'){ctx.globalAlpha=.35+.35*Math.sin(tick*.15);ctx.lineWidth=2;ctx.strokeStyle='#fff0a0';ctx.beginPath();ctx.arc(x,y,r+2.2,0,T);ctx.stroke()}
   if(u<1){ctx.globalAlpha=(1-u)*.8;circ(ctx,x,y,r,'#ffffff');ctx.globalAlpha=1-u;ctx.strokeStyle=c;ctx.lineWidth=3*(1-u)+.5;ctx.beginPath();ctx.arc(x,y,r+u*11,0,T);ctx.stroke()}ctx.restore()}
  const GOLD='#ffd040',HELL='#8fd8ff',DASHC='#9fe8c8',sek=f=>f>0?Math.ceil(f/60):0;
  // Was der eigene Held gerade kann: [Symbol, Ladung, Farbe, Restsekunden, Taste, Name]
@@ -58,8 +58,8 @@ const ANZ=(()=>{
  // Punktetafel im 3 gegen 3: schmal und durchsichtig, und fast weg, solange eine Figur dahinter steht
  // oben(fn): alles in der Punktetafel wird mit denselben alten Massen gemalt (Mitte W/2, ab y 17) und hier kleiner an den oberen Rand gesetzt
  const OG=.84,OY=2,obX=x=>W/2+(x-W/2)*OG,obY=y=>OY+(y-17)*OG;
- const oben=fn=>{ctx.save();ctx.translate(W/2,OY);ctx.scale(OG,OG);ctx.translate(-W/2,-17);ctx.globalAlpha*=.42+.58*tl;try{return fn()}finally{ctx.restore()}};
- let tl=1,tlV=null;function tafel(x,y,w,h){if(tlV!==Wv){tlV=Wv;tl=1}tl=clamp(tl+clamp((hinter(obX(x),obY(y),obX(x+w),obY(y+h))?0:1)-tl,-.08,.05),0,1);ctx.fillStyle=`rgba(2,16,28,${.16+.4*tl})`;ctx.beginPath();ctx.moveTo(x+5,y);ctx.arcTo(x+w,y,x+w,y+h,5);ctx.arcTo(x+w,y+h,x,y+h,5);ctx.arcTo(x,y+h,x,y,5);ctx.arcTo(x,y,x+w,y,5);ctx.closePath();ctx.fill()}
+ const oben=fn=>{ctx.save();ctx.translate(W/2,OY);ctx.scale(OG,OG);ctx.translate(-W/2,-17);ctx.globalAlpha*=(.42+.58*tl)*HUDK.ein();try{return fn()}finally{ctx.restore()}};
+ let tl=1,tlV=null;function tafel(x,y,w,h,leer){if(tlV!==Wv){tlV=Wv;tl=1}tl=clamp(tl+clamp((hinter(obX(x),obY(y),obX(x+w),obY(y+h))?0:1)-tl,-.08,.05),0,1);if(leer)return;ctx.fillStyle=`rgba(2,16,28,${.16+.4*tl})`;ctx.beginPath();ctx.moveTo(x+5,y);ctx.arcTo(x+w,y,x+w,y+h,5);ctx.arcTo(x+w,y+h,x,y+h,5);ctx.arcTo(x,y+h,x,y,5);ctx.arcTo(x,y,x+w,y,5);ctx.closePath();ctx.fill()}
  function kasten(me,farbe){const A=Wv.arena,T=TOUCH.on;if(A&&T)return;                  // Handy im 3 gegen 3: Leben und Ladungen stehen schon ueber dem eigenen Kopf
   const L=liste(me),n=L.length,w=118,x=T?192:A?128:158,y=251,x1=T?x+w+5:x+w+9+n*28,X0=x-(A?5:38);
   const z=hinter(X0,236,x1,268)?0:1;if(luV!==Wv){luV=Wv;luft=1}luft=clamp(luft+clamp(z-luft,-.09,.06),0,1);ctx.save();

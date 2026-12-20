@@ -85,6 +85,6 @@ const KRI=(()=>{
  const w0=drawWPlayer;drawWPlayer=function(p){w0(p);if(an()&&!A3D.on)kopf(p,p.x,p.y-50*lookC(p.ci,p.evo).scale*AH.BILD-(p.slot===mySlot()?25:17)-ANZ.nh(p)+ANZ.dy(p))};
  // Kopfzeile: Steine neben den Zahlen; der Countdown gross darunter
  const h0=arenaHUD;arenaHUD=function(){h0();const V=Wv;if(!an()||V.phase==='over'&&V.pt>=0)return;if(V.phase==='over')return;ANZ.oben(()=>{stein(W/2-20,30,6);stein(W/2+20,30,6)});
-  if(V.kc&&V.phase==='fight'){const s=Math.ceil(V.kc.n/60),c=TCOL[V.kc.t],k=V.kc.n%60>48&&s<=5?1:0;ctx.save();ctx.fillStyle='rgba(2,16,28,.82)';ctx.fillRect(W/2-22,25,44,23);ctx.fillStyle=c;ctx.fillRect(W/2-22,46,44*V.kc.n/HALT,2);txt(String(s),W/2,28+(k?-1:0),16,k?'#ffffff':c,'center','#02101c');ctx.restore()}};
+  if(V.kc&&V.phase==='fight'){const s=Math.ceil(V.kc.n/60),c=TCOL[V.kc.t],k=V.kc.n%60>48&&s<=5?1:0;ctx.save();HUDK.platte(W/2-22,25,44,23,{r:6,rand:c});ctx.fillStyle=HUDK.DUN;HUDK.pfad(W/2-17,43,34,3,1.5);ctx.fill();ctx.fillStyle=c;HUDK.pfad(W/2-17,43,34*V.kc.n/HALT,3,1.5);ctx.fill();txt(String(s),W/2,28+(k?-1:0),16,k?'#ffffff':c,'center','#02101c');ctx.restore()}};
  const m0=H3.mini;H3.mini=function(){const V=Wv,pk=V.pk;if(!an()||!V.kl)return m0();V.pk=V.kl.map(k=>({k:'kri',x:k.x,y:k.y}));try{return m0()}finally{V.pk=pk}};
  return{an,ZIEL,HALT,C,mitte,bot,traeger,liegt,boden,kopf,stein}})();
