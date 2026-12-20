@@ -88,7 +88,7 @@ const SHOWDOWN=(()=>{
   const g0=applyArenaSnap;applyArenaSnap=function(d){const V=Wv;if(V&&V.P&&d.P)d.P.forEach((o,i)=>{const p=V.P[i];if(o===0&&p)d.P[i]=Object.assign({},p,{mk:p.mv?p.mv.kind:0,flash:0})});g0(d)}}
  // ---------------------------------------------------------- ZUSCHAUEN
  {const b1=MB.blick;MB.blick=()=>b1()||(!an()?null:Wv.phase==='over'?Wv.P.find(p=>p.team===Wv.win&&!p.down)||sieger(Wv)||null:Wv.phase==='fight'&&ichW()!==Wv.P[mySlot()]?ichW():null)}   // am Schluss geht die Kamera zum Sieger
- {const k1=drawKO;drawKO=function(V,me){if(!an()||V.duo&&me.rsp<=WIEDER)return k1(V,me);const z=ichW(),zu=z!==me,kn=darf()&&me.at>40,w=kn?240:200,x=W/2-120,y=H-38;tafel(kn?x:W/2-w/2,y,w,33,{c:'#a03040',ecke:'#ff6060',bg:'rgba(28,6,12,.88)'});const cx=kn?x+80:W/2;
+ {const k1=drawKO;drawKO=function(V,me){if(!an()||V.duo&&me.rsp<=WIEDER)return k1(V,me);const z=ichW(),zu=z!==me,kn=darf()&&me.at>40;if(HUDKO.look()){const v=HUDKO.wer(V,me);HUDKO.ko({bild:HUDKO.bild(V,me,me.at|0),t:me.at|0,titel:'BESIEGT VON '+v.name,name:'PLATZ '+me.pl+' VON '+anzahl(V),nf:'#ffe070',unten:zu?'DU SIEHST '+arName(z)+' ZU':''});if(kn)ST.knopf(...KN,'ERGEBNIS',{art:'gold',g:8});return}const w=kn?240:200,x=W/2-120,y=H-38;tafel(kn?x:W/2-w/2,y,w,33,{c:'#a03040',ecke:'#ff6060',bg:'rgba(28,6,12,.88)'});const cx=kn?x+80:W/2;
    txt('PLATZ '+me.pl+' VON '+anzahl(V),cx,y+6,8,'#ffe070','center');ANZ.zeile(zu?'DU SIEHST '+arName(z)+' ZU':'BESIEGT',cx,y+20,150,'#ffb0b0');if(kn)ST.knopf(...KN,'ERGEBNIS',{art:'gold',g:8})}}
  // ---------------------------------------------------------- BILD
  // Level ueber dem Kopf: gruener Stein und Zahl

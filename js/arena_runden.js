@@ -29,7 +29,7 @@ const RUNDEN=(()=>{
  // ---------------------------------------------------------- ZUSCHAUEN: wer besiegt ist, sieht einem Mitspieler zu
  const wen=()=>{const me=Wv.P[mySlot()];if(!an()||!me||!me.down||Wv.phase!=='fight')return null;return Wv.P.find(p=>lebt(p)&&p.team===me.team&&!p.bot)||Wv.P.find(p=>lebt(p)&&p.team===me.team)||null};
  const b0=MB.blick;MB.blick=()=>b0()||wen();
- const k0=drawKO;drawKO=function(V,me){if(!an())return k0(V,me);const z=wen(),w=236,h=30,x=W/2-w/2,y=H-h-6;tafel(x,y,w,h,{c:'#a03040',ecke:'#ff6060',bg:'rgba(28,6,12,.86)'});txt('BESIEGT BIS ZUR NAECHSTEN RUNDE',W/2,y+6,7,'#ffb0b0','center');if(z)ANZ.zeile('DU SIEHST '+CHARS[z.ci].short+' ZU',W/2,y+18,w-12,TCOL[z.team])};
+ const k0=drawKO;drawKO=function(V,me){if(!an())return k0(V,me);const z=wen();if(HUDKO.look()){const w=HUDKO.wer(V,me);return HUDKO.ko({bild:HUDKO.bild(V,me,me.at|0),t:me.at|0,titel:'BESIEGT VON '+w.name,name:'NAECHSTE RUNDE',nf:'#ffd060',unten:z?'DU SIEHST '+CHARS[z.ci].short+' ZU':'WARTE AUF DIE'})}const w=236,h=30,x=W/2-w/2,y=H-h-6;tafel(x,y,w,h,{c:'#a03040',ecke:'#ff6060',bg:'rgba(28,6,12,.86)'});txt('BESIEGT BIS ZUR NAECHSTEN RUNDE',W/2,y+6,7,'#ffb0b0','center');if(z)ANZ.zeile('DU SIEHST '+CHARS[z.ci].short+' ZU',W/2,y+18,w-12,TCOL[z.team])};
  // ---------------------------------------------------------- BILD
  function boden(V){if(!V.au.g)return;const q=frei(),M=arSz(),x0=q.x-q.w,x1=q.x+q.w,y0=q.y-q.h,y1=q.y+q.h,P=(x,y)=>pj(x,y);ctx.save();ctx.globalAlpha=.36+.06*Math.sin(tick*.08);
   for(const[a,b,c,d]of[[0,0,M.w,y0],[0,y1,M.w,M.h],[0,y0,x0,y1],[x1,y0,M.w,y1]])if(c>a&&d>b)qd(P(a,b),P(c,b),P(c,d),P(a,d),C);

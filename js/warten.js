@@ -90,7 +90,9 @@ function drawPause(V){const P=V.P.filter(p=>p&&!p.gone),off=P.filter(p=>wahlOffe
 
 // ---------------------------------------------------------- 3 GEGEN 3: BESIEGT, WARTEN AUF DIE RUECKKEHR
 // Kleine Leiste unten in der Mitte: links der Gegner in Pose, daneben sein Name, rechts die Sekunden bis zur Rueckkehr. Das Feld bleibt frei
-function drawKO(V,me){const ges=V.duo?SHOWDOWN.WIEDER:REGEL.rsp,q=clamp(me.rsp/ges,0,1),t=ges-me.rsp,w=196,h=36,x=W/2-w/2,y=H-h-5,m=me.wm,k=m&&V.P[m[0]],c=k?arCol(k):'#ffa060',cx=x+w-20,cy=y+h/2;
+function drawKO(V,me){if(!HUDKO.look())return drawKO0(V,me);const ges=V.duo?SHOWDOWN.WIEDER:REGEL.rsp,t=ges-me.rsp,w=HUDKO.wer(V,me);
+ HUDKO.ko({bild:HUDKO.bild(V,me,t),t,q:clamp(me.rsp/ges,0,1),sek:Math.max(1,Math.ceil(me.rsp/60)),titel:w.k||V.am!=='ffa'?'BESIEGT VON':'BESIEGT',name:w.name,nf:w.nf,unten:w.k&&!w.k.bot?CHARS[w.k.ci].short:''})}
+function drawKO0(V,me){const ges=V.duo?SHOWDOWN.WIEDER:REGEL.rsp,q=clamp(me.rsp/ges,0,1),t=ges-me.rsp,w=196,h=36,x=W/2-w/2,y=H-h-5,m=me.wm,k=m&&V.P[m[0]],c=k?arCol(k):'#ffa060',cx=x+w-20,cy=y+h/2;
  tafel(x,y,w,h,{c:'#a03040',ecke:'#ff6060',bg:'rgba(28,6,12,.86)'});
  ctx.save();ctx.beginPath();ctx.rect(x+2,y-16,52,h+14);ctx.clip();
  if(k&&WUCHT.bild(k,x+2,y-13,52,h+12,t));   // Kopf und Schultern im neuen Look (arena_wucht.js)
