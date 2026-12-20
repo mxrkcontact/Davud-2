@@ -246,7 +246,7 @@ const A3D=(()=>{
   gl.addEventListener('webglcontextlost',e=>{e.preventDefault();verl=true});gl.addEventListener('webglcontextrestored',()=>{verl=false});
   scene3=new T.Scene();cam3=new T.PerspectiveCamera(FOV,16/9,40,2600);hemi=new T.AmbientLight(0xffffff,1);scene3.add(hemi);
   sun=new T.DirectionalLight(0xffffff,1);scene3.add(sun);scene3.add(sun.target);
-  if(q>0){sun.castShadow=true;const s=sun.shadow;s0=2048;s.mapSize.set(s0,s0);s.camera.left=-560;s.camera.right=560;s.camera.top=520;s.camera.bottom=-520;s.camera.near=80;s.camera.far=1500;s.bias=-.0012;s.normalBias=1.2}
+  if(q>0){sun.castShadow=true;const s=sun.shadow;s0=K3D.handy()?1024:2048;s.mapSize.set(s0,s0);s.camera.left=-560;s.camera.right=560;s.camera.top=520;s.camera.bottom=-520;s.camera.near=80;s.camera.far=1500;s.bias=-.0012;s.normalBias=1.2}
   decM=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   // Bildtafeln: ein Netz fuer alle, Textur = Spiel-Canvas (Farben unveraendert, Alpha vormultipliziert)
   bbGeo=new T.BufferGeometry();bbP=new Float32Array(MAXQ*12);bbU=new Float32Array(MAXQ*8);bbC=new Float32Array(MAXQ*16);const ix=new Uint16Array(MAXQ*6);
@@ -401,6 +401,12 @@ const A3D=(()=>{
   else{sMX=Math.max(sMX,nx);sMY=Math.max(sMY,ny);if(++sK>120){sGr(s,sMX,sMY);sK=sMX=sMY=0}}
   const W=s.mapSize.x,Hh=s.mapSize.y,i=ok?clamp(Math.round(((x0+x1)/2+560)/tx-W/2),0,s0-W):(s0-W)>>1,j=ok?clamp(Math.round(((y0+y1)/2+520)/ty-Hh/2),0,s0-Hh):(s0-Hh)>>1;
   c.left=-560+i*tx;c.right=c.left+W*tx;c.bottom=-520+j*ty;c.top=c.bottom+Hh*ty;c.updateProjectionMatrix()}
+ // SCHATTENKARTE SELTENER (233): im Kampf nur jedes zweite Bild neu zeichnen (Figurenschatten laufen hoechstens ein Bild nach).
+ // Sofort neu, sobald sich Sonne, Ausschnitt oder Groesse der Karte aendern (Kamera folgt im 16er-Raster, dreht oder springt), sonst passten Karte und Bild nicht zusammen.
+ // Ausserhalb von frame3 bleibt autoUpdate an (Menue, Siegerbild, Probelaeufe beim Laden). Am Handy ist die volle Karte 1024 statt 2048 (mkR)
+ let sN=0;const sAlt=new Float64Array(11);
+ function neuS(){const s=sun.shadow,c=s.camera,P=sun.position,Q=sun.target.position,v=[P.x,P.y,P.z,Q.x,Q.z,c.left,c.right,c.top,c.bottom,s.mapSize.x,s.mapSize.y];let anders=!s.map;
+  for(let i=0;i<11;i++)if(Math.abs(sAlt[i]-v[i])>.02){sAlt.set(v);anders=true;break}return anders||(++sN&1)===0}   // winzige Reste vom weichen Nachdrehen (unter einem Bildpunkt der Karte) zaehlen nicht
  // Menue und Siegerbild (buehne3d.js) bekommen wieder die volle Schattenkarte
  A.schattenVoll=()=>{if(sun&&sun.castShadow){sGr(sun.shadow,s0,s0);sK=sMX=sMY=0}};
  function setView(v){vw=v;[RX,RZ]=K3D.toWorldD(v,1,0);[TX,TZ]=K3D.toWorldD(v,0,1);const pn=typeof KAMN!=='undefined'?KAMN.neigung():52*Math.PI/180;if(pn!==PITCH){PITCH=pn;SP=Math.sin(pn);CP=Math.cos(pn)}}   // Neigung: NAH flacher (kamera_nah.js)
@@ -553,7 +559,7 @@ const A3D=(()=>{
   if(hp){const hd=typeof HD!=='undefined'&&HD.on,tk=acv.width+'x'+acv.height+(hd?'h':'p');
    if(tk!==texKey){if(tex)tex.dispose();tex=new T.CanvasTexture(acv);tex.generateMipmaps=false;tex.minFilter=tex.magFilter=hd?T.LinearFilter:T.NearestFilter;tex.premultiplyAlpha=true;texKey=tk;matBB.uniforms.map.value=matSil.uniforms.map.value=tex}
    matBB.uniforms.px.value.set(1.3/CW,1.3*aKY);tex.needsUpdate=true}   // ohne Tafeln: nichts hochladen (die Tafeln werden dann gar nicht gezeichnet)
-  if(q>0&&sun.castShadow)schatten();R.render(scene3,cam3);const t3=performance.now();
+  const sm=R.shadowMap;if(q>0&&sun.castShadow){schatten();sm.autoUpdate=false;sm.needsUpdate=probe||neuS()}R.render(scene3,cam3);sm.autoUpdate=true;const t3=performance.now();
   // Atlas ist kopiert: nur seinen Streifen im Spiel-Canvas leeren (der Rest ist seit hdFrame leer), dann Effekte, Anzeige und HUD obenauf
   if(hp){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,hp);ctx.restore()}
   overlay(V,me,L);
