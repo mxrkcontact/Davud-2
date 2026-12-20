@@ -20,7 +20,7 @@ const KAMN=(()=>{
  addEventListener('blur',()=>{q=e=0;zug=null});
  // ---------------------------------------------------------- JEDES BILD (aus setView in arena3d.js)
  function takt(){const V=Wv;if(!an()){K3D.dreh=0;ziel=0;zug=null;lastV=null;return}
-  const t=performance.now(),dt=Math.min(3,lt?(t-lt)/16.67:1);lt=t;const me=V.P[mySlot()];
+  const t=performance.now(),dt=Math.max(0,Math.min(3,lt?(t-lt)/16.67:1));lt=t;const me=V.P[mySlot()];
   if(V!==lastV){lastV=V;K3D.dreh=ziel=0;warDown=false;hin=360}   // neue Runde: gerade zur Gegnerseite
   if(me){if(warDown&&!me.down&&!me.gone)zurueck();warDown=!!(me.down||me.gone)}
   if(frei())ziel+=(e-q)*TASTE*dt;

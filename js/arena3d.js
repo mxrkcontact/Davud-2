@@ -404,13 +404,15 @@ const A3D=(()=>{
   return zu(z+40)&&zu(z+16)}
  const V3W=()=>Wv&&Wv.wl||[];
  const VORN=52;   // so weit schaut die Kamera vor den eigenen Helden (er steht darum im unteren Drittel)
- function camUpd(me,dt){const M=K3D.M;me=KAM.zug(MB.blick()||STEUER.blick(me));let tx=M.w/2,ty=M.h/2,tz=0;
-  if(me&&isFinite(me.x+me.y)){const ax=TX>0?[92,116]:TX<0?[116,92]:[190,190],ay=TZ?[88,106]:[128,128];tx=clamp(me.x-TX*VORN,ax[0],M.w-ax[1]);ty=clamp(me.y-TZ*VORN/YS,ay[0],M.h-ay[1]);tz=gz(me)||0}
+ // NAH (kamera_nah.js): die Kamera folgt weich dem Helden selbst, ohne Anschlag am Kartenrand. Der Blick voraus (VORN) kommt erst danach dazu und dreht sofort mit:
+ // so dreht die Kamera genau um den Helden und er bleibt beim Drehen an derselben Stelle im Bild. KLASSISCH wie bisher (Ziel vor dem Helden, am Rand gebremst)
+ function camUpd(me,dt){const M=K3D.M,nah=typeof KAMN!=='undefined'&&KAMN.an();me=KAM.zug(MB.blick()||STEUER.blick(me));let tx=M.w/2,ty=M.h/2,tz=0;
+  if(me&&isFinite(me.x+me.y)){if(nah){tx=me.x;ty=me.y}else{const ax=TX>0?[92,116]:TX<0?[116,92]:[190,190],ay=TZ?[88,106]:[128,128];tx=clamp(me.x-TX*VORN,ax[0],M.w-ax[1]);ty=clamp(me.y-TZ*VORN/YS,ay[0],M.h-ay[1])}tz=gz(me)||0}
   let k=camInit?1-Math.exp(-dt*.0077):1;if(Math.abs(tx-fcx)+Math.abs(ty-fcy)>460)k=1;fcx+=(tx-fcx)*k;fcy+=(ty-fcy)*k;fcz+=(tz-fcz)*(k===1?1:k*.6);camInit=true;
   let sx=0,sy=0;if(shake>0){sx=rnd(-shake,shake);sy=rnd(-shake,shake)*.7}
-  const ru=KAM.ruck(),fx=fcx+sx+ru.x,fy=fcz+sy,fz=fcy*YS+ru.y;D=DIST/KAM.zoom()*(typeof KAMN!=='undefined'?KAMN.abstand():1);cam3.position.set(fx+TX*D*CP,fy+D*SP,fz+TZ*D*CP);cam3.lookAt(fx,fy,fz);cam3.updateMatrixWorld(true);E=cam3.matrixWorldInverse.elements;
+  const ru=KAM.ruck(),vx=nah?fcx-TX*VORN:fcx,vy=nah?fcy-TZ*VORN/YS:fcy,fx=vx+sx+ru.x,fy=fcz+sy,fz=vy*YS+ru.y;D=DIST/KAM.zoom()*(typeof KAMN!=='undefined'?KAMN.abstand():1);cam3.position.set(fx+TX*D*CP,fy+D*SP,fz+TZ*D*CP);cam3.lookAt(fx,fy,fz);cam3.updateMatrixWorld(true);E=cam3.matrixWorldInverse.elements;
   // Licht kommt immer von schraeg vorn links (aus Sicht der Kamera); Schattenkarte folgt dem Blickpunkt in festen Schritten
-  const gx=Math.round(fcx/16)*16,gzz=Math.round(fz/16)*16;sun.target.position.set(gx,0,gzz);sun.target.updateMatrixWorld();sun.position.set(gx-RX*330+TX*250,620,gzz-RZ*330+TZ*250)}
+  const gx=Math.round(vx/16)*16,gzz=Math.round(fz/16)*16;sun.target.position.set(gx,0,gzz);sun.target.updateMatrixWorld();sun.position.set(gx-RX*330+TX*250,620,gzz-RZ*330+TZ*250)}
  // Blickwinkel einer Figur in der Welt (a) und links/rechts im Bild (s): im Angriff die Zielrichtung, sonst die Laufrichtung
  function head(key,e){let h=HDG.get(key);if(!h){h={x:e.x,y:e.y,a:e.f>0?0:Math.PI,s:0,t:-1};HDG.set(key,h)}if(h.t===tick)return h;
   if(e.isHero&&Wv.win===e.team&&MB.jubel()){h.x=e.x;h.y=e.y;h.t=tick;h.a=Math.atan2(TZ,TX);h.s=1;return h}   // Jubel am Ende: alle schauen in die Kamera
