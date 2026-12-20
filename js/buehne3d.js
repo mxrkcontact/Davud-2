@@ -153,20 +153,39 @@ const B3D=(()=>{
 
  // ---------------------------------------------------------- FOTOS: kleine freigestellte Bilder der 3D-Helden fuer Kacheln, Koepfe und Karten
  // B3D.foto(ci,'kopf'|'ganz'|'lauf') -> Canvas oder null (dann das 2D-Bild nehmen). Eins je Bild, solange die Buehne steht. Zwei Aufnahmen vor Schwarz und Weiss ergeben die Deckung
- const FO={M:new Map(),n:0,c:null},FW={kopf:[132,132],ganz:[190,240],lauf:[190,240]};
+ const FO={M:new Map(),n:0,c:null,t:0,zu:0,sc:'',bg:[]},FW={kopf:[132,132],ganz:[190,240],lauf:[190,240]};
+ // Fotos bleiben im Browser gespeichert (IndexedDB 'davud_fotos'), je Spielversion (?v= der Skripte) und Grafikstufe: beim naechsten Start sind sie sofort da, ohne Aufnahme.
+ // Am eigenen Rechner (localhost) nur mit ?fotos=1, damit beim Testen geaenderter Figuren keine alten Fotos erscheinen. ?fotos=0 schaltet das Speichern ganz ab
+ const FVER=(()=>{try{const c=document.currentScript;return c&&new URL(c.src,location.href).searchParams.get('v')||'0'}catch(e){return'0'}})();
+ const FDB=(()=>{let an=false;try{const q=location.search;an=typeof indexedDB!=='undefined'&&typeof createImageBitmap==='function'&&!/[?&]fotos=0/.test(q)&&(!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||/[?&]fotos=1/.test(q))}catch(e){}
+  let P=null;const db=()=>P||(P=new Promise(r=>{try{const q=indexedDB.open('davud_fotos',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>{r(q.result);alte(q.result)};q.onerror=q.onblocked=()=>r(null)}catch(e){r(null)}}));
+  function alte(d){try{const st=d.transaction('f','readwrite').objectStore('f'),q=st.openKeyCursor();q.onsuccess=()=>{const c=q.result;if(!c)return;if(!String(c.key).startsWith(FVER+'|'))st.delete(c.key);c.continue()}}catch(e){}}   // Fotos alter Versionen weg
+  const lies=k=>db().then(d=>d&&new Promise(r=>{try{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}}));
+  const schreib=(k,b)=>{if(b)db().then(d=>{try{if(d)d.transaction('f','readwrite').objectStore('f').put(b,k)}catch(e){}})};
+  return{an,lies,schreib}})();
+ const fSchl=(k,q)=>FVER+'|'+k+'|q'+q;
+ // Gespeichertes Foto holen. Solange es laedt ('l'), zeigt die Kachel ihr 2D-Bild wie bisher; fehlt es, kommt es in die Warteschlange der Aufnahmen (0)
+ function holen(k){if(!FDB.an){FO.M.set(k,0);return}FO.M.set(k,'l');let q=1;try{q=K3D.quality()}catch(e){}
+  FDB.lies(fSchl(k,q)).then(b=>b?createImageBitmap(b):null).then(bm=>{if(FO.M.get(k)!=='l')return;if(!bm){FO.M.set(k,0);return}const r=document.createElement('canvas');r.width=bm.width;r.height=bm.height;r.getContext('2d').drawImage(bm,0,0);if(bm.close)bm.close();FO.M.set(k,{c:r});FO.n++},()=>{if(FO.M.get(k)==='l')FO.M.set(k,0)})}
+ // Hoechstens ein Foto alle 200 ms, nicht gleich nach einem Bildschirmwechsel, nicht waehrend ein Finger liegt oder ein Uebergang laeuft. Jede Aufnahme haelt die Grafikkarte kurz an
+ if(typeof cv!=='undefined'&&cv&&typeof cv.addEventListener==='function'){cv.addEventListener('pointerdown',()=>{FO.zu++});const los=()=>{FO.zu=Math.max(0,FO.zu-1)};cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los)}
+ function ruhig(){const t=performance.now();if(FO.sc!==scene){FO.sc=scene;FO.t=t+250;return false}return A.da>=1&&t-FO.t>=200&&!FO.zu&&!(typeof WECHSEL!=='undefined'&&WECHSEL.an())}
  // Fotos gibt es nur in Menues mit 3D-Look (dreiD, menue.js). fertig und roh fragen nicht danach: damit zeigt die Kachel 3 GEGEN 3 auch dann 3D, wenn gerade ein anderer Modus gewaehlt ist
  A.fertig=(ci,art)=>{const v=FO.M.get(art+ci);return!!(v&&v.c)};
- A.foto=(ci,art='ganz')=>{if(!dreiD())return null;const k=art+ci,v=FO.M.get(k);if(v)return v.c;if(v===undefined)FO.M.set(k,0);return null};
+ A.foto=(ci,art='ganz')=>{if(!dreiD())return null;const k=art+ci,v=FO.M.get(k);if(v)return v.c||null;if(v===undefined)holen(k);return null};
  A.fotos=art=>{for(let i=0;i<CHARS.length;i++)A.foto(i,art)};
  A.fotoNeu=()=>FO.n;
- function knips(){let k=null;for(const[q,v]of FO.M)if(v===0){k=q;break}if(!k)return;const art=k.slice(0,4),ci=+k.slice(4),R=L.R,S=L.scene;let[w,h]=FW[art];const pr=R.getPixelRatio(),sz=R.getSize(new T.Vector2()),f=Math.min(1,sz.y*pr/h,sz.x*pr/w);w=Math.floor(w*f);h=Math.floor(h*f);
+ function knips(){let k=null;for(const[q,v]of FO.M)if(v===0){k=q;break}if(!k)return;const art=k.slice(0,4),ci=+k.slice(4),R=L.R,S=L.scene;let[w,h]=FW[art];const pr=R.getPixelRatio(),sz=R.getSize(FO.v2||(FO.v2=new T.Vector2())),f=Math.min(1,sz.y*pr/h,sz.x*pr/(2*w));FO.t=performance.now();w=Math.floor(w*f);h=Math.floor(h*f);
   const g0=grp.visible,bg=S.background,fn=S.fog.near,ff=S.fog.far;let ok=false;grp.visible=false;try{
    const a=art==='lauf'?.5:art==='kopf'?A.blick(ci)+.05:A.blick(ci)-.1,o={id:'foto',ci,a,x:0,z:0,act:art==='lauf'?'walk':'idle',at:art==='lauf'?7:20};let top=0;tausch(()=>{const t0=tick;try{for(let i=0;i<(art==='lauf'?5:2);i++){if(art==='lauf'){o.at=7+i*3;tick=t0+i*3}H3D.begin(T,S,L.q);top=einer(o)}}finally{tick=t0}H3D.end()});if(!top){FO.M.set(k,{c:null});return}
    const vh=art==='kopf'?top*.62:top*1.32,hh=art==='kopf'?top*.80:top*.5,d=vh/2/TF;FO.cam=FO.cam||new T.PerspectiveCamera(FOV,1,10,2000);const c=FO.cam;c.aspect=w/h;c.position.set(0,hh+d*.1,d);c.lookAt(art==='kopf'?2:0,hh,0);c.updateProjectionMatrix();S.fog.near=5e4;S.fog.far=6e4;
-   if(!FO.c){FO.c=document.createElement('canvas');FO.g=FO.c.getContext('2d',{willReadFrequently:true})}FO.c.width=w;FO.c.height=h;R.setViewport(0,0,w/pr,h/pr);R.setScissor(0,0,w/pr,h/pr);R.setScissorTest(true);const D=[];
-   for(const b of[0,0xffffff]){S.background=new T.Color(b);R.render(S,c);FO.g.drawImage(L.gl,0,L.gl.height-h,w,h,0,0,w,h);D.push(FO.g.getImageData(0,0,w,h))}
-   const s=D[0].data,e=D[1].data;for(let i=0;i<s.length;i+=4){const al=255-Math.max(0,((e[i]-s[i])+(e[i+1]-s[i+1])+(e[i+2]-s[i+2]))/3),q=al>4?255/al:0;for(let j=0;j<3;j++)s[i+j]=Math.min(255,s[i+j]*q);s[i+3]=al<5?0:al}
-   const r=document.createElement('canvas');r.width=w;r.height=h;r.getContext('2d').putImageData(D[0],0,0);FO.M.set(k,{c:r});FO.n++;ok=true}
+   // Beide Aufnahmen (vor Schwarz links, vor Weiss rechts) nebeneinander, dann EIN Zuruecklesen statt zwei
+   if(!FO.c){FO.c=document.createElement('canvas');FO.g=FO.c.getContext('2d',{willReadFrequently:true})}if(FO.c.width!==2*w||FO.c.height!==h){FO.c.width=2*w;FO.c.height=h}R.setScissorTest(true);
+   for(let i=0;i<2;i++){S.background=FO.bg[i]||(FO.bg[i]=new T.Color(i?0xffffff:0));R.setViewport(i*w/pr,0,w/pr,h/pr);R.setScissor(i*w/pr,0,w/pr,h/pr);R.render(S,c)}
+   FO.g.drawImage(L.gl,0,L.gl.height-h,2*w,h,0,0,2*w,h);const D=FO.g.getImageData(0,0,2*w,h).data,O=FO.g.createImageData(w,h),s=O.data;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,a=(y*2*w+x)*4,b=a+w*4,al=255-Math.max(0,((D[b]-D[a])+(D[b+1]-D[a+1])+(D[b+2]-D[a+2]))/3),q=al>4?255/al:0;for(let j=0;j<3;j++)s[i+j]=Math.min(255,D[a+j]*q);s[i+3]=al<5?0:al}
+   const r=document.createElement('canvas');r.width=w;r.height=h;r.getContext('2d').putImageData(O,0,0);FO.M.set(k,{c:r});FO.n++;ok=true;
+   if(FDB.an&&r.toBlob){const sk=fSchl(k,L.q);r.toBlob(b=>FDB.schreib(sk,b),'image/png')}}
   catch(e){console.warn('Foto '+k+' uebersprungen',e);FO.M.set(k,{c:null})}
   finally{grp.visible=g0;S.background=bg;S.fog.near=fn;S.fog.far=ff;R.setScissorTest(false);R.setViewport(0,0,sz.x,sz.y);HM.delete('foto')}return ok}
  // Freigestelltes Bild malen: x Mitte, gy Boden, h Hoehe des Helden, f=-1 gespiegelt. false = noch kein Foto
@@ -191,7 +210,7 @@ const B3D=(()=>{
    cam.position.set(ux+K.x+Math.sin(ya)*Math.cos(pi)*K.d,K.hh+Math.sin(pi)*K.d,uz+K.z+Math.cos(ya)*Math.cos(pi)*K.d);cam.lookAt(ux+K.x,K.hh,uz+K.z);cam.setViewOffset(CW,H,-(K.sx-W/2),-(K.sy-H/2),CW,H);cam.updateProjectionMatrix();cam.updateMatrixWorld();
    const F=FA[w];A3D.LOOK.beleuchte(w,L.q);const s=L.sun;s.position.set(ux+K.x+130,260,uz+K.z+190);s.target.position.set(ux+K.x,10,uz+K.z-40);s.target.updateMatrixWorld();
    if(!FB)FB=new T.Color();FB.set(F.h[2]);if(!FB2)FB2=new T.Color();S.background=null;S.fog.color.copy(FB).lerp(FB2.set(F.h[1]),.45);S.fog.near=420;S.fog.far=1700;
-   if(A.da>.2&&(tick&3)===0)knips();
+   if(ruhig())knips();
    U.teil.uniforms.uT.value=tF;U.teil.uniforms.uP.value=L.gl.height/TF*.5;U.schein.material.uniforms.uS.value=.5+.12*Math.sin(tF*.04);
    const Ho=o.helden||[];puppen(vs&&vs.s,tF);
    tausch(()=>{WELT0.proj=[];WELT0.world=w;Wv=WELT0;H3D.begin(T,S,L.q);if(vs)vs.s.V.world=w;H3D.glatt=true;
