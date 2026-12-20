@@ -210,7 +210,7 @@ Hier hat jeder Held eigene Attacken. In Wellen und Duell gelten die Tabellen wei
 | Sylva | Werferin | Samenbombe | Wurzelkreis hält Gegner fest |
 | Malachar | Werfer | Knochenbombe mit Giftpfütze | Ruft Knechte |
 
-**Fünf neue Helden, nur im 3 gegen 3 und im Showdown in 3D** (in Wellen, Duell und der 2D-Ansicht gibt es sie nicht):
+**Fünf neue Helden, nur im 3 gegen 3 und im Showdown in 3D** (in Wellen, Duell und der 2D-Ansicht gibt es sie nicht). Seit Version 45 sind ihre Figuren im selben Stil gezeichnet wie die zwölf alten Helden:
 
 | Held | Rolle | Angriff | Spezial | Ultimate |
 |---|---|---|---|---|
@@ -221,7 +221,9 @@ Hier hat jeder Held eigene Attacken. In Wellen und Duell gelten die Tabellen wei
 | Eskaron, der Thronkönig | Tank | Violette Welle | Schattenthron schießt, nochmal drücken: er fliegt zum König | Kniet nieder: alle im Kreis knien |
 
 ### 3D-Ansicht
-Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mit **ANSICHT** (Taste **V**) auf 2D um und wählt **KARTE** (**K**) und **GRAFIK** (**G**). Jede Welt hat ihre eigene 3D-Karte mit eigenem Licht. Standard ist **GRAFIK: HOCH**. Bei **AUTOMATISCH** rechnet das Spiel auf langsamen Geräten von selbst einfacher. Online legt der Host Ansicht und Karte fest. Auch Malachars Knechte stehen hier als eigene 3D-Figuren: Skelett, Knochenritter in schwarzer Rüstung und Knochenriese mit Doppelaxt.
+Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mit **ANSICHT** (Taste **V**) auf 2D um und wählt **KARTE** (**K**) und **GRAFIK** (**G**). Jede Welt hat ihre eigene 3D-Karte mit eigenem Licht. Standard ist **GRAFIK: HOCH**, am Handy **AUTOMATISCH**: das 3D-Bild ist scharf (bis doppelte Pixeldichte) mit voller Schattenkarte. AUTOMATISCH startet genauso scharf, wird nur gröber, wenn das Bild länger ruckelt, und regelt wieder hoch, sobald es flüssig läuft. Online legt der Host Ansicht und Karte fest. Auch Malachars Knechte stehen hier als eigene 3D-Figuren: Skelett, Knochenritter in schwarzer Rüstung und Knochenriese mit Doppelaxt.
+
+**Kamera (3D):** Standard ist **KAMERA: NAH**: flacher und näher am eigenen Helden, die Kamera dreht genau um ihn, er bleibt beim Drehen an derselben Stelle im Bild. Drehen: am Handy auf freier Fläche wischen, am PC mit gedrückter Mausradtaste ziehen oder **Q** / **E**. Die Steuerung dreht mit, die kleine Karte nicht. Drei Zoomstufen **NAH**, **MITTEL**, **WEIT** über den kleinen Lupen-Knopf oben links neben der Punktetafel oder im Pause-Menü. **KLASSISCH** (fester Blick von schräg oben) stellt man in der Wartelobby mit **KAMERA** (Taste **K**) ein. Online bestimmt der Host die Kamera für alle, den Zoom wählt jeder selbst. Gegner hinter Wänden zeigen weder Umriss noch Lebensbalken.
 
 | Karte | Aufbau |
 |---|---|
