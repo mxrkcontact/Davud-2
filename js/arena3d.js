@@ -46,7 +46,7 @@ const A3D=(()=>{
  function stufenBild(){if(stufB)return stufB;const n=64,d=new Uint8Array(n);for(let i=0;i<n;i++){const c=(i+.5)/n*2-1;for(const[ab,v]of LOOK.stufen)if(c>=ab)d[i]=Math.round(v*255)}
   stufB=new T.DataTexture(d,n,1,T.RedFormat);stufB.minFilter=stufB.magFilter=T.NearestFilter;stufB.generateMipmaps=false;stufB.unpackAlignment=1;stufB.needsUpdate=true;return stufB}
  const ACC=LOOK.acc;
- const A={LOOK,ok:false,on:false,ms:0,dt:0,prof:[0,0,0,0]};   // prof: Welt/Kamera, Atlas, Rendern, Anzeige+HUD (ms, geglaettet)
+ const A={LOOK,ok:false,on:false,ms:0,dt:0,prof:[0,0,0,0,0]};   // prof: Welt/Kamera, Sammeln+Atlas, Rendern, Anzeige+HUD, davon Sammeln (Figuren, Knochen) allein (ms, geglaettet)
  let T=null,st=0,hooked=false,R=null,gl=null,rq=-1,scene3=null,cam3=null,sun=null,hemi=null,
   wgrp=null,wsig='',pgrp=null,psig='',decM=null,tex=null,texKey='',acv=null,actx=null,aKY=1/270,bbGeo=null,bbP,bbU,bbC,matBB=null,matSil=null,
   cone=null,coneP=null,lkey='',E=null,vw=0,RX=1,RZ=0,TX=0,TZ=1,fcx=0,fcy=0,fcz=0,camInit=false,lastT=0,erred=false,
@@ -554,7 +554,7 @@ const A3D=(()=>{
  function frame3(V,probe){const t0=performance.now(),dt=lastT?Math.min(100,t0-lastT):16.7;lastT=t0;
   const q=rq;if(!probe)wache(V,q,dt);
   layout(q);const ms=mySlot(),me=V.P[ms];setView(K3D.view(V,ms));camUpd(me,dt);dyn(V,q,me);belebe();
-  const t1=performance.now(),L=collect(V,me),L2=L.filter(i=>!i.fig);let hp=0;if(L2.length){pack(L2);atlas(L2);hp=tafeln(L2)}fill(L2);const t2=performance.now();
+  const t1=performance.now(),L=collect(V,me),t1b=performance.now(),L2=L.filter(i=>!i.fig);let hp=0;if(L2.length){pack(L2);atlas(L2);hp=tafeln(L2)}fill(L2);const t2=performance.now();
   if(hp){const hd=typeof HD!=='undefined'&&HD.on,tk=acv.width+'x'+acv.height+(hd?'h':'p');
    if(tk!==texKey){if(tex)tex.dispose();tex=new T.CanvasTexture(acv);tex.generateMipmaps=false;tex.minFilter=tex.magFilter=hd?T.LinearFilter:T.NearestFilter;tex.premultiplyAlpha=true;texKey=tk;matBB.uniforms.map.value=matSil.uniforms.map.value=tex}
    matBB.uniforms.px.value.set(1.3/CW,1.3*aKY);tex.needsUpdate=true}   // ohne Tafeln: nichts hochladen (die Tafeln werden dann gar nicht gezeichnet)
@@ -564,7 +564,7 @@ const A3D=(()=>{
   overlay(V,me,L);
   if(probe)return;
   if(!A.on){A.on=true;not2=false;gl.style.display='block';cv.style.zIndex='1'}
-  KLOOK.rand(clamp(V.world|0,0,3));arenaHUD();const t4=performance.now(),PR=A.prof;PR[0]+=(t1-t0-PR[0])*.05;PR[1]+=(t2-t1-PR[1])*.05;PR[2]+=(t3-t2-PR[2])*.05;PR[3]+=(t4-t3-PR[3])*.05;A.ms+=(t4-t0-A.ms)*.05;A.dt+=(dt-A.dt)*.05}
+  KLOOK.rand(clamp(V.world|0,0,3));arenaHUD();const t4=performance.now(),PR=A.prof;PR[0]+=(t1-t0-PR[0])*.05;PR[1]+=(t2-t1-PR[1])*.05;PR[2]+=(t3-t2-PR[2])*.05;PR[3]+=(t4-t3-PR[3])*.05;PR[4]+=(t1b-t1-PR[4])*.05;A.ms+=(t4-t0-A.ms)*.05;A.dt+=(dt-A.dt)*.05}
  A.info=()=>R?{ms:+A.ms.toFixed(2),dt:+A.dt.toFixed(2),prof:A.prof.map(v=>+v.toFixed(2)),calls:R.info.render.calls,tris:R.info.render.triangles,geo:R.info.memory.geometries,tex:R.info.memory.textures,q:rq,at:acv?acv.height:0}:null;
 
  // ---------------------------------------------------------- AUFBAU IN STUECKEN UND LADEBILD
