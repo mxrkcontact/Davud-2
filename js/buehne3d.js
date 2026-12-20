@@ -130,7 +130,15 @@ const B3D=(()=>{
   const act=h.act||'idle';if(p.act!==act){p.act=act;p.ta=tick}p.at=h.at??tick-p.ta+(act==='idle'?h.ci*17:0);p.mv=h.mv||null;p.down=!!h.down;p.evo=h.evo||null;p.x=h.x||0;p.y=(h.z||0)/YS;p.team=h.art==='verloren'?1:0;p.flash=h.flash||0;p.aim=h.a||0;p.tk=tick;
   WELT0.phase=h.art?'over':'fight';WELT0.win=0;WELT0.world=gw;WELT0.frame=tick;WELT0.P=[p,p,p,p,p,p];Wv=WELT0;
   ZWANG=h.pose||(h.art&&!H3D.NEU[h.ci]?h.art==='sieg'?wieg(JUB[0],JUB[1],(Math.sin(tick*.11+h.ci)+1)/2):wieg(KNIE[0],KNIE[1],(Math.sin(tick*.05+h.ci)+1)/2):null);
-  const kn=h.art==='verloren'&&!H3D.NEU[h.ci];const t=H3D.hero(p,h.x||0,(h.y||0)-(kn?0:0),h.z||0,h.a??1.2,h.al??1,h.ring||null);ZWANG=null;p.top=t||50;return t}
+  const kn=h.art==='verloren'&&!H3D.NEU[h.ci];const t=H3D.hero(p,h.x||0,(h.y||0)-(kn?0:0),h.z||0,h.a??1.2,h.al??1,h.ring||null);ZWANG=null;p.top=t||50;if(h.sofort&&t)sofort(h);return t}
+ // Startbild: die Drehung mit dem Finger kommt ohne Nachlauf ins Bild. H3D mischt fuer weiche Zwischenbilder die Knochen der letzten zwei Schritte (zwischen in helden3d.js),
+ // dabei laeuft auch die Drehung einen Schritt hinterher. Den fehlenden Rest legt das hier auf alle Knochen der Figur, gedreht um ihren Standpunkt
+ const SF={tk:-9,aP:0,aC:0,m:null};
+ function sofort(h){const a=h.a??1.2;if(tick!==SF.tk){SF.aP=tick===SF.tk+1?SF.aC:a;SF.aC=a;SF.tk=tick}if(Math.abs(SF.aC-SF.aP)>1)return;
+  const f=typeof SCHRITTF==='number'?SCHRITTF:1,d=a-(SF.aP+(SF.aC-SF.aP)*f);if(Math.abs(d)<1e-4||Math.abs(d)>1)return;
+  let m=SF.m;if(!m||!m.visible||m.parent!==gS){m=SF.m=null;for(const o of gS.children)if(o.isSkinnedMesh&&o.visible&&o.renderOrder===2){if(m)return;m=o}if(!m)return;SF.m=m}   // nur wenn genau eine Figur im Bild steht
+  const c=Math.cos(d),n=Math.sin(d),x0=h.x||0,z0=h.z||0;
+  for(const b of m.skeleton.bones){const e=b.matrixWorld.elements;for(let j=0;j<12;j+=4){const x=e[j],z=e[j+2];e[j]=c*x-n*z;e[j+2]=n*x+c*z}const x=e[12]-x0,z=e[14]-z0;e[12]=x0+c*x-n*z;e[14]=z0+n*x+c*z}}
 
  // ---------------------------------------------------------- VORSCHAU einer Faehigkeit: Held, Geschosse und Uebungspuppen kommen aus dem echten Uebungskampf (vorschau.js), gemalt mit den Figuren und Effekten des Kampfs
  // Der Uebungskampf steht in der Spielwelt bei X0,Y0. Solange er laeuft, rueckt die ganze Buehne dorthin: so stimmen alle Orte ohne Umrechnen
