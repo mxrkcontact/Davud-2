@@ -104,7 +104,7 @@ const NEU5=(()=>{
    V.P.forEach((m,i)=>{if(m&&m!==o&&!arFriend(o,m)&&V.en[i])V.en[i].push(q)})}}}
  UPD.a_thronschuss=(q,o)=>{flieg(q,o,'#d8a8ff')};
  const ultiE=p=>{const F=W5(16).u,a=punkt(p);sprung(p,a.x,a.y,40,64,o=>{const q=UQ(o);let n=0;for(const m of Wv.M)if(m.isHero&&lebt(m)&&dist(o,m)<F.k+MT[m.t].r){AU.hau(o,q,m,F.d,{kb:0,sx:o.x,sy:o.y,col:'#b46aff'});if(!m.down){m.stun=Math.max(m.stun||0,F.st);m.dash=0;m.rush=null;n++;stelle(o,'krone',m.x,m.y,10,{la:F.st})}}
-   stelle(o,'knie',o.x,o.y,F.k,{});ev({k:'shake',v:8});ev({k:'sfx',s:'heavy',x:r1(o.x),y:r1(o.y)});if(n)ev({k:'num',x:r1(o.x),y:r1(o.y-80),v:'KNIET NIEDER!',c:'#d8a8ff'})})};
+   stelle(o,'knie',o.x,o.y,F.k,{});ev({k:'shake',v:8});ev({k:'sfx',s:'heavy',x:r1(o.x),y:r1(o.y)});if(n)ev({k:'num',x:r1(o.x),y:r1(o.y-80),v:'KNIET NIEDER!',c:'#d8a8ff'})});if(p.lu)p.lu.r=F.k};   // lu.r: Bots laufen aus dem Landekreis (arena_bots.js)
  UPD.a_krone=(q,o,k)=>{if(k>q.la)q.dead=true};
  UPD.a_knie=(q,o,k)=>{if(k>40)q.dead=true};
 
