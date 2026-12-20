@@ -246,7 +246,7 @@ const A3D=(()=>{
   gl.addEventListener('webglcontextlost',e=>{e.preventDefault();verl=true});gl.addEventListener('webglcontextrestored',()=>{verl=false});
   scene3=new T.Scene();cam3=new T.PerspectiveCamera(FOV,16/9,40,2600);hemi=new T.AmbientLight(0xffffff,1);scene3.add(hemi);
   sun=new T.DirectionalLight(0xffffff,1);scene3.add(sun);scene3.add(sun.target);
-  if(q>0){sun.castShadow=true;const s=sun.shadow;s0=K3D.handy()?1024:2048;s.mapSize.set(s0,s0);s.camera.left=-560;s.camera.right=560;s.camera.top=520;s.camera.bottom=-520;s.camera.near=80;s.camera.far=1500;s.bias=-.0012;s.normalBias=1.2}
+  if(q>0){sun.castShadow=true;const s=sun.shadow;s0=2048;s.mapSize.set(s0,s0);s.camera.left=-560;s.camera.right=560;s.camera.top=520;s.camera.bottom=-520;s.camera.near=80;s.camera.far=1500;s.bias=-.0012;s.normalBias=1.2}
   decM=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   // Bildtafeln: ein Netz fuer alle, Textur = Spiel-Canvas (Farben unveraendert, Alpha vormultipliziert)
   bbGeo=new T.BufferGeometry();bbP=new Float32Array(MAXQ*12);bbU=new Float32Array(MAXQ*8);bbC=new Float32Array(MAXQ*16);const ix=new Uint16Array(MAXQ*6);
@@ -275,14 +275,20 @@ const A3D=(()=>{
  function hook(){if(hooked||typeof draw!=='function')return;hooked=true;const d0=draw;draw=function(){if((A.on||ld)&&!(scene==='arena'&&Wv&&Wv.v3)){release();if(typeof B3D!=='undefined'&&B3D.an)B3D.aus()}   // die Buehne nutzt dieselbe Flaeche: neu anfangen lassen, sonst bleibt sie unsichtbar
   else if(scene==='select'&&typeof sel!=='undefined'&&sel&&sel.gm==='arena'&&sel.v3)vorab();return d0()}}
  // WebGL-Canvas exakt unter den Spiel-Canvas legen
- // Grafik AUTOMATISCH: ruckelt es, wird das 3D-Bild in kleinen Schritten groeber (PRF, sofort, ohne Neuaufbau). Reicht das nicht, startet die naechste Runde auf NIEDRIG.
- // Laeuft NIEDRIG eine ganze Runde lang spielend leicht, probiert die naechste Runde HOCH, aber nur, solange das nicht schon einmal zu viel war (k3db)
- const PRF=[1,.82,.66,.52];let aS=0,aN=0,aT=0,aL=0,aG=0,aV=null;
- function wache(V,q,dt){if(V!==aV){aV=V;aN=aT=aL=aG=0}if(!K3D.auto()||V.phase!=='fight'||document.hidden){aN=aT=0;return}if(dt>=400)return;aN++;aT+=Math.min(dt,100);if(aN<90&&(aT<2000||aN<15))return;const m=aT/aN;aN=aT=0;
-  if(m>21.5){aG=0;if(++aL<2)return;aL=0;if(aS<3)aS++;else if(q){store.set('k3da','0');store.set('k3db','1')}}
-  else{aL=0;if(!q&&!aS&&m<17.6&&A.ms<5&&++aG===12&&store.get('k3db')!=='1')store.set('k3da','1')}}
+ // Grafik AUTOMATISCH (nur Bild, nie Spielregel): misst im Kampf die Zeit zwischen zwei 3D-Bildern, in Fenstern von etwa 1,5 Sekunden. Ein einzelner Haenger zaehlt hoechstens 50 ms.
+ // Drei schlechte Fenster in Folge (im Schnitt ueber 21,5 ms, also unter rund 46 Bildern je Sekunde): eine Stufe groeber (PRF, sofort, ohne Neuaufbau). Zwei Fenster spaeter wird geprueft:
+ // hat es kaum geholfen, bremst nicht die Grafik (Bildschirm, Stromsparen), dann zurueck zur schaerferen Stufe und nicht mehr senken, bis es einmal glatt lief (aR).
+ // Acht glatte Fenster in Folge (unter 17,6 ms): wieder eine Stufe schaerfer. Wird es danach gleich wieder schlecht, zurueck und bis Rundenende nicht mehr hoch.
+ // Reicht die groebste Stufe nicht, obwohl Senken geholfen hat, startet die naechste Runde auf NIEDRIG (k3da). Laeuft NIEDRIG eine Runde lang spielend leicht, probiert die naechste wieder HOCH (k3db zaehlt Fehlversuche, ab 2 nicht mehr)
+ const PRF=[1,.82,.66,.52];let aS=0,aN=0,aT=0,aL=0,aG=0,aV=null,aB=0,aC=0,aZ=0,aR=0,aU=0,aY=0;
+ function wache(V,q,dt){if(V!==aV){aV=V;aN=aT=aL=aG=aC=aZ=aU=0}if(!K3D.auto()||V.phase!=='fight'||document.hidden){aN=aT=0;return}if(dt>=400)return;aN++;aT+=Math.min(dt,50);if(aN<90&&(aT<2000||aN<15))return;const m=aT/aN;aN=aT=0;
+  if(aC){if(--aC>0)return;if(aZ<0){if(m>aB*.9){aS--;aR=1}else aY=1}else if(m>21.5){aS++;aU=1}aZ=aL=aG=0;return}   // Pruefung nach einem Schritt
+  if(m>21.5){aG=0;if(++aL<3)return;aL=0;if(aR)return;if(aS<3){aB=m;aS++;aZ=-1;aC=2}else if(q&&aY&&store.get('k3da')!=='0'){store.set('k3da','0');store.set('k3db',String((+store.get('k3db')||0)+1))}return}
+  aL=0;if(m>=17.6){aG=0;return}aG++;aR=0;
+  if(aS>0&&!aU&&aG>=8){aG=0;aS--;aZ=1;aC=2}
+  else if(!q&&!aS&&A.ms<5&&aG>=12&&(+store.get('k3db')||0)<2)store.set('k3da','1')}
  A.stufe=()=>aS;
- function layout(q){const r=cv.getBoundingClientRect(),pr=(q?Math.min(K3D.handy()?1.5:2,window.devicePixelRatio||1):1)*(K3D.auto()?PRF[aS]:1),k=r.left+','+r.top+','+r.width+','+r.height+','+pr+','+CW;if(k===lkey||r.width<2)return;lkey=k;
+ function layout(q){const r=cv.getBoundingClientRect(),pr=(q?Math.min(2,window.devicePixelRatio||1):1)*(K3D.auto()?PRF[aS]:1),k=r.left+','+r.top+','+r.width+','+r.height+','+pr+','+CW;if(k===lkey||r.width<2)return;lkey=k;
   const s=gl.style;s.left=r.left+'px';s.top=r.top+'px';s.width=r.width+'px';s.height=r.height+'px';R.setPixelRatio(pr);R.setSize(r.width,r.height,false);cam3.aspect=CW/H;cam3.updateProjectionMatrix()}
 
  // ---------------------------------------------------------- WELT (einmal je Karte/Welt/Grafik-Stufe)
