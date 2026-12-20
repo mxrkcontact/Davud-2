@@ -67,8 +67,15 @@ const NEU5=(()=>{
  UPD.a_riese=(q,o,k)=>{if(o.down||k>q.la){q.dead=true;o.riese=0;return}q.x=o.x;q.y=o.y;if(k%30===15){alle(q,q.r,m=>AU.hau(o,UQ(o),m,q.d,{kb:2.5,sx:q.x,sy:q.y,col:'#b77aff'}));ev({k:'ring',x:r1(q.x),y:r1(q.y),r:q.r,c:'#b77aff'})}};
 
  // ======================================================== 15 TOVA: Tatze und Lanze, Ansturm, Gebruell
- A[15]=(p,F,w)=>{hieb(p,F,w.d*.6,{kb:2.4,st:3},'#ffe0b0');hieb(p,{r:F.r2,w:.16},w.d*.4,{kb:1.6,st:2},'#e8d080');ev({k:'shake',v:1})};
- S[15]=(p,F)=>{if(evo(p,1))p.shield=Math.max(p.shield|0,Math.ceil(F.r/F.v)+20);sturm(p,F.r,F.v,{w:F.b,d:F.d,o1:{kb:5,tau:30}});ev({k:'shake',v:3})};
+ // Tatze breit vorn, die Lanze sticht schmal und weit (LANGE LANZE: weiter und haerter). Die Lanze trifft alle auf ihrer Linie
+ A[15]=(p,F,w)=>{const l=evo(p,0)?F.la3:F.la;hieb(p,F,w.d*(1-F.la),{kb:2.4,st:3},'#ffe0b0');hieb(p,{r:evo(p,0)?F.r3:F.r2,w:.14},w.d*l,{kb:1.6,st:2},'#e8d080');ev({k:'shake',v:1})};
+ // Ansturm: schwaecher als Ogruks, dafuer wirft der Panda den ersten getroffenen Helden zur Seite (Ogruk: nach vorn und Taumeln). PANDAWUT: danach kurz schneller angreifen
+ S[15]=(p,F)=>{let erst=null;const a=p.aim;
+  sturm(p,F.r,F.v,{w:F.b,d:F.d,o1:{kb:2,st:3},je:m=>{if(erst||!m.isHero||!lebt(m))return;erst=m;const nx=-Math.sin(a),ny=Math.cos(a),s=(m.x-p.x)*nx+(m.y-p.y)*YS*ny<0?-1:1;
+    tr(p,m,F.wd,{kb:F.wk,st:F.wu,ur:'s1',sx:m.x-s*nx*20,sy:m.y-s*ny*16});ev({k:'dust',x:r1(m.x),y:r1(m.y),d:s*nx>0?-1:1});ev({k:'num',x:r1(m.x),y:r1(m.y-60),v:'WEG!',c:'#ffd890'});ev({k:'shake',v:2})},
+   ende:q=>{if(evo(q,1)){q.pw=F.pw;ev({k:'num',x:r1(q.x),y:r1(q.y-70),v:'PANDAWUT!',c:'#ffd890'})}}});ev({k:'shake',v:3})};
+ // PANDAWUT: p.pw Bilder lang laedt Tova 1,2-mal so schnell nach und schlaegt schneller zu
+ {const w1=updWP;updWP=function(p,inp){if(!an()||!(p.pw>0)||p.down||p.gone)return w1(p,inp);p.pw--;p.amo=Math.min(STEUER.N,(p.amo??STEUER.N)+.2/AH.lade(p));const s=p.st,b=s.as,B=s.as=b*1.2;try{return w1(p,inp)}finally{s.as=s.as===B?b:s.as/1.2}}}
  const ultiT=p=>{const F=W5(15).u,q=UQ(p);for(const m of Wv.M)if(m.isHero&&lebt(m)&&kegel(p,m,F.r,F.w)&&!zu(p,m)){AU.hau(p,q,m,F.d,{kb:6,sx:p.x,sy:p.y,col:'#ffd890'});if(!m.down){m.angst=F.fl;m.angX=p.x;m.angY=p.y}}
   stelle(p,'bruell',p.x,p.y,F.r,{col:Math.round(p.aim*100)/100});ev({k:'shake',v:7});ev({k:'sfx',s:'heavy',x:r1(p.x),y:r1(p.y)})};
  UPD.a_bruell=(q,o,k)=>{if(k>36)q.dead=true};
@@ -123,7 +130,7 @@ const NEU5=(()=>{
  function lauf(p,inp,f){if(!an()||p.down||p.gone)return f(p,inp);const q=tempo(p),st=p.st;if(q===1)return f(p,zwang(p,inp));const a=st.spd,b=st.spd=a*q;try{return f(p,zwang(p,inp))}finally{st.spd=st.spd===b?a:st.spd/q}}
  const h0=H3.hero;H3.hero=function(p,inp){return lauf(p,inp,h0)};
  const w0=updWP;updWP=function(p,inp){if(an()&&Wv.v3)return w0(p,inp);return lauf(p,inp,w0)};
- const k0=arKO;arKO=function(v,k){if(v){v.angst=v.riese=v.dunkel=0}k0(v,k)};
+ const k0=arKO;arKO=function(v,k){if(v){v.angst=v.riese=v.dunkel=v.pw=0}k0(v,k)};
 
  // ======================================================== MALACHARS KNECHTE: in der Arena haben sie Leben (weniger als ein Held), Gegner koennen sie treffen und toeten
  Object.assign(MT,{knecht:{n:'Knecht',r:8,h:30,k:'knecht'}});
