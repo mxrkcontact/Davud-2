@@ -196,7 +196,9 @@ function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),m=menuModus(),A=ZULET
  menuEinst().forEach((e,i)=>L.push({k:'e_'+e[0],x:r,y:88+i*37,w:MKB,h:33,e}));
  if(S&&m==='solo')L.push({k:'weiter',x:r,y:163,w:MKB,h:36,S});const e=W+OX-8;L.push({k:'mus',x:e-24,y:6,w:24,h:22});L.push({k:'tasten',x:e-52,y:6,w:24,h:22});if(vollDa())L.push({k:'voll',x:e-80,y:6,w:24,h:22});return L}   // VOLLBILD kommt erst mit dem ersten Fingertipp dazu und darf dabei keinen Knopf verschieben
 let mFok='',mfS=false,mMT=-99;   // mMT: wann zuletzt Modus oder Welt wechselte
-function menuWahl(k){const A=ZULETZT.da();sfx(k===menuModus()?'tick':'select');if(k===menuModus())return;ZULETZT.setz({m:k==='duell'?A.d:k});mMT=tick}
+// Erster Tipp auf eine Kachel waehlt den Modus (das Bild dahinter wechselt), der zweite Tipp auf dieselbe Kachel geht wie in einer Online-Party gleich zur Heldenwahl,
+// danach weiter zur Karte und zum Modus (3 GEGEN 3: Wartelobby, WELLEN: Weltauswahl). Kurz nach dem Wechsel zaehlt ein zweiter Tipp noch nicht (Doppeltipp aus Versehen)
+function menuWahl(k){const A=ZULETZT.da();if(k===menuModus()&&(k==='bots'||k==='solo')&&tick-mMT>12){sfx('select');openLobby(k);ZULETZT.fuelle();return}sfx(k===menuModus()?'tick':'select');if(k===menuModus())return;ZULETZT.setz({m:k==='duell'?A.d:k});mMT=tick}
 function menuStell(k){const A=ZULETZT.da();if(k==='art')return SPIELART.auf();
  if(k==='mehr'){sfx('select');openLobby('bots');ZULETZT.fuelle();sel.lock[0]=true;sel.lt[0]=-99;return}
  sfx('tick');if(k==='welt'){MW0=null;ZULETZT.setz({w:A.w>=3?-1:A.w+1});mMT=tick}else if(k==='stufe')ZULETZT.setz({df:(A.df+1)%3});else if(k==='gegen'){ZULETZT.setz({m:A.m==='cpu'?'local':'cpu'});mMT=tick}else if(k==='evo')ZULETZT.setz({ev:A.ev?0:1,es:A.es||2})}
