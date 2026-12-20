@@ -28,7 +28,7 @@ const SPIELART=(()=>{
   for(let i=0;i<n;i++){const f=feld(i);if(mouse.moved&&inR(...f))cur=i;if(clickR(...f))return nimm(i)}}
  const dm=drawMenu;drawMenu=function(){dm();if(an())fenster()};
  const d0=drawSelect;drawSelect=function(){d0();if(an())fenster()};
- function fenster(){const t=mTF()-T0;ctx.save();ctx.globalAlpha*=ease(clamp(t/8,0,1));ctx.fillStyle='rgba(2,8,16,.86)';ctx.fillRect(-OX,0,CW,H);ST.gross('MODUS WAEHLEN',W/2,18,16);txt('Was wollt ihr spielen?',W/2,42,8,'#d8e8ee','center');
+ function fenster(){const t=typeof UI_WAHL!=='undefined'&&UI_WAHL.wahl==='b'?99:mTF()-T0;ctx.save();ctx.globalAlpha*=ease(clamp(t/8,0,1));ctx.fillStyle='rgba(2,8,16,.86)';ctx.fillRect(-OX,0,CW,H);ST.gross('MODUS WAEHLEN',W/2,18,16);txt('Was wollt ihr spielen?',W/2,42,8,'#d8e8ee','center');
   AMODES.forEach((M,i)=>{const[x,y,w,h]=feld(i),jetzt=i===jetztAm(),c=FA[M.k]||GOLDF,da=i===cur,k=clamp((t-3-i*2.5)/12,0,1),z=(.6+.4*zurueck(k))*(da?1.04:1);ctx.save();ctx.globalAlpha*=clamp(k*2,0,1);ctx.translate(x+w/2,y+h/2);ctx.scale(z,z);ctx.translate(-x-w/2,-y-h/2);ST.tafel(x,y,w,h,{c:jetzt?'#7dff9a':da?'#ffffff':c,bg:da?'rgba(26,60,80,.95)':'rgba(8,24,38,.92)',lw:jetzt||da?1.8:1.2});
    bild(M.k,x+w/2,y+20,12);ANZ.zeile(M.n.length>17?M.s:M.n,x+w/2,y+38,w-8,jetzt?'#7dff9a':'#ffffff');const Q=ANZ.passt(M.d,w-10,3,6);Q.L.forEach((l,j)=>txt(l,x+w/2,y+51+j*(Q.g+2),Q.g,'#a8c4d0','center'));ctx.restore()});
   btn(W/2-50,234,100,20,'ZURUECK',false);ctx.restore()}
