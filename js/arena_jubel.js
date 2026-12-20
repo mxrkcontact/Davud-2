@@ -3,9 +3,9 @@
 // =====================================================================================
 const JUBEL3=(()=>{
  const YS=1.25;
- // Freier, ebener Platz fuer n Helden in einer Reihe, so nah wie moeglich an (x,y). quer: die Reihe laeuft ueber die Karte (3D schaut von der Seite).
+ // Freier, ebener Platz fuer n Helden in einer Reihe, so nah wie moeglich an (x,y). Abstand 58 (40 in der Tiefe), mal gr = Groesse des groessten Siegers, damit sich grosse Helden nicht ueberschneiden. quer: die Reihe laeuft ueber die Karte (3D schaut von der Seite).
  // Statt quer geht auch eine Richtung [dx,dy] auf der Karte: dann steht die Reihe quer zur Kamera und keiner verdeckt den anderen
- function platz(x,y,n,quer){const V=Wv,M=V.v3?K3D.M:null,B=arBs(V.win),R=Array.isArray(quer)?quer:quer?[0,1]:[1,0],ab=Math.abs(R[1])>.7?30:40,orte=(a,b)=>Array.from({length:n},(_,i)=>{const k=i?(i%2?1:-1)*Math.ceil(i/2)*ab:0;return[a+R[0]*k,b+R[1]*k]});
+ function platz(x,y,n,quer,gr=1){const V=Wv,M=V.v3?K3D.M:null,B=arBs(V.win),R=Array.isArray(quer)?quer:quer?[0,1]:[1,0],ab=(Math.abs(R[1])>.7?40:58)*gr,orte=(a,b)=>Array.from({length:n},(_,i)=>{const k=i?(i%2?1:-1)*Math.ceil(i/2)*ab:0;return[a+R[0]*k,b+R[1]*k]});
   const frei=(a,b,z)=>{if(!M)return a>ARENA.x0+14&&a<ARENA.x1-14&&b>ARENA.y0+30&&b<ARENA.y1-8&&[...APIL,...ACRT].every(([u,v])=>Math.hypot(u-a,v-b)>34);
    if(!K3D.inside(a,b)||Math.abs(K3D.hAt(a,b)-z)>3||M.gleis&&Math.abs(a-M.gleis)<40||BUSCH.platz(a,b)>=0||LEBEN.offen(a,b))return false;
    if(V.wa&&Math.hypot(V.wa.x-a,(V.wa.y-b)*YS)<80)return false;return[[0,0],[18,0],[-18,0],[0,12],[0,-12]].every(([u,v])=>!H3.bl(a+u,b+v,z)&&Math.abs(K3D.hAt(a+u,b+v)-z)<3)};
@@ -20,7 +20,7 @@ const JUBEL3=(()=>{
    const Z=b0(art,p,S,Object.assign({},w,{tk:(S.t0||0)+FEST})).slice();Z[H+1]+=.22*Math.sin((t-FEST)*.055);return Z};f.jb3=1;BEW[ci]=f}}
  // Richtung "rechts im Bild" auf der Karte, wie dieser Rechner gerade schaut (Kamera NAH ist gedreht: K3D.dreh)
  function richtung(V,p){if(!V.v3)return[1,0];const d0=K3D.dreh;K3D.dreh=(d0||0)-KOFF;const D=K3D.toWorldD(K3D.view(V,p.slot),1,0);K3D.dreh=d0,l=Math.hypot(D[0],D[1])||1;return[D[0]/l,D[1]/l]}
- function stell(){const V=Wv;V.jb=1;posen();const L=V.P.filter(p=>p&&!p.gone&&p.team===V.win).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a));if(!L.length)return;const B=arBs(V.win),F=V.fh||[B.x,B.y],O=platz(F[0],F[1],L.length,JW()==='b'?!!V.v3&&K3D.view(V,L[0].slot)!==0:richtung(V,L[0])),[mx,my]=O[0];
+ function stell(){const V=Wv;V.jb=1;posen();const L=V.P.filter(p=>p&&!p.gone&&p.team===V.win).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a));if(!L.length)return;const B=arBs(V.win),F=V.fh||[B.x,B.y],O=platz(F[0],F[1],L.length,JW()==='b'?!!V.v3&&K3D.view(V,L[0].slot)!==0:richtung(V,L[0]),Math.max(1,...L.map(p=>CHARS[p.ci].scale||1))),[mx,my]=O[0];
   const hin=(p,x,y)=>{p.x=p.lx=x;p.y=p.ly=y;p.z=V.v3?K3D.hAt(x,y):0;if(!p.down){p.act='idle';p.at=0}Object.assign(p,{mv:null,buf:null,rush:null,dash:0,flug:0,fl:null,kvx:0,kvy:0,vz:0,stun:0,flash:0,inv:0,drain:null,spin:0})};
   L.forEach((p,i)=>{p.down=false;hin(p,O[i][0],O[i][1]);p.invis=0;p.hm=0;p.f=p.team?-1:1;p.hp=p.maxhp});
   // Besiegte liegen schon: im Jubel zaehlt at nicht weiter, sonst bleiben sie mitten im Fallen stehen
