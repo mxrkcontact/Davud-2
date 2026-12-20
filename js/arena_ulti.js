@@ -8,8 +8,8 @@
 // Alles Sichtbare sind Geschosse mit t='u_...': t,x,y,vx,vy,age,r,col,o stehen schon im Schnappschuss, Gaeste sehen also alles.
 const AU=(()=>{
  // Aufladung je vollem Lebensbalken des Opfers (ausgeteilt KD, eingesteckt KT), je Kill, Kopfgeld, Assist. Ultimate-Schaden selbst laedt nicht.
- // Gemessen am Lebensanteil statt an Schadenspunkten, damit hohe Level nicht schneller laden. Ziel: voll nach 60 bis 75 Sekunden Kampf
- const KD=26,KT=0,KILL=10,BOUNTY=10,ASSIST=0,AT=300,MT_=300,CAP=.6;   // CAP: hoechstens 60% des vollen Lebens je Einsatz und Ziel
+ // Gemessen am Lebensanteil statt an Schadenspunkten, damit hohe Level nicht schneller laden. KD 34: rund 3 volle Lebensbalken Schaden bis voll (mit 26 waren es 3,85)
+ const KD=34,KT=0,KILL=10,BOUNTY=10,ASSIST=0,AT=300,MT_=300,CAP=.6;   // CAP: hoechstens 60% des vollen Lebens je Einsatz und Ziel
  const XA=45,XB=120;                                                     // XP fuer Assist und Kopfgeld
  const GOLD='#ffd040',TAU=Math.PI*2;
  let now=false,out=[];
