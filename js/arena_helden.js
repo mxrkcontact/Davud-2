@@ -25,7 +25,7 @@ const AH=(()=>{
   {hp:95, v:.97,d:85, lade:96, ab:.5, a:{f:'faecher',r:110,w:.46,v:4.2}, s:{f:'linie',r:140,b:18,d:24,v:3.9},    u:{f:'linie',r:225,b:34}},            // Lyra
   {hp:90, v:.92,d:66, lade:102,ab:.8, a:{f:'linie',r:175,b:6,n:3,sp:.15,v:3.9},s:{f:'wurf',r:165,k:46,d:90},     u:{f:'wurf',r:220,k:62}},             // Seraphine
   {hp:88, v:.9, d:58, lade:96, ab:.8, a:{f:'linie',r:190,b:6,v:4.3},   s:{f:'linie',r:200,b:10,d:110,v:3.6},     u:{f:'wurf',r:210,k:88}},             // Voltar
-  {hp:80, v:.9, d:66, lade:135,ab:.8, a:{f:'wurf',r:185,k:34},         s:{f:'wurf',r:170,k:40,d:70},             u:{f:'wurf',r:200,k:80}},             // Sylva
+  {hp:80, v:.9, d:66, lade:118,ab:.8, a:{f:'wurf',r:185,k:34},         s:{f:'wurf',r:170,k:40,d:70},             u:{f:'wurf',r:200,k:80}},             // Sylva
   {hp:88, v:1,  d:64, lade:84, ab:.75,a:{f:'linie',r:165,b:11,v:4},    s:{f:'linie',r:190,b:24,d:60,v:2.6},      u:{f:'linie',r:280,b:24,n:3,sp:.3}},  // Zephira
   {hp:160,v:.83,d:92, lade:112,ab:.7, a:{f:'faecher',r:55,w:.85},      s:{f:'linie',r:175,b:18,d:110,v:4},       u:{f:'kreis',k:116}},                 // Ogruk
   // Die neuen fuenf (Startwerte, nicht gemessen). Eigene Felder: a.d2 Schaden der Faust (Rimor ohne Kopf), s.la Bilder (Grube liegt, Kopf liegt, Thron steht, unsichtbar),
