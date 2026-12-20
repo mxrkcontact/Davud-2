@@ -90,17 +90,8 @@ function drawPause(V){const P=V.P.filter(p=>p&&!p.gone),off=P.filter(p=>wahlOffe
 
 // ---------------------------------------------------------- 3 GEGEN 3: BESIEGT, WARTEN AUF DIE RUECKKEHR
 // Kleine Leiste unten in der Mitte: links der Gegner in Pose, daneben sein Name, rechts die Sekunden bis zur Rueckkehr. Das Feld bleibt frei
-function drawKO(V,me){if(!HUDKO.look())return drawKO0(V,me);const ges=V.duo?SHOWDOWN.WIEDER:REGEL.rsp,t=ges-me.rsp,w=HUDKO.wer(V,me);
+function drawKO(V,me){const ges=V.duo?SHOWDOWN.WIEDER:REGEL.rsp,t=ges-me.rsp,w=HUDKO.wer(V,me);
  HUDKO.ko({bild:HUDKO.bild(V,me,t),t,q:clamp(me.rsp/ges,0,1),sek:Math.max(1,Math.ceil(me.rsp/60)),titel:w.k||V.am!=='ffa'?'BESIEGT VON':'BESIEGT',name:w.name,nf:w.nf,unten:w.k&&!w.k.bot?CHARS[w.k.ci].short:''})}
-function drawKO0(V,me){const ges=V.duo?SHOWDOWN.WIEDER:REGEL.rsp,q=clamp(me.rsp/ges,0,1),t=ges-me.rsp,w=196,h=36,x=W/2-w/2,y=H-h-5,m=me.wm,k=m&&V.P[m[0]],c=k?arCol(k):'#ffa060',cx=x+w-20,cy=y+h/2;
- tafel(x,y,w,h,{c:'#a03040',ecke:'#ff6060',bg:'rgba(28,6,12,.86)'});
- ctx.save();ctx.beginPath();ctx.rect(x+2,y-16,52,h+14);ctx.clip();
- if(k&&WUCHT.bild(k,x+2,y-13,52,h+12,t));   // Kopf und Schultern im neuen Look (arena_wucht.js)
- else if(k)drawFighter(ctx,lookC(k.ci,k.evo),x+26,y+h-3,1,WOMIT.pose(k.ci,m[1],t),passK(k.ci,44),{shadow:false,gy:y+h-3});
- else if(V.am==='ffa'){for(const[a,b,r]of[[19,17,8],[32,14,9],[26,24,10]])circ(ctx,x+a,y+b+Math.sin(tick*.06+a),r,RUNDEN.C);for(const[a,b,r]of[[18,15,3.5],[30,11,4],[25,21,4]])circ(ctx,x+a,y+b,r,'#e0a0ff')}   // im Gift gefallen: im SHOWDOWN gibt es keine Faesser
- else{ctx.translate(x+26,y+20);ctx.fillStyle=OUT;ctx.fillRect(-9,-13,18,27);ctx.fillStyle='#a8542a';ctx.fillRect(-7.5,-11.5,15,24);ctx.fillStyle='#3a2a20';for(const v of[-7,0,7])ctx.fillRect(-7.5,v-1,15,2)}
- ctx.restore();if(k&&!k.bot){ANZ.zeile('VON '+NAME.von(k.slot),x+58,y+8,w-102,c,'left');ANZ.zeile(CHARS[k.ci].short,x+58,y+20,w-102,'#c8b0b0','left',6)}else ANZ.zeile(k?'VON '+CHARS[k.ci].short:V.am==='ffa'?'IM GIFT':'FASS',x+58,y+h/2-4,w-102,c,'left');
- ctx.strokeStyle='#3a1018';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,12,0,7);ctx.stroke();ctx.strokeStyle='#ff6060';ctx.beginPath();ctx.arc(cx,cy,12,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-q));ctx.stroke();txt(String(Math.max(1,Math.ceil(me.rsp/60))),cx+.5,cy-4,8,'#ffffff','center')}
 
 // ---------------------------------------------------------- 3 GEGEN 3: ERGEBNIS
 function arOver(){const V=Wv,me=V.P[mySlot()],ffa=V.am==='ffa',un=V.win===-2,drei=SCHLUSS.arena(V);

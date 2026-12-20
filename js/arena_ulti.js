@@ -180,6 +180,6 @@ const AU=(()=>{
  function hud(){const V=Wv,me=V.P[mySlot()];
   if(me&&V.phase!=='over'){const u=clamp((me.uc||0)/100,0,1),full=u>=1;if(full&&!V.uR&&V.phase==='fight')sfx('select');V.uR=full;}   // gezeichnet wird die Ladung von ANZ (anzeige.js)
   const Q=V.an;if(!Q||!Q.length||V.phase==='over')return;const a=Q[0];if(a.t<0)a.t=tick;const d=tick-a.t,D=Q.length>1?50:105;if(d>=D){Q.shift();return}
-  const{y,w}=kasten();if(HUD_NR('ansage'))return HUDA.banner(a.s,a.c,y-3,d,D);const f=clamp(Math.min(d/6,(D-d)/10),0,1);ctx.save();ctx.globalAlpha=f;ctx.fillStyle='rgba(2,12,22,.72)';ctx.fillRect(W/2-w/2,y-3,w,14);ctx.fillStyle=a.c;ctx.fillRect(W/2-w/2,y-3,2,14);ctx.fillRect(W/2+w/2-2,y-3,2,14);txt(a.s,W/2,y,8,a.w?a.c:'#ffffff','center');ctx.restore()}
+  HUDA.banner(a.s,a.c,kasten().y-3,d,D)}   // Bild: hud_ansage.js
  const r0=arenaHUD;arenaHUD=function(){r0();hud()};
  return{U,hau,ok,winkel,start,feuer,laden,ansage,kasten,boden,box,schild,dx,ladung:p=>clamp((p&&p.uc||0)/100,.001,1)}})();

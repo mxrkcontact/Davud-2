@@ -35,7 +35,7 @@ const ANZ=(()=>{
  // Merkt sich, wann etwas bereit wurde. Liefert 0..1 = Alter des Aufleuchtens (1 = vorbei)
  function blitz(id,q,n,c){if(fV!==Wv){fV=Wv;for(const k in F)delete F[k];LB=null}const z=F[id]||(F[id]={b:q>=1,t:-99});if(q>=1&&!z.b){z.t=tick;if(n)LB={t:tick,s:n,c}}z.b=q>=1;return clamp((tick-z.t)/26,0,1)}
  // q 0..1 Ladung, sek Restsekunden (0 = keine Zahl), an = gedrueckt
- function rund(id,x,y,r,q,c,sek,u,an){const b=q>=1,T=Math.PI*2;ctx.save();const L3=HUDK.look()===3;circ(ctx,x,y,r+(L3?1.2:1.8),L3?'rgba(2,10,18,.55)':HUDK.DUN);ctx.fillStyle=b?HUDK.verlauf(y-r,2*r,c,an?.02:-.3,an?-.4:-.68):HUDK.verlauf(y-r,2*r,'#183042',.12,-.5);ctx.beginPath();ctx.arc(x,y,r,0,T);ctx.fill();
+ function rund(id,x,y,r,q,c,sek,u,an){const b=q>=1,T=Math.PI*2;ctx.save();circ(ctx,x,y,r+1.8,HUDK.DUN);ctx.fillStyle=b?HUDK.verlauf(y-r,2*r,c,an?.02:-.3,an?-.4:-.68):HUDK.verlauf(y-r,2*r,'#183042',.12,-.5);ctx.beginPath();ctx.arc(x,y,r,0,T);ctx.fill();
   if(!b&&q>.01){ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,T);ctx.clip();ctx.fillStyle=shade(c,-.62);ctx.fillRect(x-r,y+r-2*r*q,2*r,2*r*q);ctx.fillStyle=shade(c,-.2);ctx.fillRect(x-r,y+r-2*r*q,2*r,1);ctx.restore()}
   const k=r/10;zeichen(id,x,y+.5*k,k,b?shade(c,.25):sek?shade(c,-.5):shade(c,-.25));if(sek)txt(String(sek),x+.5,y-3.5,8,'#ffffff','center','#02101c');
   ctx.lineWidth=b?1.6:1.2;ctx.strokeStyle=b?c:'rgba(130,160,180,.35)';ctx.beginPath();ctx.arc(x,y,r,0,T);ctx.stroke();if(!b){ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,-T/4,-T/4+T*q);ctx.stroke()}
