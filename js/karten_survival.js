@@ -28,7 +28,6 @@ const SRVK=(()=>{
   bush:[...DR([[3,3,3,2]]),[7,12,2,2],[7,18,2,2]],
   tore:[T_O,{x:630,y:24,dx:0,dy:1,n:'HOEHLE',b:60},{x:630,y:488,dx:0,dy:-1,n:'RISS',b:60}],
   start:[[300,236],[300,276],[340,236],[340,276]],
-  bauplatz:[[640,176],[640,336],[700,72],[700,440],[300,88],[460,88],[300,424],[460,424],[560,150],[560,362]],
   haendler:[18,256],
   ffa:[[60,60],[380,180],[700,60],[700,452],[380,330],[60,452]]},
  // K2b BASTIONEN: zwei hohe Bastionen links und rechts vom grossen Gitter, vier Tore (vorn und hinten Gitter, Hoehle und Riss hinten an den Seiten), Nische an der Seite
