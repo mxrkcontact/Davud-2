@@ -15,7 +15,7 @@ const BAU=(()=>{
  const TYP={arrow:{n:'BOGENTURM',c:30,hp:510,reich:175,cd:36,col:'#d4b050',d:'SCHIESST PFEILE',dm:w=>(9+w*1.3)*3},
   mortar:{n:'MOERSER',c:50,hp:600,reich:215,min:30,cd:105,col:'#ff8a30',d:'GRANATEN, FLAECHE',dm:w=>(18+w*2.2)*3,kreis:[34,42,52]},
   spawn:{n:'KASERNE',c:90,hp:660,takt:[1200,1080,960],col:'#7dff9a',d:'SCHICKT TRUPPEN'}};
- const TK=['arrow','mortar','spawn'],ST={dm:[1,1.75,2.9],hp:[1,1.7,2.7],pf:[1,2,3]},SN=['','I','II','III'];
+ const TK=['arrow','mortar','spawn'],STU={dm:[1,1.75,2.9],hp:[1,1.7,2.7],pf:[1,2,3]},SN=['','I','II','III'];
  // Truppen der Kaserne (Figuren skel und knight aus helden3d_k.js): Leben, Schaden, Tempo, Reichweite
  const TR={skel:{hp:150,dm:16,sp:1,reich:20,n:3},knight:{hp:300,dm:30,sp:.85,reich:24,n:2}},TRMAX=6,TRLEB=60*60;
  const an=()=>typeof SURV!=='undefined'&&SURV.an();
@@ -53,7 +53,7 @@ const BAU=(()=>{
  function ausbau(s,id){const V=Wv,p=V&&V.P[s],b=L().find(q=>q.id===id);if(!pause()||!p||p.gone||!b||b.o!==s)return false;const z=ausZiel(b);if(!z||z.voll)return nein(p,'VOLL AUSGEBAUT'),false;
   if((S().geld[s]|0)<z.c)return nein(p,'BRAUCHE '+z.c+'$'),false;S().geld[s]-=z.c;
   if(z.rep){b.hp=b.maxhp;ev({k:'heal',x:b.x,y:b.y-24,c:'#ffd040'})}
-  else{b.lv++;b.maxhp=Math.round(TYP[b.ty].hp*ST.hp[b.lv-1]);b.hp=b.maxhp;b.bl=BL*.6;ev({k:'num',x:b.x,y:b.y-78,v:'STUFE '+SN[b.lv]+'!',c:'#ffd040',b:true});ev({k:'ring',x:b.x,y:b.y,r:34+b.lv*10,c:'#ffd040'});ev({k:'puff',x:b.x,y:b.y-20,c:'#ffe080',n:26})}
+  else{b.lv++;b.maxhp=Math.round(TYP[b.ty].hp*STU.hp[b.lv-1]);b.hp=b.maxhp;b.bl=BL*.6;ev({k:'num',x:b.x,y:b.y-78,v:'STUFE '+SN[b.lv]+'!',c:'#ffd040',b:true});ev({k:'ring',x:b.x,y:b.y,r:34+b.lv*10,c:'#ffd040'});ev({k:'puff',x:b.x,y:b.y-20,c:'#ffe080',n:26})}
   ev({k:'sfx',s:'build'});ev({k:'sfx',s:'kauf'});return true}
  // ---------------------------------------------------------- WUNSCH (eigener Held, beim Gast an den Host)
  function wunschBau(i,ty){const V=Wv,s=mySlot(),p=V.P[s];if(!p||p.gone)return;if(gast()){const ok=(S().geld[s]|0)>=preis(ty)&&!besetzt(i)&&meine(s).length<MAXJE;sfx(ok?'select':'block');sendHost({t:'sbau',i,k:ty})}else if(!bauen(s,i,ty))sfx('block')}
@@ -82,13 +82,13 @@ const BAU=(()=>{
  const quelle=(b,x,y,o)=>b&&!b.tot?b:{x,y,o:b?b.o:o??-1,st:{},t:'bau',bau:1};
  function treffe(src,m,dmg,o){if(!m||!m.mon||m.act==='die'||!(m.hp>0))return 0;return hitArena(src,m,dmg,Object.assign({chain:true,sx:src.x,sy:src.y},o))}
  const schmied=b=>{const p=Wv.P[b.o];return p&&p.it?p.it.schmied|0:0};
- const kraft=b=>ST.dm[(b.lv||1)-1]*(1+.5*schmied(b));
+ const kraft=b=>STU.dm[(b.lv||1)-1]*(1+.5*schmied(b));
  // Wohin laeuft ein Monster gerade? Fuer den Vorhalt der Granaten
  function vorhalt(){for(const m of SURV.alle()){m.bvx=m.blx==null?0:m.x-m.blx;m.bvy=m.bly==null?0:m.y-m.bly;m.blx=m.x;m.bly=m.y}}
  function ziel1(b,R,min){let n=null,nd=R;for(const m of SURV.alle()){if(m.act==='rise')continue;const d=ab(b,m);if(d<nd&&(!min||d>min)){nd=d;n=m}}return n}
  const kopf=b=>b.z+[34,40,46][(b.lv||1)-1];   // Hoehe der Schussluke
  function turm(b){const T=TYP.arrow,t=ziel1(b,T.reich);if(!t)return;b.aim=Math.atan2((t.y-b.y)*YS,t.x-b.x);if(b.cd>0)return;
-  const Z=[t];if(b.lv>1)for(const m of SURV.alle())if(Z.length<ST.pf[b.lv-1]&&m!==t&&m.act!=='rise'&&ab(b,m)<T.reich+10)Z.push(m);
+  const Z=[t];if(b.lv>1)for(const m of SURV.alle())if(Z.length<STU.pf[b.lv-1]&&m!==t&&m.act!=='rise'&&ab(b,m)<T.reich+10)Z.push(m);
   const dm=T.dm(welle())*kraft(b)/(b.lv>1?1+(b.lv-1)*.45:1);
   for(const m of Z){const dx=m.x-b.x,dy=(m.y-b.y)*YS,d=Math.hypot(dx,dy)||1,v=7,n=Math.max(4,Math.ceil(d/v)),tz=H3.hz(m);
    Wv.proj.push({t:'a_bpfeil',x:b.x,y:b.y,vx:dx/d*v,vy:dy/d*v/YS,age:0,r:n,col:Math.round(Math.max(18,kopf(b)-tz)),o:b.o,z:tz,k3:0,hs:[],d:dm,bid:b.id,lv:b.lv})}
@@ -99,8 +99,8 @@ const BAU=(()=>{
  // Kaserne: alle 20 s eine Gruppe (abwechselnd 3 Skelette oder 2 Knochenritter, Stufe 3 einer mehr), hoechstens TRMAX zugleich
  function kaserne(b){if(S().phase==='pause')return;if(--b.spT>0)return;b.spT=TYP.spawn.takt[b.lv-1];const n0=Wv.al.filter(a=>a.trp&&a.kas===b.id&&a.act!=='die').length;if(n0>=TRMAX)return;
   b.gr=(b.gr|0)+1;const kind=b.gr%2?'skel':'knight',K=TR[kind],n=Math.min(TRMAX-n0,K.n+(b.lv>2?1:0)),f=1+(welle()-1)*.08,dx=K3D.M.w/2-b.x,dy=K3D.M.h/2-b.y,l=Math.hypot(dx,dy)||1;
-  for(let i=0;i<n;i++){const x=b.x+dx/l*16+(i-(n-1)/2)*10*(-dy/l),y=b.y+dy/l*12/YS+(i-(n-1)/2)*8*(dx/l);if(!SURV.frei(x,y))continue;const hp=Math.round(K.hp*ST.hp[b.lv-1]*f);
-   Wv.al.push({id:++Wv.mid,kind,o:-1,bes:b.o,kas:b.id,trp:1,knecht:1,t:'knecht',team:0,x,y,z:b.z,f:dx>0?1:-1,vx:0,vy:0,act:'rise',at:0,cd:20,hp,maxhp:hp,dm:K.dm*ST.dm[b.lv-1]*f*(1+.5*schmied(b)),sp:K.sp,reich:K.reich,life:TRLEB,flash:0,rx:b.x+dx/l*30,ry:b.y+dy/l*24/YS})}
+  for(let i=0;i<n;i++){const x=b.x+dx/l*16+(i-(n-1)/2)*10*(-dy/l),y=b.y+dy/l*12/YS+(i-(n-1)/2)*8*(dx/l);if(!SURV.frei(x,y))continue;const hp=Math.round(K.hp*STU.hp[b.lv-1]*f);
+   Wv.al.push({id:++Wv.mid,kind,o:-1,bes:b.o,kas:b.id,trp:1,knecht:1,t:'knecht',team:0,x,y,z:b.z,f:dx>0?1:-1,vx:0,vy:0,act:'rise',at:0,cd:20,hp,maxhp:hp,dm:K.dm*STU.dm[b.lv-1]*f*(1+.5*schmied(b)),sp:K.sp,reich:K.reich,life:TRLEB,flash:0,rx:b.x+dx/l*30,ry:b.y+dy/l*24/YS})}
   b.sh=20;ev({k:'ring',x:r1(b.x),y:r1(b.y),r:30,c:'#7dff9a'});ev({k:'sfx',s:'magic',x:r1(b.x),y:r1(b.y)})}
  function schritt(){const V=Wv;vorhalt();for(const b of V.bau){if(b.tot){b.tot++;continue}if(b.bl>0)b.bl--;if(b.sh>0)b.sh--;if(b.fl>0)b.fl--;if(b.cd>0)b.cd--;
    const n=schmied(b);if(n&&b.hp<b.maxhp)b.hp=Math.min(b.maxhp,b.hp+b.maxhp*.0004*n);
@@ -204,4 +204,4 @@ const BAU=(()=>{
  {const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);const V=Wv;if(!V||!V.arena||!d.sb)return;const pl=plaetze(),alt=new Map((V.bau||[]).map(b=>[b.id,b]));
    V.bau=d.sb.map(a=>{const q=pl[a[3]]||[0,0],b=alt.get(a[0])||{bau:1,t:'bau',r:12};return Object.assign(b,{id:a[0],ty:TK[a[1]],lv:a[2],pl:a[3],x:q[0],y:q[1],z:K3D.hAt(q[0],q[1]),hp:a[4],maxhp:a[5],o:a[6],slot:a[6],aim:a[7]/20,sh:a[8],bl:a[9],tot:a[10],fl:a[11],down:!!a[10],gone:!!a[10]})});
    for(const a of V.al)if((a.kind==='skel'||a.kind==='knight')&&a.o===-1&&a.maxhp>1&&!a.mon){a.knecht=1;a.trp=1}}}
- return{TYP,TK,ST,SN,TR,MAXJE,BL,TOT,plaetze,besetzt,freiePl,meine,preis,ausZiel,nahBau,bauen,ausbau,ziel,ziele,trifft,schritt,ikon,UI,offen,auf,zu,wahlen,bild,an,pause,lebt,kopf}})();
+ return{malen:()=>{zeichneSchild();hinweis();zeichneMenue()},TYP,TK,STU,SN,TR,MAXJE,BL,TOT,plaetze,besetzt,freiePl,meine,preis,ausZiel,nahBau,bauen,ausbau,ziel,ziele,trifft,schritt,ikon,UI,offen,auf,zu,wahlen,bild,an,pause,lebt,kopf}})();
