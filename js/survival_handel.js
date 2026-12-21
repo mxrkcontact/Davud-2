@@ -6,7 +6,7 @@
 // Sanduhr und Fackel beim Kill, Spiegel haelt einen Monstertreffer ab, Frostkrone friert alle 8 s, Stiefel Tempo und Dash, Herz Leben, Feder Phoenix, Feldschmiede in survival_bau.js.
 // Oeffnen: Tipp auf den Haendler, Knopf HAENDLER (Pause) oder Taste T. Gekaufte Waren als kleine Zeichen neben dem eigenen Lebensbalken (nur beim eigenen Helden).
 // Online: der Gast schickt {t:'skf',j} (0..2 kaufen, 3 neu wuerfeln), der Host entscheidet; Angebot und Waren kommen mit dem Schnappschuss (shd, sit).
-// Varianten B5 (BVAR in survival_bau.js): a KARTEN (drei grosse Karten ueber dem Bild), b SEITE (Leiste rechts, der Haendler bleibt sichtbar).
+// Fenster: Leiste rechts (B5b, vom Nutzer gewaehlt), der Haendler und das Spiel bleiben sichtbar. Ein Tipp aufs Bild schliesst sie.
 // =====================================================================================
 const HAENDLER=(()=>{
  const EXTRA=600,LISTE=[...WARE.keys()].filter(i=>WARE[i].k!=='buch'),YS=K3D.YS;
@@ -63,16 +63,14 @@ const HAENDLER=(()=>{
  function tu(j){const s=mySlot(),p=me(),H=da();if(!H||!p)return;const A=H.A[s];if(!A)return;
   if(gast()){const c=j===3?neuPreis(s):A.a[j]!=null?preis(p,A.a[j]):1e9,ok=(S().geld[s]|0)>=c&&!(j<3&&A.b[j]);sfx(ok?'select':'block');sendHost({t:'skf',j})}else if(!kauf(s,j))sfx('block')}
  {const h0=onHostData;onHostData=function(slot,d){if(d&&d.t==='skf'){if(an())kauf(slot,d.j|0);return}h0(slot,d)}}
- // Wo was liegt: B5a drei Karten, B5b Leiste rechts
- function felder(){const B=BVAR.v('b5')==='b',F=[];
-  if(B){const w=188,x=W+OX-w-6,y0=30;for(let j=0;j<3;j++)F.push({j,r:[x,y0+18+j*52,w,48]});F.push({j:3,r:[x,y0+18+3*52+2,w-50,24]});F.push({j:9,r:[x+w-46,y0+18+3*52+2,46,24]});return{B,x,y0,w,F}}
-  const X=i=>W/2-202+i*136;for(let j=0;j<3;j++)F.push({j,r:[X(j),58,128,122]});F.push({j:3,r:[W/2-92,188,184,24]});F.push({j:9,r:[W/2+100,188,56,24]});return{B,F}}
+ // Wo was liegt: Leiste rechts (B5b)
+ function felder(){const F=[],w=188,x=W+OX-w-6,y0=30;for(let j=0;j<3;j++)F.push({j,r:[x,y0+18+j*52,w,48]});F.push({j:3,r:[x,y0+18+3*52+2,w-50,24]});F.push({j:9,r:[x+w-46,y0+18+3*52+2,46,24]});return{x,y0,w,F}}
  function stepUI(){if(!an()||scene!=='arena')return;const H=da();if(!H){UI.auf=0;return}const p=me();if(!p||p.gone)return;
   if(pressed.has('KeyT')){if(UI.auf)zu();else auf();return}
   if(!UI.auf){if(mouse.click&&typeof A3D!=='undefined'&&A3D.on&&!BAU.offen()&&!(typeof SHUD!=='undefined'&&SHUD.knopfDa&&SHUD.knopfDa())){const s=A3D.toScreen(H.x,H.y,K3D.hAt(H.x,H.y)+20);if(s&&s.s>0&&Math.hypot(mouse.x-s.x,(mouse.y-s.y)*.8)<Math.max(20,34*s.s)){mouse.click=false;auf()}}return}
   if(tick-UI.t0<6){mouse.click=false;return}
   const{F}=felder();let j=-1;['Digit1','Digit2','Digit3','Digit4'].forEach((k,n)=>{if(pressed.has(k))j=n});
-  if(mouse.click){j=-2;for(const f of F)if(inR(...f.r)){j=f.j;break}mouse.click=false;if(j===-2&&BVAR.v('b5')==='a')j=-1}   // B5b: Tipp aufs Bild schliesst
+  if(mouse.click){j=-2;for(const f of F)if(inR(...f.r)){j=f.j;break}mouse.click=false}   // Tipp aufs Bild schliesst
   if(mouse.moved)for(const f of F)if(inR(...f.r))UI.wahl=f.j;
   if(j===9||j===-2)zu();else if(j>=0)tu(j)}
  {const s0=stepArena;stepArena=function(){try{stepUI()}catch(e){console.error('HAENDLER UI',e)}s0()}}
@@ -81,26 +79,15 @@ const HAENDLER=(()=>{
 
  // ---------------------------------------------------------- ZEICHNEN
  const knopfF=(r,t,hv,aus,c)=>{const[x,y,w,h]=r;ctx.fillStyle=hv?'#f0d080':aus?'#4a4040':c||'#7ab0c0';HUDK.pfad(x-1.5,y-1.5,w+3,h+3,6);ctx.fill();ctx.fillStyle=hv?'#2a2110':'#121a22';HUDK.pfad(x,y,w,h,5);ctx.fill();ANZ.zeile(t,x+w/2,y+h/2-4,w-8,aus?'#8a7a70':'#ffffff')};
- function karte(j,r,p,A){const[x,y,w,h]=r,i=A.a[j];if(i==null)return;const D=WARE[i],c=preis(p,i),weg=A.b[j],ok=(S().geld[mySlot()]|0)>=c,n=hat(p,D.k),hv=UI.wahl===j&&!TOUCH.on;
-  if(!weg){ctx.save();ctx.globalAlpha=.2+.12*Math.sin(tick*.1+j);ctx.fillStyle=D.c;HUDK.pfad(x-4,y-4,w+8,h+8,9);ctx.fill();ctx.restore()}
-  ctx.fillStyle=hv?'#f0d080':weg?'#4a4436':D.c;HUDK.pfad(x-2,y-2,w+4,h+4,8);ctx.fill();ctx.fillStyle=hv?'#2a2110':'#17120a';HUDK.pfad(x,y,w,h,7);ctx.fill();
-  ctx.save();ctx.globalAlpha=weg?.3:1;circ(ctx,x+w/2,y+26,19,shade(D.c,-.65));HANDEL.ware(D.k,x+w/2,y+26,D.c);ANZ.zeile(D.n,x+w/2,y+50,w-10,'#ffffff');ANZ.zeilen(D.d,x+w/2,y+63,w-12,4,10,'#d8ccb0');ctx.restore();
-  ctx.fillStyle=weg?'#1e3a24':ok?'#4a3a10':'#3a1414';HUDK.pfad(x+6,y+h-21,w-12,16,5);ctx.fill();txt(weg?'GEKAUFT':(TOUCH.on?'':(j+1)+'  ')+c+'$',x+w/2,y+h-17,8,weg?'#7dff9a':ok?'#ffd040':'#ff8080','center',null);
-  if(n&&!weg)txt('HAST '+n+'x',x+w/2,y+4,6,'#7dff9a','center',null)}
  function zeile(j,r,p,A){const[x,y,w,h]=r,i=A.a[j];if(i==null)return;const D=WARE[i],c=preis(p,i),weg=A.b[j],ok=(S().geld[mySlot()]|0)>=c,n=hat(p,D.k),hv=UI.wahl===j&&!TOUCH.on;
   ctx.fillStyle=hv?'#f0d080':weg?'#4a4436':shade(D.c,-.2);HUDK.pfad(x-1.5,y-1.5,w+3,h+3,7);ctx.fill();ctx.fillStyle=hv?'#2a2110':'#17120a';HUDK.pfad(x,y,w,h,6);ctx.fill();
   ctx.save();ctx.globalAlpha=weg?.3:1;circ(ctx,x+22,y+h/2,16,shade(D.c,-.65));HANDEL.ware(D.k,x+22,y+h/2,D.c,.85);txt(D.n,x+44,y+5,7,'#ffffff','left',null);ANZ.zeilen(D.d,x+44+(w-100)/2,y+17,w-100,3,9,'#d8ccb0');ctx.restore();
   ctx.fillStyle=weg?'#1e3a24':ok?'#4a3a10':'#3a1414';HUDK.pfad(x+w-52,y+h/2-8,46,16,5);ctx.fill();txt(weg?'OK':(TOUCH.on?'':(j+1)+' ')+c+'$',x+w-29,y+h/2-4,7,weg?'#7dff9a':ok?'#ffd040':'#ff8080','center',null);
   if(n&&!weg)txt('HAST '+n+'x',x+w-29,y+h/2+10,5,'#7dff9a','center',null)}
- function zeichne(){if(!offen())return;const p=me(),H=da(),A=H.A[mySlot()];if(!A)return;const L=felder(),g=S().geld[mySlot()]|0,rest=Math.max(0,Math.ceil(S().pt/60)),u=Math.min(1,(tick-UI.t0)/8),nr=neuPreis(mySlot());ctx.save();ctx.globalAlpha=u;
-  if(L.B){const{x,y0,w}=L;ST.tafel(x-6,y0,w+12,230,{c:'#c8a050'});txt('DER HAENDLER',x+4,y0+5,9,'#f0d080','left',null);txt(g+'$',x+w-4,y0+6,8,'#ffd040','right',null);
-   for(let j=0;j<3;j++)zeile(j,L.F[j].r,p,A);knopfF(L.F[3].r,(TOUCH.on?'':'4 ')+'NEU '+nr+'$',UI.wahl===3&&!TOUCH.on,g<nr);knopfF(L.F[4].r,'ZU',UI.wahl===9&&!TOUCH.on,false,'#a08060');
-   txt('Noch '+rest+'s',x+w/2,y0+222,6,'#c8b890','center',null)}
-  else{ctx.fillStyle='rgba(10,8,4,.8)';ctx.fillRect(-OX,0,CW,H);txt('DER HAENDLER',W/2,25,13,'#f0d080','center');txt('Kommt nach jedem Boss. Noch '+rest+'s',W/2,43,7,'#c8b890','center');
-   circ(ctx,W/2+170,31,4.5,'#b08a1a');circ(ctx,W/2+170,31,3.4,'#ffd040');txt(String(g),W/2+179,27,8,'#ffd040');
-   for(let j=0;j<3;j++)karte(j,L.F[j].r,p,A);knopfF(L.F[3].r,(TOUCH.on?'':'4  ')+'ANDERE WARE '+nr+'$',UI.wahl===3&&!TOUCH.on,g<nr);knopfF(L.F[4].r,'ZU',UI.wahl===9&&!TOUCH.on,false,'#a08060');
-   txt(TOUCH.on?'Tippen zum Kaufen':'1 2 3 kaufen - 4 andere Ware - T zu',W/2,219,6,'#a89870','center')}
-  ctx.restore()}
+ function zeichne(){if(!offen())return;const p=me(),H=da(),A=H.A[mySlot()];if(!A)return;const L=felder(),{x,y0,w}=L,g=S().geld[mySlot()]|0,rest=Math.max(0,Math.ceil(S().pt/60)),u=Math.min(1,(tick-UI.t0)/8),nr=neuPreis(mySlot());ctx.save();ctx.globalAlpha=u;
+  ST.tafel(x-6,y0,w+12,230,{c:'#c8a050'});txt('DER HAENDLER',x+4,y0+5,9,'#f0d080','left',null);txt(g+'$',x+w-4,y0+6,8,'#ffd040','right',null);
+  for(let j=0;j<3;j++)zeile(j,L.F[j].r,p,A);knopfF(L.F[3].r,(TOUCH.on?'':'4 ')+'NEU '+nr+'$',UI.wahl===3&&!TOUCH.on,g<nr);knopfF(L.F[4].r,'ZU',UI.wahl===9&&!TOUCH.on,false,'#a08060');
+  txt('Noch '+rest+'s',x+w/2,y0+222,6,'#c8b890','center',null);ctx.restore()}
  // Hinweis ueber dem Haendler, solange das Fenster zu ist
  function schild(){const H=da();if(!H||offen()||typeof A3D==='undefined'||!A3D.on)return;const s=A3D.toScreen(H.x,H.y,K3D.hAt(H.x,H.y)+78);if(!s||!(s.s>0))return;const a=.75+.25*Math.sin(tick*.12);ctx.save();ctx.globalAlpha=a;
   HUDK.platte(s.x-34,s.y-9,68,14,{f:'#3a2a10',r:7,rand:'#ffd040'});txt(TOUCH.on?'HAENDLER':'T HAENDLER',s.x,s.y-6,6,'#ffe9a0','center',null);ctx.restore()}
