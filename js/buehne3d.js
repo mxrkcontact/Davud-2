@@ -120,7 +120,7 @@ const B3D=(()=>{
   handy=K3D.handy();   // Am Handy reicht im Menue die halbe Schattenkarte (1024), der Kampf regelt seine Karte danach selbst wieder (schatten in arena3d.js)
   if(c){if(handy&&s.castShadow){const m=s.shadow;if(m.mapSize.x!==1024||m.mapSize.y!==1024){m.mapSize.set(1024,1024);if(m.map){m.map.dispose();m.map=null}}}else if(A3D.schattenVoll)A3D.schattenVoll();c.left=-190;c.right=190;c.top=230;c.bottom=-130;c.near=10;c.far=900;c.updateProjectionMatrix()}an=true;frisch=true;kNeu=true;A.da=0}
  // Alles zurueck an den Kampf. Laeuft auch, wenn der Renderer inzwischen weg ist
- function aus(){if(!an)return;an=A.an=false;A.da=0;const n=A3D.leihe&&A3D.leihe(true),S=gS;HM.clear();FO.n=0;spotWeg();
+ function aus(){if(!an)return;an=A.an=false;A.da=0;const n=A3D.leihe&&A3D.leihe(true),S=gS;HM.clear();FO.n=0;spotWeg();szeneWeg();if(SZ0){try{SZ0.weg()}catch(e){}SZ0=null}
   try{H3D.release()}catch(e){}wegGrp();for(const o of versteckt)o.visible=true;versteckt=[];
   if(S&&alt&&L){S.background=alt.bg;if(S.fog&&alt.fog){S.fog.color.copy(alt.fog[0]);S.fog.near=alt.fog[1];S.fog.far=alt.fog[2]}const c=L.sun.shadow&&L.sun.shadow.camera;if(c&&alt.c){[c.left,c.right,c.top,c.bottom,c.near,c.far]=alt.c;c.updateProjectionMatrix()}L.R.renderLists.dispose()}
   if(L&&prA&&prA!==prS&&L.R.getPixelRatio()===prS)L.R.setPixelRatio(prA);prA=prS=0;
@@ -208,17 +208,29 @@ const B3D=(()=>{
  A.bild=(ci,art,x,gy,h,f=1,al=1)=>A.foto(ci,art)?A.roh(ci,art,x,gy,h,f,al):false;
  A.roh=(ci,art,x,gy,h,f=1,al=1)=>{const v=FO.M.get(art+ci),c=v&&v.c;if(!c)return false;const H0=h*1.32,B=H0*c.width/c.height;ctx.save();ctx.translate(x,gy);ctx.scale(f,1);ctx.globalAlpha*=al;ctx.drawImage(c,-B/2,-H0*.885,B,H0);ctx.restore();return true};
 
+ // ---------------------------------------------------------- LEBENDE SZENE statt des Thronsaals (Startbild SURVIVAL, menue_srv.js): o.szene mit bau, bild, nach, sicht, weg
+ // Der Thronsaal bleibt fertig gebaut und nur versteckt: beim Wechsel zu einem anderen Modus steht er im selben Bild wieder da. SZ = laeuft gerade, SZ0 = gebaut
+ let SZ=null,SZ0=null;const SX={L:null,cam:null,tausch,punkt:null,ci:0,dreh:0};
+ function szeneWeg(){if(!SZ)return;SZ.sicht(false);SZ=null;if(grp)grp.visible=true;if(cam)cam.fov=FOV;kNeu=true;A.da=1}
+ function szene(o,w,S){const Z=o.szene;SX.L=L;SX.cam=cam;SX.punkt=A.punkt;SX.ci=o.helden&&o.helden[0]?o.helden[0].ci:0;SX.dreh=o.dreh||0;if(SZ!==Z){SZ=SZ0=Z;A.da=0}grp.visible=false;
+  if(!Z.bau(SX)){A.da=0;return false}
+  if(ruhig()){Z.sicht(false);spotWeg();A3D.LOOK.beleuchte(w,L.q);const s=L.sun;s.position.set(130,260,190);s.target.position.set(0,10,-40);s.target.updateMatrixWorld();knips()}
+  Z.bild(SX);if(frisch){frisch=false;L.gl.style.display='block';cv.style.zIndex='1'}
+  A.an=true;A.da=Math.min(1,A.da+(A.daT===tick?0:.04));A.daT=tick;Z.nach(SX);return true}
+
  // ---------------------------------------------------------- EIN BILD
- // o: welt, helden [{..}], kam {d,hh,pitch,yaw,sx,sy,x,z}, schnell (Kamera springt), sieg (Schlussbild direkt nach einem 3D-Kampf), demo {id,s} = Vorschau aus vorschau.js, licht 0..1, spot (siehe LICHT AUF EINE FIGUR)
+ // o: welt, helden [{..}], kam {d,hh,pitch,yaw,sx,sy,x,z}, schnell (Kamera springt), sieg (Schlussbild direkt nach einem 3D-Kampf), demo {id,s} = Vorschau aus vorschau.js, licht 0..1, spot (siehe LICHT AUF EINE FIGUR), szene + dreh (siehe LEBENDE SZENE)
  A.zeige=o=>{if(!dreiD()||fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style)return false;
   try{if(A3D.state()===0){if(tick>20)A3D.preload();return false}const l=A3D.leihe(!!o.sieg);if(!l){if(an)aus();if(A3D.state()===2&&!A3D.on)A3D.vorab();return false}
    if(an&&(l.scene!==gS||l.q!==L.q)){aus()}L=l;T=l.T;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);
    letzte=bild;if(an)prMenue(L.R);
    // Am Handy hoechstens rund 60 neue 3D-Bilder je Sekunde: bei 60 Hz (Safari am iPhone) jedes Bild, bei 90 oder 120 Hz nur so viele, dass es 60 bleiben (spart Waerme).
    // Dazwischen bleibt das letzte 3D-Bild stehen, die 2D-Ebene darueber wird trotzdem jedes Bild gemalt
-   const neu=takt();if(an&&TOUCH.on&&A.da===1&&gw===clamp(o.welt|0,0,3)&&fertig&&!neu)return true;
+   const neu=takt();if(an&&TOUCH.on&&A.da===1&&gw===clamp(o.welt|0,0,3)&&fertig&&!neu&&(o.szene||null)===SZ){if(SZ)SZ.nach(SX);return true}
    if(!an){if(grp&&gS!==l.scene)wegGrp();rein();prMenue(L.R);if(grp)grp.visible=true}const w=clamp(o.welt|0,0,3),S=L.scene,R=L.R;
-   if(gw!==w){wegGrp();welt(w);A.da=0}if(!fertig){S.fog.near=600;return false}
+   if(SZ&&SZ!==o.szene)szeneWeg();
+   if(gw!==w&&!(o.szene&&grp)){wegGrp();welt(w);A.da=0}if(!fertig){S.fog.near=600;return false}
+   if(o.szene)try{return szene(o,w,S)}catch(e){console.error('Menueszene aus',e);o.szene.tot=true;szeneWeg();try{SZ0.weg()}catch(f){}SZ0=null}   // Fehler in der Szene: Thronsaal statt gar keiner Buehne
    // Kamera: weich zum Ziel
    const k=o.kam||{},Q=Object.assign({d:250,hh:34,pitch:.1,yaw:0,sx:240,sy:150,x:0,z:0},k),tF=tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1),e=kNeu||o.schnell?1:1-Math.pow(1-.2,clamp(tF-(K.tk??tF),0,5));K.tk=tF;kNeu=false;for(const i in Q)K[i]+=(Q[i]-K[i])*e;   // tF = Zeit wie bei den Figuren, mit Bruchteil: Kamera gleitet ohne Stufen
    const mx=TOUCH.on?Math.sin(tF*.006)*.5:clamp((mouse.x-240)/300,-1,1),ya=K.yaw+mx*.035+Math.sin(tF*.0045)*.02,pi=K.pitch+Math.sin(tF*.0062)*.006;K.mx=mx;
