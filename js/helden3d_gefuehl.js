@@ -125,7 +125,19 @@ const GEF=(()=>{
   const sv=S.g3s;if(sv>.01){const t=tk*.11;Z[O.n+1]+=Math.sin(t)*.32*sv;Z[O.n+2]+=Math.cos(t)*.32*sv;Z[O.c+2]+=Math.sin(t*.7)*.2*sv;Z[O.y+2]+=Math.sin(t*.7+1)*.08*sv;Z[O.c+1]+=.1*sv;Z[O.H+1]-=1.1*sv;Z[O.R+1]-=1.8*sv}
   return Z}
 
+ // ---------------------------------------------------------- 339 ZUSTAND AM KOERPER
+ // Ladungen (p.amo, im Schnappschuss als sl): alles Leuchtende (Waffe, Runen, Augen = gl ueber 1.5) hell bei 3, matt bei 0. Kein neuer Shader, nur uGl.
+ // Ultimate bereit (p.uc, im Schnappschuss als u): Leuchten pulst, Umhang flattert mehr (S.gWi), feiner Funkenring am Boden. Stark nur beim eigenen Helden
+ const G4={a:{lo:.7,hi:1.15,ult:0,wind:1,ring:0,fremd:0},b:{lo:.55,hi:1.3,ult:.55,wind:1.9,ring:1,fremd:.4},c:{lo:.4,hi:1.5,ult:.9,wind:2.6,ring:1,fremd:.8}};
+ function koerper(x){const{p,s,S,tk}=x,o=G4[v(4)]||G4.b;if(!s.uGl)return;const ei=eigen(p),f=ei?1:o.fremd;
+  const am=typeof p.amo==='number'?Math.max(0,Math.min(3,p.amo)):3,la=o.lo+(o.hi-o.lo)*am/3,lb=1+(la-1)*(ei?1:.6);
+  const ub=!p.down&&(p.uc|0)>=100&&o.ult>0;S.gU=(S.gU||0)+((ub?1:0)-(S.gU||0))*Math.min(1,.06*Math.max(1,x.dt||1));
+  const pu=S.gU*o.ult*f*(.55+.45*Math.sin(tk*.16));s.uGl.value=s.uGl.value*lb+pu;S.gWi=1+(o.wind-1)*S.gU*Math.max(.35,f);
+  // Funkenring: alle 5 Bilder ein Funke auf dem Kreis um die Fuesse, steigt auf und verglimmt (nur Bild, FX3 aus effekte3d.js)
+  if(o.ring&&S.gU>.5&&!x.lieg&&x.dt>0&&(ei||o.fremd>=.8)&&typeof FX3!=='undefined'&&FX3.W&&FX3.W.q>0&&tk%4===0){const W3=FX3.W,a=W3.rn(0,6.283),r=x.k*13,c=p.team===1?'#ff8a5a':'#ffd860';
+   W3.ball(x.R.x+Math.cos(a)*r,x.R.y+x.k*1.5,x.R.z+Math.sin(a)*r,W3.rn(2.6,3.6),c,{vx:-Math.sin(a)*.25,vz:Math.cos(a)*.25,vy:W3.rn(.35,.6),l:W3.rn(22,34)})}}
+
  // Alle Bewegungen einmal umhuellen (nach SCHLIFF in helden3d_neu5.js)
  {const BEW=W.BEW;for(const c in BEW){const b0=BEW[c];if(!b0||b0.gef)continue;const f=(art,p,S,w)=>{const Z=b0(art,p,S,w);return Z?oben(treffer(Z,art,p,S,w),art,p,S,w):Z};f.gef=1;BEW[c]=f}}
 
- return{v,setze,VAR,STD,GT,bau,mitte,gesicht,ausdruck,folge,zwang:a=>{ZW=a},zielen:(slot,a)=>{ZZ=slot==null?null:{slot,a}}}})();   // zwang, zielen: nur zum Ansehen (Bilder), im Spiel nie gesetzt
+ return{v,setze,VAR,STD,GT,bau,mitte,gesicht,ausdruck,folge,koerper,zwang:a=>{ZW=a},zielen:(slot,a)=>{ZZ=slot==null?null:{slot,a}}}})();   // zwang, zielen: nur zum Ansehen (Bilder), im Spiel nie gesetzt
