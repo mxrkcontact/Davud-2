@@ -98,21 +98,19 @@ const B3D=(()=>{
   gw=w;fertig=false;const G0=grp;L.scene.add(grp);puppe.visible=true;A3D.uebersetze(L.R,grp,cam,L.scene).then(()=>{if(grp===G0)fertig=true},()=>{if(grp===G0)fertig=true});puppe.visible=false}
  function wegGrp(){if(!grp)return;const M=new Set();grp.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)M.add(o.material)});const t=A3D.LOOK.tusche&&(()=>{try{return A3D.LOOK.tusche()}catch(e){return null}})();for(const m of M)if(m!==t)m.dispose();if(gS)gS.remove(grp);grp=null;gw=-1;U=puppe=null}
 
- // ---------------------------------------------------------- LICHT AUF EINE FIGUR (Ergebnis SURVIVAL): o.spot={x,z,h,art,k}, k 0..1 blendet ein.
- // Ein echtes Spotlicht, die Buehne darum gedimmt. a SPOT VON OBEN (eigener Schatten), b SCHRAEG MIT GEGENLICHT (eigener Schatten, Sonne von hinten),
- // c SPARSAM (kein eigener Schatten: die Sonne kommt steil aus derselben Richtung und wirft ihn). Ohne spot ist das Licht nicht in der Szene: die Menues rechnen nichts dafuer
- // p Ort des Lichts zur Figur (y fuer eine 50 hohe Figur), w Oeffnung, i Staerke, s eigener Schatten, hd/sd Grundlicht und Sonne dimmen, so Sonne an diesen Ort (zur Figur)
- const SPA={a:{p:[24,235,58],w:.15,i:7.5,s:1,hd:.62,sd:.7,c:'#ffe6b4'},b:{p:[-105,215,120],w:.14,i:8.5,s:1,hd:.66,sd:.5,c:'#ffdca0',so:[-60,175,-270]},
-  c:{p:[6,235,36],w:.16,i:5.5,s:0,hd:.6,sd:.2,c:'#ffd88c',so:[34,300,110]}};
- let SP=null,V3=null;
- function spot(o,S,ux,uz){if(!o||!(o.k>0)){spotWeg();return}const P=SPA[o.art]||SPA.a,k=Math.min(1,o.k),sch=L.q>0&&P.s>0,ms=handy?512:1024;
+ // ---------------------------------------------------------- LICHT AUF EINE FIGUR (Ergebnis SURVIVAL): o.spot={x,z,h,k}, k 0..1 blendet ein.
+ // L1a (gewaehlt am 21.12.2026): ein echtes Spotlicht fast senkrecht von oben mit eigenem Schatten (nur ab Grafik HOCH, am Handy halbe Schattenkarte), die Buehne darum gedimmt.
+ // Ohne spot ist das Licht nicht in der Szene: die Menues rechnen nichts dafuer
+ // p Ort des Lichts zur Figur (y fuer eine 50 hohe Figur), w Oeffnung, i Staerke, hd/sd Grundlicht und Sonne dimmen
+ const SPA={p:[24,235,58],w:.15,i:7.5,hd:.62,sd:.7,c:'#ffe6b4'};
+ let SP=null;
+ function spot(o,S,ux,uz){if(!o||!(o.k>0)){spotWeg();return}const P=SPA,k=Math.min(1,o.k),sch=L.q>0,ms=handy?512:1024;
   if(!SP){const l=new T.SpotLight(0xffffff,0,0,.3,.6,0);const s=l.shadow;s.bias=-.0016;s.normalBias=.9;s.camera.near=40;s.camera.far=520;SP={l}}
   const l=SP.l;if(l.castShadow!==sch)l.castShadow=sch;if(sch&&l.shadow.mapSize.x!==ms){l.shadow.mapSize.set(ms,ms);if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null}}
   if(l.parent!==S){S.add(l);S.add(l.target)}
   const x=ux+(o.x||0),z=uz+(o.z||0),h=o.h||50,f=h/50;l.color.set(P.c);l.angle=P.w;l.penumbra=.55;l.intensity=P.i*k;
   l.position.set(x+P.p[0]*f,P.p[1]*f,z+P.p[2]*f);l.target.position.set(x,h*.42,z);l.target.updateMatrixWorld();
-  const su=L.sun;SP.hm=L.hemi;SP.su=su;SP.h0=L.hemi.intensity;SP.s0=su.intensity;SP.dim=true;L.hemi.intensity*=1-P.hd*k;su.intensity*=1-P.sd*k;
-  if(P.so){su.position.lerp((V3||(V3=new T.Vector3())).set(x+P.so[0],P.so[1],z+P.so[2]),k);su.target.position.set(x,10,z);su.target.updateMatrixWorld()}}
+  const su=L.sun;SP.hm=L.hemi;SP.su=su;SP.h0=L.hemi.intensity;SP.s0=su.intensity;SP.dim=true;L.hemi.intensity*=1-P.hd*k;su.intensity*=1-P.sd*k}
  // Weg damit, und Grundlicht und Sonne wieder ungedimmt: der Kampf stellt sein Licht nur neu ein, wenn sich seine Stimmung aendert (arena3d.js)
  function spotWeg(){if(!SP)return;if(SP.l.parent){const p=SP.l.parent;p.remove(SP.l);p.remove(SP.l.target)}if(SP.dim){SP.dim=false;SP.hm.intensity=SP.h0;SP.su.intensity=SP.s0}}
 

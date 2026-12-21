@@ -30,8 +30,7 @@ const SERG=(()=>{
   POKALE.ende(W/2-118+OX*.15,211,350,true);knoepfe(V)}
  // ---------------------------------------------------------- S6b E1a (gewaehlt): alle Helden der Runde auf der 3D-Buehne, der beste (MVP) vorn, die anderen kleiner im Faecher dahinter.
  // Auf den MVP faellt echtes Licht (B3D spot, buehne3d.js), er bekommt einen goldenen Rand (Randlicht von GLANZ, hier gold) und die Krone, die anderen stehen im Dunkeln.
- // Rechts Welle in einer Medaille und die Zahlen. Licht L1a SPOT VON OBEN, L1b SCHRAEG MIT GEGENLICHT, L1c SPARSAM (ohne eigenen Schatten). Schalter ?l1=b, ?l1=c bis der Nutzer waehlt
- const L1=(()=>{try{const q=new URLSearchParams(location.search).get('l1');return q==='b'||q==='c'?q:'a'}catch(e){return'a'}})();
+ // Rechts Welle in einer Medaille und die Zahlen. Licht L1a (gewaehlt am 21.12.2026): Spot von oben mit eigenem Schatten, Lichtstrahl mit Staub in der Luft
  const KL=.62,GR=new Map(),MV=new Set(),RG=[1,.76,.28];let gew=false,rk=0;   // KL: Groesse der anderen (sonst .82 wie ueberall). GR: Figur -> Groesse, MV: der MVP; beide nur waehrend B3D.zeige dieses Bildes gesetzt
  function klein(){if(gew||typeof H3D==='undefined'||!H3D.hero)return;gew=true;const h0=H3D.hero;H3D.hero=function(p,x,y,z,a,al,tc,gr){return h0.call(this,p,x,y,z,a,al,tc,GR.size&&p&&GR.get(p.slot)||gr)}}
  // Goldener Rand: der Stoff der Helden hat das Randlicht von GLANZ (glanz_licht.js, gRc/gRs/gRw). Fuer den MVP hier gold und kraeftig, die anderen halb so stark
@@ -43,9 +42,9 @@ const SERG=(()=>{
   const xa=Math.min(...P.map(q=>q[0]))-14,xb=Math.max(...P.map(q=>q[0]))+14,Xl=-OX+6,Xr=W/2-54,f=Math.min(2.2,120/hm,(Xr-Xl)/(xb-xa)),X=Math.min((Xl+Xr)/2-(xa+xb)/2*f,W/2-122+OX*.15-52),dd=H/2/(.2309*f);   // X hoechstens so weit rechts, dass die Zeile unter dem MVP links vom Pokal-Kasten bleibt
   const kam={d:dd,hh:33,pitch:.06,sx:X,sy:gy-33*f,x:0};
   const hel=L.slice(0,n).map((p,i)=>{const[x,z]=P[i];return{id:'s'+p.slot,ci:p.ci,evo:p.evo&&p.evo.some(v=>v>=0)?p.evo:null,x,z,a:B3D.blick(p.ci)+(i?Math.atan(x/dd):.3),ring:i?arCol(p):GOLD,y:i?Math.max(0,1-(t-4-i*4)/12)**2*40:0}});
-  const k=ease(clamp((t-6)/18,0,1));rk=k*(L1==='b'?1:.9);
+  const k=ease(clamp((t-6)/18,0,1));rk=k*.9;
   klein();rand();GR.clear();MV.clear();for(let i=1;i<n;i++)GR.set('bs'+L[i].slot,KL);MV.add('bs'+b.slot);
-  let d;try{d=B3D.vor(clamp(V.world|0,0,3))&&B3D.zeige({sieg:true,welt:clamp(V.world|0,0,3),helden:hel,kam,spot:{x:0,z:8,h:hm,art:L1,k}})}finally{GR.clear();MV.clear()}
+  let d;try{d=B3D.vor(clamp(V.world|0,0,3))&&B3D.zeige({sieg:true,welt:clamp(V.world|0,0,3),helden:hel,kam,spot:{x:0,z:8,h:hm,k}})}finally{GR.clear();MV.clear()}
   return d?{X,f,P,n,hm,gy}:null}
  // Dunkles Tuch ueber der Buehne, um den MVP ein Loch: dort bleibt er so hell, wie ihn das Licht macht (vorher lag das Tuch gleichmaessig ueber allem)
  function tuch(k,hp,fp){const hb=Math.max(20,fp.y-hp.y),cx=fp.x,cy=(hp.y+fp.y*1.4)/2.4,a=B3D.da,g=ctx.createRadialGradient(cx,cy,hb*.38,cx,cy,hb*.95+34);
@@ -57,15 +56,10 @@ const SERG=(()=>{
   poly(ctx,[{x:S.x+nx*7,y:S.y+ny*7},{x:S.x-nx*7,y:S.y-ny*7},{x:fp.x-nx*w,y:ty-ny*w},{x:fp.x+nx*w,y:ty+ny*w}],g);
   g=ctx.createRadialGradient(fp.x,fp.y+2,2,fp.x,fp.y+2,w*1.2);g.addColorStop(0,`rgba(255,236,170,${.4*u})`);g.addColorStop(1,'rgba(255,220,140,0)');ctx.fillStyle=g;ctx.save();ctx.translate(fp.x,fp.y+2);ctx.scale(1,.28);ctx.beginPath();ctx.arc(0,0,w*1.2,0,7);ctx.restore();ctx.fill();
   for(let i=0;i<12;i++){const q=((tick*.35+i*53)%170)/170,s=Math.sin(i*2.3+tick*.013)*.8,x=S.x+dx*q+nx*w*q*s,y=S.y+dy*q+ny*w*q*s,r=i%3?.8:1.3;circ(ctx,x,y,r,`rgba(255,240,190,${.85*u*Math.sin(q*3.14)})`)}ctx.restore()}
- // L1c: warmer Schein um den MVP und ein Goldring am Boden, Funken steigen auf (kein Strahl)
- function schein(k,hp,fp){const hb=Math.max(20,fp.y-hp.y),u=k*B3D.da,cy=(hp.y+fp.y)/2;if(u<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';
-  let g=ctx.createRadialGradient(fp.x,cy,4,fp.x,cy,hb*.85);g.addColorStop(0,`rgba(255,214,120,${.2*u})`);g.addColorStop(.55,`rgba(255,190,80,${.08*u})`);g.addColorStop(1,'rgba(255,180,60,0)');ctx.fillStyle=g;ctx.fillRect(fp.x-hb,cy-hb,hb*2,hb*2);
-  const w=hb*.5+10;ctx.save();ctx.translate(fp.x,fp.y+2);ctx.scale(1,.28);ctx.lineWidth=3;ctx.strokeStyle=`rgba(255,208,90,${.5*u*(.8+.2*Math.sin(tick*.1))})`;ctx.beginPath();ctx.arc(0,0,w,0,7);ctx.stroke();ctx.restore();
-  for(let i=0;i<10;i++){const q=((tick*.5+i*41)%120)/120,x=fp.x+Math.sin(i*2.7)*w*(.9-q*.4),y=fp.y-q*hb*1.1;circ(ctx,x,y,i%3?.8:1.2,`rgba(255,236,170,${.9*u*Math.sin(q*3.14)})`)}ctx.restore()}
  function tafelB(V,E){const me=V.P[mySlot()],L=helden(V),b=L[0];if(!b)return tafelA(V,E);const t=tick-E.t;
   const B=buehne(V,E,L);if(!B)return tafelA(V,E);
   const hp=B3D.punkt(0,B.hm*.9,8),fp=B3D.punkt(0,0,8),k=ease(clamp((t-8)/14,0,1));tuch(k,hp,fp);ST.schleier('r',CW*.6,.8);ST.schleier('u',70,.7);
-  if(L1==='a')strahl(k,{x:fp.x+8,y:-6},hp,fp,.55);else if(L1==='b')strahl(k,{x:fp.x-150,y:-24},hp,fp,.6);else schein(k,hp,fp);
+  strahl(k,{x:fp.x+8,y:-6},hp,fp,.55);
   if(t>20)drawCrown(hp.x,hp.y-4+Math.sin(tick*.08)*1.5,1.25);
   // Name des MVP gross mit Zeile darunter. Die Namen der anderen stehen rechts in den Zahlen
   const ny=Math.max(B.gy,fp.y)+5,nx=Math.max(fp.x,-OX+56);ANZ.zeile(arName(b),nx,ny,100,'#fff2c0');
