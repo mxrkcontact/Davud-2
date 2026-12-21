@@ -3,22 +3,14 @@
 // Gerechnet wird nur beim Host. Gaeste bekommen: p.it (sit, survival_handel.js), p.wk (swk, hier), Ausloese-Effekte als Geschosse a_w... (stehen im Schnappschuss), Begleiter als Zeile in al.
 // p.wk = eine Zahl je Held: 1 Schutzgeist bereit, 2 Phoenixfeder bereit, 4 Blutkelch tobt, ab Bit 3 je 3 Bits Restwellen (Trank, Gold).
 // Waren mit Dauer (KAT.w) laufen am Ende der letzten Welle ab: p.itB[k] = diese Welle. Nachkaufen verlaengert.
-// Begleiter: Eintrag in Wv.al mit pet:1, kind hund oder drak, o = Platz des Besitzers. Monster greifen ihn an (SURV.ziel, SURV.treffer), besiegt kommt er nach 10 s wieder.
-// VARIANTEN bis zur Entscheidung: W1 bis W12 in der Reihenfolge von HAENDLER.LISTE, je a und b. Schalter ?w1=b (auch mehrere) oder Speicher davud_waren = {"w1":"b"}. Bei W8 waehlt die Variante das Tier (a Hund, b Drache).
+// Begleiter: Eintrag in Wv.al mit pet:1, kind hund, o = Platz des Besitzers. Monster greifen ihn an (SURV.ziel, SURV.treffer), besiegt kommt er nach 10 s wieder.
 // =====================================================================================
 const WAREN=(()=>{
- const YS=K3D.YS,KAT=HAENDLER.KAT,hat=HAENDLER.hat,FARBE={},NR={};
- for(const D of KAT)FARBE[D.k]=D.c;HAENDLER.LISTE.forEach((i,n)=>NR[KAT[i].k]='w'+(n+1));
+ const YS=K3D.YS,KAT=HAENDLER.KAT,hat=HAENDLER.hat;
  const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.srv&&!!Wv.arena,gast=()=>NET.role==='guest',S=()=>Wv.srv;
  const ab=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*YS),hz=o=>typeof o.z==='number'?o.z:K3D.hAt(o.x,o.y),kraft=()=>1+S().welle*.08;
- // ---------------------------------------------------------- VARIANTEN
- let VA=null;
- function varianten(){if(VA)return VA;VA={};try{Object.assign(VA,JSON.parse(store.get('davud_waren')||'{}'))}catch(e){}
-  try{if(typeof location!=='undefined')for(const[,k,b]of String(location.search||'').matchAll(/[?&](w\d+)=([ab])/g))VA[k]=b}catch(e){}return VA}
- const v=k=>varianten()[NR[k]]==='b'?'b':'a';
- const setz=(k,b)=>{varianten()[NR[k]||k]=b};                          // fuer Bilder und Tests
  // ---------------------------------------------------------- AUSLOESE-EFFEKTE: a_w-Geschosse stehen still, LA = Bilder. Hoechstens VIEL zugleich, sonst waechst das Paket
- const LA={wbrand:31,wfrost:24,wblitz:26,wgeist:26,wtrank:34,wgold:44,wlicht:34,wtrom:26,wfeder:60,wkelch:30,wstaub:22,wbiss:16,wfeuer:24},VIEL=18;
+ const LA={wbrand:31,wfrost:24,wblitz:26,wgeist:26,wtrank:34,wgold:44,wlicht:34,wtrom:26,wfeder:60,wkelch:30,wstaub:22,wbiss:16},VIEL=18;
  for(const t in LA){AA.UPD['a_'+t]=(q,o,k)=>{if(k>LA[t])q.dead=true};AA.BILD['a_'+t]={B:0,H:0}}
  function zeig(p,t,x,y,r,col,immer){let n=0;for(const q of Wv.proj)if(q.t.startsWith('a_w')&&LA[q.t.slice(2)])n++;if(n>=VIEL&&!immer)return;AA.stelle(p,t,r1(x),r1(y),Math.round(r),{col:col||0})}
  // ---------------------------------------------------------- TREFFER DER HELDEN: Schaden, Brand, Frost, Blitz, Geld
@@ -61,13 +53,12 @@ const WAREN=(()=>{
  {const s0=stepArena;stepArena=function(){s0();if(an()&&!gast())try{schritt()}catch(e){console.error('WAREN',e)}}}
 
  // ---------------------------------------------------------- BEGLEITER. t = Trefferbild, e = Ende des Angriffs, R = Reichweite, cd = Pause
- const TIER={hund:{n:'HUND',hp:320,dm:15,sp:1.75,R:15,cd:26,t:10,e:26},drak:{n:'DRACHE',hp:240,dm:10,sp:1.6,R:62,cd:48,t:14,e:40}},SICHT=150,LEINE=190,WIEDER=600;
+ const TIER={hund:{n:'HUND',hp:320,dm:15,sp:1.75,R:15,cd:26,t:10,e:26}},SICHT=150,LEINE=190,WIEDER=600;
  // H3.world rechnet jeden Eintrag allein (V.al = [a]): Monster und Begleiter darum vorher merken, SURV.alle() waere waehrend des Schritts leer
  let FELD=[];const lebend=()=>FELD.filter(m=>m.mon&&m.act!=='die'&&m.hp>0);
  {const w0=H3.world;H3.world=function(){FELD=an()?Wv.al.slice():[];try{return w0.apply(this,arguments)}finally{FELD=[]}}}
- const artT=()=>v('tier')==='b'?'drak':'hund';
  function tierRuf(p){const V=Wv,n=hat(p,'tier');if(!n||V.al.some(a=>a.pet&&a.o===p.slot)||p.tiT>0&&--p.tiT>0||p.down)return;
-  const kind=artT(),K=TIER[kind],x=p.x+p.f*4,y=p.y+26,ok=SURV.frei(x,y),hp=Math.round(K.hp*n*(1+S().welle*.1));
+  const kind='hund',K=TIER[kind],x=p.x+p.f*4,y=p.y+26,ok=SURV.frei(x,y),hp=Math.round(K.hp*n*(1+S().welle*.1));
   V.al.push({id:++V.mid,kind,o:p.slot,pet:1,knecht:1,t:'knecht',team:p.team,x:ok?x:p.x,y:ok?y:p.y,z:hz(p),f:p.f,vx:0,vy:0,act:'rise',at:0,cd:20,hp,maxhp:hp,sp:K.sp,r:8,life:1e9,flash:0});
   ev({k:'puff',x:r1(x),y:r1(y-8),c:'#ffe0b0',n:14});ev({k:'sfx',s:'summon'})}
  const wird=(a,act)=>{if(a.act!==act){a.act=act;a.at=0}};
@@ -85,20 +76,18 @@ const WAREN=(()=>{
   // Platz neben dem Helden (nie zwischen Kamera und Held, die Kamera schaut laengs): die Seite, auf der das Tier schon ist, sonst die freie
   let sy=a.y<o.y?-1:1;const x=o.x+o.f*4;if(!SURV.frei(x,o.y+sy*27))sy=-sy;const y=o.y+sy*27,d=Math.hypot(x-a.x,(y-a.y)*YS);if(d>(a.act==='walk'?8:26))lauf(x,y,d>90?K.sp*1.5:K.sp);else wird(a,'idle')}
  function beisst(a,o,m,K,n){const src={x:a.x,y:a.y,z:a.z,o:a.o,st:{},t:'bau',bau:1},dm=K.dm*n*kraft(),los=(q,x)=>hitArena(src,q,dm,Object.assign({chain:true,sx:a.x,sy:a.y},x));
-  if(a.kind==='hund'){if(!m||ab(a,m)>K.R+(m.r||9)+10)return;los(m,{kb:1.5});zeig(o,'wbiss',m.x,m.y,8,Math.round(Math.atan2((m.y-a.y)*YS,m.x-a.x)*100)/100);ev({k:'sfx',s:'hit'});return}
-  const w=m?Math.atan2((m.y-a.y)*YS,m.x-a.x):a.f>0?0:Math.PI;zeig(o,'wfeuer',a.x,a.y,K.R+8,Math.round(w*100)/100,true);ev({k:'sfx',s:'magic'});
-  for(const q of lebend()){const d=ab(a,q),u=Math.atan2((q.y-a.y)*YS,q.x-a.x)-w;if(d<K.R+16+(q.r||9)&&Math.abs(Math.atan2(Math.sin(u),Math.cos(u)))<.5&&Math.abs(hz(q)-a.z)<=18){los(q,{kb:.6});if(q.hp>0&&!(q.brT>0)){q.brT=90;q.brS=a.o;q.brN=1}}}}
+  if(!m||ab(a,m)>K.R+(m.r||9)+10)return;los(m,{kb:1.5});zeig(o,'wbiss',m.x,m.y,8,Math.round(Math.atan2((m.y-a.y)*YS,m.x-a.x)*100)/100);ev({k:'sfx',s:'hit'})}
  {const u0=updAllies;updAllies=function(...r){const V=Wv;if(V&&V.srv&&V.al.length===1&&V.al[0].pet){const a=V.al[0];tier(a);if(a.raus)V.al=[];return}return u0(...r)}}
  // Monster sehen den Begleiter als Ziel, wenn er deutlich naeher ist als Held, Bau oder Truppe (survival_bau.js setzt SURV.ziel beim ersten Rundenstart, danach haengt sich das hier davor)
  const da=a=>a.pet&&!a.down&&a.act!=='die'&&a.act!=='rise'&&a.hp>0;
  function haken(){if(SURV._pet||typeof BAU!=='undefined'&&!SURV._bau)return;SURV._pet=1;const z0=SURV.ziel||SURV.naechster,t0=SURV.treffer;
   SURV.ziel=m=>{let b=z0(m);const L=(FELD.length?FELD:Wv.al).filter(da);if(!L.length)return b;let bd=b?ab(m,b):1e9;for(const a of L){const d=ab(m,a)+30+(Math.abs(hz(a)-hz(m))>16?60:0);if(d<bd){bd=d;b=a}}return b};
   SURV.treffer=(m,p,dmg,o)=>{if(!p||!p.pet)return t0(m,p,dmg,o);if(Wv.phase!=='fight'||!(dmg>0)||!da(p))return 0;p.hp-=dmg;p.flash=5;if(p.hp<=0){p.hp=0;p.act='die';p.at=0;p.down=true;ev({k:'puff',x:r1(p.x),y:r1(p.y-10),c:'#ffe0b0',n:16});ev({k:'num',x:r1(p.x),y:r1(p.y-40),v:'KOMMT GLEICH WIEDER',c:'#ffd8a0'})}return dmg}}
- {const s0=startArena;startArena=function(cfg){const r=s0(cfg);VA=null;if(an()){haken();Wv.waW=0}return r}}
+ {const s0=startArena;startArena=function(cfg){const r=s0(cfg);if(an()){haken();Wv.waW=0}return r}}
  {const d0=drawAlly;drawAlly=function(a){if(a&&TIER[a.kind])return;return d0(a)}}   // keine 2D-Figur: Survival gibt es nur in 3D
 
  // ---------------------------------------------------------- ONLINE: swk = je Platz p.wk, nur wenn einer Waren hat. Begleiter kommen als normale Zeile in al, hier bekommen sie ihre Schalter zurueck
  {const a0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&an()&&Wv.P.some(p=>p&&p.wk))o.swk=Wv.P.map(p=>p&&p.wk|0);return a0(o)}}
  {const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);const V=Wv;if(!V||!V.arena||!V.srv)return;V.P.forEach((p,s)=>{if(p)p.wk=d.swk&&d.swk[s]|0});for(const a of V.al)if(TIER[a.kind]&&!a.mon){a.pet=1;a.knecht=1}}}
 
- return{v,setz,NR,FARBE,LA,TIER,schritt,rest:(p,k)=>(p.wk|0)>>(k==='trank'?3:6)&7,bereit:p=>!!(p.wk&1),feder:p=>!!(p.wk&2),wut:p=>!!(p.wk&4)}})();
+ return{LA,TIER,schritt,rest:(p,k)=>(p.wk|0)>>(k==='trank'?3:6)&7,bereit:p=>!!(p.wk&1),feder:p=>!!(p.wk&2),wut:p=>!!(p.wk&4)}})();
