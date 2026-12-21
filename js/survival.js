@@ -44,7 +44,7 @@ const SURV=(()=>{
  function spawn(art,t,el){const V=Wv,S=V.srv;if(!S)return null;t=t|0;if(alle().length>=MAX()){S.warte.push([art,t,el?1:0]);return null}
   const K=W_(art),q=tor(t),F=SWEL.faktor(S.welle,!!K.boss),E=el?1:0,hp=Math.max(1,Math.round(K.hp*F.hp*(E?2.5:1))),fig=K.fig||art;
   const m={id:5000+(++nid%4000),t:K.boss?'monb':K.schwer?'mons':'mon',art,kind:fig,o:-1,team:-1,mon:true,x:q.x+(Math.random()-.5)*10,y:q.y+(Math.random()-.5)*8,vx:0,vy:0,f:q.dx<0?-1:1,
-   hp,maxhp:hp,dm:K.dm*F.dm*(E&&!(mon()&&mon().W[art])?1.35:1),   /* Elite-Schaden: Platzhalter hier, MONSTER-Arten in MON.step (MON.ELD) */sp:K.sp*F.sp,r:K.r||9,act:'rise',at:0,cd:30+Math.random()*30|0,flash:0,frz:0,stun:0,slow:0,el:E,boss:!!K.boss,tor:t,ziel:null,weg:null,life:1e9,knecht:true,kvx:0,kvy:0};
+   hp,maxhp:hp,dm:K.dm*F.dm*(E?1.35:1),   /* Elite-Schaden nur hier, fuer alle Arten (MON rechnet im Survival keinen, ELD nur ohne survival.js) */sp:K.sp*F.sp,r:K.r||9,act:'rise',at:0,cd:30+Math.random()*30|0,flash:0,frz:0,stun:0,slow:0,el:E,boss:!!K.boss,tor:t,ziel:null,weg:null,life:1e9,knecht:true,kvx:0,kvy:0};
   m.z=K3D.hAt(m.x,m.y);V.al.push(m);S.n++;
   if(m.boss){S.boss=m;if(typeof BOSSE!=='undefined'&&BOSSE.auftritt)try{BOSSE.auftritt(m)}catch(e){console.error('BOSSE.auftritt',e)}}
   ev({k:'puff',x:r1(m.x),y:r1(m.y-8),c:m.boss?'#ff5040':'#7a6a9a',n:m.boss?30:10});return m}
