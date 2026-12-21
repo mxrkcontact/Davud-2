@@ -33,7 +33,7 @@ const MON=(()=>{
   if(ok)boden(m);if(ok&&!m.rush)blick(m,gx,gy);m.blk=ok?0:(m.blk|0)+1;return ok}
  const zuf=(m,x,y)=>{if(geht(x,y,m.z||0)){m.x=x;m.y=y;boden(m)}};
  // Ziel: naechster lebender Held, alle 30 Schritte neu (Zufallsversatz je Monster), sofort neu wenn das Ziel faellt
- function ziel(m){const t=m.ziel;if(!t||t.down||t.gone||(m.zt=(m.zt|0)-1)<=0){m.ziel=SURV.naechster(m);m.zt=30+(m.id%7)*3}return m.ziel}
+ function ziel(m){const t=m.ziel;if(!t||t.down||t.gone||(m.zt=(m.zt|0)-1)<=0){m.ziel=SURV.ziel?SURV.ziel(m):SURV.naechster(m);m.zt=30+(m.id%7)*3}return m.ziel}   // BAUTEN: SURV.ziel (survival_bau.js) waehlt auch Bauten und Truppen, wenn sie naeher sind
  // Zustaende der Helden-Attacken: frz eingefroren, stun betaeubt, slow gebremst. Gibt true, wenn das Monster in diesem Schritt nichts tun darf
  // Zeiten zaehlt survival.js (SURV.schritt) schon herunter, dann hier nicht noch einmal
  const fremd=()=>!!SURV.schritt;
