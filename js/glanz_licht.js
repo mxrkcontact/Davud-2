@@ -1,0 +1,52 @@
+// Fallen Thrones - GLANZ, Teil Licht: RANDLICHT an den Helden (348, Z2) und LEUCHTPUNKTE an wichtigen Dingen (352, Z4). Nur Bild. Schalter und Stufen in glanz.js
+// =====================================================================================
+// RANDLICHT: ein schmaler heller Rand im Toon-Stoff der Helden (dort, wo die Flaeche von der Kamera wegkippt). Eigener Held weiss, eigenes Team blau, Gegner rot,
+// auf der Sonnenseite etwas waermer. Der Stoff entsteht in helden3d_neu.js (stoff); hier wird er nur beim ersten Anlegen ergaenzt, die Zahlen kommen je Bild als Uniform.
+//  Z2a schmal und leicht, Z2b mittel (Standard), Z2c kraeftig und ersetzt am Handy den farbigen Saum der anderen Helden (spart je Held einen Zeichendurchgang)
+// LEUCHTPUNKTE: weiche, leicht pulsierende Lichtscheiben, alle in EINEM Zeichenaufruf (Instanzen): Kronen, Kraftkisten (Showdown), Eskarons Thron, Laternen im Laternenhain,
+//  eigenes Ultimate bereit. Liest nur, was im Spiel ohnehin da ist (auch beim Gast). Z4a dezent, Z4b kraeftig, Z4c nur Kronen und Ultimate
+const GLZL=(()=>{
+ // ---------------------------------------------------------- RANDLICHT
+ const RB={a:[.62,.7,.42],b:[.56,.66,.62],c:[.5,.62,.85]};   // Anfang, Ende des Rands (1 - Blick auf die Flaeche), Staerke
+ const FA={ich:[1,1,1],team:[.35,.68,1],feind:[1,.3,.26]},CODE=`
+      {vec3 gV=normalize(vViewPosition);float gF=1.-max(dot(normal,gV),0.),gS=0.;
+      #if NUM_DIR_LIGHTS > 0
+       gS=max(dot(normal,directionalLights[0].direction),0.);
+      #endif
+       outgoingLight+=mix(gRc,gRc*vec3(1.12,1.,.78)+vec3(.1,.07,0.),gS*.7)*smoothstep(gRw.x,gRw.y,gF)*gRs*(.55+.45*gS);}
+      #include <opaque_fragment>`;
+ function ergaenze(s){if(!s.neuM||s.glM===s.neuM)return;s.glM=s.neuM;if(!s.gRc){s.gRc={value:[1,1,1]};s.gRs={value:0};s.gRw={value:[.56,.66]}}
+  for(const m of s.neuM){const f=m.onBeforeCompile,k=m.customProgramCacheKey;m.onBeforeCompile=function(q){f.call(this,q);q.uniforms.gRc=s.gRc;q.uniforms.gRs=s.gRs;q.uniforms.gRw=s.gRw;
+    const i=q.fragmentShader.lastIndexOf('#include <opaque_fragment>');if(i<0)return;q.fragmentShader='uniform vec3 gRc;uniform float gRs;uniform vec2 gRw;\n'+q.fragmentShader.slice(0,i)+CODE+q.fragmentShader.slice(i+26)};
+   m.customProgramCacheKey=()=>k.call(m)+'r';m.needsUpdate=true}}
+ function farbe(p){const V=Wv,me=V&&V.P?V.P[mySlot()]:null;if(!p||!me)return null;return p===me?FA.ich:p.team===me.team?FA.team:FA.feind}
+ if(typeof H3D!=='undefined'&&H3D.NEU)for(const ci of Object.keys(H3D.NEU)){const N=H3D.NEU[ci],st=N.stoff;if(st.glanz)continue;
+  const neu=function(s,o,q){const m=st.apply(this,arguments);ergaenze(s);if(s.gRs){const c=GLZ.an(2)&&o&&o.h?farbe(o.h):null;if(!c)s.gRs.value=0;else{const r=RB[GLZ.v(2)]||RB.b;s.gRc.value=c;s.gRw.value=[r[0],r[1]];s.gRs.value=r[2]*(o.al<1?o.al:1)}}return m};
+  neu.glanz=true;N.stoff=neu}
+ // Z2c: am Handy ersetzt das Randlicht den Saum um fremde Helden (eigener Held behaelt seinen weissen Rand)
+ {const r0=KLAR3.rand;KLAR3.rand=function(p){const r=r0(p);if(r&&GLZ.v(2)==='c'&&GLZ.an(2)&&K3D.handy()&&Wv&&p!==Wv.P[mySlot()]&&!GLZ.weiss(p))return null;return r}}
+ // ---------------------------------------------------------- LEUCHTPUNKTE
+ const NMAX=64;let I=null,mat=null,geo=null,iV=null;
+ const VS=`attribute vec4 gF;varying vec4 vF;varying vec2 vU;uniform float uT;uniform float uP;
+  void main(){vF=gF;vU=position.xy*2.;vec4 c=modelViewMatrix*vec4(instanceMatrix[3].xyz,1.);float s=instanceMatrix[0][0]*(1.+uP*.16*sin(uT*.09+gF.a*6.28));c.xy+=position.xy*s;gl_Position=projectionMatrix*c;}`;
+ const FS=`varying vec4 vF;varying vec2 vU;uniform float uA;void main(){float d=dot(vU,vU);if(d>1.)discard;float k=(1.-d);k=k*k*(.55+.45*k);gl_FragColor=vec4(vF.rgb*k*uA,1.);}`;
+ function stoff(T){return new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,uniforms:{uT:{value:0},uA:{value:.8},uP:{value:1}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false})}
+ GLZ.ph.push(T=>{const g=new T.PlaneGeometry(1,1);g.setAttribute('gF',new T.InstancedBufferAttribute(new Float32Array(4),4));return[new T.InstancedMesh(g,stoff(T),1)]});   // Stellvertreter mit Instanzen, sonst passt der Shader nicht
+ function bau(T,g){geo=new T.PlaneGeometry(1,1);geo.deleteAttribute('normal');geo.deleteAttribute('uv');
+  const F=new T.InstancedBufferAttribute(new Float32Array(NMAX*4),4);F.setUsage(T.DynamicDrawUsage);geo.setAttribute('gF',F);mat=stoff(T);
+  I=new T.InstancedMesh(geo,mat,NMAX);I.instanceMatrix.setUsage(T.DynamicDrawUsage);I.frustumCulled=false;I.renderOrder=6;I.count=0;g.add(I);g.userData.mats.push(mat)}
+ GLZ.wh.push((g,V,q,wd)=>{const{T}=A3D.teile();I=null;iV=V;bau(T,g)});
+ const col=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+ const KR=col('#ffd860'),KI=col('#7dffa0'),TH=col('#ffc040'),LA=col('#ffb848');
+ function setze(n,x,h,y,s,c,ph){if(n>=NMAX)return n;const M=I.instanceMatrix.array,F=geo.attributes.gF.array,YS=K3D.YS,o=n*16;M[o]=s;M[o+12]=x;M[o+13]=h;M[o+14]=y*YS;M[o+15]=1;F[n*4]=c[0];F[n*4+1]=c[1];F[n*4+2]=c[2];F[n*4+3]=ph;return n+1}
+ function lebe(V,q,me){if(!I)return;if(V!==iV||!GLZ.an(4)){I.visible=false;return}I.visible=true;const art=GLZ.v(4),k=art==='b'?1.45:1,hA=(x,y)=>K3D.hAt(x,y),cx=me?me.x:K3D.M.w/2,cy=me?me.y:K3D.M.h/2,nah=(x,y)=>Math.abs(x-cx)<520&&Math.abs(y-cy)<420;let n=0;
+  for(const c of V.kl||[])if(nah(c.x,c.y))n=setze(n,c.x,hA(c.x,c.y)+9,c.y,20*k,KR,c.id*.37%1);
+  if(art!=='c'){
+   if(V.am==='ffa')for(const c of V.cr||[])if(c.hp>0&&nah(c.x,c.y))n=setze(n,c.x,hA(c.x,c.y)+27,c.y,30*k,KI,(c.x*.013+c.y*.007)%1);
+   for(const p of V.proj||[])if(p.t==='a_thron'&&!p.dead&&nah(p.x,p.y))n=setze(n,p.x,hA(p.x,p.y)+40,p.y,46*k,TH,.3);
+   if(V.lat&&V.lb)for(const l of V.lat)if(V.lb.la&&V.lb.la[l.i]&&nah(l.x,l.y))n=setze(n,l.x,hA(l.x,l.y)+39.5,l.y,34*k,LA,l.i*.29%1)}
+  if(me&&!me.down&&!me.gone&&(me.uc|0)>=100&&V.phase==='fight'){const c=A3D.teile().cam.position,YS=K3D.YS,dx=me.x-c.x,dz=me.y*YS-c.z,l=Math.hypot(dx,dz)||1;   // hinter dem Helden (von der Kamera aus), sonst verdeckt ihn die Figur
+   n=setze(n,me.x+dx/l*14,(typeof me.z==='number'?me.z:hA(me.x,me.y))+18,me.y+dz/l*14/YS,62*k,col(GLZ.HF[me.ci]||'#ffffff'),0)}
+  I.count=n;if(n){I.instanceMatrix.needsUpdate=true;geo.attributes.gF.needsUpdate=true}mat.uniforms.uT.value=GLZ.U.t;mat.uniforms.uA.value=art==='b'?.95:.62;mat.uniforms.uP.value=1}
+ GLZ.hooks.push((V,q,me)=>GLZ.zeit(4,()=>lebe(V,q,me)));
+ return{lebe}})();
