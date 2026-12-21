@@ -59,15 +59,15 @@ const TORE=(()=>{
    K.box(R,x0-15,x1+15,HO+10,HW+22,-DK-6,5,K.mul(M0,1.06),M0,MD);K.box(R,x0-16,x1+16,HW+20,HW+23,-DK-7,6,TR,TR);for(let x=x0-12;x<=x1+12;x+=12)K.box(R,x-3.5,x+3.5,HW+23,HW+30,-DK-5,4,M0,M0,MD);
    // Schaedel ueber dem Bogen
    K.prism(R,0,5,HO+13,HO+20,4,3.4,6,K.colL(f.kn),K.colL(f.kn));K.box(R,-2.6,-.8,HO+15,HO+17,8.2,8.8,K.colL('#100c08'));K.box(R,.8,2.6,HO+15,HO+17,8.2,8.8,K.colL('#100c08'))}
-  else if(n==='HOEHLE'){const rk=[K.colL('#3a4248'),K.colL('#2a3036'),K.colL('#4a5258')];for(let i=0;i<17;i++){const t=i/16,a=Math.PI*(1-t),r=w/2+5+K.hs(i,3)*5,x=Math.cos(a)*r,y=Math.max(0,Math.sin(a)*(HO+4)-4),s=6+K.hs(i,4)*8;
-    K.prism(R,x,1+K.hs(i,5)*3,y-4,y+s*1.4,s,s*.55,5+(i%3),rk[i%3],K.mul(rk[(i+1)%3],1.2),K.hs(i,6)*3,K.mul(rk[i%3],1.3))}
+  else if(n==='HOEHLE'){const rk=[K.colL('#6a7a84'),K.colL('#55646e'),K.colL('#7e8c94')],mo=K.colL('#3c7a52');for(let i=0;i<17;i++){const t=i/16,a=Math.PI*(1-t),r=w/2+5+K.hs(i,3)*5,x=Math.cos(a)*r,y=Math.max(0,Math.sin(a)*(HO+4)-4),s=6+K.hs(i,4)*8;
+    K.prism(R,x,1+K.hs(i,5)*3,y-4,y+s*1.4,s,s*.55,5+(i%3),rk[i%3],K.mul(rk[(i+1)%3],1.2),K.hs(i,6)*3,K.hs(i,7)<.5?mo:K.mul(rk[i%3],1.3))}
    for(let i=0;i<7;i++){const x=(K.hs(i,9)-.5)*(w+30),y=HO-2+K.hs(i,10)*12;K.prism(R,x,3,y-10-K.hs(i,11)*10,y,0,2.4,5,rk[1],rk[2])}
-   if(q)for(let i=0;i<6;i++){const s=i<3?-1:1,x=s*(w/2+6+K.hs(i,12)*8),y=4+K.hs(i,13)*30;K.prism(L,x,6,y,y+3,2.2,.4,6,K.colL(f.ho),[1,1,1],i)}}
+   for(let i=0;i<(q?8:4);i++){const s=i%2?-1:1,x=s*(w/2+4+K.hs(i,12)*8),y=2+K.hs(i,13)*34;K.prism(L,x,7,y,y+2,2.6,1.4,6,K.colL(f.ho),K.colL(f.ho));K.prism(L,x,7,y+2,y+3.6,1.4,0,6,[1,1,1],K.colL(f.ho))}}
   else{// RISS: zersplitterte Mauer, gluehende Spalten
    const sp=K.colL('#262a2e'),sp2=K.colL('#3c4246');for(const s of[-1,1])for(let i=0;i<6;i++){const x=s*(w/2+1+K.hs(i,s+7)*4),y=i*8,h=10+K.hs(i,s+9)*10;K.prism(R,x,-2+K.hs(i,s+11)*4,y,y+h,3+K.hs(i,s+13)*3,.6,4,sp,sp2,K.hs(i,s+15)*3)}
    for(let x=x0;x<x1;x+=7){const h=4+K.hs(x|0,17)*12;K.prism(R,x+3.5,1,HO-h,HO+2,0,3.6,4,sp,sp2)}K.box(R,x0-4,x1+4,HO,HO+6,-DK,3,sp2,sp,sp);
    for(let i=0;i<8;i++){const s=i%2?1:-1,x=s*(w/2+2),z=4,P=[[x,4+i*5]];for(let j=0;j<4;j++){const p=P[P.length-1];P.push([p[0]+s*(4+K.hs(i,j)*6),p[1]+(K.hs(i,j+7)-.4)*9])}
-    for(let j=0;j<P.length-1;j++){const[a,b]=P[j],[c,d]=P[j+1];K.quad(L,[a,b-.7,z],[c,d-.7,z],[c,d+.7,z],[a,b+.7,z],K.colL(f.ri))}}
+    for(let j=0;j<P.length-1;j++){const[a,b]=P[j],[c,d]=P[j+1],C=K.colL(f.ri);K.quad(L,[a,b-.9,z],[c,d-.9,z],[c,d+.9,z],[a,b+.9,z],C);K.quad(L,[c,d-.9,z],[a,b-.9,z],[a,b+.9,z],[c,d+.9,z],C)}}
    for(let i=0;i<5;i++)K.prism(R,(K.hs(i,21)-.5)*(w+20),6+K.hs(i,22)*8,0,3+K.hs(i,23)*3,3+K.hs(i,24)*3,1,5,sp,sp2,i)}
   return[R,L]}
  // Haendler-Nische (lokal): Alkoven, Theke, Laternen, Vordach
@@ -77,10 +77,10 @@ const TORE=(()=>{
   K.box(R,x0+4,x1-4,0,14,-ND,-ND+10,ho,ho,hd);K.box(R,x0+3,x1-3,14,16,-ND-1,-ND+11,K.mul(ho,1.25),ho);
   for(const s of[-1,1]){K.box(R,s*(w/2-10)-5,s*(w/2-10)+5,16,22,-ND+1,-ND+7,K.colL('#8a6a3c'),K.colL('#5c4426'));K.prism(R,s*(w/2-16),-ND+5,16,19,3,3,8,K.colL('#c8a040'),K.colL('#ffe080'))}
   // Vordach aus Stoff, gestreift
-  const c1=K.colL('#8a2a3e'),c2=K.colL('#d8c8a0'),n=8;for(let i=0;i<n;i++){const a=x0-6+(w+12)*i/n,b=x0-6+(w+12)*(i+1)/n,c=i%2?c1:c2;K.quad(R,[a,H1+4,-2],[b,H1+4,-2],[b,H1-6,18],[a,H1-6,18],c);K.quad(R,[a,H1-6,18],[b,H1-6,18],[b,H1-11,18],[a,H1-11,18],K.mul(c,.8))}
+  const c1=K.colL('#8a2a3e'),c2=K.colL('#d8c8a0'),n=8;for(let i=0;i<n;i++){const a=x0-6+(w+12)*i/n,b=x0-6+(w+12)*(i+1)/n,c=i%2?c1:c2;K.quad(R,[b,H1+4,-2],[a,H1+4,-2],[a,H1-6,18],[b,H1-6,18],c);K.quad(R,[b,H1-6,18],[a,H1-6,18],[a,H1-11,18],[b,H1-11,18],K.mul(c,.8))}
   // Zeichen: Muenze
   K.prism(R,0,4,H1+15,H1+15.6,8,8,12,K.TR,K.TR);K.prism(R,0,4.6,H1+16,H1+16.6,5,5,10,K.colL('#ffe9a0'),K.colL('#ffe9a0'));
-  for(const s of[-1,1]){const x=s*(w/2+4);K.prism(L,x,6,H1-14,H1-6,3,3,6,K.colL(f.la),[1,1,1]);kette(K,R,[x,H1+6,6],[x,H1-6,6],0);halo(K,x,H1-10,6,8,f.la,.5,-1,1)}
+  for(const s of[-1,1]){const x=s*(w/2+4);K.prism(L,x,6,H1-14,H1-6,3,3,6,K.colL(f.la),[1,1,1]);kette(K,R,[x,H1+6,6],[x,H1-6,6],0);halo(K,x,H1-10,6,11,f.la,.75,-1,1)}
   return[R,L]}
  // ---------------------------------------------------------- AUFBAU (feste Netze B beleuchtet, G leuchtend, D durchsichtig)
  function boden(K,B,G,D){LU=[];RA=[];ZT=[];if(!an())return;const M=K3D.M,f=F(),q=K.q,WX=M.w,WZ=M.h*K3D.YS,M0=K.mul(K.WC,.78),MD=K.mul(K.WD,.85),MH=K.mul(K.WC,.95),TR=K.TR,al=K.colL(f.al),hs=K.hs;
@@ -106,7 +106,7 @@ const TORE=(()=>{
     if(o.n==='GITTER')for(const k of[-1,1]){const x=p[0]+c*k*(w/2+5)+sn*4,z=p[2]-sn*k*(w/2+5)+c*4;fackel(K,B,G,x,30,z,ry,q)}
     // Leuchten: in der Oeffnung und davor am Boden (nur offen, Hoehle schimmert auch zu)
     const k0=o.n==='HOEHLE'?.22:o.n==='RISS'?.12:0,C=K.colL(col),A=(x,y,z)=>[p[0]+c*x+sn*z,y,p[2]-sn*x+c*z];
-    leucht(A(-w/2,0,-6),A(w/2,0,-6),A(w/2,HO,-6),A(-w/2,HO,-6),C,.0,o.i,k0,.55);for(let j=0;j<12;j++){const u=j/12*Math.PI,t=(j+1)/12*Math.PI,R=w*.75;LU.push(...A(0,.6,2),C[0],C[1],C[2],.5,o.i,k0,...A(Math.cos(t)*R,.6,2+Math.sin(t)*R*.9),C[0],C[1],C[2],0,o.i,k0,...A(Math.cos(u)*R,.6,2+Math.sin(u)*R*.9),C[0],C[1],C[2],0,o.i,k0)}
+    leucht(A(-w/2,0,-6),A(w/2,0,-6),A(w/2,HO,-6),A(-w/2,HO,-6),C,.0,o.i,k0,.9);for(let j=0;j<12;j++){const u=j/12*Math.PI,t=(j+1)/12*Math.PI,R=w*.75;LU.push(...A(0,.6,2),C[0],C[1],C[2],.75,o.i,k0,...A(Math.cos(t)*R,.6,2+Math.sin(t)*R*.9),C[0],C[1],C[2],0,o.i,k0,...A(Math.cos(u)*R,.6,2+Math.sin(u)*R*.9),C[0],C[1],C[2],0,o.i,k0)}
     if(o.n==='HOEHLE'&&v(4)==='b')for(const e of[-1,1])for(const j of[0,1]){const x=e*5+(j?-w/4:w/5),y=HO*.5+j*8;leucht(A(x-1.6,y-1,-TD+4),A(x+1.6,y-1,-TD+4),A(x+1.6,y+1,-TD+4),A(x-1.6,y+1,-TD+4),K.colL('#ffe040'),1,o.i,.6)}
     // Rauch: Punkte vor dem Tor
     for(let j=0;j<(q?22:10);j++){const a=A((hs(j,o.i+30)-.5)*w*.9,2+hs(j,o.i+31)*10,-4+hs(j,o.i+32)*6);RA.push(a[0],a[1],a[2],o.i,hs(j,o.i+33),0,0)}
@@ -133,8 +133,8 @@ const TORE=(()=>{
   else if(t.n==='HOEHLE'){if(k4==='a'){const c=K.colL('#4a5258'),d=K.colL('#2a3036'),r=HO*.56;for(let i=0;i<11;i++){const a=i/11*6.2832,b=(i+1)/11*6.2832,k=1+K.hs(i,95)*.08,A=[Math.cos(a)*r*k,Math.sin(a)*r*k],B2=[Math.cos(b)*r,Math.sin(b)*r],e=i%2?c:d;
      K.quad(R,[0,0,8],[A[0],A[1],8],[B2[0],B2[1],8],[B2[0],B2[1],8],e);K.quad(R,[0,0,-8],[B2[0],B2[1],-8],[A[0],A[1],-8],[A[0],A[1],-8],e);K.quad(R,[A[0],A[1],-8],[B2[0],B2[1],-8],[B2[0],B2[1],8],[A[0],A[1],8],K.mul(e,1.1))}T.B.push(R)}
    else{for(let i=0;i<Math.round(w/5);i++){const x=x0+2.5+i*5,h=HO*(.75+K.hs(i,90)*.25),c=K.mixc(K.colL('#14402c'),K.colL('#3c8a5a'),K.hs(i,91));K.quad(R,[x-2.4,0,0],[x+2.4,0,0],[x+1.4,h,0],[x-1.4,h,0],c,c,K.mul(c,1.4),K.mul(c,1.4))}T.B.push(R)}}
-  else{const sp=K.colL('#2e3236'),sp2=K.colL('#454b50');if(k4==='a'){for(const s of[-1,1]){const Q=K.mkB(),b=w/2;for(let y=0;y<HO;y+=6)K.box(Q,s<0?-b:0+(K.hs(y,s+3)*1.5),s<0?0-K.hs(y,s+4)*1.5:b,y,y+6,-DK/2,DK/2-4,K.mixc(sp,sp2,K.hs(y,s)),sp,sp);T.B.push(Q)}}
-   else{for(let i=0;i<6;i++){const Q=K.mkB(),a=x0+(i%3)*w/3,y=(i/3|0)*HO/2;K.box(Q,a+.4,a+w/3-.4,y+.4,y+HO/2-.4,-DK/2,DK/2-4,K.mixc(sp,sp2,K.hs(i,7)),sp,sp);T.B.push(Q)}}}
+  else{const sp=K.colL('#2e3236'),sp2=K.colL('#454b50');const gl=K.colL(F().ri),gh=K.mixc(gl,[1,1,1],.35);if(k4==='a'){for(const s of[-1,1]){const Q=K.mkB(),b=w/2;for(let y=0;y<HO;y+=6){const e=K.hs(y,s+3)*2.4;K.box(Q,s<0?-b:e,s<0?-e:b,y,y+6,-DK/2,DK/2-4,K.mixc(sp,sp2,K.hs(y,s)),sp,sp);K.box(Q,s<0?-e-.01:e-1,s<0?-e+1:e+.01,y,y+6,-DK/2+1,DK/2-3.6,gh,gl)}T.B.push(Q)}}
+   else{for(let i=0;i<6;i++){const Q=K.mkB(),a=x0+(i%3)*w/3,y=(i/3|0)*HO/2;K.box(Q,a+.9,a+w/3-.9,y+.9,y+HO/2-.9,-DK/2,DK/2-4,K.mixc(sp,sp2,K.hs(i,7)),sp,sp);K.box(Q,a,a+w/3,y,y+HO/2,-DK/2,DK/2-5,gh,gl);T.B.push(Q)}}}
   return T}
  // ---------------------------------------------------------- LEUCHT- UND RAUCH-STOFF (ein Netz fuer alle Leuchten, eins fuer allen Rauch)
  const lMat=T=>new T.ShaderMaterial({uniforms:{uT:{value:0},uO:{value:[0,0,0,0,0]}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
