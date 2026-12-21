@@ -18,7 +18,8 @@ const GLZH=(()=>{
  {const cf0=arCfg;arCfg=function(){const c=cf0();c.tz=GLZ.v(6)==='o'?0:zufall();return c}
   const sa0=startArena;startArena=function(cfg){const r=sa0.apply(this,arguments);if(Wv&&Wv.arena)Wv.tz=cfg&&cfg.tz!=null?cfg.tz|0:GLZ.v(6)==='o'?0:zufall();return r}}
  let cur=null;   // {V, tz, wd, bg (Grundfarbe des Abgrunds)}
- const tzV=V=>{if(!V||!V.arena||!V.v3)return null;const t=V.tz|0;return t>=1&&t<=3&&GLZ.v(6)!=='o'?TZ[t]:null};
+ const tzV=V=>{if(!V||!V.arena||!V.v3||!A3D.q||!A3D.q())return null;   // NIEDRIG: keine Tageszeit (364)
+ const t=V.tz|0;return t>=1&&t<=3&&GLZ.v(6)!=='o'?TZ[t]:null};
  const C3=(T,h)=>new T.Color(h);
  {const L=A3D.LOOK,b0=L.beleuchte;L.beleuchte=function(wd,q,u=0){b0.call(this,wd,q,u);const V=Wv;if(scene!=='arena'||!cur||cur.V!==V)return;const z=tzV(V);if(!z)return;
   const{T,hemi,sun,scene:S}=A3D.teile();hemi.color.multiply(C3(T,z.amb));hemi.intensity*=z.ai;sun.color.multiply(C3(T,z.sun));sun.intensity*=z.si;
