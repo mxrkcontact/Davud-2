@@ -15,7 +15,7 @@ const BOSSE=(()=>{
  function auftritt(m){if(!m)return;m.t='mboss';m.act='rise';m.at=0;m.ma='';m.wut=0;m.cd=90;m.zug=0;m.boss=true;
   if(!an())return;SURV.ev({k:'sfx',s:'bossauftritt'});SURV.ev({k:'shake',v:7});for(const r of[30,52,74])SURV.ev({k:'ring',x:m.x,y:m.y,r,c:'#5fe8ff'});SURV.ev({k:'puff',x:m.x,y:m.y-10,c:'#9fe8ff',n:30})}
  // Bodenzeichen: q.o = Slot des Ziels (AA braucht einen Besitzer), Schaden rechnet der Boss selbst nach la Schritten
- const zeichen=(t,x,y,r,o,la)=>{const q={t,x,y,vx:0,vy:0,r,o,age:0,la,col:0,mon:-1};Wv.proj.push(q);return q};
+ const zeichen=(t,x,y,r,o,la)=>{const q={t,x,y,vx:0,vy:0,r,o,age:0,la,col:0,mz:1};Wv.proj.push(q);return q};   // kein Feld mon: survival.js prueft Geschosse mit mon auf Treffer
  const treff=(m,x,y,r,dm,o)=>{for(const p of SURV.helden())if(Math.hypot(p.x-x,(p.y-y)*YS)<r+8)SURV.treffer(m,p,dm,o)};
  const ws=(m,f)=>Math.round(f*(m.wut?.75:1));
  function angriff(m,t,K,d){const n=m.wut?3:2,ok=c=>c==='a2'||c==='a1'&&d<m.r+70||c==='a3'&&d<m.r+60;let a='a2';   // Schlag nur in Armreichweite, Tinte auch von weit
@@ -29,7 +29,7 @@ const BOSSE=(()=>{
   if(a==='a3'&&m.at===m.ws){treff(m,m.x,m.y,m.r+44,dm*.8,{push:8,stun:20});SURV.ev({k:'ring',x:m.x,y:m.y,r:m.r+44,c:'#ff6080'});SURV.ev({k:'shake',v:6});SURV.ev({k:'sfx',s:'heavy'})}}
  function step(m,V){if(!an()||!m||m.act==='die')return;if(m.bf===V.frame)return;m.bf=V.frame;m.sf=V.frame;const K=MON.W[m.art]||MON.W.kraken;
   if(m.act==='rise'){if(m.at>=AUF){m.act='walk';m.at=0}return}
-  if(m.cd>0)m.cd--;if(m.frz>0){m.frz--;return}m.stun=0;   // Boss laesst sich nicht betaeuben, Einfrieren nur kurz (siehe hitArena in survival_monster.js)
+  const z=MON.fremd&&MON.fremd()?0:1;if(m.cd>0)m.cd-=z;if(m.frz>0){m.frz-=z;return}m.stun=0;   // Boss laesst sich nicht betaeuben, Einfrieren nur kurz (siehe hitArena in survival_monster.js)
   // Wut ab halbem Leben: bruellt, ab dann schneller und mit drittem Angriff
   if(!m.wut&&m.hp<=m.maxhp*.5){m.wut=1;m.ma='wut';m.act='attack';m.at=0;m.rush=0;SURV.ev({k:'sfx',s:'roar'});SURV.ev({k:'shake',v:8});SURV.ev({k:'num',x:m.x,y:m.y-90,v:'WUT!',c:'#ff4050',b:true});for(const r of[40,70])SURV.ev({k:'ring',x:m.x,y:m.y,r,c:'#ff4050'});return}
   if(m.ma==='wut'){if(m.at>=WUT){m.ma='';m.act='walk';m.at=0;m.cd=20}return}
