@@ -21,6 +21,8 @@
 //  M.flut, M.band, M.baender, M.gleis (Mitte des Gleises in x, 0 = keins), M.latern [[x,y]], M.nebel   Besonderheiten der anderen Karten, siehe build()
 //  M.sprung [{x,y,X,Y}] Sprungplatten mit Landeplatz, M.portal [[x,y],...] immer zwei gehoeren zusammen (karten_sprung.js)
 //  M.base [{x,y},{x,y}]  Basen Blau/Rot     M.prin [[x,y],[x,y]]  Heimplatz der Prinzessinnen
+//  SURVIVAL (karten_survival.js, Karte 8 + Welt): M.srv true, M.tore [{x,y,dx,dy,n}] (vor dem Tor, Richtung in die Arena), M.start [[x,y]] (4 Helden), M.bauplatz [[x,y]], M.haendler [x,y],
+//   M.rand [{x,y,w,h,ht}] feste Randmauern an Toren und Nische (fest wie walls, ohne Wahrzeichen). Andere Karten: srv false, Listen leer, haendler null
 const K3D=(()=>{
  const CX=20,CY=16,LV=32,YS=1.25,WH=44,MH=26;
  const cc=([cx,cy])=>[cx*CX+CX/2,cy*CY+CY/2];
@@ -80,6 +82,8 @@ const K3D=(()=>{
   const ramps=R.ramps.map(([x,y,w,h,dir,lo,hi],n)=>{each(x,y,w,h,k=>{rp[k]=n;lv[k]=lo});return{x0:x*CX,y0:y*CY,x1:(x+w)*CX,y1:(y+h)*CY,dir,lo,hi}});
   const box=ht=>([x,y,w,h])=>({x:(x+w/2)*CX,y:(y+h/2)*CY,w:w*CX,h:h*CY,ht});
   for(const[x,y,w,h]of R.walls)each(x,y,w,h,k=>sol[k]=1);
+  // Survival (karten_survival.js): rand = feste Randmauern an Toren und Nische, wie walls fest, aber ohne Wahrzeichen (karten_tore.js zeichnet sie)
+  for(const[x,y,w,h]of R.rand||[])each(x,y,w,h,k=>sol[k]=1);
   const pl=new Int16Array(nx*ny).fill(-1),platten=[];for(const[x,y,w,h]of R.eis||[])each(x,y,w,h,k=>pl[k]=0);for(const[x,y,w,h]of R.land||[])each(x,y,w,h,k=>pl[k]=-1);
   for(let y=0;y<ny;y+=2)for(let x=0;x<nx;x+=2)if(pl[y*nx+x]===0){const n=platten.length+1;platten.push({x0:x*CX,y0:y*CY,x1:(x+2)*CX,y1:(y+2)*CY});each(x,y,2,2,k=>pl[k]=n)}
   for(let k=0;k<nx*ny;k++)if(pl[k]>0)pl[k]--;
@@ -88,7 +92,8 @@ const K3D=(()=>{
   const baender=(R.band||[]).map((a,n)=>{if(!band)band=new Int8Array(nx*ny).fill(-1);each(a[0],a[1],a[2],a[3],k=>band[k]=n);const d=a[4];return{...zu(a),dir:d,vx:d==='e'?1:d==='w'?-1:0,vy:d==='s'?1:d==='n'?-1:0}});
   const nass=o=>{if(flut&&flut[Math.floor(o.y/CY)*nx+Math.floor(o.x/CX)])o.flut=1;return o},bush=R.bush.map(a=>{const b=zu(a);if(flut&&flut[a[1]*nx+a[0]])b.flut=1;return b});
   return{i,pl:platten.length?pl:null,platten,flut,band,baender,gleis:R.gleis!=null?(R.gleis+1)*CX:0,latern:(R.latern||[]).map(cc),nebel:!!R.nebel,sprung:(R.sprung||[]).map(([x,y,X,Y])=>({x:(x+.5)*CX,y:(y+.5)*CY,X:(X+.5)*CX,Y:(Y+.5)*CY})),portal:(R.portal||[]).map(cc),id:R.id,n:R.n,d:R.d,w:nx*CX,h:ny*CY,nx,ny,lv,rp,sol,ramps,walls:R.walls.map(box(WH)),mauern:R.mauern.map(box(MH)).map(nass),
-   bush,crates:R.crates.map(cc),barrels:R.barrels.map(cc),eggs:R.eggs,mitte:R.mitte||[nx*CX/2,ny*CY/2],ffa:R.ffa,base:R.bases.map(([x,y])=>({x,y})),prin:R.prin}}
+   bush,crates:R.crates.map(cc),barrels:R.barrels.map(cc),eggs:R.eggs,mitte:R.mitte||[nx*CX/2,ny*CY/2],ffa:R.ffa,base:R.bases.map(([x,y])=>({x,y})),prin:R.prin,
+   srv:!!R.srv,rand:(R.rand||[]).map(box(WH)),tore:(R.tore||[]).map(t=>({...t})),start:(R.start||[]).map(a=>a.slice()),bauplatz:(R.bauplatz||[]).map(a=>a.slice()),haendler:R.haendler?R.haendler.slice():null}}
  const cl=(v,a,b)=>v<a?a:v>b?b:v;
  // Werte der aktiven Karte griffbereit: die Bots fragen tausende Male je Bild nach Wand und Hoehe (gleiches Ergebnis, nur schneller)
  let cM=null,cNX=0,cX1=0,cY1=0,cW=0,cH=0,cRP=null,cLV=null,cSOL=null;
@@ -101,6 +106,8 @@ const K3D=(()=>{
   MAPS:RAW.map(R=>({id:R.id,n:R.n,d:R.d})),
   // Weitere Karten anhaengen (karten_showdown.js). Nummer der Karte einer Welt, gross = die fuer SHOWDOWN
   dazu(L){for(const R of L){RAW.push(R);K.MAPS.push({id:R.id,n:R.n,d:R.d})}},karte:(welt,gross)=>cl(welt|0,0,3)+(gross?4:0),
+  // SURVIVAL: Karte der Welt (8 + Welt). Gibt es fuer die Welt keine eigene Arena, die erste Survival-Karte (karten_survival.js)
+  srv(welt){const i=8+cl(welt|0,0,3);if(RAW[i]&&RAW[i].srv)return i;const j=RAW.findIndex(R=>R.srv);return j<0?K.karte(welt):j},
   // Kartendaten ohne Umschalten (Vorschaubild in der Wartelobby)
   daten:i=>build(cl(i|0,0,RAW.length-1)),
   // Karte i aktiv schalten (baut sie neu) und zurueckgeben
