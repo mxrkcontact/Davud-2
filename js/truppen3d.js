@@ -2,13 +2,11 @@
 // =====================================================================================
 // Figuren: H3N-Baukasten wie die Helden (helden3d_neu.js), Schluessel t_ritter, t_schuetze, t_tank in D/BEW/FIG, gezeichnet ueber H3D.ally (H3D.NEU[kind].kn wie monster3d_a.js).
 // Tuch, Busch und Schildfarbe zeigen den Besitzer (gleiche Farbe wie die Fahne seiner Bauten). Jede Figur bleibt unter 3000 Dreiecken.
-// Varianten zur Wahl: T2a Schlosswache (Stahl, geschlossene Helme), T2b Soeldner (Kettenhemd, Gesichter, Holz und Fell). Schalter ?t2=a|b oder je Art ein Buchstabe (RITTER SCHUETZE TANK, z. B. ?t2=aab) oder davud_truppbild; ohne Schalter gilt aab.
+// RITTER Schlosswache (T2a), SCHUETZE Waldlaeufer (T2a), TANK Schildbrecher (T2b).
 // Kreis: TRUPPEN.bildKreis() liefert Ort und Groesse, das Netz folgt dem Boden (Stufen, Rampen) und wird nur bei einer Aenderung neu gerechnet.
 const TRUPP3D=(()=>{
  if(typeof H3N==='undefined'||!H3N||typeof TRUPPEN==='undefined')return null;
  const W=H3N.W,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,SHD,TAB,ZUS,Q,add,sub,mul,crs,nrm,quer,len,rot,orte,dr,farb,dreh,kug,rohr,flach,mi,klemm,auf,ab,weich,spur,OFS:O,schritt,D,BEW,FIG}=W,TAU=6.28318,sin=Math.sin,cos=Math.cos,SEI=[1,-1];
- const liesV=()=>{const m=typeof location!=='undefined'&&(location.search||'').match(/[?&]t2=([ab]{3}|[ab])(?![ab])/),v=String(m?m[1]:store.get('davud_truppbild')||'');return/^[ab]{3}$/.test(v)?v:/^[ab]$/.test(v)?v+v+v:'aab'};
- let VA=liesV();const REIHE=['t_ritter','t_schuetze','t_tank'];   // je Art ein Buchstabe: RITTER, SCHUETZE, TANK
  const an=(b,g=0)=>{W.K=b;W.GL=g},AR=[[UAR,FAR,HAR,1],[UAL,FAL,HAL,-1]],BE=[[THR,SHR,FTR,1],[THL,SHL,FTL,-1]];
  const plus=(Z,o)=>{Z=Z.slice();for(const k in o)for(let i=0;i<o[k].length;i++)Z[O[k]+i]+=o[k][i];return Z};
  const beine=(Z,ph,g,h,b,w)=>{const l=w.v>.05?1/w.v:0,fx=l?w.vf*l:1,fz=l?w.vs*l:0,r=schritt(ph,g,h,fx,fz,w.sp),q=schritt(ph+.5,g,h,fx,fz,w.sp),u=klemm(fx*3+.4,-.6,1);Z=Z.slice();const A=O.A,B=O.B;Z[A]=r[0]-.5;Z[A+1]=r[1];Z[A+2]=b+r[2];Z[A+3]=r[3]*u;Z[B]=q[0]-.5;Z[B+1]=q[1];Z[B+2]=-b+q[2];Z[B+3]=q[3]*u;return Z};
@@ -77,60 +75,37 @@ const TRUPP3D=(()=>{
  const busch=(c,c2,h)=>{an(HD);for(let i=0;i<5;i++){const u=i/4;kug(-1.4-u*5,h+1.6-u*u*4.4,0,2.4-u*.5,2.3-u*.4,1.5,i%2?c2:c,{n:7,m:4})}};
 
  // ============================================================ RITTER
- FIG.t_ritter=C=>{const f=F(C.o);
-  if(C.v==='a'){   // T2a Schlosswache: Plattenruestung, Topfhelm mit Busch, Wappenschild
+ FIG.t_ritter=C=>{const f=F(C.o);   // Schlosswache: Plattenruestung, Topfhelm mit Busch, Wappenschild
    bein(ST3,ST,ST2,1,1);arm(ST3,ST,ST2,1,.9);rock(f.t,f.t2,3.1);an(HIP,.2);dreh([[-3.2,4.6,5.5],[3.4,4.1,4.8]],{c:ST3,n:12,e:.85});gurt(LE,GO,4.9,5.7);
    an(CH,.9);dreh([[-.8,4.2,5],[2,4.9,5.8],[5.4,6.1,6.9],[8.2,6.1,7],[10.6,3.6,4.6]],{c:ST,n:13,e:.9});an(CH);dreh([[.2,5.1,6],[4,6.1,7],[8.6,6.2,7.1]],{c:f.t,n:6,a0:-.62,a1:.62,e:.9});an(CH,1);dreh([[9.8,4.8,5.6],[11.2,4.2,4.6]],{c:GO,n:12,auf:1});
    for(const[a,,,s]of AR){an(a,1);kug(.4,.3,s*.3,4.6,3.8,4.5,ST,{n:10,m:5});dreh([[1.4,4.7,4.7,.4,s*.3],[2.4,4.8,4.8,.4,s*.3]],{c:GO,n:10,auf:1})}
    an(HD,.95);dreh([[-1.4,4.6,4.4,.2],[1,5.7,5.2,.2],[6,6,5.5,.1],[9.6,5.6,5.2,-.1],[12,3.6,3.4,-.3],[13,.3,.3,-.4]],{c:ST,n:13,e:.92});an(HD);dreh([[5.4,6.05,5.55,.25],[6.7,6.1,5.6,.25]],{c:NA,n:8,a0:-.95,a1:.95,auf:1,e:.92});an(HD,1);rohr([[6.3,10,0],[6.7,6.4,0],[6.5,1.4,0]],[.75,.8,.4],GO,5);for(const s of SEI)for(let i=0;i<2;i++)kug(5.6-i*.7,2.9,s*(1.7+i*1.3),.4,.5,.4,NA,{n:4,m:3});
    busch(f.t,f.hell,12.4);schwert(27,2.2,GO);
-   const sh=[[9,6],[6,6.6],[1,6.5],[-4,5],[-8,2.7],[-10.6,.1]];an(SHD,.35);schild(sh,f.t,LE2,2.2);an(SHD,1);rand(sh,ST,2.2,.75);rohr([[0,8,2.6],[0,-8,2.6]],.75,GO,4);rohr([[-5.4,3.4,1.5],[0,3.4,2.7],[5.4,3.4,1.5]],.75,GO,4)}
-  else{   // T2b Soeldner: Kettenhemd, Eisenhut, Bart, Rundschild aus Holz
-   bein('#5b4a3a',LE,LE2,1);arm(KE,LE,HAUT,1);rock(f.t,f.t2,3.4,.9);an(HIP,.3);dreh([[-4.6,5.6,6.6],[0,4.8,5.6],[3.4,4.2,4.9]],{c:KE,n:12,e:.9,auf:1});gurt(LE,GO2,5,5.8);
-   an(CH,.3);dreh([[-.8,4.3,5.1],[2,4.9,5.8],[5.4,5.9,6.7],[8.2,5.9,6.8],[10.8,3.6,4.6]],{c:KE,n:12,e:.92});an(CH);dreh([[-1.2,4.8,5.7],[3,5.6,6.4],[7,6.4,7.1],[10.2,5.2,5.8]],{c:f.t,n:12,e:.92,auf:1});rohr([[5.4,9.4,4.4],[6.7,5,0],[4.8,-.4,-4.4]],[.8,.9,.8],LE,5);
-   for(const[a,,,s]of AR){an(a);kug(.2,.4,s*.2,3.7,3.2,3.7,f.t2,{n:9,m:5})}for(const[,g]of AR){an(g,.4);dreh([[4.4,3],[6.2,3.1]],{c:GO2,n:8,auf:1})}
-   gesicht(HAUT);an(HD);kug(3,1.8,0,3.2,3,3.9,'#7a4420',{n:9,m:5});for(const s of[-1,0,1])dreh([[-3.6,.1,.1,3.8,s*1.4],[1,1.3,1.4,4,s*1.8]],{c:'#8d5228',n:5});rohr([[5.6,3.7,-2.4],[5.9,4,0],[5.6,3.7,2.4]],[.3,.9,.3],'#8d5228',5);for(const s of SEI)kug(-.6,4.4,s*4.6,2.2,3,1,'#7a4420',{n:6,m:4});
-   an(HD,.95);dreh([[8.4,8.3,8],[9.1,8,7.7],[9.8,5.7,5.4],[12.4,4.6,4.4],[14,1.6,1.6],[14.4,.2,.2]],{c:ST,n:13});dreh([[8.1,8.4,8.1],[8.7,8.5,8.2]],{c:ST2,n:13,auf:1});
-   schwert(24,2.6,GO2);const sh=rund(9);an(SHD);schild(sh,HO,HO2,2,.016,(j,i)=>i%2?HO:'#9c6a3c');an(SHD,1);rand(sh,ST2,2,.8,.016);kug(0,0,2.2,2.6,2.6,1.8,ST,{n:9,m:5});an(SHD);for(const w of[.785,2.356])rohr([[Math.cos(w)*8.2,Math.sin(w)*8.2,1.3],[0,0,2.5],[-Math.cos(w)*8.2,-Math.sin(w)*8.2,1.3]],[.8,1,.8],f.t,4)}};
+   const sh=[[9,6],[6,6.6],[1,6.5],[-4,5],[-8,2.7],[-10.6,.1]];an(SHD,.35);schild(sh,f.t,LE2,2.2);an(SHD,1);rand(sh,ST,2.2,.75);rohr([[0,8,2.6],[0,-8,2.6]],.75,GO,4);rohr([[-5.4,3.4,1.5],[0,3.4,2.7],[5.4,3.4,1.5]],.75,GO,4)};
 
  // ============================================================ SCHUETZE
  const bogenForm=(c,c2)=>{an(SHD,.1);rohr([[0,-12.6,-1],[0,-10.4,-.2],[0,-5.6,2.2],[0,0,2.8],[0,5.6,2.2],[0,10.4,-.2],[0,12.6,-1]],[.35,.7,1,1.15,1,.7,.35],c,6);an(SHD);dreh([[-1.9,1.4,1.4,0,2.8],[1.9,1.4,1.4,0,2.8]],{c:c2,n:7});an(ZUS);dreh([[0,.17],[1,.17]],{c:'#f4ecd8',n:4});an(ZUS+1);dreh([[0,.17],[1,.17]],{c:'#f4ecd8',n:4});
   an(ZUS+2);dreh([[-.6,.32],[14.6,.32]],{c:'#e0c890',n:4});an(ZUS+2,1);dreh([[14.4,.95],[17.2,.05]],{c:'#e8f0f8',n:4})};
  const koecher=(c,c2)=>{an(CH);orte([-6.4,6,1.4],rot(0,0,.42),()=>{dreh([[-6.4,1.9],[4.6,2.3]],{c,n:8});dreh([[3.8,2.6],[4.8,2.6]],{c:c2,n:8,auf:1});for(const[x,z]of[[-.8,-.8],[.8,-.4],[0,.9]]){dreh([[4,.3,.3,x,z],[8,.3,.3,x,z]],{c:'#e0c890',n:4});dreh([[6.4,.2,.9,x,z],[8.8,.2,.9,x,z]],{c:'#f4f0e0',n:4})}})};
- FIG.t_schuetze=C=>{const f=F(C.o);
-  if(C.v==='a'){   // T2a Waldlaeufer: Kapuze und Schultertuch in der Spielerfarbe, Tuch vor dem Mund
+ FIG.t_schuetze=C=>{const f=F(C.o);   // Waldlaeufer: Kapuze und Schultertuch in der Spielerfarbe, Tuch vor dem Mund
    bein('#4a4438',LE,LE2,.92);arm('#4a4a3c',LE,HAUT,.9);rock(f.t2,f.t2,2.8,.6);an(HIP);dreh([[-4.6,4.8,5.8],[.4,4.1,4.8],[3,3.7,4.3]],{c:'#5c5a40',n:11,auf:1});gurt(LE,GO2,4.3,5);
    an(CH);dreh([[-.8,3.8,4.5],[2.4,4.4,5.2],[6,5.2,6],[8.6,5,5.8],[10.6,3.2,4]],{c:'#5c5a40',n:12,e:.92});rohr([[4.6,9.4,-3.8],[5.9,5,0],[4.2,-.2,4]],[.8,.9,.8],LE,5);dreh([[6.8,6.6,7.8],[9.2,5.8,7],[11.6,3.9,4.6]],{c:f.t,n:12,auf:1});for(let i=0;i<8;i++){const a=i/8*TAU+.4;dreh([[4.6,.1,.1,cos(a)*6.6,sin(a)*7.8],[7.4,1.4,1.7,cos(a)*5.8,sin(a)*7]],{c:i%2?f.t:f.t2,n:4})}
    gesicht(HAUT);an(HD);dreh([[.2,4.9,4.8,.5],[2.8,5.5,5.1,.5],[4.4,5.5,5.1,.4]],{c:f.t2,n:10,auf:1});dreh([[-1.6,5.4,5.4,-.4],[2,6.4,6.2,-.6],[7,6.5,6.3,-.7],[10.6,5.8,5.4,-.6],[13,3.4,3,-1.8],[14.6,1.2,1,-3.8]],{c:f.t,n:12,a0:.78,a1:5.5,auf:1});rohr([[3.9,-1,-3.8],[4.4,4.6,-4.6],[4,9.4,-3.4],[4.2,11.6,0],[4,9.4,3.4],[4.4,4.6,4.6],[3.9,-1,3.8]],.75,f.hell,5);dreh([[10.4,5.3,4.6,-.2],[12.6,3.2,2.8,-1.2]],{c:f.t,n:10});
-   koecher(LE,GO2);bogenForm(HO,LE2)}
-  else{   // T2b Stadtschuetze: Federhut, Weste, blonder Zopf, heller Bogen
-   bein('#6a5a44',LE,LE2,.92);arm('#efe4cc',LE,HAUT,.9);rock(f.t,f.t2,2.7,.5);an(HIP);dreh([[-4.2,4.7,5.6],[.4,4.1,4.8],[3,3.7,4.3]],{c:f.t,n:11,auf:1});gurt(LE2,GO,4.3,5);
-   an(CH);dreh([[-.8,3.8,4.5],[2.4,4.4,5.2],[6,5.1,5.9],[8.6,4.9,5.8],[10.6,3.1,3.9]],{c:'#efe4cc',n:12,e:.92});dreh([[-1,4.2,4.9],[3,4.9,5.6],[8,5.5,6.2],[10,4.6,5.4]],{c:f.t,n:10,a0:.36,a1:5.92,auf:1});rohr([[4.6,9.4,-3.8],[5.7,5,0],[4.2,-.2,4]],[.7,.8,.7],LE,5);dreh([[9.8,4.6,5],[11.6,3.4,3.6]],{c:f.hell,n:10,auf:1});for(const[,g]of AR){an(g);dreh([[3.8,3.1],[6.4,2.8]],{c:LE2,n:8})}
-   gesicht('#e8b48c',{brau:'#a8702c'});an(HD);rohr([[5.2,2.7,-1.1],[5.5,2.4,0],[5.2,2.7,1.1]],[.15,.4,.15],'#a85a48',4);dreh([[1.4,4,5.1,-2],[5,5.3,5.6,-1],[9,5.6,5.5,-.5]],{c:'#d8a040',n:10,a0:1.15,a1:5.13,auf:1});rohr([[-4.6,4,1],[-7,.6,2],[-7.4,-3.6,2.4],[-7,-7.6,2.2]],[2,1.8,1.5,.3],'#d8a040',6);
-   an(HD);dreh([[8.8,7.6,6.6,.8],[9.6,7.4,6.4,.7],[10.2,5.5,5.2,-.2],[13,4.6,4.2,-.8],[14.4,1.2,1.2,-1.4]],{c:f.t,n:12});dreh([[9.8,5.7,5.4,-.2],[11,5.5,5.2,-.3]],{c:GO,n:12,auf:1});for(const[z,h]of[[4.6,0],[5.4,-1.6]])rohr([[1.6,10.6,z],[-2.4,14.4+h,z+1.2],[-7.4,16+h,z+1.4],[-11,14.6+h,z+1]],[.4,1.1,.9,.1],h?f.hell:'#f4f0e0',5);
-   koecher('#8a3a2a',GO);bogenForm('#c89048',GO2)}};
+   koecher(LE,GO2);bogenForm(HO,LE2)};
 
  // ============================================================ TANK
- FIG.t_tank=C=>{const f=F(C.o);
-  if(C.v==='a'){   // T2a Bollwerk: schwere Platten, Turmschild, Streitkolben
-   bein(ST3,ST2,ST3,1.25,1);arm(ST3,ST2,ST3,1.25,.9);rock(f.t,f.t2,3.8);an(HIP,.9);dreh([[-3.6,6.2,7.4],[0,5.8,6.9],[3.6,5.2,6.2]],{c:ST2,n:13,e:.85});gurt(LE2,GO,6.2,7.3);
-   an(CH,.95);dreh([[-1,5.4,6.4],[2.4,6.6,7.8],[6.4,8,9.2],[9.6,7.6,8.8],[12.2,4.6,5.8]],{c:ST2,n:14,e:.88});dreh([[-.4,6.2,7.2],[3,7.3,8.4],[7,8.5,9.6]],{c:ST,n:7,a0:-.7,a1:.7,e:.88});an(CH);dreh([[1,7,8],[6.6,8.8,9.8]],{c:f.t,n:3,a0:-.2,a1:.2,e:.88});an(CH,1);dreh([[10.6,7,8],[13.4,6.6,7.2],[13.8,5.6,6.2]],{c:ST,n:13,auf:1});
-   for(const[a,,,s]of AR){an(a,1);kug(.2,.4,s*.8,6.4,5.2,6.4,ST2,{n:11,m:6});dreh([[1.4,6.6,6.6,.2,s*.8],[2.8,6.8,6.8,.2,s*.8]],{c:GO,n:11,auf:1});dreh([[-4.8,2.2,3.4,0,s*.8],[-3.6,2.8,4,0,s*.8]],{c:f.t,n:7})}
-   an(HD,.95);dreh([[-1.6,5.4,5.3,.2],[2,6.4,6,.3],[7,6.6,6.2,.2],[11,6.2,5.8,0],[11.9,5.2,4.9,0]],{c:ST,n:12,e:.75});an(HD);dreh([[6.2,6.75,6.3,.3],[7.4,6.75,6.3,.3]],{c:NA,n:6,a0:-.9,a1:.9,auf:1,e:.75});an(HD,1);dreh([[10.6,6.5,6.1,0],[11.7,6.5,6.1,0]],{c:GO,n:12,auf:1,e:.75});rohr([[6.9,10.6,0],[7.3,6.8,0],[7,-.6,0]],[.8,.9,.7],GO,5);for(const s of SEI)for(let i=0;i<3;i++)kug(6.5-i*.3,3.6-i*1.2,s*2.2,.4,.4,.9,NA,{n:4,m:3});
-   an(WPN);dreh([[-5,1.1],[14,1.05]],{c:LE,n:6});an(WPN,1);dreh([[12.6,1.8],[13.6,3.2],[17,3.4],[18.4,1.6]],{c:ST2,n:8});for(let i=0;i<6;i++){const a=i/6*TAU;dreh([[13,.5,.5,cos(a)*3.2,sin(a)*3.2],[15.3,1,1,cos(a)*4.6,sin(a)*4.6],[17.4,.4,.4,cos(a)*3.2,sin(a)*3.2]],{c:ST,n:4})}kug(0,-5.6,0,1.6,1.6,1.6,GO,{n:6,m:4});
-   const sh=[[15,6.6],[13,8.2],[6,8.8],[-3,8.8],[-11,8],[-14.4,5.4]];an(SHD,.5);schild(sh,ST2,LE2,3.4,.042,(j,i)=>i===2||i===3?f.t:ST2);an(SHD,1);rand(sh,ST,3.4,1.05,.042);for(const y of[8.4,-6.4])rohr([[-8.2,y,.6],[0,y,3.7],[8.2,y,.6]],[.7,.9,.7],ST,4);kug(0,1,3.6,3,3,2.2,GO,{n:9,m:5});kugeln(SHD,[[6.4,11,1.8],[-6.4,11,1.8],[6.6,-10,1.7],[-6.6,-10,1.7]],.9,GO)}
-  else{   // T2b Schildbrecher: Hoernerhelm, grosser Bart, Fell, riesiger Rundschild, Axt
+ FIG.t_tank=C=>{const f=F(C.o);   // Schildbrecher: Hoernerhelm, grosser Bart, Fell, riesiger Rundschild, Axt
    bein('#5b4a3a',ST3,LE2,1.25);arm(HAUT,LE,HAUT,1.3);rock(f.t,f.t2,3.8,.8);an(HIP);dreh([[-4.8,6.6,7.8],[0,6,7.1],[3.6,5.4,6.4]],{c:LE,n:12,e:.9,auf:1});gurt(LE2,GO,6.3,7.4);
    an(CH,.3);dreh([[-1,5.8,6.8],[2.4,7.2,8.2],[6.4,8,9],[9.6,7.2,8.4],[12,4.4,5.6]],{c:KE,n:13,e:.92});an(CH);dreh([[-1.2,6.3,7.2],[3,7.8,8.7],[6.4,8.4,9.3]],{c:f.t,n:12,auf:1});for(let i=0;i<7;i++){const a=.75+i/6*4.78;orte([cos(a)*5.6-.6,10.8,sin(a)*8.4],rot(-a,.5,0),()=>dreh([[-4.4,.1,.1,1.5],[-1,2,2.8,.5],[2,1.2,1.8,-.3]],{c:i%2?'#6a5646':'#8a745e',n:4,auf:1,sh:[.7,1.15]}))}
    for(const[,g]of AR){an(g,.9);dreh([[2.4,3.8],[6,3.5]],{c:ST2,n:7});dreh([[5.4,3.9],[6.6,3.9]],{c:GO2,n:8,auf:1})}
    gesicht(HAUT,{brau:'#b8521c'});an(HD);kug(3,1.2,0,3.9,3.6,4.8,'#b8521c',{n:8,m:4});for(const[x,z,l]of[[5,0,-9],[4.4,2.4,-7],[4.4,-2.4,-7]])dreh([[l,.2,.2,x,z],[l+3,1.4,1.5,x+.4,z],[1,1.8,1.9,x-.6,z]],{c:z?'#c8622a':'#d87438',n:5});for(const s of SEI)rohr([[5.9,4,s*.3],[5.8,3.4,s*2.4],[4.4,1.6,s*4]],[.9,1.1,.2],'#d87438',5);an(HD,1);kug(5.3,-6,0,1.1,.8,1.1,GO,{n:6,m:3});
    an(HD,.95);dreh([[7.6,6.2,5.9,-.1],[10.4,5.6,5.3,-.2],[13,3.2,3,-.4],[13.9,.3,.3,-.5]],{c:ST2,n:12});dreh([[7.2,6.6,6.3,-.1],[8.8,6.5,6.2,-.1]],{c:GO,n:12,auf:1});rohr([[6.4,9,0],[6.9,6.6,0],[6.6,4.6,0]],[.9,.8,.4],GO,5);an(HD,.2);for(const s of SEI)rohr([[-.2,9.4,s*5],[-.6,10.6,s*8.6],[.6,14,s*10.8],[2.8,17.6,s*10.2]],[2,1.8,1.2,.06],'#efe4cc',5);
    an(WPN);dreh([[-6,1.1],[18,1.05]],{c:HO2,n:6});an(WPN,1);for(const s of SEI)dreh([[9,.05,.6,s*5.6],[10,2.4,.8,s*4.4],[13.4,3.4,1,s*2.8],[16.8,2.4,.8,s*4.4],[17.8,.05,.6,s*5.6]],{c:'#c4d0e2',n:4});dreh([[11,1.7],[16,1.7]],{c:GO2,n:6});
-   const sh=rund(13.4,9);an(SHD);schild(sh,HO,HO2,3,.012,(j,i)=>(i+(j>5?1:0))%2?f.t:HO);an(SHD,1);rand(sh,ST2,3,1.1,.012);kug(0,0,3.2,4,4,2.8,ST,{n:8,m:4});kug(0,0,5.6,1.5,1.5,1.6,GO,{n:6,m:4});const L=[];for(let i=0;i<6;i++){const a=i/6*TAU+.39;L.push([cos(a)*10.6,sin(a)*10.6,1.9])}kugeln(SHD,L,.95,GO)}};
+   const sh=rund(13.4,9);an(SHD);schild(sh,HO,HO2,3,.012,(j,i)=>(i+(j>5?1:0))%2?f.t:HO);an(SHD,1);rand(sh,ST2,3,1.1,.012);kug(0,0,3.2,4,4,2.8,ST,{n:8,m:4});kug(0,0,5.6,1.5,1.5,1.6,GO,{n:6,m:4});const L=[];for(let i=0;i<6;i++){const a=i/6*TAU+.39;L.push([cos(a)*10.6,sin(a)*10.6,1.9])}kugeln(SHD,L,.95,GO)};
 
  // ---------------------------------------------------------- ANMELDEN beim Knechte-Weg (H3D.ally). k Groesse, C Farben, key Form, h Haltung, al Deckkraft beim Sterben, vor Formen fuers Ladebild
  const GRO={t_ritter:.72,t_schuetze:.7,t_tank:.8};
- const farben=(kd,o,v=VA[REIHE.indexOf(kd)])=>({o:o|0,v,scale:1,key:kd+v+(o|0)});
+ const farben=(kd,o)=>({o:o|0,scale:1,key:kd+(o|0)});
  for(const kd in GRO){W.neu(kd);const N=H3D.NEU[kd];if(!N)continue;N.kn={k:GRO[kd],C:a=>farben(kd,a.bes),key:a=>farben(kd,a.bes).key,
   h(a,h){const K=TRUPPEN.W[TRUPPEN.ART[kd]],ac=a.act;h.act=ac==='die'?'ko':ac==='attack'?'light':ac==='walk'?'walk':ac==='hit'?'hit':'idle';h.mv=ac==='attack'?{s:K.ws,a:3,r:Math.max(4,K.wr-3)}:null},
   al:a=>a.act!=='die'?1:klemm((40-a.at)/12,0,1),
@@ -152,4 +127,4 @@ const TRUPP3D=(()=>{
   const c=C.ok?'#6dffa0':'#ff5a4a';X.m.color.set(c);X.d.color.set(c);X.m.opacity=.8+.2*sin(tick*.12);X.g.visible=true}
  {const n0=KBILD.netze,l0=KBILD.lebe;KBILD.netze=function(Kx,V,g){const r=n0(Kx,V,g);try{if(Wv&&Wv.srv){K=Kx;const X=r.trk={};netz(X);r.g.add(X.g);r.mats.push(X.m,X.d)}}catch(e){console.error('TRUPP3D netze',e)}return r};
   KBILD.lebe=function(r,V,me){l0(r,V,me);if(r.trk)try{lebe(r.trk)}catch(e){console.error('TRUPP3D lebe',e)}}}
- return{farben,GRO,get v(){return VA},set v(x){VA=/^[ab]{3}$/.test(x)?x:x==='b'?'bbb':'aaa'}}})();
+ return{farben,GRO}})();

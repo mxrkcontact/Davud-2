@@ -65,7 +65,11 @@ const TRUPPEN=(()=>{
  const schau=(a,x,y)=>{a.aim=Math.atan2((y-a.y)*YS,x-a.x);a.f=Math.cos(a.aim)>=0?1:-1};
  const eben=(a,m)=>Math.abs(K3D.hAt(m.x,m.y)-a.z)<=18;
  // Laufen: Wegpunkte ueber Rampen und um Mauern (MON.geh, prueft jeden Schritt mit SURV.frei). Springt das Ziel weit, wird neu geplant
- function geh(a,x,y,sp){if(a.gx==null||Math.hypot(a.gx-x,a.gy-y)>24)a.wpf=0;a.gx=x;a.gy=y;a.rush=0;if(a.act!=='walk'){a.act='walk';a.at=0}const ok=typeof MON!=='undefined'&&MON.geh?MON.geh(a,x,y,sp):SURV.lauf(a,x,y,sp);if(a.blk>40){a.blk=0;a.wp=null;a.wpf=0;a.fest=(a.fest|0)+1}return ok}
+ // Haengt sie an einer Ecke (MON.geh weicht dort nicht aus, wenn sie fast genau waagrecht oder senkrecht laeuft), geht sie erst ein kurzes Stueck zur Seite: um = [Schritt x, y, Anzahl], geprueft wird genau dieser Weg
+ function umgehe(a,x,y,sp){const w0=Math.atan2((y-a.y)*YS,x-a.x),frei=(u,v)=>SURV.frei(u,v,a.z),v0=a.fest&1?-1:1;for(const d of[5,9,14,20])for(const e of[.9,1.57,2.3])for(const g of[v0,-v0]){const w=w0+e*g,c=Math.cos(w)*sp,q=Math.sin(w)*sp/YS,n=Math.ceil(d/sp);let ok=true;for(let i=1;i<=n&&ok;i++)ok=frei(a.x+c*i,a.y+q*i);
+   if(!ok)continue;const X=a.x+c*n,Y=a.y+q*n,f=Math.cos(w0),h=Math.sin(w0)/YS;for(let i=1;i<=8&&ok;i++)ok=frei(X+f*i,Y+h*i);if(ok){a.um=[c,q,n];return}}}
+ function geh(a,x,y,sp){if(a.um){const[c,q]=a.um,X=a.x+c,Y=a.y+q;if(a.um[2]-->0&&SURV.frei(X,Y,a.z)){a.x=X;a.y=Y;a.z=K3D.hAt(X,Y);a.rush=0;if(a.act!=='walk'){a.act='walk';a.at=0}return true}a.um=null;a.wp=null;a.wpf=0}
+  if(a.gx==null||Math.hypot(a.gx-x,a.gy-y)>24)a.wpf=0;a.gx=x;a.gy=y;a.rush=0;if(a.act!=='walk'){a.act='walk';a.at=0}const ok=typeof MON!=='undefined'&&MON.geh?MON.geh(a,x,y,sp):SURV.lauf(a,x,y,sp);if(a.blk===5&&a.wp)umgehe(a,a.wp[0],a.wp[1],sp);if(a.blk>40){a.blk=0;a.wp=null;a.wpf=0;a.fest=(a.fest|0)+1}return ok}
  const steh=a=>{if(a.act!=='idle'){a.act='idle';a.at=0}a.rush=1};
  // Truppen weichen einander leicht aus. Helden und Monster schieben sie nicht und werden nicht geschoben
  function weiche(a){for(const b of TL){if(b===a||!lebtT(b)||!da(b))continue;let dx=a.x-b.x,dy=(a.y-b.y)*YS,d=Math.hypot(dx,dy);const R=(a.r+b.r)*.95;if(d>=R)continue;if(d<.05){const w=a.id*2.4;dx=Math.cos(w);dy=Math.sin(w);d=1}
@@ -129,11 +133,10 @@ const TRUPPEN=(()=>{
    V.tkr=(d.tk||[]).map(k=>({id:k[0],o:k[4],kr:{x:k[1],y:k[2],r:k[3],v:k[1]+'_'+k[2]+'_'+k[3]}}))}}
 
  // ---------------------------------------------------------- BEDIENUNG: Tipp oder Klick auf eine eigene Truppe oder Kaserne (Taste C: die naechste) zeigt ihren Kreis, in der Pause und im Kampf
- // R1a: an der Fahne in der Mitte ziehen, der Rest des Bildes bleibt Steuerkreis und Angriff. R1b: Leiste unten, der naechste Tipp auf die Karte setzt die Mitte, solange steht der Held.
+ // An der Fahne in der Mitte ziehen verschiebt den Kreis (R1a), der Rest des Bildes bleibt Steuerkreis und Angriff.
  // Handy: kurzer Tipp auf die Truppe oeffnet (gehalten oder gezogen bleibt es der Steuerkreis). Finger auf Fahne oder Knopf: overlayUp gilt, die Kamera dreht nicht mit (wie SETZEN beim Bauen).
  // UI: id Gruppe, zieh Zeiger an der Fahne, zx/zy sein Bildpunkt, x/y Vorschau, halt Zeiger auf einem Knopf, tap moeglicher Tipp, wu eigener Wunsch beim Gast
- const lies=(p,k,E)=>{const m=typeof location!=='undefined'&&(location.search||'').match(new RegExp('[?&]'+p+'=([abc])')),v=m?m[1]:store.get(k);return E.includes(v)?v:'a'};
- const UI={v:lies('r1','davud_truppkreis',['a','b']),id:null,t0:0,tl:0,zieh:null,zx:0,zy:0,ox:0,oy:0,x:0,y:0,halt:null,tap:null,wu:null,zu:0,tipp:0};
+ const UI={id:null,t0:0,tl:0,zieh:null,zx:0,zy:0,ox:0,oy:0,x:0,y:0,halt:null,tap:null,wu:null,tipp:0};
  const ZEIT=720;   // im Kampf schliesst sich der Kreis von selbst (Schritte ohne Eingabe)
  const pause=()=>an()&&S().phase==='pause',ich=()=>Wv.P[mySlot()];
  const darf=()=>an()&&scene==='arena'&&Wv.phase==='fight'&&typeof A3D!=='undefined'&&A3D.on&&!!ich()&&!ich().gone&&!BAU.offen()&&!(typeof HAENDLER!=='undefined'&&HAENDLER.offen());
@@ -144,29 +147,25 @@ const TRUPPEN=(()=>{
  function unter(q){if(!darf()||hudBei(q))return null;const V=Wv,s=mySlot();let b=null,bd=1;const pr=(x,y,z,R,k,id)=>{const p=bild(x,y,z);if(!p)return;const d=Math.hypot(q.x-p.x,(q.y-p.y)*.8)/Math.max(R,k*p.s);if(d<bd){bd=d;b=id}};
   for(const a of V.al)if(lebtT(a)&&a.bes===s)pr(a.x,a.y,K3D.hAt(a.x,a.y)+14,11,15,a.kas);for(const k of V.bau||[])if(k.ty==='spawn'&&k.o===s&&BAU.lebt(k))pr(k.x,k.y,k.z+16,16,24,k.id);
   if(b!=null&&!TOUCH.on)for(const m of V.al)if(lebtM(m)){if(ab(ich(),m)<95)return null;const p=bild(m.x,m.y,K3D.hAt(m.x,m.y)+14);if(p&&Math.hypot(q.x-p.x,(q.y-p.y)*.8)<16*p.s)return null}return b}
- function wahl(id){if(id==null||UI.id===id)return zu();const C=kreis(id);if(!C)return zu();UI.id=id;UI.t0=UI.tl=tick;UI.x=C.x;UI.y=C.y;UI.zieh=null;UI.zu=0;sfx('select')}
+ function wahl(id){if(id==null||UI.id===id)return zu();const C=kreis(id);if(!C)return zu();UI.id=id;UI.t0=UI.tl=tick;UI.x=C.x;UI.y=C.y;UI.zieh=null;sfx('select')}
  function zu(){UI.id=null;UI.zieh=null}
  // Was gezeichnet wird: der gewaehlte Kreis, beim Ziehen die Vorschau. ok = dort geht es
  function bildKreis(){if(!offen())return null;const C=kreis(UI.id);if(!C)return null;if(UI.zieh==null)return{x:C.x,y:C.y,r:C.r,ok:true,zieh:false};const q=naechsteStelle(UI.x,UI.y);return{x:q?q[0]:UI.x,y:q?q[1]:UI.y,r:C.r,ok:!!q,zieh:true}}
  const LI=()=>-OX,RE=()=>W+OX;
  // Fahne in der Bildmitte des Kreises (am Bildrand festgehalten, wenn die Mitte nicht zu sehen ist)
  function fahne(){const K=bildKreis();if(!K)return null;const s=bild(K.x,K.y,K3D.hAt(K.x,K.y)),x=s?s.x:W/2,y=s?s.y:H/2,X=clamp(x,LI()+22,RE()-22),Y=clamp(y,46,H-24);return{x:X,y:Y,rand:!s||Math.hypot(X-x,Y-y)>2}}
- // Knoepfe: drei Groessen und OK. R1a an der Fahne (nie unter den Angriffsknoepfen), R1b unten in der Mitte
- function knoepfe(){if(!offen())return[];const w=UI.v==='a'?34:52,g=4,n=4,B=n*w+(n-1)*g;let x,y,h=UI.v==='a'?26:28;
-  if(UI.v==='a'){const f=fahne();if(!f)return[];const re=TOUCH.on?RE()-150:RE()-6;x=clamp(f.x-B/2,LI()+6,re-B);y=f.y+20;if(y+h>H-(TOUCH.on?6:42))y=f.y-24-h}
-  else{x=W/2-B/2-(TOUCH.on?20:0);y=H-(TOUCH.on?36:78)}
+ // Knoepfe: drei Groessen und OK, an der Fahne, nie unter den Angriffsknoepfen
+ function knoepfe(){if(!offen())return[];const f=fahne();if(!f)return[];const w=34,h=26,g=4,B=4*w+3*g,re=TOUCH.on?RE()-150:RE()-6,x=clamp(f.x-B/2,LI()+6,re-B);let y=f.y+20;if(y+h>H-(TOUCH.on?6:42))y=f.y-24-h;
   return[0,1,2,3].map(i=>({k:i<3?i:'ok',r:[x+i*(w+g),y,w,h]}))}
  const rIn=(q,r)=>q.x>=r[0]-1&&q.x<r[0]+r[2]+1&&q.y>=r[1]-1&&q.y<r[1]+r[3]+1;
- const anFahne=q=>{if(UI.v!=='a'||!offen())return false;const f=fahne();return!!f&&Math.hypot(q.x-f.x,q.y-f.y)<18};
+ const anFahne=q=>{if(!offen())return false;const f=fahne();return!!f&&Math.hypot(q.x-f.x,q.y-f.y)<18};
  const aufKnopf=q=>knoepfe().find(k=>rIn(q,k.r));
  function druck(k){UI.tl=tick;if(k==='ok'){sfx('select');return zu()}const C=kreis(UI.id);if(!C)return zu();sfx(wunsch(UI.id,C.x,C.y,GR[k])?'select':'block')}
- function setzBild(q){const b=BAU.boden(q.x,q.y),C=kreis(UI.id);UI.tl=tick;if(!b||!C)return false;const ok=wunsch(UI.id,b[0],b[1],C.r);sfx(ok?'select':'block');if(ok&&!pause())UI.zu=tick+40;return ok}   // R1b: im Kampf danach von selbst zu
  const ziehe=()=>{const b=BAU.boden(UI.zx+UI.ox,UI.zy+UI.oy);if(b){const M=K3D.M;UI.x=clamp(b[0],8,M.w-8);UI.y=clamp(b[1],8,M.h-8)}};
  // Zeiger. Gibt true, wenn der Druck zum Kreis gehoert
  function runter(q,p,finger){if(!darf())return false;
   if(offen()){const k=aufKnopf(q);if(k){UI.halt=p;druck(k.k);return true}
-   if(anFahne(q)){const f=fahne();UI.zieh=UI.halt=p;UI.zx=q.x;UI.zy=q.y;UI.ox=f.rand?0:f.x-q.x;UI.oy=f.rand?0:f.y-q.y;UI.tl=tick;ziehe();return true}
-   if(UI.v==='b'){if(hudBei(q))return false;UI.halt=p;const id=unter(q);if(id!=null&&id!==UI.id)wahl(id);else setzBild(q);return true}}
+   if(anFahne(q)){const f=fahne();UI.zieh=UI.halt=p;UI.zx=q.x;UI.zy=q.y;UI.ox=f.rand?0:f.x-q.x;UI.oy=f.rand?0:f.y-q.y;UI.tl=tick;ziehe();return true}}
   if(finger){const id=unter(q);UI.tap=id!=null&&!Object.values(TOUCH.btn).includes(p)?{p,id,x:q.x,y:q.y,t:tick}:null;return false}
   const id=unter(q);if(id!=null){wahl(id);return true}return false}
  function weiter(q,p){if(UI.zieh===p){UI.zx=q.x;UI.zy=q.y;UI.tl=tick}else if(UI.tap&&UI.tap.p===p&&Math.hypot(q.x-UI.tap.x,q.y-UI.tap.y)>7)UI.tap=null}
@@ -176,27 +175,27 @@ const TRUPPEN=(()=>{
   cv.addEventListener('pointerdown',e=>{if(!an()||scene!=='arena'||e.pointerType!=='touch'&&e.button)return;if(runter(cpos(e),e.pointerId,e.pointerType==='touch'))mouse.click=false});
   cv.addEventListener('pointermove',e=>{if(UI.zieh!=null||UI.tap)weiter(cpos(e),e.pointerId)});
   cv.addEventListener('pointerup',e=>hoch(e.pointerId));cv.addEventListener('pointercancel',e=>hoch(e.pointerId,1))}
- // Was dem Kreis gehoert, ist weder Steuerkreis noch Angriff. overlayUp: Finger auf Fahne/Knopf, bei R1b solange die Leiste offen ist
- {const e0=arEvoHit;arEvoHit=function(q){if(e0(q))return true;try{if(scene==='arena'&&an()&&darf()){if(offen()&&(aufKnopf(q)||anFahne(q)||UI.v==='b'&&!hudBei(q)))return true;if(!TOUCH.on&&unter(q)!=null)return true}}catch(e){}return false}}
- {const o0=overlayUp;overlayUp=function(){return!!(scene==='arena'&&an()&&(UI.halt!=null||UI.v==='b'&&offen()))||o0()}}
+ // Was dem Kreis gehoert, ist weder Steuerkreis noch Angriff. overlayUp: Finger auf Fahne oder Knopf
+ {const e0=arEvoHit;arEvoHit=function(q){if(e0(q))return true;try{if(scene==='arena'&&an()&&darf()){if(offen()&&(aufKnopf(q)||anFahne(q)))return true;if(!TOUCH.on&&unter(q)!=null)return true}}catch(e){}return false}}
+ {const o0=overlayUp;overlayUp=function(){return!!(scene==='arena'&&an()&&UI.halt!=null)||o0()}}
  function stepUI(){if(!an()||scene!=='arena'){if(UI.id!=null)zu();UI.halt=null;return}
   if(pressed.has('KeyC')&&darf()){if(offen())zu();else{const p=ich(),s=mySlot(),L=gruppen().filter(g=>g.o===s).sort((a,b)=>ab(p,a.kr)-ab(p,b.kr));if(L[0])wahl(L[0].id)}}
   if(!UI.tipp&&tick%20===0&&darf()&&Wv.al.some(a=>lebtT(a)&&da(a)&&a.bes===mySlot())){UI.tipp=1;say(TOUCH.on?'TRUPPE ANTIPPEN = AUFSTELLEN':'TRUPPE ANKLICKEN ODER C = AUFSTELLEN')}   // einmal je Lauf
-  if(UI.id==null)return;const g=gruppe(UI.id);if(!g||g.o!==mySlot()||!darf()){zu();return}if(UI.zieh!=null)ziehe();if(UI.zu&&tick>=UI.zu||!pause()&&UI.zieh==null&&tick-UI.tl>ZEIT)zu()}
+  if(UI.id==null)return;const g=gruppe(UI.id);if(!g||g.o!==mySlot()||!darf()){zu();return}if(UI.zieh!=null)ziehe();if(!pause()&&UI.zieh==null&&tick-UI.tl>ZEIT)zu()}
  {const s0=stepArena;stepArena=function(){stepUI();s0()}}
 
  // ---------------------------------------------------------- ZEICHNEN (2D ueber dem 3D-Bild, der Ring am Boden kommt aus truppen3d.js)
  function malen(){if(!offen()||!darf())return;const K=bildKreis();if(!K)return;const u=Math.min(1,(tick-UI.t0)/8),C=kreis(UI.id),akt=nr(C.r),f=fahne(),c=K.ok?'#7dff9a':'#ff6a5a';ctx.save();ctx.globalAlpha*=u;
-  if(f){const r=UI.v==='a'?10+(K.zieh?2:Math.sin(tick*.12)*.7):6;if(UI.v==='a'){circ(ctx,f.x,f.y,r+1.6,OUT);circ(ctx,f.x,f.y,r,c);circ(ctx,f.x,f.y,r-2,'#15302a')}
-   const s=UI.v==='a'?1:.9,x=f.x-2*s,y=f.y+5*s;Lp(ctx,{x,y},{x,y:y-12*s},2.6,OUT);Lp(ctx,{x,y},{x,y:y-12*s},1.3,'#f0e0b0');poly(ctx,[{x,y:y-12*s},{x:x+8*s,y:y-9*s},{x,y:y-6*s}],c);
-   if(UI.v==='a')for(let i=0;i<4;i++){const a=i*1.5708,X=f.x+Math.cos(a)*(r+6),Y=f.y+Math.sin(a)*(r+6),e=2.6;poly(ctx,[{x:X+Math.cos(a)*e,y:Y+Math.sin(a)*e},{x:X-Math.sin(a)*e,y:Y+Math.cos(a)*e},{x:X+Math.sin(a)*e,y:Y-Math.cos(a)*e}],c)}}
+  if(f){const r=10+(K.zieh?2:Math.sin(tick*.12)*.7);circ(ctx,f.x,f.y,r+1.6,OUT);circ(ctx,f.x,f.y,r,c);circ(ctx,f.x,f.y,r-2,'#15302a');
+   const x=f.x-2,y=f.y+5;Lp(ctx,{x,y},{x,y:y-12},2.6,OUT);Lp(ctx,{x,y},{x,y:y-12},1.3,'#f0e0b0');poly(ctx,[{x,y:y-12},{x:x+8,y:y-9},{x,y:y-6}],c);
+   for(let i=0;i<4;i++){const a=i*1.5708,X=f.x+Math.cos(a)*(r+6),Y=f.y+Math.sin(a)*(r+6),e=2.6;poly(ctx,[{x:X+Math.cos(a)*e,y:Y+Math.sin(a)*e},{x:X-Math.sin(a)*e,y:Y+Math.cos(a)*e},{x:X+Math.sin(a)*e,y:Y-Math.cos(a)*e}],c)}}
   if(!K.zieh)for(const k of knoepfe()){const[x,y,w,h]=k.r;if(k.k==='ok'){ST.knopf(x,y,w,h,'OK',{art:'gruen',g:7});continue}const ja=k.k===akt;ctx.fillStyle=ja?'#f0d080':'#02101c';HUDK.pfad(x-1.5,y-1.5,w+3,h+3,7);ctx.fill();ctx.fillStyle=ja?'#2c5a44':'rgba(20,32,44,.94)';HUDK.pfad(x,y,w,h,6);ctx.fill();
-   const R=[2.4,4.4,6.6][k.k];ctx.strokeStyle=ja?'#aaffc0':'#c8d8e0';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(x+w/2,y+9.5,R*1.5,R,0,0,7);ctx.stroke();txt(GN[k.k],x+w/2,y+h-7.5,UI.v==='a'?5:6,ja?'#ffffff':'#c8d8e0','center',null)}
-  const t=UI.v==='b'?(TOUCH.on?'TIPPE AUF DIE KARTE: DORT STEHEN DEINE TRUPPEN':'KLICK AUF DIE KARTE: DORT STEHEN DEINE TRUPPEN'):K.zieh?(K.ok?'LOSLASSEN = HIER AUFSTELLEN':'HIER GEHT ES NICHT'):tick-UI.t0<200?'FAHNE ZIEHEN = TRUPPEN HIERHER':'';
-  if(t){const w=t.length*6.1+14,y=UI.v==='b'?knoepfe()[0].r[1]-19:30;HUDK.platte(W/2-w/2-(UI.v==='b'&&TOUCH.on?20:0),y,w,14,{f:'#0f1a26',r:7,rand:c,a:.9});txt(t,W/2-(UI.v==='b'&&TOUCH.on?20:0),y+4,6,K.ok?'#ffe9a0':'#ffb0a0','center',null)}
+   const R=[2.4,4.4,6.6][k.k];ctx.strokeStyle=ja?'#aaffc0':'#c8d8e0';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(x+w/2,y+9.5,R*1.5,R,0,0,7);ctx.stroke();txt(GN[k.k],x+w/2,y+h-7.5,5,ja?'#ffffff':'#c8d8e0','center',null)}
+  const t=K.zieh?(K.ok?'LOSLASSEN = HIER AUFSTELLEN':'HIER GEHT ES NICHT'):tick-UI.t0<200?'FAHNE ZIEHEN = TRUPPEN HIERHER':'';
+  if(t){const w=t.length*6.1+14,y=30;HUDK.platte(W/2-w/2,y,w,14,{f:'#0f1a26',r:7,rand:c,a:.9});txt(t,W/2,y+4,6,K.ok?'#ffe9a0':'#ffb0a0','center',null)}
   ctx.restore()}
  {const d0=drawArena;drawArena=function(){const r=d0();if(offen()&&Wv.phase==='fight'&&scene==='arena'){try{malen()}catch(e){console.error('TRUPPEN zeichnen',e)}}return r}}
  // Rundenstart: Bedienung leer. Lebensbalken der Truppen: eigene gruen, die der Mitspieler blau (Monster sind lila)
  let hud=0;
  {const s0=startArena;startArena=function(cfg){const r=s0(cfg);zu();UI.halt=UI.tap=UI.wu=null;UI.tipp=0;MO=[];TL=[];if(Wv)Wv.tkr=[];if(!hud&&typeof HUDK!=='undefined'){hud=1;const b0=HUDK.balken;HUDK.balken=function(x,y,w,h,p,c,me){return b0(x,y,w,h,p,p&&p.trp?(p.bes===mySlot()?'#5fe070':'#4fa8ff'):c,me)}}return r}}
- return{W:ZA,GR,GN,MAXK,VOR,ART,spawn,schritt,kreis,setzKreis,wunsch,wahl,zu,ziel,trifft,alle,gruppen,plaetze,naechsteStelle,vonKas,UI,offen,bildKreis,fahne,knoepfe,unter,runter,weiter,hoch,druck,stepUI,malen,lies}})();
+ return{W:ZA,GR,GN,MAXK,VOR,ART,spawn,schritt,kreis,setzKreis,wunsch,wahl,zu,ziel,trifft,alle,gruppen,plaetze,naechsteStelle,vonKas,UI,offen,bildKreis,fahne,knoepfe,unter,runter,weiter,hoch,druck,stepUI,malen}})();
