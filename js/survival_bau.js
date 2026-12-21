@@ -1,7 +1,7 @@
-// Fallen Thrones - SURVIVAL: BAUTEN (Chat BAUTEN, Runde 3 BAUPLATZ). Frei bauen in der Pause ueberall, wo Platz ist, Ausbau in drei Stufen, Bauten im Kampf, Truppen der Kaserne. Nur 3D.
+// Fallen Thrones - SURVIVAL: BAUTEN (Chat BAUTEN, Runde 3 BAUPLATZ). Frei bauen in der Pause ueberall, wo Platz ist, Ausbau in drei Stufen, Bauten im Kampf. Nur 3D. Truppen der Kaserne: survival_truppen.js.
 // Regel rechnet nur der Host. Gaeste schicken Wuensche ({t:'sbau',x,y,k} bauen, {t:'saus',id} ausbauen) und sehen die Bauten im Schnappschuss (Feld sb mit x,y je Bau).
 // Bauten stehen in Wv.bau (eigene Liste, nicht V.tw): {id,ty,lv,x,y,z,o,hp,maxhp,cd,spT,aim,sh,bl,tot,bau:1}. Sie sind Ziele fuer Monster ueber SURV.ziel(m) (MON nimmt es fuer die Zielwahl).
-// Geschosse sind a_-Geschosse (a_bpfeil, a_bgran) im System der neuen Helden (AA.UPD/AA.BILD): sie stehen im Schnappschuss, Gaeste sehen sie. Truppen sind Eintraege in Wv.al (trp:1, Besitzer bes).
+// Geschosse sind a_-Geschosse (a_bpfeil, a_bgran) im System der neuen Helden (AA.UPD/AA.BILD): sie stehen im Schnappschuss, Gaeste sehen sie.
 // Bild der Bauten und des Geistes: bauten3d.js. Haendler: survival_handel.js. Zahlen sind Startwerte (kein Balance-Test).
 // Bauen: Knopf BAUEN (Taste B) -> Leiste mit Turm, Moerser, Kaserne -> ein Geist des Gebaeudes zeigt gruen (Platz geht) oder rot (mit Grund). Regeln in platz().
 // Am Handy (P1c): der Geist steht vor dem Helden in Laufrichtung, man laeuft mit dem Steuerkreis und tippt SETZEN. Vor einer Mauer rueckt er an den Helden heran (rot mit Grund).
@@ -14,8 +14,6 @@ const BAU=(()=>{
   mortar:{n:'MOERSER',c:50,hp:600,reich:215,min:30,cd:105,col:'#ff8a30',d:'GRANATEN',dm:w=>(18+w*2.2)*3,kreis:[34,42,52]},
   spawn:{n:'KASERNE',c:90,hp:660,takt:[1200,1080,960],col:'#7dff9a',d:'TRUPPEN'}};
  const TK=['arrow','mortar','spawn'],STU={dm:[1,1.75,2.9],hp:[1,1.7,2.7],pf:[1,2,3]},SN=['','I','II','III'];
- // Truppen der Kaserne (Figuren skel und knight aus helden3d_k.js): Leben, Schaden, Tempo, Reichweite
- const TR={skel:{hp:150,dm:16,sp:1,reich:20,n:3},knight:{hp:300,dm:30,sp:.85,reich:24,n:2}},TRMAX=6,TRLEB=60*60;
  const an=()=>typeof SURV!=='undefined'&&SURV.an();
  const S=()=>Wv&&Wv.srv;
  const pause=()=>an()&&Wv.phase==='fight'&&S().phase==='pause';
@@ -68,19 +66,17 @@ const BAU=(()=>{
  function wunschAus(b){const s=mySlot();if(!b)return;if(gast()){const z=ausZiel(b);sfx(z&&!z.voll&&(S().geld[s]|0)>=z.c?'select':'block');sendHost({t:'saus',id:b.id})}else if(!ausbau(s,b.id))sfx('block')}
  {const h0=onHostData;onHostData=function(slot,d){if(d&&(d.t==='sbau'||d.t==='saus')){if(an()){if(d.t==='sbau')bauen(slot,+d.x,+d.y,String(d.k));else ausbau(slot,d.id|0)}return}h0(slot,d)}}
  // ---------------------------------------------------------- ZIELE DER MONSTER: Helden, Bauten, Truppen. Ein Monster greift einen Bau an, wenn er naeher ist als der naechste Held
- const truppen=()=>Wv.al.filter(a=>a.trp&&!a.down&&a.act!=='die'&&a.act!=='rise'&&a.hp>0);
- const ziele=()=>[...SURV.helden(),...L().filter(lebt),...truppen()];
+ const ziele=()=>[...SURV.helden(),...L().filter(lebt),...TRUPPEN.alle()];
  function ziel(m){const h=SURV.naechster(m),K=typeof MON!=='undefined'&&MON.W&&MON.W[m.art];if(K&&K.art==='schuetze')return h;   // Schuetzen schiessen nur auf Helden (ihr Blitz trifft nur Helden)
   const hz=H3.hz(m),strafe=o=>Math.abs((o.z||0)-hz)>16?60:0;let b=h,bd=h?ab(m,h)+strafe(h):1e9;
   for(const o of L())if(lebt(o)){const d=ab(m,o)+strafe(o);if(d<bd){bd=d;b=o}}
-  for(const a of Wv.al)if(a.trp&&!a.down&&a.act!=='die'&&a.act!=='rise'&&a.hp>0){const d=ab(m,a)+strafe(a);if(d<bd){bd=d;b=a}}return b}
+  return TRUPPEN.ziel(m,bd)||b}
  // Schaden an Bau oder Truppe (Monster treffen ueber SURV.treffer)
  function trifft(m,t,dmg){if(Wv.phase!=='fight'||!(dmg>0))return 0;
   if(t.bau){if(!lebt(t))return 0;t.hp-=dmg;t.fl=6;ev({k:'num',x:r1(t.x),y:r1(t.y-50),v:'-'+Math.round(dmg),c:'#ffb060'});if(t.hp<=0)faellt(t);return dmg}
-  if(t.down||t.act==='die')return 0;t.hp-=dmg;t.flash=5;if(t.hp<=0)stirb(t);return dmg}
+  return TRUPPEN.trifft(m,t,dmg)}
  function faellt(b){if(b.tot)return;b.tot=1;b.hp=0;b.down=b.gone=true;ev({k:'puff',x:r1(b.x),y:r1(b.y-14),c:'#9a9084',n:30});ev({k:'dust',x:r1(b.x),y:r1(b.y),d:1});ev({k:'dust',x:r1(b.x),y:r1(b.y),d:-1});ev({k:'shake',v:4});ev({k:'sfx',s:'heavy'});SURV.ev({a:'kaputt',x:r1(b.x),y:r1(b.y),ty:b.ty});
   ev({k:'num',x:r1(b.x),y:r1(b.y-70),v:TYP[b.ty].n+' ZERSTOERT',c:'#ff7060',b:true})}
- function stirb(a){a.act='die';a.at=0;a.down=true;a.hp=0;ev({k:'puff',x:r1(a.x),y:r1(a.y-10),c:'#d8d0c0',n:10})}
  function haken(){if(SURV._bau)return;SURV._bau=1;SURV.ziele=ziele;SURV.ziel=ziel;const t0=SURV.treffer;SURV.treffer=function(m,p,dmg,o){if(p&&(p.bau||p.trp))return trifft(m,p,dmg);return t0(m,p,dmg,o)}}
  if(typeof SURV!=='undefined')haken();
 
@@ -103,28 +99,14 @@ const BAU=(()=>{
  function moerser(b){const T=TYP.mortar,t=ziel1(b,T.reich,T.min);if(!t)return;b.aim=Math.atan2((t.y-b.y)*YS,t.x-b.x);if(b.cd>0)return;const F=48,zx=t.x+(t.bvx||0)*F*.8,zy=t.y+(t.bvy||0)*F*.8;
   Wv.proj.push({t:'a_bgran',x:b.x,y:b.y,vx:(zx-b.x)/F,vy:(zy-b.y)/F,age:0,r:F,col:T.kreis[b.lv-1],o:b.o,z:b.z,k3:0,hs:[],d:T.dm(welle())*kraft(b),bid:b.id,lv:b.lv});
   b.cd=T.cd;b.sh=14;ev({k:'sfx',s:'moerser',x:r1(b.x),y:r1(b.y)});ev({k:'puff',x:r1(b.x),y:r1(b.y-30),c:'#a0a0a0',n:6})}
- // Kaserne: alle 20 s eine Gruppe (abwechselnd 3 Skelette oder 2 Knochenritter, Stufe 3 einer mehr), hoechstens TRMAX zugleich
- function kaserne(b){if(S().phase==='pause')return;if(--b.spT>0)return;b.spT=TYP.spawn.takt[b.lv-1];const n0=Wv.al.filter(a=>a.trp&&a.kas===b.id&&a.act!=='die').length;if(n0>=TRMAX)return;
-  b.gr=(b.gr|0)+1;const kind=b.gr%2?'skel':'knight',K=TR[kind],n=Math.min(TRMAX-n0,K.n+(b.lv>2?1:0)),f=1+(welle()-1)*.08,dx=K3D.M.w/2-b.x,dy=K3D.M.h/2-b.y,l=Math.hypot(dx,dy)||1;
-  for(let i=0;i<n;i++){const x=b.x+dx/l*16+(i-(n-1)/2)*10*(-dy/l),y=b.y+dy/l*12/YS+(i-(n-1)/2)*8*(dx/l);if(!SURV.frei(x,y))continue;const hp=Math.round(K.hp*STU.hp[b.lv-1]*f);
-   Wv.al.push({id:++Wv.mid,kind,o:-1,bes:b.o,kas:b.id,trp:1,knecht:1,t:'knecht',team:0,x,y,z:b.z,f:dx>0?1:-1,vx:0,vy:0,act:'rise',at:0,cd:20,hp,maxhp:hp,dm:K.dm*STU.dm[b.lv-1]*f*(1+.5*schmied(b)),sp:K.sp,reich:K.reich,life:TRLEB,flash:0,rx:b.x+dx/l*30,ry:b.y+dy/l*24/YS})}
+ // Kaserne: alle 20 s eine Gruppe (zwei Ritter, Stufe 3 drei), hoechstens TRUPPEN.MAXK zugleich. Arten, Verhalten und Kreis: survival_truppen.js
+ function kaserne(b){if(S().phase==='pause')return;if(--b.spT>0)return;b.spT=TYP.spawn.takt[b.lv-1];let n=0;for(let i=0;i<(b.lv>2?3:2);i++)if(TRUPPEN.spawn(b,'ritter'))n++;if(!n)return;
   b.sh=20;ev({k:'ring',x:r1(b.x),y:r1(b.y),r:30,c:'#7dff9a'});ev({k:'sfx',s:'magic',x:r1(b.x),y:r1(b.y)})}
  function schritt(){const V=Wv;vorhalt();for(const b of V.bau){if(b.tot){b.tot++;continue}if(b.bl>0)b.bl--;if(b.sh>0)b.sh--;if(b.fl>0)b.fl--;if(b.cd>0)b.cd--;
    const n=schmied(b);if(n&&b.hp<b.maxhp)b.hp=Math.min(b.maxhp,b.hp+b.maxhp*.0004*n);
    if(b.ty==='arrow')turm(b);else if(b.ty==='mortar')moerser(b);else kaserne(b)}
   V.bau=V.bau.filter(b=>!b.tot||b.tot<TOT)}
  {const w0=H3.world;H3.world=function(){w0();const V=Wv;if(an()&&V.phase==='fight'&&V.bau&&!gast())schritt()}}
-
- // ---------------------------------------------------------- TRUPPEN: eigenes Verhalten (nicht updAllies, sonst springen sie zum Besitzer). Kaempfen bei der Kaserne und gegen alles in der Naehe
- function truppe(a){a.at++;a.life--;if(a.cd>0)a.cd--;if(a.flash>0)a.flash--;
-  if(a.act==='die'){if(a.at>30)a.raus=1;return}if(a.act==='rise'){if(a.at>24){a.act='walk';a.at=0}return}
-  if(!(a.hp>0)||a.life<=0){stirb(a);return}a.z=H3.hz(a);
-  const kas=L().find(b=>b.id===a.kas);let t=a.zl;if(!t||t.act==='die'||!(t.hp>0)||(Wv.frame+a.id)%20===0){t=null;let bd=150;for(const m of SURV.alle()){if(m.act==='rise')continue;const d=Math.min(ab(a,m),kas?ab(kas,m)-50:1e9);if(d<bd){bd=d;t=m}}a.zl=t}
-  if(!t){const d=Math.hypot(a.rx-a.x,(a.ry-a.y)*YS);if(d>14)SURV.lauf(a,a.rx+(a.id%3-1)*12,a.ry+(a.id%2)*10,a.sp*.8);else a.act='idle';return}
-  const d=ab(a,t),R=a.reich+(t.r||9);a.f=t.x>a.x?1:-1;
-  if(a.act==='light'){if(a.at===14&&d<R+8&&Math.abs(H3.hz(t)-a.z)<=18)treffe(quelle(kas,a.x,a.y,a.bes),t,a.dm,{kb:1.5,sx:a.x,sy:a.y});if(a.at>=30){a.act='walk';a.at=0}return}
-  if(d>R-2){SURV.lauf(a,t.x,t.y,a.sp);return}if(a.cd<=0){a.act='light';a.at=0;a.cd=40}else a.act='idle'}
- {const u0=updAllies;updAllies=function(...r){const V=Wv;if(V&&V.srv&&V.al.length===1&&V.al[0].trp){const a=V.al[0];truppe(a);if(a.raus)V.al=[];return}return u0(...r)}}
 
  // ---------------------------------------------------------- GESCHOSSE (a_-System der neuen Helden). Pfeil: r = Flugbilder, col = Start-Hoehe ueber dem Ziel. Granate: r = Flugbilder, col = Radius der Flaeche
  if(typeof AA!=='undefined'&&AA){const{UPD,BILD,oval,drehe}=AA;
@@ -257,6 +239,5 @@ const BAU=(()=>{
  // ---------------------------------------------------------- ONLINE: Bauten im Schnappschuss. sb = [[id,ty,lv,x,y,hp,maxhp,o,aim,sh,bl,tot,fl], ...]
  {const a0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&Wv&&Wv.srv&&Wv.bau)o.sb=Wv.bau.map(b=>[b.id,TK.indexOf(b.ty),b.lv,Math.round(b.x),Math.round(b.y),Math.ceil(b.hp),b.maxhp,b.o,Math.round(b.aim*20),b.sh|0,b.bl|0,b.tot|0,b.fl|0]);return a0(o)}}
  {const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);const V=Wv;if(!V||!V.arena||!d.sb)return;const alt=new Map((V.bau||[]).map(b=>[b.id,b]));
-   V.bau=d.sb.map(a=>{const b=alt.get(a[0])||{bau:1,t:'bau',r:12};return Object.assign(b,{id:a[0],ty:TK[a[1]],lv:a[2],x:a[3],y:a[4],z:K3D.hAt(a[3],a[4]),hp:a[5],maxhp:a[6],o:a[7],slot:a[7],aim:a[8]/20,sh:a[9],bl:a[10],tot:a[11],fl:a[12],down:!!a[11],gone:!!a[11]})});
-   for(const a of V.al)if((a.kind==='skel'||a.kind==='knight')&&a.o===-1&&a.maxhp>1&&!a.mon){a.knecht=1;a.trp=1}}}
- return{malen,TYP,TK,STU,SN,TR,MAXJE,BL,TOT,ABST,TORA,platz,sucheFrei,meine,preis,ausZiel,nahBau,bauen,ausbau,ziel,ziele,trifft,schritt,ikon,UI,offen,aktiv,auf,zu,waehle,geist,setzGeist,setze,wahlen,knoepfe,bild,boden,an,pause,lebt,kopf,vorne,VOR,VMIN,VWEG}})();
+   V.bau=d.sb.map(a=>{const b=alt.get(a[0])||{bau:1,t:'bau',r:12};return Object.assign(b,{id:a[0],ty:TK[a[1]],lv:a[2],x:a[3],y:a[4],z:K3D.hAt(a[3],a[4]),hp:a[5],maxhp:a[6],o:a[7],slot:a[7],aim:a[8]/20,sh:a[9],bl:a[10],tot:a[11],fl:a[12],down:!!a[11],gone:!!a[11]})})}}
+ return{malen,TYP,TK,STU,SN,MAXJE,BL,TOT,ABST,TORA,platz,sucheFrei,meine,preis,ausZiel,nahBau,bauen,ausbau,ziel,ziele,trifft,schritt,ikon,UI,offen,aktiv,auf,zu,waehle,geist,setzGeist,setze,wahlen,knoepfe,bild,boden,an,pause,lebt,kopf,vorne,VOR,VMIN,VWEG}})();
