@@ -94,7 +94,38 @@ const GEF=(()=>{
   // Waffe bereit: Hand vor und hoch, Klinge schraeg nach vorn oben
   const b=S.zb*o.ber;if(b>.01){Z[O.R]+=1.6*b;Z[O.R+1]+=2.2*b;const W0=[Z[O.W],Z[O.W+1],Z[O.W+2]],L=Math.hypot(...W0)||1,u=Math.min(1,.55*b);for(let i=0;i<3;i++)Z[O.W+i]=W0[i]*(1-u)+[.55,.85,0][i]*L*u}
   return Z}
+ // ---------------------------------------------------------- 335 TREFFER AUS DER RICHTUNG, BETAEUBUNG
+ // Wer getroffen hat, weiss WUCHT.von (Host beim Treffer, Gast aus dem Schnappschuss). Neuer Treffer = p.flash steigt (wie in pose).
+ // Stoss weg vom Angreifer: Koerper kippt, Kopf schnellt nach, Waffe sinkt; viel Leben weg (p.hp) = zwei Stolperschritte. Betaeubung (p.stun): taumeln
+ const G3={a:{k:.6,kopf:.5,waffe:0,stol:99,dreh:0,stun:.5},b:{k:1,kopf:1,waffe:1,stol:.07,dreh:1,stun:1},c:{k:1.5,kopf:1.5,waffe:1.4,stol:.035,dreh:1.4,stun:1.5}};
+ const fed=(f,z,k,d)=>{f[1]+=(z-f[0])*k;f[1]*=d;f[0]+=f[1]};
+ function treffer(Z,art,p,S,w){const o=G3[v(3)]||G3.b,tk=w.tk;
+  if(!S.g3){S.g3={fl:p.flash|0,hp:p.hp,x:[0,0],z:[0,0],kx:[0,0],kz:[0,0],wf:[0,0],st:-99,sx:0,sz:0,k:tk}}const g=S.g3,dt=Math.max(0,Math.min(4,tk-g.k));g.k=tk;
+  const fl=p.flash|0;if(fl>g.fl&&!p.down){let px=-1,pz=0;const k=typeof WUCHT!=='undefined'&&WUCHT.von?WUCHT.von(p):null;
+   if(k&&k!==p){const a=Math.atan2((p.y-k.y)*1.25,p.x-k.x)-S.a;px=Math.cos(a);pz=Math.sin(a)}   // Stossrichtung im Koerper: x vorn, z Seite
+   const weg=Math.max(0,((g.hp??p.hp)-p.hp)/(p.maxhp||1)),f=Math.min(1.6,.6+weg*8);
+   g.x[1]+=px*.12*f*o.k;g.z[1]+=pz*.12*f*o.k;g.kx[1]+=px*.3*f*o.kopf;g.kz[1]+=pz*.3*f*o.kopf;g.wf[1]+=.5*f*o.waffe;
+   if(weg>=o.stol&&art!=='ko'){g.st=tk;g.sx=px;g.sz=pz}}
+  g.fl=fl;g.hp=p.hp;
+  for(let i=0;i<dt;i++){fed(g.x,0,.09,.85);fed(g.z,0,.09,.85);fed(g.kx,0,.16,.72);fed(g.kz,0,.16,.72);fed(g.wf,0,.07,.82)}
+  const st=p.stun>0&&!p.down?o.stun:0;S.g3s=(S.g3s||0)+(st-(S.g3s||0))*(1-Math.pow(.85,dt));
+  const ts=tk-g.st,stol=ts>=0&&ts<40&&art!=='ko';
+  if(Math.abs(g.x[0])+Math.abs(g.z[0])+Math.abs(g.kx[0])+Math.abs(g.kz[0])+Math.abs(g.wf[0])<.003&&!stol&&S.g3s<.01)return Z;
+  Z=Z.slice();const lx=g.x[0],lz=g.z[0];
+  // Kippen: n = vor/zurueck (plus = vor), s = zur Seite. Stoss nach hinten (px < 0) = zurueck
+  Z[O.y+1]+=lx*.6;Z[O.y+2]+=lz*.6;Z[O.c+1]+=lx;Z[O.c+2]+=lz;Z[O.n+1]+=lx+g.kx[0]*1.2;Z[O.n+2]+=lz+g.kz[0]*1.2;Z[O.n]+=g.kz[0]*.5*o.dreh;
+  // Waffe sinkt: Hand runter, Klinge kippt nach unten
+  const ws=Math.max(0,g.wf[0]);if(ws>.01){Z[O.R+1]-=2.4*ws;Z[O.R]-=.6*ws;const W0=[Z[O.W],Z[O.W+1],Z[O.W+2]],L=Math.hypot(...W0)||1,u=Math.min(.7,ws);for(let i=0;i<3;i++)Z[O.W+i]=W0[i]*(1-u)+[.35,-.9,0][i]*L*u}
+  // Stolpern: zwei kleine Schritte in Stossrichtung, dann zurueck in den Stand (die Figur bleibt, wo das Spiel sie hat)
+  if(stol){const D=7,e=t=>t<0?0:t>1?1:t*t*(3-2*t),a=e(ts/9),b=e((ts-6)/9),zr=e((ts-20)/18),dA=D*.55*a*(1-zr),dB=D*b*(1-zr),dH=D*.8*(a*.4+b*.6)*(1-zr);
+   Z[O.H]+=g.sx*dH;Z[O.H+2]+=g.sz*dH;Z[O.H+1]-=.7*Math.sin(Math.PI*Math.min(1,ts/24))*(1-zr);
+   Z[O.A]+=g.sx*dA;Z[O.A+2]+=g.sz*dA;Z[O.A+1]+=1.6*Math.sin(Math.PI*Math.min(1,Math.max(0,ts/9)))*(ts<9?1:0);
+   Z[O.B]+=g.sx*dB;Z[O.B+2]+=g.sz*dB;Z[O.B+1]+=1.6*Math.sin(Math.PI*Math.min(1,Math.max(0,(ts-6)/9)))*(ts>=6&&ts<15?1:0)}
+  // Betaeubt: Kopf kreist, Oberkoerper schwankt, Knie weich, Waffe haengt
+  const sv=S.g3s;if(sv>.01){const t=tk*.11;Z[O.n+1]+=Math.sin(t)*.32*sv;Z[O.n+2]+=Math.cos(t)*.32*sv;Z[O.c+2]+=Math.sin(t*.7)*.2*sv;Z[O.y+2]+=Math.sin(t*.7+1)*.08*sv;Z[O.c+1]+=.1*sv;Z[O.H+1]-=1.1*sv;Z[O.R+1]-=1.8*sv}
+  return Z}
+
  // Alle Bewegungen einmal umhuellen (nach SCHLIFF in helden3d_neu5.js)
- {const BEW=W.BEW;for(const c in BEW){const b0=BEW[c];if(!b0||b0.gef)continue;const f=(art,p,S,w)=>{const Z=b0(art,p,S,w);return Z?oben(Z,art,p,S,w):Z};f.gef=1;BEW[c]=f}}
+ {const BEW=W.BEW;for(const c in BEW){const b0=BEW[c];if(!b0||b0.gef)continue;const f=(art,p,S,w)=>{const Z=b0(art,p,S,w);return Z?oben(treffer(Z,art,p,S,w),art,p,S,w):Z};f.gef=1;BEW[c]=f}}
 
  return{v,setze,VAR,STD,GT,bau,mitte,gesicht,ausdruck,folge,zwang:a=>{ZW=a},zielen:(slot,a)=>{ZZ=slot==null?null:{slot,a}}}})();   // zwang, zielen: nur zum Ansehen (Bilder), im Spiel nie gesetzt
