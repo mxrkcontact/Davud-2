@@ -129,3 +129,6 @@ const SURV=(()=>{
  const v0=H3D.vor;if(v0)H3D.vor=function*(T,sc,q,V){if(!V||!V.srv)return yield* v0.call(this,T,sc,q,V);try{yield* v0.call(this,T,sc,q,V)}catch(e){if(!(e instanceof TypeError))throw e;H3D.proben=[]}}};
  {const s1=startArena;startArena=function(cfg){const r=s1(cfg);if(Wv&&Wv.srv)haken();return r}}
  return{an,spawn,helden,naechster,treffer,weg,lauf,frei,tor,torZahl,start,geld,ev:evS,hoer:f=>HOER.push(f),schuss,platz,schritt,alle,W:W_,T,MAX,karte,pause:{knoepfe:[]}}})();
+// Solange die 3D-Karte baut, malt arena3d.js die Runde noch mit dem 2D-Zeichner. Monsterarten (fisch, kraken ...) haben keine 2D-Figur:
+// die werden dann einfach nicht gemalt (Survival gibt es nur in 3D, die Tafel KARTE WIRD GEBAUT liegt darueber). Knechte und Begleiter wie bisher.
+{const d0=drawAlly;drawAlly=function(a){if(a&&a.mon&&!ALLY[a.kind])return;return d0(a)}}

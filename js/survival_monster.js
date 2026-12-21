@@ -22,7 +22,8 @@ const MON=(()=>{
  const an=()=>typeof SURV!=='undefined'&&!!SURV;
  const abst=(a,b)=>Math.hypot(b.x-a.x,(b.y-a.y)*YS);
  // Hoehe: Monster gehen nur auf Boden, der hoechstens 8 hoeher oder tiefer liegt (Rampen ja, Kanten nein), m.z folgt dem Boden
- const geht=(x,y,z)=>SURV.frei(x,y,z)&&Math.abs(K3D.hAt(x,y)-z)<=8,boden=m=>{m.z=K3D.hAt(m.x,m.y)},eben=(m,t)=>Math.abs((t.z||0)-(m.z||0))<17;
+// Hauptchat 21.12.: geht() liess nur 8 Einheiten Hoehenunterschied zu, also auch kein Hinunterspringen; die Wegfindung (H3.way) plant aber wie bei Helden mit Absprung. Jetzt: hoch hoechstens 8, runter immer.
+ const geht=(x,y,z)=>SURV.frei(x,y,z)&&K3D.hAt(x,y)-z<=8,boden=m=>{m.z=K3D.hAt(m.x,m.y)},eben=(m,t)=>Math.abs((t.z||0)-(m.z||0))<17;
  const sicht=(m,p)=>typeof H3==='undefined'||!H3.los||H3.los(m.x,m.y,(m.z||0)+8,p.x,p.y);   // freie Schussbahn (Hoehen und Mauern aus arena_hoehen.js)
  const blick=(m,x,y)=>{m.aim=Math.atan2((y-m.y)*YS,x-m.x);m.f=Math.cos(m.aim)>=0?1:-1};
  // Laufen zum Punkt: Wegpunkte von SURV.weg (Hoehen und Rampen), jeder Schritt mit SURV.frei geprueft, an Kanten entlang rutschen
