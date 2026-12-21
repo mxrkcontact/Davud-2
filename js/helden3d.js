@@ -9,7 +9,7 @@ const H3D=(()=>{
  const OFF=/[?&]fig=2d/.test(location.search),FS=1.5,WK=1.16,STRICH=1.2,
   // Comic-Figur: Kopf, Haende, Waffen und Schild groesser als natuerlich, damit man jeden Helden am Handy an der Form erkennt. Nur Bild: Treffer und Reichweite rechnet das Spiel ohne diese Masse
   KOPF=1.36,HAND=1.26,WAFFE=[1.26,1.1,1.5],SCHILD=1.2;
- const TOR=0,HED=1,UAR=2,FAR=3,HAR=4,UAL=5,FAL=6,HAL=7,THR=8,SHR=9,FTR=10,THL=11,SHL=12,FTL=13,WPR=14,WPL=15,SHD=16,CAP=17,CP2=18,WGR=19,WGL=20,SKT=21,GND=22,ORB=23,NB=48;   // neue Figuren (helden3d_neu.js) belegen bis zu 48 Knochen anders
+ const TOR=0,HED=1,UAR=2,FAR=3,HAR=4,UAL=5,FAL=6,HAL=7,THR=8,SHR=9,FTR=10,THL=11,SHL=12,FTL=13,WPR=14,WPL=15,SHD=16,CAP=17,CP2=18,WGR=19,WGL=20,SKT=21,GND=22,ORB=23,NB=53;   // neue Figuren (helden3d_neu.js) belegen bis zu 48 Knochen anders, 48 bis 52 sind das Gesicht (Brauen, Mund, K.o.-Augen, helden3d_gefuehl.js)
  let T=null,sc=null,qual=1,fr=0,sh=null;const geos=new Map(),pool=new Map(),bad=new Set(),CC={};
  // Jede neue Form teilt gleiche Ecken (A3D.idx, Idee 236): das Bild bleibt gleich, die Grafikkarte rechnet je Durchgang nur halb so viele Ecken
  geos.set=function(k,g){if(typeof A3D!=='undefined'&&A3D.idx)A3D.idx(g,T);return Map.prototype.set.call(this,k,g)};
@@ -235,7 +235,11 @@ const H3D=(()=>{
   if(V.P.some(p=>p&&p.ci===5))for(const kd of['skel','knight','giant'])if(A.NEU[kd]&&!bad.has(kd)&&!geos.has(kd)){try{geos.set(kd,A.NEU[kd].bau(ALLY[kd].C,q))}catch(e){bad.add(kd);console.error('3D-Knecht '+kd+' faellt auf die Bildtafel zurueck',e)}yield}
   for(const p of V.prin){eine('q'+p.t,'pr'+p.t,PRC[p.t],'pr');yield}
   if(typeof FX3!=='undefined')A.proben0=FX3.proben(T,sc,q);if(s){const m=new T.SkinnedMesh(s.mesh.geometry,s.matT);m.bind(s.sk,new T.Matrix4());A.proben=[m,new T.Mesh(sh.star,sh.bas),new T.Mesh(sh.bub,sh.bubM),...(A.proben0||[])];const N=Object.keys(A.NEU)[0];if(N!==undefined){const n=new T.SkinnedMesh(s.mesh.geometry,A.NEU[N].stoff(s,{al:1,C:CHARS[N],h:{flash:0}},q));n.bind(s.sk,new T.Matrix4());A.proben.push(n)}}};
- function uhr(){const V=typeof Wv!=='undefined'?Wv:null,d=tick-uT;uT=tick;if(!V||!V.arena||V.phase!=='over'){uL=uR=0;return}if(d>0&&d<30&&MB.lupe()&&NET.role!=='host'&&NET.role!=='guest'){uR+=d/3;const g=Math.floor(uR+1e-6);uR-=g;uL+=d-g}}
+ // Bilduhr: Zeitlupe nach dem letzten K.o. (nur allein) und im Kampf GLZ.uhr() aus glanz.js (eigenes Ultimate, K.o., Kill; nur Bild, nur dieses Geraet). uL nur bei neuer Runde auf 0, sonst springen die Figuren nach der Zeitlupe
+ let uV=null;
+ function uhr(){const V=typeof Wv!=='undefined'?Wv:null,d=tick-uT;uT=tick;if(!V||!V.arena){uL=uR=0;uV=null;return}if(V!==uV){uV=V;uL=uR=0}
+  const gz=V.phase==='fight'&&typeof GLZ!=='undefined'?GLZ.uhr():1,f=V.phase==='over'?(MB.lupe()&&NET.role!=='host'&&NET.role!=='guest'?1/3:1):gz;
+  if(d>0&&d<30&&f<1){uR+=d*f;const g=Math.floor(uR+1e-6);uR-=g;uL+=d-g}}
  A.begin=function(T3,scene3,q){T=T3;sc=scene3;qual=q;fr++;uhr();if(typeof FX3!=='undefined')FX3.begin(T3,scene3,q)};
  A.end=function(){for(const s of pool.values()){const v=s.fr===fr;if(!v)s.mesh.visible=s.sil.visible=s.rnd3.visible=s.kon.visible=s.ring.visible=false;for(const k in s.ex)if(s.ex[k].userData.fr!==fr)s.ex[k].visible=false}if(typeof FX3!=='undefined')FX3.end()};
  // Held, gr = Groesse (3 gegen 3: AH.BILD). Rueckgabe: Hoehe ueber dem Fusspunkt (fuer Name und Balken) oder 0 = bitte Bildtafel
