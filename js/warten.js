@@ -6,6 +6,8 @@ const TIPPS={wellen:['Kills geben Muenzen. Damit baust du in der Pause.','Mitspi
  ball:['Mit dem Ball kannst du nicht zuschlagen: ANGRIFF schiesst.','Wer springt oder besiegt wird, verliert den Ball.','Schiess den Ball zu deinen Mitspielern, wenn es eng wird.'],
  hoch:['Hoch nur ueber Treppen, runter springst du ueberall.','Fernangriffe nach unten fliegen weiter.','Nahkampf trifft nur auf etwa gleicher Hoehe.','Mauern stoppen Geschosse. Stell dich dahinter.','Faesser explodieren und verletzen auch dein Team.'],
  duell:['2x nach vorn: Sprint. 2x zurueck: Ausweichen.','Ist die Block-Leiste leer, bist du kurz wehrlos.','Ein Druck waehrend eines Schlags wird kurz gemerkt.']};
+// SURVIVAL (Chat SCHLIFF): eigene Tipps im Ladebild, die 3-gegen-3-Tipps passen dort nicht
+TIPPS.srv=['Jede fuenfte Welle kommt ein Boss.','Wer faellt, steht am Ende der Welle wieder auf. Fallen alle, ist die Runde vorbei.','Goldene Monster halten mehr aus und bringen dreimal so viel Geld.','In der Pause: Druecken alle WEITER, geht es sofort los.','Die Monster kommen aus den Toren. Schau, welches Tor sich oeffnet.'];
 const tipp=(arten,n)=>{const L=arten.flatMap(a=>TIPPS[a]);return L[((n%L.length)+L.length)%L.length]};
 // DJ-Zauberer ohne Sprechblase: sein Spruch steht in einer eigenen Zeile und verdeckt nichts
 function djFigur(x,y){const m=DJ.msg;DJ.msg='';drawDJ(x,y);DJ.msg=m}
@@ -78,7 +80,7 @@ function drawLade3D(V,u,acc){ladeT=tick;const MP=K3D.MAPS[V.map3d|0]||K3D.MAPS[0
  if(KFOTO.mal(V.map3d,-OX,0,CW,H,1.12,.5+.5*Math.sin(tick*.004))){for(const[y,h,a,b]of[[0,96,.82,0],[H-150,150,0,.92]]){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,`rgba(2,8,16,${a})`);g.addColorStop(1,`rgba(2,8,16,${b})`);ctx.fillStyle=g;ctx.fillRect(-OX,y,CW,h)}}else weltBild(V.world,.6);
  ST.gross(MP.n,W/2,28,16);txt(MP.d,W/2,50,8,'#ffffff','center');
  const by=202;balken(W/2-110,by,220,6,u,acc);txt('KARTE WIRD AUFGEBAUT '+Math.round(u*100)+'%',W/2,by+12,8,'#ffffff','center');
- tafel(W/2-230,by+28,460,30);txt('TIPP',W/2-220,by+39,8,'#ffd040');const L=wrap(tipp([...(V.duo?['duo']:TIPPS[V.am]?[V.am]:[]),'hoch','arena'],tick/280|0),50);L.slice(0,2).forEach((l,i)=>txt(l,W/2-178,by+(L.length>1?34:39)+i*11,8,'#ffffff'));
+ tafel(W/2-230,by+28,460,30);txt('TIPP',W/2-220,by+39,8,'#ffd040');const L=wrap(tipp(V.srv?['srv','hoch']:[...(V.duo?['duo']:TIPPS[V.am]?[V.am]:[]),'hoch','arena'],tick/280|0),50);L.slice(0,2).forEach((l,i)=>txt(l,W/2-178,by+(L.length>1?34:39)+i*11,8,'#ffffff'));
  drawExit()}
 
 // ---------------------------------------------------------- PAUSE ZWISCHEN DEN WELLEN: Tafel rechts oben an der Wand, der Boden bleibt frei
