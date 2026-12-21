@@ -131,7 +131,8 @@ const ANFANG=(()=>{
   los()}
 
  // ---------------------------------------------------------- SURVIVAL (Chat SCHLIFF): die eigenen Helden nebeneinander, Name der Karte, Stufe und Rekord. Gleiche Laenge wie im 3 gegen 3
- // F3b (gewaehlt am 21.12.2026): Karten links, rechts eine Medaille mit dem Rekord (wie auf dem Ergebnis)
+ // F3b (gewaehlt am 21.12.2026): Karten, rechts daneben eine Medaille mit dem Rekord (wie auf dem Ergebnis). Die Karten stehen nah an der Medaille und mittig:
+ // A1a Karten und Medaille zusammen in der Bildmitte, A1b Karten genau in der Mitte, die Medaille dicht daneben (Schalter SAUS.a1 in survival.js, ?a1=b)
  function srv(V){const t=V.pt,S=V.srv,D=DIFF[S.df]||DIFF[1],an=ease(clamp(t/10,0,1)),ab=ease(clamp((t-AUS-6)/12,0,1)),u=an*(1-ab);
   const los=()=>{if(t<AUS)return;const k=clamp((t-AUS)/8,0,1),z=1+(1-zurueck(k))*1.6;ctx.save();ctx.globalAlpha=k*(t>LANG-6?Math.max(0,(LANG-t)/6):1);ctx.translate(W/2,104);ctx.scale(z,z);txt('LOS!',0,-12,32,GOLDF,'center','#3a2a00');ctx.restore()};
   if(u<=0&&t>=AUS)return los();
@@ -143,11 +144,11 @@ const ANFANG=(()=>{
   {const k=rein(t,0,16),o=raus(t,0,10),tn='SURVIVAL';ctx.save();ctx.globalAlpha=clamp(k,0,1)*(1-o);ctx.translate(0,-(1-k)*44-o*50);txt(tn,W/2,26,16,GOLDF,'center','#3a2a00');
    ANZ.zeile(kn+' - HALTE SO VIELE WELLEN WIE MOEGLICH',W/2,47,W-30,'#9fe8ff');
    const g=(t-14)/16;if(g>0&&g<1){ctx.save();ctx.beginPath();ctx.rect(W/2-tn.length*8-4,22,tn.length*16+8,24);ctx.clip();const X=W/2-tn.length*8-30+g*(tn.length*16+60);ctx.globalAlpha*=.5;poly(ctx,[{x:X,y:22},{x:X+10,y:22},{x:X-2,y:46},{x:X-12,y:46}],'#ffffff');ctx.restore()}ctx.restore()}
-  const w=70,g=4,y=66,h=122,me=mySlot(),L=V.P.filter(p=>p&&!p.gone).sort((a,b)=>(b.slot===me)-(a.slot===me)),b=L.length*(w+g)-g,x0=Math.max(-OX+10,W/2-150-b/2);
+  const w=70,g=4,y=66,h=122,me=mySlot(),L=V.P.filter(p=>p&&!p.gone).sort((a,b)=>(b.slot===me)-(a.slot===me)),b=L.length*(w+g)-g,MR=40,gm=18,A1b=typeof SAUS!=='undefined'&&SAUS.a1==='b',x0=Math.max(-OX+10,A1b?Math.min(W/2-b/2,W+OX-14-2*MR-gm-b):W/2-(b+gm+2*MR)/2);
   const Y=i=>y+(i%2?1:-1)*(ein(t,2+i*4,16,260)+weg(t,i*2,10,300));
   POSE191.haken();da3=POSE191.karten(L.map((p,i)=>fenster(p,x0+i*(w+g),Y(i),w,h,1)));L.forEach((p,i)=>karte(V,p,x0+i*(w+g),Y(i),w,h,1));
   const k=rein(t,10,14),o=clamp(k,0,1)*(1-ab);
-  {const R=Math.min(W/2+150,W+OX-50),cy=y+h/2;ctx.save();ctx.globalAlpha=o;ctx.translate(R,cy);ctx.scale(k,k);circ(ctx,0,0,40,HUDK.DUN);circ(ctx,0,0,38,rek?'#8a6414':'#1c3a50');circ(ctx,0,0,33,rek?'#c8901c':'#264e6a');
+  {const R=x0+b+gm+MR,cy=y+h/2;ctx.save();ctx.globalAlpha=o;ctx.translate(R,cy);ctx.scale(k,k);circ(ctx,0,0,40,HUDK.DUN);circ(ctx,0,0,38,rek?'#8a6414':'#1c3a50');circ(ctx,0,0,33,rek?'#c8901c':'#264e6a');
    txt('REKORD',0,-21,6,'#fff4d0','center',null);HUDK.gross(rek?String(rek):'-',0,-12,20,'#ffffff',1,HUDK.DUN);txt('WELLE',0,13,5,'#fff4d0','center',null);
    HUDK.platte(-46,46,92,16,{f:'#0c2232',r:8,rand:D.c});txt('STUFE '+D.n,0,50,6,D.c,'center',HUDK.DUN);ctx.restore()}
   los()}
