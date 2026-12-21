@@ -38,7 +38,7 @@ const MON=(()=>{
  const fremd=()=>!!SURV.schritt;
  function zustand(m){const z=fremd()?0:1;if(m.slow>0)m.slow-=z;if(m.frz>0){m.frz-=z;m.rush=0;return true}if(m.stun>0){m.stun-=z;m.rush=0;if(m.act!=='die'){m.act='hit';m.at=0}return true}if(m.act==='hit'){m.act='walk';m.at=0}return false}
  const tempo=(m,f=1)=>m.sp*f*(m.slow>0?.5:1);
- const schaden=m=>m.dm*(m.el?ELD:1);   // Elite schlaegt haerter: nur hier, survival.js skaliert bei MONSTER-Arten nur hp
+ const schaden=m=>m.dm*(m.el&&!fremd()?ELD:1);   // Elite schlaegt haerter: im Survival rechnet survival.js dm x1,35 beim Anlegen (abgesprochen mit GERUEST), ELD nur ohne survival.js
  // ---------------------------------------------------------- LAEUFER: hin, kurz ausholen (die Figur zeigt den Schlag vorher), zuschlagen
  function nah(m,t,d,K){const R=m.r+K.reich+9;
   if(m.act==='attack'){blick(m,t.x,t.y);if(m.at===K.ws&&t&&!t.down&&abst(m,t)<R+10&&Math.abs((t.z||0)-(m.z||0))<17)SURV.treffer(m,t,schaden(m),{push:K.push||1.5});if(m.at>=K.ws+K.wr){m.act='walk';m.at=0;m.cd=K.cd;m.rush=0}return}
