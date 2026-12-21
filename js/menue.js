@@ -6,11 +6,12 @@ const MWELT=540;
 function uiWelt(){if(scene==='select'&&sel)return sel.rnd?sel.wsel?(tick/100|0)%4:zufallWelt():clamp(sel.world|0,0,3);return menuWelt()}
 // ---------------------------------------------------------- EIN LOOK JE MODUS: jedes Menue sieht aus wie das Spiel, das gleich startet. Nur das 3 gegen 3 ist 3D, Wellen und Duell sind 2D
 // dreiD() fragt die Buehne (buehne3d.js) vor jedem 3D-Bild und jedem 3D-Foto. Sagt sie nein, malt der Bildschirm von selbst seine 2D-Figuren
-function dreiD(){if(typeof K3D==='undefined'||!K3D.webgl())return false;if(scene==='arena')return!!(Wv&&Wv.v3&&!Wv.flach);if(scene==='select')return!!sel&&sel.gm==='arena'&&!!sel.v3;return['menu','online','controls','joining'].includes(scene)&&ZULETZT.da().m==='bots'&&ZULETZT.drei()}
+const srv3=()=>typeof K3D!=='undefined'&&K3D.webgl();   // SURVIVAL braucht nur WebGL, nicht die 3D-Freigabe des 3 gegen 3
+function dreiD(){if(typeof K3D==='undefined'||!K3D.webgl())return false;if(scene==='arena')return!!(Wv&&Wv.v3&&!Wv.flach);if(scene==='select')return!!sel&&sel.gm==='arena'&&!!sel.v3;return['menu','online','controls','joining'].includes(scene)&&(ZULETZT.da().m==='bots'&&ZULETZT.drei()||ZULETZT.da().m==='srv')}   // SURVIVAL gibt es nur in 3D: hier immer wahr (ohne WebGL steht oben schon false)
 // 3D soll kommen, steht aber noch nicht: dann bleibt der Platz kurz leer, statt erst den 2D-Helden zu zeigen. Kommt es in 8 Sekunden nicht, doch die 2D-Figur
 const DREIW={t:0,l:-9};function dreiWartet(){if(!dreiD()||A3D.state()<0)return false;if(tick-DREIW.l>30||tick<DREIW.l)DREIW.t=tick;DREIW.l=tick;return tick-DREIW.t<480}
 // Welcher 2D-Grund passt: der Boden aus den Wellen oder die Duell-Kulisse
-function grundBild(w){if(dreiWartet())return szeneLaedt(w);const g=scene==='select'&&sel?sel.gm:{solo:'waves',bots:'arena'}[ZULETZT.da().m];if(g==='waves'||g==='arena')ctx.drawImage(ARNS[w],-90,0);else drawDuelBG(w,null)}
+function grundBild(w){if(dreiWartet())return szeneLaedt(w);const g=scene==='select'&&sel?sel.gm:{solo:'waves',bots:'arena',srv:'arena'}[ZULETZT.da().m];if(g==='waves'||g==='arena')ctx.drawImage(ARNS[w],-90,0);else drawDuelBG(w,null)}
 // Weicher Wechsel: das letzte Bild der alten Welt wird einmal festgehalten und ueber der neuen ausgeblendet
 const BL_=document.createElement('canvas');let blW=-1,blT=-99;
 function blende(w,fn){if(blW!==w){if(blW>=0){HD.light=HDLIGHT[blW];fn(blW);HD.light=HDLIGHT[w];BL_.width=cv.width;BL_.height=cv.height;BL_.getContext('2d').drawImage(cv,0,0);blT=mTF()}blW=w}
@@ -151,16 +152,17 @@ function symbol(k,x,y,c,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.li
  case'wuerfel':ctx.rotate(Math.sin(tick*.07)*.22);ctx.fillStyle=c;ctx.fillRect(-6,-6,12,12);for(const[a,b]of[[-3,-3],[3,-3],[0,0],[-3,3],[3,3]])circ(ctx,a,b,1.25,'#1a1004');break}
  ctx.restore()}
 
+const ctrlVon=m=>m==='srv'?'bots':m;   // SURVIVAL oeffnet die Lobby des 3 gegen 3 (sel.srv)
 // ---------------------------------------------------------- ZULETZT GESPIELT: davud_zuletzt merkt Modus, Helden und Einstellungen des letzten Starts. SPIELEN beginnt genau damit
 const ZULETZT=(()=>{
- const KEY='davud_zuletzt',MOD=['solo','bots','cpu','local'],duell=m=>m==='cpu'||m==='local',g=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
+ const KEY='davud_zuletzt',MOD=['solo','bots','cpu','local','srv'],duell=m=>m==='cpu'||m==='local',g=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
  function lies(){let o=null;try{o=JSON.parse(store.get(KEY))}catch(e){}if(!o||typeof o!=='object')o={};const N=CHARS.length-1,ev=a=>[0,1,2,3].map(i=>Array.isArray(a)?g(a[i],0,1,0):0),am=AMODES.findIndex(A=>A.k===o.a);
-  return{m:MOD.includes(o.m)?o.m:'bots',d:duell(o.m)?o.m:o.d==='local'?'local':'cpu',h:g(o.h,0,N,0),h2:g(o.h2,0,N,1),a:am<0?3:am,t:g(o.t,0,1,0),duo:o.duo?1:0,df:g(o.df,0,2,1),w:g(o.w,-1,3,-1),v3:o.v3!==0,ev:o.ev?1:0,eb:ev(o.eb),es:g(o.es,0,7,0)}}
+  return{m:MOD.includes(o.m)?o.m:'bots',d:duell(o.m)?o.m:o.d==='local'?'local':'cpu',h:g(o.h,0,N,0),h2:g(o.h2,0,N,1),a:am<0?3:am,t:g(o.t,0,1,0),duo:o.duo?1:0,df:g(o.df,0,2,1),w:g(o.w,-1,3,-1),v3:o.v3!==0,ev:o.ev?1:0,eb:ev(o.eb),es:g(o.es,0,7,0),sw:g(o.sw,0,3,0)}}   // sw: Welt im SURVIVAL
  // Die Helden 12 bis 16 gibt es nur im 3 gegen 3 in 3D: in jedem anderen Modus steht wieder der erste Held da
- let Z=null;const da=()=>{const z=Z||(Z=lies());if(z.h>=12&&!(z.m==='bots'&&z.v3&&k3an()&&store.get('davud_ar3d')!=='0'))z.h=0;if(z.h2>=12)z.h2=1;return z};
+ let Z=null;const da=()=>{const z=Z||(Z=lies());if(z.h>=12&&!(z.m==='bots'&&z.v3&&store.get('davud_ar3d')!=='0'&&k3an()||z.m==='srv'&&srv3()))z.h=0;if(z.h2>=12)z.h2=1;return z};
  const speichern=()=>store.set(KEY,JSON.stringify(Object.assign({},Z,{a:AMODES[Z.a].k})));
  // Aus der Lobby merken: Held und Einstellungen. Modus, Stufe und Welt nur, wenn man allein oder am selben Geraet spielt
- function merk(){if(!sel)return;const s=mySlot(),off=MOD.includes(sel.ctrl),A=da();Z=Object.assign({},A,{h:sel.c[s]},off?{m:sel.ctrl,df:sel.diff,w:sel.rnd?-1:sel.world}:{},off&&sel.gm==='duel'?{d:sel.ctrl,ev:sel.evoOn?1:0,es:sel.es[0]}:{},sel.ctrl==='local'?{h2:sel.c[1]}:{},sel.gm==='arena'?{a:sel.am,t:sel.tm[s],duo:sel.duo?1:0,v3:sel.v3?1:0,eb:sel.eb[s].slice()}:{});speichern()}
+ function merk(){if(!sel)return;const s=mySlot(),off=MOD.includes(sel.ctrl),A=da();if(sel.srv){Z=Object.assign({},A,{h:sel.c[s]},off?{m:'srv',df:sel.diff,sw:clamp(sel.world|0,0,3)}:{},{eb:sel.eb[s].slice()});speichern();return}Z=Object.assign({},A,{h:sel.c[s]},off?{m:sel.ctrl,df:sel.diff,w:sel.rnd?-1:sel.world}:{},off&&sel.gm==='duel'?{d:sel.ctrl,ev:sel.evoOn?1:0,es:sel.es[0]}:{},sel.ctrl==='local'?{h2:sel.c[1]}:{},sel.gm==='arena'?{a:sel.am,t:sel.tm[s],duo:sel.duo?1:0,v3:sel.v3?1:0,eb:sel.eb[s].slice()}:{});speichern()}
  // Vom Startbild aus aendern
  function setz(o){Z=Object.assign({},da(),o);if(duell(Z.m))Z.d=Z.m;speichern()}
  const drei=()=>k3an()&&store.get('davud_ar3d')!=='0'&&!!da().v3;
@@ -169,43 +171,47 @@ const ZULETZT=(()=>{
  // ZUFALL: gestartet wird in der Welt, die das Startbild gerade zeigt. Danach wuerfelt es eine neue
  const s0=doStart;doStart=function(){if(!sel)return s0();merk();const z=sel.rnd&&MOD.includes(sel.ctrl);if(z){sel.world=zufallWelt();sel.rnd=false}s0();if(z){sel.rnd=true;MW0=null}geg=-1};
  // Eine Lobby mit den gemerkten Werten fuellen (auch beim Antippen einer Kachel: der letzte Held steht schon da)
- function fuelle(){const A=da();sel.c[0]=A.h;sel.desc=A.h;sel.pv[0]=mkPrev(A.h);const on=sel.ctrl==='online';if(on)sel.gm={solo:'waves',bots:'arena'}[A.m]||'duel';else if(sel.ctrl!==A.m)return;sel.diff=A.df;if(A.w<0)sel.rnd=true;else sel.world=A.w;
+ function fuelle(){const A=da();sel.c[0]=A.h;sel.desc=A.h;sel.pv[0]=mkPrev(A.h);const on=sel.ctrl==='online';if(on)sel.gm={solo:'waves',bots:'arena',srv:'arena'}[A.m]||'duel';else if(sel.ctrl!==ctrlVon(A.m))return;sel.diff=A.df;if(A.w<0)sel.rnd=true;else sel.world=A.w;
+  if(A.m==='srv'){sel.srv=true;sel.v3=true;sel.rnd=false;sel.world=A.sw;sel.eb[0]=A.eb.slice();return}   // SURVIVAL: Lobby des 3 gegen 3 mit sel.srv, immer 3D
   if(sel.gm==='arena'){if(AMODES[A.a])sel.am=A.a;sel.tm[0]=A.t;sel.duo=!!A.duo;sel.v3=sel.v3&&!!A.v3;sel.eb[0]=A.eb.slice()}
   if(sel.gm==='duel'){sel.evoOn=!!A.ev;sel.es[0]=A.es;if(!on){sel.c[1]=gegner();sel.pv[1]=mkPrev(sel.c[1])}}}
- function los(){openLobby(da().m);fuelle();doStart()}
- const name=()=>da().m==='bots'?AMODES[da().a].n.length>15?AMODES[da().a].s:AMODES[da().a].n:({solo:'WELLEN',cpu:'DUELL',local:'DUELL'})[da().m];
- const klein=()=>{const A=da();return A.m==='bots'?AMODES[A.a].k==='ffa'?A.duo?'ZU ZWEIT':'GEGEN 19 BOTS':'3 GEGEN 3':A.m==='solo'?'STUFE '+DIFF[A.df].n:A.m==='local'?'ZU ZWEIT':'GEGEN DIE CPU'};
+ function los(){if(da().m==='srv'&&!srv3()){sfx('block');return say('Survival gibt es nur in 3D')}if(da().m==='srv'&&da().sw>0){sfx('block');return say('Erst Atlantis ist spielbar')}openLobby(ctrlVon(da().m));fuelle();doStart()}
+ const name=()=>da().m==='srv'?'SURVIVAL':da().m==='bots'?AMODES[da().a].n.length>15?AMODES[da().a].s:AMODES[da().a].n:({solo:'WELLEN',cpu:'DUELL',local:'DUELL'})[da().m];
+ const klein=()=>{const A=da();return A.m==='srv'?'STUFE '+DIFF[A.df].n:A.m==='bots'?AMODES[A.a].k==='ffa'?A.duo?'ZU ZWEIT':'GEGEN 19 BOTS':'3 GEGEN 3':A.m==='solo'?'STUFE '+DIFF[A.df].n:A.m==='local'?'ZU ZWEIT':'GEGEN DIE CPU'};
  return{da,fuelle,los,name,klein,merk,setz,drei,gegner,duell,neu:()=>{Z=null},held:ci=>{da().h=ci}}})();
 
 // ---------------------------------------------------------- STARTBILD: links waehlt man den Modus, sofort wechseln Held und Hintergrund dazu. Rechts stehen die Einstellungen dieses Modus und der grosse Knopf
 const vollDa=()=>TOUCH.on||IOS;
-let MW0=null;const zufallWelt=()=>MW0??(MW0=Math.random()*4|0),menuWelt=()=>{const w=ZULETZT.da().w;return w<0?zufallWelt():w};
+let MW0=null;const zufallWelt=()=>MW0??(MW0=Math.random()*4|0),menuWelt=()=>{const A=ZULETZT.da();if(A.m==='srv')return A.sw;const w=A.w;return w<0?zufallWelt():w};
 const menuModus=()=>{const m=ZULETZT.da().m;return ZULETZT.duell(m)?'duell':m};
 // Alles Anklickbare: k Schluessel, Flaeche, los. Neu berechnet, weil die Breite vom Geraet abhaengt
 const MKB=150,MLX=()=>-OX+8+Math.min(10,OX*.2),MRX=()=>W+OX-8-Math.min(10,OX*.2)-MKB;
 // Einstellungen je Modus: [Schluessel, Aufschrift, Wert, Farbe, oeffnet ein Fenster statt weiterzuschalten]
 function menuEinst(){const A=ZULETZT.da(),d=dreiD(),ffa=AMODES[A.a].k==='ffa',w=A.w<0?'ZUFALL':menuModus()==='bots'&&(d||ffa)?K3D.MAPS[K3D.karte(A.w,ffa)].n:WORLDS[A.w].n,wc=A.w<0?GOLDF:WORLDS[A.w].c,m=menuModus();
  if(m==='solo'){const r=REC[A.df];return[['welt','WELT',w,wc],['stufe','STUFE'+(r?' - REKORD WELLE '+r.wave:''),DIFF[A.df].n,DIFF[A.df].c]]}
+ if(m==='srv'){const r=SREK.wert(A.sw,A.df),ok=A.sw===0;return[['welt','WELT',WORLDS[A.sw].n+(ok?'':' - BALD'),ok?WORLDS[A.sw].c:'#6a7a84'],['stufe','STUFE'+(r?' - REKORD WELLE '+r:''),DIFF[A.df].n,DIFF[A.df].c]]}   // SURVIVAL: erst Atlantis spielbar
  if(m==='bots')return[['art','SPIELART',AMODES[A.a].n,SPIELART.FA[AMODES[A.a].k]||GOLDF,1],['welt','KARTE',w,wc],['mehr','TEAM, BOTS, ANSICHT','MEHR','#9fe8ff',1]];
  return[['gegen','GEGNER',A.m==='local'?'ZU ZWEIT':'CPU','#ffb08a'],['welt','ARENA',w,wc],['evo','ENTWICKLUNGEN',A.ev?'AN':'AUS',A.ev?'#c080ff':'#a8c4d0']]}
-function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),m=menuModus(),A=ZULETZT.da(),L=[
-  // 3 GEGEN 3 ist das Hauptspiel: grosse Kachel oben, WELLEN und DUELL klein nebeneinander darunter, ONLINE unten
-  {k:'bots',x:l,y:38,w:MKB,h:120,n:'3 GEGEN 3',d:AMODES[A.a].n},{k:'solo',x:l,y:164,w:MKB/2-2,h:56,n:'WELLEN',d:S?'WELLE '+S.wave:'MONSTER'},
-  {k:'duell',x:l+MKB/2+2,y:164,w:MKB/2-2,h:56,n:'DUELL',d:'1 GEGEN 1'},{k:'online',x:l,y:226,w:MKB,h:36,n:'ONLINE',d:'MIT BIS ZU 5 FREUNDEN'},
+// 3 GEGEN 3 und SURVIVAL sind die grossen Kacheln, WELLEN und DUELL klein darunter, ONLINE unten. Drei Anordnungen zur Wahl (?s1=a/b/c): a nebeneinander, b untereinander, c nebeneinander sehr hoch
+function menuKacheln(l,A,S){const v=SVAR.v('s1'),h2=MKB/2-2,r=SREK.wert(A.sw,A.df),sd=v==='b'?(A.sw?WORLDS[A.sw].n+' - BALD':r?'REKORD WELLE '+r:'WELLE UM WELLE'):(A.sw?'BALD SPIELBAR':r?'REKORD '+r:'ENDLOS');   // schmale Kachel: kurze Zeile
+ const G=v==='b'?[[l,38,MKB,58],[l,100,MKB,58],162,56,222,40]:v==='c'?[[l,38,h2,150],[l+h2+4,38,h2,150],192,34,230,32]:[[l,38,h2,120],[l+h2+4,38,h2,120],164,56,226,36];
+ return[{k:'bots',x:G[0][0],y:G[0][1],w:G[0][2],h:G[0][3],n:'3 GEGEN 3',d:AMODES[A.a].n},{k:'srv',x:G[1][0],y:G[1][1],w:G[1][2],h:G[1][3],n:'SURVIVAL',d:srv3()?sd:'NUR IN 3D',aus:!srv3()},
+  {k:'solo',x:l,y:G[2],w:h2,h:G[3],n:'WELLEN',d:S?'WELLE '+S.wave:'MONSTER'},{k:'duell',x:l+MKB/2+2,y:G[2],w:h2,h:G[3],n:'DUELL',d:'1 GEGEN 1'},{k:'online',x:l,y:G[4],w:MKB,h:G[5],n:'ONLINE',d:'MIT BIS ZU 5 FREUNDEN'}]}
+function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),m=menuModus(),A=ZULETZT.da(),L=[...menuKacheln(l,A,S),
   {k:'name',x:W/2-60,y:6,w:120,h:20},{k:'held',x:W/2-56,y:240,w:112,h:20},{k:'spiel',x:r,y:206,w:MKB,h:56}];
  menuEinst().forEach((e,i)=>L.push({k:'e_'+e[0],x:r,y:88+i*37,w:MKB,h:33,e}));
  if(S&&m==='solo')L.push({k:'weiter',x:r,y:163,w:MKB,h:36,S});const e=W+OX-8;L.push({k:'mus',x:e-24,y:6,w:24,h:22});L.push({k:'tasten',x:e-52,y:6,w:24,h:22});if(vollDa())L.push({k:'voll',x:e-80,y:6,w:24,h:22});return L}   // VOLLBILD kommt erst mit dem ersten Fingertipp dazu und darf dabei keinen Knopf verschieben
 let mFok='',mfS=false,mMT=-99;   // mMT: wann zuletzt Modus oder Welt wechselte
 // Erster Tipp auf eine Kachel waehlt den Modus (das Bild dahinter wechselt), der zweite Tipp auf dieselbe Kachel geht wie in einer Online-Party gleich zur Heldenwahl,
 // danach weiter zur Karte und zum Modus (3 GEGEN 3: Wartelobby, WELLEN: Weltauswahl). Kurz nach dem Wechsel zaehlt ein zweiter Tipp noch nicht (Doppeltipp aus Versehen)
-function menuWahl(k){const A=ZULETZT.da();if(k===menuModus()&&(k==='bots'||k==='solo')&&tick-mMT>12){sfx('select');openLobby(k);ZULETZT.fuelle();return}sfx(k===menuModus()?'tick':'select');if(k===menuModus())return;ZULETZT.setz({m:k==='duell'?A.d:k});mMT=tick}
+function menuWahl(k){const A=ZULETZT.da();if(k==='srv'&&k===menuModus()&&!srv3()){sfx('block');return say('Survival gibt es nur in 3D')}if(k===menuModus()&&(k==='bots'||k==='solo'||k==='srv')&&tick-mMT>12){sfx('select');openLobby(ctrlVon(k));ZULETZT.fuelle();return}sfx(k===menuModus()?'tick':'select');if(k===menuModus())return;ZULETZT.setz({m:k==='duell'?A.d:k});mMT=tick}
 function menuStell(k){const A=ZULETZT.da();if(k==='art')return SPIELART.auf();
  if(k==='mehr'){sfx('select');openLobby('bots');ZULETZT.fuelle();sel.lock[0]=true;sel.lt[0]=-99;return}
- sfx('tick');if(k==='welt'){MW0=null;ZULETZT.setz({w:A.w>=3?-1:A.w+1});mMT=tick}else if(k==='stufe')ZULETZT.setz({df:(A.df+1)%3});else if(k==='gegen'){ZULETZT.setz({m:A.m==='cpu'?'local':'cpu'});mMT=tick}else if(k==='evo')ZULETZT.setz({ev:A.ev?0:1,es:A.es||2})}
+ sfx('tick');if(k==='welt'&&A.m==='srv'){ZULETZT.setz({sw:(A.sw+1)%4});mMT=tick}else if(k==='welt'){MW0=null;ZULETZT.setz({w:A.w>=3?-1:A.w+1});mMT=tick}else if(k==='stufe')ZULETZT.setz({df:(A.df+1)%3});else if(k==='gegen'){ZULETZT.setz({m:A.m==='cpu'?'local':'cpu'});mMT=tick}else if(k==='evo')ZULETZT.setz({ev:A.ev?0:1,es:A.es||2})}
 // HELD WECHSELN: Heldenwahl im Look des Modus. Nach BEREIT geht es zurueck aufs Startbild (sel.zum)
-function heldWahl(){sfx('select');openLobby(ZULETZT.da().m);ZULETZT.fuelle();sel.zum='menu'}
+function heldWahl(){sfx('select');openLobby(ctrlVon(ZULETZT.da().m));ZULETZT.fuelle();sel.zum='menu'}
 function menuLos(k){if(k==='mus')return toggleMusic();if(k==='voll')return goFull();if(k==='name'){sfx('tick');return NAME.frage()}if(k==='spiel'){sfx('select');return ZULETZT.los()}if(k==='weiter'){sfx('select');return RUNDE.laden()}if(k==='held')return heldWahl();
- if(k==='tasten'){sfx('select');ci_=TOUCH.on?3:{solo:0,bots:1,duell:2}[menuModus()];scene='controls';return}if(k==='online'){sfx('select');scene='online';oi=0;return}if(k.startsWith('e_'))return menuStell(k.slice(2));menuWahl(k)}
+ if(k==='tasten'){sfx('select');ci_=TOUCH.on?3:{solo:0,bots:1,duell:2,srv:1}[menuModus()];scene='controls';return}if(k==='online'){sfx('select');scene='online';oi=0;return}if(k.startsWith('e_'))return menuStell(k.slice(2));menuWahl(k)}
 // Pfeile springen zum naechsten Knopf in dieser Richtung
 function richtung(L,a,dx,dy){let b=null,bd=1e9;const ax=a.x+a.w/2,ay=a.y+a.h/2;for(const q of L){if(q===a)continue;const x=q.x+q.w/2-ax,y=q.y+q.h/2-ay,v=x*dx+y*dy,s=Math.abs(x*dy)+Math.abs(y*dx);if(v<=4||s>v*2.2+14)continue;const d=v+s*1.8;if(d<bd){bd=d;b=q}}return b}
 function stepMenu(){const L=menuPunkte(),S=L.some(q=>q.k==='weiter');if(S&&!mfS&&(!mFok||mFok==='spiel'))mFok='weiter';mfS=S;let a=L.find(q=>q.k===mFok);if(!a){mFok=S?'weiter':'spiel';a=L.find(q=>q.k===mFok)}
@@ -233,7 +239,7 @@ function menuSzene(w){const m=menuModus();if(m==='solo')szeneWellen(w);else if(m
 
 // ---------------------------------------------------------- KACHELN: jede zeigt ihren Modus in seinem Look, einmal gemalt und gemerkt. Kommen die 3D-Helden dazu, wird neu gemalt
 const KACHEL=(()=>{
- const M=new Map(),TON={solo:['#0b3a52','#1f9fc0'],bots:['#3a1f6a','#8a5ad8'],duell:['#4a1c14','#c85a2a'],online:['#12483a','#2fae7a']},HE=[[7,18,52,36,1],[0,42,56,44,1],[11,134,53,40,-1],[6,110,56,42,-1]];
+ const M=new Map(),TON={solo:['#0b3a52','#1f9fc0'],bots:['#3a1f6a','#8a5ad8'],duell:['#4a1c14','#c85a2a'],online:['#12483a','#2fae7a'],srv:['#3a0c16','#b8402a']},HE=[[7,18,52,36,1],[0,42,56,44,1],[11,134,53,40,-1],[6,110,56,42,-1]];
  const flach=(ci,x,y,h,f,act='idle')=>drawFighter(ctx,CHARS[ci],x,y,f,poseOf({act,at:act==='walk'?9:ci*7,ground:true,ci,vx:1,f:1}),h/(54*CHARS[ci].scale),{shadow:true,gy:y,alpha:1});
  const foto=()=>HE.every(([c])=>B3D.fertig(c,'ganz')),karte=w=>KFOTO.da(K3D.karte(w,false)),drei=()=>K3D.webgl()&&ZULETZT.drei();
  function mal(k,w,h){const[a,b]=TON[k],g=ctx.createLinearGradient(0,0,w*.5,h),A=ZULETZT.da(),wd=menuWelt();g.addColorStop(0,b);g.addColorStop(1,a);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
@@ -243,19 +249,27 @@ const KACHEL=(()=>{
    ctx.save();ctx.globalAlpha*=.5;poly(ctx,[{x:0,y:0},{x:84,y:0},{x:64,y:h},{x:0,y:h}],TCOL[0]);poly(ctx,[{x:86,y:0},{x:w,y:0},{x:w,y:h},{x:66,y:h}],TCOL[1]);ctx.restore();
    const g=h>60?Math.min(1.4,h/56*.6):1;ctx.save();if(h>60){ctx.translate(w/2,h*.72);ctx.scale(g,g);ctx.translate(-75,-54)}   // grosse Kachel: Helden groesser und tiefer, ueber der Schrift
    if(!d)for(const[ci,x,y,z,f]of HE)flach(ci,x,y,z,f);else if(foto())for(const[ci,x,y,z,f]of HE)B3D.roh(ci,'ganz',x,y,z,f);SPIELART.bild(AMODES[A.a].k,76,24,11);ctx.restore()}
+  if(k==='srv'){const d=drei(),mp=SURV.karte(A.sw),gk=h>60?Math.min(1.5,h/60*.75):1;if(d&&KFOTO.da(mp)){ctx.globalAlpha=.7;KFOTO.mal(mp,0,0,w,h,1.25);ctx.globalAlpha=1}   // SURVIVAL: Tor mit Gitter, davor Knochenriese und Skelette, in der Mitte der eigene Held
+   const R=ctx.createRadialGradient(w/2,h*.4,4,w/2,h*.4,w*.8);R.addColorStop(0,'rgba(255,90,40,.28)');R.addColorStop(1,'rgba(30,0,8,.55)');ctx.fillStyle=R;ctx.fillRect(0,0,w,h);
+   const tw=Math.min(w*.5,44),th=Math.min(h*.55,46),tx=w/2-tw/2,ty=h*.1;ctx.fillStyle='#120608';ctx.beginPath();ctx.moveTo(tx,ty+th);ctx.lineTo(tx,ty+tw/2);ctx.arc(w/2,ty+tw/2,tw/2,Math.PI,0);ctx.lineTo(tx+tw,ty+th);ctx.closePath();ctx.fill();ctx.strokeStyle='#5a4a40';ctx.lineWidth=2.5;ctx.stroke();
+   ctx.strokeStyle='rgba(150,120,90,.75)';ctx.lineWidth=1.2;for(let i=1;i<5;i++){const x=tx+tw*i/5;ctx.beginPath();ctx.moveTo(x,ty+4);ctx.lineTo(x,ty+th);ctx.stroke()}ctx.fillStyle='rgba(255,140,60,.7)';for(const s of[-1,1]){circ(ctx,w/2+s*(tw/2+5),ty+th*.45,2.2,'#ffb050')}
+   const gy=h*.9,kn=(kd,x,f,z,at)=>{const K=ALLY[kd];drawFighter(ctx,K.C,x,gy,f,poseOf({act:'walk',at,ground:true}),z,{shadow:true,gy})};
+   kn('skel',w*.17,1,.62*gk,3);kn('giant',w*.83,-1,.62*gk,9);if(w>100)kn('knight',w*.3,1,.6*gk,6);
+   if(d&&B3D.fertig(A.h,'ganz'))B3D.roh(A.h,'ganz',w/2,gy,Math.min(h*.6,48*gk),1);else flach(A.h,w/2,gy,Math.min(h*.55,44*gk),1)}
   if(k==='duell'){ctx.save();ctx.globalAlpha=.8;const v=DVOR[wd];if(v)ctx.drawImage(v,0,-12,w,w*60/110);ctx.restore();for(let i=0;i<9;i++){const a=i/9*6.283;poly(ctx,[{x:w/2,y:26},{x:w/2+Math.cos(a)*90,y:26+Math.sin(a)*90},{x:w/2+Math.cos(a+.3)*90,y:26+Math.sin(a+.3)*90}],'rgba(255,255,255,.07)')}if(sm){flach(A.h,w*.3,gy+2,hz,1);flach(ZULETZT.gegner(),w*.72,gy+2,hz,-1)}else{flach(A.h,42,53,45,1);flach(ZULETZT.gegner(),108,53,45,-1)}}
   if(k==='online'){ctx.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(120,24,20+i*18,0,7);ctx.arc(120,24,12+i*18,0,7,true);ctx.fill()}symbol('party',122,17,'#e0fff0',1.7)}}
- const stand=k=>k==='online'?'':k==='bots'?[menuWelt(),ZULETZT.da().a,drei(),drei()&&!!karte(menuWelt()),drei()&&foto()].join():[menuWelt(),ZULETZT.da().h,k==='duell'?ZULETZT.gegner()+(DVOR[menuWelt()]?'b':''):''].join();
+ const stand=k=>k==='online'?'':k==='srv'?[ZULETZT.da().sw,ZULETZT.da().h,drei(),drei()&&!!KFOTO.da(SURV.karte(ZULETZT.da().sw)),drei()&&B3D.fertig(ZULETZT.da().h,'ganz')].join():k==='bots'?[menuWelt(),ZULETZT.da().a,drei(),drei()&&!!karte(menuWelt()),drei()&&foto()].join():[menuWelt(),ZULETZT.da().h,k==='duell'?ZULETZT.gegner()+(DVOR[menuWelt()]?'b':''):''].join();
  // Vor allem anderen im Bild rufen: malt hoechstens eine Kachel in die Ecke des leeren Canvas, merkt sie sich und wischt die Ecke wieder frei
  function vor(L){if(DVOR.includes(null)&&M.size>3){duellVorschau();ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();return}
-  if(dreiD())for(const[c]of HE)B3D.foto(c,'ganz');
+  if(dreiD()){for(const[c]of HE)B3D.foto(c,'ganz');B3D.foto(ZULETZT.da().h,'ganz')}
   for(const q of L){if(!q.n)continue;const{k,w,h}=q,key=w+'x'+h+'/'+cv.height+':'+stand(k),e=M.get(k);if(e&&e.key===key)continue;
    const s=cv.height/H,C=e&&e.C||document.createElement('canvas');C.width=Math.ceil(w*s);C.height=Math.ceil(h*s);ctx.save();ctx.beginPath();ctx.rect(-OX,0,w,h);ctx.clip();ctx.translate(-OX,0);try{mal(k,w,h)}catch(f){}ctx.restore();C.getContext('2d').drawImage(cv,0,0,C.width,C.height,0,0,C.width,C.height);ctx.clearRect(-OX,0,w,h);M.set(k,{C,key});return}}
  // Aeussere Form und Schrift kommen jedes Bild frisch, das Bild selbst aus dem Zwischenspeicher. ja = dieser Modus ist gewaehlt, die anderen treten zurueck
  const mal1=(q,an,ja)=>{const{k,w,h,n,d}=q,e=M.get(k),x=q.x+(ja&&w>100?6:0);
   const dy=an?-1:0;ctx.fillStyle=ST.F.tinte;ST.rund(x-1.5,q.y-1.5+dy,w+3,h+4.5,7);ctx.fill();ctx.fillStyle=ja?'#a8761c':'#12222e';ST.rund(x,q.y+2.5+dy,w,h,6);ctx.fill();const y=q.y;
-  ctx.save();ST.rund(x,y+dy,w,h,6);ctx.clip();if(e)ctx.drawImage(e.C,x,y+dy,w,h);if(!ja&&!an&&k!=='online'){ctx.fillStyle='rgba(4,10,20,.42)';ctx.fillRect(x,y+dy,w,h)}const u=ctx.createLinearGradient(0,y+dy+h*.4,0,y+dy+h);u.addColorStop(0,'rgba(4,6,14,0)');u.addColorStop(1,'rgba(4,6,14,.86)');ctx.fillStyle=u;ctx.fillRect(x,y+dy,w,h);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x,y+dy,w,1.4);ctx.restore();
-  if(ja)ST.rahmen(x,y+dy,w,h,6,'#ffe48a');else if(an)ST.rahmen(x,y+dy,w,h,6,'#9fe8ff');const gr=h>100?15:w<100?(h<40?9:10):h>50?12:8;ST.gross(n,x+7,y+dy+h-gr-(h>38?12:11),gr,ja?'#fff2c0':'#ffffff','left');if(d)ANZ.zeile(d,x+7,y+dy+h-9.5,w-14,ja?'#ffe9a0':'#cfe0e8','left',6);
+  ctx.save();ST.rund(x,y+dy,w,h,6);ctx.clip();if(e)ctx.drawImage(e.C,x,y+dy,w,h);if(q.aus){ctx.fillStyle='rgba(30,34,40,.72)';ctx.fillRect(x,y+dy,w,h)}if(!ja&&!an&&k!=='online'){ctx.fillStyle='rgba(4,10,20,.42)';ctx.fillRect(x,y+dy,w,h)}const u=ctx.createLinearGradient(0,y+dy+h*.4,0,y+dy+h);u.addColorStop(0,'rgba(4,6,14,0)');u.addColorStop(1,'rgba(4,6,14,.86)');ctx.fillStyle=u;ctx.fillRect(x,y+dy,w,h);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x,y+dy,w,1.4);ctx.restore();
+  if(ja)ST.rahmen(x,y+dy,w,h,6,'#ffe48a');else if(an)ST.rahmen(x,y+dy,w,h,6,'#9fe8ff');const gr=Math.min(h>100&&w>100?15:w<100?(h<40?9:h>100?11:10):h>50?12:8,(w-12)/n.length);   // langer Name in schmaler Kachel: kleiner, damit er hineinpasst
+  ST.gross(n,x+7,y+dy+h-gr-(h>38?12:11),gr,ja?'#fff2c0':'#ffffff','left');if(d)ANZ.zeile(d,x+7,y+dy+h-9.5,w-14,ja?'#ffe9a0':'#cfe0e8','left',6);
   if(ja){poly(ctx,[{x:x+w-15,y:y+dy+6},{x:x+w-7,y:y+dy+11},{x:x+w-15,y:y+dy+16}],'#ffe48a')}};
  return{vor,mal:mal1}})();
 
@@ -315,7 +329,7 @@ function stepOnline(){let pick=-1;
  if(inR(6,246,90,20)){if(mouse.moved)oi=2;if(mouse.click)pick=2}if(anyP(['Escape']))pick=2;
  if(pick===0){sfx('select');hostRoom()}else if(pick===1){sfx('select');frageCode()}else if(pick===2){scene='menu';sfx('tick')}}
 function frageCode(){const c=prompt('Raum-Code eingeben (4 Zeichen):','');held.clear();if(c&&c.trim().length>=4)joinRoom(c.trim());else if(c)say('Der Code hat 4 Zeichen')}
-function drawOnline(){saalGrund(.5);titel('ONLINE-PARTY');txt('MODUS: '+{solo:'WELLEN',bots:'3 GEGEN 3',duell:'DUELL'}[menuModus()],W/2,28,8,'#9fe8ff','center');
+function drawOnline(){saalGrund(.5);titel('ONLINE-PARTY');txt('MODUS: '+{solo:'WELLEN',bots:'3 GEGEN 3',duell:'DUELL',srv:'SURVIVAL'}[menuModus()],W/2,28,8,'#9fe8ff','center');
  [['RAUM ERSTELLEN','haus','Du bekommst einen Code','und teilst ihn.'],['RAUM BEITRETEN','schluessel','Du hast einen Code?','Hier eintippen.']].forEach(([n,k,a,b],i)=>{const x=OKX[i],s=oi===i;
   tafel(x,OKY,OKW,OKH,{c:s?GOLDF:'#2a4a5a',bg:s?'rgba(34,26,10,.86)':'rgba(4,12,22,.82)'});ctx.save();ctx.beginPath();ctx.rect(x+2,OKY+2,OKW-4,OKH-4);ctx.clip();
   const gy=OKY+78;ell(ctx,x+OKW/2,gy+1,84,7,'rgba(0,0,0,.4)');if(i===0){figur(4,x+OKW/2,gy,1,62)}else{figur(10,x+OKW/2-44,gy,1,56,{p:s?laufPose(10):null});figur(2,x+OKW/2+10,gy,1,62,{p:s?laufPose(2,9):null,v:30})}ctx.restore();
