@@ -81,7 +81,7 @@ const SHUD=(()=>{
   ST.knopf(x,y,w,h,me.rd?(P.length>1?'BEREIT '+n+'/'+P.length:'BEREIT'):TOUCH.on?'WEITER':'WEITER [ENTER]',{art:me.rd?'aus':'gruen',g:7});
   for(const{k,r}of knoepfe())ST.knopf(...r,k.n,{art:k.kann&&!k.kann()?'aus':'norm',g:7})}
  function klick(){const V=Wv,s=S();if(!s||V.phase!=='fight'||s.phase!=='pause'||s.welle<0)return;const me=V.P[mySlot()];if(!me||me.gone)return;
-  if(clickR(...KW())||anyP(['Enter'])){mouse.click=false;SWEL.weiter();return}for(const{k,r}of knoepfe())if(clickR(...r)){mouse.click=false;if(!k.kann||k.kann())k.los()}}
+  if(clickR(...ANZ.obR(...KW()))||anyP(['Enter'])){mouse.click=false;SWEL.weiter();return}for(const{k,r}of knoepfe())if(clickR(...ANZ.obR(...r))){mouse.click=false;if(!k.kann||k.kann())k.los()}}   // obR: die Knoepfe werden in ANZ.oben gemalt (kleiner, weiter oben), der Klick kommt in Bildmassen (Hauptchat 21.12.)
  {const s0=stepArena;stepArena=function(){s0();if(scene==='arena'&&S())klick()}}
  // ---------------------------------------------------------- EINHAENGEN (HUDK und drawKO kommen nach dieser Datei, also erst beim Rundenstart)
  let ok=false;
@@ -90,4 +90,6 @@ const SHUD=(()=>{
   ansagen();(SVAR.v('s5')==='b'?tafelB:tafelA)(V,s);if(s.phase==='boss'||boss())bossBalken(s);pause(V,s);ansage()};
   const k0=drawKO;drawKO=function(V,me){if(!S())return k0(V,me);const t=me.at|0;
    HUDKO.ko({titel:'K.O.',name:'WARTE AUF DAS WELLENENDE',nf:'#ffb0b8',q:null,unten:'DEIN TEAM KAEMPFT WEITER',t:Math.max(1,t),bild:(x,y,w,h)=>schaedel(x+w/2,y+h*.5,w/12,'#e8d8d0')})}}
- return{haken,muenze,schaedel,KW,zeichen,reihe}})();
+ // Liegt die Maus (mouse.x, mouse.y) auf WEITER oder einem Pause-Knopf? (Hauptchat 21.12.: BAU und HAENDLER fragen das, bevor sie einen Klick auf der Karte nehmen, sonst schnappen die Bauplatz-Ringe hinter den Knoepfen den Klick weg)
+ const knopfDa=()=>{const s=S();if(!s||s.phase!=='pause'||!Wv||Wv.phase!=='fight')return false;if(inR(...ANZ.obR(...KW())))return true;for(const{r}of knoepfe())if(inR(...ANZ.obR(...r)))return true;return false};
+ return{haken,muenze,schaedel,KW,zeichen,reihe,knopfDa}})();

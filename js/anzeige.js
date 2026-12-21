@@ -69,4 +69,5 @@ const ANZ=(()=>{
   if(!A){{const g=1+.35*FARB.muenz();circ(ctx,x+5,y-6,4.5*g,'#b08a1a');circ(ctx,x+5,y-6,3.4*g,'#ffd040')}txt(String(me.coins),x+13,y-10,8,'#ffd040');if(!T&&!BM.open&&Wv.phase==='break')txt('BAUEN [B]',x+w,y-9,6,me.coins>=TWD.arrow.c?'#f0d080':'#6a7a8a','right')}
   if(!T)L.forEach((e,i)=>{const X=x+w+22+i*28;rund(e[0],X,249,9,e[1],e[2],e[3],e[6]);if(A?KLAR3.tasten():Wv.phase!=='fight'||Wv.wave<3)txt(e[4],X,261,6,e[1]>=1?'#ffffff':'#8a9aa8','center','#02101c')});ctx.restore();
   if(LB&&!A){const u=(tick-LB.t)/75;if(u<0||u>=1)LB=null;else if(!me.down){ctx.save();ctx.globalAlpha=clamp((1-u)*3,0,1)*.95;txt(LB.s,(X0+x1)/2,227,8,LB.c,'center');ctx.restore()}}}
- return{passt,zeilen,zeile,ordne,dy,nam,nh,name,eigen,rund,knopf,kasten,liste,F3,lage:N,luft:()=>luft,tafel,oben}})();
+ const obR=(x,y,w,h)=>[obX(x),obY(y),w*OG,h*OG];   // Rechteck aus oben() in Bildmasse, fuer Klick-Pruefungen (SURVIVAL-Pause)
+ return{passt,zeilen,zeile,ordne,dy,nam,nh,name,eigen,rund,knopf,kasten,liste,F3,lage:N,luft:()=>luft,tafel,oben,obR}})();

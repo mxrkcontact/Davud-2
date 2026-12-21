@@ -69,7 +69,7 @@ const HAENDLER=(()=>{
   const X=i=>W/2-202+i*136;for(let j=0;j<3;j++)F.push({j,r:[X(j),58,128,122]});F.push({j:3,r:[W/2-92,188,184,24]});F.push({j:9,r:[W/2+100,188,56,24]});return{B,F}}
  function stepUI(){if(!an()||scene!=='arena')return;const H=da();if(!H){UI.auf=0;return}const p=me();if(!p||p.gone)return;
   if(pressed.has('KeyT')){if(UI.auf)zu();else auf();return}
-  if(!UI.auf){if(mouse.click&&typeof A3D!=='undefined'&&A3D.on&&!BAU.offen()){const s=A3D.toScreen(H.x,H.y,K3D.hAt(H.x,H.y)+20);if(s&&s.s>0&&Math.hypot(mouse.x-s.x,(mouse.y-s.y)*.8)<Math.max(20,34*s.s)){mouse.click=false;auf()}}return}
+  if(!UI.auf){if(mouse.click&&typeof A3D!=='undefined'&&A3D.on&&!BAU.offen()&&!(typeof SHUD!=='undefined'&&SHUD.knopfDa&&SHUD.knopfDa())){const s=A3D.toScreen(H.x,H.y,K3D.hAt(H.x,H.y)+20);if(s&&s.s>0&&Math.hypot(mouse.x-s.x,(mouse.y-s.y)*.8)<Math.max(20,34*s.s)){mouse.click=false;auf()}}return}
   if(tick-UI.t0<6){mouse.click=false;return}
   const{F}=felder();let j=-1;['Digit1','Digit2','Digit3','Digit4'].forEach((k,n)=>{if(pressed.has(k))j=n});
   if(mouse.click){j=-2;for(const f of F)if(inR(...f.r)){j=f.j;break}mouse.click=false;if(j===-2&&BVAR.v('b5')==='a')j=-1}   // B5b: Tipp aufs Bild schliesst

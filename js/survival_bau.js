@@ -163,7 +163,7 @@ const BAU=(()=>{
    if(mouse.click){for(let n=0;n<W2.length;n++)if(inR(...W2[n].r)){j=W2[n].zu?9:n;break}if(j<0&&BVAR.v('b2')==='a'&&tick-UI.t0>4)j=9;mouse.click=false}   // B2a: Tipp daneben schliesst
    if(j===9)zu();else if(j>=0){wunschBau(UI.pl,TK[j]);zu()}return}
   // Tipp auf einen leuchtenden Platz oeffnet das Menue
-  if(mouse.click&&A3D.on){let b=-1,bd=1e9;for(const i of freiePl()){const q=plaetze()[i],s=bild(q[0],q[1],K3D.hAt(q[0],q[1]));if(!s)continue;const d=Math.hypot(mouse.x-s.x,(mouse.y-s.y)*1.6);if(d<Math.max(16,24*s.s)&&d<bd){bd=d;b=i}}
+  if(mouse.click&&A3D.on&&!(typeof SHUD!=='undefined'&&SHUD.knopfDa&&SHUD.knopfDa())){let b=-1,bd=1e9;for(const i of freiePl()){const q=plaetze()[i],s=bild(q[0],q[1],K3D.hAt(q[0],q[1]));if(!s)continue;const d=Math.hypot(mouse.x-s.x,(mouse.y-s.y)*1.6);if(d<Math.max(16,24*s.s)&&d<bd){bd=d;b=i}}
    if(b>=0){mouse.click=false;if(meine(mySlot()).length>=MAXJE)nein0('HOECHSTENS '+MAXJE+' BAUTEN');else auf(b)}}}
  {const s0=stepArena;stepArena=function(){stepUI();s0()}}
  // Knopf BAUEN/AUSBAU in der Pause (survival_hud.js zeichnet ihn links neben WEITER), ITEM-Knopf am Handy heisst im Survival BAUEN
