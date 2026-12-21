@@ -3,10 +3,10 @@
 // TORE.auf(i) oeffnet Tor i sichtbar (Licht, Rauch, Ton), TORE.zu() schliesst alle, TORE.offen(i). Ohne Aufruf bleiben alle Tore zu (Test im 3 gegen 3).
 //  Online: auf/zu laufen ueber das Ereignis {k:'tor',i,a} (SURV.ev bzw. ev), so sehen die Gaeste dieselben Tore. Ohne SURV (Test) nur das eigene Bild, kein Ton.
 // Haengt sich an KBILD (karten_bild.js): boden = feste Teile in die Netze der Karte, netze = bewegte Teile (Tore, Leuchten, Rauch), lebe = je Bild.
-// Varianten: K4 (Bewegung der Tore) a/b, K5 (Stimmung) a NACHT / b TIEFSEE, Schalter wie in karten_survival.js (SRVK.v).
+// Gewaehlt (Sammelentscheidung 21.12.2026): K4a (Gitter hebt sich, Fels rollt weg, Platten gleiten auseinander), K5a NACHT mit Fackeln.
 // Kosten: alles Feste liegt in den vorhandenen Netzen der Karte; dazu je Tor ein Netz (Gitter, Tuer, Stein ...), ein Netz fuer alle Leuchten, eins fuer den Rauch.
 const TORE=(()=>{
- const an=()=>!!(K3D.M&&K3D.M.srv),v=n=>typeof SRVK!=='undefined'?SRVK.v(n):'a';
+ const an=()=>!!(K3D.M&&K3D.M.srv);
  // ---------------------------------------------------------- ZUSTAND (Ziel z 0/1, Anteil u 0..1, Start der letzten Oeffnung t0)
  const S={V:null,z:[0,0,0,0,0],u:[0,0,0,0,0],t0:[-1e4,-1e4,-1e4,-1e4,-1e4],lt:-1};
  const neu=()=>{if(S.V!==Wv){S.V=Wv;S.z.fill(0);S.u.fill(0);S.t0.fill(-1e4)}};
@@ -30,10 +30,9 @@ const TORE=(()=>{
  const kasten=(K,B,s,u0,u1,y0,y1,v0,v1,ct,cs,cb)=>{const a=W3(s,u0,y0,v0),b=W3(s,u1,y1,v1);K.box(B,Math.min(a[0],b[0]),Math.max(a[0],b[0]),y0,y1,Math.min(a[2],b[2]),Math.max(a[2],b[2]),ct,cs,cb)};
  // Lokales Bauteil am Tor: x entlang, y hoch, z in die Arena. ins(K,B,S,s,u) setzt es an die Stelle u der Seite s (Innenkante der Mauer)
  const ins=(K,B,Q,s,u,y)=>{const p=W3(s,u,y||0,0);K.an(B,Q,p[0],p[1],p[2],1,SEITE[s].ry)};
- // ---------------------------------------------------------- FARBEN je Stimmung (K5)
- const FARBE={a:{fl:['#ff7a1c','#ffd070'],gl:'#ffa040',gi:'#ff9a40',ho:'#7cff9a',ri:'#ff4a1a',ne:'#9cb8d8',al:'#1e4a3a',kn:'#d8d0bc',la:'#ffc860',dk:[.7,.74,.84]},
-  b:{fl:['#1cc8e8','#b8fbff'],gl:'#40e0ff',gi:'#5ae0ff',ho:'#8cff6a',ri:'#c050ff',ne:'#48c0b0',al:'#1a5a4a',kn:'#b8d8d0',la:'#9cf8ff',dk:[.56,.74,.78]}};
- const F=()=>FARBE[v(5)]||FARBE.a;
+ // ---------------------------------------------------------- FARBEN (K5a NACHT)
+ const FARBE={a:{fl:['#ff7a1c','#ffd070'],gl:'#ffa040',gi:'#ff9a40',ho:'#7cff9a',ri:'#ff4a1a',ne:'#9cb8d8',al:'#1e4a3a',kn:'#d8d0bc',la:'#ffc860',dk:[.7,.74,.84]}};
+ const F=()=>FARBE.a;
  // ---------------------------------------------------------- FESTE TEILE
  // Leuchten fuer das Leucht-Netz: [x,y,z, r,g,b,a, tor (-1 = Fackel), Grundanteil geschlossen]
  let LU=[],RA=[],ZT=[];   // LU Leucht-Ecken, RA Rauch-Punkte, ZT bewegte Teile je Tor {i,s,u,art,w}
@@ -107,7 +106,6 @@ const TORE=(()=>{
     // Leuchten: in der Oeffnung und davor am Boden (nur offen, Hoehle schimmert auch zu)
     const k0=o.n==='HOEHLE'?.22:o.n==='RISS'?.12:0,C=K.colL(col),A=(x,y,z)=>[p[0]+c*x+sn*z,y,p[2]-sn*x+c*z];
     leucht(A(-w/2,0,-6),A(w/2,0,-6),A(w/2,HO,-6),A(-w/2,HO,-6),C,.0,o.i,k0,.9);for(let j=0;j<12;j++){const u=j/12*Math.PI,t=(j+1)/12*Math.PI,R=w*.75;LU.push(...A(0,.6,2),C[0],C[1],C[2],.75,o.i,k0,...A(Math.cos(t)*R,.6,2+Math.sin(t)*R*.9),C[0],C[1],C[2],0,o.i,k0,...A(Math.cos(u)*R,.6,2+Math.sin(u)*R*.9),C[0],C[1],C[2],0,o.i,k0)}
-    if(o.n==='HOEHLE'&&v(4)==='b')for(const e of[-1,1])for(const j of[0,1]){const x=e*5+(j?-w/4:w/5),y=HO*.5+j*8;leucht(A(x-1.6,y-1,-TD+4),A(x+1.6,y-1,-TD+4),A(x+1.6,y+1,-TD+4),A(x-1.6,y+1,-TD+4),K.colL('#ffe040'),1,o.i,.6)}
     // Rauch: Punkte vor dem Tor
     for(let j=0;j<(q?22:10);j++){const a=A((hs(j,o.i+30)-.5)*w*.9,2+hs(j,o.i+31)*10,-4+hs(j,o.i+32)*6);RA.push(a[0],a[1],a[2],o.i,hs(j,o.i+33),0,0)}
     ZT.push({i:o.i,s,u:um,w,n:o.n,ry,p})}
@@ -127,14 +125,11 @@ const TORE=(()=>{
    for(const t of ZT){for(let j=0;j<3;j++){const d=20+j*26,x=t.p[0]+Math.sin(t.ry)*d+(hs(j,t.i+70)-.5)*30,z=t.p[2]+Math.cos(t.ry)*d+(hs(j,t.i+71)-.5)*30;neb(x,z,34+j*6,.2-j*.04)}}
    for(let i=0;i<14;i++){const s=i%4,a=hs(i,80),x=s===0?24:s===1?WX-24:a*WX,z=s===2?24:s===3?WZ-24:a*WZ;neb(x,z,40+hs(i,81)*30,.12)}}}
  // ---------------------------------------------------------- BEWEGTE TEILE je Tor (lokal gebaut, eine Gruppe je Tor)
- function teil(K,t){const f=F(),R=K.mkB(),w=t.w,x0=-w/2,x1=w/2,k4=v(4),ei=K.colL('#3a3a40'),eid=K.colL('#1c1c22'),ho=K.colL('#5a3a22'),hod=K.colL('#2c1c10');const T={a:t,B:[],m:k4};
-  if(t.n==='GITTER'){if(k4==='a'){for(let x=x0+3;x<x1;x+=7){K.box(R,x-1.1,x+1.1,0,HO+2,-3.2,-1,ei,ei,eid);K.prism(R,x,-2.1,-3,0,0,1.6,4,eid,ei)}for(const y of[10,24,38])K.box(R,x0,x1,y-1.2,y+1.2,-3.6,-.6,ei,ei,eid);T.B.push(R)}
-   else for(const s of[-1,1]){const Q=K.mkB(),b=w/2;for(let i=0;i<4;i++){const a=i*b/4,c=(i+1)*b/4-.6;K.box(Q,Math.min(s*a,s*c),Math.max(s*a,s*c),0,HO,-2,2,i%2?ho:K.mul(ho,1.12),ho,hod)}for(const y of[8,HO-8])K.box(Q,s<0?-b:0,s<0?0:b,y-1.5,y+1.5,-2.6,2.6,ei,ei,eid);K.prism(Q,s*b*.75,2.8,HO*.5-3,HO*.5+3,2.4,2.4,8,K.TR,K.TR);T.B.push(Q)}}
-  else if(t.n==='HOEHLE'){if(k4==='a'){const c=K.colL('#4a5258'),d=K.colL('#2a3036'),r=HO*.56;for(let i=0;i<11;i++){const a=i/11*6.2832,b=(i+1)/11*6.2832,k=1+K.hs(i,95)*.08,A=[Math.cos(a)*r*k,Math.sin(a)*r*k],B2=[Math.cos(b)*r,Math.sin(b)*r],e=i%2?c:d;
+ function teil(K,t){const f=F(),R=K.mkB(),w=t.w,x0=-w/2,x1=w/2,ei=K.colL('#3a3a40'),eid=K.colL('#1c1c22'),ho=K.colL('#5a3a22'),hod=K.colL('#2c1c10');const T={a:t,B:[]};
+  if(t.n==='GITTER'){for(let x=x0+3;x<x1;x+=7){K.box(R,x-1.1,x+1.1,0,HO+2,-3.2,-1,ei,ei,eid);K.prism(R,x,-2.1,-3,0,0,1.6,4,eid,ei)}for(const y of[10,24,38])K.box(R,x0,x1,y-1.2,y+1.2,-3.6,-.6,ei,ei,eid);T.B.push(R)}
+  else if(t.n==='HOEHLE'){const c=K.colL('#4a5258'),d=K.colL('#2a3036'),r=HO*.56;for(let i=0;i<11;i++){const a=i/11*6.2832,b=(i+1)/11*6.2832,k=1+K.hs(i,95)*.08,A=[Math.cos(a)*r*k,Math.sin(a)*r*k],B2=[Math.cos(b)*r,Math.sin(b)*r],e=i%2?c:d;
      K.quad(R,[0,0,8],[A[0],A[1],8],[B2[0],B2[1],8],[B2[0],B2[1],8],e);K.quad(R,[0,0,-8],[B2[0],B2[1],-8],[A[0],A[1],-8],[A[0],A[1],-8],e);K.quad(R,[A[0],A[1],-8],[B2[0],B2[1],-8],[B2[0],B2[1],8],[A[0],A[1],8],K.mul(e,1.1))}T.B.push(R)}
-   else{for(let i=0;i<Math.round(w/5);i++){const x=x0+2.5+i*5,h=HO*(.75+K.hs(i,90)*.25),c=K.mixc(K.colL('#14402c'),K.colL('#3c8a5a'),K.hs(i,91));K.quad(R,[x-2.4,0,0],[x+2.4,0,0],[x+1.4,h,0],[x-1.4,h,0],c,c,K.mul(c,1.4),K.mul(c,1.4))}T.B.push(R)}}
-  else{const sp=K.colL('#2e3236'),sp2=K.colL('#454b50');const gl=K.colL(F().ri),gh=K.mixc(gl,[1,1,1],.35);if(k4==='a'){for(const s of[-1,1]){const Q=K.mkB(),b=w/2;for(let y=0;y<HO;y+=6){const e=K.hs(y,s+3)*2.4;K.box(Q,s<0?-b:e,s<0?-e:b,y,y+6,-DK/2,DK/2-4,K.mixc(sp,sp2,K.hs(y,s)),sp,sp);K.box(Q,s<0?-e-.01:e-1,s<0?-e+1:e+.01,y,y+6,-DK/2+1,DK/2-3.6,gh,gl)}T.B.push(Q)}}
-   else{for(let i=0;i<6;i++){const Q=K.mkB(),a=x0+(i%3)*w/3,y=(i/3|0)*HO/2;K.box(Q,a+.9,a+w/3-.9,y+.9,y+HO/2-.9,-DK/2,DK/2-4,K.mixc(sp,sp2,K.hs(i,7)),sp,sp);K.box(Q,a,a+w/3,y,y+HO/2,-DK/2,DK/2-5,gh,gl);T.B.push(Q)}}}
+  else{const sp=K.colL('#2e3236'),sp2=K.colL('#454b50');const gl=K.colL(F().ri),gh=K.mixc(gl,[1,1,1],.35);for(const s of[-1,1]){const Q=K.mkB(),b=w/2;for(let y=0;y<HO;y+=6){const e=K.hs(y,s+3)*2.4;K.box(Q,s<0?-b:e,s<0?-e:b,y,y+6,-DK/2,DK/2-4,K.mixc(sp,sp2,K.hs(y,s)),sp,sp);K.box(Q,s<0?-e-.01:e-1,s<0?-e+1:e+.01,y,y+6,-DK/2+1,DK/2-3.6,gh,gl)}T.B.push(Q)}}
   return T}
  // ---------------------------------------------------------- LEUCHT- UND RAUCH-STOFF (ein Netz fuer alle Leuchten, eins fuer allen Rauch)
  const lMat=T=>new T.ShaderMaterial({uniforms:{uT:{value:0},uO:{value:[0,0,0,0,0]}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
@@ -149,32 +144,29 @@ const TORE=(()=>{
   fragmentShader:'uniform vec3 uC;varying float vA;void main(){float r=length(gl_PointCoord-.5)*2.;float a=(1.-smoothstep(.2,1.,r))*vA*.55;if(a<.01)discard;gl_FragColor=vec4(uC,a);}'});
  // ---------------------------------------------------------- NETZE (einmal je Aufbau) und LEBEN (je Bild)
  function netze(K,V,R){if(!an()||!ZT.length&&!LU.length)return;const T=K.T,g=new T.Group(),mat=K.LOOK.stoff({satt:1.15}),X=R.srv={g,T:[],mats:[mat]};R.g.add(g);
-  // feste Tageszeit fuer die Arena (GLANZ, glanz_himmel.js): K5a NACHT, K5b keine (eigenes Licht der Tiefsee)
-  V.tz=v(5)==='b'?0:3;
+  // feste Tageszeit fuer die Arena (GLANZ, glanz_himmel.js): K5a NACHT
+  V.tz=3;
   for(const t of ZT){const P=teil(K,t),G=new T.Group();G.position.set(t.p[0],t.p[1],t.p[2]);G.rotation.y=t.ry;P.m=P.B.map(b=>{const m=K.mesh(b,mat);m.castShadow=K.q>0;const H=new T.Group();H.add(m);G.add(H);return H});
    // Drehpunkt der Tuerfluegel an der Angel
-   if(t.n==='GITTER'&&P.m.length===2)P.m.forEach((H,j)=>{const s=j?1:-1,m=H.children[0];m.position.x=-s*t.w/2;H.position.x=s*t.w/2});
    P.G=G;g.add(G);X.T.push(P)}
   if(LU.length){const b=new T.BufferGeometry(),P=[],C=[],Q=[];for(let i=0;i<LU.length;i+=9){P.push(LU[i],LU[i+1],LU[i+2]);C.push(LU[i+3],LU[i+4],LU[i+5],LU[i+6]);Q.push(LU[i+7],LU[i+8])}
    b.setAttribute('position',new T.Float32BufferAttribute(P,3));b.setAttribute('col',new T.Float32BufferAttribute(C,4));b.setAttribute('q',new T.Float32BufferAttribute(Q,2));const m=lMat(T),o=new T.Mesh(b,m);o.frustumCulled=false;o.renderOrder=6;g.add(o);X.lu=m;X.mats.push(m)}
   if(RA.length){const b=new T.BufferGeometry(),P=[],Q=[];for(let i=0;i<RA.length;i+=7){P.push(RA[i],RA[i+1],RA[i+2]);Q.push(RA[i+3],RA[i+4],0,0)}b.setAttribute('position',new T.Float32BufferAttribute(P,3));b.setAttribute('q0',new T.Float32BufferAttribute(Q,4));
-   const m=rMat(T);m.uniforms.uC.value.set(v(5)==='b'?'#6aa8b0':'#7a8590');ZT.forEach(t=>{m.uniforms.uD.value[t.i*2]=Math.sin(t.ry);m.uniforms.uD.value[t.i*2+1]=Math.cos(t.ry)});const o=new T.Points(b,m);o.frustumCulled=false;o.renderOrder=7;g.add(o);X.ra=m;X.mats.push(m)}
+   const m=rMat(T);m.uniforms.uC.value.set('#7a8590');ZT.forEach(t=>{m.uniforms.uD.value[t.i*2]=Math.sin(t.ry);m.uniforms.uD.value[t.i*2+1]=Math.cos(t.ry)});const o=new T.Points(b,m);o.frustumCulled=false;o.renderOrder=7;g.add(o);X.ra=m;X.mats.push(m)}
   R.mats.push(...X.mats)}
  const glatt=u=>u*u*(3-2*u);
  function lebe(R,V){const X=R.srv;if(!X)return;neu();const dt=S.lt<0?0:Math.max(0,Math.min(12,tick-S.lt));S.lt=tick;
   for(let i=0;i<5;i++){const z=S.z[i];if(S.u[i]!==z)S.u[i]=z?Math.min(1,S.u[i]+dt/50):Math.max(0,S.u[i]-dt/40)}
   for(const P of X.T){const t=P.a,u=glatt(S.u[t.i]),w=t.w;
-   if(t.n==='GITTER'){if(P.m.length===1)P.m[0].position.y=u*(HO+1);else P.m.forEach((H,j)=>{H.rotation.y=(j?-1:1)*u*1.75})}
-   else if(t.n==='HOEHLE'){const H=P.m[0];if(P.m.length&&H){if(v(4)==='a'){const r=HO*.56;H.position.set(0,r-1,-u*34);H.rotation.x=-u*34/r}else{H.scale.y=Math.max(.02,1-u*.98);H.position.z=-u*8}}}
-   else{if(P.m.length===2)P.m.forEach((H,j)=>{H.position.x=(j?1:-1)*u*(w*.5+2);H.position.z=-u*4});else P.m.forEach((H,j)=>{const k=Math.max(0,Math.min(1,u*1.6-(j%3)*.12-(j<3?.2:0)));H.position.y=-k*(HO*.5+6)-(j<3?0:k*HO*.5);H.position.z=k*10;H.rotation.x=k*.5*((j%2)?1:-1)})}
+   if(t.n==='GITTER'){if(P.m[0])P.m[0].position.y=u*(HO+1)}
+   else if(t.n==='HOEHLE'){const H=P.m[0];if(H){const r=HO*.56;H.position.set(0,r-1,-u*34);H.rotation.x=-u*34/r}}
+   else P.m.forEach((H,j)=>{H.position.x=(j?1:-1)*u*(w*.5+2);H.position.z=-u*4})
    P.G.visible=true}
   if(X.lu){const U=X.lu.uniforms;U.uT.value=tick;for(let i=0;i<5;i++)U.uO.value[i]=S.u[i]}
   if(X.ra){const U=X.ra.uniforms,A=A3D.teile();U.uT.value=tick;U.uP.value=A.KS*A.gl.height/H;for(let i=0;i<5;i++){U.uO.value[i]=S.u[i];U.uS.value[i]=tick-S.t0[i]}}}
  {const b0=KBILD.boden,n0=KBILD.netze,l0=KBILD.lebe;KBILD.boden=function(K,B,G,D){b0(K,B,G,D);boden(K,B,G,D)};
   KBILD.netze=function(K,V,g){const r=n0(K,V,g);netze(K,V,r);return r};KBILD.lebe=function(r,V,me){l0(r,V,me);lebe(r,V)}}
- // ---------------------------------------------------------- LICHT der Arena: duesterer als der Gezeitenhof (K5a Nacht mit Fackeln, K5b Tiefsee)
- {const L=A3D.LOOK,b0=L.beleuchte;let gw=null,bg=null;L.beleuchte=function(wd,q,u=0){b0.call(this,wd,q,u);if(!an()||scene!=='arena')return;const A=A3D.teile();if(!A.hemi)return;
-   if(v(5)==='b'){A.hemi.color.multiply(new A.T.Color('#7ab8c8'));A.hemi.intensity*=.62;A.sun.color.multiply(new A.T.Color('#a8e8ff'));A.sun.intensity*=.5;
-    const S0=A.scene;if(A.wgrp!==gw&&S0&&S0.background&&S0.background.isColor){gw=A.wgrp;bg=S0.background.clone()}if(bg&&S0){const c=bg.clone().lerp(new A.T.Color('#021a22'),.6);if(S0.background&&S0.background.isColor)S0.background.copy(c);if(S0.fog)S0.fog.color.copy(c)}}
-   else{A.hemi.color.multiply(new A.T.Color('#b4c4ff'));A.hemi.intensity*=.7;A.sun.intensity*=.66}}}
+ // ---------------------------------------------------------- LICHT der Arena: duesterer als der Gezeitenhof (K5a Nacht mit Fackeln)
+ {const L=A3D.LOOK,b0=L.beleuchte;L.beleuchte=function(wd,q,u=0){b0.call(this,wd,q,u);if(!an()||scene!=='arena')return;const A=A3D.teile();if(!A.hemi)return;
+   A.hemi.color.multiply(new A.T.Color('#b4c4ff'));A.hemi.intensity*=.7;A.sun.intensity*=.66}}
  return{auf,zu,offen,zustand:()=>S.u.slice()}})();
