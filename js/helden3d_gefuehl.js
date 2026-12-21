@@ -56,7 +56,7 @@ const GEF=(()=>{
  // affin: Teil i um seine Mitte c mit A verformen, um t schieben. Gemerkt in S.gL, damit GEF.folge es an einen anderen Kopf haengen kann (Rimors Kette)
  const affin=(x,i,A,c,t)=>{const o=add(sub(c,ap(A,c)),t||[0,0,0]);(x.S.gL||(x.S.gL={}))[i]=[A,o];x.setz(i,mm(x.Mk,A),add(x.ko,ap(x.Mk,o)))};
  function folge(x,F,O){const L=x.S&&x.S.gL;if(L)for(const i in L){const[A,o]=L[i];x.setz(+i,mm(F,A),add(O,ap(F,o)))}}
- const NUL=1e-3;let ZW=null;   // ZW: Ausdruck fest vorgeben (nur zum Ansehen, GEF.zwang('lachen'))
+ const NUL=1e-3;let ZW=null,ZZ=null;   // ZW: Ausdruck fest vorgeben (nur zum Ansehen, GEF.zwang('lachen'))
  function gesicht(x){const g=x.s.mesh.geometry&&x.s.mesh.geometry.userData.gef;if(!g)return;const S=x.S,va=v(1),aus=ZW||ausdruck(x.p,S,x.art,x.tk),z=AUS[aus];
   if(!S.gx)S.gx=[0,0,0,1,0,0];const q=S.gx,kb=va==='a'?.5:va==='c'?1.2:1,km=va==='a'?(aus==='ko'||aus==='lachen'?.6:0):va==='c'?1.2:1,ziel=[z[0]*kb,z[1]*kb,z[2]*km,z[3],aus==='ko'&&va==='b'?1:0,aus==='ko'&&va==='c'?1:0];
   const f=1-Math.pow(aus==='schmerz'||aus==='ko'?.55:.72,x.dt);for(let i=0;i<6;i++)q[i]+=(ziel[i]-q[i])*f;
@@ -66,4 +66,35 @@ const GEF=(()=>{
   {const c=g[MUN];if(c){const o=q[2],sy=o<.04?NUL:o*(q[3]>=0?1:-1)*(1+.08*Math.sin(x.tk*.5)*(aus==='lachen'?1:0)),sx=o<.04?NUL:.55+.45*o;affin(x,MUN,[[1,0,0],[0,sy,0],[0,0,sx]],c)}}
   for(const[b,i]of[[KOA,4],[KOB,5]]){const c=g[b];if(!c)continue;const e=q[i]<.05?NUL:q[i]*(i===5?1+.12*Math.sin(x.tk*.3):1);affin(x,b,[[e,0,0],[0,e,0],[0,0,e]],c)}}
 
- return{v,setze,VAR,STD,GT,bau,mitte,gesicht,ausdruck,folge,zwang:a=>{ZW=a}}})();
+ // ---------------------------------------------------------- 334 OBERKOERPER ZIELT BEIM LAUFEN
+ // Huefte und Beine laufen in Laufrichtung (S.a), Brust, Kopf und Waffe schauen zum Ziel. Ziel = eigene Zielvorschau (STEUER.zielt, nur der eigene Held)
+ // oder die Richtung der letzten Attacke (p.aim waehrend p.act = Attacke, das hat jedes Geraet). Ueber 90 Grad: rueckwaerts laufen (G2b, G2c)
+ const O=W.OFS,PI=Math.PI,wink=a=>Math.atan2(Math.sin(a),Math.cos(a)),ATK={light:1,heavy:1,special:1,ult:1};
+ const G2={a:{halt:0,huef:.2,flip:0,ber:1},b:{halt:72,huef:.22,flip:1,ber:1},c:{halt:150,huef:.35,flip:1,ber:1.5}};
+ function eigen(p){return typeof mySlot==='function'&&p.slot===mySlot()}
+ function zielW(p,S){if(ZZ&&p.slot===ZZ.slot)return S.a+ZZ.a;if(typeof STEUER==='undefined'||!STEUER.zielt||!eigen(p))return null;const z=STEUER.zielt();if(!z||z.ab||!(z.x||z.y))return null;return Math.atan2(z.y*1.25,z.x)}
+ function oben(Z,art,p,S,w){const o=G2[v(2)]||G2.b,tk=w.tk;
+  if(ATK[art]&&typeof p.aim==='number'){S.zA=p.aim;S.zT=tk}
+  const lauf=art==='lauf'||art==='steh';let ang=null,ber=0;
+  if(lauf&&!p.down){const e=zielW(p,S);if(e!==null){ang=e;ber=1}else if(o.halt&&S.zT!==undefined&&tk-S.zT<o.halt)ang=S.zA}
+  // weich ein und aus: zu = Gewicht, zw = Winkel (folgt dem Ziel, springt nicht)
+  if(S.zu===undefined){S.zu=0;S.zw=0;S.zb=0;S.zr=0;S.zk=tk}const dt=Math.max(0,Math.min(4,tk-S.zk));S.zk=tk;
+  if(ang!==null){const d=wink(ang-S.a);S.zw=S.zu<.02?d:S.zw+wink(d-S.zw)*(1-Math.pow(.7,dt))}
+  S.zu+=((ang!==null?1:0)-S.zu)*(1-Math.pow(ang!==null?.8:.9,dt));S.zb+=(ber-S.zb)*(1-Math.pow(.75,dt));
+  if(S.zu<.01){S.zr=0;return Z}
+  let tw=S.zw;const r0=S.zr;if(o.flip&&art==='lauf'){if(Math.abs(tw)>PI*.58)S.zr=1;else if(Math.abs(tw)<PI*.42)S.zr=0}else S.zr=0;
+  if(S.zr!==r0&&S.v){S.von=S.v;S.vt=tk;S.vd=9}
+  Z=Z.slice();
+  if(S.zr){// rueckwaerts: ganze Figur dreht um, Fuesse tauschen, kuerzere Schritte mit mehr Kniehub
+   const hx=Z[O.H],hz=Z[O.H+2];Z[O.H]=-hx;Z[O.H+2]=-hz;
+   const A=Z.slice(O.A,O.A+4),B=Z.slice(O.B,O.B+4);for(const[F,i]of[[B,O.A],[A,O.B]]){Z[i]=-hx+(-F[0]+hx)*.72;Z[i+1]=F[1]*1.25+.2;Z[i+2]=-F[2];Z[i+3]=F[3]}
+   tw=wink(tw-PI)}
+  // Drehung um die Hochachse: Huefte ein wenig, Brust den Rest. Der Kopf ist frei im Raum, haengt aber zu 18 Prozent an Huefte und Brust (pose in helden3d_neu.js)
+  const q=Math.max(-PI/2,Math.min(PI/2,tw))*S.zu,h=q*o.huef,dy=(S.zr?PI:0)-h,dc=h-q;Z[O.y]+=dy;Z[O.c]+=dc;Z[O.n]+=(S.zr?PI:0)-q-.18*(dy+dc);
+  // Waffe bereit: Hand vor und hoch, Klinge schraeg nach vorn oben
+  const b=S.zb*o.ber;if(b>.01){Z[O.R]+=1.6*b;Z[O.R+1]+=2.2*b;const W0=[Z[O.W],Z[O.W+1],Z[O.W+2]],L=Math.hypot(...W0)||1,u=Math.min(1,.55*b);for(let i=0;i<3;i++)Z[O.W+i]=W0[i]*(1-u)+[.55,.85,0][i]*L*u}
+  return Z}
+ // Alle Bewegungen einmal umhuellen (nach SCHLIFF in helden3d_neu5.js)
+ {const BEW=W.BEW;for(const c in BEW){const b0=BEW[c];if(!b0||b0.gef)continue;const f=(art,p,S,w)=>{const Z=b0(art,p,S,w);return Z?oben(Z,art,p,S,w):Z};f.gef=1;BEW[c]=f}}
+
+ return{v,setze,VAR,STD,GT,bau,mitte,gesicht,ausdruck,folge,zwang:a=>{ZW=a},zielen:(slot,a)=>{ZZ=slot==null?null:{slot,a}}}})();   // zwang, zielen: nur zum Ansehen (Bilder), im Spiel nie gesetzt
