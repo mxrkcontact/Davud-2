@@ -44,7 +44,7 @@ const SURV=(()=>{
  function spawn(art,t,el){const V=Wv,S=V.srv;if(!S)return null;t=t|0;if(alle().length>=MAX()){S.warte.push([art,t,el?1:0]);return null}
   const K=W_(art),q=tor(t),F=SWEL.faktor(S.welle,!!K.boss),E=el?1:0,hp=Math.max(1,Math.round(K.hp*F.hp*(E?2.5:1))),fig=K.fig||art;
   const m={id:5000+(++nid%4000),t:K.boss?'monb':K.schwer?'mons':'mon',art,kind:fig,o:-1,team:-1,mon:true,x:q.x+(Math.random()-.5)*10,y:q.y+(Math.random()-.5)*8,vx:0,vy:0,f:q.dx<0?-1:1,
-   hp,maxhp:hp,dm:K.dm*F.dm*(E?1.35:1),sp:K.sp*F.sp,r:K.r||9,act:'rise',at:0,cd:30+Math.random()*30|0,flash:0,frz:0,stun:0,slow:0,el:E,boss:!!K.boss,tor:t,ziel:null,weg:null,life:1e9,knecht:true,kvx:0,kvy:0};
+   hp,maxhp:hp,dm:K.dm*F.dm*(E&&!(mon()&&mon().W[art])?1.35:1),   /* Elite-Schaden: bei MONSTER-Arten macht MON.step das selbst (MON.ELD) */sp:K.sp*F.sp,r:K.r||9,act:'rise',at:0,cd:30+Math.random()*30|0,flash:0,frz:0,stun:0,slow:0,el:E,boss:!!K.boss,tor:t,ziel:null,weg:null,life:1e9,knecht:true,kvx:0,kvy:0};
   m.z=K3D.hAt(m.x,m.y);V.al.push(m);S.n++;
   if(m.boss){S.boss=m;if(typeof BOSSE!=='undefined'&&BOSSE.auftritt)try{BOSSE.auftritt(m)}catch(e){console.error('BOSSE.auftritt',e)}}
   ev({k:'puff',x:r1(m.x),y:r1(m.y-8),c:m.boss?'#ff5040':'#7a6a9a',n:m.boss?30:10});return m}
@@ -89,10 +89,10 @@ const SURV=(()=>{
  function abstand(m){for(const a of Wv.al){if(a===m||!a.mon||a.act==='die')continue;const dx=m.x-a.x,dy=(m.y-a.y)*YS,d=Math.hypot(dx,dy),R=m.r+a.r;if(d<R&&d>.01){const k=(R-d)/R*.6;m.x+=dx/d*k;m.y+=dy/d*k/YS}}}
  // Ein Schritt eines Monsters. Laeuft in H3.world (updAllies je Eintrag), danach schiebt slide() es an Waenden entlang
  function schritt(m){const V=Wv;m.at++;if(m.act==='die')return;if(!(m.hp>0)){m.act='die';m.at=0;return}
-  if(m.act==='rise'){if(m.at>30){m.act='walk';m.at=0}return}
+  if(m.act==='rise'){if(m.at>(m.boss&&typeof BOSSE!=='undefined'&&BOSSE.AUF||30)){m.act='walk';m.at=0}return}   // Boss: Auftritt so lang wie BOSSE.AUF
   if(m.kvx||m.kvy){m.x+=m.kvx;m.y+=m.kvy;m.kvx*=.75;m.kvy*=.75;if(Math.abs(m.kvx)+Math.abs(m.kvy)<.1)m.kvx=m.kvy=0}
   if(m.cd>0)m.cd--;if(m.slow>0)m.slow--;
-  if(m.frz>0){m.frz--;return}if(m.stun>0){m.stun--;return}
+  if(m.frz>0){m.frz--;return}if(m.stun>0){m.stun--;m.act='hit';return}   // betaeubt: nicht auf der Stelle laufen
   try{if(m.boss&&typeof BOSSE!=='undefined'&&BOSSE.step)BOSSE.step(m,V);else{const M=mon();if(M&&M.step&&M.W[m.art])M.step(m,V);else platz(m)}}catch(e){console.error('Monster-Schritt',m.art,e);platz(m)}
   abstand(m)}
  {const a0=updAllies;updAllies=function(...r){const V=Wv;if(V&&V.srv&&V.al.length===1&&V.al[0].mon){const m=V.al[0];schritt(m);if(m.act==='die'&&m.at>30)V.al=[];return}return a0(...r)}}
