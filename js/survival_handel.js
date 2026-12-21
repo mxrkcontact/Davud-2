@@ -24,7 +24,7 @@ const HAENDLER=(()=>{
 
  // ---------------------------------------------------------- HOST: kommen, gehen, kaufen
  function kommt(){const V=Wv,q=ort();V.hdl={x:q.x,y:q.y,f:q.x<K3D.M.w/2?1:-1,w:S().welle,A:V.P.map(p=>p&&!p.gone?{a:ziehe(p),b:[0,0,0],r:0}:0)};S().pt+=EXTRA;
-  V.al.push({id:++V.mid,kind:'knight',o:-1,hd:1,knecht:1,t:'knecht',team:0,x:q.x,y:q.y,z:K3D.hAt(q.x,q.y),f:V.hdl.f,vx:0,vy:0,act:'idle',at:0,cd:0,hp:1,maxhp:1,dm:0,sp:0,reich:0,life:1e9,flash:0});
+  V.al.push({id:++V.mid,kind:'knight',o:-1,hd:1,knecht:0,   /* knecht 0: kein Lebensbalken */t:'knecht',team:0,x:q.x,y:q.y,z:K3D.hAt(q.x,q.y),f:V.hdl.f,vx:0,vy:0,act:'idle',at:0,cd:0,hp:1,maxhp:1,dm:0,sp:0,reich:0,life:1e9,flash:0});
   ev({k:'num',x:r1(q.x),y:r1(q.y-70),v:'DER HAENDLER IST DA!',c:'#ffd040',b:true});ev({k:'ring',x:r1(q.x),y:r1(q.y),r:40,c:'#ffd040'});ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#c080ff',n:26});ev({k:'sfx',s:'haendler'})}
  function geht(){const V=Wv;if(V.hdl){const q=V.hdl;ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#c080ff',n:20})}V.hdl=null;V.al=V.al.filter(a=>!a.hd)}
  function kauf(s,j){const V=Wv,p=V.P[s],H=da();if(!H||!p||p.gone)return false;const A=H.A[s];if(!A)return false;const G=S().geld;
@@ -66,7 +66,7 @@ const HAENDLER=(()=>{
  // Wo was liegt: B5a drei Karten, B5b Leiste rechts
  function felder(){const B=BVAR.v('b5')==='b',F=[];
   if(B){const w=188,x=W+OX-w-6,y0=30;for(let j=0;j<3;j++)F.push({j,r:[x,y0+18+j*52,w,48]});F.push({j:3,r:[x,y0+18+3*52+2,w-50,24]});F.push({j:9,r:[x+w-46,y0+18+3*52+2,46,24]});return{B,x,y0,w,F}}
-  const X=i=>W/2-202+i*136;for(let j=0;j<3;j++)F.push({j,r:[X(j),48,128,128]});F.push({j:3,r:[W/2-92,188,184,26]});F.push({j:9,r:[W/2+100,188,56,26]});return{B,F}}
+  const X=i=>W/2-202+i*136;for(let j=0;j<3;j++)F.push({j,r:[X(j),58,128,122]});F.push({j:3,r:[W/2-92,188,184,24]});F.push({j:9,r:[W/2+100,188,56,24]});return{B,F}}
  function stepUI(){if(!an()||scene!=='arena')return;const H=da();if(!H){UI.auf=0;return}const p=me();if(!p||p.gone)return;
   if(pressed.has('KeyT')){if(UI.auf)zu();else auf();return}
   if(!UI.auf){if(mouse.click&&typeof A3D!=='undefined'&&A3D.on&&!BAU.offen()){const s=A3D.toScreen(H.x,H.y,K3D.hAt(H.x,H.y)+20);if(s&&s.s>0&&Math.hypot(mouse.x-s.x,(mouse.y-s.y)*.8)<Math.max(20,34*s.s)){mouse.click=false;auf()}}return}
@@ -90,19 +90,19 @@ const HAENDLER=(()=>{
  function zeile(j,r,p,A){const[x,y,w,h]=r,i=A.a[j];if(i==null)return;const D=WARE[i],c=preis(p,i),weg=A.b[j],ok=(S().geld[mySlot()]|0)>=c,n=hat(p,D.k),hv=UI.wahl===j&&!TOUCH.on;
   ctx.fillStyle=hv?'#f0d080':weg?'#4a4436':shade(D.c,-.2);HUDK.pfad(x-1.5,y-1.5,w+3,h+3,7);ctx.fill();ctx.fillStyle=hv?'#2a2110':'#17120a';HUDK.pfad(x,y,w,h,6);ctx.fill();
   ctx.save();ctx.globalAlpha=weg?.3:1;circ(ctx,x+22,y+h/2,16,shade(D.c,-.65));HANDEL.ware(D.k,x+22,y+h/2,D.c,.85);txt(D.n,x+44,y+5,7,'#ffffff','left',null);ANZ.zeilen(D.d,x+44+(w-100)/2,y+17,w-100,3,9,'#d8ccb0');ctx.restore();
-  ctx.fillStyle=weg?'#1e3a24':ok?'#4a3a10':'#3a1414';HUDK.pfad(x+w-52,y+h/2-8,46,16,5);ctx.fill();txt(weg?'OK':c+'$',x+w-29,y+h/2-4,7,weg?'#7dff9a':ok?'#ffd040':'#ff8080','center',null);
-  if(!TOUCH.on&&!weg)txt(String(j+1),x+w-58,y+3,6,'#a89870','right',null);if(n&&!weg)txt(n+'x',x+w-6,y+3,6,'#7dff9a','right',null)}
+  ctx.fillStyle=weg?'#1e3a24':ok?'#4a3a10':'#3a1414';HUDK.pfad(x+w-52,y+h/2-8,46,16,5);ctx.fill();txt(weg?'OK':(TOUCH.on?'':(j+1)+' ')+c+'$',x+w-29,y+h/2-4,7,weg?'#7dff9a':ok?'#ffd040':'#ff8080','center',null);
+  if(n&&!weg)txt('HAST '+n+'x',x+w-29,y+h/2+10,5,'#7dff9a','center',null)}
  function zeichne(){if(!offen())return;const p=me(),H=da(),A=H.A[mySlot()];if(!A)return;const L=felder(),g=S().geld[mySlot()]|0,rest=Math.max(0,Math.ceil(S().pt/60)),u=Math.min(1,(tick-UI.t0)/8),nr=neuPreis(mySlot());ctx.save();ctx.globalAlpha=u;
   if(L.B){const{x,y0,w}=L;ST.tafel(x-6,y0,w+12,230,{c:'#c8a050'});txt('DER HAENDLER',x+4,y0+5,9,'#f0d080','left',null);txt(g+'$',x+w-4,y0+6,8,'#ffd040','right',null);
    for(let j=0;j<3;j++)zeile(j,L.F[j].r,p,A);knopfF(L.F[3].r,(TOUCH.on?'':'4 ')+'NEU '+nr+'$',UI.wahl===3&&!TOUCH.on,g<nr);knopfF(L.F[4].r,'ZU',UI.wahl===9&&!TOUCH.on,false,'#a08060');
    txt('Noch '+rest+'s',x+w/2,y0+222,6,'#c8b890','center',null)}
-  else{ctx.fillStyle='rgba(10,8,4,.8)';ctx.fillRect(-OX,0,CW,H);txt('DER HAENDLER',W/2,10,16,'#f0d080','center');txt('Kommt nach jedem Boss. Noch '+rest+'s',W/2,31,8,'#c8b890','center');
-   circ(ctx,W/2+170,17,4.5,'#b08a1a');circ(ctx,W/2+170,17,3.4,'#ffd040');txt(String(g),W/2+179,13,8,'#ffd040');
+  else{ctx.fillStyle='rgba(10,8,4,.8)';ctx.fillRect(-OX,0,CW,H);txt('DER HAENDLER',W/2,25,13,'#f0d080','center');txt('Kommt nach jedem Boss. Noch '+rest+'s',W/2,43,7,'#c8b890','center');
+   circ(ctx,W/2+170,31,4.5,'#b08a1a');circ(ctx,W/2+170,31,3.4,'#ffd040');txt(String(g),W/2+179,27,8,'#ffd040');
    for(let j=0;j<3;j++)karte(j,L.F[j].r,p,A);knopfF(L.F[3].r,(TOUCH.on?'':'4  ')+'ANDERE WARE '+nr+'$',UI.wahl===3&&!TOUCH.on,g<nr);knopfF(L.F[4].r,'ZU',UI.wahl===9&&!TOUCH.on,false,'#a08060');
-   txt(TOUCH.on?'Tippen zum Kaufen':'1 2 3 kaufen - 4 andere Ware - T zu',W/2,250,7,'#a89870','center')}
+   txt(TOUCH.on?'Tippen zum Kaufen':'1 2 3 kaufen - 4 andere Ware - T zu',W/2,219,6,'#a89870','center')}
   ctx.restore()}
  // Hinweis ueber dem Haendler, solange das Fenster zu ist
- function schild(){const H=da();if(!H||offen()||typeof A3D==='undefined'||!A3D.on)return;const s=A3D.toScreen(H.x,H.y,K3D.hAt(H.x,H.y)+64);if(!s||!(s.s>0))return;const a=.75+.25*Math.sin(tick*.12);ctx.save();ctx.globalAlpha=a;
+ function schild(){const H=da();if(!H||offen()||typeof A3D==='undefined'||!A3D.on)return;const s=A3D.toScreen(H.x,H.y,K3D.hAt(H.x,H.y)+78);if(!s||!(s.s>0))return;const a=.75+.25*Math.sin(tick*.12);ctx.save();ctx.globalAlpha=a;
   HUDK.platte(s.x-34,s.y-9,68,14,{f:'#3a2a10',r:7,rand:'#ffd040'});txt(TOUCH.on?'HAENDLER':'T HAENDLER',s.x,s.y-6,6,'#ffe9a0','center',null);ctx.restore()}
  {const d0=drawArena;drawArena=function(){const r=d0();if(an()&&scene==='arena'&&Wv.phase==='fight')try{schild();zeichne()}catch(e){console.error('HAENDLER zeichnen',e)}return r}}
  // Gekaufte Waren: kleine Zeichen rechts neben dem eigenen Lebensbalken (hud_kampf.js laedt nach dieser Datei: Haken beim Rundenstart)

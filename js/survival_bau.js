@@ -12,9 +12,9 @@ const BVAR=(()=>{const Q=new URLSearchParams(location.search),EMPF={b2:'a',b4:'a
 const BAU=(()=>{
  const YS=1.25,MAXJE=4,BL=40,TOT=70;
  // ---------------------------------------------------------- WERTE. c Grundpreis wie TWD in wellen.js, hp x3 wie die Monster gegenueber den Wellen, reich Reichweite, cd Takt in Bildern
- const TYP={arrow:{n:'BOGENTURM',c:30,hp:510,reich:175,cd:36,col:'#d4b050',d:'SCHIESST PFEILE',dm:w=>(9+w*1.3)*3},
-  mortar:{n:'MOERSER',c:50,hp:600,reich:215,min:30,cd:105,col:'#ff8a30',d:'GRANATEN, FLAECHE',dm:w=>(18+w*2.2)*3,kreis:[34,42,52]},
-  spawn:{n:'KASERNE',c:90,hp:660,takt:[1200,1080,960],col:'#7dff9a',d:'SCHICKT TRUPPEN'}};
+ const TYP={arrow:{n:'BOGENTURM',c:30,hp:510,reich:175,cd:36,col:'#d4b050',d:'PFEILE',dm:w=>(9+w*1.3)*3},
+  mortar:{n:'MOERSER',c:50,hp:600,reich:215,min:30,cd:105,col:'#ff8a30',d:'GRANATEN',dm:w=>(18+w*2.2)*3,kreis:[34,42,52]},
+  spawn:{n:'KASERNE',c:90,hp:660,takt:[1200,1080,960],col:'#7dff9a',d:'TRUPPEN'}};
  const TK=['arrow','mortar','spawn'],STU={dm:[1,1.75,2.9],hp:[1,1.7,2.7],pf:[1,2,3]},SN=['','I','II','III'];
  // Truppen der Kaserne (Figuren skel und knight aus helden3d_k.js): Leben, Schaden, Tempo, Reichweite
  const TR={skel:{hp:150,dm:16,sp:1,reich:20,n:3},knight:{hp:300,dm:30,sp:.85,reich:24,n:2}},TRMAX=6,TRLEB=60*60;
@@ -152,8 +152,8 @@ const BAU=(()=>{
  const knopfDa=()=>{const p=me();if(!p||p.gone)return false;const b=nahBau(p),z=b&&ausZiel(b);return!!(z&&!z.voll)||meine(mySlot()).length<MAXJE&&freiePl().length>0};
  // Menue: Ort der drei Wahlen. B2a Kreis um den Platz, B2b Leiste unten
  function wahlen(){const i=UI.pl,q=plaetze()[i];if(!q)return[];
-  if(BVAR.v('b2')==='b'){const w=86,g=6,x0=W/2-(3*w+2*g)/2-24,y=186;return TK.map((ty,j)=>({ty,r:[x0+j*(w+g),y,w,48]})).concat([{zu:1,r:[x0+3*(w+g),y+8,44,32]}])}
-  const s=bild(q[0],q[1],K3D.hAt(q[0],q[1])),cx=clamp(s?s.x:W/2,-OX+58,W+OX-58),cy=clamp(s?s.y-14:H/2,64,H-28),R=44;
+  if(BVAR.v('b2')==='b'){const w=86,g=6,x0=W/2-(3*w+2*g)/2-24,y=176;return TK.map((ty,j)=>({ty,r:[x0+j*(w+g),y,w,48]})).concat([{zu:1,r:[x0+3*(w+g),y+8,44,32]}])}
+  const s=bild(q[0],q[1],K3D.hAt(q[0],q[1])),cx=clamp(s?s.x:W/2,-OX+58,W+OX-58),cy=clamp(s?s.y-14:H/2,72,H-28),R=44;
   return TK.map((ty,j)=>{const a=-Math.PI/2+(j-1)*1.05;return{ty,c:[cx+Math.cos(a)*R,cy+Math.sin(a)*R*.86],r:[cx+Math.cos(a)*R-19,cy+Math.sin(a)*R*.86-19,38,38]}}).concat([{zu:1,c:[cx,cy+4],r:[cx-11,cy-7,22,22]}])}
  function stepUI(){const V=Wv;if(!an()||scene!=='arena')return;const p=me();if(!pause()||!p||p.gone){if(UI.pl>=0)zu();return}if(UI.pl>=0&&besetzt(UI.pl))zu();
   if(typeof HAENDLER!=='undefined'&&HAENDLER.offen())return;
@@ -185,13 +185,13 @@ const BAU=(()=>{
   if(B){const r0=W2[0].r,r2=W2[3].r;ctx.save();ctx.globalAlpha=u;ST.tafel(r0[0]-8,r0[1]-20,r2[0]+r2[2]-r0[0]+16,r0[3]+28,{c:'#c8a050'});txt('BAUEN - '+meine(mySlot()).length+'/'+MAXJE+' BAUTEN',r0[0],r0[1]-15,6,'#ffe9a0','left',null);
    W2.forEach((w,j)=>{const[x,y,ww,hh]=w.r;if(w.zu){ST.knopf(x,y,ww,hh,'ZU',{art:'norm',g:7});return}const T=TYP[w.ty],c=preis(w.ty),ok=g>=c,hv=inR(x,y,ww,hh)&&!TOUCH.on;
     ctx.fillStyle=hv?'#f0d080':ok?T.col:'#5a4a40';HUDK.pfad(x-1.5,y-1.5,ww+3,hh+3,6);ctx.fill();ctx.fillStyle=ok?'#1c2430':'#1a1414';HUDK.pfad(x,y,ww,hh,5);ctx.fill();ikon(w.ty,x+16,y+24,1.1);
-    txt(T.n,x+31,y+5,6,'#ffffff','left',null);ANZ.zeile(T.d,x+31+(ww-35)/2,y+15,ww-35,'#b8c8d0');ctx.fillStyle=ok?'#4a3a10':'#3a1414';HUDK.pfad(x+30,y+30,ww-34,13,4);ctx.fill();txt((TOUCH.on?'':(j+1)+'  ')+c+'$',x+30+(ww-34)/2,y+33,7,ok?'#ffd040':'#ff8080','center',null)});ctx.restore();return}
+    txt(T.n,x+31,y+5,6,'#ffffff','left',null);txt(T.d,x+31,y+17,6,'#b8c8d0','left',null);ctx.fillStyle=ok?'#4a3a10':'#3a1414';HUDK.pfad(x+30,y+30,ww-34,13,4);ctx.fill();txt((TOUCH.on?'':(j+1)+'  ')+c+'$',x+30+(ww-34)/2,y+33,7,ok?'#ffd040':'#ff8080','center',null)});ctx.restore();return}
   // B2a: Kreis um den Platz
   const c0=W2[3].c;ctx.save();ctx.globalAlpha=u;ctx.strokeStyle='rgba(255,233,160,.55)';ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(c0[0],c0[1]-4,44,38,0,Math.PI*.95,Math.PI*2.05);ctx.stroke();
   W2.forEach((w,j)=>{const[x,y]=w.c;if(w.zu){circ(ctx,x,y,10,OUT);circ(ctx,x,y,8.6,'#3a2a2a');Lp(ctx,{x:x-3.4,y:y-3.4},{x:x+3.4,y:y+3.4},2,'#ffd0c0');Lp(ctx,{x:x+3.4,y:y-3.4},{x:x-3.4,y:y+3.4},2,'#ffd0c0');return}
    const T=TYP[w.ty],c=preis(w.ty),ok=g>=c,k=u*(1+.06*Math.sin(tick*.2+j));circ(ctx,x,y,19*k,OUT);circ(ctx,x,y,17.5*k,ok?T.col:'#6a5a50');circ(ctx,x,y,15*k,ok?'#1c2a38':'#241818');ikon(w.ty,x,y+1,.95*k);
    HUDK.platte(x-17,y+13,34,11,{f:ok?'#4a3a10':'#3a1414',r:5});txt(c+'$',x,y+15,6,ok?'#ffd040':'#ff8080','center',null);if(!TOUCH.on)txt(String(j+1),x-15,y-19,6,'#ffffff','left',HUDK.DUN)});
-  const hv=W2.find(w=>!w.zu&&inR(...w.r))||W2[1];if(!TOUCH.on||hv){const T=TYP[hv.ty];ANZ.zeile(T.n+' - '+T.d,c0[0],c0[1]-70,170,'#ffe9a0')}ctx.restore()}
+  const hv=W2.find(w=>!w.zu&&inR(...w.r))||W2[1];if(!TOUCH.on||hv){const T=TYP[hv.ty];ANZ.zeile(T.n+' - '+T.d+' - '+meine(mySlot()).length+'/'+MAXJE+' BAUTEN',W/2,H-78,300,'#ffe9a0')}/* fest unten: oben liegen die Pause-Knoepfe */ctx.restore()}
  // Ueber eigenen Bauten in der Pause: was der Ausbau kostet (nur der naechste Bau beim Helden), Stufe als Sterne
  function zeichneSchild(){const p=me();if(!pause()||!p||offen())return;const b=nahBau(p),z=b&&ausZiel(b);if(!z||z.voll)return;const s=bild(b.x,b.y,b.z+[62,70,80][b.lv-1]);if(!s)return;const ok=(S().geld[mySlot()]|0)>=z.c,t=(TOUCH.on?'':'E ')+(z.rep?'REP.':SN[b.lv+1])+' '+z.c+'$';
   HUDK.platte(s.x-30,s.y-8,60,13,{f:ok?'#4a3a10':'#3a1414',r:6,rand:ok?'#f0d080':'#7a4a4a'});txt(t,s.x,s.y-5,6,ok?'#ffe9a0':'#c07a7a','center',null)}
