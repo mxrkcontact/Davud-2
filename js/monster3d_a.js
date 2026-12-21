@@ -226,5 +226,9 @@ const MON3=(()=>{
    h.mv=ac==='attack'?{s:ws,a:3,r:M&&M.wr||13}:a.ma==='a1'||a.ma==='a2'?{s:ws,a:4,r:20}:null;h.ma=ac==='die'||ac==='rise'?'':a.ma==='sturm'?(ac==='walk'?'sturm':''):a.ma==='a3'?'wut':a.ma||'';h.br=bruch(a);h.wut=a.wut|0;if(a.ma==='wut'||a.ma==='a1'||a.ma==='a2'||a.ma==='a3')h.act='light'},
   al:a=>a.act!=='die'?1:a.boss?klemm((90-a.at)/40,0,1):klemm((30-a.at)/14,0,1),
   vor:V=>{const L=[];for(const el of[0,1])L.push(farben(kd,vari(kd),el,0));return L}});
- for(const kd of['fisch','krabbe','aal','ritter','kraken']){W.neu(kd);if(H3D.NEU[kd])H3D.NEU[kd].kn=KN(kd)}
+ for(const kd of['fisch','krabbe','aal','ritter','kraken']){W.neu(kd);const N=H3D.NEU[kd];if(N){N.kn=KN(kd);const b0=N.bau;N.bau=function(){const g=b0.apply(this,arguments);if(g&&g.userData)g.userData.mon3=1;return g}}}
+ // ---------------------------------------------------------- NIEDRIG ohne Umriss (Chat SCHLIFF): auf dem Handy kostet der Tintensaum je Monster einen Zeichenaufruf mehr.
+ // helden3d.js setzt den Umriss (renderOrder 1.6) bei jedem Bild; nach H3D.end werden die Umrisse der Monster-Formen (oben markiert) auf Grafik NIEDRIG ausgeblendet
+ {let sc=null,q=1;const b0=H3D.begin,e0=H3D.end;H3D.begin=function(T3,s3,qq){sc=s3;q=qq;return b0.apply(this,arguments)};
+  H3D.end=function(){const r=e0.apply(this,arguments);if(!q&&sc)for(const m of sc.children)if(m.renderOrder===1.6&&m.isSkinnedMesh&&m.geometry&&m.geometry.userData&&m.geometry.userData.mon3)m.visible=false;return r}}
  return{VAR,STD,setze,farben,GR,PAL}})();

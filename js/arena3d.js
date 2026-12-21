@@ -301,7 +301,8 @@ const A3D=(()=>{
   aL=0;if(m>=GUT){aG=0;return}aG++;aR=0;
   if(aS>0&&!aU&&aG>=8){aG=0;aS--;aZ=1;aC=2}
   else if(!q&&!aS&&A.ms<5&&aG>=12&&(+store.get('k3db')||0)<2)store.set('k3da','1')}
- A.stufe=()=>aS;A.dichte=()=>R?R.getPixelRatio():0;A.q=()=>rq;
+ A.stufe=()=>aS;A.deckel=()=>aS>=1||rq===0?10:99;   // SURVIVAL: ab Automatik-Stufe 1 oder auf NIEDRIG hoechstens 10 Monster zugleich (survival_hud.js reicht es an SURV.deckel)
+ A.dichte=()=>R?R.getPixelRatio():0;A.q=()=>rq;
  // GLANZ (glanz*.js) braucht Renderer, Szene und Licht des Kampfs
  A.teile=()=>({T,R,gl,scene:scene3,cam:cam3,sun,hemi,wgrp,BOT,DIST,YS,LV,KS});
  // Schaerfe (232): am Handy 1,75 statt 2 bei voller Kantenglaettung, rund 23 % weniger Bildpunkte, kaum sichtbar (2 ohne Glaettung zeigte Treppenkanten)
@@ -548,7 +549,7 @@ const A3D=(()=>{
    for(const it of L)if(!it.skip&&it.tx.length){const S=it.S;ctx.save();ctx.translate(S.x,S.y);ctx.scale(S.s,S.s);if(it.al<1)ctx.globalAlpha=it.al;for(const t of it.tx)txt(t[0],t[1],t[2],t[3],t[4],t[5],t[6]);ctx.restore()}
    // Aura der 3D-Figuren (bei Tafeln steckt sie in der Zeichnung)
    for(const it of L)if(it.fig&&it.k==='hero'&&!it.e.down&&vis(it.e,'aura')>0){const S=it.S;ctx.save();ctx.translate(S.x,S.y);ctx.scale(S.s,S.s);ctx.translate(-it.x,-it.y);drawAura(it.e);ctx.restore()}
-   for(const it of L)if(it.k==='al'&&it.e.knecht&&it.e.hp>0&&it.e.maxhp>0&&it.e.act!=='die'&&it.e.act!=='rise'&&it.S.s){const a=it.e,S=it.S,o=Wv.P[a.o],k=clamp(S.s,.8,1.25);ctx.save();ctx.globalAlpha=it.al;ctx.translate(S.x,S.y-(it.t*.82+6)*S.s);ctx.scale(k,k);hpBar(0,0,a.kind==='giant'?24:18,3,a,o?arCol(o):'#b77aff');ctx.restore()}   // Malachars Knechte: kleiner Lebensbalken in Teamfarbe
+   for(const it of L)if(it.k==='al'&&it.e.knecht&&it.e.hp>0&&it.e.maxhp>0&&it.e.act!=='die'&&it.e.act!=='rise'&&it.S.s&&!(it.e.mon&&Wv.phase==='over')){const a=it.e,S=it.S,o=Wv.P[a.o],k=clamp(S.s,.8,1.25),ht=a.mon&&MT[a.t]?MT[a.t].h*1.5*(MHB[a.kind]||1)+6:it.t;ctx.save();ctx.globalAlpha=it.al;ctx.translate(S.x,S.y-(ht*.82+6)*S.s);ctx.scale(k,k);hpBar(0,0,a.kind==='giant'?24:18,3,a,o?arCol(o):'#b77aff');ctx.restore()}   // Malachars Knechte: kleiner Lebensbalken in Teamfarbe
    for(const it of L)if(it.k==='waechter'&&it.e.da===1&&it.S.s){ctx.save();ctx.globalAlpha=it.al;WAECHTER.leiste(it.e,it.S.x,it.S.y-102*it.S.s);ctx.restore()}
    if(V.am==='ffa')SHOWDOWN.kisten((x,y)=>ts(x,y,hg(x,y)));
    // Namen und segmentierte Lebensbalken ueber allen Koepfen, der eigene hervorgehoben
@@ -666,3 +667,5 @@ const A3D=(()=>{
   startArena=function(cfg){const c={...cfg,v3:1,wd:clamp(+(qs.get('v3world')??tm[1])|0,0,3)};
    if(qs.get('v3team')==='1'&&c.tm)c.tm=c.tm.map(t=>1-t);
    return s0(c)}}}
+// Lebensleiste der Monster (Survival, Chat SCHLIFF): Hoehe aus MT[m.t].h (klein tiefer, Kraken hoeher), dazu je Figur ein Faktor, wo die Figur flacher oder hoeher ist als ihr Trefferkoerper
+const MHB={aal:.7,krabbe:.66,fisch:.9,ritter:1,kraken:1.05};

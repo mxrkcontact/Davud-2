@@ -235,6 +235,8 @@ const H3D=(()=>{
   if(V.P.some(p=>p&&p.ci===5))for(const kd of['skel','knight','giant'])if(A.NEU[kd]&&!bad.has(kd)&&!geos.has(kd)){try{geos.set(kd,A.NEU[kd].bau(ALLY[kd].C,q))}catch(e){bad.add(kd);console.error('3D-Knecht '+kd+' faellt auf die Bildtafel zurueck',e)}yield}
   for(const kd in A.NEU){const M=A.NEU[kd].kn;if(!M||!M.vor||bad.has(kd)||!(V.srv||V.al&&V.al.some(a=>a.kind===kd)))continue;for(const C of M.vor(V))if(!geos.has(C.key)){try{geos.set(C.key,A.NEU[kd].bau(C,q))}catch(e){bad.add(kd);console.error('3D-Monster '+kd+' faellt auf die Bildtafel zurueck',e)}yield}}   // Monster (Survival): Formen vorbauen
   for(const p of V.prin){eine('q'+p.t,'pr'+p.t,PRC[p.t],'pr');yield}
+  // Mit nur einem Helden (Survival) kann der Menue-Uebergang (B3D.ende -> release) die geteilten Teile sh nach dem Bau der Figur schon wieder weggeraeumt haben: neu anlegen (shared prueft selbst)
+  if(s)shared();
   if(typeof FX3!=='undefined')A.proben0=FX3.proben(T,sc,q);if(s){const m=new T.SkinnedMesh(s.mesh.geometry,s.matT);m.bind(s.sk,new T.Matrix4());A.proben=[m,new T.Mesh(sh.star,sh.bas),new T.Mesh(sh.bub,sh.bubM),...(A.proben0||[])];const N=Object.keys(A.NEU)[0];if(N!==undefined){const n=new T.SkinnedMesh(s.mesh.geometry,A.NEU[N].stoff(s,{al:1,C:CHARS[N],h:{flash:0}},q));n.bind(s.sk,new T.Matrix4());A.proben.push(n)}}};
  // Bilduhr: Zeitlupe nach dem letzten K.o. (nur allein) und im Kampf GLZ.uhr() aus glanz.js (eigenes Ultimate, K.o., Kill; nur Bild, nur dieses Geraet). uL nur bei neuer Runde auf 0, sonst springen die Figuren nach der Zeitlupe
  let uV=null;
