@@ -1,6 +1,6 @@
 // Fallen Thrones - SURVIVAL: Ergebnis nach der Runde (Chat GERUEST). Erreichte Welle, Kills und Schaden je Held, Rekord (neuer Rekord gross), Pokale, Knoepfe NOCHMAL und MENUE (online LOBBY).
 // Rekord je Welt und Stufe in davud_survival (SREK in survival.js), jedes Geraet merkt seinen eigenen. Knoepfe und ihr Verhalten kommen aus arena_nochmal.js (NOCHMAL.KN, NOCHMAL.KL).
-// Varianten S6a (Tafel mit allen Helden) und S6b (bester Held gross in 3D, rechts die Zahlen). ?s6=b
+// Gewaehlt am 21.12.2026: S6b (3D-Buehne, rechts die Zahlen). Ohne 3D-Buehne faellt es auf die Tafel mit allen Helden zurueck.
 // =====================================================================================
 const SERG=(()=>{
  const GOLD='#ffd040',fmtZ=v=>fmt(Math.round(v||0));
@@ -23,7 +23,7 @@ const SERG=(()=>{
   const col=[[fmtZ(p.kills),'KILLS'],[fmtZ(p.dmg),'SCHADEN'],[fmtZ(g),'GELD']];col.forEach(([v,l],j)=>{const cx=x+w*.46+j*w*.19;txt(v,cx,y+3,8,'#ffffff','center',null);txt(l,cx,y+11.5,4,'#8aa4b0','center',null)});ctx.restore()}
  function knoepfe(V){const k=ease(clamp((V.pt-14)/12,0,1));if(k<=0)return;ctx.save();ctx.globalAlpha*=k;
   if(NOCHMAL.da()){ST.knopf(...NOCHMAL.KN(),'NOCHMAL',{art:'gold',g:8});ST.knopf(...NOCHMAL.KL(),NET.role==='host'?'LOBBY':'MENUE',{g:8})}else if(NET.role==='guest')txt(tick%60<40?'WARTE AUF DEN HOST':'',W/2,252,8,GOLDF,'center');ctx.restore()}
- // ---------------------------------------------------------- S6a: Tafel
+ // ---------------------------------------------------------- Tafel (Ersatz, wenn die 3D-Buehne nicht steht)
  function tafelA(V,E){const me=V.P[mySlot()],L=helden(V);ctx.fillStyle='rgba(2,8,16,.72)';ctx.fillRect(-OX,0,CW,H);ST.schleier('o',80,.6);
   kopf(V,E,W/2,10,false);const w=300,x=W/2-w/2,y0=E.neu?74:58;L.forEach((p,i)=>zeile(V,p,x,y0+i*20,w,i,me));
   const yS=y0+L.length*20+4;txt('ALLE KILLS '+fmtZ(V.srv.kills),W/2,yS,6,'#c8dce6','center',HUDK.DUN);
@@ -44,5 +44,5 @@ const SERG=(()=>{
  // hud_kampf.js laedt erst nach dieser Datei: die Huellen kommen darum beim ersten Spielschritt dazu
  let ruhe=false;function ruhig(){if(ruhe||typeof HUDK==='undefined'||typeof ANZ==='undefined')return;ruhe=true;const k0=ANZ.kasten,f0=HUDK.feed,aus=()=>Wv&&Wv.srv&&Wv.phase==='over';
   ANZ.kasten=function(){if(!aus())return k0.apply(this,arguments)};HUDK.feed=function(){if(!aus())return f0.apply(this,arguments)}}
- {const a0=arOver;arOver=function(){const V=Wv;if(!V||!V.srv)return a0();const E=stand(V);if(tick<E.t)return gefallen(V,E);(SVAR.v('s6')==='b'?tafelB:tafelA)(V,E)}}
+ {const a0=arOver;arOver=function(){const V=Wv;if(!V||!V.srv)return a0();const E=stand(V);if(tick<E.t)return gefallen(V,E);tafelB(V,E)}}
  return{stand,helden}})();

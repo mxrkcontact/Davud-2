@@ -192,9 +192,9 @@ function menuEinst(){const A=ZULETZT.da(),d=dreiD(),ffa=AMODES[A.a].k==='ffa',w=
  if(m==='srv'){const r=SREK.wert(A.sw,A.df),ok=A.sw===0;return[['welt','WELT',WORLDS[A.sw].n+(ok?'':' - BALD'),ok?WORLDS[A.sw].c:'#6a7a84'],['stufe','STUFE'+(r?' - REKORD WELLE '+r:''),DIFF[A.df].n,DIFF[A.df].c]]}   // SURVIVAL: erst Atlantis spielbar
  if(m==='bots')return[['art','SPIELART',AMODES[A.a].n,SPIELART.FA[AMODES[A.a].k]||GOLDF,1],['welt','KARTE',w,wc],['mehr','TEAM, BOTS, ANSICHT','MEHR','#9fe8ff',1]];
  return[['gegen','GEGNER',A.m==='local'?'ZU ZWEIT':'CPU','#ffb08a'],['welt','ARENA',w,wc],['evo','ENTWICKLUNGEN',A.ev?'AN':'AUS',A.ev?'#c080ff':'#a8c4d0']]}
-// 3 GEGEN 3 und SURVIVAL sind die grossen Kacheln, WELLEN und DUELL klein darunter, ONLINE unten. Drei Anordnungen zur Wahl (?s1=a/b/c): a nebeneinander, b untereinander, c nebeneinander sehr hoch
-function menuKacheln(l,A,S){const v=SVAR.v('s1'),h2=MKB/2-2,r=SREK.wert(A.sw,A.df),sd=v==='b'?(A.sw?WORLDS[A.sw].n+' - BALD':r?'REKORD WELLE '+r:'WELLE UM WELLE'):(A.sw?'BALD SPIELBAR':r?'REKORD '+r:'ENDLOS');   // schmale Kachel: kurze Zeile
- const G=v==='b'?[[l,38,MKB,58],[l,100,MKB,58],162,56,222,40]:v==='c'?[[l,38,h2,150],[l+h2+4,38,h2,150],192,34,230,32]:[[l,38,h2,120],[l+h2+4,38,h2,120],164,56,226,36];
+// 3 GEGEN 3 und SURVIVAL sind die grossen Kacheln untereinander in voller Breite (S1b), WELLEN und DUELL klein darunter, ONLINE unten
+function menuKacheln(l,A,S){const h2=MKB/2-2,r=SREK.wert(A.sw,A.df),sd=A.sw?WORLDS[A.sw].n+' - BALD':r?'REKORD WELLE '+r:'WELLE UM WELLE';
+ const G=[[l,38,MKB,58],[l,100,MKB,58],162,56,222,40];
  return[{k:'bots',x:G[0][0],y:G[0][1],w:G[0][2],h:G[0][3],n:'3 GEGEN 3',d:AMODES[A.a].n},{k:'srv',x:G[1][0],y:G[1][1],w:G[1][2],h:G[1][3],n:'SURVIVAL',d:srv3()?sd:'NUR IN 3D',aus:!srv3()},
   {k:'solo',x:l,y:G[2],w:h2,h:G[3],n:'WELLEN',d:S?'WELLE '+S.wave:'MONSTER'},{k:'duell',x:l+MKB/2+2,y:G[2],w:h2,h:G[3],n:'DUELL',d:'1 GEGEN 1'},{k:'online',x:l,y:G[4],w:MKB,h:G[5],n:'ONLINE',d:'MIT BIS ZU 5 FREUNDEN'}]}
 function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),m=menuModus(),A=ZULETZT.da(),L=[...menuKacheln(l,A,S),

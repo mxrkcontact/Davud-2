@@ -3,10 +3,7 @@
 // Ablauf der Wellen: survival_wellen.js, Anzeige: survival_hud.js, Ergebnis: survival_ende.js, Online: survival_netz.js.
 // Monster sind Eintraege in Wv.al (mon:true, knecht:true, o:-1, team:-1). Ohne MON laufen sie mit den Knechte-Figuren skel, knight, giant als Platzhalter.
 // =====================================================================================
-// Varianten zum Umschalten (Nutzer entscheidet gesammelt): ?s1=b oder Speicher davud_survvar {"s1":"b"}. Ohne Angabe gilt die Empfehlung
-const SVAR=(()=>{const Q=new URLSearchParams(location.search),EMPF={s1:'b',s5:'a',s6:'b'};let S={};try{S=JSON.parse(store.get('davud_survvar')||'{}')||{}}catch(e){S={}}
- const v=k=>{const q=Q.get(k);return q&&/^[abc]$/.test(q)?q:S[k]||EMPF[k]||'a'};
- return{v,setz(k,x){S[k]=x;store.set('davud_survvar',JSON.stringify(S))},EMPF}})();
+// Gewaehlt am 21.12.2026 (Sammelentscheidung): S1b Kacheln untereinander (menue.js), S5b Leiste links oben (survival_hud.js), S6b Ergebnis mit 3D-Buehne (survival_ende.js). Schalter davud_survvar entfernt.
 
 // Rekord je Welt und Stufe (erreichte Welle). Schluessel davud_survival, nicht umbenennen, sobald er live ist
 const SREK=(()=>{const KEY='davud_survival';let R=null;
