@@ -30,7 +30,7 @@ const POKALE=(()=>{
  // ---------------------------------------------------------- RUNDENENDE
  const gewonnen=(V,me)=>V.win===me.team;
  const THRON=20;
- function lohn(V,me){if(V.arena)return V.am==='ffa'?SHOWDOWN.lohn(me.pl||SHOWDOWN.anzahl(V),V.duo):V.win===-2?6:gewonnen(V,me)?10:4;
+ function lohn(V,me){if(V.srv)return /* SURVIVAL (survival.js): Pokale nach erreichter Welle */ Math.round(Math.max(1,V.srv.welle)*[.75,1,1.5][V.srv.df|0]);if(V.arena)return V.am==='ffa'?SHOWDOWN.lohn(me.pl||SHOWDOWN.anzahl(V),V.duo):V.win===-2?6:gewonnen(V,me)?10:4;
   const o=V.over,w=o.erobert&&!o.sieg?Math.max(0,V.wave-THRON):V.wave+(o.sieg?10:0);   // nach dem Thron zaehlt nur noch, was dazukommt
   return Math.round(w*[.75,1,1.5][V.df??1])}
  let V0=null,b0=null,E=null,tagN=0;   // E = Ergebnis dieser Runde fuer die Anzeige, tagN = Pokale aus der Aufgabe in dieser Runde
@@ -39,7 +39,7 @@ const POKALE=(()=>{
   if(V!==V0){V0=V;E=null;tagN=0;b0={w:V.wave,k:me.kills|0,b:bosse(V)}}
   if(V.phase!=='over')E=null;
   if(!fertig()&&erfuellt(aufgabe(),V,me,b0)){S.d=tag();gib(me.ci,TAGLOHN);tagN+=TAGLOHN}
-  if(V.phase==='over'&&!E&&(V.arena?V.win!==undefined&&V.win!==-1:V.over)){const n=lohn(V,me),neu=n+tagN,vor=S.p[me.ci]-tagN;gib(me.ci,n);E={ci:me.ci,n,tag:tagN,vor,nach:vor+neu,auf:stufeVon(vor+neu)>stufeVon(vor),t:0};tagN=0}
+  if(V.phase==='over'&&!E&&(V.arena?!!V.srv||V.win!==undefined&&V.win!==-1:V.over)){const n=lohn(V,me),neu=n+tagN,vor=S.p[me.ci]-tagN;gib(me.ci,n);E={ci:me.ci,n,tag:tagN,vor,nach:vor+neu,auf:stufeVon(vor+neu)>stufeVon(vor),t:0};tagN=0}
   if(E)E.t++}
  {const a0=stepWaves;stepWaves=function(){a0();pruef()};const b1=stepArena;stepArena=function(){b1();pruef()};const c0=stepStats;stepStats=function(){pruef();c0()}}
 
