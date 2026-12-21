@@ -4,7 +4,7 @@
 // Monster sind Eintraege in Wv.al (mon:true, knecht:true, o:-1, team:-1). Ohne MON laufen sie mit den Knechte-Figuren skel, knight, giant als Platzhalter.
 // =====================================================================================
 // Varianten zum Umschalten (Nutzer entscheidet gesammelt): ?s1=b oder Speicher davud_survvar {"s1":"b"}. Ohne Angabe gilt die Empfehlung
-const SVAR=(()=>{const Q=new URLSearchParams(location.search),EMPF={s1:'b',s5:'a',s6:'a'};let S={};try{S=JSON.parse(store.get('davud_survvar')||'{}')||{}}catch(e){S={}}
+const SVAR=(()=>{const Q=new URLSearchParams(location.search),EMPF={s1:'b',s5:'a',s6:'b'};let S={};try{S=JSON.parse(store.get('davud_survvar')||'{}')||{}}catch(e){S={}}
  const v=k=>{const q=Q.get(k);return q&&/^[abc]$/.test(q)?q:S[k]||EMPF[k]||'a'};
  return{v,setz(k,x){S[k]=x;store.set('davud_survvar',JSON.stringify(S))},EMPF}})();
 
