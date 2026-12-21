@@ -38,7 +38,9 @@ const MON=(()=>{
  const fremd=()=>!!SURV.schritt;
  function zustand(m){const z=fremd()?0:1;if(m.slow>0)m.slow-=z;if(m.frz>0){m.frz-=z;m.rush=0;return true}if(m.stun>0){m.stun-=z;m.rush=0;if(m.act!=='die'){m.act='hit';m.at=0}return true}if(m.act==='hit'){m.act='walk';m.at=0}return false}
  const tempo=(m,f=1)=>m.sp*f*(m.slow>0?.5:1);
- const schaden=m=>m.dm*(m.el&&!fremd()?ELD:1);   // Elite schlaegt haerter: im Survival rechnet survival.js dm x1,35 beim Anlegen (abgesprochen mit GERUEST), ELD nur ohne survival.js
+ // Elite schlaegt haerter (ELD). Hat survival.js dm beim Anlegen schon erhoeht (dm deutlich ueber Grundwert x Wellenfaktor), nicht noch einmal: einmal je Monster geprueft
+ const elk=m=>{if(m.elk==null){let k=ELD;try{if(fremd()&&typeof SWEL!=='undefined'&&SWEL.faktor&&Wv.srv&&W[m.art]){const b=W[m.art].dm*SWEL.faktor(Wv.srv.welle,!!m.boss).dm;if(b>0&&m.dm>b*1.17)k=1}}catch(e){}m.elk=k}return m.elk};
+ const schaden=m=>m.dm*(m.el?elk(m):1);
  // ---------------------------------------------------------- LAEUFER: hin, kurz ausholen (die Figur zeigt den Schlag vorher), zuschlagen
  function nah(m,t,d,K){const R=m.r+K.reich+9;
   if(m.act==='attack'){blick(m,t.x,t.y);if(m.at===K.ws&&t&&!t.down&&abst(m,t)<R+10&&Math.abs((t.z||0)-(m.z||0))<17)SURV.treffer(m,t,schaden(m),{push:K.push||1.5});if(m.at>=K.ws+K.wr){m.act='walk';m.at=0;m.cd=K.cd;m.rush=0}return}
