@@ -129,7 +129,7 @@ const GEF=(()=>{
  // Ladungen (p.amo, im Schnappschuss als sl): alles Leuchtende (Waffe, Runen, Augen = gl ueber 1.5) hell bei 3, matt bei 0. Kein neuer Shader, nur uGl.
  // Ultimate bereit (p.uc, im Schnappschuss als u): Leuchten pulst, Umhang flattert mehr (S.gWi), feiner Funkenring am Boden. Stark nur beim eigenen Helden
  const G4={a:{lo:.7,hi:1.15,ult:0,wind:1,ring:0,fremd:0},b:{lo:.55,hi:1.3,ult:.55,wind:1.9,ring:1,fremd:.4},c:{lo:.4,hi:1.5,ult:.9,wind:2.6,ring:1,fremd:.8}};
- function koerper(x){const{p,s,S,tk}=x,o=G4[v(4)]||G4.b;if(x.dt>0)staub(x);if(!s.uGl)return;const ei=eigen(p),f=ei?1:o.fremd;
+ function koerper(x){const{p,s,S,tk}=x,o=G4[v(4)]||G4.b;if(x.dt>0){staub(x);gestFx(x)}if(!s.uGl)return;const ei=eigen(p),f=ei?1:o.fremd;
   const am=typeof p.amo==='number'?Math.max(0,Math.min(3,p.amo)):3,la=o.lo+(o.hi-o.lo)*am/3,lb=1+(la-1)*(ei?1:.6);
   const ub=!p.down&&(p.uc|0)>=100&&o.ult>0;S.gU=(S.gU||0)+((ub?1:0)-(S.gU||0))*Math.min(1,.06*Math.max(1,x.dt||1));
   const pu=S.gU*o.ult*f*(.55+.45*Math.sin(tk*.16));s.uGl.value=s.uGl.value*lb+pu;S.gWi=1+(o.wind-1)*S.gU*Math.max(.35,f);
@@ -157,7 +157,44 @@ const GEF=(()=>{
   return Z}
  function staub(x){const{S,p,R,k}=x;if(!S.gStaub||typeof FX3==='undefined'||!FX3.staub)return;S.gStaub=0;FX3.staub(R.x+Math.cos(x.a||0)*k*4,R.y,R.z+Math.sin(x.a||0)*k*4,eigen(p)?7:4,'#cbb89a',1.1)}
 
- // Alle Bewegungen einmal umhuellen (nach SCHLIFF in helden3d_neu5.js)
- {const BEW=W.BEW;for(const c in BEW){const b0=BEW[c];if(!b0||b0.gef)continue;const f=(art,p,S,w)=>{const Z=b0(art,p,S,w);return Z?oben(treffer(gang(Z,art,p,S,w),art,p,S,w),art,p,S,w):Z};f.gef=1;BEW[c]=f}}
+ // ---------------------------------------------------------- 337 LEERLAUF-GESTEN
+ // Nach 3 s Stillstand alle 4 bis 6 s eine Geste: die zwei eigenen des Helden, dazwischen Umschauen. Nur in der Arena (nicht in der Heldenwahl-Vorschau).
+ // Jede Geste = kleine Zahlen auf die Pose (Hand, Waffe, Kopf, Huefte), Dauer d in Bildern, e = weich ein und aus
+ const add3=(Z,o,v,e)=>{for(let i=0;i<3;i++)Z[o+i]+=v[i]*e},zu3=(Z,o,v,e)=>{const L=Math.hypot(Z[o],Z[o+1],Z[o+2])||1;for(let i=0;i<3;i++)Z[o+i]+=(v[i]*L-Z[o+i])*e},buk=(t,a,b)=>t<a||t>b?0:Math.sin(Math.PI*(t-a)/(b-a));
+ const GES={
+  umschau:{d:110,f:(Z,e,t,D)=>{Z[O.n]+=.65*Math.sin(6.283*t/D)*e;Z[O.c]+=.15*Math.sin(6.283*t/D)*e}},
+  klopf:{d:90,f:(Z,e,t)=>{add3(Z,O.R,[3,-3,-6],e);zu3(Z,O.W,[.3,1,0],e*.7);const j=Math.abs(Math.sin(t*.32));Z[O.R+2]+=2*j*e;Z[O.R]-=1*j*e;Z[O.n]+=.3*e;Z[O.n+1]-=.15*e}},
+  stemm:{d:130,f:(Z,e)=>{zu3(Z,O.W,[.15,-1,0],e);add3(Z,O.R,[2,-2.5,-1],e);add3(Z,O.L,[3,-1,2.5],e);Z[O.H+1]-=.6*e;Z[O.c+1]+=.15*e}},
+  wetz:{d:120,f:(Z,e,t)=>{add3(Z,O.R,[1.5,1,-1],e);add3(Z,O.L,[2.5,2,3],e);Z[O.L+1]+=Math.sin(t*.28)*2*e;Z[O.n+1]-=.3*e;Z[O.n]+=.2*e}},
+  schnaub:{d:70,f:(Z,e,t)=>{const b=buk(t,8,22)+buk(t,30,44);Z[O.n+1]+=.3*b*e;Z[O.c+1]-=.12*b*e;Z[O.H+1]+=.5*b*e;add3(Z,O.R,[0,.6,0],b*e)}},
+  wirf:{d:70,f:(Z,e,t)=>{const b=buk(t,6,40);Z[O.R+1]+=3.5*b*e;const a=t>8&&t<38?(t-8)*.42:0;if(a){const W0=[Z[O.W],Z[O.W+1]];Z[O.W]=W0[0]*Math.cos(a)-W0[1]*Math.sin(a);Z[O.W+1]=W0[0]*Math.sin(a)+W0[1]*Math.cos(a)}Z[O.n+1]+=.35*b*e}},
+  leck:{d:100,f:(Z,e)=>{add3(Z,O.R,[-1,4.5,1.5],e);zu3(Z,O.W,[.2,1,-.2],e*.8);Z[O.n+2]+=.3*e;Z[O.n]+=.25*e}},
+  dreh:{d:80,f:(Z,e,t,D)=>{const u=t/D,w=6.283*u*u*(3-2*u);Z[O.y]+=w;Z[O.n]+=w;add3(Z,O.L,[0,1.5,-1.5],e);add3(Z,O.R,[0,1.5,1.5],e)}},
+  funk:{d:90,fx:'funk',f:(Z,e,t)=>{add3(Z,O.R,[1.5,3,1],e);add3(Z,O.L,[1.5,3,-1],e);Z[O.n+1]+=.2*e;Z[O.c+2]+=.06*Math.sin(t*.9)*e}},
+  pruef:{d:110,f:(Z,e,t)=>{add3(Z,O.R,[1.5,3,0],e);zu3(Z,O.W,[.35,1,0],e*.8);Z[O.n+1]+=.2*e;Z[O.n]+=.15*Math.sin(t*.06)*e}},
+  hoch:{d:110,f:(Z,e)=>{Z[O.n+1]+=.55*e;Z[O.c+1]-=.12*e;add3(Z,O.L,[.5,1,-1.5],e);add3(Z,O.R,[.5,1,1.5],e)}},
+  spross:{d:130,fx:'spross',f:(Z,e)=>{Z[O.H+1]-=3.5*e;Z[O.c+1]+=.45*e;Z[O.y+1]+=.2*e;add3(Z,O.L,[3,-5,0],e);Z[O.n+1]-=.35*e}},
+  rassel:{d:70,f:(Z,e,t)=>{const j=Math.sin(t*1.3)*e;Z[O.c+2]+=.12*j;Z[O.c]+=.1*j;Z[O.H+1]+=.3*Math.abs(j);Z[O.n+2]-=.12*j}},
+  kraehe:{d:120,f:(Z,e,t)=>{Z[O.n]-=.9*e;Z[O.n+1]-=.15*e;add3(Z,O.L,[1,2.5,-.5],e);Z[O.n+2]+=.08*Math.sin(t*.4)*e}},
+  rueck:{d:70,f:(Z,e,t)=>{const b=buk(t,10,30);add3(Z,O.L,[1.5,4,-1],e);Z[O.H+1]+=.6*b*e;Z[O.c+2]+=.15*b*e}},
+  schatten:{d:110,f:(Z,e)=>{Z[O.n]+=1.6*e;Z[O.c]+=.45*e;Z[O.n+1]-=.25*e}},
+  streichel:{d:120,f:(Z,e,t)=>{add3(Z,O.L,[3,-3,1],e);Z[O.L]+=Math.sin(t*.22)*1.4*e;Z[O.n+1]-=.3*e;Z[O.c+1]+=.12*e}},
+  trommel:{d:100,f:(Z,e,t)=>{Z[O.R+1]+=Math.abs(Math.sin(t*.75))*.7*e;Z[O.n]+=.25*e}}};
+ const GH={0:['klopf','pruef'],1:['stemm','rassel'],2:['wetz','schnaub'],3:['wirf','schatten'],4:['pruef','stemm'],5:['rassel','hoch'],6:['leck','schatten'],7:['hoch','pruef'],8:['funk','rassel'],
+  9:['spross','hoch'],10:['dreh','wirf'],11:['schnaub','stemm'],12:['kraehe','rassel'],13:['rueck','pruef'],14:['schatten','dreh'],15:['streichel','schnaub'],16:['trommel','hoch'],ek:['stemm','umschau']};
+ const G6={a:{ab:180,min:360,max:480,nur:1,k:1},b:{ab:180,min:240,max:360,nur:0,k:1},c:{ab:150,min:180,max:240,nur:0,k:1.3}};
+ function geste(Z,art,p,S,w,ci){const o=G6[v(6)]||G6.b,tk=w.tk;
+  if(art!=='steh'||p.down||typeof scene==='undefined'||scene!=='arena'||(typeof VORSCHAU!=='undefined'&&VORSCHAU.innen&&VORSCHAU.innen())||!(typeof Wv!=='undefined'&&Wv&&Wv.arena)){S.g6=null;return Z}
+  let g=S.g6;if(!g)g=S.g6={n:0,an:tk,naechst:tk+o.ab,k:null,t0:0};
+  if(!g.k&&tk>=g.naechst){const L=GH[ci]||['umschau','umschau'],q=o.nur?'umschau':[L[0],'umschau',L[1],'umschau'][g.n%4];g.n++;g.k=q;g.t0=tk}
+  if(!g.k)return Z;const G=GES[g.k],t=tk-g.t0,D=G.d;
+  if(t>=D){g.k=null;const h=((p.slot|0)*7919+g.n*104729)%1000/1000;g.naechst=tk+o.min+(o.max-o.min)*h;S.gFx=null;return Z}
+  const e=Math.min(1,t/14,(D-t)/14)*o.k;Z=Z.slice();G.f(Z,Math.max(0,e),t,D);S.gFx=G.fx&&e>.5?G.fx:null;return Z}
+ function gestFx(x){const{S,s,tk}=x;if(!S.gFx||tk%6||typeof FX3==='undefined'||!FX3.W||!(FX3.W.q>0))return;const W3=FX3.W;
+  if(S.gFx==='funk'&&s.spitze){const q=s.spitze;W3.ball(q[0]+W3.rn(-3,3),q[1]+W3.rn(-2,4),q[2]+W3.rn(-3,3),W3.rn(1.2,2),'#9ae8ff',{vy:W3.rn(.2,.5),l:18})}
+  if(S.gFx==='spross'){const a=x.a||0;W3.ball(x.R.x+Math.cos(a)*x.k*5,x.R.y+x.k,x.R.z+Math.sin(a)*x.k*5,W3.rn(1.6,2.4),'#7ad04a',{vy:W3.rn(.25,.4),l:30})}}
 
- return{v,setze,VAR,STD,GT,bau,mitte,gesicht,ausdruck,folge,koerper,zwang:a=>{ZW=a},zielen:(slot,a)=>{ZZ=slot==null?null:{slot,a}}}})();   // zwang, zielen: nur zum Ansehen (Bilder), im Spiel nie gesetzt
+ // Alle Bewegungen einmal umhuellen (nach SCHLIFF in helden3d_neu5.js)
+ {const BEW=W.BEW;for(const c in BEW){const b0=BEW[c];if(!b0||b0.gef)continue;const ci=isNaN(+c)?c:+c,f=(art,p,S,w)=>{const Z=b0(art,p,S,w);return Z?oben(treffer(gang(geste(Z,art,p,S,w,ci),art,p,S,w),art,p,S,w),art,p,S,w):Z};f.gef=1;BEW[c]=f}}
+
+ return{v,setze,VAR,STD,GT,bau,mitte,gesicht,ausdruck,folge,koerper,GES,GH,zwang:a=>{ZW=a},zielen:(slot,a)=>{ZZ=slot==null?null:{slot,a}}}})();   // zwang, zielen: nur zum Ansehen (Bilder), im Spiel nie gesetzt
