@@ -161,7 +161,7 @@ const BAU=(()=>{
   UI.g=platz(UI.gx,UI.gy)||(meine(s).length>=MAXJE?'HOECHSTENS '+MAXJE:'')||((S().geld[s]|0)<c?'BRAUCHE '+c+'$':'')}
  const geist=()=>aktiv()?{ty:UI.art,x:UI.gx,y:UI.gy,z:K3D.hAt(UI.gx,UI.gy),ok:!UI.g,o:mySlot()}:null;
  // P1c: der Geist steht vor dem Helden, in seiner letzten Laufrichtung
- const vorne=p=>[p.x+Math.cos(UI.dir)*40,p.y+Math.sin(UI.dir)*40/YS];
+ const vorne=p=>[p.x+Math.cos(UI.dir)*85,p.y+Math.sin(UI.dir)*85/YS];
  function auf(){UI.wahl=1;UI.art=null;UI.t0=tick;sfx('select')}
  function zu(){UI.wahl=0;UI.art=null;UI.zug=null;UI.los=0}
  function waehle(ty){const p=me();if(!p||!TYP[ty])return;UI.wahl=0;UI.art=ty;UI.t0=tick;UI.zug=null;UI.los=0;sfx('select');
@@ -177,7 +177,7 @@ const BAU=(()=>{
  function knopfText(){if(offen())return TOUCH.on?'ZU':'ZU [B]';const p=me(),b=p&&nahBau(p),z=b&&ausZiel(b);return z&&!z.voll?(z.rep?'REP. ':SN[b.lv+1]+' ')+z.c+'$':TOUCH.on?'BAUEN':'BAUEN [B]'}
  const knopfDa=()=>{const p=me();if(!p||p.gone)return false;if(offen())return true;const b=nahBau(p),z=b&&ausZiel(b);return!!(z&&!z.voll)||meine(mySlot()).length<MAXJE};
  // Leiste mit den drei Arten (unten in der Mitte) und die Knoepfe, solange der Geist aktiv ist
- function wahlen(){const w=86,g=6,x0=W/2-(3*w+2*g)/2-24,y=176;return TK.map((ty,j)=>({ty,r:[x0+j*(w+g),y,w,48]})).concat([{zu:1,r:[x0+3*(w+g),y+8,44,32]}])}
+ function wahlen(){const w=86,g=6,x0=W/2-(3*w+2*g)/2-24,y=160;return TK.map((ty,j)=>({ty,r:[x0+j*(w+g),y,w,48]})).concat([{zu:1,r:[x0+3*(w+g),y+8,44,32]}])}
  function knoepfe(){const y=H-42;if(!TOUCH.on||p1()==='b')return[{k:'zu',r:[W/2-40,y,80,26]}];return[{k:'zu',r:[W/2-118,y,84,26]},{k:'setz',r:[W/2+34,y,84,26]}]}
  const rIn=(q,r)=>q.x>=r[0]&&q.x<r[0]+r[2]&&q.y>=r[1]&&q.y<r[1]+r[3];
  const meinKnopf=q=>aktiv()&&knoepfe().some(k=>rIn(q,k.r))||!!UI.wahl&&pause()&&wahlen().some(w=>rIn(q,w.r));
@@ -234,18 +234,19 @@ const BAU=(()=>{
  function zeichneGeist(){const G=geist();if(!G)return;const T=TYP[G.ty],col=G.ok?'#7dff9a':'#ff6a5a',u=Math.min(1,(tick-UI.t0)/6);ctx.save();ctx.globalAlpha=u;
   const R=T.reich||34,P=[];for(let i=0;i<=40;i++){const a=i/40*6.2832,s=bild(G.x+Math.cos(a)*R,G.y+Math.sin(a)*R/YS,G.z+1);if(s)P.push(s)}
   if(P.length>20){ctx.strokeStyle=col;ctx.globalAlpha=u*.55;ctx.lineWidth=1.4;ctx.setLineDash([5,4]);ctx.lineDashOffset=-tick*.3;ctx.beginPath();P.forEach((s,i)=>i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y));ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=u}
-  const s=bild(G.x,G.y,G.z+66);if(s&&!G.ok){const t=UI.g.startsWith('BRAUCHE')||UI.g.startsWith('HOECHSTENS')?UI.g:'HIER NICHT: '+UI.g,w=Math.max(70,t.length*5+14);HUDK.platte(s.x-w/2,s.y-9,w,14,{f:'#3a1414',r:7,rand:'#ff6a5a'});txt(t,s.x,s.y-6,6,'#ffd0c8','center',null)}
-  const v=p1(),hint=!TOUCH.on?(v==='c'?'LAUFEN - KLICK SETZT - B ZURUECK':'KLICK SETZT - B ZURUECK'):v==='a'?'FINGER ZIEHEN SCHIEBT DEN BAU':v==='b'?'TIPPEN ODER ZIEHEN - LOSLASSEN SETZT':'LAUFEN - DANN SETZEN',
-   c=preis(G.ty),ok=(S().geld[mySlot()]|0)>=c,y=H-64,w=Math.max(176,hint.length*5+70);
-  HUDK.platte(W/2-w/2,y-2,w,20,{f:'rgba(10,16,24,.86)',r:9,rand:col});ikon(G.ty,W/2-w/2+14,y+9,.7);txt(T.n,W/2-w/2+26,y+1,6,'#ffffff','left',null);txt(c+'$',W/2-w/2+26,y+9,6,ok?'#ffd040':'#ff8080','left',null);
-  txt(hint,W/2+18,y+5,6,'#ffe9a0','center',null);
+  const grund=G.ok?'':UI.g.startsWith('BRAUCHE')||UI.g.startsWith('HOECHSTENS')?UI.g:'HIER NICHT: '+UI.g;
+  const s=bild(G.x,G.y,G.z+66);if(s&&grund){const w=Math.max(70,grund.length*5+14),y=Math.max(40,s.y);HUDK.platte(s.x-w/2,y-9,w,14,{f:'#3a1414',r:7,rand:'#ff6a5a'});txt(grund,s.x,y-6,6,'#ffd0c8','center',null)}
+  const v=p1(),hint=grund||(!TOUCH.on?(v==='c'?'LAUFEN - KLICK SETZT - B ZURUECK':'KLICK SETZT - B ZURUECK'):v==='a'?'FINGER ZIEHEN SCHIEBT DEN BAU':v==='b'?'TIPPEN ODER ZIEHEN - LOSLASSEN SETZT':'LAUFEN - DANN SETZEN'),
+   c=preis(G.ty),ok=(S().geld[mySlot()]|0)>=c,y=H-88,w=Math.max(196,hint.length*5+100),x0=W/2-w/2;
+  HUDK.platte(x0,y-2,w,20,{f:'rgba(10,16,24,.86)',r:9,rand:col});ikon(G.ty,x0+13,y+9,.7);txt(T.n,x0+25,y+1,6,'#ffffff','left',null);txt(c+'$',x0+25,y+9,6,ok?'#ffd040':'#ff8080','left',null);
+  Lp(ctx,{x:x0+88,y:y+2},{x:x0+88,y:y+15},1,'rgba(255,255,255,.18)');txt(hint,x0+88+(w-88)/2,y+5,6,grund?'#ffb0a0':'#ffe9a0','center',null);
   for(const k of knoepfe()){const[x,yy,ww,hh]=k.r;if(k.k==='zu')ST.knopf(x,yy,ww,hh,'ZURUECK',{art:'norm',g:7});else ST.knopf(x,yy,ww,hh,'SETZEN',{art:G.ok?'gruen':'aus',g:8})}
   ctx.restore()}
  // Ueber eigenen Bauten in der Pause: was der Ausbau kostet (nur der naechste Bau beim Helden)
  function zeichneSchild(){const p=me();if(!pause()||!p||offen())return;const b=nahBau(p),z=b&&ausZiel(b);if(!z||z.voll)return;const s=bild(b.x,b.y,b.z+[62,70,80][b.lv-1]);if(!s)return;const ok=(S().geld[mySlot()]|0)>=z.c,t=(TOUCH.on?'':'E ')+(z.rep?'REP.':SN[b.lv+1])+' '+z.c+'$';
   HUDK.platte(s.x-30,s.y-8,60,13,{f:ok?'#4a3a10':'#3a1414',r:6,rand:ok?'#f0d080':'#7a4a4a'});txt(t,s.x,s.y-5,6,ok?'#ffe9a0':'#c07a7a','center',null)}
  // Hinweis in der ersten Pause, solange niemand gebaut hat
- function hinweis(){const s=S();if(!pause()||offen()||L().length||s.welle>2||(typeof HAENDLER!=='undefined'&&HAENDLER.offen()))return;const a=.6+.4*Math.sin(tick*.12);ctx.save();ctx.globalAlpha=a;ANZ.zeile(TOUCH.on?'TIPPE AUF BAUEN - DU KANNST UEBERALL BAUEN':'DRUECKE B ZUM BAUEN - UEBERALL WO PLATZ IST',W/2,H-58,300,'#ffe9a0');ctx.restore()}
+ function hinweis(){const s=S();if(!pause()||offen()||L().length||s.welle>2||(typeof HAENDLER!=='undefined'&&HAENDLER.offen()))return;const a=.6+.4*Math.sin(tick*.12);ctx.save();ctx.globalAlpha=a;ANZ.zeile(TOUCH.on?'TIPPE AUF BAUEN - DU KANNST UEBERALL BAUEN':'DRUECKE B ZUM BAUEN - UEBERALL WO PLATZ IST',W/2,H-76,300,'#ffe9a0');ctx.restore()}
  const malen=()=>{zeichneSchild();hinweis();zeichneWahl();zeichneGeist()};
  {const d0=drawArena;drawArena=function(){const r=d0();const V=Wv;if(V&&V.srv&&scene==='arena'&&typeof A3D!=='undefined'&&A3D.on&&V.phase==='fight'){try{malen()}catch(e){console.error('BAU zeichnen',e)}}return r}}
 
