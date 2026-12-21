@@ -1,0 +1,69 @@
+// Fallen Thrones - GEFUEHL: die Helden-Figuren im 3 gegen 3 leben (Ideen 332 bis 342). NUR BILD, nie Spielregel
+// =====================================================================================
+// Haengt sich in helden3d_neu.js ein (bau: Teile anlegen, pose: GEF.gesicht ...). Gelesen wird nur, was jedes Geraet hat
+// (p.act, p.at, p.flash, p.down, p.aim, p.amo, Ort), darum sieht der Gast dasselbe wie der Host.
+// Varianten zum Vergleichen: URL ?g1=a (Punkt 1 = 332 Gesichter, 2 = 334 Oberkoerper, 3 = 335 Treffer, 4 = 339 Zustand, 5 = 336 Laufen, 6 = 337 Gesten, 7 = 342 Tode)
+// oder localStorage davud_gefuehl = {"g1":"a",...}. Ohne Angabe gilt die Empfehlung in STD. Im Spiel umschalten: GEF.setze(1,'c').
+const GEF=(()=>{
+ if(typeof H3N==='undefined'||!H3N)return null;
+ const W=H3N.W,{HD,BRR,BRL,MUN,KOA,KOB,add,sub,mul,ap,mm,klemm,mix}=W,S2=[-1,1];
+ // ---------------------------------------------------------- SCHALTER
+ const STD={g1:'b',g2:'b',g3:'b',g4:'b',g5:'b',g6:'b',g7:'b'},VAR={};
+ let LS={};try{LS=JSON.parse(localStorage.getItem('davud_gefuehl')||'{}')||{}}catch(e){LS={}}
+ const URLP=new URLSearchParams(location.search);
+ for(const k in STD)VAR[k]=URLP.get(k)||LS[k]||STD[k];
+ const v=n=>VAR['g'+n];
+ function setze(n,w){VAR['g'+n]=w;LS['g'+n]=w;try{localStorage.setItem('davud_gefuehl',JSON.stringify(LS))}catch(e){}}
+
+ // ---------------------------------------------------------- 332 GESICHT: Teile bauen
+ // GT[ci]: eigene Angaben je Held, wo die Augen nicht ueber blick/auge kommen oder etwas fehlen soll.
+ //  au [[z,y,w,h], E] Augen (rechte Seite, links gespiegelt) | braue false = keine neuen Brauen | bdy Abstand Braue ueber Auge (in Augenhoehen) | bc Farbe der Braue
+ //  mund false = kein Mund | my, mw Hoehe und halbe Breite des Mundes | maske: Brauen als dunkle Augenschnitte (Sack, Schaedel, Helm)
+ const GT={
+  2:{au:[[3.1,7.2,.75,.6],{x:-.4,y:6.4,z:0,rx:6.6,ry:5.8,rz:5.4}],mund:false},              // Vorgath: Stier, Glutaugen ohne Lid, Brauen schon da, Maul unter der Schnauze
+  5:{au:[[3.1,8.1,.8,.9],{x:-.6,y:8,z:0,rx:6.2,ry:4.9,rz:5.2}],mund:false},                 // Malachar: Schaedel, Glutaugen, Brauenwulst schon da
+  11:{au:[[3.1,8.6,.75,.75],{x:-.4,y:6.8,z:0,rx:7.6,ry:6.2,rz:6.6}],mund:false},              // Ogruk: Wildschwein, Glutaugen, Brauen schon da
+  12:{au:[[2.2,5.9,.75,.85],{x:.3,y:5.4,z:0,rx:5.7,ry:6.1,rz:5.4}],maske:1,bc:'#1a0c06',my:2.6,mw:2.2},   // Gretje: Sack, Augenschnitte statt Brauen, der Naht-Mund reisst auf
+  13:{au:[[1.5,-6.1,.6,.7],{x:4.8,y:-6.6,z:-.4,rx:4.4,ry:4.54,rz:3.99}],braue:false,my:-8.3,mw:1.3},   // Rimor: Kopf an der Kette (GEF.folge), Brauen schon da
+  15:{mE:{x:5.6,y:2.8,z:0,rx:3.6,ry:2.6,rz:3.2},my:1.1,mw:1.25}};                           // Tova: Mund an der Schnauze
+ const on3=(E,z,y,d)=>{const u=(y-E.y)/E.ry,q=(z-(E.z||0))/E.rz;return[E.x+E.rx*Math.sqrt(Math.max(.01,1-u*u-q*q))+d,y,z]};
+ let CI=null;
+ function bau(ci,C,Wb){CI=ci;const R=W.GREC,T=GT[ci]||{};if(!R||T.aus)return;const band=W.band;if(!band)return;
+  let L={};if(T.au){const[q,E]=T.au;for(const s of S2)L[s]={E,s,z:q[0],y:q[1],w:q[2],h:q[3],lid:T.bc}}else for(const a of R.au)if(!a.X0&&!L[a.s])L[a.s]=a;
+  if(!L[1]||!L[-1])return;const E=L[1].E,z0=E.z||0,k0=W.K,g0=W.GL;W.GL=0;   // z0: Mitte des Kopfes (Rimor sitzt neben der Achse)
+  // Brauen (oder Augenschnitte bei Masken): wandern mit dem Ausdruck
+  if(!R.br&&T.braue!==false)for(const s of S2){const a=L[s],y=a.y+a.h*(T.bdy??1.25),w=a.w*(T.bw??1.08),h=a.h*(T.maske?.75:.42),z=a.z,c=T.bc||a.lid||'#2a1a14';W.K=W.bb(s);
+   band(E,[[z0+s*(z-w),y+h*.8],[z0+s*z,y+h*1.25],[z0+s*(z+w),y+h*.6]],[[z0+s*(z-w),y-h*.4],[z0+s*z,y-h*.05],[z0+s*(z+w),y-h*.2]],T.maske?.62:.42,c)}
+  // Mund: offen, mit Zaehnen; in Ruhe auf einen Punkt zusammengezogen (unsichtbar), oeffnet sich mit dem Ausdruck
+  if(T.mund!==false){const M=T.mE||E,y=T.my??(E.y-E.ry*.5),w=T.mw??Math.max(1.1,L[1].z*.62),h=w*.62,U=[],D=[],Z=[],G=[],n=6;
+   for(let i=0;i<=n;i++){const u=-1+2*i/n,q=1-u*u;U.push([z0+u*w,y+.25*u*u+h*q*.18]);Z.push([z0+u*w*.92,y+.25*u*u+h*q*.18-h*.2*q-.05]);D.push([z0+u*w,y+.25*u*u-h*q]);G.push([z0+u*w*.7,y+.25*u*u-h*q*.62])}
+   W.K=MUN;band(M,U,D,.5,'#2a0810');band(M,U,Z,.62,'#f4eee2');band(M,G,D,.6,'#b8404c')}
+  // K.o.-Augen: Kreuz (KOA) und Spirale (KOB), in Ruhe unsichtbar
+  for(const s of S2){const a=L[s],cz=z0+s*a.z,cy=a.y,r=Math.max(a.w,a.h)*.85,t=r*.24;W.K=KOA;
+   band(E,[[cz-r,cy+r+t],[cz+r,cy-r+t]],[[cz-r,cy+r-t],[cz+r,cy-r-t]],.9,'#1a0610');band(E,[[cz-r,cy-r+t],[cz+r,cy+r+t]],[[cz-r,cy-r-t],[cz+r,cy+r-t]],.92,'#1a0610');
+   W.K=KOB;band(E,[[cz-r*1.05,cy],[cz,cy+r*1.05],[cz+r*1.05,cy]],[[cz-r*1.05,cy],[cz,cy-r*1.05],[cz+r*1.05,cy]],.82,'#f8f4ea');
+   const A=[],B=[],m=14;for(let i=0;i<=m;i++){const th=i/m*11*s,rr=r*(.12+.88*i/m),c=Math.cos(th),d=Math.sin(th);A.push([cz+c*(rr+t*.5),cy+d*(rr+t*.5)]);B.push([cz+c*Math.max(0,rr-t*.5),cy+d*Math.max(0,rr-t*.5)])}band(E,A,B,.95,'#1a0610')}
+  W.K=k0;W.GL=g0}
+ // Mitte jeder Gesichtsgruppe (Drehpunkt), einmal je Form
+ function mitte(g){const P=g.attributes.position,I=g.attributes.skinIndex;if(!P||!I)return;const M={};for(let i=0;i<P.count;i++){const b=I.getX(i);if(b<BRR||b>KOB)continue;const m=M[b]||(M[b]=[0,0,0,0]);m[0]+=P.getX(i);m[1]+=P.getY(i);m[2]+=P.getZ(i);m[3]++}
+  const o={};for(const b in M){const m=M[b];o[b]=[m[0]/m[3],m[1]/m[3],m[2]/m[3]]}g.userData.gef=o;g.userData.gci=CI}
+
+ // ---------------------------------------------------------- 332 GESICHT: Ausdruck je Bild
+ // Ziel je Zustand: [Braue boese(+)/traurig(-), Braue hoch, Mund offen, Mund lacht(+)/schreit(-)]
+ const AUS={ruhig:[0,0,0,1],grimmig:[1,-.25,.32,-1],schrei:[1,-.2,.95,-1],schmerz:[-1,.15,.62,-1],ko:[-.55,.35,.7,-1],lachen:[-.4,.6,1,1],traurig:[-.9,.05,.22,-1],dash:[.6,-.1,.18,-1]};
+ const ANG={light:1,heavy:1,special:1,sturm:1};
+ function ausdruck(p,S,art,tk){const fa=tk-(S.flT??-99);if(art==='ko')return'ko';if(art==='sieg')return'lachen';if(art==='verloren')return'traurig';if(art==='hit'||fa<14)return'schmerz';if(art==='ult')return'schrei';if(ANG[art])return'grimmig';if(art==='dash')return'dash';return'ruhig'}
+ // affin: Teil i um seine Mitte c mit A verformen, um t schieben. Gemerkt in S.gL, damit GEF.folge es an einen anderen Kopf haengen kann (Rimors Kette)
+ const affin=(x,i,A,c,t)=>{const o=add(sub(c,ap(A,c)),t||[0,0,0]);(x.S.gL||(x.S.gL={}))[i]=[A,o];x.setz(i,mm(x.Mk,A),add(x.ko,ap(x.Mk,o)))};
+ function folge(x,F,O){const L=x.S&&x.S.gL;if(L)for(const i in L){const[A,o]=L[i];x.setz(+i,mm(F,A),add(O,ap(F,o)))}}
+ const NUL=1e-3;let ZW=null;   // ZW: Ausdruck fest vorgeben (nur zum Ansehen, GEF.zwang('lachen'))
+ function gesicht(x){const g=x.s.mesh.geometry&&x.s.mesh.geometry.userData.gef;if(!g)return;const S=x.S,va=v(1),aus=ZW||ausdruck(x.p,S,x.art,x.tk),z=AUS[aus];
+  if(!S.gx)S.gx=[0,0,0,1,0,0];const q=S.gx,kb=va==='a'?.5:va==='c'?1.2:1,km=va==='a'?(aus==='ko'||aus==='lachen'?.6:0):va==='c'?1.2:1,ziel=[z[0]*kb,z[1]*kb,z[2]*km,z[3],aus==='ko'&&va==='b'?1:0,aus==='ko'&&va==='c'?1:0];
+  const f=1-Math.pow(aus==='schmerz'||aus==='ko'?.55:.72,x.dt);for(let i=0;i<6;i++)q[i]+=(ziel[i]-q[i])*f;
+  // Brauen: um die eigene Mitte drehen (innen runter = boese), heben und senken
+  for(const s of S2){const b=s>0?BRR:BRL,c=g[b];if(!c)continue;const th=-s*q[0]*.42,co=Math.cos(th),si=Math.sin(th);affin(x,b,[[1,0,0],[0,co,si],[0,-si,co]],c,[0,q[1]*1.3,0])}
+  // Mund: Hoehe mit Vorzeichen (lacht oder schreit), Breite waechst mit
+  {const c=g[MUN];if(c){const o=q[2],sy=o<.04?NUL:o*(q[3]>=0?1:-1)*(1+.08*Math.sin(x.tk*.5)*(aus==='lachen'?1:0)),sx=o<.04?NUL:.55+.45*o;affin(x,MUN,[[1,0,0],[0,sy,0],[0,0,sx]],c)}}
+  for(const[b,i]of[[KOA,4],[KOB,5]]){const c=g[b];if(!c)continue;const e=q[i]<.05?NUL:q[i]*(i===5?1+.12*Math.sin(x.tk*.3):1);affin(x,b,[[e,0,0],[0,e,0],[0,0,e]],c)}}
+
+ return{v,setze,VAR,STD,GT,bau,mitte,gesicht,ausdruck,folge,zwang:a=>{ZW=a}}})();

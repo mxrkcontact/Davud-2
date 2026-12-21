@@ -102,7 +102,7 @@ const ALT=(()=>{
  function kettenkopf(o){const C=o.C||HK,r=4.2,KB=o.bone??RK,B=[C[0]-.6,C[1]+r+.6,C[2]];
   if(o.kette!==false){K(KB);G(.9);for(let i=0;i<=4;i++){const t=i/4,p=[mix(HA[0],B[0],t),mix(HA[1],B[1],t),mix(HA[2],B[2],t)];(i%2?ringX:ringZ)(p,.9,.3,o.eisen,6)}}
   K(KB);G(0);const E={x:C[0],y:C[1],z:C[2],rx:r,ry:r*1.08,rz:r*.95};kug(E.x,E.y,E.z,E.rx,E.ry,E.rz,o.haut,{n:14,m:9,sh:[.85,1.08]});kug(E.x+r*.95,E.y-.4,E.z,.6,.9,.55,ton(o.haut,.9),{n:6,m:3});
-  for(const s of S2){G(0);kug(E.x+r*.62,E.y+.5,E.z+s*1.5,.9,.95,.9,'#0c1210',{n:6,m:3});G(2);kug(E.x+r*.78,E.y+.5,E.z+s*1.5,.42,.55,.5,ton(o.auge,1.7),{n:6,m:3});G(0);rohr([[E.x+r*.95,E.y+1.6,E.z+s*.4],[E.x+r*.85,E.y+2.2,E.z+s*1.5],[E.x+r*.68,E.y+2,E.z+s*2.6]],[.5,.45,.15],o.bart,4)}
+  for(const s of S2){G(0);kug(E.x+r*.62,E.y+.5,E.z+s*1.5,.9,.95,.9,'#0c1210',{n:6,m:3});G(2);kug(E.x+r*.78,E.y+.5,E.z+s*1.5,.42,.55,.5,ton(o.auge,1.7),{n:6,m:3});G(0);(o.bone===undefined?W.brau:(s,f)=>f())(s,()=>rohr([[E.x+r*.95,E.y+1.6,E.z+s*.4],[E.x+r*.85,E.y+2.2,E.z+s*1.5],[E.x+r*.68,E.y+2,E.z+s*2.6]],[.5,.45,.15],o.bart,4))}
   G(0);kug(E.x-.7,E.y+1.6,E.z,r*1.02,r*.78,r,o.haar,{n:12,m:7,sh:[.65,1.1]});for(let i=0;i<5;i++)zacke([E.x-1,E.y+2,E.z+(i-2)*1.4],[E.x-2.8,E.y+1,E.z+(i-2)*1.6],[E.x-3.8,E.y-2.8,E.z+(i-2)*1.7],.8,o.haar,4);
   for(let i=0;i<7;i++){const z=(i-3)*.75,l=6.6-Math.abs(i-3)*1;rohr([[E.x+r*.75,E.y-1.4,E.z+z],[E.x+r*1.02,E.y-3.4,E.z+z*1.1],[E.x+r*.7,E.y-1.6-l,E.z+z*1.2]],[.85,.75,.05],i%2?o.bart:ton(o.bart,.84),5)}
   for(const s of S2)rohr([[E.x+r*.98,E.y-1,E.z+s*.2],[E.x+r*.95,E.y-1.3,E.z+s*1.5],[E.x+r*.75,E.y-2.6,E.z+s*2.4]],[.45,.38,.08],o.bart,4);
@@ -150,7 +150,7 @@ const ALT=(()=>{
   // Kopf mit grossen runden Augen
   const E={x:.3,y:4.8,z:0,rx:4.3,ry:4.5,rz:4.1};K(HD);G(0);kug(E.x,E.y,0,E.rx,E.ry,E.rz,o.haut,{n:16,m:10,sh:[.93,1.05]});kug(E.x+1.4,E.y-2.8,0,2.4,1.5,2.4,o.haut,{n:8,m:4});kug(E.x+E.rx-.15,E.y-.9,0,.42,.45,.45,ton(o.haut,.93),{n:6,m:3});
   for(const s of S2){kug(-.3,E.y-.2,s*(E.rz-.1),.7,1.1,.5,o.haut,{n:6,m:3});WB.auge(E,s,{z:1.6,y:E.y+.2,w:1.05,h:1.2,iris:o.iris,schraeg:.12,lid:'#2a1a20'});G(0);WB.fleck(E,WB.ov(s*2.6,E.y-1.6,.75,.45,6),.16,'#f0a0a0');
-   G(0);rohr([[E.x+E.rx-.4,E.y+2.1,s*.7],[E.x+E.rx-.7,E.y+2.4,s*1.8],[E.x+E.rx-1.4,E.y+2.2,s*2.8]],[.25,.3,.12],o.braue,4)}
+   G(0);W.brau(s,()=>rohr([[E.x+E.rx-.4,E.y+2.1,s*.7],[E.x+E.rx-.7,E.y+2.4,s*1.8],[E.x+E.rx-1.4,E.y+2.2,s*2.8]],[.25,.3,.12],o.braue,4))}
   G(0);WB.band(E,[-1,0,1].map(u=>[u*.8,E.y-2.4+u*u*.25]),[-1,0,1].map(u=>[u*.8,E.y-2.7+u*u*.1]),.22,'#a04a50');
   // Haar: blonde Zoepfe mit Schleifen, Schlafmuetze mit Bommel
   K(HD);G(0);WB.kappe(E,[[2.6,.3,2],[4.8,.45,1.6],[6.8,.5,1.25],[8.6,.4,.7],[9.4,.1,0]],o.haar,{n:16,w:.3});
@@ -185,11 +185,11 @@ const ALT=(()=>{
  const HG=[.6,-2.6,1.2];   // Anker an der rechten Faust, vom Handgelenk aus
  {const b0=BEW[RI];BEW[RI]=(art,p,S,w)=>{let Z=b0(art,p,S,w);const g=art==='light'&&schwung(p);if(g&&!hat('a_kopf',p.slot)){Z=Z.slice();const o=W.OFS.R;Z[o]=3+4*Math.cos(g.q);Z[o+1]=7+3*g.h;Z[o+2]=2+4.6*Math.sin(g.q)}return Z}}
  {const z0=D[RI].zusatz;D[RI]=Object.assign(D[RI],{zusatz(x){if(z0)z0(x);const{Mh,p}=x,Ah=add(x.wr,ap(Mh,HG));
-   if(hat('a_kopf',p.slot)){x.setz(RK,KLEIN,Ah);return}                                        // der Kopf ist geworfen
+   const gf=typeof GEF!=='undefined'&&GEF;if(hat('a_kopf',p.slot)){x.setz(RK,KLEIN,Ah);if(gf)gf.folge(x,KLEIN,Ah);return}   // das Gesicht (helden3d_gefuehl.js) folgt dem Kopf an der Kette                                        // der Kopf ist geworfen
    const v0=nrm(ap(Mh,sub(HK,HA)));let d=v0,A=Ah;
    if(!x.lieg){const ph=x.s.ph||0;d=nrm(add(v0,[-(x.vf||0)*.09+Math.sin(x.tk*.05+ph)*.05,0,-(x.vs||0)*.09+Math.sin(x.tk*.037+ph)*.07]));   // pendelt beim Laufen und im Stand
     const g=schwung(p);if(g&&!hat('a_kopf',p.slot)){const ds=nrm([Math.cos(g.q),g.h,Math.sin(g.q)]),u=g.w;d=nrm(add(mul(d,1-u),mul(ds,u)));A=add(mul(Ah,1-u),mul(x.wr,u))}}
-   const R=dreheZu(v0,d),F=Mh.map(R);x.setz(RK,F,sub(A,ap(F,HA)))}})}
+   const R=dreheZu(v0,d),F=Mh.map(R),O=sub(A,ap(F,HA));x.setz(RK,F,O);if(gf)gf.folge(x,F,O)}})}
  {const z0=D[NI].zusatz;D[NI]=Object.assign(D[NI],{zusatz(x){if(z0)z0(x);const{Mh,hp,p}=x;
    if(hat('a_riese',p.slot)){x.setz(SBK,KLEIN,hp);return}                                    // der Schatten ist als Monster aufgestanden
    const ph=x.s.ph||0,F=x.lieg?Mh:mm(Mh,W.rot(Math.sin(x.tk*.031+ph)*.07,Math.sin(x.tk*.047+ph)*.025,Math.sin(x.tk*.023)*.03));x.setz(SBK,F,hp)}})}

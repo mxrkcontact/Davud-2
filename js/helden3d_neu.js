@@ -7,7 +7,7 @@
 // Umhang, Helmbusch und Waffenrock haengen an echten kleinen Federn und schwingen von allein nach.
 const H3N=(()=>{
  if(typeof H3D==='undefined')return null;
- const HIP=0,CH=1,HD=2,UAR=3,FAR=4,HAR=5,UAL=6,FAL=7,HAL=8,THR=9,SHR=10,FTR=11,THL=12,SHL=13,FTL=14,WPN=15,SHD=16,CAP=17,CRE=32,TAB=36,GND=38,ORB=39,ZUS=40;   // ZUS bis ZUS+7: acht freie Knochen je Held, gesetzt in D[ci].zusatz
+ const HIP=0,CH=1,HD=2,UAR=3,FAR=4,HAR=5,UAL=6,FAL=7,HAL=8,THR=9,SHR=10,FTR=11,THL=12,SHL=13,FTL=14,WPN=15,SHD=16,CAP=17,CRE=32,TAB=36,GND=38,ORB=39,ZUS=40,BRR=48,BRL=49,MUN=50,KOA=51,KOB=52;   // ZUS bis ZUS+7: acht freie Knochen je Held, gesetzt in D[ci].zusatz
  const CR=5,CC=3;                                                    // Umhang: 5 Reihen, 3 Spalten
  const Q=H3D.teile;let T=null;
  // ---------------------------------------------------------- RECHNEN
@@ -113,7 +113,7 @@ const H3N=(()=>{
    const setz=(i,F,O)=>{const e=b[i].matrixWorld.elements,X=wd(F[0]),Y=wd(F[1]),Z=wd(F[2]),P=we(O);for(let j=0;j<3;j++){e[j]=k*X[j];e[4+j]=k*Y[j];e[8+j]=k*Z[j];e[12+j]=P[j]}e[3]=e[7]=e[11]=0;e[15]=1};
    const welt=(i,X,Y,Z,P,f=1)=>{const e=b[i].matrixWorld.elements;for(let j=0;j<3;j++){e[j]=k*f*X[j];e[4+j]=k*f*Y[j];e[8+j]=k*f*Z[j];e[12+j]=P[j]}e[3]=e[7]=e[11]=0;e[15]=1};
    const kk=B.kk||1,bl=B.bl||1,hp=[H[0],(B.hh+H[1])*bl,H[2]],ste=lieg?0:1,Mh=rot(y[0],y[1]+S.le[0]*.55*ste,y[2]+S.se[0]*.5*ste),Mc=mm(Mh,rot(c[0],c[1]+(S.le[0]*.45+S.st[0])*ste,c[2]+S.se[0]*.6*ste)),cb=add(hp,ap(Mh,[0,B.ta,0])),cm=add(cb,ap(Mc,[0,B.bm,0]));
-   setz(HIP,Mh,hp);setz(CH,Mc,cb);const Mk=(lieg?mm(Mc,rot(n[0],n[1],n[2])):rot(n[0]+(y[0]+c[0])*.18,n[1]+S.le[0]*.3+S.nk[0],n[2]+S.se[0]*.4)).map(v=>mul(v,kk)),ko=add(cb,ap(Mc,[0,B.ha,0]));setz(HD,Mk,ko);
+   setz(HIP,Mh,hp);setz(CH,Mc,cb);const Mk=(lieg?mm(Mc,rot(n[0],n[1],n[2])):rot(n[0]+(y[0]+c[0])*.18,n[1]+S.le[0]*.3+S.nk[0],n[2]+S.se[0]*.4)).map(v=>mul(v,kk)),ko=add(cb,ap(Mc,[0,B.ha,0]));setz(HD,Mk,ko);for(let i=BRR;i<=KOB;i++)setz(i,Mk,ko);   // Gesicht folgt dem Kopf, Ausdruck setzt GEF (helden3d_gefuehl.js)
    // Arme, Waffe, Schild
    const glied=(i,a,e,h,f=1)=>{const Y=nrm(sub(e,a)),X=quer(h,Y);setz(i,[X,mul(Y,f),crs(X,Y)],a)};
    const arm=(i,sg,h,fest)=>{const a=add(cb,ap(Mc,[0,B.sh[0],sg*B.sh[1]])),t=fest||add(cm,ap(Mc,h)),q=ap(Mc,[-.55,-.65,sg*.75]),[e,w]=ik(a,t,B.oa,B.ua,q);glied(i,a,e,q);glied(i+1,e,w,q);return w};
@@ -144,6 +144,7 @@ const H3N=(()=>{
      for(let i=0;i<CC;i++)if(!dt)G[i][0]=an[i];
      for(let j=0;j<CR;j++)for(let i=0;i<CC;i++){const q=G[j*CC+i][0],Y=nrm(sub(G[Math.min(CR-1,j+1)*CC+i][0],G[Math.max(0,j-1)*CC+i][0])),X=quer(sub(G[j*CC+Math.min(CC-1,i+1)][0],G[j*CC+Math.max(0,i-1)][0]),Y);let Zz=crs(X,Y);if(dot(Zz,hin)<0)Zz=mul(Zz,-1);welt(CAP+j*CC+i,X,Y,Zz,q)}}
    setz(GND,EINS,[0,0,0]);const oa=tk*.06;setz(ORB,rot(oa,0,0),[0,24+Math.sin(tk*.08)*2,0]);
+   if(typeof GEF!=='undefined')GEF.gesicht({p,s,S,art,tk,dt,Mk,ko,setz,lieg,ci,B});
    if(B.zusatz)B.zusatz({p,s,S,art,tk,dt,k,B,C,o,R,v,vf,vs,Mh,Mc,Mk,hp,cb,cm,ko,wr,wl,Yw,Xw,Zs,setz,welt,we,wd,lieg});   // eigene Teile: Fluegel, Schweif, zweite Waffe, Haare
    // Fluegel der Entwicklungen: zwei Knochen, schlagen langsam, im Dash nach hinten angelegt
    if(C.wings&&B.zier!==false){const V=(B.zier||{}).rue||[-B.sh[1]*.55,B.sh[0]*.8,2.4],z=art==='dash'||art==='sturm'?1:0;S.fw=(S.fw||0)+(z-(S.fw||0))*Math.min(1,.2*dt);const w=lieg?-.5:.42+.2*Math.sin(tk*.09+(s.ph||0))+(art==='sieg'?.3:0)-.5*S.fw;
@@ -225,7 +226,7 @@ const H3N=(()=>{
   // Kopf: Feldherr mit Narbe und grauem Haar. Der hohe Kragen geht ganz herum und verdeckt den Mund; er sitzt am Kopf, darum schaut der Mund in keiner Bewegung heraus
   {const{kopf,blick,band,kappe}=W,E={x:.3,y:6,z:0,rx:5.6,ry:6.4,rz:5.3},h='#c98d68',haar='#b9bec8',haar2='#7d838f',S2=[-1,1];
    K=HD;GL=0;kopf(E,h,{kinn:[2.2,2.6],nase:.95,wange:'#a86a48'});for(const s of S2)kug(-.4,6,s*5.2,1,1.6,.7,h,{n:7,m:4});
-   for(const s of S2){blick(E,s,{z:2.3,y:6.2,w:1.25,h:.72,iris:farb(Q.col(C.wg||'#a9d4ff'),1.1),schraeg:.3,lid:'#6a3a26',hoehle:'#8a5238'});GL=0;rohr([[6.1,7.1,s*.6],[6,7.6,s*2.3],[4.6,7.4,s*4.4]],[.75,.85,.3],h,6);rohr([[6.5,7.4,s*.9],[6.3,8.1,s*2.5],[4.7,8,s*4.5]],[.55,.7,.15],haar2,5)}
+   for(const s of S2){blick(E,s,{z:2.3,y:6.2,w:1.25,h:.72,iris:farb(Q.col(C.wg||'#a9d4ff'),1.1),schraeg:.3,lid:'#6a3a26',hoehle:'#8a5238'});GL=0;W.brau(s,()=>{rohr([[6.1,7.1,s*.6],[6,7.6,s*2.3],[4.6,7.4,s*4.4]],[.75,.85,.3],h,6);rohr([[6.5,7.4,s*.9],[6.3,8.1,s*2.5],[4.7,8,s*4.5]],[.55,.7,.15],haar2,5)})}
    GL=0;band(E,[[3.6,11],[2.9,8.8],[2.3,5.2],[2.7,3.6]],[[2.9,11],[2.2,8.8],[1.5,5.2],[2.1,3.6]],.6,'#7c2a20');band(E,[[3.3,10.6],[2.6,8.8],[2,5.2],[2.5,3.8]],[[3.1,10.6],[2.4,8.8],[1.75,5.2],[2.3,3.8]],.72,'#e8a890');
    kappe(E,[[2.4,.3,2],[4.4,.4,1.65],[6.4,.5,1.5],[9,.6,1.2],[10.8,.8,.8],[12.2,1,.3],[13,.8,0],[13.6,.2,0]],haar2,{n:18,w:.3});
    for(let i=0;i<7;i++){const z=(i-3)*1.35,a=Math.abs(z);rohr([[4.6-a*.35,10.8-a*.12,z],[2.6,13.6-a*.3,z*1.05],[-3.4,13-a*.35,z*1.1],[-8.6,8+(i%3)*.8,z]],[.6,1.3,1.25,.06],i%2?haar:haar2,5)}
@@ -256,11 +257,12 @@ const H3N=(()=>{
   if(C.wings)for(const[b,sg]of[[ZUS+6,1],[ZUS+7,-1]]){K=b;GL=.25;const hell=Q.mixh(gl,'#ffffff',.55),tief=Q.mixh(gl,'#ffffff',.2);rohr([[0,-1,0],[-3.4,8,0],[-3,17,0],[1,25,0]],[2,1.8,1.4,.5],hell,7);for(const[m,c,g,o]of[[7,hell,1,.5],[6,tief,.62,-.55]])for(let i=0;i<m;i++){const u=i/(m-1),y=2+u*21,l=(13+9*Math.sin(u*2.6))*g,w=1.15-u*1.15;orte([-3+Math.abs(u-.45)*3,y,o*sg],[[0,0,1],[Math.cos(w*.9),Math.sin(1.35-w)*.9,0],[1,0,0]].map(nrm),()=>dreh([[0,.5,1.5],[l*.55,.45,2.3],[l*.86,.35,1.8],[l,.1,.1]],{c,n:6,sh:[.8,1.1]}))}}
   if(C.sigil){K=GND;GL=2;const c=heiss(C.sigil,1.6);for(const[a,b]of[[11.4,12.4],[16.4,17.6]]){teil++;for(let i=0;i<24;i++){const t=i/24*tau,u=(i+1)/24*tau,p=(w,r)=>[Math.cos(w)*r,.9,Math.sin(w)*r];dr(p(t,a),p(u,a),p(u,b),c,c,c,[0,-9,0]);dr(p(t,a),p(u,b),p(t,b),c,c,c,[0,-9,0])}}}
   if(C.orbs){K=ORB;GL=2;for(let i=0;i<3;i++)kug(Math.cos(i*2.094)*(B.sh[1]+8),0,Math.sin(i*2.094)*(B.sh[1]+8),2.2,2.2,2.2,heiss(C.orbs,1.8),{n:8,m:5})}}
- const neu=ci=>{H3D.NEU[ci]={bau(C,q){T=Q.T;fein=q?1:.46;neuM();FIG[ci](C);zier(ci,C);return fertig()},pose:pose(ci),stoff}};
+ const neu=ci=>{H3D.NEU[ci]={bau(C,q){T=Q.T;fein=q?1:.46;neuM();W.GREC={au:[],br:0};FIG[ci](C);zier(ci,C);const gf=typeof GEF!=='undefined'&&GEF;if(gf)gf.bau(ci,C,W);W.GREC=null;const g=fertig();if(gf)gf.mitte(g);return g},pose:pose(ci),stoff}};
  if(!/[?&]fig=alt/.test(location.search))neu(0);                      // ?fig=alt = alte Figuren zum Vergleichen
  // ---------------------------------------------------------- BAUKASTEN fuer weitere Helden (helden3d_a.js, helden3d_b.js)
  // Ein Held = W.D[ci] (Masse), W.BEW[ci] (Bewegungen), W.FIG[ci] (Figur), dann W.neu(ci). W.K = Knochen, W.GL = Glanz fuer die folgenden Bauteile
- const W={HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,SHD,CAP,CRE,TAB,GND,ORB,ZUS,CR,CC,
+ const W={BRR,BRL,MUN,KOA,KOB,bb:sg=>sg>0?BRR:BRL,GREC:null,brau(sg,f){const k0=K;K=sg>0?BRR:BRL;if(W.GREC)W.GREC.br=1;f();K=k0},   // brau: Teile einer Braue an ihren Knochen (Ausdruck, helden3d_gefuehl.js)
+  HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,SHD,CAP,CRE,TAB,GND,ORB,ZUS,CR,CC,
   get K(){return K},set K(v){K=v},get GL(){return GL},set GL(v){GL=v},get fein(){return fein},get T(){return T},neuesTeil(){teil++},
   Q,add,sub,mul,dot,crs,len,nrm,quer,mix,klemm,ap,mm,rot,EINS,orte,tx,ecke,dr,farb,dreh,kug,rohr,umhang,busch,
   flach,hol,mi,auf,ab,weich,gerade,spur,OFS,ik,federn,schritt,D,BEW,FIG,
