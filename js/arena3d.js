@@ -301,7 +301,9 @@ const A3D=(()=>{
   aL=0;if(m>=GUT){aG=0;return}aG++;aR=0;
   if(aS>0&&!aU&&aG>=8){aG=0;aS--;aZ=1;aC=2}
   else if(!q&&!aS&&A.ms<5&&aG>=12&&(+store.get('k3db')||0)<2)store.set('k3da','1')}
- A.stufe=()=>aS;A.dichte=()=>R?R.getPixelRatio():0;
+ A.stufe=()=>aS;A.dichte=()=>R?R.getPixelRatio():0;A.q=()=>rq;
+ // GLANZ (glanz*.js) braucht Renderer, Szene und Licht des Kampfs
+ A.teile=()=>({T,R,gl,scene:scene3,cam:cam3,sun,hemi,wgrp,BOT,DIST,YS,LV,KS});
  // Schaerfe (232): am Handy 1,75 statt 2 bei voller Kantenglaettung, rund 23 % weniger Bildpunkte, kaum sichtbar (2 ohne Glaettung zeigte Treppenkanten)
  function layout(q){const r=cv.getBoundingClientRect(),pr=(q?Math.min(K3D.handy()?1.75:2,window.devicePixelRatio||1):1)*(K3D.auto()?PRF[aS]:1),k=r.left+','+r.top+','+r.width+','+r.height+','+pr+','+CW;if(k===lkey||r.width<2)return;lkey=k;
   const s=gl.style;s.left=r.left+'px';s.top=r.top+'px';s.width=r.width+'px';s.height=r.height+'px';R.setPixelRatio(pr);R.setSize(r.width,r.height,false);cam3.aspect=CW/H;cam3.updateProjectionMatrix()}
@@ -360,7 +362,7 @@ const A3D=(()=>{
   if(DU.p.length){const m=dunMat(),o=mesh(DU,m);o.renderOrder=.5;Ud.dun=o;Ud.mats.push(m);g.add(o)}
   {const o=teilchen(wd,q,rng);Ud.par=o.material;Ud.mats.push(o.material);g.add(o)}
   {const b=Ud.bu=BUSCH.netze({T,mkB,prism,an,mesh,colL,hg,hs,YS},wd,q);Ud.mats.push(b.voll,b.klar);for(const[m]of b.L){if(gross()){spanne(m.geometry);m.frustumCulled=true}g.add(m)}if(b.probe)g.add(b.probe)}{const L=[];g.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)L.push(o.geometry)});let t=performance.now();for(const G of L){idx(G,T);if(performance.now()-t>12){yield;t=performance.now()}}}   // Ecken teilen in Haeppchen (Showdown-Karte: rund 1,6 Mio. Ecken)
-   Ud.kb=KBILD.netze(KT,V,g);Ud.mats.push(...Ud.kb.mats);scene3.add(g);wgrp=g;
+   Ud.kb=KBILD.netze(KT,V,g);Ud.mats.push(...Ud.kb.mats);if(typeof GLZ!=='undefined'&&GLZ.welt)GLZ.welt(g,V,q,wd,{ABY,BOT,WX,WZ,pl,bg});scene3.add(g);wgrp=g;
   scene3.background=bg;scene3.fog=new T.Fog(bg,DIST+260,DIST+1150);
   LOOK.beleuchte(wd,q)}
  // Kisten, zerstoerbare Mauern, Faesser: nur neu bauen, wenn sich ihr Zustand aendert
@@ -434,7 +436,7 @@ const A3D=(()=>{
  const VORN=52;   // so weit schaut die Kamera vor den eigenen Helden (er steht darum im unteren Drittel)
  // NAH (kamera_nah.js): die Kamera folgt weich dem Helden selbst, ohne Anschlag am Kartenrand. Der Blick voraus (VORN) kommt erst danach dazu und dreht sofort mit:
  // so dreht die Kamera genau um den Helden und er bleibt beim Drehen an derselben Stelle im Bild. KLASSISCH wie bisher (Ziel vor dem Helden, am Rand gebremst)
- function camUpd(me,dt){const M=K3D.M,nah=typeof KAMN!=='undefined'&&KAMN.an();me=KAM.zug(MB.blick()||STEUER.blick(me));let tx=M.w/2,ty=M.h/2,tz=0;
+ function camUpd(me,dt){const M=K3D.M,nah=typeof KAMN!=='undefined'&&KAMN.an();{const g=typeof GLZ!=='undefined'?GLZ.zeit(5,()=>GLZ.kam(me)):null;me=KAM.zug(MB.blick()||STEUER.blick(me));if(g&&me&&(g.x||g.y))me={x:me.x+g.x,y:me.y+g.y,z:me.z}}let tx=M.w/2,ty=M.h/2,tz=0;
   if(me&&isFinite(me.x+me.y)){if(nah){tx=me.x;ty=me.y}else{const ax=TX>0?[92,116]:TX<0?[116,92]:[190,190],ay=TZ?[88,106]:[128,128];tx=clamp(me.x-TX*VORN,ax[0],M.w-ax[1]);ty=clamp(me.y-TZ*VORN/YS,ay[0],M.h-ay[1])}tz=gz(me)||0}
   let k=camInit?1-Math.exp(-dt*.0077):1;if(Math.abs(tx-fcx)+Math.abs(ty-fcy)>460)k=1;fcx+=(tx-fcx)*k;fcy+=(ty-fcy)*k;fcz+=(tz-fcz)*(k===1?1:k*.6);camInit=true;
   let sx=0,sy=0;if(shake>0){sx=rnd(-shake,shake);sy=rnd(-shake,shake)*.7}
@@ -566,7 +568,7 @@ const A3D=(()=>{
  // probe = Probelauf waehrend des Ladens: alles wird gerechnet und hochgeladen, aber nichts gezeigt
  function frame3(V,probe){const t0=performance.now(),dt=lastT?Math.min(100,t0-lastT):16.7;lastT=t0;
   const q=rq;if(!probe)wache(V,q,dt);
-  layout(q);const ms=mySlot(),me=V.P[ms];setView(K3D.view(V,ms));camUpd(me,dt);dyn(V,q,me);belebe();
+  layout(q);const ms=mySlot(),me=V.P[ms];setView(K3D.view(V,ms));camUpd(me,dt);dyn(V,q,me);belebe();if(typeof GLZ!=='undefined')GLZ.bild(V,q,me);
   const t1=performance.now(),L=collect(V,me),t1b=performance.now(),L2=L.filter(i=>!i.fig);let hp=0;if(L2.length){pack(L2);atlas(L2);hp=tafeln(L2)}fill(L2);const t2=performance.now();
   if(hp){const hd=typeof HD!=='undefined'&&HD.on,tk=acv.width+'x'+acv.height+(hd?'h':'p');
    if(tk!==texKey){if(tex)tex.dispose();tex=new T.CanvasTexture(acv);tex.generateMipmaps=false;tex.minFilter=tex.magFilter=hd?T.LinearFilter:T.NearestFilter;tex.premultiplyAlpha=true;texKey=tk;matBB.uniforms.map.value=matSil.uniforms.map.value=tex}
@@ -591,7 +593,7 @@ const A3D=(()=>{
  function* shader(q,pr){const Z=sh={offen:0,weg:[],nach:90},dep=Z.weg,seen=new Set(),B0=mkB(),D0=mkB(1),ab=()=>{Z.offen--},vor=o=>{Z.offen++;A.uebersetze(R,o,cam3,scene3).then(ab,ab)},all=[];
   if(!scene3.fog)scene3.fog=new T.Fog(0,DIST+260,DIST+1150);   // gehoert zu den Shader-Einstellungen; die Farbe setzt buildWorld
   quad(B0,[0,0,0],[1,0,0],[1,1,0],[0,1,0],[1,1,1]);quad(D0,[0,0,0],[1,0,0],[1,1,0],[0,1,0],[1,1,1,1]);
-  for(const m of[LOOK.stoff(),LOOK.tusche(),new T.MeshBasicMaterial({vertexColors:true}),new T.MeshBasicMaterial(),lebMat(),parMat()]){const o=mesh(B0,m);all.push(o);dep.push(m,o.geometry)}   // Stellvertreter fuer die Welt
+  for(const m of[LOOK.stoff(),LOOK.tusche(),new T.MeshBasicMaterial({vertexColors:true}),new T.MeshBasicMaterial(),lebMat(),parMat(),...(typeof GLZ!=='undefined'&&GLZ.proben?GLZ.proben(T,q):[])]){const o=m.isObject3D?m:mesh(B0,m);all.push(o);dep.push(o.material,o.geometry)}   // GLANZ liefert auch fertige Netze (Instanzen)   // Stellvertreter fuer die Welt
   const welt=all[0],D1=mesh(D0,decM),D2=mesh(D0,dunMat());dep.push(D1.geometry,D2.geometry,D2.material);all.push(D2);scene3.traverse(o=>{if(o.isMesh)all.push(o)});
   for(const o of all.concat(D1,pr)){const k=o.material.uuid;if(seen.has(k))continue;seen.add(k);vor(o);yield}
   // Die zwei Schatten-Shader (Welt, Figuren) legt Three.js sonst erst beim ersten Zeichnen an: gleiche Einstellungen nachstellen

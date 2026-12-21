@@ -55,7 +55,7 @@ const KLOOK=(()=>{
  let rk='',rd=null,rt=0,rw=false;const RF=['2,26,44','38,8,4','14,34,70','8,20,10'];
  function wach(){if(!rd||rd.style.display==='none'){rw=false;return}if(performance.now()-rt>150){randAus();rw=false;return}requestAnimationFrame(wach)}
  function randAus(){if(rd&&rd.style.display!=='none')rd.style.display='none'}
- function rand(wd){if(!rd){rd=document.createElement('div');rd.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;touch-action:none;z-index:0;display:none';document.body.insertBefore(rd,cv)}
+ function rand(wd){if(!rd){rd=document.createElement('div');rd.id='klook-rand';rd.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;touch-action:none;z-index:0;display:none';document.body.insertBefore(rd,cv)}
   rt=performance.now();const r=cv.getBoundingClientRect(),k=wd+'|'+r.left+'|'+r.top+'|'+r.width+'|'+r.height+'|'+CW,st=rd.style;
   if(k!==rk){rk=k;const u=r.width/CW,r1=CW*.62*u,r0=H*.48*u,c=RF[wd];st.left=r.left+'px';st.top=r.top+'px';st.width=r.width+'px';st.height=r.height+'px';
    st.background=`radial-gradient(circle ${r1.toFixed(1)}px at 50% 49%,rgba(${c},0) ${r0.toFixed(1)}px,rgba(${c},.14) ${(r0+.6*(r1-r0)).toFixed(1)}px,rgba(${c},.62) ${r1.toFixed(1)}px)`}

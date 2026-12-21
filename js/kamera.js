@@ -21,8 +21,11 @@ const KAM=(()=>{
  // Kurzer Stoss in eine Richtung (dx,dy in echter Tiefe), st = Weg in Welt-Einheiten: schnell hin, weich zurueck. Nur das eigene Bild
  let sX=0,sY=0,sT=-99;function stoss(dx,dy,st){const l=Math.hypot(dx,dy);if(!(l>.01))return;const r=ruck();if(Math.hypot(r.x,r.y)>st)return;sX=dx/l*st;sY=dy/l*st;sT=tick}
  const ruck=()=>{const t=tick-sT,f=t<0||t>22?0:t<2?(t+1)/3:Math.exp(-(t-2)*.2);return{x:sX*f,y:sY*f}};
- return{fokus,welt,stoss,ruck,
-  zoom(){lauf();return cz},
+ // Zoom-Puls (GLANZ 344, 358): kurz z-fach heran, nach t Schritten wieder weich zurueck. Nur 3D-Kampf, nur das eigene Bild, laeuft nach tick
+ let pZ=1,pT=-99,pN=1;function puls(z,t){const j=pls();if(z<=j)return;pZ=z;pT=tick;pN=Math.max(8,t|0)}
+ const pls=()=>{const t=tick-pT;if(t<0||t>pN)return 1;const a=t<5?t/5:1,b=t>pN*.45?1-(t-pN*.45)/(pN*.55):1,e=Math.min(a,b);return 1+(pZ-1)*e*e*(3-2*e)};
+ return{fokus,welt,stoss,ruck,puls,
+  zoom(){lauf();return cz*(Wv&&Wv.arena?pls():1)},
   // Wohin die Arena-Kamera schauen soll: nur ein Stueck in Richtung des Ortes, der eigene Held bleibt im Bild
   zug(p){lauf();if(!Z||!p)return p;const k=Z.kl?.25:.6;return{x:p.x+(Z.x-p.x)*k,y:p.y+(Z.y-p.y)*k,z:p.z}}}})();
 EREIGNIS.kam=e=>KAM.fokus(e);
