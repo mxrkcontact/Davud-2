@@ -346,7 +346,7 @@ const A3D=(()=>{
   for(const[cx,cy,x,z]of[[0,0,-RT,-RT],[nx-1,0,WX+RT,-RT],[0,ny-1,-RT,WZ+RT],[nx-1,ny-1,WX+RT,WZ+RT]]){const h=M.lv[cy*nx+cx]*LV;box(B,x-8,x+8,BOT,h+20,z-8,z+8,WC,WC,ABY);box(B,x-9.5,x+9.5,h+20,h+24,z-9.5,z+9.5,TR,TR);prism(G,x,z,h+24,h+34,4,0,4,AC,mixc(AC,[1,1,1],.5),.785)}
   yield;
   // Boden-Zeichen: Basen, FFA-Startpunkte, Heimplaetze der Prinzessinnen, Ei-Plaetze
-  if(V.am!=='ffa')M.base.forEach((b,t)=>{const c=colL(TCOL[t]);ring(D,b.x,b.y,0,56,c,.1,36);ring(D,b.x,b.y,54.4,56,c,.5,36)});
+  if(V.am!=='ffa'&&!(M.srv&&typeof SURV!=='undefined'&&SURV.an&&SURV.an()))M.base.forEach((b,t)=>{const c=colL(TCOL[t]);ring(D,b.x,b.y,0,56,c,.1,36);ring(D,b.x,b.y,54.4,56,c,.5,36)});
   else M.ffa.forEach(([x,y])=>{const c=colL('#cfe0e8');ring(D,x,y,16.5,18.5,c,.9,24);ring(D,x,y,0,16.5,c,.12,24)});
   if(V.am==='ctp')M.prin.forEach(([x,y])=>{const c=colL('#ffb0d8');ring(D,x,y,0,14,c,.14,20);ring(D,x,y,13,14.6,c,.9,20)});
   if(REGEL.ei)for(const[x,y]of M.eggs){const c=colL('#b060ff');ring(D,x,y,0,15,c,.14,24);ring(D,x,y,15,17,c,.85,24);ring(D,x,y,22,22.8,TR,.6,24)}

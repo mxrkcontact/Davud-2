@@ -46,7 +46,8 @@ const KLOOK=(()=>{
    for(let j=0;j<n;j++){if(hs(i,j+60)<.14)continue;const S=mkB(),c=mul(colL(F[(i+j)%3]),1.5),g=1.05+hs(i,j)*.4;gest(S,c,g,hs(i,j+30)<.5);const R=mkB();an(R,S,(j-(n-1)/2)*9,-6,(j%2)*3-1,1,(hs(i,j+9)-.5)*.5);const T=mkB();an(T,R,x,0,z,1,ry);K.leb(K.LB,T,[0,hs(i,j)*6.28,.09+hs(j,i)*.06,.1],[0,-6,0])}};
   let i=0;for(const s of[0,1])for(const f of K.q?[.2,.36,.64,.8]:[.3,.7]){bank(W1*f,s?H1+36:-36,s?Math.PI:0,i++);if(f>.1)bank(s?W1+36:-36,H1*(f<.5?f*.8:1-(1-f)*.8),s?-Math.PI/2:Math.PI/2,i++)}}
  // ---------------------------------------------------------- AUFRUFE
- function boden(K,B,G,D,V){saum(K,D);muster(K,D,V);klein(K,B,G);rang(K,B)}
+ // SURVIVAL (M.srv): keine Zuschauer, die Arena ist zu (Mauer in karten_tore.js)
+ function boden(K,B,G,D,V){saum(K,D);muster(K,D,V);klein(K,B,G);if(!K3D.M.srv)rang(K,B)}
  // Farbverlauf: faerbt alle waagerechten Punkte auf Bodenhoehe
  function fertig(K,B){const M=K3D.M,W1=M.w,H1=M.h*K.YS,P=B.p,N=B.n,C=B.c;for(let i=0;i<P.length;i+=3){if(N[i+1]<.9)continue;const x=P[i],y=P[i+1],z=P[i+2];if(x<0||z<0||x>W1||z>H1||y<-.5||y>2*K.LV+1.2)continue;const f=y%K.LV;if(f>1.1&&f<K.LV-.6)continue;const t=ton(K.wd,x,z);C[i]*=t[0];C[i+1]*=t[1];C[i+2]*=t[2]}}
  // Dunkler, farbiger Bildrand: lenkt den Blick auf den Kampf. Seit 237 ein festes Element mit CSS-Verlauf zwischen 3D-Bild und Spiel-Canvas
@@ -56,8 +57,9 @@ const KLOOK=(()=>{
  function wach(){if(!rd||rd.style.display==='none'){rw=false;return}if(performance.now()-rt>150){randAus();rw=false;return}requestAnimationFrame(wach)}
  function randAus(){if(rd&&rd.style.display!=='none')rd.style.display='none'}
  function rand(wd){if(!rd){rd=document.createElement('div');rd.id='klook-rand';rd.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;touch-action:none;z-index:0;display:none';document.body.insertBefore(rd,cv)}
-  rt=performance.now();const r=cv.getBoundingClientRect(),k=wd+'|'+r.left+'|'+r.top+'|'+r.width+'|'+r.height+'|'+CW,st=rd.style;
-  if(k!==rk){rk=k;const u=r.width/CW,r1=CW*.62*u,r0=H*.48*u,c=RF[wd];st.left=r.left+'px';st.top=r.top+'px';st.width=r.width+'px';st.height=r.height+'px';
+  rt=performance.now();const r=cv.getBoundingClientRect(),sv=!!(K3D.M&&K3D.M.srv),k=wd+'|'+sv+'|'+r.left+'|'+r.top+'|'+r.width+'|'+r.height+'|'+CW,st=rd.style;
+  if(k!==rk){rk=k;const u=r.width/CW,r1=CW*(sv?.56:.62)*u,r0=H*(sv?.4:.48)*u,c=sv?'2,6,12':RF[wd];   // Survival: dunklerer, engerer Rand
+  st.left=r.left+'px';st.top=r.top+'px';st.width=r.width+'px';st.height=r.height+'px';
    st.background=`radial-gradient(circle ${r1.toFixed(1)}px at 50% 49%,rgba(${c},0) ${r0.toFixed(1)}px,rgba(${c},.14) ${(r0+.6*(r1-r0)).toFixed(1)}px,rgba(${c},.62) ${r1.toFixed(1)}px)`}
   if(st.display==='none')st.display='block';if(!rw){rw=true;requestAnimationFrame(wach)}}
  // ---------------------------------------------------------- ULTIMATE: das Licht geht kurz zurueck, damit der Angriff leuchtet. 0 = normal, 1 = ganz dunkel. Folgt nur aus p.act, p.at und den Geschossen (auch beim Gast)
