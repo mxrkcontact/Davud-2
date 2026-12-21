@@ -4,8 +4,7 @@
 // Monster sind Eintraege in Wv.al (mon:true, knecht:true, o:-1, team:-1). Ohne MON laufen sie mit den Knechte-Figuren skel, knight, giant als Platzhalter.
 // =====================================================================================
 // Gewaehlt am 21.12.2026 (Sammelentscheidung): S1b Kacheln untereinander (menue.js), S5b Leiste links oben (survival_hud.js), S6b Ergebnis mit 3D-Buehne (survival_ende.js). Schalter davud_survvar entfernt.
-// Vergleich fuer die naechste Sammelentscheidung (Runde 3): E1 Ergebnis-Buehne (survival_ende.js), A1 Startkarte (arena_auftritt.js). Umschalten ?e1=b, ?a1=b; danach wieder entfernen
-const SAUS=(()=>{const Q=new URLSearchParams(location.search),S={e1:'a',a1:'a'};for(const k in S){const q=Q.get(k);if(q==='a'||q==='b')S[k]=q}return S})();
+// Runde 3 (gewaehlt): E1a Ergebnis-Buehne mit Licht auf dem MVP (survival_ende.js), A1b Startkarte (arena_auftritt.js). Schalter SAUS (?e1=, ?a1=) entfernt.
 
 // Rekord je Welt und Stufe (erreichte Welle). Schluessel davud_survival, nicht umbenennen, sobald er live ist
 const SREK=(()=>{const KEY='davud_survival';let R=null;

@@ -28,43 +28,49 @@ const SERG=(()=>{
   kopf(V,E,W/2,10,false);const w=300,x=W/2-w/2,y0=E.neu?74:58;L.forEach((p,i)=>zeile(V,p,x,y0+i*20,w,i,me));
   const yS=y0+L.length*20+4;txt('ALLE KILLS '+fmtZ(V.srv.kills),W/2,yS,6,'#c8dce6','center',HUDK.DUN);
   POKALE.ende(W/2-118+OX*.15,211,350,true);knoepfe(V)}
- // ---------------------------------------------------------- S6b: alle Helden der Runde auf der 3D-Buehne, der beste (MVP) vorn und hervorgehoben. Rechts Welle in einer Medaille und die Zahlen
- // E1a LICHT: die anderen stehen im Faecher hinter dem MVP, auf ihn faellt ein Lichtkegel, Krone ueber dem Kopf. E1b RAHMEN: die anderen stehen rechts daneben in einer Reihe
- // (Platz 2, 3, 4), der MVP steht in einem goldenen Rahmen mit Schild MVP. Schalter SAUS.e1 in survival.js (?e1=b), bis der Nutzer waehlt
- const KL=.62,GR=new Map();let gew=false;   // KL: Groesse der anderen (sonst .82 wie ueberall). GR: Figur -> Groesse, nur waehrend B3D.zeige dieses Bildes gesetzt
+ // ---------------------------------------------------------- S6b E1a (gewaehlt): alle Helden der Runde auf der 3D-Buehne, der beste (MVP) vorn, die anderen kleiner im Faecher dahinter.
+ // Auf den MVP faellt echtes Licht (B3D spot, buehne3d.js), er bekommt einen goldenen Rand (Randlicht von GLANZ, hier gold) und die Krone, die anderen stehen im Dunkeln.
+ // Rechts Welle in einer Medaille und die Zahlen. Licht L1a SPOT VON OBEN, L1b SCHRAEG MIT GEGENLICHT, L1c SPARSAM (ohne eigenen Schatten). Schalter ?l1=b, ?l1=c bis der Nutzer waehlt
+ const L1=(()=>{try{const q=new URLSearchParams(location.search).get('l1');return q==='b'||q==='c'?q:'a'}catch(e){return'a'}})();
+ const KL=.62,GR=new Map(),MV=new Set(),RG=[1,.76,.28];let gew=false,rk=0;   // KL: Groesse der anderen (sonst .82 wie ueberall). GR: Figur -> Groesse, MV: der MVP; beide nur waehrend B3D.zeige dieses Bildes gesetzt
  function klein(){if(gew||typeof H3D==='undefined'||!H3D.hero)return;gew=true;const h0=H3D.hero;H3D.hero=function(p,x,y,z,a,al,tc,gr){return h0.call(this,p,x,y,z,a,al,tc,GR.size&&p&&GR.get(p.slot)||gr)}}
+ // Goldener Rand: der Stoff der Helden hat das Randlicht von GLANZ (glanz_licht.js, gRc/gRs/gRw). Fuer den MVP hier gold und kraeftig, die anderen halb so stark
+ function rand(){if(typeof H3D==='undefined'||!H3D.NEU)return;for(const ci of Object.keys(H3D.NEU)){const N=H3D.NEU[ci],st=N.stoff;if(!st||st.mvp)continue;
+  const neu=function(s,o){const m=st.apply(this,arguments);if(s.gRs&&MV.size&&o&&o.h){if(MV.has(o.h.slot)){s.gRc.value=RG;s.gRw.value=[.3,.55];s.gRs.value=rk}else s.gRs.value*=1-.6*rk}return m};neu.mvp=true;N.stoff=neu}}
  // Plaetze [x,z] in Buehnen-Einheiten, 0 = MVP (z>0: naeher an der Kamera)
- const PL={a:[[0,8],[25,-30],[-25,-30],[47,-58]],b:[[0,8],[44,-12],[66,-12],[88,-12]]};
- function buehne(V,E,L,v){const n=Math.min(4,L.length),P=PL[v].slice(0,n),b=L[0],hm=Math.max(50,B3D.hoch('s'+b.slot)),gy=196,t=tick-E.t;
-  const xa=Math.min(...P.map(q=>q[0]))-(v==='b'?24:14),xb=Math.max(...P.map(q=>q[0]))+14,Xl=-OX+6,Xr=W/2-54,f=Math.min(2.2,120/hm,(Xr-Xl)/(xb-xa)),X=Math.min((Xl+Xr)/2-(xa+xb)/2*f,W/2-122+OX*.15-(v==='b'?36:52)),dd=H/2/(.2309*f);   // X hoechstens so weit rechts, dass die Zeile unter dem MVP links vom Pokal-Kasten bleibt
+ const PL=[[0,8],[25,-30],[-25,-30],[47,-58]];
+ function buehne(V,E,L){const n=Math.min(4,L.length),P=PL.slice(0,n),b=L[0],hm=Math.max(50,B3D.hoch('s'+b.slot)),gy=196,t=tick-E.t;
+  const xa=Math.min(...P.map(q=>q[0]))-14,xb=Math.max(...P.map(q=>q[0]))+14,Xl=-OX+6,Xr=W/2-54,f=Math.min(2.2,120/hm,(Xr-Xl)/(xb-xa)),X=Math.min((Xl+Xr)/2-(xa+xb)/2*f,W/2-122+OX*.15-52),dd=H/2/(.2309*f);   // X hoechstens so weit rechts, dass die Zeile unter dem MVP links vom Pokal-Kasten bleibt
   const kam={d:dd,hh:33,pitch:.06,sx:X,sy:gy-33*f,x:0};
   const hel=L.slice(0,n).map((p,i)=>{const[x,z]=P[i];return{id:'s'+p.slot,ci:p.ci,evo:p.evo&&p.evo.some(v=>v>=0)?p.evo:null,x,z,a:B3D.blick(p.ci)+(i?Math.atan(x/dd):.3),ring:i?arCol(p):GOLD,y:i?Math.max(0,1-(t-4-i*4)/12)**2*40:0}});
-  klein();GR.clear();for(let i=1;i<n;i++)GR.set('bs'+L[i].slot,KL);let d;try{d=B3D.vor(clamp(V.world|0,0,3))&&B3D.zeige({sieg:true,welt:clamp(V.world|0,0,3),helden:hel,kam})}finally{GR.clear()}
+  const k=ease(clamp((t-6)/18,0,1));rk=k*(L1==='b'?1:.9);
+  klein();rand();GR.clear();MV.clear();for(let i=1;i<n;i++)GR.set('bs'+L[i].slot,KL);MV.add('bs'+b.slot);
+  let d;try{d=B3D.vor(clamp(V.world|0,0,3))&&B3D.zeige({sieg:true,welt:clamp(V.world|0,0,3),helden:hel,kam,spot:{x:0,z:8,h:hm,art:L1,k}})}finally{GR.clear();MV.clear()}
   return d?{X,f,P,n,hm,gy}:null}
- // Lichtkegel von oben auf den MVP, Lichtfleck am Boden, ein paar Funken, die im Licht sinken (E1a)
- function licht(k,hp,fp){const hb=Math.max(20,fp.y-hp.y),u=k*.8*B3D.da,w=hb*.36+8;if(u<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';
-  let g=ctx.createLinearGradient(0,0,0,fp.y+6);g.addColorStop(0,'rgba(255,230,160,0)');g.addColorStop(.5,`rgba(255,226,150,${.2*u})`);g.addColorStop(1,`rgba(255,220,140,${.42*u})`);ctx.fillStyle=g;
-  poly(ctx,[{x:fp.x-9,y:-4},{x:fp.x+9,y:-4},{x:fp.x+w,y:fp.y+4},{x:fp.x-w,y:fp.y+4}],g);
-  g=ctx.createRadialGradient(fp.x,fp.y+2,2,fp.x,fp.y+2,w*1.3);g.addColorStop(0,`rgba(255,236,170,${.55*u})`);g.addColorStop(1,'rgba(255,220,140,0)');ctx.fillStyle=g;ctx.save();ctx.translate(fp.x,fp.y+2);ctx.scale(1,.28);ctx.beginPath();ctx.arc(0,0,w*1.3,0,7);ctx.restore();ctx.fill();
-  for(let i=0;i<7;i++){const q=((tick*.6+i*37)%140)/140,x=fp.x+Math.sin(i*2.1+tick*.02)*w*q*.8,y=q*(fp.y+4);circ(ctx,x,y,1,`rgba(255,240,190,${.9*u*Math.sin(q*3.14)})`)}ctx.restore()}
- // Goldener Rahmen um den MVP, oben ein Schild MVP (E1b)
- function rahmen(k,hp,fp){const hb=Math.max(20,fp.y-hp.y),w=hb*.34+8,x0=fp.x-w,x1=fp.x+w,y0=hp.y-18,y1=fp.y+6;if(k<=0)return;ctx.save();ctx.globalAlpha*=k*B3D.da;
-  const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'rgba(255,208,64,0)');g.addColorStop(1,'rgba(255,208,64,.18)');ctx.fillStyle=g;HUDK.pfad(x0,y0,x1-x0,y1-y0,8);ctx.fill();
-  ctx.lineWidth=4;ctx.strokeStyle=HUDK.DUN;HUDK.pfad(x0,y0,x1-x0,y1-y0,8);ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle=GOLD;HUDK.pfad(x0,y0,x1-x0,y1-y0,8);ctx.stroke();
-  for(const[x,y]of[[x0,y1],[x1,y1]])poly(ctx,[{x,y:y-4},{x:x+4,y},{x,y:y+4},{x:x-4,y}],'#fff0b0');
-  ctx.translate(fp.x,y0);const s=1+.05*Math.sin(tick*.1);ctx.scale(s,s);ctx.beginPath();ctx.moveTo(-13,-10);ctx.lineTo(13,-10);ctx.lineTo(13,1);ctx.quadraticCurveTo(13,9,0,14);ctx.quadraticCurveTo(-13,9,-13,1);ctx.closePath();
-  ctx.lineWidth=3;ctx.strokeStyle=HUDK.DUN;ctx.stroke();ctx.fillStyle='#e8a820';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#fff0b0';ctx.stroke();txt('MVP',0,-6,7,'#3a2400','center',null);ctx.restore()}
- function tafelB(V,E){const me=V.P[mySlot()],L=helden(V),b=L[0];if(!b)return tafelA(V,E);const v=SAUS.e1==='b'?'b':'a',t=tick-E.t;
-  const B=buehne(V,E,L,v);if(!B)return tafelA(V,E);
-  ctx.fillStyle=`rgba(2,8,16,${.35*B3D.da})`;ctx.fillRect(-OX,0,CW,H);ST.schleier('r',CW*.6,.8);ST.schleier('u',70,.7);
-  const hp=B3D.punkt(0,B.hm*.9,8),fp=B3D.punkt(0,0,8),k=ease(clamp((t-8)/14,0,1));
-  if(v==='a'){licht(k,hp,fp);if(t>20)drawCrown(hp.x,hp.y-4+Math.sin(tick*.08)*1.5,1.25)}else rahmen(k,hp,fp);
-  // Namen: MVP gross mit Zeile darunter. E1b: die anderen mit Platz-Nummer unter den Fuessen (gleiche Reihenfolge wie die Zahlen rechts). Die Namen stehen rechts in den Zahlen
-  if(v==='b')for(let i=1;i<B.n;i++){const[x,z]=B.P[i],q=B3D.punkt(x,0,z),p=L[i],e=ease(clamp((t-10-i*4)/10,0,1));if(e<=0)continue;ctx.save();ctx.globalAlpha*=e;
-   circ(ctx,q.x,q.y+4,6,HUDK.DUN);circ(ctx,q.x,q.y+4,5,'#264e6a');txt(String(i+1),q.x,q.y+1,6,'#ffffff','center',null);ctx.restore()}
-  const ny=Math.max(B.gy,fp.y)+(v==='b'?10:5),nx=Math.max(fp.x,-OX+56);ANZ.zeile(arName(b),nx,ny,100,'#fff2c0');
-  if(v==='a'){const s='MVP - BESTER HELD',bw=s.length*5+14;HUDK.platte(nx-bw/2,ny+11,bw,11,{f:'#5a420c',r:5,rand:GOLD});txt(s,nx,ny+13,5,GOLD,'center',null)}else txt('BESTER HELD',nx,ny+12,6,GOLD,'center',HUDK.DUN);
-  const R=W/2+60,cy=52,s=ease(clamp(t/18,0,1));ctx.save();ctx.translate(R,cy);ctx.scale(s,s);circ(ctx,0,0,30,HUDK.DUN);circ(ctx,0,0,28,E.neu?'#8a6414':'#1c3a50');circ(ctx,0,0,24,E.neu?'#c8901c':'#264e6a');
+ // Dunkles Tuch ueber der Buehne, um den MVP ein Loch: dort bleibt er so hell, wie ihn das Licht macht (vorher lag das Tuch gleichmaessig ueber allem)
+ function tuch(k,hp,fp){const hb=Math.max(20,fp.y-hp.y),cx=fp.x,cy=(hp.y+fp.y*1.4)/2.4,a=B3D.da,g=ctx.createRadialGradient(cx,cy,hb*.38,cx,cy,hb*.95+34);
+  g.addColorStop(0,`rgba(2,8,16,${.1*a})`);g.addColorStop(1,`rgba(2,8,16,${(.35+.3*k)*a})`);ctx.fillStyle=g;ctx.fillRect(-OX,0,CW,H)}
+ // Lichtstrahl von S (Bildpunkt) auf den MVP, Lichtfleck am Boden, Staub, der im Licht treibt. al: Staerke (das echte Licht macht die Hauptarbeit)
+ function strahl(k,S,hp,fp,al){const hb=Math.max(20,fp.y-hp.y),u=k*al*B3D.da,w=hb*.38+8,ty=fp.y+4;if(u<=0)return;
+  const dx=fp.x-S.x,dy=ty-S.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;ctx.save();ctx.globalCompositeOperation='lighter';
+  let g=ctx.createLinearGradient(S.x,S.y,fp.x,ty);g.addColorStop(0,'rgba(255,230,160,0)');g.addColorStop(.35,`rgba(255,226,150,${.2*u})`);g.addColorStop(.7,`rgba(255,222,146,${.12*u})`);g.addColorStop(1,`rgba(255,220,140,${.08*u})`);   // oben in der Luft sichtbar, an der Figur schwach: sie soll nicht im Dunst verschwinden
+  poly(ctx,[{x:S.x+nx*7,y:S.y+ny*7},{x:S.x-nx*7,y:S.y-ny*7},{x:fp.x-nx*w,y:ty-ny*w},{x:fp.x+nx*w,y:ty+ny*w}],g);
+  g=ctx.createRadialGradient(fp.x,fp.y+2,2,fp.x,fp.y+2,w*1.2);g.addColorStop(0,`rgba(255,236,170,${.4*u})`);g.addColorStop(1,'rgba(255,220,140,0)');ctx.fillStyle=g;ctx.save();ctx.translate(fp.x,fp.y+2);ctx.scale(1,.28);ctx.beginPath();ctx.arc(0,0,w*1.2,0,7);ctx.restore();ctx.fill();
+  for(let i=0;i<12;i++){const q=((tick*.35+i*53)%170)/170,s=Math.sin(i*2.3+tick*.013)*.8,x=S.x+dx*q+nx*w*q*s,y=S.y+dy*q+ny*w*q*s,r=i%3?.8:1.3;circ(ctx,x,y,r,`rgba(255,240,190,${.85*u*Math.sin(q*3.14)})`)}ctx.restore()}
+ // L1c: warmer Schein um den MVP und ein Goldring am Boden, Funken steigen auf (kein Strahl)
+ function schein(k,hp,fp){const hb=Math.max(20,fp.y-hp.y),u=k*B3D.da,cy=(hp.y+fp.y)/2;if(u<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';
+  let g=ctx.createRadialGradient(fp.x,cy,4,fp.x,cy,hb*.85);g.addColorStop(0,`rgba(255,214,120,${.2*u})`);g.addColorStop(.55,`rgba(255,190,80,${.08*u})`);g.addColorStop(1,'rgba(255,180,60,0)');ctx.fillStyle=g;ctx.fillRect(fp.x-hb,cy-hb,hb*2,hb*2);
+  const w=hb*.5+10;ctx.save();ctx.translate(fp.x,fp.y+2);ctx.scale(1,.28);ctx.lineWidth=3;ctx.strokeStyle=`rgba(255,208,90,${.5*u*(.8+.2*Math.sin(tick*.1))})`;ctx.beginPath();ctx.arc(0,0,w,0,7);ctx.stroke();ctx.restore();
+  for(let i=0;i<10;i++){const q=((tick*.5+i*41)%120)/120,x=fp.x+Math.sin(i*2.7)*w*(.9-q*.4),y=fp.y-q*hb*1.1;circ(ctx,x,y,i%3?.8:1.2,`rgba(255,236,170,${.9*u*Math.sin(q*3.14)})`)}ctx.restore()}
+ function tafelB(V,E){const me=V.P[mySlot()],L=helden(V),b=L[0];if(!b)return tafelA(V,E);const t=tick-E.t;
+  const B=buehne(V,E,L);if(!B)return tafelA(V,E);
+  const hp=B3D.punkt(0,B.hm*.9,8),fp=B3D.punkt(0,0,8),k=ease(clamp((t-8)/14,0,1));tuch(k,hp,fp);ST.schleier('r',CW*.6,.8);ST.schleier('u',70,.7);
+  if(L1==='a')strahl(k,{x:fp.x+8,y:-6},hp,fp,.55);else if(L1==='b')strahl(k,{x:fp.x-150,y:-24},hp,fp,.6);else schein(k,hp,fp);
+  if(t>20)drawCrown(hp.x,hp.y-4+Math.sin(tick*.08)*1.5,1.25);
+  // Name des MVP gross mit Zeile darunter. Die Namen der anderen stehen rechts in den Zahlen
+  const ny=Math.max(B.gy,fp.y)+5,nx=Math.max(fp.x,-OX+56);ANZ.zeile(arName(b),nx,ny,100,'#fff2c0');
+  {const s='MVP - BESTER HELD',bw=s.length*5+14;HUDK.platte(nx-bw/2,ny+11,bw,11,{f:'#5a420c',r:5,rand:GOLD});txt(s,nx,ny+13,5,GOLD,'center',null)}
+ const R=W/2+60,cy=52,s=ease(clamp(t/18,0,1));ctx.save();ctx.translate(R,cy);ctx.scale(s,s);circ(ctx,0,0,30,HUDK.DUN);circ(ctx,0,0,28,E.neu?'#8a6414':'#1c3a50');circ(ctx,0,0,24,E.neu?'#c8901c':'#264e6a');
   txt('WELLE',0,-15,6,'#fff4d0','center',null);HUDK.gross(String(E.n),0,-7,18,'#ffffff',1,HUDK.DUN);ctx.restore();
   if(E.neu){const p=1+.06*Math.sin(tick*.15);ctx.save();ctx.translate(R,cy+42);ctx.scale(p,p);ST.gross('NEUER REKORD!',0,-8,14,GOLD);ctx.restore()}else ANZ.zeile('REKORD WELLE '+E.alt,R,cy+36,180,'#a8c4d0');
   const x=R-110,y0=cy+56;L.slice(0,4).forEach((p,i)=>zeile(V,p,x,y0+i*20,220,i,me));

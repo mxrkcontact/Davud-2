@@ -98,13 +98,31 @@ const B3D=(()=>{
   gw=w;fertig=false;const G0=grp;L.scene.add(grp);puppe.visible=true;A3D.uebersetze(L.R,grp,cam,L.scene).then(()=>{if(grp===G0)fertig=true},()=>{if(grp===G0)fertig=true});puppe.visible=false}
  function wegGrp(){if(!grp)return;const M=new Set();grp.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)M.add(o.material)});const t=A3D.LOOK.tusche&&(()=>{try{return A3D.LOOK.tusche()}catch(e){return null}})();for(const m of M)if(m!==t)m.dispose();if(gS)gS.remove(grp);grp=null;gw=-1;U=puppe=null}
 
+ // ---------------------------------------------------------- LICHT AUF EINE FIGUR (Ergebnis SURVIVAL): o.spot={x,z,h,art,k}, k 0..1 blendet ein.
+ // Ein echtes Spotlicht, die Buehne darum gedimmt. a SPOT VON OBEN (eigener Schatten), b SCHRAEG MIT GEGENLICHT (eigener Schatten, Sonne von hinten),
+ // c SPARSAM (kein eigener Schatten: die Sonne kommt steil aus derselben Richtung und wirft ihn). Ohne spot ist das Licht nicht in der Szene: die Menues rechnen nichts dafuer
+ // p Ort des Lichts zur Figur (y fuer eine 50 hohe Figur), w Oeffnung, i Staerke, s eigener Schatten, hd/sd Grundlicht und Sonne dimmen, so Sonne an diesen Ort (zur Figur)
+ const SPA={a:{p:[24,235,58],w:.15,i:7.5,s:1,hd:.62,sd:.7,c:'#ffe6b4'},b:{p:[-105,215,120],w:.14,i:8.5,s:1,hd:.66,sd:.5,c:'#ffdca0',so:[-60,175,-270]},
+  c:{p:[6,235,36],w:.16,i:5.5,s:0,hd:.6,sd:.2,c:'#ffd88c',so:[34,300,110]}};
+ let SP=null,V3=null;
+ function spot(o,S,ux,uz){if(!o||!(o.k>0)){spotWeg();return}const P=SPA[o.art]||SPA.a,k=Math.min(1,o.k),sch=L.q>0&&P.s>0,ms=handy?512:1024;
+  if(!SP){const l=new T.SpotLight(0xffffff,0,0,.3,.6,0);const s=l.shadow;s.bias=-.0016;s.normalBias=.9;s.camera.near=40;s.camera.far=520;SP={l}}
+  const l=SP.l;if(l.castShadow!==sch)l.castShadow=sch;if(sch&&l.shadow.mapSize.x!==ms){l.shadow.mapSize.set(ms,ms);if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null}}
+  if(l.parent!==S){S.add(l);S.add(l.target)}
+  const x=ux+(o.x||0),z=uz+(o.z||0),h=o.h||50,f=h/50;l.color.set(P.c);l.angle=P.w;l.penumbra=.55;l.intensity=P.i*k;
+  l.position.set(x+P.p[0]*f,P.p[1]*f,z+P.p[2]*f);l.target.position.set(x,h*.42,z);l.target.updateMatrixWorld();
+  const su=L.sun;SP.hm=L.hemi;SP.su=su;SP.h0=L.hemi.intensity;SP.s0=su.intensity;SP.dim=true;L.hemi.intensity*=1-P.hd*k;su.intensity*=1-P.sd*k;
+  if(P.so){su.position.lerp((V3||(V3=new T.Vector3())).set(x+P.so[0],P.so[1],z+P.so[2]),k);su.target.position.set(x,10,z);su.target.updateMatrixWorld()}}
+ // Weg damit, und Grundlicht und Sonne wieder ungedimmt: der Kampf stellt sein Licht nur neu ein, wenn sich seine Stimmung aendert (arena3d.js)
+ function spotWeg(){if(!SP)return;if(SP.l.parent){const p=SP.l.parent;p.remove(SP.l);p.remove(SP.l.target)}if(SP.dim){SP.dim=false;SP.hm.intensity=SP.h0;SP.su.intensity=SP.s0}}
+
  // ---------------------------------------------------------- AN UND AUS
  function rein(){const S=L.scene,s=L.sun,c=s.shadow&&s.shadow.camera;alt={bg:S.background,fog:S.fog&&[S.fog.color.clone(),S.fog.near,S.fog.far],c:c&&[c.left,c.right,c.top,c.bottom,c.near,c.far]};gS=S;
   if(A3D.on)H3D.release();versteckt=S.children.filter(o=>o.visible&&!o.isLight&&o!==grp&&o!==s.target);for(const o of versteckt)o.visible=false;
   handy=K3D.handy();   // Am Handy reicht im Menue die halbe Schattenkarte (1024), der Kampf regelt seine Karte danach selbst wieder (schatten in arena3d.js)
   if(c){if(handy&&s.castShadow){const m=s.shadow;if(m.mapSize.x!==1024||m.mapSize.y!==1024){m.mapSize.set(1024,1024);if(m.map){m.map.dispose();m.map=null}}}else if(A3D.schattenVoll)A3D.schattenVoll();c.left=-190;c.right=190;c.top=230;c.bottom=-130;c.near=10;c.far=900;c.updateProjectionMatrix()}an=true;frisch=true;kNeu=true;A.da=0}
  // Alles zurueck an den Kampf. Laeuft auch, wenn der Renderer inzwischen weg ist
- function aus(){if(!an)return;an=A.an=false;A.da=0;const n=A3D.leihe&&A3D.leihe(true),S=gS;HM.clear();FO.n=0;
+ function aus(){if(!an)return;an=A.an=false;A.da=0;const n=A3D.leihe&&A3D.leihe(true),S=gS;HM.clear();FO.n=0;spotWeg();
   try{H3D.release()}catch(e){}wegGrp();for(const o of versteckt)o.visible=true;versteckt=[];
   if(S&&alt&&L){S.background=alt.bg;if(S.fog&&alt.fog){S.fog.color.copy(alt.fog[0]);S.fog.near=alt.fog[1];S.fog.far=alt.fog[2]}const c=L.sun.shadow&&L.sun.shadow.camera;if(c&&alt.c){[c.left,c.right,c.top,c.bottom,c.near,c.far]=alt.c;c.updateProjectionMatrix()}L.R.renderLists.dispose()}
   if(L&&prA&&prA!==prS&&L.R.getPixelRatio()===prS)L.R.setPixelRatio(prA);prA=prS=0;
@@ -193,7 +211,7 @@ const B3D=(()=>{
  A.roh=(ci,art,x,gy,h,f=1,al=1)=>{const v=FO.M.get(art+ci),c=v&&v.c;if(!c)return false;const H0=h*1.32,B=H0*c.width/c.height;ctx.save();ctx.translate(x,gy);ctx.scale(f,1);ctx.globalAlpha*=al;ctx.drawImage(c,-B/2,-H0*.885,B,H0);ctx.restore();return true};
 
  // ---------------------------------------------------------- EIN BILD
- // o: welt, helden [{..}], kam {d,hh,pitch,yaw,sx,sy,x,z}, schnell (Kamera springt), sieg (Schlussbild direkt nach einem 3D-Kampf), demo {id,s} = Vorschau aus vorschau.js, licht 0..1
+ // o: welt, helden [{..}], kam {d,hh,pitch,yaw,sx,sy,x,z}, schnell (Kamera springt), sieg (Schlussbild direkt nach einem 3D-Kampf), demo {id,s} = Vorschau aus vorschau.js, licht 0..1, spot (siehe LICHT AUF EINE FIGUR)
  A.zeige=o=>{if(!dreiD()||fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style)return false;
   try{if(A3D.state()===0){if(tick>20)A3D.preload();return false}const l=A3D.leihe(!!o.sieg);if(!l){if(an)aus();if(A3D.state()===2&&!A3D.on)A3D.vorab();return false}
    if(an&&(l.scene!==gS||l.q!==L.q)){aus()}L=l;T=l.T;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);
@@ -210,7 +228,7 @@ const B3D=(()=>{
    cam.position.set(ux+K.x+Math.sin(ya)*Math.cos(pi)*K.d,K.hh+Math.sin(pi)*K.d,uz+K.z+Math.cos(ya)*Math.cos(pi)*K.d);cam.lookAt(ux+K.x,K.hh,uz+K.z);cam.setViewOffset(CW,H,-(K.sx-W/2),-(K.sy-H/2),CW,H);cam.updateProjectionMatrix();cam.updateMatrixWorld();
    const F=FA[w];A3D.LOOK.beleuchte(w,L.q);const s=L.sun;s.position.set(ux+K.x+130,260,uz+K.z+190);s.target.position.set(ux+K.x,10,uz+K.z-40);s.target.updateMatrixWorld();
    if(!FB)FB=new T.Color();FB.set(F.h[2]);if(!FB2)FB2=new T.Color();S.background=null;S.fog.color.copy(FB).lerp(FB2.set(F.h[1]),.45);S.fog.near=420;S.fog.far=1700;
-   if(ruhig())knips();
+   if(ruhig()){spotWeg();knips()}spot(o.spot,S,ux,uz);   // Fotos ohne Spot, danach kommt er (falls verlangt) wieder dazu
    U.teil.uniforms.uT.value=tF;U.teil.uniforms.uP.value=L.gl.height/TF*.5;U.schein.material.uniforms.uS.value=.5+.12*Math.sin(tF*.04);
    const Ho=o.helden||[];puppen(vs&&vs.s,tF);
    tausch(()=>{WELT0.proj=[];WELT0.world=w;Wv=WELT0;H3D.begin(T,S,L.q);if(vs)vs.s.V.world=w;H3D.glatt=true;
