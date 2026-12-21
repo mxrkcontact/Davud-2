@@ -38,7 +38,7 @@ const MON=(()=>{
  const fremd=()=>!!SURV.schritt;
  function zustand(m){const z=fremd()?0:1;if(m.slow>0)m.slow-=z;if(m.frz>0){m.frz-=z;m.rush=0;return true}if(m.stun>0){m.stun-=z;m.rush=0;if(m.act!=='die'){m.act='hit';m.at=0}return true}if(m.act==='hit'){m.act='walk';m.at=0}return false}
  const tempo=(m,f=1)=>m.sp*f*(m.slow>0?.5:1);
- const schaden=m=>m.dm*(m.el?ELD:1);
+ const schaden=m=>m.dm*(m.el&&!fremd()?ELD:1);   // Elite: survival.js rechnet dm beim Anlegen schon mal 1,35
  // ---------------------------------------------------------- LAEUFER: hin, kurz ausholen (die Figur zeigt den Schlag vorher), zuschlagen
  function nah(m,t,d,K){const R=m.r+K.reich+9;
   if(m.act==='attack'){blick(m,t.x,t.y);if(m.at===K.ws&&t&&!t.down&&abst(m,t)<R+10&&Math.abs((t.z||0)-(m.z||0))<17)SURV.treffer(m,t,schaden(m),{push:K.push||1.5});if(m.at>=K.ws+K.wr){m.act='walk';m.at=0;m.cd=K.cd;m.rush=0}return}
@@ -74,8 +74,9 @@ const MON=(()=>{
   if(K.art==='schuetze')fern(m,t,d,K);else if(K.art==='stuermer')sturm(m,t,d,K);else nah(m,t,d,K);
   if(m.blk>40){m.blk=0;m.wp=null;m.wpf=0}}
  // Geschoss: GERUEST legt es ueber SURV.schuss an (V.proj des 3 gegen 3); ohne SURV.schuss direkt
- function schuss(m,o){let q=null;if(SURV.schuss&&!SURV.stummel){q=SURV.schuss(m,{t:o.t,dx:o.x-m.x,dy:o.y-m.y,vx:o.vx,vy:o.vy,dm:o.dmg,r:o.r,la:LA[o.t]||70,col:'#e8ff60'});if(q)Object.assign(q,{o:o.o,z:o.z,dmg:o.dmg,hs:[]})}   // o = Slot des Ziels: AA braucht einen Besitzer
-  if(!q)Wv.proj.push(o);SURV.ev({k:'sfx',s:'zap'})}
+ function schuss(m,o){const q=SURV.schuss?SURV.schuss(m,o):null;   // survival.js legt a_-Geschosse unveraendert ab, Treffer prueft UPD.a_mblitz
+  if(!q)Wv.proj.push(o);else if(q!==o)Object.assign(q,{t:o.t,x:o.x,y:o.y,z:o.z,vx:o.vx,vy:o.vy,o:o.o,dmg:o.dmg,hs:[]});   // aelteres survival.js: eigenes Geschoss, dann prueft es selbst (q.src)
+  SURV.ev({k:'sfx',s:'zap'})}
 
  // ---------------------------------------------------------- GESCHOSSE UND BODENZEICHEN (a_-Geschosse wie die neuen Helden: stehen im Schnappschuss, Gaeste sehen sie)
  // q.o = Slot eines lebenden Helden (sonst loescht AA das Geschoss sofort), Schaden nur ueber SURV.treffer. Laufzeiten fest je Art, weil der Schnappschuss q.la nicht mitschickt
