@@ -7,13 +7,13 @@
 //  eigenes Ultimate bereit. Liest nur, was im Spiel ohnehin da ist (auch beim Gast). Z4a dezent, Z4b kraeftig, Z4c nur Kronen und Ultimate
 const GLZL=(()=>{
  // ---------------------------------------------------------- RANDLICHT
- const RB={a:[.62,.7,.42],b:[.56,.66,.62],c:[.5,.62,.85]};   // Anfang, Ende des Rands (1 - Blick auf die Flaeche), Staerke
- const FA={ich:[1,1,1],team:[.35,.68,1],feind:[1,.3,.26]},CODE=`
+ const RB={a:[.66,.74,.55],b:[.58,.67,.75],c:[.5,.6,.9]};   // Anfang, Ende des Rands (1 - Blick auf die Flaeche), Staerke
+ const FA={ich:[1,1,1],team:[.3,.62,1],feind:[1,.22,.2]},CODE=`
       {vec3 gV=normalize(vViewPosition);float gF=1.-max(dot(normal,gV),0.),gS=0.;
       #if NUM_DIR_LIGHTS > 0
        gS=max(dot(normal,directionalLights[0].direction),0.);
       #endif
-       outgoingLight+=mix(gRc,gRc*vec3(1.12,1.,.78)+vec3(.1,.07,0.),gS*.7)*smoothstep(gRw.x,gRw.y,gF)*gRs*(.55+.45*gS);}
+       outgoingLight=mix(outgoingLight,mix(gRc,gRc*vec3(1.12,1.,.78)+vec3(.12,.08,0.),gS*.7)*1.15,smoothstep(gRw.x,gRw.y,gF)*gRs*(.6+.4*gS));}
       #include <opaque_fragment>`;
  function ergaenze(s){if(!s.neuM||s.glM===s.neuM)return;s.glM=s.neuM;if(!s.gRc){s.gRc={value:[1,1,1]};s.gRs={value:0};s.gRw={value:[.56,.66]}}
   for(const m of s.neuM){const f=m.onBeforeCompile,k=m.customProgramCacheKey;m.onBeforeCompile=function(q){f.call(this,q);q.uniforms.gRc=s.gRc;q.uniforms.gRs=s.gRs;q.uniforms.gRw=s.gRw;
@@ -39,14 +39,14 @@ const GLZL=(()=>{
  const col=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
  const KR=col('#ffd860'),KI=col('#7dffa0'),TH=col('#ffc040'),LA=col('#ffb848');
  function setze(n,x,h,y,s,c,ph){if(n>=NMAX)return n;const M=I.instanceMatrix.array,F=geo.attributes.gF.array,YS=K3D.YS,o=n*16;M[o]=s;M[o+12]=x;M[o+13]=h;M[o+14]=y*YS;M[o+15]=1;F[n*4]=c[0];F[n*4+1]=c[1];F[n*4+2]=c[2];F[n*4+3]=ph;return n+1}
- function lebe(V,q,me){if(!I)return;if(V!==iV||!GLZ.an(4)){I.visible=false;return}I.visible=true;const art=GLZ.v(4),k=art==='b'?1.45:1,hA=(x,y)=>K3D.hAt(x,y),cx=me?me.x:K3D.M.w/2,cy=me?me.y:K3D.M.h/2,nah=(x,y)=>Math.abs(x-cx)<520&&Math.abs(y-cy)<420;let n=0;
+ function lebe(V,q,me){if(!I)return;if(V!==iV||!GLZ.an(4)){I.visible=false;return}I.visible=true;const art=GLZ.v(4),k=art==='b'?1.35:1,hA=(x,y)=>K3D.hAt(x,y),cx=me?me.x:K3D.M.w/2,cy=me?me.y:K3D.M.h/2,nah=(x,y)=>Math.abs(x-cx)<520&&Math.abs(y-cy)<420;let n=0;
   for(const c of V.kl||[])if(nah(c.x,c.y))n=setze(n,c.x,hA(c.x,c.y)+9,c.y,20*k,KR,c.id*.37%1);
   if(art!=='c'){
    if(V.am==='ffa')for(const c of V.cr||[])if(c.hp>0&&nah(c.x,c.y))n=setze(n,c.x,hA(c.x,c.y)+27,c.y,30*k,KI,(c.x*.013+c.y*.007)%1);
    for(const p of V.proj||[])if(p.t==='a_thron'&&!p.dead&&nah(p.x,p.y))n=setze(n,p.x,hA(p.x,p.y)+40,p.y,46*k,TH,.3);
    if(V.lat&&V.lb)for(const l of V.lat)if(V.lb.la&&V.lb.la[l.i]&&nah(l.x,l.y))n=setze(n,l.x,hA(l.x,l.y)+39.5,l.y,34*k,LA,l.i*.29%1)}
   if(me&&!me.down&&!me.gone&&(me.uc|0)>=100&&V.phase==='fight'){const c=A3D.teile().cam.position,YS=K3D.YS,dx=me.x-c.x,dz=me.y*YS-c.z,l=Math.hypot(dx,dz)||1;   // hinter dem Helden (von der Kamera aus), sonst verdeckt ihn die Figur
-   n=setze(n,me.x+dx/l*14,(typeof me.z==='number'?me.z:hA(me.x,me.y))+18,me.y+dz/l*14/YS,62*k,col(GLZ.HF[me.ci]||'#ffffff'),0)}
-  I.count=n;if(n){I.instanceMatrix.needsUpdate=true;geo.attributes.gF.needsUpdate=true}mat.uniforms.uT.value=GLZ.U.t;mat.uniforms.uA.value=art==='b'?.95:.62;mat.uniforms.uP.value=1}
+   n=setze(n,me.x+dx/l*14,(typeof me.z==='number'?me.z:hA(me.x,me.y))+18,me.y+dz/l*14/YS,84*k,col(GLZ.HF[me.ci]||'#ffffff'),0)}
+  I.count=n;if(n){I.instanceMatrix.needsUpdate=true;geo.attributes.gF.needsUpdate=true}mat.uniforms.uT.value=GLZ.U.t;mat.uniforms.uA.value=art==='b'?1:.8;mat.uniforms.uP.value=1}
  GLZ.hooks.push((V,q,me)=>GLZ.zeit(4,()=>lebe(V,q,me)));
  return{lebe}})();

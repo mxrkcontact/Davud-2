@@ -11,7 +11,7 @@ const GLZH=(()=>{
  // amb/ai Grundlicht (Farbe, Faktor), sun/si Sonne, fog Nebel und Abgrund (Farbe, Anteil), ton Farbstimmung (Farbe, Anteil, Deckkraft), wo Wolkenfarbe, sm Sonne/Mond
  const TZ=[null,
   {n:'MORGEN',amb:'#ffe6f2',ai:.97,sun:'#ffe2bc',si:1,fog:['#ffc8b4',.3],ton:['#ffb48a',.4,.24],wo:'#fff0ea',sm:'#ffd8a0'},
-  {n:'ABEND',amb:'#d8bcff',ai:.86,sun:'#ffa864',si:1.06,fog:['#ff8a5c',.42],ton:['#ff7a3a',.5,.3],wo:'#ffc0a0',sm:'#ff9040'},
+  {n:'ABEND',amb:'#ecd6f2',ai:.9,sun:'#ffb478',si:1.04,fog:['#ff8a5c',.36],ton:['#ff7a3a',.5,.3],wo:'#ffc0a0',sm:'#ff9040'},
   {n:'NACHT',amb:'#a4b8ff',ai:.8,sun:'#c4d4ff',si:.62,fog:['#1c2c54',.55],ton:['#3050c0',.5,.26],wo:'#7c90c0',sm:'#e8f0ff'}];
  let fest=0;const zufall=()=>fest||1+Math.floor(Math.random()*3);   // fest: zum Pruefen eine Tageszeit erzwingen (GLZH.fest(n))
  // Online: der Host legt sie fest (wie die Kamera in kamera_nah.js). Allein: zufaellig
@@ -50,7 +50,7 @@ void main(){vec2 p=vW.xz;vec3 c=uC;float t=uT;
   float r=texture2D(uN,p/280.).r,g=texture2D(uN,p/600.).g;c*=.9+.25*g;c=mix(c,vec3(.92,.98,1.),pow(r,3.)*.35);
   vec2 sp=uCam.xz;float h=exp(-dot(p-sp,p-sp)/(170.*170.));float f=texture2D(uN,p/60.+t*.0004).g;c+=vec3(.75,.88,1.)*(h*.55+h*smoothstep(.72,.85,f)*.8*uL);}
  else{   // Moor: Schlieren und dunkle Flecken, langsam
-  float g=texture2D(uN,p/360.+vec2(t*.00008,t*.00005)).g,w=texture2D(uN,p/180.-vec2(t*.00013,0.)).g;c*=.72+.45*g;c+=vec3(.25,.4,.2)*smoothstep(.6,.75,w)*.35*uL;}
+  float g=texture2D(uN,p/360.+vec2(t*.00008,t*.00005)).g,w=texture2D(uN,p/180.-vec2(t*.00013,0.)).g;c*=.88+.3*g;c+=vec3(.25,.4,.2)*smoothstep(.6,.75,w)*.35*uL;}
  gl_FragColor=vec4(c*uM,1.);
 #include <fog_fragment>
 }`;
@@ -58,7 +58,7 @@ void main(){vec2 p=vW.xz;vec3 c=uC;float t=uT;
  // ---------------------------------------------------------- WOLKEN (355): zwei Schichten unter der Insel, verschieden schnell (Parallaxe), dazu Sonne oder Mond als Spiegelbild im Abgrund
  const WV=`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
  const WF=`uniform sampler2D uN;uniform vec3 uC;uniform float uT;uniform float uA;uniform vec2 uV;uniform float uS;uniform vec2 uF;uniform vec3 uCam;varying vec3 vW;
-void main(){vec2 p=vW.xz/uS+uV*uT;float n=texture2D(uN,p).g*.65+texture2D(uN,p*2.3+.37).g*.35;float a=smoothstep(.48,.72,n)*uA;
+void main(){vec2 p=vW.xz/uS+uV*uT;float n=texture2D(uN,p).g*.65+texture2D(uN,p*2.3+.37).g*.35;float a=smoothstep(.42,.7,n)*uA;
  float e=length(vW-uCam);a*=1.-smoothstep(uF.x,uF.y,e);if(a<.01)discard;gl_FragColor=vec4(uC*(.85+.3*n),a);}`;
  function wolkenStoff(T){return new T.ShaderMaterial({vertexShader:WV,fragmentShader:WF,transparent:true,depthWrite:false,fog:false,uniforms:{uN:{value:null},uC:{value:new T.Color()},uT:{value:0},uA:{value:.5},uV:{value:new T.Vector2()},uS:{value:900},uF:{value:new T.Vector2(900,1800)},uCam:{value:new T.Vector3()}}})}
  const SV=`varying vec2 vU;void main(){vU=position.xy*2.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -68,10 +68,10 @@ void main(){vec2 p=vW.xz/uS+uV*uT;float n=texture2D(uN,p).g*.65+texture2D(uN,p*2
  // ---------------------------------------------------------- AUFBAU (buildWorld)
  let W=null;   // {V, ab (Stoff), pl (Flaeche), wo [Netze], so (Sonne), sch (Schatten), q}
  GLZ.wh.push((g,V,q,wd,o)=>{const{T,BOT,DIST}=A3D.teile(),z=tzV(V);cur={V,bg:o.bg.clone(),wd};W={V,q,wd,wo:[],ab:null,pl:o.pl,so:null,sch:null,abBas:o.pl.material};
-  if(z){const c=o.pl.material.color;if(c)c.lerp(C3(T,z.fog[0]),z.fog[1]*(wd===0?.45:.7))}   // Abgrund (einfacher Stoff) in der Tageszeit
+  if(z){const c=o.pl.material.color;if(c)c.lerp(C3(T,z.fog[0]),z.fog[1]*(wd===0?.3:.6))}   // Abgrund (einfacher Stoff) in der Tageszeit
   if(!q)return;const N=rausch(T);
   if(GLZ.v(7)!=='o'){const m=abgrundStoff(T),U=m.uniforms;U.uN.value=N;U.uC.value.copy(o.pl.material.color);U.uK.value=wd;U.uI.value.set(0,0,o.WX,o.WZ);W.ab=m;g.userData.mats.push(m)}
-  if(z&&GLZ.v(6)!=='o'&&GLZ.v(6)!=='c'){for(const[y,s,vx,vy,al]of[[BOT+16,1100,.00011,.00005,.42],[BOT+46,760,-.00016,.00009,.34]]){const m=wolkenStoff(T),U=m.uniforms;U.uN.value=N;U.uC.value.set(z.wo);U.uS.value=s;U.uV.value.set(vx,vy);U.uA.value=al*(wd===0?.8:1);U.uF.value.set(DIST+200,DIST+1100);
+  if(z&&GLZ.v(6)!=='o'&&GLZ.v(6)!=='c'){for(const[y,s,vx,vy,al]of[[BOT+16,1100,.00011,.00005,.55],[BOT+46,760,-.00016,.00009,.42]]){const m=wolkenStoff(T),U=m.uniforms;U.uN.value=N;U.uC.value.set(z.wo);U.uS.value=s;U.uV.value.set(vx,vy);U.uA.value=al*(wd===0?.8:1);U.uF.value.set(DIST+200,DIST+1100);
     const p=new T.Mesh(new T.PlaneGeometry(5200,4600),m);p.rotation.x=-Math.PI/2;p.position.set(o.WX/2,y,o.WZ/2);p.renderOrder=.6;p.frustumCulled=false;g.add(p);g.userData.mats.push(m);W.wo.push(p)}
    const m=sonneStoff(T);m.uniforms.uC.value.set(z.sm);const s=new T.Mesh(new T.PlaneGeometry(1,1),m);s.rotation.x=-Math.PI/2;s.scale.set(240,240,1);s.renderOrder=.55;s.frustumCulled=false;g.add(s);g.userData.mats.push(m);W.so=s}
   if(z&&GLZ.v(6)==='b'){const m=wolkenStoff(T),U=m.uniforms;U.uN.value=N;U.uC.value.set('#0c1020');U.uS.value=700;U.uV.value.set(.00012,.00006);U.uA.value=.17;U.uF.value.set(DIST+400,DIST+1300);
