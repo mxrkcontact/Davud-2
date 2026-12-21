@@ -11,6 +11,7 @@ const BAUFX=(()=>{
  if(typeof FX3==='undefined'||!FX3.an||typeof H3N==='undefined'||!H3N||typeof BAU3D==='undefined')return A;
  const{decke,modell,bt,ball,spane,brocken,bogen,stern,rn,kn,ERDE,STEIN,YS}=FX3.W,{PROJ,WEG,BOX}=FX3,H=H3N.W,TAU=6.28318,PI=3.1416,sin=Math.sin,cos=Math.cos,kl=(v,a,b)=>v<a?a:v>b?b:v;
  const da=()=>typeof Wv!=='undefined'&&Wv&&Wv.srv&&scene==='arena';A.an=true;
+ if(typeof BAU!=='undefined')BAU.bfl3d=true;   // Zeichen an die Regeln: den 2D-Ersatzkreis der Flaechen weglassen
  const EIS=['#ffffff','#7fdcff','#c8f2ff'],GIFT=['#d8ffb0','#6ee04a','#3fae2a'],FEU=['#fff2a0','#ffa52a','#ff4a14'],STU=['#ffffff','#b9a4ff'],GOLD=['#fff4c0','#ffd23a'];
  // ---------------------------------------------------------- GESCHOSSE: Formen zeigen nach +x, Farbe je Kopie
  const W='#ffffff',M=(f,n,o)=>modell(()=>{H.GL=.6;f()},n,Object.assign({rand:.55},o)),R=(x0,x1,r0,r1,c,n=6)=>H.rohr([[x0,0,0],[x1,0,0]],[r0,r1],c,n);
@@ -40,7 +41,7 @@ const BAUFX=(()=>{
  const eiss=(x,g,z,n,r,h=1)=>{for(let i=0;i<n;i++){const a=i*TAU/n+rn(-.3,.3),q=r*rn(.35,1);zapfen.lass(x+cos(a)*q,g-1,z+sin(a)*q,{l:rn(26,40),a:-0+a,n:-.35,je(b,u){const e=Math.min(1,b.t/5)*(u>.75?(1-u)*4:1);b.s=[e*h,e*h*(.8+.4*(i%2)),e*h]}})}};
  // ---------------------------------------------------------- PFEILE
  WEG.a_bpfeil=true;
- PROJ.a_bpfeil=(p,f,g,z)=>{if(!da())return;const w=wegVon(p,f,'arrow'),k=p.age,t=bt(),vz=p.vy*YS,v=Math.hypot(p.vx,vz)||1,a=Math.atan2(vz,p.vx),C=cos(a),S=sin(a),z0=typeof p.z==='number'?p.z:g,c0=p.col||14,y=z0+c0+(14-c0)*kl(k/Math.max(1,p.r),0,1),n=Math.atan2((14-c0)/Math.max(1,p.r),v),neu=je(f,k),gr=w==='sturm'||p.gross;
+ PROJ.a_bpfeil=(p,f,g,z)=>{if(!da())return;const w=wegVon(p,f,'arrow'),k=p.age,t=bt(),vz=p.vy*YS,v=Math.hypot(p.vx,vz)||1,a=Math.atan2(vz,p.vx),C=cos(a),S=sin(a),z0=typeof p.z==='number'?p.z:g,c0=p.col||14,y=z0+c0+(14-c0)*kl(k/Math.max(1,p.r),0,1),n=k>p.r?0:Math.atan2((14-c0)/Math.max(1,p.r),v),neu=je(f,k),gr=w==='sturm'||p.gross;
   const x=p.x;hier(p,f,{w,x,y,z,g,a});
   if(gr){sturmpf.zeig(x,y,z,{a,n,r:t*.12,s:1.15});for(let i=0;i<4;i++){const d=-6-i*8,u=1.25-.17*i+.08*sin(t*.5+i);wirbel.zeig(x+C*d,y+n*d,z+S*d,{a,n,r:t*.42+i*1.7,s:[1.6,u,u],c:i%2?'#c8b8ff':W})}
    if(neu){if(k%2===0)ball(x-C*14+rn(-4,4),y-6,z-S*14+rn(-4,4),rn(2,3.4),'#e8e2ff',{vx:-C*.5,vz:-S*.5,vy:.2,l:20});spane(x-C*8-S*rn(-7,7),y+rn(-5,5),z-S*8+C*rn(-7,7),1,STU,3,{a:a+PI,w:.05,h:.02});if(k%4===0)ball(x,g+2,z,rn(2.4,3.6),ERDE(),{vx:-S*rn(-1,1),vz:C*rn(-1,1),vy:.3,l:18})}}
@@ -78,7 +79,7 @@ const BAUFX=(()=>{
  FX3.TEIL.push({netze(){LEB.clear()},je(){bild++;for(const[f,e]of LEB)if(e.bild<bild-1){LEB.delete(f);if(da()&&bt()-e.tk<14&&ENDE[e.t])FX3.gross(KLAR3.fremd(Wv.P[e.o]),()=>ENDE[e.t](e))}},weg(){LEB.clear()}});
 
  // ============================================================ BODENFLAECHEN
- const MAXF=24,NF=900,NK=260,ART={flamme:0,frost:1,inferno:2},FL=new Map();let T=null,sc=null,q=1,N=null,uT={value:0},t0=0,neuBau=false;
+ const MAXF=48,NF=1800,NK=700,ART={flamme:0,frost:1,inferno:2},FL=new Map();let T=null,sc=null,q=1,N=null,uT={value:0},t0=0,neuBau=false;
  // Farben unten stehen so, wie man sie sieht (sRGB); pow 2.2 rechnet sie fuer colorspace_fragment um
  const RAU=`float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}`,

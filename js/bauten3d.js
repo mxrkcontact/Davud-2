@@ -52,7 +52,7 @@ const BAU3D=(()=>{
    if(lv>1){saeule(B,-12,-8,0,4,6,5.6,6,zt,zd);saeule(B,-12,-8,4,15,5.6,0,6,zt,zd)}
    if(lv>2){saeule(B,12,-8,0,4,6,5.6,6,zt,zd);saeule(B,12,-8,4,15,5.6,0,6,zt,zd);spitze(B,0,38,-1,10)}}
   return{B,H:null,hy:0}}
- // ========================================================== WEGE (Turm-Upgrades): eigene Form je Weg. Felder b.w1 (Stufe 2) und b.w2 (Stufe 3), Schluessel wie UPG.WK. Fehlen sie, gilt die Form oben unveraendert
+ // ========================================================== WEGE (Turm-Upgrades): eigene Form je Weg. Felder b.w1 (Stufe 2) und b.w2 (Stufe 3), Schluessel wie SUPG.WK. Fehlen sie, gilt die Form oben unveraendert
  // Zwei Stile: B1a Anbauten (jeder Weg eigene Bauteile), B1b Zeichen und Farbe (Grundform, dazu Standarte mit Zeichen, Dach, Band und Leuchten in der Farbe des Wegs). Budget: Turm und Moerser 900 Dreiecke, Kaserne 1300
  // Eine Form liefert B Koerper, H Kopf, F und G = Teile ohne Kontur am Koerper und am Kopf (Flammen, Zeichen). gl: 0 beleuchtet, 0 bis 1 hellt auf, ab 1 leuchtet und pulsiert, ab 3 Flamme (Nachkomma = Hoehe, flackert im Shader)
  const WF={schnell:'#ffd23a',schwer:'#93a0b4',salve:'#ffb02e',eis:'#7fdcff',gift:'#6ee04a',sturm:'#b9a4ff',feuer:'#ff9a3a',flamme:'#ff5a1e',doppel:'#e8b048',splitter:'#ccd4e0',frost:'#8fe6ff',inferno:'#ff3010',ritter:'#dfe8f4',schuetze:'#5cc864',tank:'#d08038',elite:'#ffd040',mehr:'#fff0d0'};
