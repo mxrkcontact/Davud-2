@@ -96,5 +96,5 @@ const MON=(()=>{
  // Helden-Attacken: Einfrieren und Betaeuben wirken auch auf Monster (hitArena setzt sie nur bei Helden)
  if(typeof hitArena==='function'){const h0=hitArena;hitArena=function(p,m,b,o={}){const d=h0(p,m,b,o);if(d>0&&m&&m.mon&&m.act!=='die'){if(o.frz)m.frz=Math.max(m.frz|0,Math.min(m.boss?20:60,o.frz*.5));if(o.st&&!m.boss)m.stun=Math.max(m.stun|0,Math.min(30,o.st*6));if(o.brems||o.slow)m.slow=Math.max(m.slow|0,90)}return d}}
  // Trefferradius fuer die Helden-Attacken (MT[m.t].r): ein Eintrag fuer alle Monster, wie MT.knecht in arena_neu5.js
- if(typeof MT!=='undefined')Object.assign(MT,{mon:{n:'Monster',r:9,h:30,k:'mon'}});
+ if(typeof MT!=='undefined'&&!MT.mon)MT.mon={n:'Monster',r:9,h:30,k:'mon'};   // survival.js legt mon, mons, monb selbst an
  return{W,WEL,wellen,boss,step,schuss,ELD,LA,abst,geh,blick,ziel,zustand,fremd}})();
