@@ -62,7 +62,7 @@ const TOD=(()=>{
   finally{m.at=a0;drawFighter=b;hdSprite=s0;ctx.restore()}};
  // Helden (2D): schwerer Treffer schleudert sie kurz hoch, Eis laesst sie einen Moment erstarren. In 3D zeigen die Scherben und Funken die Art
  const w0=drawWPlayer;drawWPlayer=function(p){const e=p.down&&Wv&&Wv.arena&&!A3D.on&&H[p.slot];const f=e&&flug(p);if(!f)return w0(p);const u=clamp(p.at/20,0,1),y=p.y-18;ctx.save();ctx.translate(p.x+f.x,y+f.y-f.h);if(u<1&&e.a==='wucht')ctx.rotate(e.d*(u-1)*1.5);ctx.translate(-p.x,-y);try{w0(p)}finally{ctx.restore()}};
- return{art,VOLL,flug}})();
+ return{art,VOLL,flug,held:s=>H[s]}})();   // held: Todesart je Platz fuer den 3D-Koerper (helden3d_gefuehl.js)
 // ---------------------------------------------------------- WOMIT: wer hat mich besiegt und womit? Nur 3 gegen 3, nur Anzeige (drawKO in warten.js)
 // p.wm = [Platz des Gegners oder -1, Grund, sein Leben in Prozent]. Gruende: l leichter, h schwerer Schlag, s1 Spezial, s2 zweites Spezial, u Ultimate, tb Bogenturm, tm Moerser, k Diener oder Begleiter, p Verstaerkung, f Fass, w Waechter
 const WOMIT=(()=>{let ur='',jetzt='';

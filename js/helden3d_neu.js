@@ -150,7 +150,7 @@ const H3N=(()=>{
    if(C.wings&&B.zier!==false){const V=(B.zier||{}).rue||[-B.sh[1]*.55,B.sh[0]*.8,2.4],z=art==='dash'||art==='sturm'?1:0;S.fw=(S.fw||0)+(z-(S.fw||0))*Math.min(1,.2*dt);const w=lieg?-.5:.42+.2*Math.sin(tk*.09+(s.ph||0))+(art==='sieg'?.3:0)-.5*S.fw;
     for(const[b0,sg]of[[ZUS+6,1],[ZUS+7,-1]]){const Y=nrm(ap(Mc,[-.5-.9*S.fw,Math.sin(w),sg*Math.cos(w)*(1-.5*S.fw)])),X=quer(ap(Mc,[-.2,-1,sg*.25]),Y);setz(b0,[X,Y,crs(X,Y)],add(cb,ap(Mc,[V[0],V[1],sg*V[2]])))}}
    // Leuchten der Waffe und Haken fuer die Effekte
-   const lad=art==='ult'?klemm(p.at/10,0,1)*2.2:art==='light'?.5:art==='sturm'?1.2:0;s.uGl&&(s.uGl.value=1+lad+.12*Math.sin(tk*.1));if(typeof GEF!=='undefined')GEF.koerper({p,s,S,art,tk,dt,R,k,lieg,a:S.a});S.t=tk;   // Ladung und Ultimate am Koerper (helden3d_gefuehl.js)s.spitze=we(add(wr,mul(Yw,B.kl)));s.griff=we(wr);s.schild=we(add(wl,mul(Zs,4)));
+   const lad=art==='ult'?klemm(p.at/10,0,1)*2.2:art==='light'?.5:art==='sturm'?1.2:0;s.uGl&&(s.uGl.value=1+lad+.12*Math.sin(tk*.1));if(typeof GEF!=='undefined')GEF.koerper({p,s,S,art,tk,dt,R,k,lieg,a:S.a,B});S.t=tk;   // Ladung und Ultimate am Koerper (helden3d_gefuehl.js)s.spitze=we(add(wr,mul(Yw,B.kl)));s.griff=we(wr);s.schild=we(add(wl,mul(Zs,4)));
    if(typeof FX3!=='undefined'&&dt>0&&B.fx!==false)FX3.held(p,s,S,art,o);
    return{top:Math.max(lieg?16:(ko[1]+B.kh*kk)*sy,16)}}}
 

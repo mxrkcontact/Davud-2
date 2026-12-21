@@ -129,7 +129,7 @@ const GEF=(()=>{
  // Ladungen (p.amo, im Schnappschuss als sl): alles Leuchtende (Waffe, Runen, Augen = gl ueber 1.5) hell bei 3, matt bei 0. Kein neuer Shader, nur uGl.
  // Ultimate bereit (p.uc, im Schnappschuss als u): Leuchten pulst, Umhang flattert mehr (S.gWi), feiner Funkenring am Boden. Stark nur beim eigenen Helden
  const G4={a:{lo:.7,hi:1.15,ult:0,wind:1,ring:0,fremd:0},b:{lo:.55,hi:1.3,ult:.55,wind:1.9,ring:1,fremd:.4},c:{lo:.4,hi:1.5,ult:.9,wind:2.6,ring:1,fremd:.8}};
- function koerper(x){const{p,s,S,tk}=x,o=G4[v(4)]||G4.b;if(x.dt>0){staub(x);gestFx(x)}if(!s.uGl)return;const ei=eigen(p),f=ei?1:o.fremd;
+ function koerper(x){const{p,s,S,tk}=x,o=G4[v(4)]||G4.b;if(x.dt>0){staub(x);gestFx(x)}todKoerper(x);if(!s.uGl)return;const ei=eigen(p),f=ei?1:o.fremd;
   const am=typeof p.amo==='number'?Math.max(0,Math.min(3,p.amo)):3,la=o.lo+(o.hi-o.lo)*am/3,lb=1+(la-1)*(ei?1:.6);
   const ub=!p.down&&(p.uc|0)>=100&&o.ult>0;S.gU=(S.gU||0)+((ub?1:0)-(S.gU||0))*Math.min(1,.06*Math.max(1,x.dt||1));
   const pu=S.gU*o.ult*f*(.55+.45*Math.sin(tk*.16));s.uGl.value=s.uGl.value*lb+pu;S.gWi=1+(o.wind-1)*S.gU*Math.max(.35,f);
@@ -194,7 +194,37 @@ const GEF=(()=>{
   if(S.gFx==='funk'&&s.spitze){const q=s.spitze;W3.ball(q[0]+W3.rn(-3,3),q[1]+W3.rn(-2,4),q[2]+W3.rn(-3,3),W3.rn(1.2,2),'#9ae8ff',{vy:W3.rn(.2,.5),l:18})}
   if(S.gFx==='spross'){const a=x.a||0;W3.ball(x.R.x+Math.cos(a)*x.k*5,x.R.y+x.k,x.R.z+Math.sin(a)*x.k*5,W3.rn(1.6,2.4),'#7ad04a',{vy:W3.rn(.25,.4),l:30})}}
 
- // Alle Bewegungen einmal umhuellen (nach SCHLIFF in helden3d_neu5.js)
- {const BEW=W.BEW;for(const c in BEW){const b0=BEW[c];if(!b0||b0.gef)continue;const ci=isNaN(+c)?c:+c,f=(art,p,S,w)=>{const Z=b0(art,p,S,w);return Z?oben(treffer(gang(geste(Z,art,p,S,w,ci),art,p,S,w),art,p,S,w),art,p,S,w):Z};f.gef=1;BEW[c]=f}}
+ // ---------------------------------------------------------- 342 HELDEN-TODE
+ // Die Art entscheidet der Host (sterben.js, Ereignis tod mit Platz s), darum sehen Gaeste dasselbe. Nur Bild: Wiederkehr und Schutzzeit bleiben.
+ // eis: erstarrt, dann zerspringt; glut: verglueht zu Asche; blitz: blaue Funken, verglueht; gift: zerlaeuft; wucht: fliegt weg (wie bisher); norm: kippt nach Rolle
+ // Der Koerper zerfaellt an den Knochen (Matrizen kleiner, keine neue Geometrie), die Waffe bleibt 3 s am Boden liegen, ein Geist steigt auf
+ const G7={a:{zerf:0,geist:0,waffe:0,rolle:1},b:{zerf:1,geist:1,waffe:1,rolle:1},c:{zerf:1.4,geist:1.6,waffe:1,rolle:1}};
+ const JAEGER=new Set([3,6,10,14]),WPN=15,NBO=53;
+ function todArt(p){const e=p.down&&typeof TOD!=='undefined'&&TOD.held?TOD.held(p.slot):null;return e&&Math.hypot(p.x-e.x,p.y-e.y)<=40?e.a:null}
+ function todPose(Z,art,p,S,w,ci){if(art!=='ko'||!S.ko&&S.ko!==0)return Z;const o=G7[v(7)]||G7.b,a=todArt(p),t=w.tk-S.ko;
+  if(a==='eis'&&o.zerf&&t>=4){if(!S.g7Z||S.g7k!==S.ko){S.g7Z=Z.slice();S.g7k=S.ko}return S.g7Z}     // erstarrt in der Haltung des Treffers
+  if(o.rolle&&JAEGER.has(ci)&&(a==='norm'||!a)){Z=Z.slice();Z[O.s+1]*=-1;Z[O.H]*=-1}return Z}      // Jaeger kippen nach vorn, alle anderen nach hinten (wie bisher)
+ const zieh=(e,f,g,R,fy)=>{for(const j of[0,4,8]){e[j]*=f;e[j+1]*=f*fy;e[j+2]*=f}e[12]=R.x+(e[12]-R.x)*g;e[13]=R.y+(e[13]-R.y)*g*fy;e[14]=R.z+(e[14]-R.z)*g};
+ function todKoerper(x){const{p,s,S,tk,R,k}=x,o=G7[v(7)]||G7.b;S.gT=null;if(!p.down){S.g7w=undefined;return}if(!o.zerf&&!o.waffe)return;const a=todArt(p);if(!a)return;const t=tk-(S.ko|0),b=s.bones,W3=typeof FX3!=='undefined'&&FX3.W&&FX3.W.q>0?FX3.W:null,Y=R.y+k*20;
+  if(S.g7f!==S.ko){S.g7f=S.ko;S.g7s=0}const neu=x.dt>0,ein=n=>{if(S.g7s&n)return false;S.g7s|=n;return neu};
+  let f=1,fy=1,g=1;const z=o.zerf;
+  if(z&&a==='eis'){const u=t<4?0:Math.min(1,(t-4)/8);S.gT=[.18*u,.42*u,.62*u];if(t>=26){f=0;if(ein(1)&&W3){for(let i=0;i<7*z;i++)W3.brocken(R.x,Y,R.z,1,'#cfefff',1.4);W3.spane(R.x,Y,R.z,10,['#ffffff','#bfe8ff','#6ab8e8'],2.2)}}}
+  else if(z&&(a==='glut'||a==='blitz')){const bl=a==='blitz',u=Math.min(1,t/10),q=Math.min(1,Math.max(0,(t-12)/(30/z)));const fl=bl&&t<20&&(t>>1)%2;S.gT=bl?[.2+.5*fl,.4+.5*fl,.9*u]:[.9*u*(1-q)+.05,.32*u*(1-q),.05];
+   f=1-q;g=.35+.65*f;if(q>0&&q<1&&neu&&W3&&tk%3===0)W3.ball(R.x+W3.rn(-6,6)*k,Y-k*8*q,R.z+W3.rn(-6,6)*k,W3.rn(1.6,2.6),bl?'#9fe8ff':(t&4?'#3a2a22':'#ff8a30'),{vy:W3.rn(.3,.7),l:34});
+   if(bl&&t<16&&neu&&W3&&tk%4===0)W3.spane(R.x,Y,R.z,3,['#ffffff','#9fe8ff'],1.6)}
+  else if(z&&a==='gift'){const q=Math.min(1,Math.max(0,(t-6)/(34/z)));S.gT=[.1,.45*Math.min(1,t/8),.08];fy=Math.max(.02,1-q);f=1+.5*q;g=1+.6*q;if(q>=1)f=0;
+   if(q>0&&q<1&&neu&&W3&&tk%5===0)W3.ball(R.x+W3.rn(-8,8)*k,R.y+2,R.z+W3.rn(-8,8)*k,W3.rn(1.4,2.2),'#8aea58',{vy:W3.rn(.15,.3),l:30})}
+  const wl=o.waffe&&!(x.B&&x.B.wirf)&&t>=12,wf=t<200?1:Math.max(0,1-(t-200)/20);   // Waffe: ab 12 Bildern flach am Boden, nach gut 3 s klein und weg
+  const wb=x.B&&x.B.wirf;if(f<1||fy<1)for(let i=0;i<b.length&&i<NBO;i++){if((wl||wb)&&i===WPN)continue;zieh(b[i].matrixWorld.elements,Math.max(0,f),Math.max(0,g),R,fy)}
+  // Waffe flach: die Klinge liegt entlang der eigenen y-Achse (y waagrecht nach vorn), die breite Seite zeigt nach oben (z). Wer die Waffe beim K.o. wirft (B.wirf), behaelt das alte Bild
+  if(wl){const e=b[WPN].matrixWorld.elements,c=Math.cos(S.g7w??=x.a||0),sn=Math.sin(S.g7w),K=k*wf,gx=-sn,gz=c;
+   e[0]=gx*K;e[1]=0;e[2]=gz*K;e[4]=c*K;e[5]=0;e[6]=sn*K;e[8]=0;e[9]=K;e[10]=0;e[12]=R.x+gx*k*9-c*k*6;e[13]=R.y+k*.6;e[14]=R.z+gz*k*9-sn*k*6}}
+ // Geist: einfache Form, einmal gebaut, steigt 2 s aus dem Koerper auf und verblasst
+ let GG=null;function geist(p,s,x,y,z,h,extra,T){const o=G7[v(7)]||G7.b;if(!o.geist)return;const S=s.n3;if(!S||!S.ko&&S.ko!==0)return;const t=(typeof H3D!=='undefined'?H3D.takt():0)-S.ko;if(t<16||t>150)return;
+  if(!GG||GG.T!==T){const g=new T.SphereGeometry(1,10,8);g.scale(1,1.5,1);GG={T,g,m:new T.MeshBasicMaterial({color:'#e8f4ff',transparent:true,opacity:.3,depthWrite:false})}}
+  const u=(t-16)/134,e=extra(s,'geist',GG.g,GG.m),r=h*.1*(1+.3*u)*Math.min(1.3,o.geist);e.position.set(x+Math.sin(t*.07)*4,y+h*.35+u*h*1.3*o.geist,z);e.scale.set(r,r,r);e.material.opacity=.32*Math.sin(Math.PI*Math.min(1,u*1.1))}
 
- return{v,setze,VAR,STD,GT,bau,mitte,gesicht,ausdruck,folge,koerper,GES,GH,zwang:a=>{ZW=a},zielen:(slot,a)=>{ZZ=slot==null?null:{slot,a}}}})();   // zwang, zielen: nur zum Ansehen (Bilder), im Spiel nie gesetzt
+ // Alle Bewegungen einmal umhuellen (nach SCHLIFF in helden3d_neu5.js)
+ {const BEW=W.BEW;for(const c in BEW){const b0=BEW[c];if(!b0||b0.gef)continue;const ci=isNaN(+c)?c:+c,f=(art,p,S,w)=>{const Z=b0(art,p,S,w);return Z?oben(treffer(gang(geste(todPose(Z,art,p,S,w,ci),art,p,S,w,ci),art,p,S,w),art,p,S,w),art,p,S,w):Z};f.gef=1;BEW[c]=f}}
+
+ return{v,setze,VAR,STD,GT,bau,mitte,gesicht,ausdruck,folge,koerper,GES,GH,geist,todArt,zwang:a=>{ZW=a},zielen:(slot,a)=>{ZZ=slot==null?null:{slot,a}}}})();   // zwang, zielen: nur zum Ansehen (Bilder), im Spiel nie gesetzt
