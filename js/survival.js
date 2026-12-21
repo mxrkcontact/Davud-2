@@ -6,13 +6,10 @@
 // Gewaehlt am 21.12.2026 (Sammelentscheidung): S1b Kacheln untereinander (menue.js), S5b Leiste links oben (survival_hud.js), S6b Ergebnis mit 3D-Buehne (survival_ende.js). Schalter davud_survvar entfernt.
 // Runde 3 (gewaehlt): E1a Ergebnis-Buehne mit Licht auf dem MVP (survival_ende.js), A1b Startkarte (arena_auftritt.js). Schalter SAUS (?e1=, ?a1=) entfernt.
 
-// ---------------------------------------------------------- TEMPO (Runde 4, Paket B): der Held laeuft im SURVIVAL schneller als im 3 gegen 3 (dort schon x1,06 aus arena_neu5.js).
-// Drei Stufen zum Ausprobieren am Handy: ?t1=a (x1,12), ?t1=b (x1,20, Empfehlung), ?t1=c (x1,30) oder Speicher davud_srvtempo. Monster und Truppen bleiben gleich schnell. Nach der Wahl Schalter entfernen.
-const SRVTEMPO=(()=>{const F={a:1.12,b:1.2,c:1.3};let v=null;
- const wahl=()=>{if(v)return v;const q=/[?&]t1=([abc])/.exec(location.search);if(q){v=q[1];try{store.set('davud_srvtempo',v)}catch(e){}return v}let s='';try{s=store.get('davud_srvtempo')||''}catch(e){}v=/^[abc]$/.test(s)?s:'b';return v};
- const f=()=>F[wahl()];
- const h0=H3.hero;H3.hero=function(p,inp){const V=Wv;if(!V||!V.srv||p.down||p.gone||!p.st)return h0(p,inp);const st=p.st,a=st.spd,q=f(),b=st.spd=a*q;try{return h0(p,inp)}finally{st.spd=st.spd===b?a:st.spd/q}};
- return{f,wahl}})();
+// ---------------------------------------------------------- TEMPO (Runde 4, Paket B): der Held laeuft im SURVIVAL 20 % schneller als im 3 gegen 3 (dort schon x1,06 aus arena_neu5.js). Monster und Truppen bleiben gleich schnell. Nur hier, nie in arena_helden.js.
+const SRVTEMPO=(()=>{const F=1.2;
+ const h0=H3.hero;H3.hero=function(p,inp){const V=Wv;if(!V||!V.srv||p.down||p.gone||!p.st)return h0(p,inp);const st=p.st,a=st.spd,b=st.spd=a*F;try{return h0(p,inp)}finally{st.spd=st.spd===b?a:st.spd/F}};
+ return{f:()=>F}})();
 
 // Rekord je Welt und Stufe (erreichte Welle). Schluessel davud_survival, nicht umbenennen, sobald er live ist
 const SREK=(()=>{const KEY='davud_survival';let R=null;
