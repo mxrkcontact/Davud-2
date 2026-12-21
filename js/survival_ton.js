@@ -1,12 +1,8 @@
 // Fallen Thrones - SURVIVAL: Toene (Chat SCHLIFF). Nur Klaenge, die es in ton/klaenge.m4a schon gibt (AUFNAHME.K in klang_echt.js), kein neues Mischen. Nur Ton, nie Spielregel.
 // Quellen: SURV.hoer (Welle, Boss, Pause, Tor, Ende, dazu Haendler, Kauf, Bau von BAUTEN) und ein Blick je Schritt auf Wv.al (Monster erscheinen, holen aus, sterben). Das laeuft beim Gast genauso,
 // weil act und id im Schnappschuss stehen. Boss-Klaenge (Auftritt, Bruellen, Tod) macht survival_bosse.js selbst.
-// Varianten von SCHLIFF (Nutzer entscheidet gesammelt): ?f2=b oder Speicher davud_schliff {"f2":"b"}. Ohne Angabe gilt die Empfehlung
+// Varianten F2a/F2b: FVAR in survival_hud.js (?f2=b oder Speicher davud_schliff)
 // =====================================================================================
-const FVAR=(()=>{const Q=new URLSearchParams(location.search),EMPF={f2:'a',f3:'a'};let S={};try{S=JSON.parse(store.get('davud_schliff')||'{}')||{}}catch(e){S={}}
- const v=k=>{const q=Q.get(k);return q&&/^[abc]$/.test(q)?q:S[k]||EMPF[k]||'a'};
- return{v,setz(k,x){S[k]=x;store.set('davud_schliff',JSON.stringify(S))},EMPF}})();
-
 const STON=(()=>{
  // Eigene Namen fuer sfx(): [Klang aus klaenge.m4a, Lautstaerke, Tonhoehe, Mindestabstand ms]. Monster leiser als Helden, damit 14 auf einmal nicht alles zudecken
  const U={s_blasen:['u_blasen',.7,1.15,140],s_knochen:['u_knochen',.8,.95,140],s_grollen:['u_grollen',1,1,600],s_glocke:['u_glocke',.9,1.15,800],

@@ -5,7 +5,14 @@
 const SERG=(()=>{
  const GOLD='#ffd040',fmtZ=v=>fmt(Math.round(v||0));
  // Einmal je Runde und Geraet: Rekord pruefen und merken
- function stand(V){const s=V.srv;if(!s.erg){const n=Math.max(1,s.welle);s.erg={n,alt:SREK.wert(s.w,s.df),neu:SREK.neu(s.w,s.df,n),t:tick};V.weiter=1}return s.erg}
+ // Niederlage-Ansage (Chat SCHLIFF): erst NL Bilder GEFALLEN gross ueber der Runde, dann blendet das Ergebnis ein (t = Beginn des Ergebnisses, t0 = Beginn der Ansage)
+ const NL=80;
+ function stand(V){const s=V.srv;if(!s.erg){const n=Math.max(1,s.welle);s.erg={n,alt:SREK.wert(s.w,s.df),neu:SREK.neu(s.w,s.df,n),t:tick+NL,t0:tick};V.weiter=1}return s.erg}
+ function gefallen(V,E){const d=tick-E.t0,e=ease(clamp(d/10,0,1)),o=ease(clamp((NL-d)/12,0,1));ctx.save();ctx.fillStyle=`rgba(30,2,6,${.55*e})`;ctx.fillRect(-OX,0,CW,H);ST.schleier('o',90,.6*e);ST.schleier('u',90,.6*e);
+  ctx.globalAlpha*=o;const k=1+(1-ease(clamp(d/16,0,1)))*1.8;ctx.translate(W/2,H/2-24);ctx.scale(k,k);ST.gross('GEFALLEN',0,-16,30,'#ff6a5a');ctx.restore();
+  ctx.save();ctx.globalAlpha*=ease(clamp((d-12)/10,0,1))*o;ANZ.zeile('IN WELLE '+E.n+(E.neu?' - NEUER REKORD!':''),W/2,H/2+18,300,E.neu?GOLD:'#ffd0c8');ctx.restore()}
+ // Waehrend der Ansage greifen NOCHMAL und MENUE noch nicht (arena_nochmal.js prueft V.pt)
+ {const s0=stepArena;stepArena=function(){const V=Wv;if(V&&V.srv&&V.phase==='over'&&V.srv.erg&&tick<V.srv.erg.t)V.pt=Math.min(V.pt,12);s0()}}
  const helden=V=>V.P.filter(Boolean).sort((a,b)=>(b.kills|0)-(a.kills|0)||(b.dmg||0)-(a.dmg||0));
  // Kopfzeile: GEFALLEN IN WELLE n, darunter Rekord
  function kopf(V,E,x,y,k){const t=tick-E.t,a=ease(clamp(t/16,0,1));ctx.save();ctx.globalAlpha*=a;ST.gross('GEFALLEN IN WELLE '+E.n,x,y,k?14:18,'#ffb0a0');
@@ -33,5 +40,5 @@ const SERG=(()=>{
   if(E.neu){const p=1+.06*Math.sin(tick*.15);ctx.save();ctx.translate(R,cy+42);ctx.scale(p,p);ST.gross('NEUER REKORD!',0,-8,14,GOLD);ctx.restore()}else ANZ.zeile('REKORD WELLE '+E.alt,R,cy+36,180,'#a8c4d0');
   const x=R-110,y0=cy+56;L.slice(0,4).forEach((p,i)=>zeile(V,p,x,y0+i*20,220,i,me));
   POKALE.ende(W/2-118+OX*.15,211,350,true);knoepfe(V)}
- {const a0=arOver;arOver=function(){const V=Wv;if(!V||!V.srv)return a0();const E=stand(V);(SVAR.v('s6')==='b'?tafelB:tafelA)(V,E)}}
+ {const a0=arOver;arOver=function(){const V=Wv;if(!V||!V.srv)return a0();const E=stand(V);if(tick<E.t)return gefallen(V,E);(SVAR.v('s6')==='b'?tafelB:tafelA)(V,E)}}
  return{stand,helden}})();
