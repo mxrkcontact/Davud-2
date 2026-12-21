@@ -23,7 +23,7 @@ const SURV=(()=>{
   giant:{n:'KNOCHENRIESE',fig:'giant',hp:330,dm:22,sp:.62,r:12,art:'laeufer',reich:2,schwer:true,geld:15},
   boss:{n:'GRABKOENIG',fig:'giant',hp:2600,dm:34,sp:.6,r:18,art:'laeufer',reich:3,boss:true,geld:120}};
  Object.assign(MT,{mon:{n:'Monster',r:9,h:30,k:'mon'},mons:{n:'Monster',r:12,h:44,k:'mon',boss:true},monb:{n:'Boss',r:18,h:64,k:'mon',boss:true}});   // mons/monb: schwer und Boss, Haken und Zug bewegen sie nicht
- const MAX=()=>(typeof K3D!=='undefined'&&K3D.handy())||TOUCH.on?14:20;
+ const MAX=()=>{const n=(typeof K3D!=='undefined'&&K3D.handy())||TOUCH.on?14:20;return SURV&&SURV.deckel?Math.min(n,SURV.deckel()|0||n):n};   // deckel: Grafikstufe senkt die Monsterzahl (SCHLIFF, arena3d.js)
  const an=()=>!!(typeof Wv!=='undefined'&&Wv&&Wv.arena&&Wv.srv);
  const mon=()=>typeof MON!=='undefined'&&MON&&MON.W?MON:null;
  const W_=art=>{const M=mon();return M&&M.W[art]||T[art]||T.skel};
@@ -128,7 +128,7 @@ const SURV=(()=>{
  // bricht H3D.vor beim Shader-Vorwaermen ab (sh ist null) und die ganze Runde faellt auf 2D. Hier nur im Survival: ohne Vorwaermen weiterbauen, die Shader kommen dann im Kampf
  const v0=H3D.vor;if(v0)H3D.vor=function*(T,sc,q,V){if(!V||!V.srv)return yield* v0.call(this,T,sc,q,V);try{yield* v0.call(this,T,sc,q,V)}catch(e){if(!(e instanceof TypeError))throw e;H3D.proben=[]}}};
  {const s1=startArena;startArena=function(cfg){const r=s1(cfg);if(Wv&&Wv.srv)haken();return r}}
- return{an,spawn,helden,naechster,treffer,weg,lauf,frei,tor,torZahl,start,geld,ev:evS,hoer:f=>HOER.push(f),schuss,platz,schritt,alle,W:W_,T,MAX,karte,pause:{knoepfe:[]}}})();
+ return{an,spawn,helden,naechster,treffer,weg,lauf,frei,tor,torZahl,start,geld,ev:evS,hoer:f=>HOER.push(f),schuss,platz,schritt,alle,W:W_,T,MAX,karte,deckel:null,pause:{knoepfe:[]}}})();
 // Solange die 3D-Karte baut, malt arena3d.js die Runde noch mit dem 2D-Zeichner. Monsterarten (fisch, kraken ...) haben keine 2D-Figur:
 // die werden dann einfach nicht gemalt (Survival gibt es nur in 3D, die Tafel KARTE WIRD GEBAUT liegt darueber). Knechte und Begleiter wie bisher.
 {const d0=drawAlly;drawAlly=function(a){if(a&&a.mon&&!ALLY[a.kind])return;return d0(a)}}

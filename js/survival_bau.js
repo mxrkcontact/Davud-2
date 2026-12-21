@@ -49,12 +49,12 @@ const BAU=(()=>{
  function bauen(s,i,ty){const V=Wv,p=V&&V.P[s];if(!pause()||!p||p.gone||!TYP[ty])return false;const q=plaetze()[i];if(!q)return false;
   if(besetzt(i))return nein(p,'PLATZ BESETZT'),false;if(meine(s).length>=MAXJE)return nein(p,'HOECHSTENS '+MAXJE+' BAUTEN'),false;const c=preis(ty);if((S().geld[s]|0)<c)return nein(p,'BRAUCHE '+c+'$'),false;
   S().geld[s]-=c;const T=TYP[ty],hp=T.hp,b={id:++bid,ty,lv:1,pl:i,x:q[0],y:q[1],z:K3D.hAt(q[0],q[1]),o:s,hp,maxhp:hp,cd:30,spT:90,aim:Math.atan2(K3D.M.h/2-q[1],K3D.M.w/2-q[0]),sh:0,bl:BL,tot:0,bau:1,t:'bau',r:12,slot:s};
-  V.bau.push(b);ev({k:'ring',x:b.x,y:b.y,r:34,c:T.col});ev({k:'puff',x:b.x,y:b.y-10,c:'#d8c8a0',n:22});ev({k:'num',x:b.x,y:b.y-60,v:T.n+'!',c:T.col,b:true});ev({k:'sfx',s:'build'});ev({k:'sfx',s:'kauf'});return true}
+  V.bau.push(b);ev({k:'ring',x:b.x,y:b.y,r:34,c:T.col});ev({k:'puff',x:b.x,y:b.y-10,c:'#d8c8a0',n:22});ev({k:'num',x:b.x,y:b.y-60,v:T.n+'!',c:T.col,b:true});ev({k:'sfx',s:'build'});ev({k:'sfx',s:'kauf'});SURV.ev({a:'bau',x:r1(b.x),y:r1(b.y),ty:b.ty,lv:b.lv});return true}
  function ausbau(s,id){const V=Wv,p=V&&V.P[s],b=L().find(q=>q.id===id);if(!pause()||!p||p.gone||!b||b.o!==s)return false;const z=ausZiel(b);if(!z||z.voll)return nein(p,'VOLL AUSGEBAUT'),false;
   if((S().geld[s]|0)<z.c)return nein(p,'BRAUCHE '+z.c+'$'),false;S().geld[s]-=z.c;
   if(z.rep){b.hp=b.maxhp;ev({k:'heal',x:b.x,y:b.y-24,c:'#ffd040'})}
   else{b.lv++;b.maxhp=Math.round(TYP[b.ty].hp*STU.hp[b.lv-1]);b.hp=b.maxhp;b.bl=BL*.6;ev({k:'num',x:b.x,y:b.y-78,v:'STUFE '+SN[b.lv]+'!',c:'#ffd040',b:true});ev({k:'ring',x:b.x,y:b.y,r:34+b.lv*10,c:'#ffd040'});ev({k:'puff',x:b.x,y:b.y-20,c:'#ffe080',n:26})}
-  ev({k:'sfx',s:'build'});ev({k:'sfx',s:'kauf'});return true}
+  ev({k:'sfx',s:'build'});ev({k:'sfx',s:'kauf'});SURV.ev({a:'bau',x:r1(b.x),y:r1(b.y),ty:b.ty,lv:b.lv});return true}
  // ---------------------------------------------------------- WUNSCH (eigener Held, beim Gast an den Host)
  function wunschBau(i,ty){const V=Wv,s=mySlot(),p=V.P[s];if(!p||p.gone)return;if(gast()){const ok=(S().geld[s]|0)>=preis(ty)&&!besetzt(i)&&meine(s).length<MAXJE;sfx(ok?'select':'block');sendHost({t:'sbau',i,k:ty})}else if(!bauen(s,i,ty))sfx('block')}
  function wunschAus(b){const s=mySlot();if(!b)return;if(gast()){const z=ausZiel(b);sfx(z&&!z.voll&&(S().geld[s]|0)>=z.c?'select':'block');sendHost({t:'saus',id:b.id})}else if(!ausbau(s,b.id))sfx('block')}
@@ -71,7 +71,7 @@ const BAU=(()=>{
  function trifft(m,t,dmg){if(Wv.phase!=='fight'||!(dmg>0))return 0;
   if(t.bau){if(!lebt(t))return 0;t.hp-=dmg;t.fl=6;ev({k:'num',x:r1(t.x),y:r1(t.y-50),v:'-'+Math.round(dmg),c:'#ffb060'});if(t.hp<=0)faellt(t);return dmg}
   if(t.down||t.act==='die')return 0;t.hp-=dmg;t.flash=5;if(t.hp<=0)stirb(t);return dmg}
- function faellt(b){if(b.tot)return;b.tot=1;b.hp=0;b.down=b.gone=true;ev({k:'puff',x:r1(b.x),y:r1(b.y-14),c:'#9a9084',n:30});ev({k:'dust',x:r1(b.x),y:r1(b.y),d:1});ev({k:'dust',x:r1(b.x),y:r1(b.y),d:-1});ev({k:'shake',v:4});ev({k:'sfx',s:'heavy'});
+ function faellt(b){if(b.tot)return;b.tot=1;b.hp=0;b.down=b.gone=true;ev({k:'puff',x:r1(b.x),y:r1(b.y-14),c:'#9a9084',n:30});ev({k:'dust',x:r1(b.x),y:r1(b.y),d:1});ev({k:'dust',x:r1(b.x),y:r1(b.y),d:-1});ev({k:'shake',v:4});ev({k:'sfx',s:'heavy'});SURV.ev({a:'kaputt',x:r1(b.x),y:r1(b.y),ty:b.ty});
   ev({k:'num',x:r1(b.x),y:r1(b.y-70),v:TYP[b.ty].n+' ZERSTOERT',c:'#ff7060',b:true})}
  function stirb(a){a.act='die';a.at=0;a.down=true;a.hp=0;ev({k:'puff',x:r1(a.x),y:r1(a.y-10),c:'#d8d0c0',n:10})}
  function haken(){if(SURV._bau)return;SURV._bau=1;SURV.ziele=ziele;SURV.ziel=ziel;const t0=SURV.treffer;SURV.treffer=function(m,p,dmg,o){if(p&&(p.bau||p.trp))return trifft(m,p,dmg);return t0(m,p,dmg,o)}}

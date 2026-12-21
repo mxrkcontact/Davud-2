@@ -25,13 +25,13 @@ const HAENDLER=(()=>{
  // ---------------------------------------------------------- HOST: kommen, gehen, kaufen
  function kommt(){const V=Wv,q=ort();V.hdl={x:q.x,y:q.y,f:q.x<K3D.M.w/2?1:-1,w:S().welle,A:V.P.map(p=>p&&!p.gone?{a:ziehe(p),b:[0,0,0],r:0}:0)};S().pt+=EXTRA;
   V.al.push({id:++V.mid,kind:'knight',o:-1,hd:1,knecht:0,   /* knecht 0: kein Lebensbalken */t:'knecht',team:0,x:q.x,y:q.y,z:K3D.hAt(q.x,q.y),f:V.hdl.f,vx:0,vy:0,act:'idle',at:0,cd:0,hp:1,maxhp:1,dm:0,sp:0,reich:0,life:1e9,flash:0});
-  ev({k:'num',x:r1(q.x),y:r1(q.y-70),v:'DER HAENDLER IST DA!',c:'#ffd040',b:true});ev({k:'ring',x:r1(q.x),y:r1(q.y),r:40,c:'#ffd040'});ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#c080ff',n:26});ev({k:'sfx',s:'haendler'})}
+  ev({k:'num',x:r1(q.x),y:r1(q.y-70),v:'DER HAENDLER IST DA!',c:'#ffd040',b:true});ev({k:'ring',x:r1(q.x),y:r1(q.y),r:40,c:'#ffd040'});ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#c080ff',n:26});ev({k:'sfx',s:'haendler'});SURV.ev({a:'haendler'})}
  function geht(){const V=Wv;if(V.hdl){const q=V.hdl;ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#c080ff',n:20})}V.hdl=null;V.al=V.al.filter(a=>!a.hd)}
  function kauf(s,j){const V=Wv,p=V.P[s],H=da();if(!H||!p||p.gone)return false;const A=H.A[s];if(!A)return false;const G=S().geld;
-  if(j===3){const c=neuPreis(s);if((G[s]|0)<c)return false;G[s]-=c;A.r++;A.a=ziehe(p);A.b=[0,0,0];ev({k:'sfx',s:'kauf'});return true}
+  if(j===3){const c=neuPreis(s);if((G[s]|0)<c)return false;G[s]-=c;A.r++;A.a=ziehe(p);A.b=[0,0,0];ev({k:'sfx',s:'kauf'});SURV.ev({a:'kauf',s,neu:1});return true}
   if(!(j>=0&&j<3)||A.b[j]||A.a[j]==null)return false;const i=A.a[j],D=WARE[i],c=preis(p,i);if((G[s]|0)<c||hat(p,D.k)>=2)return false;G[s]-=c;A.b[j]=1;p.it=p.it||{};p.it[D.k]=(p.it[D.k]|0)+1;
   if(D.k==='herz'){p.st.hp*=1.35;recalcHP(p);p.hp=p.maxhp}else if(D.k==='stiefel')p.st.spd*=1.12;else if(D.k==='feder')p.st.phoenix=(p.st.phoenix||0)+1;
-  ev({k:'num',x:r1(p.x),y:r1(p.y-60),v:D.n+'!',c:D.c,b:true});ev({k:'ring',x:r1(p.x),y:r1(p.y),r:44,c:D.c});ev({k:'puff',x:r1(p.x),y:r1(p.y-12),c:D.c,n:20});ev({k:'sfx',s:'kauf'});return true}
+  ev({k:'num',x:r1(p.x),y:r1(p.y-60),v:D.n+'!',c:D.c,b:true});ev({k:'ring',x:r1(p.x),y:r1(p.y),r:44,c:D.c});ev({k:'puff',x:r1(p.x),y:r1(p.y-12),c:D.c,n:20});ev({k:'sfx',s:'kauf'});SURV.ev({a:'kauf',s,w:D.k});return true}
  // jedes Bild beim Host: Haendler kommt nach dem Boss, geht mit der neuen Welle; Waren wirken
  function schritt(){const V=Wv,s=S();if(pause()&&bossW(s.welle)&&V.hdlW!==s.welle){V.hdlW=s.welle;kommt()}if(V.hdl&&!pause())geht();
   if(V.phase!=='fight')return;for(const p of V.P){if(!p||p.gone||p.down||!p.it)continue;
