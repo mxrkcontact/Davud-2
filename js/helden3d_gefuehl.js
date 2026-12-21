@@ -129,7 +129,7 @@ const GEF=(()=>{
  // Ladungen (p.amo, im Schnappschuss als sl): alles Leuchtende (Waffe, Runen, Augen = gl ueber 1.5) hell bei 3, matt bei 0. Kein neuer Shader, nur uGl.
  // Ultimate bereit (p.uc, im Schnappschuss als u): Leuchten pulst, Umhang flattert mehr (S.gWi), feiner Funkenring am Boden. Stark nur beim eigenen Helden
  const G4={a:{lo:.7,hi:1.15,ult:0,wind:1,ring:0,fremd:0},b:{lo:.55,hi:1.3,ult:.55,wind:1.9,ring:1,fremd:.4},c:{lo:.4,hi:1.5,ult:.9,wind:2.6,ring:1,fremd:.8}};
- function koerper(x){const{p,s,S,tk}=x,o=G4[v(4)]||G4.b;if(!s.uGl)return;const ei=eigen(p),f=ei?1:o.fremd;
+ function koerper(x){const{p,s,S,tk}=x,o=G4[v(4)]||G4.b;if(x.dt>0)staub(x);if(!s.uGl)return;const ei=eigen(p),f=ei?1:o.fremd;
   const am=typeof p.amo==='number'?Math.max(0,Math.min(3,p.amo)):3,la=o.lo+(o.hi-o.lo)*am/3,lb=1+(la-1)*(ei?1:.6);
   const ub=!p.down&&(p.uc|0)>=100&&o.ult>0;S.gU=(S.gU||0)+((ub?1:0)-(S.gU||0))*Math.min(1,.06*Math.max(1,x.dt||1));
   const pu=S.gU*o.ult*f*(.55+.45*Math.sin(tk*.16));s.uGl.value=s.uGl.value*lb+pu;S.gWi=1+(o.wind-1)*S.gU*Math.max(.35,f);
@@ -137,7 +137,27 @@ const GEF=(()=>{
   if(o.ring&&S.gU>.5&&!x.lieg&&x.dt>0&&(ei||o.fremd>=.8)&&typeof FX3!=='undefined'&&FX3.W&&FX3.W.q>0&&tk%4===0){const W3=FX3.W,a=W3.rn(0,6.283),r=x.k*13,c=p.team===1?'#ff8a5a':'#ffd860';
    W3.ball(x.R.x+Math.cos(a)*r,x.R.y+x.k*1.5,x.R.z+Math.sin(a)*r,W3.rn(2.6,3.6),c,{vx:-Math.sin(a)*.25,vz:Math.cos(a)*.25,vy:W3.rn(.35,.6),l:W3.rn(22,34)})}}
 
+ // ---------------------------------------------------------- 336 LAUF-ZUSTAENDE
+ // Anlauf (erste drei Schritte staerker vorgebeugt), Stopp aus vollem Lauf (zurueck lehnen, rutschen, Staub ueber koerper), Humpeln unter 25 Prozent Leben
+ // mit der Hand auf der Wunde, Schleichen im Busch (BUSCH.platz, aus dem Ort; versteckte Gegner werden gar nicht gemalt, also verraet das nichts)
+ const G5={a:{an:30,lean:.22,st:12,stk:.7,staub:0,hp:0,duck:0},b:{an:36,lean:.32,st:16,stk:1,staub:1,hp:.25,duck:2.2},c:{an:44,lean:.45,st:20,stk:1.4,staub:1,hp:.35,duck:3}};
+ function gang(Z,art,p,S,w){const o=G5[v(5)]||G5.b,tk=w.tk;if(!S.g5)S.g5={a:art,t0:tk,v:0,stp:-99};const g=S.g5;
+  if(art!==g.a){if(art==='lauf'&&g.a!=='lauf'&&tk-g.t0>20)g.t0=tk;if(g.a==='lauf'&&art==='steh'&&g.v>.45){g.stp=tk;S.gStaub=o.staub}g.a=art}
+  g.v=Math.max(g.v*.94,Math.hypot(S.vx||0,S.vz||0));   // Tempo aus pose (S.vx, S.vz), faellt langsam ab: beim Stopp zaehlt das Tempo kurz davor
+  const ua=art==='lauf'?(tk-g.t0)/o.an:1,ts=tk-g.stp,stp=art==='steh'&&ts<o.st,leb=p.maxhp?p.hp/p.maxhp:1,hum=!p.down&&leb<o.hp&&(art==='lauf'||art==='steh'),
+   bu=o.duck&&!p.down&&(art==='lauf'||art==='steh')&&typeof BUSCH!=='undefined'&&BUSCH.platz&&BUSCH.platz(p.x,p.y)>=0;
+  S.gDu=(S.gDu||0)+((bu?1:0)-(S.gDu||0))*.15;
+  if(ua>=1&&!stp&&!hum&&S.gDu<.01)return Z;Z=Z.slice();
+  if(ua<1){const l=o.lean*(1-ua)*(1-ua);Z[O.y+1]+=l;Z[O.c+1]+=l*.4;Z[O.H+1]-=l*1.5}                                 // Anlauf
+  if(stp){const e=Math.sin(Math.PI*ts/o.st)*o.stk,r=1-ts/o.st;Z[O.y+1]-=.32*e;Z[O.c+1]-=.12*e;Z[O.H+1]-=1.1*e;Z[O.H]-=1.2*e;   // Stopp: zurueck lehnen, Fuss vorn rutscht
+   Z[O.A]+=2.6*e*r;Z[O.B]-=.8*e;Z[O.R+1]+=.8*e}
+  if(hum){const ph=(S.ph||0)*6.28318,q=Math.max(0,Math.sin(ph));if(art==='lauf'){Z[O.H+1]-=1.1*q;Z[O.y+2]+=.1*Math.sin(ph);Z[O.y+1]+=.08}else Z[O.y+1]+=.12;   // Humpeln: sackt auf dem kranken Bein ein
+   for(const[i,t]of[[0,2.4],[1,-3.6],[2,-1.4]])Z[O.L+i]+=(t-Z[O.L+i])*.75;Z[O.c+1]+=.1;Z[O.n+1]-=.08}            // Hand auf die Wunde
+  const d=S.gDu;if(d>.01){Z[O.H+1]-=o.duck*d;Z[O.y+1]+=.22*d;Z[O.c+1]+=.12*d;Z[O.n+1]-=.15*d;Z[O.R+1]-=1.2*d;for(const F of[O.A,O.B])Z[F]*=1-.25*d}   // Schleichen
+  return Z}
+ function staub(x){const{S,p,R,k}=x;if(!S.gStaub||typeof FX3==='undefined'||!FX3.staub)return;S.gStaub=0;FX3.staub(R.x+Math.cos(x.a||0)*k*4,R.y,R.z+Math.sin(x.a||0)*k*4,eigen(p)?7:4,'#cbb89a',1.1)}
+
  // Alle Bewegungen einmal umhuellen (nach SCHLIFF in helden3d_neu5.js)
- {const BEW=W.BEW;for(const c in BEW){const b0=BEW[c];if(!b0||b0.gef)continue;const f=(art,p,S,w)=>{const Z=b0(art,p,S,w);return Z?oben(treffer(Z,art,p,S,w),art,p,S,w):Z};f.gef=1;BEW[c]=f}}
+ {const BEW=W.BEW;for(const c in BEW){const b0=BEW[c];if(!b0||b0.gef)continue;const f=(art,p,S,w)=>{const Z=b0(art,p,S,w);return Z?oben(treffer(gang(Z,art,p,S,w),art,p,S,w),art,p,S,w):Z};f.gef=1;BEW[c]=f}}
 
  return{v,setze,VAR,STD,GT,bau,mitte,gesicht,ausdruck,folge,koerper,zwang:a=>{ZW=a},zielen:(slot,a)=>{ZZ=slot==null?null:{slot,a}}}})();   // zwang, zielen: nur zum Ansehen (Bilder), im Spiel nie gesetzt
