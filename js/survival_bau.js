@@ -4,8 +4,8 @@
 // Geschosse sind a_-Geschosse (a_bpfeil, a_bgran) im System der neuen Helden (AA.UPD/AA.BILD): sie stehen im Schnappschuss, Gaeste sehen sie. Truppen sind Eintraege in Wv.al (trp:1, Besitzer bes).
 // Bild der Bauten und des Geistes: bauten3d.js. Haendler: survival_handel.js. Zahlen sind Startwerte (kein Balance-Test).
 // Bauen: Knopf BAUEN (Taste B) -> Leiste mit Turm, Moerser, Kaserne -> ein Geist des Gebaeudes zeigt gruen (Platz geht) oder rot (mit Grund). Regeln in platz().
-// Bedienung am Handy in drei Varianten (Nutzer entscheidet gesammelt): ?p1=b oder Speicher davud_bauplatz. P1a schieben + SETZEN, P1b unter dem Finger, loslassen setzt, P1c vor dem Helden, laufen + SETZEN.
-// Mit der Maus folgt der Geist in P1a und P1b der Maus, ein Klick setzt; in P1c steht er vor dem Helden, ein Klick setzt.
+// Am Handy (P1c): der Geist steht vor dem Helden in Laufrichtung, man laeuft mit dem Steuerkreis und tippt SETZEN. Vor einer Mauer rueckt er an den Helden heran (rot mit Grund).
+// Mit der Maus folgt der Geist dem Zeiger, ein Klick setzt (bevor die Maus sich bewegt: vor dem Helden). Enter setzt, B bricht ab.
 // =====================================================================================
 const BAU=(()=>{
  const YS=1.25,MAXJE=4,BL=40,TOT=70;
@@ -142,14 +142,12 @@ const BAU=(()=>{
   const sline=(c,w,f,x0,y0,x1,y1)=>{c.strokeStyle=f;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke()}}
 
  // ---------------------------------------------------------- RUNDENSTART (Host und Gast)
- {const s0=startArena;startArena=function(cfg){const r=s0(cfg);const V=Wv;if(V&&V.arena){V.bau=[];bid=0;zu();UI.mz=0;if(V.srv)haken()}return r}}
+ {const s0=startArena;startArena=function(cfg){const r=s0(cfg);const V=Wv;if(V&&V.arena){V.bau=[];bid=0;zu();UI.mz=0;UI.halt=null;if(V.srv)haken()}return r}}
 
  // ---------------------------------------------------------- BEDIENUNG (eigener Held): Knopf BAUEN (Taste B) oeffnet die Leiste, die Wahl macht einen Geist, Tipp/Klick setzt. Ausbau am eigenen Bau (Knopf, Taste E oder B)
- // UI.wahl: Leiste offen. UI.art: Geist aktiv (Art), gx/gy sein Ort, g der Grund, warum es dort nicht geht ('' = gruen). zug: Finger, der den Geist zieht. los: Finger losgelassen (P1b)
- const UI={wahl:0,art:null,gx:0,gy:0,g:'',t0:0,zug:null,los:0,dir:0,px:0,py:0,mz:0};
- let PV=(()=>{const q=/[?&]p1=([abc])/.exec(location.search);if(q)return q[1];let s='';try{s=store.get('davud_bauplatz')||''}catch(e){}return/^[abc]$/.test(s)?s:'a'})();
- const p1=()=>PV,setzP1=v=>{if(/^[abc]$/.test(v)){PV=v;try{store.set('davud_bauplatz',v)}catch(e){}}};
- const HOCH=30;   // P1b: so weit ueber dem Finger steht der Geist (Bildpunkte), damit der Finger ihn nicht verdeckt
+ // UI.wahl: Leiste offen. UI.art: Geist aktiv (Art), gx/gy sein Ort, g der Grund, warum es dort nicht geht ('' = gruen). dir: letzte Laufrichtung. mz: die Maus hat sich bewegt
+ // halt: Finger auf SETZEN/ZURUECK (solange steht der Held und die Kamera dreht nicht mit)
+ const UI={wahl:0,art:null,gx:0,gy:0,g:'',t0:0,dir:0,px:0,py:0,mz:0,halt:null,wand:0};
  const offen=()=>!!(UI.wahl||UI.art)&&pause();
  const aktiv=()=>!!UI.art&&pause();
  const me=()=>Wv.P[mySlot()];
@@ -158,16 +156,26 @@ const BAU=(()=>{
  // Stelle der Karte unter einem Bildpunkt: die hoechste Stufe, deren Boden dort wirklich liegt (Galerien verdecken den Boden dahinter)
  function boden(sx,sy){if(typeof A3D==='undefined'||!A3D.on||!A3D.toBoden)return null;const LV=K3D.LV||32;for(let l=3;l>=0;l--){const q=A3D.toBoden(sx,sy,l*LV);if(q&&Math.abs(K3D.hAt(q[0],q[1])-l*LV)<2)return q}return A3D.toBoden(sx,sy,0)}
  function setzGeist(x,y){const M=K3D.M;UI.gx=clamp(x,4,M.w-4);UI.gy=clamp(y,4,M.h-4);const s=mySlot(),c=UI.art?preis(UI.art):0;
-  UI.g=platz(UI.gx,UI.gy)||(meine(s).length>=MAXJE?'HOECHSTENS '+MAXJE:'')||((S().geld[s]|0)<c?'BRAUCHE '+c+'$':'')}
+  UI.g=platz(UI.gx,UI.gy)||(UI.wand?'MAUER':'')||(meine(s).length>=MAXJE?'HOECHSTENS '+MAXJE:'')||((S().geld[s]|0)<c?'BRAUCHE '+c+'$':'')}
  const geist=()=>aktiv()?{ty:UI.art,x:UI.gx,y:UI.gy,z:K3D.hAt(UI.gx,UI.gy),ok:!UI.g,o:mySlot()}:null;
- // P1c: der Geist steht vor dem Helden, in seiner letzten Laufrichtung
- const vorne=p=>[p.x+Math.cos(UI.dir)*85,p.y+Math.sin(UI.dir)*85/YS];
+ // Der Geist steht vor dem Helden in seiner letzten Laufrichtung. Wie weit, haengt an der Kamera: zur Seite VOR, auf sie zu VOR-23 (er steht vor dem Helden, nicht unter den Knoepfen).
+ // Laeuft der Held von der Kamera weg, steht der Geist hinter ihm im Bild: dann so weit vorn, dass er ueber Kopf, Namen und Lebensbalken des Helden zu sehen ist (sicht, hoechstens VWEG).
+ // Liegt davor eine Mauer oder eine hoehere Stufe, rueckt er an sie heran (nicht naeher als VMIN, von der Kamera weg nicht naeher als sicht).
+ // Liegt die Mauer dann zwischen Held und Geist, ist er rot (MAUER), auch wenn dahinter Platz waere.
+ const VOR=62,VMIN=30,VWEG=150;
+ function sicht(p,ux,uy,z){const k=bild(p.x,p.y,z+50);if(!k)return 85;const oben=k.y-26;   // Oberkante von Name und Lebensbalken
+  for(let d=60;d<VWEG;d+=5){const f=bild(p.x+ux*d,p.y+uy*d,z);if(!f||f.y<oben+12||Math.abs(f.x-k.x)>36)return d}return VWEG}
+ function vorne(p){const ux=Math.cos(UI.dir),uy=Math.sin(UI.dir)/YS,z=K3D.hAt(p.x,p.y),a=bild(p.x,p.y,z),b=bild(p.x+ux*20,p.y+uy*20,z);let c=1;
+  if(a&&b){const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy);if(l>.5)c=clamp(-dy/l,-1,1)}   // +1 von der Kamera weg, 0 zur Seite, -1 auf sie zu
+  const weg=c>.25?sicht(p,ux,uy,z):0,soll=Math.max(weg,Math.round(VOR+23*Math.min(0,c))),min=Math.max(VMIN,weg);let d=soll,wand=0;
+  for(let s=8;s<=soll+12;s+=4)if(H3.bl(p.x+ux*s,p.y+uy*s,z)){d=Math.max(min,Math.min(soll,s-14));wand=s<=d?1:0;break}
+  return[p.x+ux*d,p.y+uy*d,wand]}
  function auf(){UI.wahl=1;UI.art=null;UI.t0=tick;sfx('select')}
- function zu(){UI.wahl=0;UI.art=null;UI.zug=null;UI.los=0}
- function waehle(ty){const p=me();if(!p||!TYP[ty])return;UI.wahl=0;UI.art=ty;UI.t0=tick;UI.zug=null;UI.los=0;sfx('select');
-  if(p1()==='c'){const q=vorne(p);setzGeist(q[0],q[1]);return}
-  if(!TOUCH.on&&UI.mz){const q=boden(mouse.x,mouse.y);if(q){setzGeist(q[0],q[1]);return}}
-  const q=vorne(p),f=sucheFrei(q[0],q[1])||q;setzGeist(f[0],f[1])}
+ function zu(){UI.wahl=0;UI.art=null;UI.wand=0}
+ function waehle(ty){const p=me();if(!p||!TYP[ty])return;UI.wahl=0;UI.art=ty;UI.t0=tick;UI.halt=null;sfx('select');folge(p)}
+ // Wohin der Geist gehoert: unter den Mauszeiger (sobald die Maus sich bewegt hat), sonst vor den Helden
+ const maus=()=>!TOUCH.on&&UI.mz;
+ function folge(p){if(maus()){UI.wand=0;const q=boden(mouse.x,mouse.y);if(q)return setzGeist(q[0],q[1]);return setzGeist(UI.gx,UI.gy)}const q=vorne(p);UI.wand=q[2];setzGeist(q[0],q[1])}
  // Setzen: gruen -> Wunsch an den Host (oder selbst bauen), rot -> Grund zeigen, Geist bleibt
  function setze(){if(!aktiv())return false;setzGeist(UI.gx,UI.gy);if(UI.g){nein0(UI.g.startsWith('BRAUCHE')||UI.g.startsWith('HOECHSTENS')?UI.g:'HIER NICHT: '+UI.g);return false}
   const ok=wunschBau(UI.gx,UI.gy,UI.art);if(ok||gast())zu();return ok}
@@ -178,13 +186,13 @@ const BAU=(()=>{
  const knopfDa=()=>{const p=me();if(!p||p.gone)return false;if(offen())return true;const b=nahBau(p),z=b&&ausZiel(b);return!!(z&&!z.voll)||meine(mySlot()).length<MAXJE};
  // Leiste mit den drei Arten (unten in der Mitte) und die Knoepfe, solange der Geist aktiv ist
  function wahlen(){const w=86,g=6,x0=W/2-(3*w+2*g)/2-24,y=160;return TK.map((ty,j)=>({ty,r:[x0+j*(w+g),y,w,48]})).concat([{zu:1,r:[x0+3*(w+g),y+8,44,32]}])}
- function knoepfe(){const y=H-42;if(!TOUCH.on||p1()==='b')return[{k:'zu',r:[W/2-40,y,80,26]}];return[{k:'zu',r:[W/2-118,y,84,26]},{k:'setz',r:[W/2+34,y,84,26]}]}
+ // Am Handy SETZEN rechts der Mitte (frei von SPEZIAL/ANGRIFF), ZURUECK links der Mitte (weit rechts vom Steuerkreis). Die Info-Zeile liegt darueber (zeichneGeist)
+ function knoepfe(){const y=H-38;if(!TOUCH.on)return[{k:'zu',r:[W/2-40,y,80,26]}];return[{k:'zu',r:[W/2-96,y,76,26]},{k:'setz',r:[W/2+12,y,90,26]}]}
  const rIn=(q,r)=>q.x>=r[0]&&q.x<r[0]+r[2]&&q.y>=r[1]&&q.y<r[1]+r[3];
  const meinKnopf=q=>aktiv()&&knoepfe().some(k=>rIn(q,k.r))||!!UI.wahl&&pause()&&wahlen().some(w=>rIn(q,w.r));
  // Liegt der Bildpunkt auf einem Pause-Knopf von survival_hud.js (WEITER, BAUEN, HAENDLER)?
  const hudBei=q=>{if(typeof SHUD==='undefined'||!SHUD.knopfDa)return false;const mx=mouse.x,my=mouse.y;mouse.x=q.x;mouse.y=q.y;try{return!!SHUD.knopfDa()}finally{mouse.x=mx;mouse.y=my}};
  const hudKlick=()=>typeof SHUD!=='undefined'&&SHUD.knopfDa&&SHUD.knopfDa();
- function ziehe(sx,sy){const q=boden(sx,sy);if(q)setzGeist(q[0],q[1])}
  function stepUI(){if(!an()||scene!=='arena')return;const p=me();if(!pause()||!p||p.gone){if(UI.wahl||UI.art)zu();return}
   if(typeof HAENDLER!=='undefined'&&HAENDLER.offen())return;
   if(Math.hypot(p.x-UI.px,p.y-UI.py)>.3)UI.dir=Math.atan2((p.y-UI.py)*YS,p.x-UI.px);else if(!UI.px)UI.dir=p.f<0?Math.PI:0;UI.px=p.x;UI.py=p.y;
@@ -195,25 +203,21 @@ const BAU=(()=>{
    if(mouse.click&&!hudKlick()){for(const[n,w]of wahlen().entries())if(inR(...w.r)){j=w.zu?9:n;break}if(j<0&&tick-UI.t0>4)j=9;mouse.click=false}   // Tipp daneben schliesst
    if(j===9)zu();else if(j>=0){if(meine(mySlot()).length>=MAXJE){nein0('HOECHSTENS '+MAXJE+' BAUTEN');zu()}else waehle(TK[j])}return}
   if(!UI.art)return;
-  // Geist bewegen: P1c vor dem Helden, Maus unter dem Zeiger, Finger ueber die Zeiger-Ereignisse unten (ziehe)
-  if(p1()==='c'){const q=vorne(p);setzGeist(q[0],q[1])}else if(!TOUCH.on&&UI.mz){const q=boden(mouse.x,mouse.y);if(q)setzGeist(q[0],q[1]);else setzGeist(UI.gx,UI.gy)}else setzGeist(UI.gx,UI.gy);
-  if(mouse.click&&!hudKlick()){mouse.click=false;const K=knoepfe().find(k=>inR(...k.r));if(K){if(K.k==='zu'){zu();sfx('select')}else setze();return}if(!TOUCH.on&&tick-UI.t0>2)setze()}   // Maus: Klick setzt. Finger: Tipp zieht nur
-  if(UI.los){UI.los=0;if(p1()==='b')setze()}
+  folge(p);   // Geist: vor dem Helden (Finger, Tasten) oder unter dem Mauszeiger
+  if(mouse.click&&!hudKlick()){mouse.click=false;const K=knoepfe().find(k=>inR(...k.r));if(K){if(K.k==='zu'){zu();sfx('select')}else setze();return}if(!TOUCH.on&&tick-UI.t0>2)setze()}   // Maus: Klick setzt. Finger: nur SETZEN setzt
   if(pressed.has('Enter')){pressed.delete('Enter');setze()}}   // Enter setzt (und ist dann nicht WEITER)
  {const s0=stepArena;stepArena=function(){stepUI();s0()}}
- // Finger am Handy: P1a schiebt den Geist um den Weg des Fingers (er bleibt sichtbar), P1b legt ihn knapp ueber den Finger, Loslassen setzt
+ // Finger auf SETZEN/ZURUECK: bis er losgelassen wird, gilt overlayUp (der Held steht, die Kamera dreht beim Verrutschen nicht mit, kamera_nah.js fragt overlayUp),
+ // auch wenn der Bau schon steht und der Geist weg ist
  if(typeof cv!=='undefined'&&cv&&cv.addEventListener){
-  cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!aktiv()||p1()==='c'||scene!=='arena')return;const q=cpos(e);if(meinKnopf(q)||hudBei(q))return;
-   const s=bild(UI.gx,UI.gy,K3D.hAt(UI.gx,UI.gy));UI.zug={id:e.pointerId,x:q.x,y:q.y,sx:s?s.x:q.x,sy:s?s.y:q.y};if(p1()==='b')ziehe(q.x,q.y-HOCH)});
-  cv.addEventListener('pointermove',e=>{const z=UI.zug;if(!z||e.pointerId!==z.id||!aktiv())return;const q=cpos(e);if(p1()==='b')ziehe(q.x,q.y-HOCH);else ziehe(z.sx+q.x-z.x,z.sy+q.y-z.y)});
-  const ende=e=>{const z=UI.zug;if(!z||e.pointerId!==z.id)return;UI.zug=null;if(e.type==='pointerup'&&p1()==='b'&&aktiv())UI.los=1};
-  cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende)}
+  cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&aktiv()&&scene==='arena'&&knoepfe().some(k=>rIn(cpos(e),k.r)))UI.halt=e.pointerId});
+  const ende=e=>{if(e.pointerId===UI.halt)UI.halt=null};cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende)}
  // Knopf BAUEN/AUSBAU in der Pause (survival_hud.js zeichnet ihn neben WEITER), ITEM-Knopf am Handy heisst im Survival BAUEN
  if(typeof SURV!=='undefined')SURV.pause.knoepfe.push({get n(){return knopfText()},da:knopfDa,kann:()=>true,los:bauKnopf});
  {const b0=btnLayout;btnLayout=function(){const L0=b0();if(scene==='arena'&&an())for(const b of L0)if(b.id==='build'){b.l=pause()&&offen()?'ZU':'BAUEN'}return L0};
   const t0=readTouch;readTouch=function(){if(scene==='arena'&&an()&&TOUCH.edge.has('build'))TOUCH.bau=true;return t0()}}
- // Leiste offen oder Geist in P1a/P1b: am Handy gehoert jeder Tipp dem Bauen (kein Steuerkreis, keine Kamera, der Held steht). In P1c laeuft der Held, nur die eigenen Knoepfe nehmen den Tipp
- {const o0=overlayUp;overlayUp=function(){return!!(scene==='arena'&&(UI.wahl&&pause()||aktiv()&&p1()!=='c'))||o0()}}
+ // Leiste offen: am Handy gehoert jeder Tipp der Leiste (kein Steuerkreis, keine Kamera, der Held steht). Mit dem Geist laeuft der Held, nur die eigenen Knoepfe nehmen den Tipp
+ {const o0=overlayUp;overlayUp=function(){return!!(scene==='arena'&&(UI.wahl&&pause()||UI.halt!=null&&pause()))||o0()}}
  // Ein Klick auf einen Pause-Knopf, auf SETZEN/ZURUECK oder (Maus) beim Setzen ist kein Angriff (arena_steuer.js fragt arEvoHit wie bei der Auswahl-Karte)
  {const e0=arEvoHit;arEvoHit=function(q){if(e0(q))return true;try{if(scene==='arena'&&an()&&pause()&&(hudBei(q)||meinKnopf(q)||aktiv()&&!TOUCH.on))return true}catch(e){}return false}}
  // ---------------------------------------------------------- ZEICHNEN (2D ueber dem 3D-Bild)
@@ -236,8 +240,8 @@ const BAU=(()=>{
   if(P.length>20){ctx.strokeStyle=col;ctx.globalAlpha=u*.55;ctx.lineWidth=1.4;ctx.setLineDash([5,4]);ctx.lineDashOffset=-tick*.3;ctx.beginPath();P.forEach((s,i)=>i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y));ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=u}
   const grund=G.ok?'':UI.g.startsWith('BRAUCHE')||UI.g.startsWith('HOECHSTENS')?UI.g:'HIER NICHT: '+UI.g;
   const s=bild(G.x,G.y,G.z+66);if(s&&grund){const w=Math.max(70,grund.length*5+14),y=Math.max(40,s.y);HUDK.platte(s.x-w/2,y-9,w,14,{f:'#3a1414',r:7,rand:'#ff6a5a'});txt(grund,s.x,y-6,6,'#ffd0c8','center',null)}
-  const v=p1(),hint=grund||(!TOUCH.on?(v==='c'?'LAUFEN - KLICK SETZT - B ZURUECK':'KLICK SETZT - B ZURUECK'):v==='a'?'FINGER ZIEHEN SCHIEBT DEN BAU':v==='b'?'TIPPEN ODER ZIEHEN - LOSLASSEN SETZT':'LAUFEN - DANN SETZEN'),
-   c=preis(G.ty),ok=(S().geld[mySlot()]|0)>=c,y=H-88,w=Math.max(196,hint.length*5+100),x0=W/2-w/2;
+  const hint=grund||(!TOUCH.on?(maus()?'KLICK SETZT - B ZURUECK':'LAUFEN - ENTER SETZT - B ZURUECK'):'LAUFEN - DANN SETZEN'),
+   c=preis(G.ty),ok=(S().geld[mySlot()]|0)>=c,y=H-64,w=Math.max(196,hint.length*5+100),x0=W/2-w/2;
   HUDK.platte(x0,y-2,w,20,{f:'rgba(10,16,24,.86)',r:9,rand:col});ikon(G.ty,x0+13,y+9,.7);txt(T.n,x0+25,y+1,6,'#ffffff','left',null);txt(c+'$',x0+25,y+9,6,ok?'#ffd040':'#ff8080','left',null);
   Lp(ctx,{x:x0+88,y:y+2},{x:x0+88,y:y+15},1,'rgba(255,255,255,.18)');txt(hint,x0+88+(w-88)/2,y+5,6,grund?'#ffb0a0':'#ffe9a0','center',null);
   for(const k of knoepfe()){const[x,yy,ww,hh]=k.r;if(k.k==='zu')ST.knopf(x,yy,ww,hh,'ZURUECK',{art:'norm',g:7});else ST.knopf(x,yy,ww,hh,'SETZEN',{art:G.ok?'gruen':'aus',g:8})}
@@ -255,4 +259,4 @@ const BAU=(()=>{
  {const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);const V=Wv;if(!V||!V.arena||!d.sb)return;const alt=new Map((V.bau||[]).map(b=>[b.id,b]));
    V.bau=d.sb.map(a=>{const b=alt.get(a[0])||{bau:1,t:'bau',r:12};return Object.assign(b,{id:a[0],ty:TK[a[1]],lv:a[2],x:a[3],y:a[4],z:K3D.hAt(a[3],a[4]),hp:a[5],maxhp:a[6],o:a[7],slot:a[7],aim:a[8]/20,sh:a[9],bl:a[10],tot:a[11],fl:a[12],down:!!a[11],gone:!!a[11]})});
    for(const a of V.al)if((a.kind==='skel'||a.kind==='knight')&&a.o===-1&&a.maxhp>1&&!a.mon){a.knecht=1;a.trp=1}}}
- return{malen,TYP,TK,STU,SN,TR,MAXJE,BL,TOT,ABST,TORA,platz,sucheFrei,meine,preis,ausZiel,nahBau,bauen,ausbau,ziel,ziele,trifft,schritt,ikon,UI,offen,aktiv,auf,zu,waehle,geist,setzGeist,setze,wahlen,knoepfe,bild,boden,an,pause,lebt,kopf,p1,setzP1}})();
+ return{malen,TYP,TK,STU,SN,TR,MAXJE,BL,TOT,ABST,TORA,platz,sucheFrei,meine,preis,ausZiel,nahBau,bauen,ausbau,ziel,ziele,trifft,schritt,ikon,UI,offen,aktiv,auf,zu,waehle,geist,setzGeist,setze,wahlen,knoepfe,bild,boden,an,pause,lebt,kopf,vorne,VOR,VMIN,VWEG}})();
