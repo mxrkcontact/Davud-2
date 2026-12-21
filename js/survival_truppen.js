@@ -4,10 +4,10 @@
 // Kreis: {x,y,r,v}. Er haengt an der Kaserne (b.kr) und ist fuer alle ihre Truppen dasselbe Objekt; faellt die Kaserne, behalten die Truppen ihn. v zaehlt bei jeder Aenderung hoch.
 // Verhalten: am Platz stehen (bei MITTEL und GROSS ab und zu ein paar Schritte), Monster im Kreis oder bis VOR davor angreifen, danach zurueck. Zahlen sind Startwerte (kein Balance-Test).
 // Wichtig: H3.world stellt waehrend updAllies nur den einen Eintrag in Wv.al. SURV.alle() ist dort leer, darum merkt sich dieses Modul die Listen vor dem Weltschritt (MO, TL).
-// Aufrufen: TRUPPEN.spawn(kaserne, art, slot). slot = Platz 0..MAXK-1 im Kreis, weggelassen = der erste freie. Figuren und Bodenring: truppen3d.js.
+// Aufrufen: TRUPPEN.spawn(kaserne, art, slot). slot = Platz 0..MAXK-1 im Kreis (Kaserne mit Weg MEHR: 0..MEHR-1), weggelassen = der erste freie. Figuren und Bodenring: truppen3d.js.
 // =====================================================================================
 const TRUPPEN=(()=>{
- const YS=1.25,VOR=40,MAXK=6,GR=[25,60,110],GN=['KLEIN','MITTEL','GROSS'];
+ const YS=1.25,VOR=40,MAXK=6,MEHR=8,GR=[25,60,110],GN=['KLEIN','MITTEL','GROSS'];
  // ---------------------------------------------------------- ZAHLEN (Welle 1, Kaserne Stufe 1). reich Nahkampf ueber den Radius des Monsters hinaus, ws Schritte bis zum Treffer, wr danach, cd Pause
  //  weit Schussweite, abst Wunschabstand, sv Pfeiltempo (SCHUETZE). kb Rueckstoss, st Betaeubung (mal 6 Schritte, nicht beim Boss), viele Monster je Stoss, spott Anziehung auf Monster (TANK)
  const ZA={
@@ -49,8 +49,8 @@ const TRUPPEN=(()=>{
  const schmied=s=>{const p=Wv.P[s];return p&&p.it?p.it.schmied|0:0};
  const vonKas=id=>Wv.al.filter(a=>lebtT(a)&&a.kas===id);
  function spawn(b,art='ritter',slot){const V=Wv,K=ZA[art];if(!K||!b||b.tot||gast())return null;const L=vonKas(b.id);
-  if(slot==null){slot=0;while(L.some(a=>a.sl===slot))slot++}if(slot<0||slot>=MAXK||L.some(a=>a.sl===slot))return null;
-  const C=kreisVon(b),lv=(b.lv||1)-1,f=1+(Math.max(1,S().welle)-1)*.08,dx=C.x-b.x,dy=(C.y-b.y)*YS,l=Math.hypot(dx,dy)||1,s=(slot%3-1)*13,q=naechsteStelle(b.x+dx/l*18-dy/l*s,b.y+(dy/l*18+dx/l*s)/YS,50);if(!q)return null;
+  if(slot==null){slot=0;while(L.some(a=>a.sl===slot))slot++}const mx=b.w2==='mehr'?MEHR:MAXK;if(slot<0||slot>=mx||L.some(a=>a.sl===slot))return null;
+  const C=kreisVon(b);if(mx>(C.n||MAXK)){C.n=mx;C.v++}const lv=(b.lv||1)-1,f=1+(Math.max(1,S().welle)-1)*.08,dx=C.x-b.x,dy=(C.y-b.y)*YS,l=Math.hypot(dx,dy)||1,s=(slot%3-1)*13,q=naechsteStelle(b.x+dx/l*18-dy/l*s,b.y+(dy/l*18+dx/l*s)/YS,50);if(!q)return null;
   const hp=Math.round(K.hp*BAU.STU.hp[lv]*f),a={id:++V.mid,kind:K.fig,art,o:-1,bes:b.o,kas:b.id,sl:slot,kr:C,trp:1,knecht:1,t:'knecht',team:0,x:q[0],y:q[1],z:K3D.hAt(q[0],q[1]),r:K.r,f:dx>0?1:-1,aim:Math.atan2(dy,dx),rush:1,vx:0,vy:0,
    act:'rise',at:0,cd:20,hp,maxhp:hp,dm:K.dm*BAU.STU.dm[lv]*f*(1+.5*schmied(b.o)),sp:K.sp,life:1e9,flash:0,hc:0};V.al.push(a);return a}
  function stirb(a){a.act='die';a.at=0;a.down=true;a.hp=0;a.rush=0;ev({k:'puff',x:r1(a.x),y:r1(a.y-10),c:'#d8d0c0',n:10})}
@@ -80,7 +80,7 @@ const TRUPPEN=(()=>{
  function waehle(a,C,K){const L=[];for(const m of MO){if(!lebtM(m)||!gilt(a,m,C,K))continue;const d=ab(a,m),h=!eben(a,m);if(h&&!K.weit&&ab(C,m)>C.r)continue;let w=d+(h&&!K.weit?60:0);for(const b of TL)if(b!==a&&b.zl===m)w+=12;if(K.spott&&m.ziel&&m.ziel!==a)w-=20;L.push([w,m])}
   L.sort((p,q)=>p[0]-q[0]);if(K.weit){for(const[,m]of L.slice(0,5))if(ab(a,m)<=K.weit&&sicht(a,m))return m;for(const[,m]of L)if(ab(C,m)<=C.r+VOR)return m;return null}return L.length?L[0][1]:null}
  // Heimplatz im Kreis. Bei MITTEL und GROSS geht die Truppe ab und zu ein paar Schritte (nur wenn nichts los ist)
- function heim(a,C,K){if(a.pv!==C.v){a.pv=C.v;const L=C.pl&&C.pl.v===C.v?C.pl.L:(C.pl={v:C.v,L:plaetze(C.x,C.y,C.r)}).L;[a.hx,a.hy]=L[a.sl]||[C.x,C.y];a.px=a.hx;a.py=a.hy;a.pt=240+a.id%5*60;a.ruht=0;a.fest=0}
+ function heim(a,C,K){if(a.pv!==C.v){a.pv=C.v;const L=C.pl&&C.pl.v===C.v?C.pl.L:(C.pl={v:C.v,L:plaetze(C.x,C.y,C.r,C.n)}).L;[a.hx,a.hy]=L[a.sl]||[C.x,C.y];a.px=a.hx;a.py=a.hy;a.pt=240+a.id%5*60;a.ruht=0;a.fest=0}
   if(C.r>=GR[1]&&a.ruht&&--a.pt<=0){a.pt=260+(a.id*37+Wv.frame)%240;const w=Math.random()*6.2832,d=C.r*.24*Math.random(),x=a.hx+Math.cos(w)*d,y=a.hy+Math.sin(w)*d/YS;if(ab(C,{x,y})<C.r*.92&&boden(x,y)&&H3.walk(a.x,a.y,a.z,x,y,10)){a.px=x;a.py=y;a.ruht=0;a.bum=1}}
   const p={x:a.px,y:a.py},d=ab(a,p);
   if(a.ruht?d<13:d<3){if(!a.ruht){a.ruht=1;a.bum=0}steh(a);if(C.bl===undefined||C.bv!==C.v){C.bv=C.v;let t=null,td=1e9;for(let i=0;i<SURV.torZahl();i++){const q=SURV.tor(i),e=ab(C,q);if(e<td){td=e;t=q}}C.bl=t?Math.atan2((t.y-C.y)*YS,t.x-C.x):0}a.aim=C.bl;a.f=Math.cos(a.aim)>=0?1:-1;return}   // Blick zum naechsten Tor
@@ -198,4 +198,4 @@ const TRUPPEN=(()=>{
  // Rundenstart: Bedienung leer. Lebensbalken der Truppen: eigene gruen, die der Mitspieler blau (Monster sind lila)
  let hud=0;
  {const s0=startArena;startArena=function(cfg){const r=s0(cfg);zu();UI.halt=UI.tap=UI.wu=null;UI.tipp=0;MO=[];TL=[];if(Wv)Wv.tkr=[];if(!hud&&typeof HUDK!=='undefined'){hud=1;const b0=HUDK.balken;HUDK.balken=function(x,y,w,h,p,c,me){return b0(x,y,w,h,p,p&&p.trp?(p.bes===mySlot()?'#5fe070':'#4fa8ff'):c,me)}}return r}}
- return{W:ZA,GR,GN,MAXK,VOR,ART,spawn,schritt,kreis,setzKreis,wunsch,wahl,zu,ziel,trifft,alle,gruppen,plaetze,naechsteStelle,vonKas,UI,offen,bildKreis,fahne,knoepfe,unter,runter,weiter,hoch,druck,stepUI,malen}})();
+ return{W:ZA,GR,GN,MAXK,MEHR,VOR,ART,spawn,schritt,kreis,setzKreis,wunsch,wahl,zu,ziel,trifft,alle,gruppen,plaetze,naechsteStelle,vonKas,UI,offen,bildKreis,fahne,knoepfe,unter,runter,weiter,hoch,druck,stepUI,malen}})();
