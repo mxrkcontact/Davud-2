@@ -301,7 +301,8 @@ const A3D=(()=>{
   aL=0;if(m>=GUT){aG=0;return}aG++;aR=0;
   if(aS>0&&!aU&&aG>=8){aG=0;aS--;aZ=1;aC=2}
   else if(!q&&!aS&&A.ms<5&&aG>=12&&(+store.get('k3db')||0)<2)store.set('k3da','1')}
- A.stufe=()=>aS;A.dichte=()=>R?R.getPixelRatio():0;A.q=()=>rq;
+ A.stufe=()=>aS;A.deckel=()=>aS>=1||rq===0?10:99;   // SURVIVAL: ab Automatik-Stufe 1 oder auf NIEDRIG hoechstens 10 Monster zugleich (survival_hud.js reicht es an SURV.deckel)
+ A.dichte=()=>R?R.getPixelRatio():0;A.q=()=>rq;
  // GLANZ (glanz*.js) braucht Renderer, Szene und Licht des Kampfs
  A.teile=()=>({T,R,gl,scene:scene3,cam:cam3,sun,hemi,wgrp,BOT,DIST,YS,LV,KS});
  // Schaerfe (232): am Handy 1,75 statt 2 bei voller Kantenglaettung, rund 23 % weniger Bildpunkte, kaum sichtbar (2 ohne Glaettung zeigte Treppenkanten)

@@ -23,6 +23,7 @@ const MESS=(()=>{const KEY='davud_mess',q=new URLSearchParams(location.search).g
   if(scene==='arena'&&typeof A3D!=='undefined'&&A3D.on&&A3D.info){const I=A3D.info();if(I){L.push(I.calls+' AUFRUFE '+Math.round(I.tris/1000)+'K DREIECKE');
    const st=A3D.stufe?A3D.stufe():0,pr=A3D.dichte?A3D.dichte():0;const P=I.prof||[];L.push('SCHRITT '+f1(sS)+' BOTS '+f1(sB)+' MALEN '+f1(Math.max(0,rS-sS)));
    L.push('3D FIG '+f1(P[4]||0)+' TAFELN '+f1(Math.max(0,(P[1]||0)-(P[4]||0)))+' RENDER '+f1(P[2]||0)+' HUD '+f1(P[3]||0));
+   if(typeof Wv!=='undefined'&&Wv&&Wv.srv&&typeof SURV!=='undefined'&&SURV.alle){const d=SURV.deckel?SURV.deckel():99,m=typeof SURV.MAX==='function'?SURV.MAX():20;L.push('MONSTER '+SURV.alle().length+' MAX '+m+(d<m?' DECKEL '+d:''))}   // nur SURVIVAL
    L.push((I.q?'HOCH':'NIEDRIG')+(typeof K3D!=='undefined'&&K3D.auto()?' AUTO '+st:' FEST')+(pr?' X'+pr.toFixed(2):'')+' 3D '+f1(I.ms))}}
   return L}
  // klein und halb durchsichtig: im Kampf oben links in der Ecke (rechts steht die Abschussliste, der Zoom-Knopf liegt weiter innen), sonst oben in der Mitte unter dem Namen
