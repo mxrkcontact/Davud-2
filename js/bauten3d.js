@@ -113,12 +113,18 @@ const BAU3D=(()=>{
   // Laterne: Messing, leuchtendes Glas und ein flackernder Schein, haengt neben der Hand des Haendlers
   const L=K.mkB(),go=C('#c8902c');kast(L,-1.6,1.6,0,.6,-1.6,1.6,go);kast(L,-1.3,1.3,.6,3.8,-1.3,1.3,C('#fff0a0'));saeule(L,0,0,3.8,5.4,1.8,.4,4,go);kast(L,-.2,.2,5.4,8,-.2,.2,go);
   const lg=new K.T.Group(),la=new K.T.Mesh(K.mesh(L,X.lm).geometry,X.lm),gl=new K.T.Mesh(X.gg,X.gm);gl.renderOrder=5;gl.position.y=2.2;lg.add(la);lg.add(gl);
-  S.visible=lg.visible=false;X.g.add(S);X.g.add(lg);return{g:S,lg,gl}}
- function haendler(X){const h=typeof HAENDLER!=='undefined'&&HAENDLER.da?HAENDLER.da():null;if(!h){if(X.st)X.st.g.visible=X.st.lg.visible=false;return}if(!X.st)X.st=stand(X);
+  // Umhang fuer den Knochenritter (Rueckseite = lokal -x), mit Kapuzenrand und Saum in Gold
+  const U=K.mkB(),um=C('#6a2a8a'),go2=C('#d8a030');tuch(U,[-3,30,-6],[-3,30,6],[-6,3,10],[-6,3,-10],um);tuch(U,[-3,30,-6.5],[-3,33,0],[-3,30,6.5],[-3,30,6.5],K.mul(um,.8));kast(U,-6.6,-5.4,2.5,4,-10,10,go2);
+  const ug=new K.T.Group();ug.add(netz(X,{g:K.mesh(U,X.mat).geometry,kg:null},false));
+  S.visible=lg.visible=ug.visible=false;X.g.add(S);X.g.add(lg);X.g.add(ug);return{g:S,lg,gl,ug}}
+ function haendler(X){const h=typeof HAENDLER!=='undefined'&&HAENDLER.da?HAENDLER.da():null;if(!h){if(X.st)X.st.g.visible=X.st.lg.visible=X.st.ug.visible=false;return}if(!X.st)X.st=stand(X);
   const S=X.st,YS=K3D.YS,M=K3D.M,dx=M.w/2-h.x,dy=M.h/2-h.y,l=Math.hypot(dx,dy)||1,sx=h.x-dx/l*18,sy=h.y-dy/l*14;
   // Stand hinter dem Haendler (von der Mitte aus gesehen), Ware zur Mitte
   S.g.visible=S.lg.visible=true;S.g.position.set(sx,K3D.hAt(sx,sy),sy*YS);S.g.rotation.y=Math.atan2(dx,dy*YS);
-  const f=h.f||1,lx=h.x+f*9;S.lg.position.set(lx,K3D.hAt(h.x,h.y)+17+Math.sin(tick*.07)*.8,h.y*YS+3);S.lg.rotation.z=Math.sin(tick*.05)*.12;
+  // die Figur selbst (Gast: Knochenritter mit o -1 und maxhp 1)
+  const a=(Wv.al||[]).find(q=>q.hd||q.kind==='knight'&&q.o===-1&&q.maxhp===1),fx=a?a.x:h.x,fy=a?a.y:h.y,f=a&&a.f?a.f:h.f||1;
+  S.ug.visible=!!a;if(a){S.ug.position.set(fx,K3D.hAt(fx,fy),fy*YS);S.ug.rotation.y=f>0?0:Math.PI;S.ug.rotation.z=Math.sin(tick*.06)*.03}
+  const lx=fx+f*9;S.lg.position.set(lx,K3D.hAt(fx,fy)+17+Math.sin(tick*.07)*.8,fy*YS+3);S.lg.rotation.z=Math.sin(tick*.05)*.12;
   const k=1+.12*Math.sin(tick*.21)+.05*Math.sin(tick*.53);S.gl.scale.set(k,k,k)}
  // ---------------------------------------------------------- NETZE UND LEBEN
  let alt=null;   // Formen des letzten Aufbaus: Geometrien freigeben, auch wenn gerade kein Bau sie zeigt
