@@ -2,13 +2,12 @@
 // =====================================================================================
 // GERUEST ruft BOSSE.auftritt(m) beim Anlegen und je Schritt BOSSE.step(m,V) (MON.step leitet Bosse ebenfalls hierher, ein Schritt je Bild).
 // Sichtbar fuer Gaeste: m.act, m.at, m.ma (wut, a1, a2), m.wut, m.hp/m.maxhp (Bruch), Bodenzeichen als a_-Geschosse (a_mwarn, a_mtinte, gezeichnet in survival_monster.js).
-// Angriffe (Varianten M7 und M8 in monster3d_a.js, Schalter davud_monster):
-//  a1 TENTAKELSCHLAG: M7a ein grosser Kreis am Ziel, M7b drei Kreise in einer Reihe zum Ziel. Vorwarnung am Boden, dann Schlag mit Rueckstoss und kurzer Betaeubung
-//  a2 TINTE: M8a eine grosse Wolke am Ziel, M8b drei kleine Wolken im Faecher. Bleibt 5 s sichtbar und bremst Helden darin (p.langs)
+// Angriffe (gewaehlt am 21.12.2026: M7b und M8a):
+//  a1 TENTAKELSCHLAG: drei kleine Kreise nacheinander in einer Reihe zum Ziel. Vorwarnung am Boden, dann Schlag mit Rueckstoss und kurzer Betaeubung
+//  a2 TINTE: eine grosse Wolke am Ziel. Bleibt 5 s sichtbar und bremst Helden darin (p.langs)
 //  Wut (ab halbem Leben, wie boss_phasen.js): kurzes Bruellen, danach schneller, kuerzere Pausen und ein dritter Angriff a3 WIRBEL (Kreis um den Kraken)
 const BOSSE=(()=>{
  const YS=1.25,an=()=>typeof SURV!=='undefined'&&!!SURV&&typeof MON!=='undefined';
- const v=k=>typeof MON3!=='undefined'&&MON3?MON3.VAR[k]:'a';
  const AUF=60,WUT=50;   // Schritte fuer Auftritt und Bruellen
  // Sichtbar kaputt: 0 heil, 1 ab zwei Dritteln (Risse, ein Arm kuerzer), 2 ab einem Drittel (mehr Risse, Narbe am Auge, zweiter Arm kuerzer). Nur Bild
  const bruch=m=>{const f=m.maxhp>0?m.hp/m.maxhp:1;return f>.66?0:f>.33?1:2};
@@ -20,8 +19,8 @@ const BOSSE=(()=>{
  const ws=(m,f)=>Math.round(f*(m.wut?.75:1));
  function angriff(m,t,K,d){const n=m.wut?3:2,ok=c=>c==='a2'||c==='a1'&&d<m.r+70||c==='a3'&&d<m.r+60;let a='a2';   // Schlag nur in Armreichweite, Tinte auch von weit
   for(let i=0;i<n;i++){const c=['a1','a2','a3'][(m.zug+i)%n];if(ok(c)){a=c;m.zug+=i;break}}m.zug++;m.ma=a;m.act='attack';m.at=0;m.rush=1;MON.blick(m,t.x,t.y);const o=t.slot;
-  if(a==='a1'){const L=ws(m,40);m.ws=L;const P=v('m7')==='b'?[.45,.72,1].map(f=>[m.x+(t.x-m.x)*f,m.y+(t.y-m.y)*f]):[[t.x,t.y]];m.ziele=P.map((q,i)=>({x:q[0],y:q[1],r:v('m7')==='b'?24:36,la:L+i*6}));for(const z of m.ziele)zeichen('a_mwarn',z.x,z.y,z.r,o,z.la);SURV.ev({k:'sfx',s:'roar'})}
-  if(a==='a2'){const L=ws(m,26);m.ws=L;const dx=t.x-m.x,dy=(t.y-m.y)*YS,d=Math.hypot(dx,dy)||1,w=Math.atan2(dy,dx);m.ziele=(v('m8')==='b'?[-.32,0,.32]:[0]).map(da=>({x:m.x+Math.cos(w+da)*d,y:m.y+Math.sin(w+da)*d/YS,r:v('m8')==='b'?26:40}));for(const z of m.ziele)zeichen('a_mwarn',z.x,z.y,z.r*.6,o,L)}
+  if(a==='a1'){const L=ws(m,40);m.ws=L;const P=[.45,.72,1].map(f=>[m.x+(t.x-m.x)*f,m.y+(t.y-m.y)*f]);m.ziele=P.map((q,i)=>({x:q[0],y:q[1],r:24,la:L+i*6}));for(const z of m.ziele)zeichen('a_mwarn',z.x,z.y,z.r,o,z.la);SURV.ev({k:'sfx',s:'roar'})}
+  if(a==='a2'){const L=ws(m,26);m.ws=L;m.ziele=[{x:t.x,y:t.y,r:40}];for(const z of m.ziele)zeichen('a_mwarn',z.x,z.y,z.r*.6,o,L)}
   if(a==='a3'){const L=ws(m,36);m.ws=L;m.ziele=[{x:m.x,y:m.y,r:m.r+44,la:L}];zeichen('a_mwarn',m.x,m.y,m.r+44,o,L);SURV.ev({k:'sfx',s:'storm'})}}
  function wirkt(m,K){const a=m.ma,dm=m.dm*(m.el?MON.ELD:1);
   if(a==='a1'){for(const z of m.ziele){if(m.at!==z.la)continue;treff(m,z.x,z.y,z.r,dm,{push:6,stun:30});SURV.ev({k:'ring',x:z.x,y:z.y,r:z.r,c:'#ff6080'});SURV.ev({k:'dust',x:z.x,y:z.y,d:1});SURV.ev({k:'dust',x:z.x,y:z.y,d:-1});SURV.ev({k:'shake',v:5});SURV.ev({k:'sfx',s:'heavy'})}}
