@@ -47,7 +47,8 @@ const SHUD=(()=>{
   const k=1+(1-ease(clamp(d/14,0,1)))*1.4;ctx.translate(W/2+z,y);ctx.scale(k,k);txt('WELLE '+A.w+' - BOSS',0,-22,7,'#ffb0a0','center',HUDK.DUN);ST.gross(n,0,-11,24,'#ffe0d8');
   const wb=n.length*12+20;zeichen(art,-wb-8,1,1.6);zeichen(art,wb+8,1,1.6);ctx.restore()}
  // ---------------------------------------------------------- Leiste links oben (S5b), Balken zeigt, wie viel der Welle geschafft ist
- function tafel(V,s){const x=-OX+6+Math.min(6,OX*.2),y=19,w=128,ph=s.phase,pz=ph==='pause';
+ const LX=()=>-OX+6+Math.min(6,OX*.2);
+ function tafel(V,s){const x=LX(),y=19,w=128,ph=s.phase,pz=ph==='pause';
   HUDK.platte(x,y,w,26,{f:ph==='boss'?'#5a1424':'#132a3c',r:8,rand:ph==='boss'?'#ff6a5a':null});
   ST.gross(pz?'PAUSE':'WELLE '+s.welle,x+8,y+3,10,pz?'#a8ffc0':'#ffffff','left');
   if(pz)txt('NAECHSTE: WELLE '+(s.welle+1)+' IN '+Math.ceil(s.pt/60),x+8,y+16,5,'#c8e4f0','left',null);
@@ -59,20 +60,24 @@ const SHUD=(()=>{
   const by=y+9;ctx.fillStyle=HUDK.DUN;HUDK.pfad(x-1,by-1,w+2,10,4);ctx.fill();ctx.fillStyle='#2a0c10';HUDK.pfad(x,by,w,8,3);ctx.fill();ctx.fillStyle=fr<.5?'#ff3030':ROT;HUDK.pfad(x,by,Math.max(4,w*fr),8,3);ctx.fill();ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(x+2,by+1,Math.max(0,w*fr-4),1.5)}
  // ---------------------------------------------------------- PAUSE: WEITER und weitere Knoepfe (SURV.pause.knoepfe: {n, kann(), los(), c})
  const KW=()=>[W/2-50,21,100,20];   // oben in der Mitte (die Leiste steht links)
- const knoepfe=()=>{const L=SURV.pause.knoepfe.filter(k=>!k.da||k.da()),[x,y,w,h]=KW();return L.map((k,i)=>({k,r:[x-(i+1)*(w*.8+6),y,w*.8,h]}))};
+ // BAUEN, HAENDLER usw. stehen in einer Reihe direkt unter der Leiste links oben, so breit wie sie (links daneben liegt der Zoom-Knopf, rechts WEITER)
+ const knoepfe=()=>{const L=SURV.pause.knoepfe.filter(k=>!k.da||k.da()),n=L.length,g=4,bw=(128-(n-1)*g)/Math.max(1,n),x=LX();return L.map((k,i)=>({k,r:[x+i*(bw+g),66,bw,18]}))};
  function pause(V,s){if(s.phase!=='pause'||V.phase!=='fight')return;const me=V.P[mySlot()];if(!me)return;const[x,y,w,h]=KW(),P=V.P.filter(p=>p&&!p.gone),n=P.filter(p=>p.rd).length;
   ST.knopf(x,y,w,h,me.rd?(P.length>1?'BEREIT '+n+'/'+P.length:'BEREIT'):TOUCH.on?'WEITER':'WEITER [ENTER]',{art:me.rd?'aus':'gruen',g:7});
-  for(const{k,r}of knoepfe())ST.knopf(...r,k.n,{art:k.kann&&!k.kann()?'aus':'norm',g:7})}
+  for(const{k,r}of knoepfe())ST.knopf(...r,k.n,{art:k.kann&&!k.kann()?'aus':'norm',g:6})}
  function klick(){const V=Wv,s=S();if(!s||V.phase!=='fight'||s.phase!=='pause'||s.welle<0)return;const me=V.P[mySlot()];if(!me||me.gone)return;
   if(clickR(...ANZ.obR(...KW()))||anyP(['Enter'])){mouse.click=false;SWEL.weiter();return}for(const{k,r}of knoepfe())if(clickR(...ANZ.obR(...r))){mouse.click=false;if(!k.kann||k.kann())k.los()}}   // obR: die Knoepfe werden in ANZ.oben gemalt (kleiner, weiter oben), der Klick kommt in Bildmassen (Hauptchat 21.12.)
  {const s0=stepArena;stepArena=function(){s0();if(scene==='arena'&&S())klick()}}
  // ---------------------------------------------------------- EINHAENGEN (HUDK und drawKO kommen nach dieser Datei, also erst beim Rundenstart)
  let ok=false;
  function haken(){if(ok||typeof HUDK==='undefined')return;ok=true;
+  // Am Handy nimmt ein Tipp links unterhalb von y 50 sonst den Steuerkreis (system.js): Tipps auf die Pause-Knoepfe gehoeren wie der Zoom-Knopf nicht der Steuerung
+  if(typeof arEvoHit==='function'){const e0=arEvoHit;arEvoHit=function(q){return e0(q)||!!q&&triff(q.x,q.y)}}
   const t0=HUDK.tafel;HUDK.tafel=function(V,me){const s=S();if(!s)return t0(V,me);if(s.phase==='aus'||V.phase==='intro')return;   // Ergebnis steht oder Startkarte laeuft: keine Tafel darueber
   ansagen();tafel(V,s);if(s.phase==='boss'||boss())bossBalken(s);pause(V,s);ansage()};
   const k0=drawKO;drawKO=function(V,me){if(!S())return k0(V,me);const t=me.at|0;
    HUDKO.ko({titel:'K.O.',name:'WARTE AUF DAS WELLENENDE',nf:'#ffb0b8',q:null,unten:'DEIN TEAM KAEMPFT WEITER',t:Math.max(1,t),bild:(x,y,w,h)=>schaedel(x+w/2,y+h*.5,w/12,'#e8d8d0')})}}
  // Liegt die Maus (mouse.x, mouse.y) auf WEITER oder einem Pause-Knopf? (Hauptchat 21.12.: BAU und HAENDLER fragen das, bevor sie einen Klick auf der Karte nehmen, sonst schnappen die Bauplatz-Ringe hinter den Knoepfen den Klick weg)
- const knopfDa=()=>{const s=S();if(!s||s.phase!=='pause'||!Wv||Wv.phase!=='fight')return false;if(inR(...ANZ.obR(...KW())))return true;for(const{r}of knoepfe())if(inR(...ANZ.obR(...r)))return true;return false};
+ const triff=(x,y)=>{const s=S();if(!s||s.phase!=='pause'||!Wv||Wv.phase!=='fight')return false;const in_=r=>{const[a,b,w,h]=ANZ.obR(...r);return x>=a&&x<=a+w&&y>=b&&y<=b+h};if(in_(KW()))return true;for(const{r}of knoepfe())if(in_(r))return true;return false};
+ const knopfDa=()=>triff(mouse.x,mouse.y);
  return{haken,muenze,schaedel,KW,zeichen,reihe,knopfDa}})();
