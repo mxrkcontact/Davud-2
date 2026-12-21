@@ -3,7 +3,7 @@
 // Je Bau ein Koerper (fest) und ein Kopf (dreht sich zum Ziel: Armbrust, Moerserrohr), beide mit Kontur im Comic-Stil der Karte (LOOK.stoff, LOOK.kontur). Keine Knochen.
 // Formen werden je Art, Stufe und Besitzerfarbe einmal gebaut und von allen Bauten geteilt. Budget: Turm hoechstens 600 Dreiecke, Kaserne 900.
 // Look (Wahl des Nutzers B4): Turm und Moerser aus Stein und Bronze mit blauen Daechern (B4a), die Kaserne ist die Holz-Zeltkaserne mit Palisade (B4b).
-// Geist: dieselbe Form halb durchsichtig in Gruen (Platz geht) oder Rot, dazu ein Ring am Boden. Nur beim eigenen Spieler.
+// Geist: dieselbe Form halb durchsichtig in Gruen (Platz geht) oder Rot, dazu ein Ring am Boden und ein schwacher Durchblick (scheint durch Held und Mauern). Nur beim eigenen Spieler.
 // Stufen: 2 groesser mit Fahne in der Spielerfarbe, 3 noch groesser mit Dach und goldener Spitze.
 // =====================================================================================
 const BAU3D=(()=>{
@@ -79,10 +79,11 @@ const BAU3D=(()=>{
   const g=new K.T.BufferGeometry();g.setAttribute('position',new K.T.Float32BufferAttribute(B.p,3));g.setAttribute('color',new K.T.Float32BufferAttribute(B.c,4));return g}
  function geist(X){const G=typeof BAU.geist==='function'?BAU.geist():null;if(!G){if(X.gh)X.gh.g.visible=false;return}const k=G.ty+G.o;
   if(!X.gh||X.gh.k!==k){if(X.gh)X.g.remove(X.gh.g);const F=form(X,G.ty,1,G.o),T=K.T,g=new T.Group(),k2=new T.Group();g.add(k2);const m=new T.Mesh(F.b.g,X.ghM);m.renderOrder=4;k2.add(m);let kopf=null;
-   if(F.h){kopf=new T.Mesh(F.h.g,X.ghM);kopf.renderOrder=4;kopf.position.y=F.hy;k2.add(kopf)}const r=new T.Mesh(X.rg,X.ghR);r.renderOrder=3;r.scale.set(1.25,1,1.25);g.add(r);X.g.add(g);X.gh={k,g,k2,kopf,r}}
+   const mx=new T.Mesh(F.b.g,X.ghX);mx.renderOrder=6;k2.add(mx);   // Durchblick: was Held oder Mauer verdecken, scheint schwach durch
+   if(F.h){kopf=new T.Mesh(F.h.g,X.ghM);kopf.renderOrder=4;kopf.position.y=F.hy;k2.add(kopf);const kx=new T.Mesh(F.h.g,X.ghX);kx.renderOrder=6;kopf.add(kx)}const r=new T.Mesh(X.rg,X.ghR);r.renderOrder=3;r.scale.set(1.25,1,1.25);g.add(r);X.g.add(g);X.gh={k,g,k2,kopf,r}}
   const S=X.gh,M=K3D.M,aim=Math.atan2(M.h/2-G.y,M.w/2-G.x),h=K3D.hAt(G.x,G.y);S.g.visible=true;S.g.position.set(G.x,h+.4,G.y*K3D.YS);
   S.k2.rotation.y=S.kopf?0:Math.atan2(Math.cos(aim),Math.sin(aim));if(S.kopf)S.kopf.rotation.y=-aim;S.r.rotation.y=tick*.02;
-  const c=G.ok?'#5aff8a':'#ff4a3a',a=.4+.1*Math.sin(tick*.15);X.ghM.color.set(c);X.ghM.opacity=a;X.ghR.color.set(c);X.ghR.opacity=.9}
+  const c=G.ok?'#5aff8a':'#ff4a3a',a=.4+.1*Math.sin(tick*.15);X.ghM.color.set(c);X.ghM.opacity=a;X.ghX.color.set(c);X.ghR.color.set(c);X.ghR.opacity=.9}
  // ---------------------------------------------------------- HAENDLER-STAND in der Nische: Tisch mit Ware, Kisten, Laterne (die Figur selbst ist ein Knochenritter aus Wv.al)
  function stand(X){const B=K.mkB(),ho=C('#8a5a32'),hd=C('#5a3a1e'),tu=C('#7a2a8a');kast(B,-9,9,7,9,-5,5,ho,hd);for(const x of[-8,8])for(const z of[-4,4])kast(B,x-.8,x+.8,0,7,z-.8,z+.8,hd);
   tuch(B,[-9.2,9,5.2],[9.2,9,5.2],[9.2,4,5.6],[-9.2,4,5.6],tu);for(const[x,c]of[[-6,'#ff4060'],[-2,'#9fd8ff'],[2,'#ffd040'],[6,'#7dff9a']])saeule(B,x,0,9,12,1.8,1.2,6,C(c),K.mul(C(c),.6));
@@ -108,10 +109,10 @@ const BAU3D=(()=>{
  let alt=null;   // Formen des letzten Aufbaus: Geometrien freigeben, auch wenn gerade kein Bau sie zeigt
  function frei(X){if(!X)return;for(const F of X.F.values())for(const G of[F.b,F.h])if(G){G.g.dispose();if(G.kg)G.kg.dispose()}X.F.clear()}
  function netze(Kx,V,r){frei(alt);alt=null;if(!(K3D.M&&(K3D.M.srv||K3D.M.haendler))&&!(typeof Wv!=='undefined'&&Wv.srv))return;K=Kx;const T=K.T,X=r.bau={g:new T.Group(),F:new Map(),inst:new Map(),gh:null,st:null};r.g.add(X.g);
-  X.mat=K.LOOK.stoff({satt:1.25});X.rg=ringNetz(X);X.ghR=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.9});X.ghM=new T.MeshBasicMaterial({color:new T.Color('#5aff8a'),transparent:true,opacity:.45,depthWrite:false});
+  X.mat=K.LOOK.stoff({satt:1.25});X.rg=ringNetz(X);X.ghR=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.9});X.ghM=new T.MeshBasicMaterial({color:new T.Color('#5aff8a'),transparent:true,opacity:.45,depthWrite:false});X.ghX=new T.MeshBasicMaterial({color:new T.Color('#5aff8a'),transparent:true,opacity:.3,depthWrite:false,depthTest:false});
   X.lm=new T.MeshBasicMaterial({vertexColors:true});X.gm=new T.MeshBasicMaterial({color:new T.Color('#ffb040'),transparent:true,opacity:.45,depthWrite:false,blending:T.AdditiveBlending});
   {const B=K.mkB();saeule(B,0,0,-4,4,4,4,8,[1,1,1]);saeule(B,0,0,4,7,4,0,8,[1,1,1]);saeule(B,0,0,-7,-4,0,4,8,[1,1,1]);X.gg=K.mesh(B,X.gm).geometry}
-  r.mats.push(X.mat,X.ghR,X.ghM,X.lm,X.gm);alt=X}
+  r.mats.push(X.mat,X.ghR,X.ghM,X.ghX,X.lm,X.gm);alt=X}
  function lebe(r,V){const X=r.bau;if(!X||!an())return;K=r.bau.K||K;const L=V.bau||[],da=new Set();
   for(const b of L){if(!BAU3D_OK(b))continue;let o=X.inst.get(b.id);const k=b.ty+b.lv+b.o;if(o&&o.key!==k){weg(X,o);o=null}if(!o){o=neu(X,b);X.inst.set(b.id,o)}da.add(b.id);stelle(o,b)}
   for(const[id,o]of X.inst)if(!da.has(id)){weg(X,o);X.inst.delete(id)}
