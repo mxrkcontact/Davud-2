@@ -307,7 +307,7 @@ function stepSelect(){
 // Online schaltet der Host zwischen den drei Spielen um, erst nach seiner Heldenwahl
 // Online wechselt der Host reihum: 3 GEGEN 3, SURVIVAL (bis 4 Spieler, nur 3D), WELLEN, DUELL. Mit 4 Spielern geht es vom Survival zurueck zum 3 gegen 3
 function spielWeiter(){const n=Object.keys(NET.conns).length+1;
- if(sel.gm==='arena'&&!sel.srv&&n<=4&&k3an()&&K3D.webgl()){sel.srv=true;sel.v3=true;sel.world=0}else if(sel.srv&&n>3)sel.srv=false;else{sel.srv=false;sel.gm={waves:'duel',duel:'arena',arena:'waves'}[sel.gm];rueckeAuf()}
+ if(sel.gm==='arena'&&!sel.srv&&n<=4&&K3D.webgl()){sel.srv=true;sel.v3=true;sel.world=0}else if(sel.srv&&n>3)sel.srv=false;else{sel.srv=false;sel.gm={waves:'duel',duel:'arena',arena:'waves'}[sel.gm];rueckeAuf()}
  sfx('tick');broadcastLobby()}
 const evoArr=side=>[0,1,2,3].map(t=>t<sel.es[side]?sel.eb[side][t]:-1);
 const EVB={x:RX,sy:191,lab:['BASIS','LV5','LV10','LV17','LV23'],

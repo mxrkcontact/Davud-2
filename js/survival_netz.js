@@ -17,7 +17,10 @@ const SNETZ=(()=>{
  {const o0=onGuestData;onGuestData=function(d){o0(d);if(d&&d.t==='lobby'&&sel)sel.srv=!!d.srv}}
  // ---------------------------------------------------------- WARTETAFEL: Survival gibt es nur in 3D. Solange die Karte baut, steht diese Tafel ueber dem Bild
  // Der Aufbau schaltet beim Gast sonst nach 5 Sekunden nur noch um, wenn der eigene Held besiegt ist; hier wird gleich umgeschaltet
- {const d0=drawArena;drawArena=function(){const V=Wv;if(!V||!V.srv||!V.v3||typeof A3D==='undefined'||A3D.on||A3D.state()===-1)return d0();
+ {const d0=drawArena;drawArena=function(){const V=Wv;if(!V||!V.srv||typeof A3D==='undefined'||A3D.on)return d0();
+   if(A3D.state()===-1){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#06121c';ctx.fillRect(0,0,cv.width,cv.height);ctx.restore();   // kein 2D-Bild: 3D ging nicht
+    const g=NET.role!=='guest';ST.tafel(W/2-110,H/2-30,220,60,{c:'#88503f'});ST.gross('NUR IN 3D',W/2,H/2-22,12,'#ffe9a0');ANZ.zeile(g?'3D GEHT HIER NICHT - TIPPEN: MENUE':'3D GEHT HIER NICHT',W/2,H/2+6,200,'#ffc0a0');
+    if(g&&(mouse.click||anyP(['Enter','Escape']))){mouse.click=false;arEnd()}return}
    const me=V.P[mySlot()],dn=me&&me.down;if(me)me.down=true;let r;try{r=d0()}finally{if(me)me.down=dn}
    if(!A3D.on&&V.phase!=='intro'){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#06121c';ctx.fillRect(0,0,cv.width,cv.height);ctx.restore();
     ST.tafel(W/2-110,H/2-30,220,60,{c:'#3f7088'});ST.gross('KARTE WIRD GEBAUT',W/2,H/2-22,12,'#ffe9a0');ANZ.zeile('WELLE '+Math.max(1,V.srv.welle)+' - GLEICH GEHT ES LOS'+'.'.repeat((tick/20|0)%4),W/2,H/2+6,200,'#9fe8ff')}
