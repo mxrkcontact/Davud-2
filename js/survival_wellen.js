@@ -21,11 +21,13 @@ const SWEL=(()=>{
  // ---------------------------------------------------------- HOST: ein Schritt
  let spT=0;
  function welleLos(){const V=Wv,S=V.srv;S.welle++;S.warte=plan(S.welle);S.tot=S.warte.length;S.phase=istBoss(S.welle)?'boss':'kampf';S.pt=0;S.n=0;S.rd=[];spT=30;for(const p of V.P)if(p)p.rd=0;
-  const T=new Set(S.warte.map(e=>e[1]));for(const i of T)SURV.ev({a:'tor',i});SURV.ev({a:S.phase==='boss'?'boss':'welle',n:S.welle});ev({k:'sfx',s:'wave'})}
- function welleAus(){const V=Wv,S=V.srv;SURV.ev({a:'zu'});SURV.ev({a:'pause',n:S.welle});S.phase='pause';S.pt=PAUSE;S.boss=null;ev({k:'sfx',s:'ult'});
+  const T=new Set(S.warte.map(e=>e[1]));for(const i of T){SURV.ev({a:'tor',i});tor(i)}SURV.ev({a:S.phase==='boss'?'boss':'welle',n:S.welle});ev({k:'sfx',s:'wave'})}
+ // Tore (KARTE, karten_tore.js): nur der Host ruft TORE.auf/zu, TORE schickt selbst das Ereignis an die Gaeste. i undefiniert = alle zu
+ const tor=i=>{if(typeof TORE==='undefined')return;try{if(i===undefined)TORE.zu&&TORE.zu();else TORE.auf&&TORE.auf(i)}catch(f){console.error('TORE',f)}};
+ function welleAus(){const V=Wv,S=V.srv;SURV.ev({a:'zu'});tor();SURV.ev({a:'pause',n:S.welle});S.phase='pause';S.pt=PAUSE;S.boss=null;ev({k:'sfx',s:'ult'});
   for(const p of V.P){if(!p||p.gone)continue;if(p.down){const x=p.x,y=p.y;arRespawn(p);if(!K3D.solid(x,y)){p.x=x;p.y=y;H3.place(p)}}p.rd=0}   // K.o.-Helden stehen auf, wo sie lagen
   const g=Math.round((10+S.welle*4)*DIFF[S.df].coin);V.P.forEach((p,s)=>{if(p&&!p.gone)SURV.geld(s,g)})}   // Lohn fuer die geschaffte Welle
- function ende(){const V=Wv;V.phase='over';V.win=-1;V.pt=0;V.srv.phase='aus';SURV.ev({a:'zu'});SURV.ev({a:'ende',n:V.srv.welle});ev({k:'sfx',s:'ko'});ev({k:'shake',v:8})}
+ function ende(){const V=Wv;V.phase='over';V.win=-1;V.pt=0;V.srv.phase='aus';SURV.ev({a:'zu'});tor();SURV.ev({a:'ende',n:V.srv.welle});ev({k:'sfx',s:'ko'});ev({k:'shake',v:8})}
  function step(){const V=Wv,S=V.srv;if(!S||V.phase!=='fight')return;const P=V.P.filter(p=>p&&!p.gone);
   if(P.length&&P.every(p=>p.down)){ende();return}
   const lebend=SURV.alle().length;S.uebrig=lebend+S.warte.length;

@@ -60,23 +60,23 @@ const SURV=(()=>{
  // ---------------------------------------------------------- WEGE (Wegfindung der Bots aus arena_hoehen.js)
  // Liefert eine Wegliste [[x,y],...] (hier der naechste Wegpunkt, bei freier Sicht das Ziel selbst) oder null
  function weg(m,x,y){m.z=H3.hz(m);const w=H3.way(m,x,y);return w?[[w[0],w[1]]]:null}
- const frei=(x,y)=>!H3.bl(x,y,1e9)&&!H3.objAt(x,y);
+ const frei=(x,y,z)=>!H3.bl(x,y,1e9)&&!H3.objAt(x,y)&&(z==null||K3D.hAt(x,y)<=z+6);   // mit z: Stufe hoechstens 6 hoeher (wie H3.walk)
  // Ein Schritt Richtung (x,y) ueber die Wegfindung, Tempo sp (Standard m.sp). Neu geplant alle paar Schritte
  function lauf(m,x,y,sp){if(!m.weg||--m.wf<=0||Math.hypot(m.weg[0][0]-m.x,m.weg[0][1]-m.y)<7){m.weg=weg(m,x,y)||[[x,y]];m.wf=8+(m.id%6)}
   const[gx,gy]=m.weg[0],dx=gx-m.x,dy=(gy-m.y)*YS,L=Math.hypot(dx,dy);if(L<1.5)return false;const s=(sp??m.sp)*(m.slow>0?.55:1);m.x+=dx/L*s;m.y+=dy/L*s/YS;if(Math.abs(dx)>1)m.f=dx>0?1:-1;m.act='walk';return true}
  // ---------------------------------------------------------- GELD UND EREIGNISSE
  function geld(s,n){const S=Wv.srv;if(!S||!(n>0)||!Wv.P[s])return;S.geld[s]=(S.geld[s]||0)+n;const p=Wv.P[s];ev({k:'num',x:r1(p.x),y:r1(p.y-70),v:'+'+n,c:'#ffd040'})}
- // Ereignis fuer Bild und Ton, auch beim Gast: {a:'tor',i} {a:'welle',n} {a:'boss',n} {a:'pause',n} {a:'kill',x,y,el} {a:'geld'} ...; e.k wird 'srv'
+ // Ereignis fuer Bild und Ton, auch beim Gast: {a:'tor',i} {a:'welle',n} {a:'boss',n} {a:'pause',n} {a:'kill',x,y,el} {a:'geld'} ...; e.k wird 'srv'.
+ // Ein Ereignis mit eigenem k (z. B. {k:'tor',...} von TORE, EREIGNIS.tor) geht unveraendert ueber ev()
  const HOER=[];
- function evS(e){ev(Object.assign({k:'srv'},e))}
- function lies(e){if(e.a==='tor'&&typeof TORE!=='undefined'&&TORE.auf)try{TORE.auf(e.i)}catch(f){console.error('TORE.auf',f)}
-  if(e.a==='zu'&&typeof TORE!=='undefined'&&TORE.zu)try{TORE.zu()}catch(f){console.error('TORE.zu',f)}
-  for(const h of HOER)try{h(e)}catch(f){console.error('SURV.ev',f)}}
+ function evS(e){ev(e&&e.k&&e.k!=='srv'?e:Object.assign({k:'srv'},e))}
+ function lies(e){for(const h of HOER)try{h(e)}catch(f){console.error('SURV.ev',f)}}
  {const x0=execEvent;execEvent=function(e){if(e&&e.k==='srv')return lies(e);return x0(e)}}
  // ---------------------------------------------------------- GESCHOSSE DER MONSTER (fuer Schuetzen von MONSTER): im V.proj-System, Treffer prueft survival.js
  // o: {t Form (Geschoss-Typ des 3 gegen 3, z. B. 'orb', 'dagger', 'ice'), vx, vy (Einheiten je Schritt), dm Schaden, r Trefferradius, la Lebensdauer in Bildern, col Farbe, push, stun}
- function schuss(m,o){const V=Wv,q={t:o.t||'orb',x:m.x+(o.dx||0),y:m.y+(o.dy||0),vx:o.vx||0,vy:o.vy||0,age:0,o:-1,r:o.r||7,col:o.col||'#a0f0ff',mon:1,src:m.id,dm:o.dm??m.dm,la:o.la||90,push:o.push||0,stun:o.stun||0,z:H3.hz(m)};V.proj.push(q);return q}
- function schuesse(){const V=Wv;for(const q of V.proj){if(!q.mon||q.dead)continue;q.mage=(q.mage||0)+1;if(q.mage>q.la||K3D.solid(q.x,q.y)){q.dead=true;continue}
+ function schuss(m,o){if(o&&typeof o.t==='string'&&o.t.startsWith('a_')){Wv.proj.push(o);return o}   // fertiges a_-Geschoss von MONSTER: Bild und Treffer macht MONSTER (Schaden ueber SURV.treffer)
+ const V=Wv,q={t:o.t||'orb',x:m.x+(o.dx||0),y:m.y+(o.dy||0),vx:o.vx||0,vy:o.vy||0,age:0,o:-1,r:o.r||7,col:o.col||'#a0f0ff',mon:1,src:m.id,dm:o.dm??m.dm,la:o.la||90,push:o.push||0,stun:o.stun||0,z:H3.hz(m)};V.proj.push(q);return q}
+ function schuesse(){const V=Wv;for(const q of V.proj){if(!q.mon||q.dead||typeof q.t==='string'&&q.t.startsWith('a_'))continue;q.mage=(q.mage||0)+1;if(q.mage>q.la||K3D.solid(q.x,q.y)){q.dead=true;continue}
    for(const p of V.P){if(!p||p.down||p.gone)continue;if(Math.hypot(p.x-q.x,(p.y-q.y)*YS)<q.r+8&&Math.abs(H3.hz(p)-(q.z??H3.hz(p)))<=20){const m=V.al.find(a=>a.id===q.src)||{x:q.x-q.vx,y:q.y-q.vy};treffer(m,p,q.dm,{push:q.push,stun:q.stun});q.dead=true;ev({k:'spark',x:r1(q.x),y:r1(q.y-16),c:q.col});break}}}
   V.proj=V.proj.filter(q=>!q.dead)}
  // ---------------------------------------------------------- PLATZHALTER-VERHALTEN (bleibt, falls MON fehlt): zum naechsten Helden laufen, Nahkampf
