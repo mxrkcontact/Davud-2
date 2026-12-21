@@ -7,7 +7,7 @@ Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht 
 **Spielen:** https://mxrkcontact.github.io/Davud-2/
 
 ## Startbild
-Links wählst du den Modus: **3 gegen 3** als große Hauptkachel, darunter **Wellen** und **Duell**. Held und Hintergrund passen sich sofort an: Wellen und Duell sind 2D, das 3 gegen 3 ist 3D (unter MEHR auch 2D). Rechts stehen die Einstellungen des Modus, **SPIELEN** startet direkt, **HELD WECHSELN** öffnet die Heldenwahl, ein zweiter Tipp auf die gewählte Kachel ebenfalls. **ONLINE** nimmt den gewählten Modus in die Party mit.
+Links wählst du den Modus: **3 gegen 3** und **Survival** als große Kacheln, darunter **Wellen** und **Duell**. Held und Hintergrund passen sich sofort an: Wellen und Duell sind 2D, das 3 gegen 3 ist 3D (unter MEHR auch 2D). Rechts stehen die Einstellungen des Modus, **SPIELEN** startet direkt, **HELD WECHSELN** öffnet die Heldenwahl, ein zweiter Tipp auf die gewählte Kachel ebenfalls. **ONLINE** nimmt den gewählten Modus in die Party mit.
 
 ## Steuerung
 | | Laufen | Springen | Blocken | Leicht | Schwer | Spezial | Ultimate |
@@ -248,6 +248,14 @@ Der Blick schräg von oben ist Standard. In den 3-gegen-3-Optionen stellt man mi
 - **Fässer** explodieren und verletzen alle in der Nähe, auch das eigene Team.
 
 Am Ende steht das Siegerteam in fester Siegerpose auf der Karte, die Kamera fährt langsam um die Sieger (nicht im Showdown). Dann zeigt die Siegerehrung den besten Spieler als große Figur mit K.o., Vorlagen und Schaden, darunter drei Auszeichnungen, danach kommt die Tabelle. Mit NOCHMAL startet sofort dieselbe Runde, mit MENUE geht es zurück aufs Startbild (online als Host: LOBBY).
+
+## Survival (nur 3D)
+Bis zu 4 Spieler halten eine Arena gegen endlose Wellen aus Monstern. Jede fünfte Welle kommt ein Boss. Zwischen den Wellen ist Pause: **WEITER** startet die nächste Welle sofort, **BAUEN** (Taste B) öffnet das Baumenü. Gebaut wird überall auf der Karte, wo Platz ist: Art wählen, der Geist zeigt grün oder rot (mit Grund, zum Beispiel MAUER oder TOR), ein Tipp oder Klick setzt das Gebäude. Am Handy: ziehen schiebt den Geist, **SETZEN** stellt es ab. Höchstens 4 Bauten je Spieler, Ausbau in drei Stufen in der Nähe des eigenen Gebäudes.
+- **Bogenturm** (Pfeile), **Mörser** (Granaten mit Fläche), **Kaserne** (schickt Truppen, die mitkämpfen). Monster greifen Bauten an; eine zerstörte Kaserne stürzt ein.
+- **Händler:** nach jeder Boss-Welle steht er am Rand und bietet drei Waren, **NEU** würfelt neu. Geld gibt es für Kills und geschaffte Wellen.
+- **Karte 8 Survival Atlantis:** drei Tore (Gitter, Höhle, Riss), Galerien an den Seiten, Nacht mit Fackeln. Monster: Fischkrieger, Riesenkrabbe, Blitzaal, Tiefseeritter, Boss Kraken (Tentakelschlag mit drei Warnkreisen, Tintenwolke). Elite-Monster sind golden und stärker.
+- Wer k.o. geht, wartet bis zum Ende der Welle. Sind alle k.o., ist die Runde vorbei: das Ergebnis zeigt alle Spieler, der beste Held steht vorne mit Krone. Der Rekord (höchste Welle) wird gespeichert, es gibt Pokale.
+- Online wie im 3 gegen 3 über die Party, bis 4 Spieler; der Host rechnet.
 
 ## Pokale und Tagesaufgabe
 Jeder Held sammelt in Wellen und 3 gegen 3 eigene Pokale. Dafür gibt es nur Aussehen, nie Stärke: Titel, Rahmen und drei Farben für die Wellen.
