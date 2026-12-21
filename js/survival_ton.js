@@ -15,7 +15,13 @@ const STON=(()=>{
  const F2={a:{welle:['wave'],boss:['waechter']},b:{welle:['round'],boss:['s_glocke','risiko']}};
  // Die drei Klaenge aus survival_wellen.js (wave beim Start, ult in der Pause, ko am Ende) werden im selben Schritt geschluckt und hier ersetzt
  const weg={},Z={schluck:0};
- {const s0=sfx;sfx=function(k,e){if(weg[k]===tick&&typeof Wv!=='undefined'&&Wv&&Wv.srv){delete weg[k];Z.schluck++;return}return s0(k,e)}}
+ // Die alten Klaenge von BAUTEN (survival_bau.js, survival_handel.js) kommen im selben Schritt VOR dem SURV.ev: build, kauf, heavy, haendler warten darum in SURVIVAL
+ // bis zum Ende des laufenden Ablaufs (Mikroaufgabe, gleiches Bild). Kam dazu ein passendes Ereignis (bau, kauf, haendler, kaputt), faellt der alte Klang weg, sonst spielt er
+ const SPAET=new Set(['build','kauf','heavy','haendler']),Q=[],ZU={};let roh=null,plan=false;const merke=()=>{if(!plan){plan=true;Promise.resolve().then(los)}};
+ function los(){plan=false;for(const[k,e]of Q.splice(0)){if(ZU[k]>0){ZU[k]--;Z.schluck++;continue}roh(k,e)}for(const k in ZU)delete ZU[k]}
+ {const s0=sfx;roh=s0;sfx=function(k,e){const sv=typeof Wv!=='undefined'&&Wv&&Wv.srv;if(weg[k]===tick&&sv){delete weg[k];Z.schluck++;return}
+  if(sv&&SPAET.has(k)){merke();Q.push([k,e]);return}return s0(k,e)}}
+ const zu=(...L)=>{merke();for(const k of L)ZU[k]=(ZU[k]|0)+1};
  const spiel=(L,e)=>{for(const k of L)sfx(k,e)};
  const ort=i=>{try{const t=SURV.tor(i);return{x:t.x,y:t.y}}catch(f){return null}};
  function hoer(e){if(!e||!e.a||typeof Wv==='undefined'||!Wv||!Wv.srv)return;const V=Wv,S=V.srv,F=F2[FVAR.v('f2')]||F2.a;
@@ -25,10 +31,10 @@ const STON=(()=>{
    case'pause':if(e.n>0){weg.ult=tick;sfx('lvl')}break;
    case'tor':sfx('s_grollen',ort(e.i));break;
    case'ende':{weg.ko=tick;const n=Math.max(1,e.n|0),neu=typeof SREK!=='undefined'&&n>SREK.wert(S.w,S.df);sfx(neu?'thronsieg':'niederlage');break}
-   case'haendler':sfx('haendler');break;
-   case'kauf':sfx('kauf');break;
-   case'bau':sfx('build',e.x!=null?{x:e.x,y:e.y}:null);break;
-   case'kaputt':sfx('s_twucht',e.x!=null?{x:e.x,y:e.y}:null);break}}
+   case'haendler':zu('haendler');roh('haendler');break;
+   case'kauf':zu('kauf');roh('kauf');break;
+   case'bau':zu('build','kauf');roh('build',e.x!=null?{x:e.x,y:e.y}:null);break;
+   case'kaputt':zu('heavy');sfx('s_twucht',e.x!=null?{x:e.x,y:e.y}:null);break}}
  if(typeof SURV!=='undefined'&&SURV.hoer)SURV.hoer(hoer);
  // ---------------------------------------------------------- MONSTER: Wechsel von act je Schritt, dazu Muenzklang, wenn das eigene Geld steigt
  let VW=null,G0=0;const ALT=new Map(),DA=new Set();
@@ -40,4 +46,4 @@ const STON=(()=>{
   for(const id of ALT.keys())if(!DA.has(id))ALT.delete(id);
   const g=V.srv.geld?V.srv.geld[mySlot()]|0:0;if(G0>=0&&g>G0)sfx('coin');G0=g}
  {const s0=stepArena;stepArena=function(){s0();if(scene==='arena'&&typeof Wv!=='undefined'&&Wv&&Wv.srv)try{blick()}catch(e){console.error('STON',e)}}}
- return{ART,F2,U,hoer,Z}})();
+ return{ART,F2,U,hoer,Z,los}})();
