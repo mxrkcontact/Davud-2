@@ -322,7 +322,7 @@ const MDREH=(()=>{const D={w:0,z:0,v:0,an:null,t:-999,lt:performance.now()};   /
  return D})();
 function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModus(),u=ease(clamp((mTF()-mT)/12,0,1));if(tick-mTick>20||tick<mTick)mT=tick;mTick=tick;KACHEL.vor(L);
  // SURVIVAL: statt des Helden auf der Buehne laeuft dahinter die lebende Szene (menue_srv.js). Der Finger dreht dort die Kamera um den Helden
- const dreh=MDREH.je(),sz=mo==='srv'&&Z.sw===0&&typeof MENUE_SRV!=='undefined'&&!MENUE_SRV.tot?MENUE_SRV:null;
+ const dreh=MDREH.je(),sz=mo==='srv'&&typeof MENUE_SRV!=='undefined'&&!MENUE_SRV.tot&&MENUE_SRV.hat(Z.sw)?MENUE_SRV:null;if(sz)sz.welt(Z.sw);
  // Hinter der Szene steht schon versteckt der Thronsaal von 3 GEGEN 3 bereit: beim Wechsel ist er sofort da
  const drei=dreiD()&&B3D.zeige({welt:sz?(Z.w<0?zufallWelt():Z.w):w,szene:sz,dreh,helden:[{id:'ich',ci:Z.h,a:B3D.blick(Z.h)+dreh,sofort:true,...menuGeste(Z.h)}],kam:{d:Math.max(268,4.15*B3D.hoch('ich')),hh:33,pitch:.035,sx:240,sy:172}});
  if(!drei||B3D.da<1){ctx.save();if(drei)ctx.globalAlpha=1-B3D.da;MSZ(w,!drei);ctx.restore()}

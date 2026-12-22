@@ -5,6 +5,8 @@
 // Die Helden kaempfen mit dem echten Spielcode in einer eigenen kleinen Welt (VORSCHAU.drin): so stimmen Schlaege und Effekte fuer jeden Helden, auch fuer spaetere.
 // Die Monster sind Schauspieler: Bild ueber H3D.ally, Bewegung hier. An ihrem Platz steht je ein unsichtbarer Uebungsgegner, den die Attacken treffen.
 // Stimmung: Fackellicht bei Nacht, Kamera wie aus der Hand, kleiner Ruck bei Treffern (S1c, vom Nutzer gewaehlt).
+// Je Welt ein eigener Platz, eigene Monster, Filme und Lichter (WE): 0 Atlantis steht hier, 1 Magma in menue_srv_magma.js (A.dazu, Baukasten A.K). Gebaut wird eine Welt erst, wenn sie gewaehlt ist.
+// Beim Weltwechsel laeuft der alte Film weiter, bis die neue Welt fertig gebaut ist, dann blendet er weich hinueber.
 // Masse: Welt wie im Kampf (x, z = y*1.25), Mitte des Platzes bei MX,MZ. Alles, was hier (lx,lz) heisst, zaehlt ab dieser Mitte: lz nach vorn, das grosse Tor steht bei lz=-268.
 const MENUE_SRV=(()=>{
  const YS=1.25,MX=350,MZ=292.5,RX=335,RZ=268,A={tot:false},BREIT=46;
@@ -28,8 +30,17 @@ const MENUE_SRV=(()=>{
  // Fackeln und Feuerschalen: [lx, y, lz, Staerke]
  const LICHT=[[-150,50,-262,1],[150,50,-262,1],[-248,50,-262,1],[248,50,-262,1],[-70,58,-226,1.1],[70,58,-226,1.1],...[-180,-60,60,180].flatMap(z=>[[-329,50,z,1],[329,50,z,1]]),[-190,50,262,1],[-60,50,262,1],[60,50,262,1],[190,50,262,1],[-125,30,-150,1.5],[125,30,-150,1.5],[-185,30,115,1.5],[185,30,115,1.5]];
  // Feuerschein fest in die Ecken gerechnet: kostet beim Malen nichts und braucht keine echten Lichter
- const warm=(c,x,y,z,k=1)=>{let f=0;for(const q of LICHT){const d=Math.hypot(x-q[0],(y-q[1])*.8,z-q[2]),u=1-d/(105+30*q[3]);if(u>0)f+=u*u*q[3]}f=Math.min(1.25,f)*k;const o=B0||(B0=col(FEUER));return[c[0]*(1+f*.62)+o[0]*f*.17,c[1]*(1+f*.42)+o[1]*f*.16,c[2]*(1+f*.16)+o[2]*f*.1]};
- let P=null;   // der gebaute Platz
+ const warmVon=LI=>(c,x,y,z,k=1)=>{let f=0;for(const q of LI){const d=Math.hypot(x-q[0],(y-q[1])*.8,z-q[2]),u=1-d/(105+30*q[3]);if(u>0)f+=u*u*q[3]}f=Math.min(1.25,f)*k;const o=B0||(B0=col(FEUER));return[c[0]*(1+f*.62)+o[0]*f*.17,c[1]*(1+f*.42)+o[1]*f*.16,c[2]*(1+f*.16)+o[2]*f*.1]};
+ const warm=warmVon(LICHT);
+ let P=null;   // der gezeigte Platz
+ // Schein: runder Glanz (art 0), Lichtstrahl (1) oder Tor (2). Punkte: Flammen, Funken, Blasen, bewegt nur im Shader
+ const scheinIn=g=>(x,y,z,w,h,c,a,art,dr=0)=>{const M=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({uniforms:{c0:{value:new T.Color(c)},uS:{value:a},uA:{value:art}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:`uniform vec3 c0;uniform float uS;uniform float uA;varying vec2 vU;void main(){vec2 p=vU*2.-1.;float a=uA<.5?pow(max(0.,1.-length(p)),1.6):uA<1.5?(1.-abs(p.x))*smoothstep(0.,.35,vU.y)*(.4+.6*vU.y):(1.-.75*vU.y)*(1.-p.x*p.x*.5);gl_FragColor=vec4(c0*a*uS,1.);\n#include <colorspace_fragment>\n}`,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));M.position.set(x,y,z);M.scale.set(w,h,1);M.rotation.z=dr;M.frustumCulled=false;M.renderOrder=3;g.add(M);return M.material.uniforms.uS};
+ const punkteIn=g=>(pos,z,gr,vs,fs,blend,ro)=>{const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(pos,3));pg.setAttribute('z',new T.Float32BufferAttribute(z,1));pg.setAttribute('gr',new T.Float32BufferAttribute(gr,1));const m=new T.ShaderMaterial({uniforms:{uT:{value:0},uP:{value:1},uG:{value:1}},transparent:true,depthWrite:false,blending:blend,vertexShader:'attribute float z;attribute float gr;uniform float uT;uniform float uP;uniform float uG;varying float vZ;varying float vA;void main(){vec3 p=position;vZ=z;vA=1.;'+vs+'vec4 m=modelViewMatrix*vec4(p,1.);gl_PointSize=gr*uP/max(1.,-m.z);gl_Position=projectionMatrix*m;}',fragmentShader:'uniform float uT;uniform float uG;varying float vZ;varying float vA;void main(){'+fs+'\n#include <colorspace_fragment>\n}'}),o=new T.Points(pg,m);o.frustumCulled=false;o.renderOrder=ro;g.add(o);return m.uniforms};
+ // Lichthof und Flamme fuer eine Liste [x, y, z, Staerke]
+ const flammen=(pk,LI)=>{const fp=[],hp=[],fz=[],fg=[],hg=[];LI.forEach(([x,y,z,k],i)=>{fp.push(x,y+(k>1.2?8:7),z);hp.push(x,y+4,z);fz.push((i*.37)%1);fg.push(k>1.2?34:21);hg.push(k>1.2?150:96)});
+  return[pk(hp,fz,hg,'vA=.8+.2*sin(uT*.19+z*50.)*sin(uT*.07+z*20.);','float d=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-d),2.2)*.34*vA*uG;gl_FragColor=vec4(vec3(1.,.42,.1)*a,1.);',T.AdditiveBlending,3.2),
+  pk(fp,fz,fg,'','vec2 p=gl_PointCoord*2.-1.;p.y=-p.y;p.x+=(sin(uT*.23+vZ*40.+p.y*4.)*.13+sin(uT*.41+vZ*70.+p.y*7.)*.06)*(p.y+1.);float w=.44*(1.-smoothstep(-.55,.95+.1*sin(uT*.3+vZ*30.),p.y))*smoothstep(-1.,-.5,p.y)+.001;float d=abs(p.x)/w;if(d>1.)discard;vec3 c=mix(vec3(1.,.93,.55),vec3(1.,.34,.05),smoothstep(.15,.95,d*.7+max(0.,p.y)*.7));gl_FragColor=vec4(c,1.);',T.NormalBlending,3.3)]};
  function platz(q){const Bo=mkB(),B=mkB(),G=mkB(),F=mkB(),Gi=mkB(),l=col(ST),m=col(SM),d=col(SD),go=col(GO),gd=mul(go,.55);let sd=77;const r=()=>(sd=sd*16807%2147483647)/2147483647;
   // Boden: dunkle Fuge, darauf Platten mit leiser Unruhe. Um die Mitte ein goldener Ring und ein Stern
   const f0=mul(col('#123240'),.9),S=33.5;quad(Bo,[-RX-60,-1,RZ+60],[RX+60,-1,RZ+60],[RX+60,-1,-RZ-90],[-RX-60,-1,-RZ-90],f0);
@@ -77,21 +88,15 @@ const MENUE_SRV=(()=>{
   // Himmel: tiefe Nacht oben, am Horizont das Leuchten der Stadt
   const sg=new T.SphereGeometry(2400,24,18),sp=sg.attributes.position,sc=new Float32Array(sp.count*3),H0=[col('#030a1c'),col('#0a3152'),col('#2a93a0')];for(let i=0;i<sp.count;i++){const h=sp.getY(i)/2400;sc.set(h<.02?H0[2]:h<.24?mix(H0[2],H0[1],(h-.02)/.22):mix(H0[1],H0[0],Math.min(1,(h-.24)/.4)),i*3)}
   sg.setAttribute('color',new T.BufferAttribute(sc,3));const himmel=new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false,depthWrite:false}),hm=new T.Mesh(sg,himmel);hm.renderOrder=-5;hm.frustumCulled=false;g.add(hm);
-  // Schein: runder Glanz oder Lichtstrahl
-  const schein=(x,y,z,w,h,c,a,art,dr=0)=>{const M=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({uniforms:{c0:{value:new T.Color(c)},uS:{value:a},uA:{value:art}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:`uniform vec3 c0;uniform float uS;uniform float uA;varying vec2 vU;void main(){vec2 p=vU*2.-1.;float a=uA<.5?pow(max(0.,1.-length(p)),1.6):uA<1.5?(1.-abs(p.x))*smoothstep(0.,.35,vU.y)*(.4+.6*vU.y):(1.-.75*vU.y)*(1.-p.x*p.x*.5);gl_FragColor=vec4(c0*a*uS,1.);\n#include <colorspace_fragment>\n}`,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));M.position.set(x,y,z);M.scale.set(w,h,1);M.rotation.z=dr;M.frustumCulled=false;M.renderOrder=3;g.add(M);return M.material.uniforms.uS};
+  const schein=scheinIn(g),punkte=punkteIn(g);
   const tor=schein(0,36,-RZ-60,BREIT*2,74,'#5affa8',.8,2),torB=schein(0,34,-RZ+20,210,150,'#4affa0',.2,0);if(q){schein(-150,190,-RZ-70,90,520,'#6fd8e8',.13,1,-.3);schein(120,200,-RZ-90,120,540,'#6fd8e8',.11,1,-.22)}
   const boden=schein(0,1.4,-RZ+62,190,150,'#3aff98',.3,0);{const M=g.children[g.children.length-1];M.rotation.set(-Math.PI/2,0,0)}
-  // Flammen, Lichthoefe, Funken und Blasen: Punkte, bewegt nur im Shader
-  const punkte=(pos,z,gr,vs,fs,blend,ro)=>{const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(pos,3));pg.setAttribute('z',new T.Float32BufferAttribute(z,1));pg.setAttribute('gr',new T.Float32BufferAttribute(gr,1));const m=new T.ShaderMaterial({uniforms:{uT:{value:0},uP:{value:1},uG:{value:1}},transparent:true,depthWrite:false,blending:blend,vertexShader:'attribute float z;attribute float gr;uniform float uT;uniform float uP;uniform float uG;varying float vZ;varying float vA;void main(){vec3 p=position;vZ=z;vA=1.;'+vs+'vec4 m=modelViewMatrix*vec4(p,1.);gl_PointSize=gr*uP/max(1.,-m.z);gl_Position=projectionMatrix*m;}',fragmentShader:'uniform float uT;uniform float uG;varying float vZ;varying float vA;void main(){'+fs+'\n#include <colorspace_fragment>\n}'}),o=new T.Points(pg,m);o.frustumCulled=false;o.renderOrder=ro;g.add(o);return m.uniforms};
-  const fp=[],hp=[],fz=[],fg=[],hg=[];LICHT.forEach(([x,y,z,k],i)=>{fp.push(x,y+(k>1.2?8:7),z);hp.push(x,y+4,z);fz.push((i*.37)%1);fg.push(k>1.2?34:21);hg.push(k>1.2?150:96)});
-  const U=[];U.push(punkte(hp,fz,hg,'vA=.8+.2*sin(uT*.19+z*50.)*sin(uT*.07+z*20.);','float d=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-d),2.2)*.34*vA*uG;gl_FragColor=vec4(vec3(1.,.42,.1)*a,1.);',T.AdditiveBlending,3.2));
-  U.push(punkte(fp,fz,fg,'','vec2 p=gl_PointCoord*2.-1.;p.y=-p.y;p.x+=(sin(uT*.23+vZ*40.+p.y*4.)*.13+sin(uT*.41+vZ*70.+p.y*7.)*.06)*(p.y+1.);float w=.44*(1.-smoothstep(-.55,.95+.1*sin(uT*.3+vZ*30.),p.y))*smoothstep(-1.,-.5,p.y)+.001;float d=abs(p.x)/w;if(d>1.)discard;vec3 c=mix(vec3(1.,.93,.55),vec3(1.,.34,.05),smoothstep(.15,.95,d*.7+max(0.,p.y)*.7));gl_FragColor=vec4(c,1.);',T.NormalBlending,3.3));
+  const U=[...flammen(punkte,LICHT)];
   {const n=q?150:70,a=[],z=[],s=[];for(let i=0;i<n;i++){a.push((r()-.5)*RX*1.9,r()*230,(r()-.5)*RZ*1.9);z.push(r());s.push(.9+r()*1.5)}U.push(punkte(a,z,s,'float w=step(.55,z);p.y=mod(p.y+uT*(w>.5?.55:.3)*(.6+z*.8),230.);p.x+=sin(uT*.013*(.6+z)+z*40.)*9.;p.z+=cos(uT*.01*(.5+z)+z*70.)*6.;vA=smoothstep(0.,16.,p.y)*smoothstep(230.,170.,p.y);','float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4((vZ>.55?vec3(1.,.55,.16):vec3(.6,.95,1.))*vA*(d<.25?.9:.4),1.);',T.AdditiveBlending,3.5))}
   return{g,gi,U,tor,torB,boden,himmel,fern,stoff,bauten:null,pf:[],kg:[]}}
  // Bauten: dieselben Formen wie im Spiel (bauten3d.js). Fehlen sie oder aendert sich dort etwas, laeuft die Szene ohne sie weiter
- const BAU=[['arrow',-62,-62,3],['mortar',64,-46,3],['arrow',-100,-150,2],['spawn',92,-128,3]];
- function bauten(q){const G=new T.Group(),L=[];try{const K={T,LOOK,q,mkB,quad,box,prism,an,mesh,colL:col,mul,mixc:mix,wa:(c,a)=>[c[0],c[1],c[2],a],hs:(a,b)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)}};BAU3D.dreiecke(K);
+ const BAU0=[['arrow',-62,-62,3],['mortar',64,-46,3],['arrow',-100,-150,2],['spawn',92,-128,3]];
+ function bauten(P,BAU,q){const G=new T.Group(),L=[];try{const K={T,LOOK,q,mkB,quad,box,prism,an,mesh,colL:col,mul,mixc:mix,wa:(c,a)=>[c[0],c[1],c[2],a],hs:(a,b)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)}};BAU3D.dreiecke(K);
    const mat=LOOK.stoff({satt:1.25}),X={F:new Map(),mat},nz=(F,c)=>{const g=new T.Group(),m=new T.Mesh(F.g,mat);m.castShadow=c;m.frustumCulled=false;g.add(m);if(F.kg&&q){const k=new T.Mesh(F.kg,F.km);k.renderOrder=.2;k.frustumCulled=false;g.add(k)}return g};
    for(const[ty,x,z,lv]of BAU){const F=BAU3D.form(X,ty,lv,0),o={ty,x,z,g:new T.Group(),kopf:null,aim:Math.atan2(-RZ-z,-x),sh:0,cd:30+L.length*17,hy:F.hy};o.g.add(nz(F.b,q>0));if(F.h){o.kopf=nz(F.h,false);o.kopf.position.y=F.hy;o.g.add(o.kopf)}else o.g.rotation.y=-.6;const s=(BAU3D.GR&&BAU3D.GR[lv-1]||1.2)*1.12;o.s=s;o.g.scale.set(s,s,s);o.g.position.set(MX+x,0,MZ+z);G.add(o.g);L.push(o)}}
   catch(e){console.warn('Menueszene ohne Bauten',e);L.length=0}
@@ -108,8 +113,10 @@ const MENUE_SRV=(()=>{
  function held(s,ci,lx,lz){const V0=s.V,slot=V0.P.length,p=mkWP(slot,ci);Object.assign(p,{team:0,bot:false,t:'hero',isHero:true,id:900+slot,deaths:0,cd2:0,cd2m:1,rsp:0,item:null,stun:0,kvx:0,kvy:0,invis:0,x:wx(lx),y:wy(lz)});p.base=p.maxhp=p.hp=Math.round(CHARS[ci].hp*1.4*AT.hpf(ci));p.st.crit=-1;p.evo=[-1,-1,-1,-1];p.evoQ=[];p.ka=V0.frame;p.uc=0;p.v0=AH.W[ci].v||.9;p.bl=-Math.PI/2;p.aim=-Math.PI/2;V0.P.push(p);s.H.push(p);return p}
  // Monster m und sein unsichtbarer Uebungsgegner q. hp = Treffer bis zum Fall
  const WS={fisch:16,krabbe:18,aal:22,ritter:22,kraken:34},REICH={fisch:30,krabbe:34,aal:96,ritter:38,kraken:170},TEMPO={fisch:.95,krabbe:.72,aal:.85,ritter:.7,kraken:.3},RAD={fisch:9,krabbe:12,aal:9,ritter:12,kraken:34};
+ // Angriffe der Bosse: [ma, Trefferbild, Ende danach, Art des Effekts, Wucht], dazu die Dauer des Gebruells
+ const ZUEGE={kraken:[['a1',34,22,'wucht',3.2],['a2',34,22,'wucht',3.2]]},WUTT={kraken:56},SCHUSS={aal:'blitz'};
  function monster(s,kind,lx,lz,o={}){const V0=s.V,slot=V0.P.length,q=mkWP(slot,8);Object.assign(q,{team:1,bot:false,t:'hero',isHero:true,id:900+slot,deaths:0,cd2:0,cd2m:1,rsp:0,item:null,stun:0,kvx:0,kvy:0,invis:0,x:wx(lx),y:wy(lz)});q.maxhp=q.hp=q.base=4000;q.evo=[-1,-1,-1,-1];q.evoQ=[];q.ka=V0.frame;q.gone=true;V0.P.push(q);
-  const m=Object.assign({kind,art:kind,act:'weg',at:0,x:lx,z:lz,x0:lx,z0:lz,a:Math.PI/2,f:1,flash:0,hp:2,hp0:o.hp||2,maxhp:3,o:-1,mon:true,ws:WS[kind],cd:20,ab:0,kx:0,kz:0,sp:0,q,boss:kind==='kraken',nr:s.M.length,lauf:false,neu:0},o);m.hp=m.hp0;s.M.push(m);return m}
+  const m=Object.assign({kind,art:kind,act:'weg',at:0,x:lx,z:lz,x0:lx,z0:lz,a:Math.PI/2,f:1,flash:0,hp:2,hp0:o.hp||2,maxhp:3,o:-1,mon:true,ws:WS[kind],cd:20,ab:0,kx:0,kz:0,sp:0,q,boss:!!ZUEGE[kind],nr:s.M.length,lauf:false,neu:0},o);m.hp=m.hp0;s.M.push(m);return m}
  const lebt=m=>m.act!=='weg'&&m.act!=='die'&&m.act!=='rise';
  const naechst=(L,x,z)=>{let b=null,d=1e9;for(const e of L){const u=Math.hypot(e.x-x,e.z-z);if(u<d){d=u;b=e}}return[b,d]};
  function auf(s,m){m.act=m.lauf?'walk':'rise';m.at=0;m.x=m.x0;m.z=m.z0;m.hp=m.hp0;m.cd=16;m.kx=m.kz=0;const h=s.H[0];m.a=Math.atan2(h.y*YS-MZ-m.z,h.x-MX-m.x);if(!m.lauf)s.fx.push({k:'auf',x:m.x,z:m.z,g:m.boss?2.4:1})}
@@ -120,10 +127,10 @@ const MENUE_SRV=(()=>{
   if(m.act==='hit'){if(m.at>12){m.act='walk';m.at=0}return}
   if(m.ma==='wut'){if(m.at>=m.maT){m.ma='';m.act='idle';m.at=0;m.cd=30}return}
   const Z=s.H.map(h=>({x:h.x-MX,z:h.y*YS-MZ})),[h,d]=naechst(Z,m.x,m.z),w=Math.atan2(h.z-m.z,h.x-m.x);m.a=naeh(m.a,m.boss?Math.PI/2+kl(Math.atan2(Math.sin(w-Math.PI/2),Math.cos(w-Math.PI/2)),-.45,.45):w,m.boss?.05:.12);m.f=Math.cos(m.a)>=0?1:-1;if(m.cd>0)m.cd--;
-  if(m.act==='attack'){if(m.at===m.ws){s.fx.push({k:m.kind==='aal'?'blitz':m.boss?'wucht':'schlag',x:m.x,z:m.z,zx:h.x,zz:h.z});if(m.boss)ruck(s,3.2)}if(m.at>m.ws+(m.boss?22:16)){m.act='idle';m.ma='';m.at=0;m.cd=m.boss?46:34+m.nr*7%30}return}
+  if(m.act==='attack'){const zg=m.boss&&(ZUEGE[m.kind].find(q=>q[0]===m.ma)||ZUEGE[m.kind][0]);if(m.at===m.ws){s.fx.push({k:zg?zg[3]:SCHUSS[m.kind]||'schlag',x:m.x,z:m.z,zx:h.x,zz:h.z});if(zg)ruck(s,zg[4])}if(m.at>m.ws+(zg?zg[2]:16)){m.act='idle';m.ma='';m.at=0;m.cd=m.boss?46:34+m.nr*7%30}return}
   if(d>REICH[m.kind]){const v=TEMPO[m.kind]*(m.sp||1);m.x+=Math.cos(w)*v;m.z+=Math.sin(w)*v;if(m.act!=='walk'){m.act='walk';m.at=0}
    for(const o of s.M)if(o!==m&&lebt(o)){const dx=m.x-o.x,dz=m.z-o.z,e=Math.hypot(dx,dz)||1,n=RAD[m.kind]+RAD[o.kind]+4;if(e<n&&!m.boss){m.x+=dx/e*.5;m.z+=dz/e*.5}}}
-  else if(m.cd<=0){m.act='attack';m.at=0;if(m.boss)m.ma=(m.zug=(m.zug|0)+1)%2?'a1':'a2'}else if(m.act!=='idle'){m.act='idle';m.at=0}}
+  else if(m.cd<=0){m.act='attack';m.at=0;if(m.boss){const Z=ZUEGE[m.kind],q=Z[m.zug=((m.zug??-1)+1)%Z.length];m.ma=q[0];m.ws=q[1]}}else if(m.act!=='idle'){m.act='idle';m.at=0}}
  function getroffen(s,m,vx,vz,k=1){if(!lebt(m)||s.t-(m.gt||-99)<9)return;m.gt=s.t;m.flash=6;s.fx.push({k:'treffer',x:m.x,z:m.z,h:m.boss?52:20,g:k});ruck(s,m.boss?1.1:1.5*k);if(m.boss)return;m.hp--;const l=Math.hypot(vx,vz)||1;m.kx=vx/l*2.2*k;m.kz=vz/l*2.2*k;
   if(m.hp<=0){m.act='die';m.at=0;ruck(s,2.2)}else if(m.act!=='attack'||m.at<m.ws-4){m.act='hit';m.at=0}}
  const ruck=(s,k)=>{s.ruck=Math.max(s.ruck,k)};
@@ -155,28 +162,40 @@ const MENUE_SRV=(()=>{
   for(let j=1;j<9;j++){const m0=z===a?(b[j]-a[j])/h*.6:(b[j]-z[j])/(b[0]-z[0]),m1=c===b?(b[j]-a[j])/h*.6:(c[j]-a[j])/(c[0]-a[0]);o.push((2*u3-3*u2+1)*a[j]+(u3-2*u2+u)*h*m0+(3*u2-2*u3)*b[j]+(u3-u2)*h*m1)}return o}
 
  // ---------------------------------------------------------- DIE VIER FILME. folge: Kamera zaehlt ab dem Helden, sonst ab der Mitte des Platzes
- const FILME=[
+ const FILM0=[
   // 1 LAUF: tief vor dem Helden her, an den Feuern vorbei, dann um ihn herum hinter ihn: das Tor geht auf
   {n:'lauf',dauer:470,folge:.3,start(s,ci){s.tempo=1.2;const p=held(s,ci,-225,150);p.bl=.1;s.pfad=[[-60,196],[52,150],[66,60],[20,-20],[0,-96]];s.pi=0;s.ki=p=>{const z=s.pfad[s.pi];if(!z){p.schau=-Math.PI/2;return LEER()}const i=zu(p,z[0],z[1],s.pi<s.pfad.length-1?26:5);if(!i.ax&&!i.ay)s.pi++;return i};s.gitter=t=>sanft((t-330)/120)},
    kam:[[0,146,12,40,0,27,0,34,.06],[130,122,18,84,4,25,0,34,.02],[235,122,34,16,-4,26,-6,36,-.03],[330,56,48,138,-4,34,-30,38,0],[470,4,32,158,0,54,-90,44,0]]},
   // 2 KAMPF: im Kreis um den Helden, dabei immer naeher
-  {n:'kampf',dauer:520,folge:.1,start(s,ci){s.tempo=1.15;held(s,ci,0,20);monster(s,'fisch',64,-24,{ab:4,neu:50,hp:2});monster(s,'krabbe',-74,-30,{ab:20,neu:80,hp:3});monster(s,'fisch',-20,96,{ab:70,neu:50,hp:2});monster(s,'aal',88,64,{ab:110,neu:90,hp:2});monster(s,'fisch',-88,46,{ab:150,neu:60,hp:2});
+  {n:'kampf',dauer:520,folge:.1,start(s,ci){s.tempo=1.15;held(s,ci,0,20);monster(s,'fisch',64,-24,{ab:4,neu:50,hp:2});monster(s,'krabbe',-74,-30,{ab:20,neu:80,hp:3});monster(s,'fisch',-20,96,{ab:70,neu:50,hp:2});monster(s,'aal',88,64,{ab:110,neu:90,hp:2});monster(s,'fisch',-88,46,{ab:150,neu:60,hp:2});monster(s,'krabbe',44,-78,{ab:40,neu:70,hp:2});monster(s,'fisch',-46,-84,{ab:60,neu:60,hp:1});
     s.ki=p=>kaempfe(p,s,{heim:[0,10],weit:84,spez:90,ulti:300});s.gitter=()=>1},
-   kam:[[0,150,84,126,0,22,0,37,0],[150,46,56,176,0,24,-4,36,.03],[300,-112,36,112,2,28,-4,37,-.03],[420,-146,58,-26,4,24,2,38,0],[520,-96,100,-116,0,16,0,38,.02]]},
+   kam:[[0,158,20,112,-4,28,-10,41,-.05],[150,46,26,152,0,27,-8,37,.03],[300,-112,36,112,2,28,-4,37,-.03],[420,-146,58,-26,4,24,2,38,0],[520,-96,100,-116,0,16,0,38,.02]]},
   // 3 TUERME: Kran vom Fuss des Bogenturms hinauf ueber den Platz. Die Welle stroemt aus dem Tor in das Feuer der Tuerme
-  {n:'tuerme',dauer:520,bauten:true,folge:0,start(s,ci){s.tempo=1.1;held(s,ci,4,18);const A0=['fisch','fisch','krabbe','fisch','aal','fisch'];for(let i=0;i<A0.length;i++)monster(s,A0[i],(i*29%50)-25,-292,{ab:i*34,neu:70,hp:2,lauf:true,sp:1.35});s.ki=p=>kaempfe(p,s,{heim:[4,4],weit:70,spez:150});s.gitter=()=>1;s.pf=[];s.kn={kind:'knight',act:'walk',at:0,x:62,z:-100,a:-1.2,f:1,o:0,flash:0,cd:0}},
+  {n:'tuerme',dauer:520,bauten:true,folge:0,start(s,ci){s.tempo=1.1;held(s,ci,4,18);const A0=['fisch','fisch','krabbe','fisch','aal','fisch','krabbe','fisch','fisch'];for(let i=0;i<A0.length;i++)monster(s,A0[i],(i*29%50)-25,-292,{ab:i*26,neu:70,hp:2,lauf:true,sp:1.35});s.ki=p=>kaempfe(p,s,{heim:[4,4],weit:70,spez:150});s.gitter=()=>1;s.pf=[];s.kn={kind:'knight',act:'walk',at:0,x:62,z:-100,a:-1.2,f:1,o:0,flash:0,cd:0}},
    kam:[[0,-116,10,26,-56,58,-84,44,.07],[120,-84,30,84,-40,50,-100,43,.03],[290,-8,96,176,-4,24,-96,41,0],[420,30,118,168,0,20,-100,40,-.02],[520,70,122,142,-6,20,-104,40,-.03]]},
   // 4 BOSS: das Team laeuft in einer Reihe, vor ihm steigt der Kraken auf und bruellt, dann greifen alle an
   {n:'boss',dauer:600,folge:0,start(s,ci){s.tempo=1.05;const T4=team(ci),pl=[[0,118],[-50,140],[112,88]];[ci,...T4].forEach((c,i)=>{const p=held(s,c,pl[i][0],pl[i][1]);p.platz=[[0,2],[-56,-6],[56,-2]][i];p.i4=i});monster(s,'kraken',0,-128,{ab:46});
     s.ki=p=>{const z=zu(p,p.platz[0],p.platz[1],5);p.schau=-Math.PI/2;if(s.t<250||z.L>40&&s.t<300)return z.L>5?{ax:z.ax,ay:z.ay}:LEER();return kaempfe(p,s,{heim:p.platz,weit:200,spez:270+p.i4*26,ulti:p.i4===0||p.i4===2?330+p.i4*50:0,takt:22+p.i4*3})};s.gitter=()=>1},
-   schritt(s){const k=s.M[0];if(k.act==='walk'&&!k.bruell){k.bruell=1;k.act='attack';k.ma='wut';k.maT=56;k.at=0;s.fx.push({k:'bruell',x:k.x,z:k.z})}if(k.ma==='wut'&&k.at>10&&k.at<44)ruck(s,2.4)},
-   kam:[[0,74,18,22,0,28,120,38,-.05],[95,40,20,156,0,44,-40,42,.03],[200,-26,16,118,0,72,-128,48,-.03],[320,-76,46,178,-4,54,-90,46,-.02],[450,-50,62,216,0,54,-96,44,0],[600,30,56,236,0,58,-96,43,.015]]}];
+   schritt(s){const k=s.M[0];if(s.t>14&&s.t<46)ruck(s,.4+s.t*.024);if(k.act==='rise'&&(k.at===2||k.at===20||k.at===38)){s.fx.push({k:'auf',x:k.x,z:k.z,g:3.2});ruck(s,3)}if(k.act==='walk'&&!k.bruell){k.bruell=1;k.act='attack';k.ma='wut';k.maT=WUTT[k.kind]||50;k.at=0;s.fx.push({k:'bruell',x:k.x,z:k.z})}if(k.ma==='wut'&&k.at>10&&k.at<44){ruck(s,2.6);if(k.at%14===0)s.fx.push({k:'bruell',x:k.x,z:k.z})}},
+   kam:[[0,74,18,22,0,28,120,38,-.05],[95,40,20,156,0,44,-40,42,.03],[200,-26,13,100,0,76,-128,52,-.055],[320,-76,46,178,-4,54,-90,46,-.02],[450,-50,62,216,0,54,-96,44,0],[600,30,56,236,0,58,-96,43,.015]]}];
+
+ // ---------------------------------------------------------- DIE WELTEN. platz(q) baut, licht wie LICHTART dazu Nebel und Lichtwelt, arten zum Vorzeichnen, leben(P,s,X) bewegt den Platz je Bild, farb = Farben der Effekte
+ const WE=[{platz,FILME:FILM0,BAU:BAU0,licht:Object.assign(LICHTART,{welt:0,nebel:'#17606e',nah:380,fern:1500}),arten:['fisch','krabbe','aal','kraken'],farb:{auf:['#c8fff0','#2ab8c8','#bff4ee'],schlag:['#ffffff','#9fe8ff'],wucht:['#c8fbff','#2a8ac8','#6fa3a8','#d8ece4'],bruell:['#9ff4ff','#ffffff','#2a9ac8','#1a5a8a']},
+  leben(P,s,t,tF){const gu=s.gitter(t);P.gi.position.y=gu*66;const pu=.85+.15*Math.sin(tF*.05);P.tor.value=(.35+.65*gu)*pu;P.torB.value=(.06+.2*gu)*pu;P.boden.value=(.08+.36*gu)*pu}}];
+ const ST0=WE.map(()=>null);   // je Welt der Bau: {P, g Bauschritte, fertig, n Schritte bisher}
+ let zeigt=0,ziel=0,FILME=FILM0;const D=()=>WE[zeigt];
+ A.dazu=(w,d)=>{WE[w]=d;ST0[w]=null};A.hat=w=>!!WE[w];
+ // Welche Welt das Startbild will (menue.js). Der alte Film laeuft weiter, bis die neue steht
+ A.welt=w=>{if(WE[w])ziel=w};
+ function umschalten(w){if(P){P.g.visible=false;if(P.bauten)P.bauten.G.visible=false}zeigt=w;P=ST0[w].P;FILME=WE[w].FILME}
+ A.anteil=w=>{const b=ST0[w];return b&&b.fertig?1:b?Math.min(.96,b.n/26):0};
 
  // ---------------------------------------------------------- ABLAUF
  let S=null,nr=0,ciJ='',LT=-9,letzt=-9,SB=null,sbT=-99,sbL=45,runde=0,gitterU=0;
- function neu(i,ci){nr=i;ciJ=wer(ci);const F=FILME[i],s=S={F,t:0,V:null,G:null,art:'arena',d3:true,parts:[],texts:[],fxs:[],puppen:[],held:null,welt:0,H:[],M:[],fx:[],ruck:0,tempo:1,ki:()=>null,gitter:()=>0,k3:new Set(),fk:null};
+ function neu(i,ci){nr=i;ciJ=wer(ci);S=stand(FILME[i],ci);if(P&&P.bauten){for(const b of P.bauten.L){b.aim=Math.atan2(-RZ-b.z,-b.x);b.sh=0}}}
+ function stand(F,ci){const s={F,t:0,V:null,G:null,art:'arena',d3:true,parts:[],texts:[],fxs:[],puppen:[],held:null,welt:0,H:[],M:[],fx:[],ruck:0,tempo:1,ki:()=>null,gitter:()=>0,k3:new Set(),fk:null};
   s.V={P:[],M:[],proj:[],tw:[],al:[],wave:1,phase:'fight',pt:0,bt:0,q:[],spT:0,frame:300,mid:1000,np:1,over:null,qn:0,banner:'',bsub:'',df:1,arena:true,am:'tdm',ami:0,world:0,timer:9e5,score:[0,0],feed:[],pk:[],pkT:1e9,egT:1e9,win:-1,en:[],cr:[],prin:[]};
-  F.start(s,ci);s.V.np=s.V.P.length;s.held=s.H[0];const h=s.held;s.fk={x:h.x-MX,z:h.y*YS-MZ,x0:h.x-MX,z0:h.y*YS-MZ};if(P&&P.bauten){for(const b of P.bauten.L){b.aim=Math.atan2(-RZ-b.z,-b.x);b.sh=0}}}
+  F.start(s,ci);s.V.np=s.V.P.length;s.held=s.H[0];const h=s.held;s.fk={x:h.x-MX,z:h.y*YS-MZ,x0:h.x-MX,z0:h.y*YS-MZ};return s}
  // Bauten schiessen auf das naechste Monster. Pfeil gerade, Kugel im Bogen
  function turmSchritt(s){if(!P.bauten)return;for(const b of P.bauten.L){if(b.sh>0)b.sh--;if(!b.kopf)continue;const L=s.M.filter(m=>lebt(m)&&m.z<b.z+80&&m.z>-262),[m,d]=naechst(L,b.x,b.z);if(!m)continue;b.aim=naeh(b.aim,Math.atan2(m.z-b.z,m.x-b.x),.12);if(--b.cd>0||d>230)continue;
    const mo=b.ty==='mortar';b.cd=mo?86:44;b.sh=8;const y=b.hy*b.s+5,T0=mo?40:Math.max(7,Math.round(d/8));s.pf.push({mo,x0:b.x+Math.cos(b.aim)*12,y0:y,z0:b.z+Math.sin(b.aim)*12,m,zx:m.x,zz:m.z,t:0,T:T0});s.fx.push({k:'schuss',x:b.x+Math.cos(b.aim)*15,z:b.z+Math.sin(b.aim)*15,y,g:mo?1.3:.6})}
@@ -186,14 +205,14 @@ const MENUE_SRV=(()=>{
  function schritt(s){s.t++;s.ruck*=.88;for(const m of s.M)monSchritt(s,m);if(s.F.schritt)s.F.schritt(s);if(s.pf)turmSchritt(s);kampf(s);const k=s.fk,h=s.held,f=s.F.folge;k.x0=k.x;k.z0=k.z;if(f){k.x+=(h.x-MX-k.x)*f;k.z+=(h.y*YS-MZ-k.z)*f}}
 
  // ---------------------------------------------------------- EFFEKTE aus der Warteschlange: gemalt mit den Werkzeugen aus effekte3d.js
- function effekte(s){const W=FX3.W;if(!W||!s.fx.length){s.fx.length=W?0:Math.min(s.fx.length,8);return}const rn=(a,b)=>a+Math.random()*(b-a);
-  for(const e of s.fx){const x=MX+e.x,z=MZ+e.z,g=e.g||1;
+ function effekte(s){const W=FX3.W,C=D().farb,EF=D().effekt;if(!W||!s.fx.length){s.fx.length=W?0:Math.min(s.fx.length,8);return}const rn=(a,b)=>a+Math.random()*(b-a);
+  for(const e of s.fx){const x=MX+e.x,z=MZ+e.z,g=e.g||1;if(EF&&EF(e,x,z,g,W,rn))continue;
    if(e.k==='treffer'){W.stern(x,e.h,z,22*g,'#ffd060',8);W.spane(x,e.h,z,6,['#ffffff','#ffd060','#ff7a2a'],3.2)}
-   else if(e.k==='auf'){W.bogen(1,x,1.4,z,{w:3.1416,r0:3,r1:32*g,l:18,c:'#c8fff0',c2:'#2ab8c8'});for(let i=0;i<8*g;i++){const a=i/(8*g)*6.28;W.ball(x+Math.cos(a)*7*g,3,z+Math.sin(a)*7*g,rn(2,4)*g,'#bff4ee',{vx:Math.cos(a)*.9*g,vz:Math.sin(a)*.9*g,vy:rn(.5,1.2)*g,l:26})}}
-   else if(e.k==='schlag')W.spane(MX+e.zx,18,MZ+e.zz,4,['#ffffff','#9fe8ff'],2.4);
+   else if(e.k==='auf'){W.bogen(1,x,1.4,z,{w:3.1416,r0:3,r1:32*g,l:18,c:C.auf[0],c2:C.auf[1]});for(let i=0;i<8*g;i++){const a=i/(8*g)*6.28;W.ball(x+Math.cos(a)*7*g,3,z+Math.sin(a)*7*g,rn(2,4)*g,C.auf[2],{vx:Math.cos(a)*.9*g,vz:Math.sin(a)*.9*g,vy:rn(.5,1.2)*g,l:26})}}
+   else if(e.k==='schlag')W.spane(MX+e.zx,18,MZ+e.zz,4,C.schlag,2.4);
    else if(e.k==='blitz'){const n=9;for(let i=0;i<=n;i++){const u=i/n;W.stern(lerp1(x,MX+e.zx,u)+rn(-4,4),20+rn(-5,5),lerp1(z,MZ+e.zz,u)+rn(-4,4),i%2?8:12,'#7af0ff',7+i*.5)}W.stern(MX+e.zx,20,MZ+e.zz,24,'#c8fbff',10)}
-   else if(e.k==='wucht'){const w=Math.atan2(e.zz-e.z,e.zx-e.x),a=x+Math.cos(w)*48,b=z+Math.sin(w)*48;W.bogen(1,a,1.4,b,{w:3.1416,r0:6,r1:74,l:22,c:'#c8fbff',c2:'#2a8ac8'});W.brocken(a,3,b,9,'#6fa3a8',1.7);for(let i=0;i<9;i++){const c=i/9*6.28;W.ball(a+Math.cos(c)*12,3,b+Math.sin(c)*12,rn(4,7),'#d8ece4',{vx:Math.cos(c)*1.7,vz:Math.sin(c)*1.7,vy:.5,l:30})}}
-   else if(e.k==='bruell'){for(const[r,l,c]of[[120,34,'#9ff4ff'],[80,26,'#ffffff'],[170,46,'#2a9ac8']])W.bogen(1,x,30,z,{w:3.1416,r0:14,r1:r,l,c,c2:'#1a5a8a'})}
+   else if(e.k==='wucht'){const w=Math.atan2(e.zz-e.z,e.zx-e.x),a=x+Math.cos(w)*48,b=z+Math.sin(w)*48;W.bogen(1,a,1.4,b,{w:3.1416,r0:6,r1:74,l:22,c:C.wucht[0],c2:C.wucht[1]});W.brocken(a,3,b,9,C.wucht[2],1.7);for(let i=0;i<9;i++){const c=i/9*6.28;W.ball(a+Math.cos(c)*12,3,b+Math.sin(c)*12,rn(4,7),C.wucht[3],{vx:Math.cos(c)*1.7,vz:Math.sin(c)*1.7,vy:.5,l:30})}}
+   else if(e.k==='bruell'){for(const[r,l,c]of[[120,34,C.bruell[0]],[80,26,C.bruell[1]],[170,46,C.bruell[2]]])W.bogen(1,x,30,z,{w:3.1416,r0:14,r1:r,l,c,c2:C.bruell[3]})}
    else if(e.k==='schuss'){W.stern(x,e.y,z,12*g,'#ffe9a0',6);if(g>1)for(let i=0;i<4;i++)W.ball(x,e.y,z,rn(3,5),'#d8dce0',{vx:rn(-.5,.5),vz:rn(-.5,.5),vy:.6,l:24})}
    else if(e.k==='knall'){W.stern(x,14,z,46,'#ff9a30',10);W.stern(x,14,z,26,'#ffffff',6);W.bogen(1,x,1.4,z,{w:3.1416,r0:4,r1:54,l:18,c:'#ffd060',c2:'#ff5a20'});W.spane(x,8,z,14,['#ffffff','#ffd060','#ff6a20'],4.2);W.brocken(x,3,z,7,'#5a7a80',1.6);for(let i=0;i<9;i++){const c=i/9*6.28;W.ball(x+Math.cos(c)*8,4,z+Math.sin(c)*8,rn(4,7),'#4a5058',{vx:Math.cos(c)*1.2,vz:Math.sin(c)*1.2,vy:rn(.4,1),l:34})}}}
   s.fx.length=0}
@@ -209,34 +228,39 @@ const MENUE_SRV=(()=>{
   s.k3.clear();const L=s.V.al;if(L.length){const N=H3D.knechte(L);L.forEach((a,i)=>{const k=N[i];if(!k)return;const[z]=naechst(s.M.filter(lebt),a.x-MX,a.y*YS-MZ),w=z?Math.atan2(z.z+MZ-a.y*YS,z.x+MX-a.x):a.f>0?0:Math.PI,w0=k.neu||!KB.has(k.n)?w:KB.get(k.n),n=naeh(w0,w,.2);KB.set(k.n,n);if(H3D.ally(a,k.n,a.x,0,a.y*YS,n))s.k3.add(a)})}}
 
  // ---------------------------------------------------------- VORBEREITEN: Platz bauen, dann je Bild eine Figur, zuletzt die Shader. Solange zeigt das Menue das Foto der Karte
- let bauG=null,fertig=false,gq=-1,gS=null;
- function*vorbereiten(X){const{L,cam,tausch}=X,s3=L.scene,vor=new Set(s3.children);T=L.T;LOOK=A3D.LOOK;B0=null;for(const k in CC)delete CC[k];P=platz(L.q);P.g.visible=false;s3.add(P.g);yield;bauten(L.q);s3.add(P.bauten.G);yield;
-  const ci=X.ci,fig=[()=>{neu(1,ci);Wv=S.V;H3D.hero(S.H[0],MX,0,MZ,0,1,null,AH.BILD)}];for(const k of['fisch','krabbe','aal','kraken','knight'])if(H3D.NEU[k])fig.push(()=>zeigM({kind:k,art:k,act:'idle',at:3,x:0,z:0,a:0,f:1,o:-1,hp:3,maxhp:3,boss:k==='kraken',flash:0,ws:14},'v'+k,1));
-  for(const c of team(ci))fig.push(()=>{const s={V:S.V,H:[]},p=held(s,c,0,0);S.V.P.pop();H3D.hero(p,MX,0,MZ,0,1,null,AH.BILD)});
-  for(const f of fig){tausch(()=>{H3D.begin(T,s3,L.q);try{Wv=(S||{}).V||Wv;f();if(S)Wv=S.V}finally{H3D.end()}});yield}
-  const neue=s3.children.filter(o=>!vor.has(o)&&!o.isLight);let offen=neue.length;P.g.visible=P.bauten.G.visible=true;for(const o of neue)A3D.uebersetze(L.R,o,cam,s3).then(()=>{offen--},()=>{offen--});P.g.visible=P.bauten.G.visible=false;let n=0;while(offen>0&&n++<240)yield}
- A.bau=X=>{const L=X.L;if(P&&(gS!==L.scene||gq!==L.q))A.weg();if(fertig)return true;if(!bauG){gS=L.scene;gq=L.q;bauG=vorbereiten(X)}if(bauG.next().done){bauG=null;fertig=true;neu(erste(),X.ci);letzt=-9;SB&&(sbT=-99);return true}return false};
+ let fertig=false,gq=-1,gS=null;
+ function*vorbereiten(X,w,b){const{L,cam,tausch}=X,s3=L.scene,vor=new Set(s3.children),d=WE[w];T=L.T;LOOK=A3D.LOOK;B0=null;const p=b.P=d.platz(L.q);p.g.visible=false;s3.add(p.g);yield;bauten(p,d.BAU,L.q);s3.add(p.bauten.G);yield;
+  const ci=X.ci,s=stand(d.FILME[1],ci),fig=[()=>H3D.hero(s.H[0],MX,0,MZ,0,1,null,AH.BILD)];for(const k of[...d.arten,'knight'])if(H3D.NEU[k])fig.push(()=>zeigM({kind:k,art:k,act:'idle',at:3,x:0,z:0,a:0,f:1,o:-1,hp:3,maxhp:3,boss:!!ZUEGE[k],flash:0,ws:14},'v'+k,1));
+  for(const c of team(ci))fig.push(()=>{const q={V:s.V,H:[]},p=held(q,c,0,0);s.V.P.pop();H3D.hero(p,MX,0,MZ,0,1,null,AH.BILD)});
+  for(const f of fig){tausch(()=>{H3D.begin(T,s3,L.q);try{Wv=s.V;f();Wv=s.V}finally{H3D.end()}});yield}
+  const neue=s3.children.filter(o=>!vor.has(o)&&!o.isLight);let offen=neue.length;const an=j=>{p.g.visible=p.bauten.G.visible=j};an(true);for(const o of neue)A3D.uebersetze(L.R,o,cam,s3).then(()=>{offen--},()=>{offen--});an(false);let n=0;while(offen>0&&n++<240)yield}
+ // Ein Bauschritt. wahr = diese Welt steht
+ function baue(X,w){let b=ST0[w];if(b&&b.fertig)return true;if(!b){b=ST0[w]={P:null,g:null,fertig:false,n:0};b.g=vorbereiten(X,w,b)}b.n++;if(b.g.next().done){b.g=null;b.fertig=true;return true}return false}
+ A.bau=X=>{const L=X.L;if(gS&&(gS!==L.scene||gq!==L.q))A.weg();gS=L.scene;gq=L.q;
+  if(fertig){if(ziel!==zeigt)baue(X,ziel);else if(!TOUCH.on&&runde>=4&&!erste())for(let w=0;w<WE.length;w++)if(WE[w]&&!(ST0[w]&&ST0[w].fertig)){baue(X,w);break}return true}   // am Computer nebenbei, wenn alle vier Filme einmal gelaufen sind. Am Handy erst auf Wunsch
+  if(!baue(X,ziel))return false;umschalten(ziel);fertig=true;neu(erste(),X.ci);letzt=-9;SB&&(sbT=-99);return true};
  A.sicht=j=>{if(P){P.g.visible=j;if(P.bauten)P.bauten.G.visible=j&&!!(S&&S.F.bauten)}};
- A.weg=()=>{bauG=null;fertig=false;S=null;SB=null;sbT=-99;KB.clear();if(!P)return;const M=new Set(),t=(()=>{try{return LOOK.tusche()}catch(e){return null}})();for(const G of[P.g,P.bauten&&P.bauten.G])if(G){G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)M.add(o.material)});if(G.parent)G.parent.remove(G)}for(const m of M)if(m!==t)m.dispose();P=null;gS=null};
+ A.weg=()=>{fertig=false;S=null;SB=null;sbT=-99;KB.clear();for(const k in CC)delete CC[k];P=null;gS=null;const t=(()=>{try{return LOOK.tusche()}catch(e){return null}})();for(let w=0;w<ST0.length;w++){const p=ST0[w]&&ST0[w].P,M=new Set();ST0[w]=null;if(!p)continue;for(const G of[p.g,p.bauten&&p.bauten.G])if(G){G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)M.add(o.material)});if(G.parent)G.parent.remove(G)}for(const m of M)if(m!==t)m.dispose()}};
 
  // ---------------------------------------------------------- EIN BILD. X: {L, cam, tausch, punkt, ci, dreh}
  let ton=null,neb=null,neb2=null;
- A.bild=X=>{const{L,cam,tausch}=X,v=LICHTART,sf=typeof SCHRITTF==='number'?SCHRITTF:1,tF=tick-1+sf;
-  ciX=X.ci;LX=L;if(tick-letzt>20||tick<letzt){neu(erste(),X.ci);sbT=-99;LT=tick-1}else if(wer(X.ci)!==ciJ){foto(L,18);if(erste())bossAb(X.ci,250);else neu(0,X.ci);LT=tick-1}   // zurueck im Menue, anderer Held oder andere Mitstreiter: von vorn
+ A.bild=X=>{const{L,cam,tausch}=X,sf=typeof SCHRITTF==='number'?SCHRITTF:1,tF=tick-1+sf;
+  ciX=X.ci;LX=L;if(ziel!==zeigt&&ST0[ziel]&&ST0[ziel].fertig){foto(L,46);umschalten(ziel);neu(erste(),X.ci);LT=tick-1;letzt=tick;if(EI())EIN.ab()}   // die neue Welt steht: weich hinueber
+  const d=D(),v=d.licht;if(tick-letzt>20||tick<letzt){neu(erste(),X.ci);sbT=-99;LT=tick-1}else if(wer(X.ci)!==ciJ){foto(L,18);if(erste())bossAb(X.ci,250);else neu(0,X.ci);LT=tick-1}   // zurueck im Menue, anderer Held oder andere Mitstreiter: von vorn
   if(EI())EIN.takt(X);   // Karte fuer den Einstieg, ein kleines Stueck je Bild
   letzt=tick;let n=Math.min(4,Math.max(0,tick-LT));LT=tick;while(n-->0)schritt(S);
   const s=S,F=s.F,t=Math.max(0,s.t-1+sf);A.sicht(true);
   // Kamera
   const k=fahrt(F.kam,Math.min(t,F.dauer)),fo=F.folge?[lerp1(s.fk.x0,s.fk.x,sf),lerp1(s.fk.z0,s.fk.z,sf)]:[0,0],bx=k[3]+fo[0],bz=k[5]+fo[1];const hoch=F.n==='lauf'?HOCH[X.ci]||1:1;if(hoch>1)k[4]+=22*(hoch-1);let dx=(k[0]-k[3])*hoch,dy=(k[1]-k[4])*hoch,dz=(k[2]-k[5])*hoch;
-  const w=.55*Math.sin(X.dreh||0)+(TOUCH.on?Math.sin(tF*.006)*.5:kl((mouse.x-240)/300,-1,1))*.03,c=Math.cos(w),d=Math.sin(w),ha=still?0:1,ru=still?0:Math.min(3.4,s.ruck);
+  const w=.55*Math.sin(X.dreh||0)+(TOUCH.on?Math.sin(tF*.006)*.5:kl((mouse.x-240)/300,-1,1))*.03,c=Math.cos(w),e=Math.sin(w),ha=still?0:1,ru=still?0:Math.min(3.4,s.ruck);
   const wa=(a,b)=>ha*(Math.sin(tF*.021*a+b)+.5*Math.sin(tF*.047*a+b*2)),sx=wa(1,0)*.9+ru*Math.sin(tF*1.9),sy=wa(1.2,2)*.7+ru*Math.sin(tF*2.3+1);
-  let px=kl(bx+dx*c+dz*d,-RX+14,RX-14)+sx,py=Math.max(7,k[4]+dy+sy),pz=kl(bz-dx*d+dz*c,-RZ+14,RZ-12)+wa(.9,4)*.8;
+  let px=kl(bx+dx*c+dz*e,-RX+14,RX-14)+sx,py=Math.max(7,k[4]+dy+sy),pz=kl(bz-dx*e+dz*c,-RZ+14,RZ-12)+wa(.9,4)*.8;
   cam.aspect=CW/H;cam.fov=k[6]-(ha?ru*.35:0);cam.position.set(MX+px,py,MZ+pz);cam.lookAt(MX+bx+sx*.4,k[4]+sy*.4,MZ+bz);cam.rotateZ(k[7]+ru*.0022*Math.sin(tF*1.4));cam.setViewOffset(CW,H,0,0,CW,H);cam.updateProjectionMatrix();cam.updateMatrixWorld();
   // Licht: Mondlicht wie auf der Survival-Karte, das Feuer ist in den Platz hineingerechnet
-  A3D.LOOK.beleuchte(0,L.q);if(!ton)ton=new T.Color();L.hemi.color.multiply(ton.set(v.ton));L.hemi.intensity*=v.hemi;L.sun.intensity*=v.sonne;L.sun.color.multiply(ton);const su=L.sun,lx=MX+lerp1(bx,px,.2),lz=MZ+lerp1(bz,pz,.2);su.position.set(lx+130,260,lz+190);su.target.position.set(lx,10,lz-40);su.target.updateMatrixWorld();
-  const S3=L.scene;if(!neb){neb=new T.Color();neb2=new T.Color()}S3.background=null;S3.fog.color.copy(neb.set('#17606e')).multiplyScalar(v.sterne);S3.fog.near=380;S3.fog.far=1500;
+  A3D.LOOK.beleuchte(v.welt,L.q);if(!ton)ton=new T.Color();L.hemi.color.multiply(ton.set(v.ton));L.hemi.intensity*=v.hemi;L.sun.intensity*=v.sonne;L.sun.color.multiply(ton);const su=L.sun,lx=MX+lerp1(bx,px,.2),lz=MZ+lerp1(bz,pz,.2);su.position.set(lx+130,260,lz+190);su.target.position.set(lx,10,lz-40);su.target.updateMatrixWorld();
+  const S3=L.scene;if(!neb){neb=new T.Color();neb2=new T.Color()}S3.background=null;S3.fog.color.copy(neb.set(v.nebel)).multiplyScalar(v.sterne);S3.fog.near=v.nah;S3.fog.far=v.fern;
   // Platz: Flammen, Gitter, Tor
-  const pr=L.gl.height/Math.tan(cam.fov*Math.PI/360)*.5;for(const u of P.U){u.uT.value=tF;u.uP.value=pr;u.uG.value=v.glut}P.himmel.color.setScalar(v.sterne);P.fern.color.setScalar(v.sterne);const gu=s.gitter(t);P.gi.position.y=gu*66;const pu=.85+.15*Math.sin(tF*.05);P.tor.value=(.35+.65*gu)*pu;P.torB.value=(.06+.2*gu)*pu;P.boden.value=(.08+.36*gu)*pu;
+  const pr=L.gl.height/Math.tan(cam.fov*Math.PI/360)*.5;for(const u of P.U){u.uT.value=tF;u.uP.value=pr;u.uG.value=v.glut}P.himmel.color.setScalar(v.sterne);P.fern.color.setScalar(v.sterne);d.leben(P,s,t,tF);
   if(F.bauten&&P.bauten){for(const b of P.bauten.L)if(b.kopf){b.kopf.rotation.y=-b.aim;const r=b.sh>0?Math.sin(b.sh/8*Math.PI)*1.6:0;b.kopf.position.x=-Math.cos(b.aim)*r;b.kopf.position.z=-Math.sin(b.aim)*r}
    for(const[N,mo]of[[P.pf,false],[P.kg,true]]){const Q=s.pf.filter(f=>f.mo===mo);N.forEach((m,i)=>{const f=Q[i];m.visible=!!f;if(!f)return;const u=kl((f.t-1+sf)/f.T),b=mo?70:4,at=q=>[lerp1(f.x0,f.zx,q),lerp1(f.y0,mo?4:16,q)+b*4*q*(1-q),lerp1(f.z0,f.zz,q)],a=at(u),e=at(u+.03),h=Math.hypot(e[0]-a[0],e[2]-a[2]);m.position.set(MX+a[0],a[1],MZ+a[2]);m.rotation.set(0,-Math.atan2(e[2]-a[2],e[0]-a[0]),Math.atan2(e[1]-a[1],h),'YZX')})}}
   tausch(()=>{Wv=s.V;H3D.begin(T,S3,L.q);H3D.glatt=true;try{figuren(s);effekte(s)}finally{H3D.glatt=false}Wv=s.V;H3D.end()});
@@ -252,7 +276,8 @@ const MENUE_SRV=(()=>{
  // 2D-Ebene: Funken und Bodenbilder des echten Kampfs, darueber das ausblendende Standbild. Laeuft auch in Bildern ohne neues 3D-Bild
  A.nach=X=>{if(!S||!fertig)return;if(S.t>1)VORSCHAU.bild3(S,(x,y,z)=>{const e=X.cam.matrixWorldInverse.elements;return e[2]*x+e[6]*y+e[10]*z+e[14]>-14?{x:-9999,y:-9999}:X.punkt(x,y,z)});
   const q=1-(tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1)-sbT)/sbL;if(q>0&&SB){ctx.save();ctx.globalAlpha=sanft(Math.min(1,q));ctx.drawImage(SB,-OX,0,CW,H);ctx.restore()}};
- A.info=()=>({film:S&&S.F.n,t:S&&S.t,fertig,runde});
+ A.info=()=>({film:S&&S.F.n,t:S&&S.t,fertig:fertig&&ziel===zeigt,runde,welt:zeigt});
+ A.K={get T(){return T},get LOOK(){return LOOK},col,mul,mix,mkB,quad,box,prism,an,mesh,warmVon,scheinIn,punkteIn,flammen,sanft,kl,lerp1,naeh,held,monster,kaempfe,zu,team,ruck,auf,LEER,lebt,naechst,getroffen,WS,REICH,TEMPO,RAD,ZUEGE,WUTT,SCHUSS,MX,MZ,RX,RZ,BREIT,YS,LICHT,FILM0};
  // Nur zum Pruefen: zu einem Film springen (Nummer 0..3) und n Schritte vorlaufen
- A.spring=(i,n=0)=>{if(!fertig)return false;neu(i,ciJ);sbT=-99;while(n-->0)schritt(S);LT=tick;letzt=tick;return true};
+ A.spring=(i,n=0)=>{if(!fertig)return false;neu(i,ciX);sbT=-99;while(n-->0)schritt(S);LT=tick;letzt=tick;return true};
  return A})();
