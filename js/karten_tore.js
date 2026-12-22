@@ -198,7 +198,7 @@ const TORE=(()=>{
    else P.m.forEach((H,j)=>{H.position.x=(j?1:-1)*u*(w*.5+2);H.position.z=-u*4})
    P.G.visible=true}
   if(X.lu){const U=X.lu.uniforms;U.uT.value=tick;for(let i=0;i<5;i++)U.uO.value[i]=S.u[i]}
-  if(X.ra){const U=X.ra.uniforms,A=A3D.teile();U.uT.value=tick;U.uP.value=A.KS*A.gl.height/H;for(let i=0;i<5;i++){U.uO.value[i]=S.u[i];U.uS.value[i]=tick-S.t0[i]}}}
+  if(X.ra){const U=X.ra.uniforms,A=A3D.teile();U.uT.value=tick;U.uP.value=A.KS*A.gl.height*A.KM/H;for(let i=0;i<5;i++){U.uO.value[i]=S.u[i];U.uS.value[i]=tick-S.t0[i]}}}
  {const b0=KBILD.boden,n0=KBILD.netze,l0=KBILD.lebe;KBILD.boden=function(K,B,G,D){b0(K,B,G,D);boden(K,B,G,D)};
   KBILD.netze=function(K,V,g){const r=n0(K,V,g);netze(K,V,r);return r};KBILD.lebe=function(r,V,me){l0(r,V,me);lebe(r,V)}}
  // ---------------------------------------------------------- LICHT der Arena: duesterer als der Gezeitenhof (K5a Nacht mit Fackeln)
