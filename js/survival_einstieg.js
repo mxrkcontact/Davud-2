@@ -63,9 +63,9 @@ const EIN=(()=>{
 
  // ---------------------------------------------------------- STAND WIE NACH VIER WELLEN: Lohn je Welle und Geld je Monster aus denselben Tabellen wie im Spiel, davon stehen schon Bauten
  function verdient(n,df){const V=Wv,S=V.srv,w1=S.welle,D=DIFF[df],n1=V.P.filter(Boolean).length;   // auch der Lohn der Mitspieler geht an den Menschen (SBOT.geld)
-  let g=0;const L=typeof MON!=='undefined'&&MON.wellen?MON.wellen(S.w):[{art:'skel',ab:1,anteil:1}];
-  for(let w=1;w<=n;w++){S.welle=w;const l=L.filter(e=>w>=(e.ab||1)),su=l.reduce((a,e)=>a+(e.anteil||1),0);let m=0;for(const e of l){const K=SURV.W(e.art);m+=(e.anteil||1)/su*Math.max(1,Math.round((K.geld||(K.boss?120:K.schwer?15:6))*(1+w*.04)*D.coin))}
-   g+=SWEL.menge(w)*m+Math.round((10+w*4)*D.coin)*n1}
+  // Geld je Monster wie in SURV.tot (Elite und Mini-Boss dreifach), gemittelt ueber 12 echte Aufstellungen je Welle: so zaehlen auch Schwarm und Mini-Boss richtig
+  let g=0;for(let w=1;w<=n;w++){S.welle=w;let m=0;for(let k=0;k<12;k++)for(const[art,,el]of SWEL.plan(w)){const K=SURV.W(art);m+=Math.max(1,Math.round((K.geld||(K.boss?120:K.schwer?15:6))*(1+w*.04)*D.coin*(el?3:1)))}
+   g+=m/12+Math.round((10+w*4)*D.coin)*n1}
   S.welle=w1;return Math.round(g)}
  // Einkauf wie in den Pausen, mit den Preisen von damals und ueber den echten Weg (BAU.bauen, BAU.ausbau): es wird nichts geschenkt. Bauten aus dem Film stehen etwa an ihrem Platz
  function einkauf(s,Z,F){const V=Wv,S=V.srv;if(typeof BAU==='undefined')return;const p=V.P[s],{ort}=karte();S.phase='pause';

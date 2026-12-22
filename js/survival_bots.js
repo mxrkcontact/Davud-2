@@ -67,13 +67,13 @@ const SBOT=(()=>{
   const los=(a,t,eil)=>{let g=null;for(const w of[0,.5,-.5,1,-1,1.6,-1.6]){const x=Math.cos(a+w),y=Math.sin(a+w);if(geht(p,p.x+x*18,p.y+y*15)){g=[x,y];break}}if(!g)return false;A.aw={x:g[0],y:g[1],t:Math.ceil(t)};
     if(eil&&!(p.dcd>0)&&!o.special&&Z()<S(DASH)){o.dash=true;o.light=false;o.zx=g[0];o.zy=g[1]}return true};
   const kreis=(q,x,y,r,rest)=>{const d=Math.hypot(p.x-x,(p.y-y)*YS);if(d>=r)return false;return los(d<2?p.slot*2+1:Math.atan2((p.y-y)*YS,p.x-x),Math.min(40,(r-d)/1.5+4),rest<16)};
-  const bahn=(x,y,vx,vy,r,weit)=>{const v=Math.hypot(vx,vy);if(v<.05)return false;const X=p.x-x,Y=(p.y-y)*YS,l=(X*vx+Y*vy)/v,k=(Y*vx-X*vy)/v;if(l<-6||l>weit||Math.abs(k)>r)return false;return los(Math.atan2(vy,vx)+(k>=0?1:-1)*Math.PI/2,(r-Math.abs(k))/1.5+5,l/v<14)};
+  const bahn=(x,y,vx,vy,r,weit)=>{const v=Math.hypot(vx,vy);if(!(v>=.05))return false;const X=p.x-x,Y=(p.y-y)*YS,l=(X*vx+Y*vy)/v,k=(Y*vx-X*vy)/v;if(l<-6||l>weit||Math.abs(k)>r)return false;return los(Math.atan2(vy,vx)+(k>=0?1:-1)*Math.PI/2,(r-Math.abs(k))/1.5+5,l/v<14)};
   if(!A.aw)for(const q of V.proj){if(q.dead)continue;
    if(q.t==='a_mwarn'){if(q.age<S(SPAET)||!klug(q,p))continue;if(kreis(q,q.x,q.y,q.r+13,(q.la||40)-q.age))break}
    else if(q.t==='a_mtinte'){if(klug(q,p)&&kreis(q,q.x,q.y,q.r+4,99))break}
    else if(q.mon!=null&&(q.vx||q.vy)){if(klug(q,p)&&bahn(q.x,q.y,q.vx,q.vy*YS,(q.r||7)+13,Math.hypot(q.vx,q.vy*YS)*26))break}}
   if(!A.aw)for(const m of V.al){if(!m.mon||m.act==='die')continue;
-   if(m.ma==='anlauf'&&m.at>=S(SPAET)){const k=m.zx*1000+m.zy|0;if(m.akz!==k){m.akz=k;m.akl={}}if((m.akl[p.slot]??(m.akl[p.slot]=Z()<S(AUS)?1:0))&&bahn(m.x,m.y,m.zx-m.x,(m.zy-m.y)*YS,m.r+16,150))break}
+   if(m.ma==='anlauf'&&m.at>=S(SPAET)){const li=m.li,k=li||(m.zx*1000+m.zy|0);if(m.akz!==k){m.akz=k;m.akl={}}if((m.akl[p.slot]??(m.akl[p.slot]=Z()<S(AUS)?1:0))&&(li?bahn(m.x,m.y,m.sx,m.sy,m.r+16,Math.hypot(li.vx,li.vy*YS)+20):bahn(m.x,m.y,m.zx-m.x,(m.zy-m.y)*YS,m.r+16,150)))break}   // li: Muschelritter und Haikrieger zeigen ihren Sturm als Linie (a_mlinie), Richtung in sx,sy
    else if(m.ma==='sturm'&&m.akl&&m.akl[p.slot]&&bahn(m.x,m.y,m.sx,m.sy,m.r+16,120))break}
   const a=A.aw;if(!a)return;if(a.t--<=0||!geht(p,p.x+a.x*12,p.y+a.y*10)){A.aw=null;return}o.ax=a.x;o.ay=a.y}
  // Ultimate: gegen drei Monster, gegen den Boss oder in Not. arena_ulti.js fragt sonst nur nach Helden
