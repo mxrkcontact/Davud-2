@@ -1,7 +1,7 @@
 // Fallen Thrones - SKINS Teil A: Nell (14) und Tova (15). Nur Bild, nie Spielregel
 // =====================================================================================
 // Baukasten und Umschalter: helden3d_neulook.js (NEULOOK.skin, NEULOOK.BK). Laden direkt danach. Ansehen mit ?m14=5 oder ?m15=5
-// Nell: 2 Grosser Hase, 3 Die Nacht (beide in helden3d_neulook.js), 4 Marionette, 5 Tiefsee. Tova: 2 Kriegspanda, 3 Berggeist (dort), 4 Porzellanpanda, 5 Feuerpanda
+// Nell: 2 Grosser Hase, 3 Die Nacht (beide in helden3d_neulook.js), 4 Marionette, 5 Tiefsee. Tova: 2 Kriegspanda, 3 Berggeist (dort), 4 Porzellanpanda, 5 Feuerpanda, 6 Alter Meister
 // =====================================================================================
 (()=>{
  if(typeof NEULOOK==='undefined'||!NEULOOK)return;
@@ -103,6 +103,32 @@
   reiterin({haut:'#c98a5c',jacke:'#8c1626',jacke2:GOLD,hose:'#f0a030',stiefel:'#3a1c18',saum:GOLD,saumGl:1,gurt:'#f0a030',iris:'#e07010',schaft:'#3a1c18',braue:'#2a0e0c',
    lanze(lx,ly){const x=lx+.9,y=ly+11;for(const t of[-5.6,4])fl(CH,[lx+t*.09,ly+t,4.4],3,.8,-.2,.2);an(CH,1);dreh([[y-.6,1.1,1.1,x,4.7],[y+1.2,1.6,1.6,x,4.7],[y+2,1.3,1.3,x,4.7]],{c:GOLD,n:9});fl(CH,[x,y+1,4.7],9.4,1.9,-.1);fl(CH,[x+.8,y+1,5.3],6,1.1,.2,.2);fl(CH,[x-.4,y+1,3.9],6.4,1.1,-.3,-.2)},
    kopf(E){schopf(E,'#2a0e14');fl(CH,[E.x-1,E.y+2.6,0],6.4,1.5,-.5);fl(CH,[E.x-1.4,E.y+2,1.4],5,1.1,-.7,.3);fl(CH,[E.x-1.4,E.y+2,-1.4],5,1.1,-.7,-.3);an(CH,1);rohr([[E.x+.6,E.y+2,-2.5],[E.x+2.7,E.y+1.9,0],[E.x+.6,E.y+2,2.5]],.32,GOLD,5);an(CH,2);kug(E.x+2.9,E.y+2.1,0,.35,.6,.5,f2,{n:7,m:4})}})}
+
+ // ---------- T6: ALTER MEISTER (Extra). Eigene Figur: greiser Kampfkunst-Panda in Tintenblau und Silber mit langen Brauen und Bart, breiter Bambushut mit Jadedrachen, Orchideen-Gottesanbeterin auf der Schulter; Tova mit Ringstab
+ function tova6(){B.SP=.54;const ws='#f3f1ec',sw='#4a3a4c',ti='#2d4a86',ti2='#1d305c',si='#cfd8e6',wr='#a02848',wr2='#761a34',ja='#3fb58a',ja2='#2a7f62',bb='#d9bd78',bb2='#a88748',vb='#e9e4d6';
+  const E=panda({ws,sw,iris:'#7a8a3a',pfote:'#7a6472',ohr:'#8a7484',kralle:'#e4dccb'});
+  // Kampfjacke ohne Aermel, schraeg geschlossen, Silberkante; weite Hose, Stoffschuhe
+  an(CH);dreh([[-1.6,9.5,8.7],[2,10.6,9.6],[6,11,9.8],[10,10.5,9.4],[13,9,8.4],[14.4,7.6,7.2]],{c:ti,n:22,sh:[.82,1.1]});const P=(a,y,d=.4)=>{const f=y<6?9.9+y*.18:11-(y-6)*.22;return[cos(a)*(f+d),y,sin(a)*(f*.9+d)]};an(CH,.6);rohr([P(.62,13.4,-.5),P(.3,10.4),P(-.1,6.4),P(-.5,2),P(-.66,-1.2)],.5,si,5);rohr([P(-.62,13.4,-.5),P(-.36,11.4),P(-.02,9)],.5,si,5);for(const[a,y]of[[.02,8.6],[-.24,5.4],[-.46,2.6]]){const p=P(a,y,.3);an(CH,.6);rohr([[p[0],p[1],p[2]-1],[p[0]+.3,p[1],p[2]],[p[0],p[1],p[2]+1.6]],.36,si,4)}
+  an(CH,1);{const p=P(.52,6.6,.2);for(let i=0;i<3;i++)kreis(p[0]-i*.05,p[1]+(i-1)*1.5,p[2]+(i%2)*1.1,1.15,.24,si,0,TAU,10,4)}   // Wolkenzeichen
+  an(HIP);dreh([[-5.4,8,7.2],[-1,9.6,8.8],[2,9.6,8.8]],{c:vb,n:16});dreh([[.4,10,9.2],[4,10.2,9.4]],{c:wr,n:18,auf:1});for(const[z,l]of[[-3.4,8.6],[-5,6.6]]){rohr([[9,1.6,z],[10.4,-2,z-.4],[9.8,-l,z-1]],[1.3,1.4,1.5],z<-4?wr2:wr,5)}an(HIP);kug(9.8,2.2,-4,1.5,1.7,1.9,wr2,{n:8,m:5});
+  for(const[t,s,f]of BEIN){an(t);dreh([[-2.4,6.3],[2,6.8],[6,6]],{c:vb,n:12});an(s);dreh([[-1.2,6],[2.4,6],[4.4,5.1]],{c:vb,n:12});dreh([[4,5.3],[6,5]],{c:ti2,n:12,auf:1});an(f);dreh([[-3.4,6.3,4.9,1.7],[-1.2,6.3,5,1.7],[.8,5,4.8,.8],[1.9,4.4,4.4,0]],{c:ti2,n:13,e:.85});dreh([[-3.5,6.5,5.1,1.7],[-2.7,6.5,5.1,1.7]],{c:'#efe9da',n:13,e:.85,auf:1})}
+  for(const[a,f,h,s]of ARM){an(a);kug(0,-.5,s*.4,5.4,4.4,5.2,ti2,{n:12,m:6});an(a,.6);dreh([[1.4,5.05],[2.4,5]],{c:si,n:12,auf:1});an(f);for(let i=0;i<4;i++)dreh([[1.2+i*1.7,4.5+(i%2)*.15],[2.8+i*1.7,4.55+(i%2)*.15]],{c:i%2?vb:'#d2cab6',n:12,auf:1})}
+  // Jadeperlen um den Hals, Kuerbisflasche an der Seite
+  for(let i=0;i<9;i++){const a=-1.3+i*.325,p=P(a,13-cos(a)*2,-.1);an(CH,.6);kug(p[0],p[1],p[2],i===4?1.5:1.05,i===4?1.6:1.05,i===4?1.5:1.05,i===4?wr:i%2?ja:ja2,{n:8,m:5})}
+  an(HIP,.2);kug(3,-2.4,10.4,2.4,2.5,2.2,'#b8742c',{n:9,m:6});kug(3,1,10.2,1.5,1.5,1.4,'#c98436',{n:8,m:5});an(HIP);kug(3,2.8,10.2,.6,.8,.6,wr,{n:6,m:4});
+  // Alter Meister: lange weisse Brauen, Schnurr- und Kinnbart
+  for(const s of S2){an(HD);rohr([[7,8.4,s*1.6],[6.6,9,s*3.8],[4.2,7.8,s*6.4],[3.6,3.6,s*7.4]],[.7,.8,.6,.06],'#ffffff',5);rohr([[9,2.6,s*1],[8.4,1.6,s*3.4],[7,-2.6,s*4.6]],[.6,.6,.05],'#ffffff',5)}for(let i=-1;i<=1;i++)rohr([[8.2,.6,i*.9],[9,-2.6,i*1.1],[8.2,-6+Math.abs(i)*1.6,i*.8]],[1,.9,.06],i?'#e4e4e8':'#ffffff',5);
+  // Bambushut mit Jadedrachen, der sich um die Spitze windet
+  an(HD);dreh([[8.4,7,9.2,2.6],[9.6,5.6,7.2,2.4],[11.6,3.2,4,2],[13.4,.1,.1,1.6]],{c:bb,n:20,sh:[.82,1.12]});dreh([[8.1,7.1,9.3,2.6],[8.8,6.8,8.9,2.6]],{c:bb2,n:20,auf:1});dreh([[8.3,6.8,8.9,2.6],[8.7,.1,.1,2.4]],{c:bb2,n:16});
+  an(HD,.7);{const L=[];for(let i=0;i<=11;i++){const a=-2.6+i*.62,r=5.6-i*.3;L.push([2.2+cos(a)*r*.82,10.3+i*.26,sin(a)*r])}L.push([5,14,.6],[7,13.6,0]);rohr(L,L.map((_,i)=>i<2?.3+i*.4:i>11?1.25:1.1),ja,6);an(HD,.7);kug(7.6,13.8,0,2,1.4,1.5,ja,{n:9,m:6});kug(9.2,13.3,0,1.4,.7,1,ja2,{n:8,m:4});for(const s of S2){rohr([[6.6,14.8,s*.8],[5,16.2,s*1.4],[4.2,17.4,s*1.2]],[.5,.4,.05],si,4);rohr([[9.8,13.4,s*.8],[10.8,14.2,s*2.4],[9.6,15.4,s*3.4]],[.25,.2,.04],si,4);an(HD,2);kug(8.5,14.5,s*.9,.4,.4,.35,ton('#fff0a0',1.3),{n:6,m:4});an(HD,.7)}}
+  // Orchideen-Gottesanbeterin auf der linken Schulter, Fangarme erhoben
+  orte([1.6,16.2,-8.6],[[1.15,0,0],[0,1.15,0],[0,0,1.15]],()=>{const ro='#f4b8cc',ro2='#d8789c',we='#fff4f6';an(CH,.2);rohr([[-5.4,2.2,0],[-2.6,1.8,0],[0,2.6,0]],[.3,1.7,1],ro,7);for(const s of S2)blatt([-1,3,s*.5],[-1,.35,s*.3],6,1.2,we,ro);rohr([[0,2.4,0],[1,5,0],[1.6,7.4,0]],[.9,.7,.6],ro2,6);kug(2.1,8.3,0,1.1,.9,1.5,ro,{n:8,m:5});
+   for(const s of S2){an(CH,.6);kug(2.5,8.9,s*1.4,.75,.8,.65,'#5a3a8a',{n:7,m:5});an(CH);rohr([[2.6,9,s*.4],[3.6,10.8,s*1.2],[3.2,12.4,s*2.2]],[.16,.12,.03],ro2,4);an(CH,.2);rohr([[1.4,6.6,s*.6],[3.6,5.4,s*1.8],[5,8.6,s*2]],[.6,.85,.55],ro,5);rohr([[5,8.6,s*2],[6.6,7.6,s*1.9],[6.4,5.4,s*1.8]],[.6,.45,.04],ro2,5);for(const x of[-2.4,-.6]){rohr([[x,1.8,s*.7],[x-.4,2.9,s*2.9],[x-.6,-.6,s*4]],[.35,.3,.1],ro2,4);blatt([x,2.2,s*1.4],[-.2,-.3,s],2,.9,we,ro)}}});
+  sattel({decke:ti2,rand:si,leder:'#5a3a30'});
+  reiterin({jacke:vb,jacke2:ti,hose:ti2,stiefel:'#3a2c34',saum:ti,saumGl:.2,gurt:wr,iris:'#5a7a3a',schaft:'#8a5a34',
+   lanze(lx,ly){const x=lx+.9,y=ly+11;an(CH,.8);for(const t of[-5.8,3.4])dreh([[ly+t,.65,.65,lx+t*.09,4.4+t*.03],[ly+t+1.4,.65,.65,lx+t*.09+.1,4.4+t*.03]],{c:si,n:8});kreis(x,y+2.4,4.7,2.6,.42,si,0,TAU,16,5);for(const w of[.5,1.57,2.64])kreis(x,y+2.4-sin(w)*2.7,4.7+cos(w)*2.7,.9,.18,GOLD,0,TAU,9,4)},
+   kopf(E){schopf(E,'#2a1c1c',{knoten:1});an(CH);for(const s of S2)dreh([[E.y+1.9,1,1,E.x-.8,s*1.9],[E.y+2.4,1,1,E.x-.8,s*1.9]],{c:wr,n:9,auf:1});dreh([[E.y+1.1,2.95,2.9,E.x],[E.y+1.7,2.8,2.75,E.x]],{c:wr,n:14,auf:1,a0:-1.2,a1:1.2})}})}
  NEULOOK.skin(15,4,{name:'PORZELLANPANDA',rar:0,bau:tova4});
  NEULOOK.skin(15,5,{name:'FEUERPANDA',rar:3,bau:tova5});
+ NEULOOK.skin(15,6,{name:'ALTER MEISTER',rar:2,bau:tova6});
 })();
