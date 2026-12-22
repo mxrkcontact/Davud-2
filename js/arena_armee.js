@@ -12,7 +12,7 @@ const ARMEE=(()=>{
  const ZEIT=360*SEK,                    // Laenge der Runde
   SCHUTZ=60*SEK,                        // so lange sind beide Throne am Anfang unverwundbar
   VERL=60*SEK,                          // hoechstens so lange geht es bei Gleichstand weiter
-  THRON=[0,3500,4800,6000],             // Leben eines Throns bei 1, 2, 3 Helden je Team. Acht Monster machen zusammen rund 80 Schaden je Sekunde, ein Held rund 40
+  THRON=[0,3500,4000,4500],             // Leben eines Throns bei 1, 2, 3 Helden je Team. Acht Monster machen zusammen rund 80 Schaden je Sekunde, ein Held rund 40
   DECK=[0,5,7,8],                       // so viele Monster darf ein Team haben (lebende und wiederkommende)
   GES=24,GESH=18,DECKH=6,               // hoechstens so viele Monster leben auf einmal. H: wenn der Host ein Handy ist
   WECHSEL=40,                           // Bilder am Boden, dann steht es im neuen Team auf
@@ -167,7 +167,7 @@ const ARMEE=(()=>{
  function sieg(V){const[a,b]=V.ar.th;if(a.hp<=0)return 1;if(b.hp<=0)return 0;if(V.timer>0)return-1;if(a.hp!==b.hp)return a.hp>b.hp?0:1;if(V.vl<=VERL)return-1;const x=kraft(0),y=kraft(1);return x===y?-2:x>y?0:1}
 
  // ---------------------------------------------------------- ONLINE: alles, was Gaeste sehen. Je Monster [Team, Besitzer, Staerke, ...Felder wie im SURVIVAL (SNETZ.pack)]
- const snap=V=>{const A=V.ar;return{n:A.n,t:A.th.map(s=>Math.ceil(s.hp)),s:A.sch,b:A.b.map((B,s)=>V.P[s]?[B.m,Math.round(B.x),Math.round(B.y),Math.round(B.r)]:0),w:A.w.map(w=>[w.her,w.kl,Math.ceil(w.t/60)]),f:A.al.map(f=>V.frame-f<150?1:0),a:V.al.map(m=>m.arm?[m.team,m.her,m.kl].concat(SNETZ.pack(m)):0)}};
- function lies(V,d){if(!V.ar)init(V);const A=V.ar;A.n=d.n;A.sch=d.s;A.th.forEach((s,i)=>{s.maxhp=THRON[A.n];if(d.t[i]<s.hp-.5)s.flash=6;else if(s.flash>0)s.flash--;s.hp=d.t[i]});d.b.forEach((b,s)=>{if(b)A.b[s]={m:b[0],x:b[1],y:b[2],r:b[3],v:0}});A.w=d.w.map(([her,kl,t])=>({her,kl,t:t*60}));A.not=d.f;
+ const snap=V=>{const A=V.ar;return{n:A.n,t:A.th.map(s=>Math.ceil(s.hp)),s:A.sch,b:A.b.map((B,s)=>V.P[s]?[B.m,Math.round(B.x),Math.round(B.y),Math.round(B.r)]:0),w:A.w.map(w=>[w.her,w.kl,Math.ceil(w.t/60)]),g:V.P.map(p=>p&&p.fang|0),a:V.al.map(m=>m.arm?[m.team,m.her,m.kl].concat(SNETZ.pack(m)):0)}};
+ function lies(V,d){if(!V.ar)init(V);const A=V.ar;A.n=d.n;A.sch=d.s;A.th.forEach((s,i)=>{s.maxhp=THRON[A.n];if(d.t[i]<s.hp-.5)s.flash=6;else if(s.flash>0)s.flash--;s.hp=d.t[i]});d.b.forEach((b,s)=>{if(b)A.b[s]={m:b[0],x:b[1],y:b[2],r:b[3],v:0}});A.w=d.w.map(([her,kl,t])=>({her,kl,t:t*60}));V.P.forEach((p,i)=>{if(p)p.fang=d.g[i]});
   d.a.forEach((q,i)=>{const m=V.al[i];if(q&&m)Object.assign(m,SNETZ.unpack(q.slice(3)),{team:q[0],her:q[1],kl:q[2],arm:1,mon:true,knecht:true,boss:false})})}
  return{an,gast,init,takt,sieg,snap,lies,befehl,meine,armee,warten,zahl,deck,kraft,kreis,lebt,da,offen,stelle,boden,prozent,ab,KL,LAGER,ARTEN,THRON,ZEIT,SCHUTZ,DECK,radius}})();

@@ -36,6 +36,6 @@ const ARMEEB=(()=>{
   else if(A().sch>0){const n=Math.ceil(A().sch/60);SPIEL.schild(n>53?'BESIEGT WILDE MONSTER: SIE KAEMPFEN DANN FUER EUCH':'SAMMELT EURE ARMEE: THRONE GESCHUETZT '+n,n<=5?'#ffe060':'#9fe8ff',60)}}
  const punkte=V=>V.ar.th.filter(s=>s.hp>0).map(s=>[s.x,s.y,TCOL[s.team]]);
  const steht=V=>V.ar.th.map(s=>({x:s.x,y:s.y,f:()=>{ctx.fillStyle=s.hp>0?TCOL[s.team]:'#2a2420';ctx.fillRect(s.x-14,s.y-34,28,36);ctx.fillStyle=G;ctx.fillRect(s.x-14,s.y-38,28,5)}}));
- SPIEL.neu('armee',{init:ARMEE.init,takt:ARMEE.takt,sieg:ARMEE.sieg,snap:ARMEE.snap,lies:ARMEE.lies,netz,lebt:lebt3,hud,punkte,steht,hat:i=>Wv.score[1-i]<=20,schluss:'THRON ZERSTOERT!'});
+ const regel=SPIEL.neu('armee',{init:ARMEE.init,takt:ARMEE.takt,sieg:ARMEE.sieg,snap:ARMEE.snap,lies:ARMEE.lies,netz,lebt:lebt3,hud,punkte,steht,hat:i=>Wv.score[1-i]<=20,schluss:'THRON ZERSTOERT!'});
  TIPPS.armee=['Wer ein wildes Monster besiegt, hat es fuer den Rest der Runde.','Gefallene Monster kommen an eurer Basis wieder.','Mit ANGRIFF laeuft die Armee von selbst zum Thron des Gegners.'];
- return{farbe,tatze,haken}})();
+ return{farbe,tatze,haken,regel}})();

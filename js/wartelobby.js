@@ -96,4 +96,5 @@ const WARTE=(()=>{
  const d0=drawSelect;drawSelect=function(){return an()?bild():d0()};
  // Nach jeder Runde wuerfeln neue Bots
  const o0=openLobby;openLobby=function(c,k){o0(c,k);if(sel&&NET.role!=='guest')sel.bc=null};
+ {const r0=reihenfolge,c0=schild;reihenfolge=b=>typeof ARMEEL!=='undefined'&&ARMEEL.an()?ARMEEL.reihe(b,r0(b)):r0(b);schild=(s,i,b)=>{if(s!=null)c0(s,i,b)}}   // WILDE ARMEE (arena_armee_lobby.js): bei 1 gegen 1 und 2 gegen 2 bleiben Plaetze leer (null)
  return{LEX,an,besetzung,helden,platz,wo:s=>platz(reihenfolge(besetzung()).indexOf(s)),START,MOD,KAR:feld,ZUR,SPIEL}})();
