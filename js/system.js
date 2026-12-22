@@ -103,7 +103,7 @@ function hostRoom(){
 }
 // Neuer Gast: ein Held, den noch keiner hat, und das Team mit weniger Spielern
 function neuerGast(s){const da=PLAETZE.filter(q=>q!==s&&sel.present[q]),frei=i=>!da.some(q=>sel.c[q]===i);sel.present[s]=true;sel.lock[s]=false;NET.nm[s]='';
- sel.c[s]=frei(s)?s:Math.max(0,CHARS.findIndex((_,i)=>i>2&&frei(i)));sel.pv[s]=mkPrev(sel.c[s]);const rot=da.filter(q=>sel.tm[q]).length;sel.tm[s]=rot<da.length-rot?1:0;sel.du[s]=Math.max(0,[0,1,2].findIndex(t=>da.filter(q=>sel.du[q]===t).length<2))}
+ sel.c[s]=frei(s)?s:Math.max(0,CHARS.findIndex((_,i)=>i>2&&HWAHL.da(i)&&frei(i)));sel.pv[s]=mkPrev(sel.c[s]);const rot=da.filter(q=>sel.tm[q]).length;sel.tm[s]=rot<da.length-rot?1:0;sel.du[s]=Math.max(0,[0,1,2].findIndex(t=>da.filter(q=>sel.du[q]===t).length<2))}
 function tauschePlatz(a,b){for(const k of['c','lock','pv','tm','du','present','lt','recs','es','eb'])[sel[k][a],sel[k][b]]=[sel[k][b],sel[k][a]];[NET.nm[a],NET.nm[b]]=[NET.nm[b],NET.nm[a]]}
 // Vor Wellen und Duell: wer auf Platz 4 bis 6 sitzt, rueckt auf einen freien Platz 2 oder 3
 function rueckeAuf(){for(const a of PLAETZE.slice(3)){const c=NET.conns[a],b=[1,2].find(s=>!NET.conns[s]);if(!c||!b)continue;
@@ -122,7 +122,7 @@ function dropGuest(slot,c){if(NET.conns[slot]!==c)return;delete NET.conns[slot];
  broadcastLobby()}
 function broadcastLobby(){if(NET.role==='host'&&sel)sendAll({t:'lobby',pr:sel.present,c:sel.c,l:sel.lock,gm:sel.gm,df:sel.diff,am:sel.am,tm:sel.tm,duo:sel.duo?1:0,du:sel.du,eo:sel.evoOn,es:sel.es,eb:sel.eb,ws:sel.wsel,bc:sel.gm==='arena'?WARTE.besetzung().c.slice(0,6):0,v3:sel.v3?1:0,km:typeof KAMN!=='undefined'?KAMN.modus():'n',mp:sel.mp|0,wd:sel.world,rw:sel.rnd?1:0,nm:NAME.alle(),rc:PLAETZE.map(s=>s?sel.recs&&sel.recs[s]||null:REC)})}
 function onHostData(slot,d){
- if(d.t==='pick'&&sel&&(scene==='select'||NET.weg[slot])){if(d.l&&!sel.lock[slot]){sel.lt[slot]=tick;if(scene==='select')charSfx(d.c)}sel.c[slot]=d.c;sel.lock[slot]=d.l;if(d.es!=null){sel.es[slot]=d.es;sel.eb[slot]=d.eb}if(d.tm!=null)sel.tm[slot]=d.tm;if(d.du>=0&&d.du<3)sel.du[slot]=d.du|0;if(sel.pv[slot].ci!==d.c)sel.pv[slot]=mkPrev(d.c);broadcastLobby()}
+ if(d.t==='pick'&&sel&&(scene==='select'||NET.weg[slot])){if(!HWAHL.da(d.c))d.c=0;if(d.l&&!sel.lock[slot]){sel.lt[slot]=tick;if(scene==='select')charSfx(d.c)}sel.c[slot]=d.c;sel.lock[slot]=d.l;if(d.es!=null){sel.es[slot]=d.es;sel.eb[slot]=d.eb}if(d.tm!=null)sel.tm[slot]=d.tm;if(d.du>=0&&d.du<3)sel.du[slot]=d.du|0;if(sel.pv[slot].ci!==d.c)sel.pv[slot]=mkPrev(d.c);broadcastLobby()}
  else if(d.t==='name'){if(sel)NAME.kommt(slot,d.n)}
  else if(d.t==='rec'&&sel){sel.recs[slot]=d.r;broadcastLobby()}
  else if(d.t==='in'){const r=NET.rin[slot]||(NET.rin[slot]={ax:0,ay:0,h:0,p:0});r.ax=d.ax;r.ay=d.ay;r.h=d.h;r.p|=d.p}
