@@ -26,7 +26,7 @@ const WUCHT=(()=>{
   tief+=(1-tief)*.1;const v=ph;ph+=1/(34+60*q);if(v<1&&ph>=1){ph-=1;puls=1;sfx('herz')}else if(v<.2&&ph>=.2)puls=Math.max(puls,.7)};
  // Der Rand ist einmal vorgerechnet und wird nur noch gross gezogen. Er liegt unter der ganzen Anzeige und laesst die Mitte frei
  function bildRand(){const c=document.createElement('canvas'),b=96,h=54;c.width=b;c.height=h;const g=c.getContext('2d'),G=g.createRadialGradient(b/2,b/2,b*.31,b/2,b/2,b*.64);G.addColorStop(0,'rgba(255,20,36,0)');G.addColorStop(.55,'rgba(240,14,32,.42)');G.addColorStop(1,'rgba(200,0,20,1)');g.setTransform(1,0,0,h/b,0,0);g.fillStyle=G;g.fillRect(0,0,b,b);return c}
- function rand(){const a=Math.min(.92,rot*.8+tief*(.16+.42*puls));if(a<.02)return;ctx.save();ctx.globalAlpha=a;ctx.drawImage(rb||(rb=bildRand()),-OX,0,CW,H);ctx.restore()}
+ function rand(){const a=Math.min(.92,rot*.8*(typeof SRUHE!=='undefined'?SRUHE.rot():1)+tief*(.16+.42*puls));if(a<.02)return;ctx.save();ctx.globalAlpha=a;ctx.drawImage(rb||(rb=bildRand()),-OX,0,CW,H);ctx.restore()}
  const a0=arenaHUD;arenaHUD=function(){if(an()&&Wv.phase==='fight')rand();a0()};
  // ---------------------------------------------------------- PORTRAET: Kopf und Schultern des Siegers im neuen Look, freigestellt
  // Zwei Aufnahmen vor Schwarz und Weiss ergeben die Deckung (wie in buehne3d.js). Gemacht wird ein Bild je Held im Vorspann, kurz bevor das richtige Kampfbild gemalt wird: zu sehen ist davon nichts

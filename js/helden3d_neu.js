@@ -103,7 +103,7 @@ const H3N=(()=>{
    const v0=typeof AH!=='undefined'&&AH.W[ci]?AH.W[ci].v:.9,takt=v<.05?(art==='lauf'?1:0):klemm(Math.pow(v/v0,.6),art==='lauf'?.6:0,1.35);S.gTakt=S.gTakt===undefined?takt:mix(S.gTakt,takt,1-Math.pow(.8,dt));const rate=(B.takt||2.3)/120*S.gTakt;S.ph+=dt*rate;
    {const z=v>.25?k*rate/v:.028;S.gWeg=S.gWeg===undefined?z:mix(S.gWeg,z,1-Math.pow(.85,dt))}S.idle=art==='steh'?S.idle+dt:0;
    // Treffer spueren: kurzer weisser Blitz, dann federt der Koerper nach
-   const fl=p.flash|0;if(fl>S.fl){S.flT=tk;S.st[1]-=.13;S.nk[1]-=.12;S.sq[1]-=.05;S.seite=S.seite===1?-1:1;S.se[1]+=.1*S.seite}S.fl=fl;const fa=tk-S.flT;s.bl=fa<2?.56:fa<7?.3*(1-(fa-2)/5):0;
+   const fl=p.flash|0;if(fl>S.fl){S.flT=tk;S.st[1]-=.13;S.nk[1]-=.12;S.sq[1]-=.05;S.seite=S.seite===1?-1:1;S.se[1]+=.1*S.seite}S.fl=fl;const fa=tk-S.flT;s.bl=(fa<2?.56:fa<7?.3*(1-(fa-2)/5):0)*(H3D.blz??1);
    for(let i=0;i<dt;i++){federn(S.le,klemm(vf*.1,-.16,.34),.07,.82);federn(S.se,klemm(vs*.09+dre*1.2,-.3,.3),.08,.82);federn(S.sq,0,.2,.76);federn(S.st,0,.12,.78);federn(S.nk,0,.1,.8)}
    let Z=BEW[ci](art,p,S,{v,vf,vs,tk,k,sp:S.gWeg});
    if(S.von){const u=(tk-S.vt)/S.vd;if(u<1)Z=mi(S.von,Z,auf(klemm(u,0,1)));else S.von=null}S.v=Z;
