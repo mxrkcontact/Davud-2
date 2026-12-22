@@ -3,7 +3,7 @@
 // Jeder Spieler bekommt eigene 3 Waren aus LISTE (12 Stueck), je Ware hoechstens 2x. Katalog KAT = WARE (wellen_handel.js) mit Survival-Texten (AEND) plus neue Waren (NEU).
 // WARE selbst bleibt unveraendert: ihre Laenge steht im Spielstand der Wellen (pause.js). Die Stelle in KAT geht ueber das Netz, neue Waren darum nur hinten anhaengen.
 // Preise wie im Wellenmodus: PREIS.ware(Welle) * Teamfaktor * Ware.p, jede schon gekaufte Ware +50%; NEU WUERFELN wie neuPreis. Bezahlt wird mit Wv.srv.geld[Platz].
-// Wirkungen, Begleiter und Dauer: survival_waren.js (haengt sich mit HK.gekauft ein), Bilder der Waren: waren_bilder.js (HK.karte, HK.ikon), am Helden: effekte3d_srv.js, begleiter3d.js. Feldschmiede in survival_bau.js.
+// Wirkungen, Begleiter und Dauer: survival_waren.js (haengt sich mit HK.gekauft ein), Bilder der Waren: waren_bilder.js (HK.karte, HK.ikon), am Helden: effekte3d_srv.js, begleiter3d.js, begleiter_figuren.js. Feldschmiede in survival_bau.js.
 // Oeffnen: Tipp auf den Haendler, Knopf HAENDLER (Pause) oder Taste T. Gekaufte Waren als kleine Zeichen neben dem eigenen Lebensbalken (nur beim eigenen Helden).
 // Online: der Gast schickt {t:'skf',j} (0..2 kaufen, 3 neu wuerfeln), der Host entscheidet; Angebot und Waren kommen mit dem Schnappschuss (shd, sit).
 // Fenster: Leiste rechts (B5b, vom Nutzer gewaehlt), der Haendler und das Spiel bleiben sichtbar. Ein Tipp aufs Bild schliesst sie.
@@ -14,7 +14,7 @@ const HAENDLER=(()=>{
   fackel:{n:'SONNENFACKEL',d:'Blendet alle 7s Monster um dich',c:'#ffe070'},trommel:{d:'Team +15% Schaden, Schlag stoesst weg'}};
  const NEU=[{k:'flamme',n:'FLAMMENKLINGE',d:'Treffer setzen Monster 3s in Brand',c:'#ff7a20',p:1.2},{k:'frost',n:'FROSTHERZ',d:'Treffer bremsen, jeder 5. friert ein',c:'#8fe4ff',p:1.1},
   {k:'trank',n:'LEBENSTRANK',d:'Voll geheilt, 3 Wellen 1% je Sekunde',c:'#6aff8a',p:.8,w:3},{k:'gold',n:'GOLDNASE',d:'4 Wellen +50% Geld je Kill',c:'#ffd040',p:.8,w:4},
-  {k:'tier',n:'BEGLEITER',d:'Ein Tier kaempft an deiner Seite',c:'#ffb070',p:1.4}];
+  {k:'tier',n:'BEGLEITER',d:'Der Kumpan deines Helden kaempft mit',c:'#ffb070',p:1.4}];
  const KAT=[...WARE.map(D=>Object.assign({},D,AEND[D.k])),...NEU],I=k=>KAT.findIndex(D=>D.k===k);
  const LISTE=['stiefel','flamme','frost','hammer','spiegel','trank','gold','tier','fackel','trommel','feder','kelch'].map(I);
  const EXTRA=600,YS=K3D.YS,HK={gekauft:null,ikon:null,karte:null};   // HK: Haken fuer survival_waren.js und waren_bilder.js
