@@ -16,7 +16,7 @@ function openLobby(ctrl,keep){
  if(k3an()&&K3D.webgl()&&NET.role!=='guest'){sel.v3=store.get('davud_ar3d')!=='0'}   // die Karte gehoert zur Welt, ein alter Wert in davud_armp zaehlt nicht mehr
  if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});
 }
-const NCH=()=>typeof NEU5!=='undefined'&&NEU5.frei()?CHARS.length:12,KS=()=>Math.min(1,(W-10)/(NCH()*39)),PX=i=>6+i*39*KS();   // KS: Kacheln schrumpfen, wenn mehr als zwoelf Helden in die Reihe muessen
+const NCH=()=>HWAHL.liste().length,KS=()=>Math.min(1,(W-10)/(NCH()*39)),PX=i=>Math.max(6,(W-NCH()*39*KS())/2)+HWAHL.platz(i)*39*KS();   // KS: Kacheln schrumpfen, wenn mehr als zwoelf Helden in die Reihe muessen
 const RAUS_T='DIE RUNDE LAEUFT NOCH. BITTE WARTEN';   // Gast, der vor dem Ende zurueckgegangen ist (NET.raus)
 function lobbySlots(){return sel.ctrl==='solo'||sel.ctrl==='bots'?[0]:sel.ctrl==='online'?PLAETZE.slice(0,maxPl()):[0,1]}
 function slotLabel(s){if(s&&sel.ctrl==='cpu')return'CPU';if(s&&sel.ctrl==='local')return'SPIELER 2';return NAME.von(s)}
@@ -285,11 +285,11 @@ function stepSelect(){
  if(stageMode())for(const s of freieSlots())if(clickR(...TEILB(s))){shareRoom();return}
  const ctl=sel.ctrl==='local'?[[0,'p1'],[1,'p2']]:[[me,'p1'],[me,'p2']];
  for(const[side,set]of ctl){const nav=set==='p1'?['KeyA','KeyD']:['ArrowLeft','ArrowRight'];
-  if(anyP([nav[0]]))setCur(side,(sel.c[side]+NCH()-1)%NCH());if(anyP([nav[1]]))setCur(side,(sel.c[side]+1)%NCH());
+  if(anyP([nav[0]]))setCur(side,HWAHL.weiter(sel.c[side],-1));if(anyP([nav[1]]))setCur(side,HWAHL.weiter(sel.c[side],1));
   const ok=set==='p1'?['KeyF','Space']:['Comma','Numpad1'];if(sel.ctrl!=='local')ok.push('Enter');else if(set==='p2')ok.push('Enter');
   if(anyP(ok)){if(!sel.lock[side])lockCur(side);else if(online&&NET.role==='host'&&side===0&&canStart())goStart()}}
  const mside=pickerSide();stepEvoPick(mside);const kw=KWAHL.step(mside);if(!kw)AEVO.step(mside);if(sel.gm==='arena'&&sel.v3&&!sel.pre3&&A3D.preload){sel.pre3=1;A3D.preload()}if(!stageMode()&&!kw)stepAtt();
- for(let i=0;i<NCH();i++){if(inR(PX(i),16,37*KS(),42*KS())){if(mouse.moved&&!sel.lock[mside])sel.desc=i;if(mouse.click){if(sel.c[mside]===i&&!sel.lock[mside])lockCur(mside);else{setCur(mside,i);sel.desc=i}}}}
+ for(const i of HWAHL.liste()){if(inR(PX(i),16,37*KS(),42*KS())){if(mouse.moved&&!sel.lock[mside])sel.desc=i;if(mouse.click){if(sel.c[mside]===i&&!sel.lock[mside])lockCur(mside);else{setCur(mside,i);sel.desc=i}}}}
  if(clickR(6,248,80,22)||anyP(['Escape'])){if(online){quitToMenu();return}
   if(sel.lock[1]&&sel.ctrl==='local')lockCur(1,false);else if(sel.lock[0])sel.lock=keiner();else{scene='menu';return}}
  if(online&&NET.role==='host'&&stageMode()&&clickR(92,248,110,22))spielWeiter();
@@ -299,7 +299,7 @@ function stepSelect(){
   if(online&&NET.role==='host'&&sel.lock[0]){if(canStart())goStart();else say(sel.gm==='duel'?'Duell braucht genau 2 Spieler':'Alle muessen BEREIT sein')}
   else if(sel.ctrl==='local'){if(!sel.lock[0])lockCur(0);else if(!sel.lock[1])lockCur(1)}
   else lockCur(me,!sel.lock[me])}
- if(sel.ctrl==='cpu'&&!sel.zum&&sel.lock[0]&&!sel.lock[1]){sel.cpu++;if(sel.cpu%4===0){const i=Math.random()*NCH()|0;if(i!==sel.c[1]){sel.c[1]=i;sel.pv[1]=mkPrev(i);sfx('tick')}}if(sel.cpu>40)lockCur(1)}
+ if(sel.ctrl==='cpu'&&!sel.zum&&sel.lock[0]&&!sel.lock[1]){sel.cpu++;if(sel.cpu%4===0){const i=HWAHL.zufall();if(i!==sel.c[1]){sel.c[1]=i;sel.pv[1]=mkPrev(i);sfx('tick')}}if(sel.cpu>40)lockCur(1)}
  if(sel.zum){if((sel.ctrl==='local'?[0,1]:[0]).every(s=>sel.lock[s])){ZULETZT.merk();scene='menu'}return}
  if(!online&&lobbySlots().every(s=>sel.lock[s])){if(++sel.st>70){sel.st=0;goStart()}}else sel.st=0;
  if(toast&&toast.l>0)toast.l--;
@@ -397,7 +397,7 @@ function drawSelect(){   // im 3 gegen 3 und Showdown gehoert der Bildschirm nac
  txt(title,6,3,8,'#f0d080');
  if(online){txt('CODE: '+NET.code,300,3,8,'#fff2c0','right');btn(306,0,66,15,'TEILEN',false);txt({waves:'WELLEN',duel:'DUELL',arena:'3 GEGEN 3'}[sel.gm],112,3,8,'#9fe8ff')}
  if(sel.gm==='waves'&&!online){const r=REC[sel.diff];txt('REKORD '+DIFF[sel.diff].n+': '+recTxt(r),474,3,8,'#ffd040','right')}
- const ks=KS();for(let i=0;i<NCH();i++){const x=PX(i),y=16,C=CHARS[i],front=i===sel.c[ps],F=B3D.foto(i,'kopf'),leer=!F&&dreiWartet(),an=i===sel.desc;ctx.save();if(ks<1){ctx.translate(x,y);ctx.scale(ks,ks);ctx.translate(-x,-y)}
+ const ks=KS();for(const i of HWAHL.liste()){const x=PX(i),y=16,C=CHARS[i],front=i===sel.c[ps],F=B3D.foto(i,'kopf'),leer=!F&&dreiWartet(),an=i===sel.desc;ctx.save();if(ks<1){ctx.translate(x,y);ctx.scale(ks,ks);ctx.translate(-x,-y)}
   if(F){ctx.fillStyle=ST.F.tinte;ST.rund(x-1,y-1,39,45,5);ctx.fill();const g=ctx.createLinearGradient(0,y,0,y+42);g.addColorStop(0,front?'#ffb648':an?'#3a86a8':'#24506a');g.addColorStop(1,front?'#8a3a10':'#0c2030');ctx.fillStyle=g;ST.rund(x,y,37,42,4);ctx.fill();ctx.save();ST.rund(x,y,37,42,4);ctx.clip();const nod=front?Math.sin(clamp((tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1)-(sel.ct||0))/18,0,1)*Math.PI)*3:0,k=front?48:44;ctx.drawImage(F,x+18.5-k/2,y+43-k+nod*.5,k,k);ctx.restore()}
   else if(leer){ctx.fillStyle='#0c2030';ST.rund(x,y,37,42,4);ctx.fill()}   // das 3D-Bild kommt gleich, kein 2D-Kopf dazwischen
   else if(front||ks<1||!KOEPFE.hol(i,x,y)){const g=ctx.createLinearGradient(0,y,0,y+42);g.addColorStop(0,front?'#1a5a74':'#0e3a50');g.addColorStop(1,'#04121c');ctx.fillStyle=g;ctx.fillRect(x,y,37,42);

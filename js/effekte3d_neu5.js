@@ -39,10 +39,10 @@
   if(S._rk!==k){S._rk=k;spane(x+cos(b)*F.r*.7,g+14,z+sin(b)*F.r*.7,2,['#ffffff',GEIST],1.2,{h:.4})}};
 
  // ============================================================ 14 NELL
- const monster=modell(BAU.monster,2,{rand:.45}),arm=modell(BAU.arm,4,{rand:.45});
+ const monster=SKINS.ding(14,()=>BAU.monster(),2,{rand:.45}),arm=SKINS.ding(14,()=>BAU.arm(),4,{rand:.45});   // je Skin eine eigene Form (skins.js)
  const NACHT='#b77aff',NACHT2='#2a1240',MS=2.05;
  BOX.a_riese=nurBoden;
- PROJ.a_riese=(p,f,g,z)=>{const k=p.age,la=W5(14).u.la,auf=glatt(Math.min(1,k/16))*klemm((la-k)/16,0,1);if(auf<=0)return;
+ PROJ.a_riese=(p,f,g,z)=>{SKINS.wer(p.o);const k=p.age,la=W5(14).u.la,auf=glatt(Math.min(1,k/16))*klemm((la-k)/16,0,1);if(auf<=0)return;
   const o=Wv.P[p.o],a=f.a=f.a===undefined?(o&&o.aim)||0:f.a+klemm(((((o&&o.aim)??f.a)-f.a+PI*3)%TAU)-PI,-.05,.05),C=cos(a),I=sin(a);
   const ph=(((k-15)%30)+30)%30,hebt=ph>=10&&ph<24,schlag=ph>=24,bx=p.x-C*22,bz=z-I*22,unten=-(1-auf)*90;
   const nb=hebt?-.14*glatt((ph-10)/14):schlag?-.14+.3*glatt((ph-24)/6):.16*(1-ph/10);
@@ -65,7 +65,7 @@
  HELD[14]=(p,s,S,art,o)=>{const n=(p.invis|0)>0;if(n&&!S._nv){const x=o.x,z=o.z,g=o.y;for(let i=0;i<kn(10);i++)ball(x+rn(-8,8),g+rn(4,24),z+rn(-8,8),rn(3,5.4),'#130d1c',{vy:rn(.2,.6),l:rn(16,26),d:.9});spane(x,g+16,z,10,[NACHT,'#ffffff'],2.4);stern(x,g+16,z,18,NACHT,7)}S._nv=n};
 
  // ============================================================ 16 ESKARON
- const fuss=modell(BAU.thronFuss,3,{rand:.32}),flR=modell(()=>BAU.thronFluegel(1),3,{rand:.32}),flL=modell(()=>BAU.thronFluegel(-1),3,{rand:.32}),rohr=modell(BAU.thronRohr,3,{rand:.32});
+ const fuss=SKINS.ding(16,()=>BAU.thronFuss(),3,{rand:.32}),flR=SKINS.ding(16,()=>BAU.thronFluegel(1),3,{rand:.32}),flL=SKINS.ding(16,()=>BAU.thronFluegel(-1),3,{rand:.32}),rohr=SKINS.ding(16,()=>BAU.thronRohr(),3,{rand:.32});
  const LILA='#b46aff',LILA2='#3a1a5a',TS=1.75;
  BOX.a_thron=nurBoden;
  // Thron und Kanone: u = 0 Thron, 1 Kanone. a Blickrichtung, n Neigung des Rohrs, r Rueckstoss
@@ -73,7 +73,7 @@
   flR.zeig(x,y,z,{a,r:.55*w,s});flL.zeig(x,y,z,{a,r:-.55*w,s});
   const ox=(-.6-r)*s,oy=(9+3*w)*s,n=-(PI/2-.12)*w;rohr.zeig(x+ox*C,y+oy,z+ox*I,{a,n,s:s*(1-.25*w)});
   const L=30*s*(1-.25*w);return[x+ox*C+C*sin(-n)*L,y+oy+cos(n)*L,z+ox*I+I*sin(-n)*L]};
- PROJ.a_thron=(p,f,g,z)=>{const k=p.age,t=bt(),o=Wv.P[p.o];
+ PROJ.a_thron=(p,f,g,z)=>{SKINS.wer(p.o);const k=p.age,t=bt(),o=Wv.P[p.o];
   if(p.col===1){if(!f.zu){f.zu=k;f.a0=f.a??0}const u=klemm(1-k/10,0,1),h=sin(Math.min(1,k/20)*PI)*20;f.a=f.a0+k*.32;thronkanone(p.x,g+h,z,f.a,u,0,TS);
    if(je(f,k))spane(p.x,g+20+h,z,2,[LILA,'#ffffff'],.6,{h:.3});return}
   // Ziel: der juengste eigene Thronschuss gibt die Richtung, sonst schaut die Kanone langsam umher

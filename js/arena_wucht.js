@@ -31,11 +31,11 @@ const WUCHT=(()=>{
  // ---------------------------------------------------------- PORTRAET: Kopf und Schultern des Siegers im neuen Look, freigestellt
  // Zwei Aufnahmen vor Schwarz und Weiss ergeben die Deckung (wie in buehne3d.js). Gemacht wird ein Bild je Held im Vorspann, kurz bevor das richtige Kampfbild gemalt wird: zu sehen ist davon nichts
  const FO=new Map(),GR=[180,168];let cam=null,ca=null,cg=null,fehl=0;
- const schl=p=>p.ci+':'+(p.evo?p.evo.join():'');
+ const schl=p=>p.ci+':'+(p.evo?p.evo.join():'')+'~'+SKINS.von(p);   // hinten die Skin-Nummer (skins.js)
  function knips(q){const k=schl(q);if(FO.has(k)||fehl>2||!A3D.on||!H3D.on||!cv.style)return false;const L=A3D.leihe(true);if(!L)return false;if(FO.size>40)FO.clear();FO.set(k,null);
   const{T,R,gl,scene:S,sun}=L,pr=R.getPixelRatio(),sz=R.getSize(new T.Vector2()),f=Math.min(1,sz.y*pr/GR[1],sz.x*pr/GR[0]),w=Math.floor(GR[0]*f),h=Math.floor(GR[1]*f),bg=S.background,fn=S.fog&&S.fog.near,ff=S.fog&&S.fog.far,au=R.shadowMap.autoUpdate,
    da=S.children.filter(o=>o.visible&&!o.isLight&&o!==sun.target),V=Wv,K=[KLAR3.rand,KLAR3.ich,KLAR3.duenn],hA=K3D.hAt,he=FX3.held;
-  try{for(const o of da)o.visible=false;let top=0;const p={slot:'foto',name:'',tw:{},st:{range:1},hp:100,maxhp:100,stk:{},it:{},up:{},aim:0,inv:0,flash:0,stun:0,shield:0,dashD:1,ci:q.ci,evo:q.evo||null,at:20,act:'idle',mv:null,down:false,x:0,y:0,team:0,f:1};
+  try{for(const o of da)o.visible=false;let top=0;const p={slot:'foto',name:'',tw:{},st:{range:1},hp:100,maxhp:100,stk:{},it:{},up:{},aim:0,inv:0,flash:0,stun:0,shield:0,dashD:1,ci:q.ci,skin:q.skin,evo:q.evo||null,at:20,act:'idle',mv:null,down:false,x:0,y:0,team:0,f:1};
    try{Wv={arena:true,phase:'fight',am:'tdm',win:0,P:[p,p,p,p,p,p],prin:[],M:[],proj:[],al:[],world:V.world,frame:0};K3D.hAt=()=>0;KLAR3.rand=()=>null;KLAR3.ich=()=>false;KLAR3.duenn=()=>.8;FX3.held=()=>{};for(let i=0;i<2;i++){H3D.begin(T,S,L.q);top=H3D.hero(p,0,0,0,B3D.blick(q.ci)+.02,1,null)}}
    finally{Wv=V;K3D.hAt=hA;[KLAR3.rand,KLAR3.ich,KLAR3.duenn]=K;FX3.held=he}
    if(!top)return false;
@@ -50,5 +50,5 @@ const WUCHT=(()=>{
  // Nur im Vorspann, nie beim eigenen K.o. mitten im Kampf (zwei Extra-Bilder und Zuruecklesen waren dort ein Haenger). Hat sich der Sieger inzwischen veraendert, nimmt bild() die Aufnahme aus dem Vorspann
  const z0=drawArena;drawArena=function(){const V=Wv;if(an()&&A3D.on&&V.phase==='intro'&&tick%6===0){const p=V.P.find(p=>p&&p.slot!==mySlot()&&!FO.has(schl(p)));if(p)knips(p)}return z0()};
  // Malt das Portraet in den Kasten x,y,b,h (Unterkante = Rand der Tafel). false = kein 3D-Bild da, dann malt warten.js die alte Figur
- function bild(p,x,y,b,h,t=99){if(!A3D.on)return false;let c=FO.get(schl(p));if(!c)for(const[k,b]of FO)if(b&&k.startsWith(p.ci+':'))c=b;c=c||B3D.foto(p.ci,'kopf');if(!c)return false;const u=clamp(t/9,0,1),k=1+.22*(1-u)*(1-u),g=h*k,w=g*c.width/c.height;ctx.drawImage(c,x+b/2-w/2,y+h-g,w,g);return true}
+ function bild(p,x,y,b,h,t=99){if(!A3D.on)return false;let c=FO.get(schl(p));if(!c)for(const[k,b]of FO)if(b&&k.startsWith(p.ci+':')&&k.endsWith('~'+SKINS.von(p)))c=b;c=c||B3D.foto(p.ci,'kopf',SKINS.von(p));if(!c)return false;const u=clamp(t/9,0,1),k=1+.22*(1-u)*(1-u),g=h*k,w=g*c.width/c.height;ctx.drawImage(c,x+b/2-w/2,y+h-g,w,g);return true}
  return{von,bild,knips,fotos:FO,info:()=>({rot,tief,puls,hp:alt,fotos:[...FO].map(([k,c])=>k+(c?'':' fehlt'))})}})();

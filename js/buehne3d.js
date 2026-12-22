@@ -147,7 +147,7 @@ const B3D=(()=>{
  const wieg=(a,b,t)=>{const o={};for(const k in a)o[k]=typeof a[k]==='number'?a[k]+((b[k]??a[k])-a[k])*t:a[k];return o};
  function tausch(fn){const w=Wv,k=[KLAR3.rand,KLAR3.ich,KLAR3.duenn],h=K3D.hAt;try{K3D.hAt=()=>0;KLAR3.rand=()=>null;KLAR3.ich=()=>false;KLAR3.duenn=()=>.62;return fn()}finally{Wv=w;ZWANG=null;[KLAR3.rand,KLAR3.ich,KLAR3.duenn]=k;K3D.hAt=h}}
  function einer(h){let p=HM.get(h.id);if(!p||p.ci!==h.ci){p={slot:'b'+h.id,name:'',tw:{},st:{range:1},hp:100,maxhp:100,stk:{},it:{},up:{},aim:0,inv:0,flash:0,stun:0,shield:0,dashD:1,ci:h.ci,at:0,act:'idle',mv:null,t0:tick,ta:tick};HM.set(h.id,p)}
-  const act=h.act||'idle';if(p.act!==act){p.act=act;p.ta=tick}p.at=h.at??tick-p.ta+(act==='idle'?h.ci*17:0);p.mv=h.mv||null;p.down=!!h.down;p.evo=h.evo||null;p.x=h.x||0;p.y=(h.z||0)/YS;p.team=h.art==='verloren'?1:0;p.flash=h.flash||0;p.aim=h.a||0;p.tk=tick;
+  const act=h.act||'idle';if(p.act!==act){p.act=act;p.ta=tick}p.at=h.at??tick-p.ta+(act==='idle'?h.ci*17:0);p.mv=h.mv||null;p.down=!!h.down;p.evo=h.evo||null;p.skin=h.sk;p.x=h.x||0;p.y=(h.z||0)/YS;p.team=h.art==='verloren'?1:0;p.flash=h.flash||0;p.aim=h.a||0;p.tk=tick;
   WELT0.phase=h.art?'over':'fight';WELT0.win=0;WELT0.world=gw;WELT0.frame=tick;WELT0.P=[p,p,p,p,p,p];Wv=WELT0;
   ZWANG=h.pose||(h.art&&!H3D.NEU[h.ci]?h.art==='sieg'?wieg(JUB[0],JUB[1],(Math.sin(tick*.11+h.ci)+1)/2):wieg(KNIE[0],KNIE[1],(Math.sin(tick*.05+h.ci)+1)/2):null);
   const kn=h.art==='verloren'&&!H3D.NEU[h.ci];const t=H3D.hero(p,h.x||0,(h.y||0)-(kn?0:0),h.z||0,h.a??1.2,h.al??1,h.ring||null);ZWANG=null;p.top=t||50;if(h.sofort&&t)sofort(h);return t}
@@ -178,7 +178,7 @@ const B3D=(()=>{
  // B3D.foto(ci,'kopf'|'ganz'|'lauf') -> Canvas oder null (dann das 2D-Bild nehmen). Eins je Bild, solange die Buehne steht. Zwei Aufnahmen vor Schwarz und Weiss ergeben die Deckung
  // Thronlinge mit weiten Fluegeln, Geweih oder Fahne brauchen mehr Abstand (Malachar, Seraphine, Tova). Danach schneidet knips den leeren Rand ab
  const KWEIT=new Set([5,7,15]);
- const FO={M:new Map(),n:0,c:null,t:0,zu:0,sc:'',bg:[]},FW={kopf:[132,132],ganz:[190,240],lauf:[190,240],kum1:[150,150],kum2:[230,230]};
+ const FO={M:new Map(),n:0,c:null,t:0,zu:0,sc:'',bg:[]},FW={kopf:[132,132],voll:[400,400],ganz:[190,240],lauf:[190,240],kum1:[150,150],kum2:[230,230]};
  // Fotos bleiben im Browser gespeichert (IndexedDB 'davud_fotos'), je Spielversion (?v= der Skripte) und Grafikstufe: beim naechsten Start sind sie sofort da, ohne Aufnahme.
  // Am eigenen Rechner (localhost) nur mit ?fotos=1, damit beim Testen geaenderter Figuren keine alten Fotos erscheinen. ?fotos=0 schaltet das Speichern ganz ab
  const FVER=(()=>{try{const c=document.currentScript;return c&&new URL(c.src,location.href).searchParams.get('v')||'0'}catch(e){return'0'}})();
@@ -196,13 +196,16 @@ const B3D=(()=>{
  if(typeof cv!=='undefined'&&cv&&typeof cv.addEventListener==='function'){cv.addEventListener('pointerdown',()=>{FO.zu++});const los=()=>{FO.zu=Math.max(0,FO.zu-1)};cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los)}
  function ruhig(){const t=performance.now();if(FO.sc!==scene){FO.sc=scene;FO.t=t+250;return false}return A.da>=1&&t-FO.t>=200&&!FO.zu&&!(typeof WECHSEL!=='undefined'&&WECHSEL.an())}
  // Fotos gibt es nur in Menues mit 3D-Look (dreiD, menue.js). fertig und roh fragen nicht danach: damit zeigt die Kachel 3 GEGEN 3 auch dann 3D, wenn gerade ein anderer Modus gewaehlt ist
- A.fertig=(ci,art)=>{const v=FO.M.get(art+ci);return!!(v&&v.c)};
- A.foto=(ci,art='ganz')=>{if(!dreiD())return null;const k=art+ci,v=FO.M.get(k);if(v)return v.c||null;if(v===undefined)holen(k);return null};
+ // sk = Skin-Nummer, weggelassen = die eigene Wahl (skins.js)
+ A.fertig=(ci,art,sk)=>{const v=FO.M.get(art+ci+SKINS.marke(ci,art,sk));return!!(v&&v.c)};
+ A.foto=(ci,art='ganz',sk)=>{if(!dreiD())return null;const k=art+ci+SKINS.marke(ci,art,sk),v=FO.M.get(k);if(v)return v.c||null;if(v===undefined)holen(k);return null};
  A.fotos=art=>{for(let i=0;i<CHARS.length;i++)A.foto(i,art)};
  A.fotoNeu=()=>FO.n;
- function knips(){let k=null;for(const[q,v]of FO.M)if(v===0){k=q;break}if(!k)return;const art=k.slice(0,4),ci=+k.slice(4),R=L.R,S=L.scene;let[w,h]=FW[art];const pr=R.getPixelRatio(),sz=R.getSize(FO.v2||(FO.v2=new T.Vector2())),f=Math.min(1,sz.y*pr/h,sz.x*pr/(2*w));FO.t=performance.now();w=Math.floor(w*f);h=Math.floor(h*f);
+ // Grosse Fotos (Art 'voll', je rund 0,6 MB) wieder freigeben, ausser denen des Helden ci. Gespeicherte kommen spaeter aus IndexedDB zurueck
+ A.fotoWeg=(art,ci=-1)=>{for(const k of[...FO.M.keys()])if(k.startsWith(art)&&parseInt(k.slice(4))!==ci)FO.M.delete(k)};
+ function knips(){let k=null;for(const[q,v]of FO.M)if(v===0){k=q;break}if(!k)return;const art=k.slice(0,4),[c0,s0]=k.slice(4).split('~'),ci=+c0,R=L.R,S=L.scene;let[w,h]=FW[art];const pr=R.getPixelRatio(),sz=R.getSize(FO.v2||(FO.v2=new T.Vector2())),f=Math.min(1,sz.y*pr/h,sz.x*pr/(2*w));FO.t=performance.now();w=Math.floor(w*f);h=Math.floor(h*f);
   const g0=grp.visible,bg=S.background,fn=S.fog.near,ff=S.fog.far;let ok=false;grp.visible=false;try{
-   const a=art==='lauf'?.5:art==='kopf'?A.blick(ci)+.05:A.blick(ci)-.1,o={id:'foto',ci,a,x:0,z:0,act:art==='lauf'?'walk':'idle',at:art==='lauf'?7:20};let top=0;tausch(()=>{const t0=tick;try{for(let i=0;i<(art==='lauf'?5:2);i++){if(art==='lauf'){o.at=7+i*3;tick=t0+i*3}H3D.begin(T,S,L.q);top=art[0]==='k'&&art!=='kopf'?(Wv=WELT0,H3D.ally({kind:'kp'+ci+(art==='kum2'?'b':''),o:-9,act:'idle',at:30,flash:0},'foto',0,0,0,.95)):einer(o)}}finally{tick=t0}H3D.end()});if(!top){FO.M.set(k,{c:null});return}
+   const a=art==='lauf'?.5:art==='kopf'?A.blick(ci)+.05:A.blick(ci)-.1,o={id:'foto',ci,sk:s0===undefined?SKINS.std(ci):+s0,a,x:0,z:0,act:art==='lauf'?'walk':'idle',at:art==='lauf'?7:20};let top=0;tausch(()=>{const t0=tick;try{for(let i=0;i<(art==='lauf'?5:2);i++){if(art==='lauf'){o.at=7+i*3;tick=t0+i*3}H3D.begin(T,S,L.q);top=art[0]==='k'&&art!=='kopf'?(Wv=WELT0,H3D.ally({kind:'kp'+ci+(art==='kum2'?'b':''),o:-9,act:'idle',at:30,flash:0},'foto',0,0,0,.95)):einer(o)}}finally{tick=t0}H3D.end()});if(!top){FO.M.set(k,{c:null});return}
    const ku=art==='kum1'||art==='kum2',vh=ku?Math.max(top*(art==='kum1'?1.3:KWEIT.has(ci)?2.8:1.8),42):art==='kopf'?top*.62:top*1.32,hh=ku?top*.5:art==='kopf'?top*.80:top*.5,d=vh/2/TF;FO.cam=FO.cam||new T.PerspectiveCamera(FOV,1,10,2000);const c=FO.cam;c.aspect=w/h;c.position.set(0,hh+d*.1,d);c.lookAt(art==='kopf'?2:0,hh,0);c.updateProjectionMatrix();S.fog.near=5e4;S.fog.far=6e4;
    // Beide Aufnahmen (vor Schwarz links, vor Weiss rechts) nebeneinander, dann EIN Zuruecklesen statt zwei
    if(!FO.c){FO.c=document.createElement('canvas');FO.g=FO.c.getContext('2d',{willReadFrequently:true})}if(FO.c.width!==2*w||FO.c.height!==h){FO.c.width=2*w;FO.c.height=h}R.setScissorTest(true);
@@ -215,8 +218,8 @@ const B3D=(()=>{
   catch(e){console.warn('Foto '+k+' uebersprungen',e);FO.M.set(k,{c:null})}
   finally{grp.visible=g0;S.background=bg;S.fog.near=fn;S.fog.far=ff;R.setScissorTest(false);R.setViewport(0,0,sz.x,sz.y);HM.delete('foto')}return ok}
  // Freigestelltes Bild malen: x Mitte, gy Boden, h Hoehe des Helden, f=-1 gespiegelt. false = noch kein Foto
- A.bild=(ci,art,x,gy,h,f=1,al=1)=>A.foto(ci,art)?A.roh(ci,art,x,gy,h,f,al):false;
- A.roh=(ci,art,x,gy,h,f=1,al=1)=>{const v=FO.M.get(art+ci),c=v&&v.c;if(!c)return false;const H0=h*1.32,B=H0*c.width/c.height;ctx.save();ctx.translate(x,gy);ctx.scale(f,1);ctx.globalAlpha*=al;ctx.drawImage(c,-B/2,-H0*.885,B,H0);ctx.restore();return true};
+ A.bild=(ci,art,x,gy,h,f=1,al=1,sk)=>A.foto(ci,art,sk)?A.roh(ci,art,x,gy,h,f,al,sk):false;
+ A.roh=(ci,art,x,gy,h,f=1,al=1,sk)=>{const v=FO.M.get(art+ci+SKINS.marke(ci,art,sk)),c=v&&v.c;if(!c)return false;const H0=h*1.32,B=H0*c.width/c.height;ctx.save();ctx.translate(x,gy);ctx.scale(f,1);ctx.globalAlpha*=al;ctx.drawImage(c,-B/2,-H0*.885,B,H0);ctx.restore();return true};
 
  // ---------------------------------------------------------- LEBENDE SZENE statt des Thronsaals (Startbild SURVIVAL, menue_srv.js): o.szene mit bau, bild, nach, sicht, weg
  // ALT = weitere gebaute Szenen, die gerade nicht laufen (der Film, waehrend das Lexikon offen ist).
