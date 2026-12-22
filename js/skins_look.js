@@ -18,8 +18,9 @@ const SKLOOK=(()=>{
  // ---------------------------------------------------------- WISCHEN: der Ring klebt am Finger und rastet beim Loslassen ein
  const SCHR=58,MX=()=>RX+RW()/2,feld=p=>p.x>RX-10&&p.y>92&&p.y<244;
  if(cv.addEventListener){cv.addEventListener('pointerdown',e=>{if(scene!=='select'||!SKWAHL.offen()||Z.ci!==sel.desc)return;const p=cpos(e);if(feld(p))Z.zug={id:e.pointerId,x:p.x,x0:p.x,p:Z.p,weg:0}});
-  cv.addEventListener('pointermove',e=>{const z=Z.zug;if(!z||z.id!==e.pointerId)return;const p=cpos(e);z.weg=Math.max(z.weg,Math.abs(p.x-z.x0));z.v=p.x-z.x;z.x=p.x;if(z.weg>5)Z.p=z.p-(p.x-z.x0)/SCHR});
-  const los=e=>{const z=Z.zug;if(!z||z.id!==e.pointerId)return;Z.zug=null;if(z.weg>5){Z.neu=Math.round(Z.p-clamp((z.v||0)/14,-.6,.6))}else if(e.type==='pointerup'){const d=treffer(cpos(e));if(d)Z.neu=Math.round(Z.p)+d}};cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los)}
+  cv.addEventListener('pointermove',e=>{const z=Z.zug;if(!z||z.id!==e.pointerId)return;const p=cpos(e);z.weg=Math.max(z.weg,Math.abs(p.x-z.x0));z.v=p.x-z.x;z.tv=performance.now();z.x=p.x;if(z.weg>5)Z.p=z.p-(p.x-z.x0)/SCHR});
+  const los=e=>{const z=Z.zug;if(!z||z.id!==e.pointerId)return;Z.zug=null;if(z.weg>5){const v=performance.now()-z.tv<80?z.v:0;Z.neu=Math.round(Z.p-clamp(v/14,-.6,.6))}   // Schwung zaehlt nur, wenn der Finger bis zuletzt in Bewegung war
+  else if(e.type==='pointerup'){const d=treffer(cpos(e));if(d)Z.neu=Math.round(Z.p)+d}};cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los)}
  function step(ci,side){const i=Z.neu;Z.neu=null;if(i!==null&&Z.ci===ci)nimm(ci,i,side)}
  // Karte d Stellen neben der vordersten: ihr sichtbarer Streifen. treffer: getippte Karte, 0 = die vorderste oder daneben
  const streif=d=>d===0?[MX()-46,96,92,140]:d>0?[MX()+46+(d-1)*30,104,30,130]:[MX()-46+d*30,104,30,130];
