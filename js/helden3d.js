@@ -278,7 +278,7 @@ const H3D=(()=>{
   try{const M=A.NEU[kd].kn,K=ALLY[kd]||M,st=a.act==='rise',ti=a.act==='die',o=typeof Wv!=='undefined'&&Wv&&Wv.P&&Wv.P[a.o],al=M&&M.al?M.al(a):ti?klemm01(1-(a.at-16)/14):1,q=pool.get('k'+id);if(q&&q.n3&&st&&q.n3.act!=='steigt')q.n3=null;if(al<=0)return 1;
    const h={ci:kd,act:ti?'ko':a.act==='light'?'light':a.act==='walk'?'walk':'idle',steigt:st,at:a.at,mv:a.act==='light'?{s:14,a:3,r:13}:null,team:o?o.team:-9,slot:a.o,down:ti,flash:a.flash|0};if(M&&M.h)M.h(a,h);   // Monster: Haltung aus dem eigenen Objekt
    const O={h,key:M&&M.key?M.key(a):kd,C:M&&M.C?M.C(a):K.C,x,y,z,a:w,k:K.k*gr,al,flash:a.flash>0?Math.min(1,a.flash/7):false,ring:st||ti?null:tc||null,sil:null,rand:null,du:KLAR3.duenn(o||a)};let t=fig('k'+id,O).top;
-   if(M&&!(t===t)){const s=pool.get('k'+id);if(s)s.n3=null;t=fig('k'+id,O).top}return t}catch(e){bad.add(kd);console.error('3D-Knecht '+kd+' faellt auf die Bildtafel zurueck',e);return 0}};   // NaN: verdorbener Zustand wird verworfen und neu gesetzt
+   if(!(t===t)){const s=pool.get('k'+id);if(s)s.n3=null;t=fig('k'+id,O).top}return t}catch(e){bad.add(kd);console.error('3D-Knecht '+kd+' faellt auf die Bildtafel zurueck',e);return 0}};   // NaN: verdorbener Zustand wird verworfen und neu gesetzt
  const klemm01=v=>v<0?0:v>1?1:v;
  A.release=function(){if(!T)return;if(typeof FX3!=='undefined')FX3.release();for(const s of pool.values())if(s.neuM)for(const m of s.neuM)m.dispose();for(const s of pool.values()){sc.remove(s.mesh,s.sil,s.rnd3,s.kon,s.ring);for(const k in s.ex)sc.remove(s.ex[k]);s.sk.dispose();for(const m of[s.mat,s.matT,s.silM,s.randM,s.konM,s.ringM])m.dispose()}pool.clear();formen(16);
   if(sh){for(const k in sh)sh[k].dispose();sh=null}};

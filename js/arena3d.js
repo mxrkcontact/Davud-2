@@ -302,6 +302,7 @@ const A3D=(()=>{
   matSil=new T.ShaderMaterial(Object.assign({fragmentShader:'uniform sampler2D map;uniform vec2 px;varying vec2 vU;varying vec4 vC;void main(){if(vC.a<.5)discard;if(texture2D(map,vU).a<.5)discard;'+
    'float m=min(min(texture2D(map,vU+vec2(px.x,0.)).a,texture2D(map,vU-vec2(px.x,0.)).a),min(texture2D(map,vU+vec2(0.,px.y)).a,texture2D(map,vU-vec2(0.,px.y)).a));float o=m<.5?.95:.28;gl_FragColor=vec4(vC.rgb*o,o);}',depthFunc:T.GreaterDepth},mo));
   const bb=bbM=new T.Mesh(bbGeo,matBB),sil=silM=new T.Mesh(bbGeo,matSil);bb.frustumCulled=sil.frustumCulled=false;bb.renderOrder=3;sil.renderOrder=4;scene3.add(bb);scene3.add(sil);
+  if(typeof VEK!=='undefined')scene3.add(VEK.netz(T,{transparent:true,premultipliedAlpha:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));   // einfache Zeichnungen ohne Textur (vektor3d.js)
   // Zielkegel am Boden
   const NA=24,FR=[.06,.5,.9,1],AL=[.2,.4,.48,1],cg=new T.BufferGeometry(),cc=[],ci=[];coneP=new Float32Array(FR.length*(NA+1)*3);
   for(let j=0;j<FR.length;j++)for(let i=0;i<=NA;i++)cc.push(1,1,1,AL[j]);
@@ -310,7 +311,7 @@ const A3D=(()=>{
   cone=new T.Mesh(cg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.55,depthWrite:false,depthTest:false,side:T.DoubleSide,forceSinglePass:true}));
   cone.frustumCulled=false;cone.renderOrder=6;   // weiss und durchsichtig UEBER allem, auch ueber den Gegnern: man sieht, wen es trifft
  cone.userData={NA,FR};scene3.add(cone)}   // Form und Punkte kommen aus STEUER (arena_steuer.js)
- function kill(){release();if(sh){sh.weg.forEach(o=>o.dispose());sh=null}if(!R)return;if(!scene3){R.dispose();gl.remove();R=gl=null;verl=false;return}zaun=null;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();if(tusch)tusch.dispose();if(stufB)stufB.dispose();tusch=stufB=null;R.dispose();gl.remove();R=gl=scene3=null;lkey='';verl=false}
+ function kill(){release();if(sh){sh.weg.forEach(o=>o.dispose());sh=null}if(!R)return;if(!scene3){R.dispose();gl.remove();R=gl=null;verl=false;return}zaun=null;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();if(tusch)tusch.dispose();if(stufB)stufB.dispose();if(typeof VEK!=='undefined')VEK.weg();tusch=stufB=null;R.dispose();gl.remove();R=gl=scene3=null;lkey='';verl=false}
  // Aufraeumen beim Verlassen der Arena: Welt und Texturen freigeben, Canvas verstecken (der Renderer bleibt fuer das naechste Match)
  function release(){A.halte();A.on=not2=false;ld=vb=null;if(typeof KLOOK!=='undefined'&&KLOOK.randAus)KLOOK.randAus();if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
   for(const e of TF.values()){e.t.dispose();e.c.width=e.c.height=0}TF.clear();tf=null;wsig=psig='';camInit=false;cT=-1;HDG.clear();E=null;lastT=0;if(R)R.renderLists.dispose()}
@@ -497,29 +498,29 @@ const A3D=(()=>{
   const add=(k,e,l,r,t,b,draw,o)=>{const x=e.x,y=e.y;if(!(x===x&&y===y))return;const z=gz(e),S=ts(x,y,z);if(!S.s)return;const fl=o&&o.flat,m=(fl?Math.max(l,r,t*1.9,b*1.9):Math.max(l,r))*S.s;
    if(S.x+m<-OX-8||S.x-m>W+OX+8||S.y-(fl?m:t*S.s)>H+8||S.y+(fl?m:b*S.s)<-8)return;const it={k,e,x,y,z,l,r,t,b,draw,S,tx:[],al:1,flat:false,sil:null,skip:false};if(o)Object.assign(it,o);L.push(it);return it};
   const h3=typeof H3D!=='undefined'&&H3D.on?H3D:null;if(h3)h3.begin(T,scene3,rq);   // echte 3D-Figuren; liefert H3D 0, bleibt die Bildtafel
-  if(V.mi){const m=V.mi,q=MITTE.R+6;add('proj',m,q,q,q*.55+2,q*.55+2,()=>MITTE.boden(m),{flat:true});add('proj',m,26,26,82,4,()=>MITTE.hoch(m))}   // Kraftfeld in der Mitte
-  if(V.wa){const m=V.wa,a=m.ak&&m.da===1?WAECHTER.A[m.ak].r*1.2:0;add('proj',m,76,76,44,44,()=>WAECHTER.boden(m),{flat:true});if(a)add('proj',{x:m.tx,y:m.ty},a,a,a*.55+4,a*.55+4,()=>WAECHTER.warn({...m}),{flat:true});   // Waechter
+  if(V.mi){const m=V.mi,q=MITTE.R+6;add('proj',m,q,q,q*.55+2,q*.55+2,()=>MITTE.boden(m),{flat:true,n:'mitteB'});add('proj',m,26,26,82,4,()=>MITTE.hoch(m),{n:'mitteH'})}   // Kraftfeld in der Mitte
+  if(V.wa){const m=V.wa,a=m.ak&&m.da===1?WAECHTER.A[m.ak].r*1.2:0;add('proj',m,76,76,44,44,()=>WAECHTER.boden(m),{flat:true,n:'waB'});if(a)add('proj',{x:m.tx,y:m.ty},a,a,a*.55+4,a*.55+4,()=>WAECHTER.warn({...m}),{flat:true,n:'waW'});   // Waechter
    add('waechter',m,50,50,118,12,()=>{const f=m.f;if(vw||K3D.dreh){const q=K3D.toViewD(vw,m.ak?m.tx-m.x:m.f*9,m.ak?(m.ty-m.y)*YS:4)[0];if(q)m.f=q<0?-1:1}try{WAECHTER.hoch(m,1)}finally{m.f=f}})}
   for(const p of V.proj){const t=p.t;if(FX3.weg(p))continue;
-   if(t.startsWith('u_')){const b=FX3.box(p,AU.box(p)),F=b.f*.55+4;if(b.f)add('proj',p,b.f+4,b.f+4,F,F,()=>AU.boden(p),{flat:true});if(!b.h)continue;PC[t]=b.h}
-   if(AA.ist(p)){const b=FX3.box(p,AA.box(p)),e=AA.einschlag(p);if(e)add('proj',{x:e.x,y:e.y},p.r+4,p.r+4,p.r*.55+4,p.r*.55+4,e.f,{flat:true});if(b.f)add('proj',p,b.f+4,b.f+4,b.f*.55+4,b.f*.55+4,()=>AA.boden(p),{flat:true});if(!b.h)continue;PC[t]=b.h}
+   if(t.startsWith('u_')){const b=FX3.box(p,AU.box(p)),F=b.f*.55+4;if(b.f)add('proj',p,b.f+4,b.f+4,F,F,()=>AU.boden(p),{flat:true,n:'b '+t});if(!b.h)continue;PC[t]=b.h}
+   if(AA.ist(p)){const b=FX3.box(p,AA.box(p)),e=AA.einschlag(p);if(e)add('proj',{x:e.x,y:e.y},p.r+4,p.r+4,p.r*.55+4,p.r*.55+4,e.f,{flat:true,n:'e '+t});if(b.f)add('proj',p,b.f+4,b.f+4,b.f*.55+4,b.f*.55+4,()=>AA.boden(p),{flat:true,n:'b '+t});if(!b.h)continue;PC[t]=b.h}
    if(AGROUND.includes(t)&&!(t==='slam'&&p.age>=40)){const r=p.r||(t==='sanct'?54:t==='thorns'?52:60),c=t==='trap'?[16,16,10,10]:t==='slam'?[38,38,22,22]:t==='sanct'?[r+6,r+6,Math.max(r*.55+6,66),r*.55+6]:t==='thorns'?[r+8,r+8,r*.55+18,r*.55+8]:[r+4,r+4,r*.55+4,r*.55+4];
-    add('proj',p,c[0],c[1],c[2],c[3],()=>drawWProj(p),{flat:true})}
-   else{const c=t==='slam'?[82,82,100,22]:t==='zbolt'&&p.r>0?[44,44,50,14]:PC[t]||[24,24,44,8];add('proj',p,c[0],c[1],c[2],c[3],()=>{const vx=p.vx,vy=p.vy,fv=(vw!==0||!!K3D.dreh)&&typeof vy==='number'&&typeof vx==='number',o=p.o;if(fv){const q=K3D.toViewD(vw,vx,vy*YS);p.vx=q[0];p.vy=q[1]*.8}if(t==='hook')p.o=-1;try{drawWProj(p)}finally{if(fv){p.vx=vx;p.vy=vy}if(t==='hook')p.o=o}})}}
+    add('proj',p,c[0],c[1],c[2],c[3],()=>drawWProj(p),{flat:true,n:'f '+t})}
+   else{const c=t==='slam'?[82,82,100,22]:t==='zbolt'&&p.r>0?[44,44,50,14]:PC[t]||[24,24,44,8];add('proj',p,c[0],c[1],c[2],c[3],()=>{const vx=p.vx,vy=p.vy,fv=(vw!==0||!!K3D.dreh)&&typeof vy==='number'&&typeof vx==='number',o=p.o;if(fv){const q=K3D.toViewD(vw,vx,vy*YS);p.vx=q[0];p.vy=q[1]*.8}if(t==='hook')p.o=-1;try{drawWProj(p)}finally{if(fv){p.vx=vx;p.vy=vy}if(t==='hook')p.o=o}},{n:'h '+t})}}
   const zm=STEUER.marke();
   for(const p of V.P)if(p&&!p.gone&&!arWeg(p)){const C=lookC(p.ci,p.evo),sc=(C.scale||1)*AH.BILD,hw=34+24*sc+(C.wings?14:0),fr=!!me&&(p===me||p.team===me.team),al=p.invis>0?(fr?.5:.15):BUSCH.halb(p)?.5:1;
    const it=add('hero',p,hw,hw,26+62*sc,18,faced('h'+p.slot,p,drawWPlayer),{al,fr,sil:al<.3||!fr&&typeof KAMN!=='undefined'&&KAMN.an()?null:hexRGB(V.srv&&typeof SCHIM!=='undefined'?SCHIM.MIT:arCol(p)),hh:50*(C.scale||1)*AH.BILD})
    if(h3&&it){const t=h3.hero(p,p.x,it.z-LEBEN.tief(p),p.y*YS,head('h'+p.slot,p).a,al,arCol(p),AH.BILD);if(t){it.fig=true;it.hh=t*CP+2}}
-   if(it&&al===1&&MITTE.an(p)){add('proj',p,20,20,12,12,()=>MITTE.ring(p),{flat:true});add('proj',p,22,22,48,4,()=>MITTE.pfeile(p))}
-   if(it&&al===1&&WAECHTER.an(p)){add('proj',p,22,22,14,14,()=>WAECHTER.ring(p),{flat:true});add('proj',p,26,26,36,6,()=>WAECHTER.schild(p))}
-   if(it&&p===zm)add('proj',p,24,24,15,15,()=>STEUER.markeBild(p),{flat:true});
-   if(it&&al===1&&AA.zeichen(p)){add('proj',p,21,21,13,13,()=>AA.amBoden(p),{flat:true});add('proj',p,16,16,24,8,()=>AA.amHeld(p))}
-   if(it&&al===1&&KFZ.an(p)){add('proj',p,24,24,15,15,()=>KFZ.boden(p),{flat:true});add('proj',p,44,44,74,12,()=>KFZ.hoch(p))}
-   if(it&&al===1&&PASSIV.an(p)){add('proj',p,26,26,15,15,()=>PASSIV.boden(p),{flat:true});add('proj',p,60,60,74,12,()=>PASSIV.hoch(p))}}
+   if(it&&al===1&&MITTE.an(p)){add('proj',p,20,20,12,12,()=>MITTE.ring(p),{flat:true,n:'mitteR'});add('proj',p,22,22,48,4,()=>MITTE.pfeile(p),{n:'mitteP'})}
+   if(it&&al===1&&WAECHTER.an(p)){add('proj',p,22,22,14,14,()=>WAECHTER.ring(p),{flat:true,n:'waR'});add('proj',p,26,26,36,6,()=>WAECHTER.schild(p),{n:'waS'})}
+   if(it&&p===zm)add('proj',p,24,24,15,15,()=>STEUER.markeBild(p),{flat:true,n:'marke'});
+   if(it&&al===1&&AA.zeichen(p)){add('proj',p,21,21,13,13,()=>AA.amBoden(p),{flat:true,n:'aaB'});add('proj',p,16,16,24,8,()=>AA.amHeld(p),{n:'aaH'})}
+   if(it&&al===1&&KFZ.an(p)){add('proj',p,24,24,15,15,()=>KFZ.boden(p),{flat:true,n:'kfzB'});add('proj',p,44,44,74,12,()=>KFZ.hoch(p),{n:'kfzH'})}
+   if(it&&al===1&&PASSIV.an(p)){add('proj',p,26,26,15,15,()=>PASSIV.boden(p),{flat:true,n:'pasB'+p.ci});add('proj',p,60,60,74,12,()=>PASSIV.hoch(p),{n:'pasH'+p.ci})}}
   let ai=0;const kn=h3&&h3.knechte?h3.knechte(V.al):null;for(let i=0;i<V.al.length;i++){const a=V.al[i],kt=kn&&kn[i],key=kt?'k'+kt.n:'a'+(a.id!=null?a.id:a.kind+(a.o??'')+'_'+ai++);if(kt&&kt.neu)HDG.delete(key);const it=a.kind==='comp'?add('al',a,28,28,46,8,faced(key,a,drawComp)):add('al',a,a.kind==='giant'?44:32,a.kind==='giant'?44:32,a.kind==='giant'?92:66,10,faced(key,a,drawAlly));if(kt&&it&&h3.ally(a,kt.n,a.x,it.z,a.y*YS,head(key,a).a,null,AH.BILD/.82))it.fig=true}   // Malachars Knechte als echte 3D-Figuren
   for(const t of V.tw)add('tw',t,28,28,84,10,()=>{drawTowerHL(t);drawTower(t);drawTowerBlink(t)});
-  for(const k of V.pk)add('pk',k,26,26,42,8,()=>drawPickup(k));
-  if(KRI.an()){const q=KRI.mitte();add('proj',q,30,30,17,17,()=>KRI.boden(q),{flat:true});for(const k of V.kl||[])add('pk',{x:k.x,y:k.y},k.a<26?64:14,k.a<26?64:14,k.a<26?90:34,k.a<26?40:6,()=>KRI.liegt(k))}
+  for(const k of V.pk)add('pk',k,26,26,42,8,()=>drawPickup(k),{n:'pk '+k.k});
+  if(KRI.an()){const q=KRI.mitte();add('proj',q,30,30,17,17,()=>KRI.boden(q),{flat:true,n:'kriB'});for(const k of V.kl||[])add('pk',{x:k.x,y:k.y},k.a<26?64:14,k.a<26?64:14,k.a<26?90:34,k.a<26?40:6,()=>KRI.liegt(k),{n:'kriL'})}
   for(const q of V.prin){const it=add('prin',q,30,30,78,10,()=>drawPrincess(q),{sil:hexRGB('#ffb0d8')});if(!h3||!it)continue;const c=q.st==='carried'&&V.P[q.car],t=h3.princess(q,q.x,it.z,q.y*YS,c?head('h'+c.slot,c).a+1.57:q.t?Math.PI:0);if(!t)continue;it.fig=true;
    if(c&&tick%40<26)it.tx.push(['HILFE!',0,-t*CP-12,8,'#ffb0d0','center']);if(q.st==='drop')it.tx.push([String(Math.ceil((q.dt||0)/60)),0,-t*CP-12,8,'#ffd0f0','center'])}
   if(h3)h3.end();
@@ -605,11 +606,15 @@ const A3D=(()=>{
 
  // ---------------------------------------------------------- EIN 3D-BILD
  // probe = Probelauf waehrend des Ladens: alles wird gerechnet und hochgeladen, aber nichts gezeigt
+ // Was der Vektor-Stift kann, geht als Dreiecke in die Szene (hinten zuerst, Boden vor Stehendem). Zurueck kommt der Rest fuer die Bildtafeln
+ const VO={ys:YS};
+ function vektoren(L){if(typeof VEK==='undefined')return L;VO.rx=RX;VO.rz=RZ;VO.tx=TX;VO.tz=TZ;VO.sp=SP;VO.cp=CP;VO.li=LIFT;const dep=i=>i.x*TX+i.y*YS*TZ,R2=[];VEK.neu();
+  for(const i of L.slice().sort((a,b)=>a.flat!==b.flat?(a.flat?-1:1):dep(a)-dep(b)))if(i.sil||!VEK.male(i,VO))R2.push(i);VEK.fertig();return R2}
  function frame3(V,probe){const t0=performance.now(),dt=lastT?Math.min(100,t0-lastT):16.7;lastT=t0;
   const q=rq;if(!probe)wache(V,q,dt);
   layout(q);const ms=mySlot(),me=V.P[ms];setView(K3D.view(V,ms));{const n=tick-cT;camUpd(me,cT<0?DT:n>0?Math.min(6,n)*DT:dt);cT=tick}   // Kamera im Takt der Spielschritte (nicht der Uhr): sonst zittert der Held vor dem Hintergrund, wenn die Bilddauer schwankt. Pause: Uhr
   dyn(V,q,me);belebe();if(typeof GLZ!=='undefined')GLZ.bild(V,q,me);
-  const t1=performance.now(),L=collect(V,me),t1b=performance.now(),L2=L.filter(i=>!i.fig);let hp=0;if(L2.length){pack(L2);atlas(L2);hp=tafeln(L2)}fill(L2);const t2=performance.now();
+  const t1=performance.now(),L=collect(V,me),t1b=performance.now();let L2=L.filter(i=>!i.fig);let hp=0;L2=vektoren(L2);if(L2.length){pack(L2);atlas(L2);hp=tafeln(L2)}fill(L2);const t2=performance.now();
   if(hp){matBB.uniforms.map.value=matSil.uniforms.map.value=tf.t;matBB.uniforms.px.value.set(1.3/CW,1.3*aKY);tf.t.needsUpdate=true}   // ohne Tafeln: nichts hochladen (die Tafeln werden dann gar nicht gezeichnet)
   if(q>0&&sun.castShadow)schatten();R.render(scene3,cam3);const t3=performance.now();
   // Atlas ist kopiert: nur seinen Streifen im Spiel-Canvas leeren (der Rest ist seit hdFrame leer), dann Effekte, Anzeige und HUD obenauf
