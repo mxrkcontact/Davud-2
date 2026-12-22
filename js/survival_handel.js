@@ -14,7 +14,7 @@ const HAENDLER=(()=>{
   fackel:{n:'SONNENFACKEL',d:'Blendet alle 7s Monster um dich',c:'#ffe070'},trommel:{d:'Team +15% Schaden, Schlag stoesst weg'}};
  const NEU=[{k:'flamme',n:'FLAMMENKLINGE',d:'Treffer setzen Monster 3s in Brand',c:'#ff7a20',p:1.2},{k:'frost',n:'FROSTHERZ',d:'Treffer bremsen, jeder 5. friert ein',c:'#8fe4ff',p:1.1},
   {k:'trank',n:'LEBENSTRANK',d:'Voll geheilt, 3 Wellen 1% je Sekunde',c:'#6aff8a',p:.8,w:3},{k:'gold',n:'GOLDNASE',d:'4 Wellen +50% Geld je Kill',c:'#ffd040',p:.8,w:4},
-  {k:'tier',n:'BEGLEITER',d:'Der Kumpan deines Helden kaempft mit. 2x: neue Form',c:'#ffb070',p:1.4}];
+  {k:'tier',n:'THRONLING',d:'Der Thronling deines Helden kaempft mit. 2x: neue Form',c:'#ffb070',p:1.4}];
  const KAT=[...WARE.map(D=>Object.assign({},D,AEND[D.k])),...NEU],I=k=>KAT.findIndex(D=>D.k===k);
  const LISTE=['stiefel','flamme','frost','hammer','spiegel','trank','gold','tier','fackel','trommel','feder','kelch'].map(I);
  const EXTRA=600,YS=K3D.YS,HK={gekauft:null,ikon:null,karte:null};   // HK: Haken fuer survival_waren.js und waren_bilder.js

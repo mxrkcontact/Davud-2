@@ -202,7 +202,7 @@ function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),m=menuModus(),A=ZULET
   {k:'name',x:W/2-60,y:6,w:120,h:20},...(m==='srv'?SDOCK.punkte():[{k:'held',x:W/2-56,y:240,w:112,h:20}]),{k:'spiel',x:r,y:206,w:MKB,h:56}];
  menuEinst().forEach((e,i,E)=>L.push({k:'e_'+e[0],x:r,y:88+(i+(m==='srv'?3-E.length:0))*37,w:MKB,h:33,e}));   // SURVIVAL hat zwei Zeilen: sie stehen unten beim grossen Knopf
  if(S&&m==='solo')L.push({k:'weiter',x:r,y:163,w:MKB,h:36,S});const e=W+OX-8;L.push({k:'mus',x:e-24,y:6,w:24,h:22});L.push({k:'tasten',x:e-52,y:6,w:24,h:22});if(vollDa())L.push({k:'voll',x:e-80,y:6,w:24,h:22});return L}   // VOLLBILD kommt erst mit dem ersten Fingertipp dazu und darf dabei keinen Knopf verschieben
-// SURVIVAL: Leiste unter dem Film. In der Mitte der runde Knopf HELD mit Bild und Kumpan, links und rechts die Welten als Bilder, darueber gross TIPPE INS BILD. Gleiche Form beim allerersten Start (survival_einstieg.js)
+// SURVIVAL: Leiste unter dem Film. In der Mitte der runde Knopf HELD mit seinem Bild, links und rechts die Welten als Bilder, darueber gross TIPPE INS BILD. Gleiche Form beim allerersten Start (survival_einstieg.js)
 const SDOCK=(()=>{const Y=212,erst=()=>typeof EIN!=='undefined'&&!!EIN.erst(),wahl=()=>WORLDS.map((w,i)=>i).filter(srvHat),NAMEN=['ATLANTIS','MAGMA'],name=w=>NAMEN[w]||WORLDS[w].n,da=()=>{const A=ZULETZT.da();if(!srvHat(A.sw))ZULETZT.setz({sw:0});return ZULETZT.da()};
  const breit=()=>erst()?CW-20:MRX()-MLX()-MKB-12;
  function punkte(){da();const w=Math.min(96,(breit()-68)/2),L=[{k:'held',x:W/2-28,y:Y,w:56,h:54}];wahl().slice(0,2).forEach((i,j)=>L.push({k:'w'+i,x:j?W/2+34:W/2-34-w,y:Y+6,w,h:46,wi:i}));return L}
@@ -215,8 +215,6 @@ const SDOCK=(()=>{const Y=212,erst=()=>typeof EIN!=='undefined'&&!!EIN.erst(),wa
   if(ja)ST.rahmen(x,y+dy,w,h,5,'#ffe48a');else if(an)ST.rahmen(x,y+dy,w,h,5,'#9fe8ff');ST.gross(name(wi),x+w/2,y+dy+h-14,w>=84?9:Math.min(8,(w-6)/name(wi).length),ja?'#fff2c0':'#d4e4ec')}
  const ST2={tinte:'#050a12'};
  function held(q,an){const ci=ZULETZT.da().h,x=q.x+q.w/2,y=q.y+25,g=48,z=1+(an?.05:0)+.012*Math.sin(tick*.07);ctx.save();ctx.translate(x,y);ctx.scale(z,z);ctx.fillStyle=ST2.tinte;ctx.beginPath();ctx.arc(0,1.5,g/2+3.5,0,7);ctx.fill();ctx.fillStyle='#a8761c';ctx.beginPath();ctx.arc(0,1.5,g/2+1.8,0,7);ctx.fill();if(typeof SBOT!=='undefined')SBOT.kopf(ci,0,0,g);ctx.strokeStyle=an?'#fff6d8':'#ffd86a';ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(0,0,g/2,0,7);ctx.stroke();
-  // Sein Kumpan klein daneben, sobald der Film steht (das Bild wird dann nebenbei gemacht)
-  const F=typeof MENUE_SRV!=='undefined'&&MENUE_SRV.info().fertig&&B3D.foto(ci,'kum1');if(F){const r=11.5,a=g*.42,b=g*.2;ctx.fillStyle=ST2.tinte;ctx.beginPath();ctx.arc(a,b,r+2,0,7);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(a,b,r,0,7);ctx.fillStyle='#1b4256';ctx.fill();ctx.clip();const k=Math.max(r*2/F.width,r*2/F.height)*.96;ctx.drawImage(F,a-F.width*k/2,b-F.height*k/2+1,F.width*k,F.height*k);ctx.restore();ctx.strokeStyle='#8fe0b0';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(a,b,r,0,7);ctx.stroke()}
   ctx.restore();ST.knopf(x-23,q.y+41,46,14,'HELD',{hi:an,g:8})}
  // Filmtitel: kommt gross herein, atmet, ein Glanz laeuft darueber. Dazu Ringe im Bild, da, wo man tippen soll
  function titel(){const wart=typeof EIN!=='undefined'&&EIN.wartet(),I=typeof EIN!=='undefined'&&EIN.filmDa();if(!I)return;const t=mTF();if(tick-ab1>20||tick<ab1)ab0=tick;ab1=tick;const e=ease(clamp((t-ab0)/26,0,1)),b=breit(),ein=erst()&&b>470;

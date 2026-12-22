@@ -372,7 +372,7 @@ const SEL3=(()=>{const S={da:false};let ci=-1,ab=-99,wi=1.1,wt=0,wiT=-1;
   const s=vorspiel(c,side,V);let pi=.05,bo=226,kz=0;
   if(s&&ar){const D=VORSCHAU.kamera(s,br);f=D.f;x=D.x;kz=D.z;z=VORSCHAU.BLICK;pi=.17;bo=198+f*8;demo={id:'ich',s}}
   else if(s){const p=s.held;if(isAtk(p))Object.assign(h,{act:p.act,at:p.at,mv:p.mv})}   // 2D-Spielarten: der grosse Held macht dieselbe Bewegung mit
-  if(fall<1&&ab>0)h.act='jump';f=Math.min(f,140/B3D.hoch('ich'));{const t=tF(),d=wiT<0?1:clamp(t-wiT,0,5);wiT=t;wi+=(z-wi)*(1-Math.pow(.86,d))}h.a=wi;return{helden:demo?[h]:[h,...KWAHL.steht(c,h)],kam:{d:f2d(f),hh:33,pitch:pi,sx:M,sy:bo-33*f,x,z:kz},demo}}
+  if(fall<1&&ab>0)h.act='jump';f=Math.min(f,140/B3D.hoch('ich'));{const t=tF(),d=wiT<0?1:clamp(t-wiT,0,5);wiT=t;wi+=(z-wi)*(1-Math.pow(.86,d))}h.a=wi;return{helden:[h],kam:{d:f2d(f),hh:33,pitch:pi,sx:M,sy:bo-33*f,x,z:kz},demo}}
  // Reihe von Helden nebeneinander: L=[{id,ci,x (Bildpunkte),al,lo (seit wann bereit),c Ringfarbe}], f Groesse, gy Boden, oben Platz fuer den Kopf
  function reihe(L,f,gy,oben=88){f=Math.min(f,...L.map(q=>(gy-oben)/B3D.hoch(q.id)));const d=f2d(f);return{helden:L.map(q=>{const x=(q.x-W/2)/f,t=q.lo==null?-1:tick-q.lo;return{id:q.id,ci:q.ci,x,a:q.a??B3D.blick(q.ci)+Math.atan(x/d),al:q.al??1,art:t>=0&&t<110?'sieg':undefined,ring:q.c,y:t>=0&&t<14?Math.sin(t/14*Math.PI)*9:0}}),kam:{d,hh:33,pitch:.05,sx:W/2,sy:gy-33*f,x:0}}}
  S.mal=side=>{const o=stageMode()?buehneHelden(reihe):wahl(side);if(o)o.welt=uiWelt();const d=!!o&&B3D.zeige(o);if(d&&o.demo)VORSCHAU.bild3(o.demo.s,B3D.punkt);for(const q of PLAETZE)if(sel.present[q])B3D.foto(sel.c[q],'ganz');S.da=d&&B3D.da>.5;if(!d||B3D.da<1){ctx.save();if(d)ctx.globalAlpha=1-B3D.da;uiBG(.6);ctx.restore()}
