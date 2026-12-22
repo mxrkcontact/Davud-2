@@ -412,16 +412,16 @@ const NEULOOK=(()=>{
  // Eigene Masse, Haltung und Knochen je Modell (RIG[Held][Modell]). Einmal je Held eingehaengt, danach entscheidet WAHL
  const DN={},haken=c=>{if(DN[c]||!D[c])return;const M=DN[c]=Object.assign({},D[c]),z0=M.zusatz,b0=W.BEW[c],R=()=>(RIG[c]||{})[WAHL[c]];M.zusatz=x=>{if(z0)z0(x);const r=R();if(r&&r.zusatz)r.zusatz(x)};D[c].zusatz=M.zusatz;W.BEW[c]=(art,p,S,w)=>{const Z=b0(art,p,S,w),r=R();return r&&r.bew&&Z?r.bew(Z.slice(),art,S,w,p):Z}};
  // Seltenheit der Skins, von einfach bis selten
- const RAR=['BESONDERS','RAR','MYTHISCH','LEGENDAER'],SELTEN={7:{4:0,6:1,10:2,8:3}},WUNSCH={},KSK={};   // KSK: eigene Thronkanone je Eskaron-Skin
- // Skin anmelden: o = {name, rar 0 bis 3, bau(C), mass, bew(Z,art,S,w,p), zusatz(x)}
+ const RAR=['BESONDERS','RAR','MYTHISCH','LEGENDAER'],SELTEN={7:{4:0,6:1,10:2,8:3}},WUNSCH={},KSK={},ZFK={};   // Eskaron-Skins: KSK eigene Thronkanone, ZFK der Koenig zu Fuss
+ // Skin anmelden: o = {name, rar 0 bis 3, bau(C), mass, bew(Z,art,S,w,p), zusatz(x)}, bei Eskaron auch kan und zuFuss(C)
  function skin(c,n,o){if(!NAME[c]){NAME[c]={0:'GRUNDFIGUR'};BILD[c]={};ALT[c]=FIG[c];STD[c]=0;WAHL[c]=0;const U=new URLSearchParams(location.search).get('m'+c);let L={};try{L=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}WUNSCH[c]=[+(U??L[c]??0),U!==null]}
-  NAME[c][n]=o.name;BILD[c][n]=o.bau;(SELTEN[c]=SELTEN[c]||{})[n]=o.rar;if(o.kan)KSK[n]=o.kan;if(o.mass||o.bew||o.zusatz)(RIG[c]=RIG[c]||{})[n]=o;const u=WUNSCH[c];if(u&&u[0]===n)setze(c,n,u[1])}
+  NAME[c][n]=o.name;BILD[c][n]=o.bau;(SELTEN[c]=SELTEN[c]||{})[n]=o.rar;if(o.kan)KSK[n]=o.kan;if(o.zuFuss)ZFK[n]=o.zuFuss;if(o.mass||o.bew||o.zusatz)(RIG[c]=RIG[c]||{})[n]=o;const u=WUNSCH[c];if(u&&u[0]===n)setze(c,n,u[1])}
  // Sparsamer auf NIEDRIG: 'Held/Skin': [Sparfaktor, kleinste Kugel]. Nur fuer reich geschmueckte Skins, die sonst ueber 4548 Dreiecken liegen
- const KNAPP={'0/3':[.9,.8],'15/6':[.7,.9],'16/2':[.8,.9],'16/4':[.7,.8],'5/3':[.7,.8],'5/4':[.8,1],'8/3':[.8,.8],'9/3':[.8,1],'9/4':[.9,.85],'10/3':[.7,1.15]};
+ const KNAPP={'0/3':[.9,.8],'15/6':[.7,.9],'16/2':[.7,1],'16/4':[.7,.8],'5/3':[.7,.8],'5/4':[.8,1],'8/3':[.8,.8],'9/3':[.8,1],'9/4':[.9,.85],'10/3':[.7,1.15]};
  function setze(w,n,merken=true){n=+n>=0&&NAME[w][+n]?+n:STD[w];WAHL[w]=n;if(w!=='k'&&D[w]){haken(w);for(const q in D[w])if(!(q in DN[w]))delete D[w][q];Object.assign(D[w],DN[w],((RIG[w]||{})[n]||{}).mass)}
   if(w==='k'){for(const[k,f]of[['thronFuss','fuss'],['thronFluegel','fluegel'],['thronRohr','rohr']])BAU[k]=n?(...a)=>{mischen();SP=1;return KAN[n][f](...a)}:ALT.bau[k]}
   else{FIG[w]=n?C=>{mischen();SP=1;W.K=0;W.GL=0;const kn=W.fein<1&&KNAPP[w+'/'+n];LF=kn?kn[0]:1;KL=kn?kn[1]:0;try{BILD[w][n](C)}finally{LF=1;KL=0}}:ALT[w];if(+w===14){BAU.monster=n?()=>{mischen();SP=1;an(0);NELL[n].geist(0)}:ALT.bau.monster;BAU.arm=n?()=>{mischen();SP=1;return hangArm(NELL[n].arm)}:ALT.bau.arm}
-   if(+w===16){const q=KSK[n];if(q)for(const[k,f]of[['thronFuss','fuss'],['thronFluegel','fluegel'],['thronRohr','rohr']])BAU[k]=(...a)=>{mischen();SP=1;return q[f](...a)};else setze('k',WAHL.k,false)}}
+   if(+w===16){const q=KSK[n],z=ZFK[n];ALT.ek=ALT.ek||FIG.ek;if(ALT.ek)FIG.ek=z?C=>{mischen();SP=1;W.K=0;W.GL=0;z(C)}:ALT.ek;if(q)for(const[k,f]of[['thronFuss','fuss'],['thronFluegel','fluegel'],['thronRohr','rohr']])BAU[k]=(...a)=>{mischen();SP=1;return q[f](...a)};else setze('k',WAHL.k,false)}}
   if(merken)try{const o=JSON.parse(localStorage.getItem(KEY)||'{}')||{};o[w]=n;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
   return NAME[w][n]}
  {let L={};try{L=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}const U=new URLSearchParams(location.search);for(const w in STD){const u=U.get('m'+w);WUNSCH[w]=[+(u??L[w]??STD[w]),u!==null];setze(w,u??L[w]??STD[w],u!==null)}}

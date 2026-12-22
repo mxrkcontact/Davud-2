@@ -124,7 +124,7 @@
  function kae2(){B.SP=.95;const g1='#4ab83a',g2='#2a7a3e',g3='#a8e04a',bl='#2aa0b0',or='#f08a2a',ge='#f6d24a',sc='#2a2438',zu='#f0607a',au='#f8f0d0';
   an(HIP,.2);dreh([[-3.4,4.2,5],[0,4.4,5.2],[3,3.9,4.7]],{c:g1,n:14,sh:[.8,1.12]});an(HIP);dreh([[-.2,4.7,5.5],[1.8,4.6,5.4]],{c:sc,n:14,auf:1});an(HIP,1);kug(4.8,.8,0,.7,1.3,1.4,GOLD,{n:9,m:4});
   // Ringelschwanz: Spirale hinter dem Ruecken
-  {const P=[[-3,-1,-1],[-8,-3.4,-3.4]],R=[2.8,2.7];for(let i=0;i<=20;i++){const w=-2.1+i*.5,r=7-i*.29;P.push([-9.4+i*.12,4.4+sin(w)*r,-13.4+cos(w)*-r*-1]);R.push(2.6-i*.1)}schlauch(HIP,P,R,[g1,g1,or,g1,g1,bl],10,.2)}
+  {const P=[[-3,-1,-1],[-8,-3.4,-3.4]],R=[2.8,2.7];for(let i=0;i<=20;i++){const w=-2.1+i*.5,r=7-i*.29;P.push([-9.4+i*.12,4.4+sin(w)*r,-11.6-cos(w)*r]);R.push(2.6-i*.1)}schlauch(HIP,P,R,[g1,g1,or,g1,g1,bl],10,.2)}
   an(CH,.2);dreh([[-1.2,3.6,4.3],[2,4.2,4.9],[6,5,6],[8.8,4.5,5.9],[11,2.8,3.8]],{c:g1,n:16,sh:[.8,1.12]});dreh([[-1,3.8,4.5],[3,4.7,5.3],[7,5.4,6.2],[9.4,4.6,5.6]],{c:g3,n:7,a0:-.7,a1:.7,auf:1});for(let i=0;i<4;i++){an(CH);rohr([-1,0,1].map(u=>[cos(u*.62)*(5.4+Math.min(i,2)*.3),.6+i*2.3,sin(u*.62)*(6+Math.min(i,2)*.3)]),.3,g2,4)}for(let i=0;i<5;i++){an(CH,.2);zacke([-4.4,i*2.4,0],[-6.2,1+i*2.4,0],[-7,2.8+i*2.4,0],1.2,or)}for(const[y,a,c]of[[3,1.2,bl],[6.4,1.5,or],[8,1.1,bl],[3.4,-1.3,or],[7,-1.35,bl],[5,2.2,ge],[5.4,-2.1,ge]])kug(cos(a)*4.8,y,sin(a)*5.8,.9,1.1,1,c,{n:7,m:4});
   an(CH,.2);rohr([[5,9.2,-4.4],[6,5.4,0],[4.4,1,4.4]],[.9,1,.9],sc,5);rohr([[-4.4,9,-4],[-5.2,5,0],[-4,1,4.2]],.9,sc,5);
   // Kopf: Helm mit Kamm, Kegelaugen in verschiedene Richtungen, breites Maul
