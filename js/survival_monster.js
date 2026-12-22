@@ -44,10 +44,11 @@ const MON=(()=>{
   if(ok)boden(m);if(ok&&!m.rush)blick(m,gx,gy);m.blk=ok?0:(m.blk|0)+1;return ok}
  const zuf=(m,x,y)=>{if(geht(x,y,m.z||0)){m.x=x;m.y=y;boden(m)}};
  // Ziel: naechster lebender Held, alle 30 Schritte neu (Zufallsversatz je Monster), sofort neu wenn das Ziel faellt
- function ziel(m){const t=m.ziel;if(!t||t.down||t.gone||(m.zt=(m.zt|0)-1)<=0){m.ziel=SURV.ziel?SURV.ziel(m):SURV.naechster(m);if(FERN[(W[m.art]||{}).art])m.ziel=nahziel(m,m.ziel);m.zt=30+(m.id%7)*3}return m.ziel}   // BAUTEN: SURV.ziel (survival_bau.js) waehlt auch Bauten und Truppen, wenn sie naeher sind
+ function ziel(m){const t=m.ziel,weg=t&&t.invis>0;if(weg&&(m.act==='attack'||m.ma))return t;   // Nell im Dunkeln: ein begonnener Angriff laeuft zu Ende, dann verliert das Monster sie
+  if(!t||t.down||t.gone||weg||(m.zt=(m.zt|0)-1)<=0){m.ziel=SURV.ziel?SURV.ziel(m):SURV.naechster(m);if(FERN[(W[m.art]||{}).art])m.ziel=nahziel(m,m.ziel);m.zt=30+(m.id%7)*3}return m.ziel}   // BAUTEN: SURV.ziel (survival_bau.js) waehlt auch Bauten und Truppen, wenn sie naeher sind
  // Auch Fernkaempfer nehmen Bauten und Truppen aufs Korn, wenn sie naeher sind als der Held (SURV.ziel laesst sie beim Helden, weil der Blitz frueher nur Helden traf)
  const FERN={schuetze:1,hexe:1},alleZiele=()=>SURV.ziele?SURV.ziele():SURV.helden(),slotVon=t=>{const s=t&&(t.slot??t.bes),P=Wv.P;return s!=null&&P[s]?s:Math.max(0,P.findIndex(p=>p))};
- function nahziel(m,b){const w=t=>abst(m,t)+(eben(m,t)?0:60);let bd=b?w(b):1e9;for(const t of alleZiele()){if(!t||t.down||t.gone||t.flug>0)continue;const d=w(t);if(d<bd){bd=d;b=t}}return b}
+ function nahziel(m,b){const w=t=>abst(m,t)+(eben(m,t)?0:60);let bd=b?w(b):1e9;for(const t of alleZiele()){if(!t||t.down||t.gone||t.flug>0||t.invis>0)continue;const d=w(t);if(d<bd){bd=d;b=t}}return b}
  // Zustaende der Helden-Attacken: frz eingefroren, stun betaeubt, slow gebremst. Gibt true, wenn das Monster in diesem Schritt nichts tun darf
  // Zeiten zaehlt survival.js (SURV.schritt) schon herunter, dann hier nicht noch einmal
  const fremd=()=>!!SURV.schritt;
@@ -157,7 +158,7 @@ const MON=(()=>{
   BILD.a_mblase={B:0,H:[12,12,40,8],h:(q,k)=>{const u=Math.min(1,k/Math.max(1,q.r)),y=q.y-16-60*u*(1-u);circ(ctx,q.x,y,7,OUT);circ(ctx,q.x,y,5.8,'#8ae85a');circ(ctx,q.x-2,y-2,1.8,'#f0ffd8')}};
   BILD.a_mgift={B:q=>q.r+4,H:null,b:(q,k)=>{const a=Math.min(1,k/8,(LA.a_mgift-k)/24);oval(q.x,q.y,q.r,'#2f7a2a','#b4ff7a',.5*a,2.5);for(let i=0;i<6;i++){const w=i*1.05+k*.012,l=q.r*(.35+.3*(i%2));oval(q.x+Math.cos(w)*l,q.y+Math.sin(w)*l/YS,q.r*(.16+.05*Math.sin(k*.1+i*2)),'#8ae85a','#e0ffc0',.55*a,1)}}};
   BILD.a_mlinie={B:q=>Math.hypot(q.vx,q.vy)+20,H:null,b:(q,k)=>{const u=Math.min(1,k/Math.max(1,q.r));ctx.save();ctx.lineCap='round';ctx.strokeStyle='#ff3a28';ctx.globalAlpha=.25+.2*u;ctx.lineWidth=20;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+q.vx,q.y+q.vy);ctx.stroke();ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+q.vx*u,q.y+q.vy*u);ctx.stroke();ctx.restore()}};
-  UPD.a_mtinte=(q,o,k)=>{if(k>=LA.a_mtinte){q.dead=true;return}if(k%6===0)for(const p of SURV.helden())if(Math.hypot(p.x-q.x,(p.y-q.y)*YS)<q.r)p.langs=Math.max(p.langs||0,12)};
+  UPD.a_mtinte=(q,o,k)=>{if(k>=LA.a_mtinte){q.dead=true;return}if(k%6===0)for(const p of SURV.helden())if(!(p.ci===7&&p.pvF>0)&&Math.hypot(p.x-q.x,(p.y-q.y)*YS)<q.r)p.langs=Math.max(p.langs||0,12)};
   BILD.a_mblitz={B:0,H:[18,18,34,8],h:q=>{const x=q.x,y=q.y-16,r=5+Math.sin(q.age*.9)*1;if(typeof hdGlow==='function')hdGlow(x,y,16,'232,255,96',.55,1);circ(ctx,x,y,r+1.4,OUT);circ(ctx,x,y,r,'#e8ff60');circ(ctx,x,y,r*.5,'#ffffff');
    ctx.save();ctx.strokeStyle='#fffbd0';ctx.lineWidth=1.3;for(let i=0;i<3;i++){const a=i*2.1+q.age*.7;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);ctx.lineTo(x+Math.cos(a+.5)*(r+5),y+Math.sin(a+.5)*(r+5));ctx.stroke()}ctx.restore()}};
   BILD.a_mwarn={B:q=>q.r+3,H:null,b:(q,k)=>{const L=q.la||LA.a_mwarn,u=Math.min(1,k/L),c='#ff3040';oval(q.x,q.y,q.r,c,null,.22+.14*u);oval(q.x,q.y,q.r*u,'#ff6040',null,.5);oval(q.x,q.y,q.r,null,'#e01020',.95,3);oval(q.x,q.y,q.r-3,null,'#fff0e0',.5,1.5)}};

@@ -53,11 +53,12 @@ const SURV=(()=>{
   ev({k:'puff',x:r1(m.x),y:r1(m.y-8),c:m.boss?'#ff5040':'#7a6a9a',n:m.boss?30:10});return m}
  // ---------------------------------------------------------- HELDEN
  const helden=()=>Wv.P.filter(p=>p&&!p.down&&!p.gone);
- function naechster(m){let b=null,bd=1e9;for(const p of Wv.P){if(!p||p.down||p.gone||p.flug>0)continue;const d=Math.hypot(p.x-m.x,(p.y-m.y)*YS)+(Math.abs(H3.hz(p)-H3.hz(m))>16?60:0);if(d<bd){bd=d;b=p}}return b}
+ function naechster(m){let b=null,bd=1e9;for(const p of Wv.P){if(!p||p.down||p.gone||p.flug>0||p.invis>0)continue;const d=Math.hypot(p.x-m.x,(p.y-m.y)*YS)+(Math.abs(H3.hz(p)-H3.hz(m))>16?60:0);if(d<bd){bd=d;b=p}}return b}
  // Monster m trifft Held p. o.push Rueckstoss, o.stun Betaeubung (Bilder). Einziger Weg, auf dem Monster Helden Schaden machen
+ const FEST_={1:1,11:1,15:1};   // Brakk, Ogruk, Tova (Passiv): nichts bringt sie aus dem Angriff
  function treffer(m,p,dmg,o={}){const V=Wv;if(!p||p.down||p.gone||V.phase!=='fight'||!(dmg>0))return 0;const h0=p.hp;V.M=V.en[p.slot]||[];hurtP(p,dmg,m);if(p.hp>=h0)return 0;
   if(o.push){const dx=p.x-m.x,dy=p.y-m.y,L=Math.hypot(dx,dy)||1;p.kvx=dx/L*o.push*.7;p.kvy=dy/L*o.push*.55}
-  if(o.stun&&!p.down)p.stun=Math.max(p.stun||0,Math.min(50,o.stun));
+  if(o.stun&&!p.down&&!(FEST_[p.ci]&&(isAtk(p)||p.stu)))p.stun=Math.max(p.stun||0,Math.min(50,o.stun));
   if(typeof AU!=='undefined')AU.laden(p,(h0-Math.max(0,p.hp))/p.maxhp*8);   // wer einsteckt, laedt ein wenig
   if(p.down)arKO(p,null);return h0-Math.max(0,p.hp)}
  // ---------------------------------------------------------- WEGE (Wegfindung der Bots aus arena_hoehen.js)

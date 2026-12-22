@@ -28,6 +28,7 @@ const MAGMA=(()=>{
  const zeichen=(m,x,y,r,la,wa)=>{const q={t:'a_mwarn',x,y,vx:0,vy:0,r,o:slotVon(m.ziel),age:0,la,col:0,mz:1,mid:m.id,wa};Wv.proj.push(q);return q};   // Warnkreis, gehoert zur Haltung wa und verschwindet mit ihr
  const lege=(m,t,x,y,r,o)=>{const q=Object.assign({t,x,y,vx:0,vy:0,r,o:slotVon(m.ziel),age:0,col:0,mid:m.id,hs:[]},o);Wv.proj.push(q);return q};
  const kreis=(m,x,y,r,dm,o,bau=1)=>{const z=K3D.hAt(x,y);let n=0;for(const p of alleZiele())if(Math.hypot(p.x-x,(p.y-y)*YS)<r+(p.bau?8:5)&&Math.abs((p.z||0)-z)<18){SURV.treffer(m,p,dm*(p.bau?bau:1),o);n++}return n};
+ const grund=(...a)=>{GEFAHR='waechter';try{return kreis(...a)}finally{GEFAHR=''}};   // angesagter Schlag aus dem Boden: Seraphine schwebt darueber (passive.js)
  // H3.world stellt waehrend updAllies nur den einen Eintrag in Wv.al, darum merkt sich HERDE vorher die ganze Liste (fuer den Priester)
  let HERDE=[];if(typeof H3!=='undefined'&&H3.world){const w0=H3.world;H3.world=function(){HERDE=typeof Wv!=='undefined'&&Wv&&Wv.srv&&Wv.srv.w===1?Wv.al:[];return w0.apply(this,arguments)}}
  const frei=m=>{m.ma='';m.act='walk';m.at=0;m.rush=0};
@@ -48,12 +49,12 @@ const MAGMA=(()=>{
   if(m.zw>0)m.zw--;const c0=m.cd;m.cd=m.zw|0;nah(m,t,d,K);m.zw=m.cd;m.cd=c0}
  // ---------------------------------------------------------- FLAMMENSCHAMANE: Feuerkugeln aus der Ferne, ab und zu eine Feuersaeule unter dem Ziel (a2, 44 Schritte Vorwarnung)
  function flamme(m,t,d,K){if(m.rz===undefined)m.rz=K.saeule*(.4+(m.id%5)*.1)|0;if(m.rz>0)m.rz--;
-  if(m.ma==='a2'){m.act='idle';if(m.at===44&&m.li){const{x,y}=m.li;kreis(m,x,y,K.rad,schaden(m)*1.5,{push:3,stun:10},1.2);lege(m,'a_msaeule',x,y,K.rad);ev({k:'shake',v:3});ev({k:'sfx',s:'heavy'})}if(m.at>=60){frei(m);m.li=null;m.cd=Math.max(m.cd,50)}return}
+  if(m.ma==='a2'){m.act='idle';if(m.at===44&&m.li){const{x,y}=m.li;grund(m,x,y,K.rad,schaden(m)*1.5,{push:3,stun:10},1.2);lege(m,'a_msaeule',x,y,K.rad);ev({k:'shake',v:3});ev({k:'sfx',s:'heavy'})}if(m.at>=60){frei(m);m.li=null;m.cd=Math.max(m.cd,50)}return}
   if(m.rz<=0&&m.act!=='attack'&&d<K.abst+70&&sicht(m,t)){m.ma='a2';m.act='idle';m.at=0;m.rush=1;m.rz=K.saeule;blick(m,t.x,t.y);const f=16,x=t.x+clamp(t.x-(m.px??t.x),-1.6,1.6)*f,y=t.y+clamp(t.y-(m.py??t.y),-1.6,1.6)*f,ok=!K3D.solid(x,y);m.li={x:ok?x:t.x,y:ok?y:t.y};zeichen(m,m.li.x,m.li.y,K.rad,44,'a2');ev({k:'sfx',s:'magic'});return}
   fern(m,t,d,K)}
  // ---------------------------------------------------------- MAGMAGOLEM: beide Faeuste in den Boden, der Kreis vor ihm ist 32 Schritte vorher zu sehen
  function stampfer(m,t,d,K){const n=m.r+K.reich+9;
-  if(m.act==='attack'){if(m.at===K.ws&&m.li){kreis(m,m.li.x,m.li.y,K.rad,schaden(m),{push:K.push,stun:12},K.bau);ev({k:'shake',v:5});ev({k:'sfx',s:'heavy'});lege(m,'a_mwelle',m.li.x,m.li.y,K.rad)}
+  if(m.act==='attack'){if(m.at===K.ws&&m.li){grund(m,m.li.x,m.li.y,K.rad,schaden(m),{push:K.push,stun:12},K.bau);ev({k:'shake',v:5});ev({k:'sfx',s:'heavy'});lege(m,'a_mwelle',m.li.x,m.li.y,K.rad)}
    if(m.at>=K.ws+K.wr){frei(m);m.li=null;m.cd=K.cd}return}
   if(m.cd<=0&&d<n&&eben(m,t)){m.act='attack';m.at=0;m.rush=1;blick(m,t.x,t.y);const l=Math.min(d,m.r+14);m.li={x:m.x+Math.cos(m.aim)*l,y:m.y+Math.sin(m.aim)*l/YS};zeichen(m,m.li.x,m.li.y,K.rad,K.ws,'attack');return}
   if(d>n-6||!eben(m,t)){geh(m,t.x,t.y,tempo(m));m.act='walk';m.rush=0}else{m.act='idle';m.rush=1;blick(m,t.x,t.y)}}
@@ -67,7 +68,7 @@ const MAGMA=(()=>{
  function graeber(m,t,d,K){if(m.ob===undefined)m.ob=20;
   if(m.ma==='a1'){m.act='idle';if(m.at>=20){m.ma='sturm';m.act='walk';m.at=0;m.wo=0;m.wpf=0}return}
   if(m.ma==='sturm'){m.act='walk';
-   if(m.wo>0){if(--m.wo<=0){m.ma='a2';m.act='idle';m.at=0;m.rush=1;kreis(m,m.x,m.y,K.rad,schaden(m)*1.3,{push:5,stun:18},1.3);ev({k:'shake',v:4});ev({k:'sfx',s:'heavy'});lege(m,'a_mwelle',m.x,m.y,K.rad,{col:1})}return}
+   if(m.wo>0){if(--m.wo<=0){m.ma='a2';m.act='idle';m.at=0;m.rush=1;grund(m,m.x,m.y,K.rad,schaden(m)*1.3,{push:5,stun:18},1.3);ev({k:'shake',v:4});ev({k:'sfx',s:'heavy'});lege(m,'a_mwelle',m.x,m.y,K.rad,{col:1})}return}
    if(d<10&&eben(m,t)||m.at>=170){m.wo=30;zeichen(m,m.x,m.y,K.rad,30,'sturm');ev({k:'sfx',s:'roar'});return}
    geh(m,t.x,t.y,tempo(m,1.85));if(Wv.frame%5===0)ev({k:'dust',x:m.x,y:m.y,d:m.f>0?-1:1});if(m.blk>12)m.at=170;return}
   if(m.ma==='a2'){m.act='idle';if(m.at>=16){m.ma='';m.at=0;m.ob=K.oben;m.cd=24;blick(m,t.x,t.y)}return}
@@ -109,7 +110,7 @@ const MAGMA=(()=>{
    if(a==='a3'&&m.li){const w=Math.atan2((t.y-m.y)*YS,t.x-m.x),o=m.li;let c=Math.atan2(o.vy,o.vx);const f=Math.atan2(Math.sin(w-c),Math.cos(w-c));c+=clamp(f,-.013,.013)*(k<ATEM.ab-14?3:k<ATEM.ab?0:1);o.vx=Math.cos(c)*100;o.vy=Math.sin(c)*100;m.aim=c;m.f=o.vx>=0?1:-1;   // mal 100, weil der Schnappschuss nur eine Nachkommastelle schickt
    
     if(k===ATEM.ab){ev({k:'shake',v:5});ev({k:'sfx',s:'storm'})}if(k>=ATEM.ab&&k<ATEM.bis&&(k-ATEM.ab)%10===0)for(const p of alleZiele()){const dx=p.x-m.x,dy=(p.y-m.y)*YS,l=Math.hypot(dx,dy);if(l<ATEM.weit+6&&(l<m.r||Math.cos(Math.atan2(dy,dx)-c)>Math.cos(ATEM.w)))SURV.treffer(m,p,dm*.3,{push:1.2})}}
-   if(a==='a4'&&k===36){kreis(m,m.x,m.y,m.r+50,dm*.95,{push:9,stun:24},1.4);lege(m,'a_mwelle',m.x,m.y,m.r+50,{col:2});ev({k:'shake',v:9});ev({k:'sfx',s:'heavy'})}
+   if(a==='a4'&&k===36){grund(m,m.x,m.y,m.r+50,dm*.95,{push:9,stun:24},1.4);lege(m,'a_mwelle',m.x,m.y,m.r+50,{col:2});ev({k:'shake',v:9});ev({k:'sfx',s:'heavy'})}
    if(k>=(ENDE[a]||60)){m.li=null;return true}return false},
   ende(m){m.li=null;ev({k:'sfx',s:'waechtertod'});ev({k:'shake',v:11});ev({k:'puff',x:m.x,y:m.y-30,c:'#4a3c50',n:40});ev({k:'puff',x:m.x,y:m.y-10,c:'#ffb060',n:30});lege(m,'a_mwelle',m.x,m.y,m.r+60,{col:2})}};
 

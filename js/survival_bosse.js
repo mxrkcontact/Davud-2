@@ -18,7 +18,7 @@ const BOSSE=(()=>{
   SURV.ev({k:'sfx',s:'bossauftritt'});SURV.ev({k:'shake',v:5});for(const r of[24,44])SURV.ev({k:'ring',x:m.x,y:m.y,r,c:'#ffd040'});SURV.ev({k:'puff',x:m.x,y:m.y-10,c:'#ffe27a',n:24});SURV.ev({k:'num',x:Math.round(m.x),y:Math.round(m.y-70),v:n,c:'#ffd040',b:true})}
  // Bodenzeichen: q.o = Slot des Ziels (AA braucht einen Besitzer), Schaden rechnet der Boss selbst nach la Schritten
  const zeichen=(t,x,y,r,o,la)=>{const q={t,x,y,vx:0,vy:0,r,o,age:0,la,col:0,mz:1};Wv.proj.push(q);return q};   // kein Feld mon: survival.js prueft Geschosse mit mon auf Treffer
- const treff=(m,x,y,r,dm,o)=>{for(const p of SURV.helden())if(Math.hypot(p.x-x,(p.y-y)*YS)<r+8)SURV.treffer(m,p,dm,o)};
+ const treff=(m,x,y,r,dm,o)=>{GEFAHR='waechter';try{for(const p of SURV.helden())if(Math.hypot(p.x-x,(p.y-y)*YS)<r+8)SURV.treffer(m,p,dm,o)}finally{GEFAHR=''}};   // GEFAHR: angesagter Schlag am Boden, Seraphine schwebt darueber (passive.js)
  const ws=(m,f)=>Math.round(f*(m.wut?.75:1));
  function angriff(m,t,K,d){const n=m.wut?3:2,ok=c=>c==='a2'||c==='a1'&&d<m.r+70||c==='a3'&&d<m.r+60;let a='a2';   // Schlag nur in Armreichweite, Tinte auch von weit
   for(let i=0;i<n;i++){const c=['a1','a2','a3'][(m.zug+i)%n];if(ok(c)){a=c;m.zug+=i;break}}m.zug++;m.ma=a;m.act='attack';m.at=0;m.rush=1;MON.blick(m,t.x,t.y);const o=t.slot;
