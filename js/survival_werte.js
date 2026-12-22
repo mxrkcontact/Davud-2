@@ -1,12 +1,12 @@
 // Fallen Thrones - SURVIVAL: TAFEL RECHTS OBEN (Version 59). Die eigenen Werte und die gekauften Waren mit ihrem Beitrag, klein und ueber den Kampfknoepfen. Nur Bild, nie Spielregel
 // =====================================================================================
 // Zahlen: HWERT.roh (helden_werte.js), Beitraege: WERT in survival_handel.js. Der Gast rechnet alles aus p.it und p.maxhp, die im Schnappschuss stehen, es geht nichts Neues ueber das Netz.
-// W1a (aktiv): zu = vier Werte als Zeichen und die Waren als Zeichen, ein Tipp klappt die ganze Liste auf. W1b (?w1=b): immer die ganze Liste. W1c (?w1=c): zu = nur die Waren mit ihrem Beitrag.
+// zu = vier Werte als Zeichen und die Waren als Zeichen, ein Tipp klappt die ganze Liste auf (Entscheidung des Nutzers, W1a)
 // Nach einem Kauf steht SEK lang darunter, was sich geaendert hat: alter Wert, neuer Wert in Gruen.
 // Dazu waechst der Held mit jeder Stufe ein wenig (GROSS) und sein Bodenring wird golden: ruhig, ohne neue Effekte.
 // =====================================================================================
 const SWERT=(()=>{
- const W1=(()=>{try{const v=new URLSearchParams(location.search).get('w1');return['b','c'].includes(v)?v:'a'}catch(e){return'a'}})(),SEK=300,B=104,GRUEN='#7dff9a',HELL='#eaf6ff',MATT='#a9c0cc';
+ const SEK=300,B=104,GRUEN='#7dff9a',HELL='#eaf6ff',MATT='#a9c0cc';
  const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.srv&&!!Wv.arena&&scene==='arena',me=()=>Wv.P[mySlot()],H=HAENDLER;
  const da=()=>an()&&Wv.phase==='fight'&&!!me()&&!me().gone&&Wv.srv.phase!=='aus';
  const FARBE={leben:'#ff7a84',schaden:'#ffd070',takt:'#ffe860',tempo:'#8fe4ff',ruest:'#b8c8e0',krit:'#ff9a50',regen:'#7dff9a'};
@@ -29,27 +29,25 @@ const SWERT=(()=>{
   if(alt&&(n>alt.n||tick-alt.nt<30&&n===alt.n)){const v=n>alt.n?alt.r:alt.vor||alt.r,L=[];for(const g in HWERT.ART)if(HWERT.ART[g][2](r[g])!==HWERT.ART[g][2](v[g]))L.push([g,HWERT.ART[g][2](v[g]),HWERT.ART[g][2](r[g])]);N.vor=v;if(L.length){N.neu=L;N.nt=n>alt.n?tick:alt.nt}else if(n>alt.n)N.neu=[]}
   return A=N}
  // ---------------------------------------------------------- MASSE: rechte Kante wie die Leiste links, Hoehe endet ueber dem Knopf ULTIMATE
- let auf=false;const breit=()=>W1==='c'&&!auf?78:B,X=()=>W+OX-6-Math.min(6,OX*.2)-breit(),Y=4;
+ let auf=false;const X=()=>W+OX-6-Math.min(6,OX*.2)-B,Y=4;
  const sp=n=>n>6?3:2;   // Spalten der Waren in der offenen Liste
  const zh=n=>n>12?7.6:8.4,rh=n=>n>12?8.6:10.5;   // sehr viele Waren: Zeilen enger, sonst reicht die Tafel bis zum Knopf ULTIMATE
- const lang=()=>auf||W1==='b';
- function mass(S){const n=S.w.length;if(lang()){const z=zeilen(S).length;return 6+z*zh(n)+(n?3+Math.ceil(n/sp(n))*rh(n):0)}if(W1==='c')return n?5+Math.ceil(n/2)*10.5:14;return 14+(n?Math.ceil(n/7)*12:0)}
+ function mass(S){const n=S.w.length;if(auf){const z=zeilen(S).length;return 6+z*zh(n)+(n?3+Math.ceil(n/sp(n))*rh(n):0)}return 14+(n?Math.ceil(n/7)*12:0)}
  const zeilen=S=>['leben','schaden','takt','tempo','reich','ruest','krit','regen'].filter(g=>g in FARBE?!(g==='ruest'||g==='regen')||S.r[g]>0:false).filter(g=>g!=='krit'||S.r.krit>.051);
- const feld=()=>{const p=me();if(!p)return null;return[X(),Y,breit(),mass(stand(p))]};
- const triff=q=>{if(!da()||W1==='b')return false;const f=feld();return!!f&&q.x>=f[0]-4&&q.x<=f[0]+f[2]+6&&q.y>=0&&q.y<=f[1]+Math.max(f[3],18)+3};
+ const feld=()=>{const p=me();if(!p)return null;return[X(),Y,B,mass(stand(p))]};
+ const triff=q=>{if(!da())return false;const f=feld();return!!f&&q.x>=f[0]-4&&q.x<=f[0]+f[2]+6&&q.y>=0&&q.y<=f[1]+Math.max(f[3],18)+3};
  const reif=(o,x,y,r)=>{if(!o.D.boss)return;circ(ctx,x,y,r+.9,'#ffd040');circ(ctx,x,y,r,'#3a1a5c')};   // Boss-Ware: goldener Ring
  function ware(o,x,y,eng){circ(ctx,x+4.5,y+4.5,5,'rgba(0,0,0,.45)');reif(o,x+4.5,y+4.5,4.4);H.ikon(o.D.k,x+4.5,y+4.5,o.D.c,.26);txt(eng&&o.t.length>4?o.t.slice(0,-1):o.t,x+11.5,y+2.2,5,FARBE[o.g],'left',null);if(o.n>2&&!eng)for(let i=0;i<o.n-2;i++){ctx.fillStyle='#ffd040';ctx.fillRect(x+34+i*2.6,y+3.4,1.8,1.8)}}
- function malen(){if(!da()||typeof overlayUp==='function'&&overlayUp()&&!H.offen())return;const p=me(),S=stand(p),x=X(),y=Y,b=breit(),h=mass(S),r=S.r,F=HWERT.ART;let u=y+h;ctx.save();
+ function malen(){if(!da()||typeof overlayUp==='function'&&overlayUp()&&!H.offen())return;const p=me(),S=stand(p),x=X(),y=Y,b=B,h=mass(S),r=S.r,F=HWERT.ART;let u=y+h;ctx.save();
   // als fertiges Bild (hd.js), neu gemalt nur nach einem Kauf oder Tipp
-  SPR.mal('swert|'+S.k+'|'+W1+(auf?1:0),x-3,y-3,b+6,h+6,()=>{ctx.save();ctx.globalAlpha*=.94;HUDK.platte(x,y,b,h,{f:'#10202e',r:6,a:.8});ctx.globalAlpha=1;
-  if(lang()){let v=y+3.5;for(const g of zeilen(S)){sym(g,x+7,v+3,.8);txt(F[g][0],x+14,v,5,MATT,'left',null);txt(F[g][2](r[g]),x+b-6,v-.4,6,HELL,'right',null);v+=zh(S.w.length)}
+  SPR.mal('swert|'+S.k+'|'+(auf?1:0),x-3,y-3,b+6,h+6,()=>{ctx.save();ctx.globalAlpha*=.94;HUDK.platte(x,y,b,h,{f:'#10202e',r:6,a:.8});ctx.globalAlpha=1;
+  if(auf){let v=y+3.5;for(const g of zeilen(S)){sym(g,x+7,v+3,.8);txt(F[g][0],x+14,v,5,MATT,'left',null);txt(F[g][2](r[g]),x+b-6,v-.4,6,HELL,'right',null);v+=zh(S.w.length)}
    if(S.w.length){ctx.fillStyle='rgba(160,200,220,.22)';ctx.fillRect(x+5,v,b-10,.8);v+=2.6;const s=sp(S.w.length);S.w.forEach((o,i)=>ware(o,x+(s>2?3:5)+(i%s)*(s>2?33.5:50),v+Math.floor(i/s)*rh(S.w.length),s>2))}}
-  else if(W1==='c'){if(S.w.length)S.w.forEach((o,i)=>ware(o,x+4+(i%2)*37,y+3+(i>>1)*10.5));else{sym('schaden',x+9,y+7,.8);txt('WERTE',x+17,y+4.5,5,HELL,'left',null)}}
   else{[['leben',4],['schaden',29],['takt',51],['tempo',76]].forEach(([g,o])=>{sym(g,x+o+3,y+7,.72);txt(F[g][2](r[g]),x+o+8.5,y+4.5,5,HELL,'left',null)});
    S.w.forEach((o,i)=>{const cx=x+9.5+(i%7)*14,cy=y+18.5+Math.floor(i/7)*12;circ(ctx,cx,cy,5.2,'rgba(0,0,0,.45)');reif(o,cx,cy,5);H.ikon(o.D.k,cx,cy,o.D.c,.27);if(o.n>1)txt(String(o.n),cx+2.6,cy+.6,5,'#ffffff','left')})}
   ctx.restore()});
   // Gerade gekauft: alter Wert, neuer Wert
-  const d=tick-S.nt;if(S.neu.length&&d>=0&&d<SEK){const a=Math.min(1,d/8,(SEK-d)/30),n=S.neu.length;let q=X()+breit()-B;if(u+8+n*10>120){q=x-B-4;u=y-3}ctx.globalAlpha=a;HUDK.platte(q,u+3,B,5+n*10,{f:'#0f3020',r:6,rand:GRUEN});S.neu.forEach(([g,alt,neu],i)=>{const v=u+6.5+i*10;sym(g,q+8,v+3,.8);txt(F[g][0],q+15,v+.6,5,'#c8f0d4','left',null);txt(neu,q+B-6,v,6,GRUEN,'right',null);txt(alt+' >',q+B-9-neu.length*6,v+.6,5,MATT,'right',null)})}
+  const d=tick-S.nt;if(S.neu.length&&d>=0&&d<SEK){const a=Math.min(1,d/8,(SEK-d)/30),n=S.neu.length;let q=X();if(u+8+n*10>120){q=x-B-4;u=y-3}ctx.globalAlpha=a;HUDK.platte(q,u+3,B,5+n*10,{f:'#0f3020',r:6,rand:GRUEN});S.neu.forEach(([g,alt,neu],i)=>{const v=u+6.5+i*10;sym(g,q+8,v+3,.8);txt(F[g][0],q+15,v+.6,5,'#c8f0d4','left',null);txt(neu,q+B-6,v,6,GRUEN,'right',null);txt(alt+' >',q+B-9-neu.length*6,v+.6,5,MATT,'right',null)})}
   ctx.restore()}
  {const d0=drawArena;drawArena=function(){const r=d0();try{malen()}catch(e){if(!malen.f){malen.f=1;console.error('WERTE-TAFEL',e)}}return r}}
  // ---------------------------------------------------------- BEDIENUNG: Tipp klappt auf und zu. Neue Runde: zu
@@ -63,4 +61,4 @@ const SWERT=(()=>{
  if(typeof H3D!=='undefined'&&H3D.hero){const h0=H3D.hero;H3D.hero=function(p,x,y,z,a,al,tc,gr){const n=kraft(p);return n?h0.call(this,p,x,y,z,a,al,tc,(gr===undefined?.82:gr)*(1+GROSS*n/VOLL)):h0.call(this,p,x,y,z,a,al,tc,gr)}}
  // Bodenring: SCHIM.held (glanz_licht.js) gibt je Bild ein eigenes Objekt mit ring zurueck
  if(typeof SCHIM!=='undefined'){const s0=SCHIM.held;SCHIM.held=function(p,...r){const o=s0(p,...r),n=kraft(p);if(n&&o)o.ring=gold(o.ring,Math.max(.2,Math.round(n/VOLL*5)*.2));return o}}
- return{malen,stand,feld,triff,W1,get auf(){return auf},set auf(v){auf=!!v}}})();
+ return{malen,stand,feld,triff,get auf(){return auf},set auf(v){auf=!!v}}})();

@@ -1,6 +1,6 @@
 // Fallen Thrones - SURVIVAL: der HAENDLER (Chat BAUTEN). Kommt nach JEDER Welle in der Pause (Version 59) und steht in der Nische (K3D.M.haendler).
 // Figur: ein Knochenritter aus Wv.al (hd:1, keine neue Figur), dazu Stand, Umhang und Laterne aus bauten3d.js. Nur nach dem Boss (Welle 5, 10, ...) ist die Pause EXTRA Bilder laenger und der Haendler etwas Besonderes:
-// dann gibt es BOSS-WAREN (KAT.boss, Liste BOSS, 6 Stueck, je 2 Stufen), die es sonst nie gibt. H1a (aktiv): alle drei Plaetze sind Boss-Waren. H1b (?h1=b): eine Boss-Ware und zwei normale. Sind alle ausgekauft, fuellt das normale Angebot auf. Entscheidet der Host, Gaeste sehen es am Angebot (Bits 8 und 16 in shd).
+// dann gibt es BOSS-WAREN (KAT.boss, Liste BOSS, 6 Stueck, je 2 Stufen), die es sonst nie gibt. Die ersten BOSSN = 2 Plaetze sind Boss-Waren, der dritte eine normale. NEU lost auch sie neu aus und zeigt moeglichst andere. Sind sie ausgekauft, fuellt das normale Angebot auf. Entscheidet der Host, Gaeste sehen es am Angebot (Bit 8 in shd).
 // Jeder Spieler bekommt eigene 3 Waren aus LISTE (12 Stueck). Jede Ware hat Stufen: 1 und 2 geben Besonderheit und Grundwert, 3 bis 5 (MEISTER) nur noch Grundwert. Trank, Goldnase und Feder bleiben bei 2.
 // Grundwerte aller Waren: Tabelle WERT, die einzige Stelle. Laden (Text), Tafel im Kampf (survival_werte.js), Takt (survival_dauer.js) und die Wirkung am Helden (rechne) lesen alle daraus.
 // Katalog KAT = WARE (wellen_handel.js) mit Survival-Texten (AEND) plus neue Waren (NEU).
@@ -43,7 +43,7 @@ const HAENDLER=(()=>{
  function rechne(p){if(!p||!p.it&&!p.wf)return;const o=p.wf||(p.wf={leben:0,ruest:0,schaden:0,tempo:0,krit:0,regen:0}),s=p.st;
   for(const g in o){const n=plus(p,g),a=o[g];if(n===a)continue;o[g]=n;if(g==='leben'){const h=p.hp;s.hp*=(1+n)/(1+a);recalcHP(p);if(p.down)p.hp=h;else if(n<a)p.hp=Math.max(1,Math.min(h,p.maxhp))}
    else if(g==='schaden')s.dmg*=(1+n)/(1+a);else if(g==='tempo')s.spd*=(1+n)/(1+a);else if(g==='ruest')s.armor=1-(1-s.armor)*(1-n)/(1-a);else if(g==='krit')s.crit+=n-a;else if(g==='regen')s.regen+=p.base*(n-a)}}
- const H1=(()=>{try{return new URLSearchParams(location.search).get('h1')==='b'?'b':'a'}catch(e){return'a'}})();
+ const BOSSN=2;   // so viele Boss-Waren liegen nach dem Boss im Laden
  const EXTRA=600,YS=K3D.YS,HK={gekauft:null,ikon:null,karte:null};   // HK: Haken fuer survival_waren.js und waren_bilder.js
  const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.srv&&!!Wv.arena;
  const S=()=>Wv.srv,gast=()=>NET.role==='guest',me=()=>Wv.P[mySlot()];
@@ -54,19 +54,19 @@ const HAENDLER=(()=>{
  const team=()=>[1,1,.75,.6,.5][Math.min(4,Wv.P.filter(p=>p&&!p.gone&&!p.bot).length)];   // MITSPIELER kaufen nichts und zaehlen nicht mit
  const preis=(p,i)=>{const D=KAT[i];return rund(PREIS.ware(S().welle)*team()*D.p*(1+.5*Math.min(1,hat(p,D.k))))};
  const neuPreis=s=>{const A=Wv.hdl&&Wv.hdl.A[s];return rund(PREIS.neu(S().welle)*team()*(1+(A?A.r:0)))};
- // g: 0 normale Pause, 1 nach dem Boss (H1a, nur Boss-Waren), 2 nach dem Boss (H1b, die erste ist eine Boss-Ware)
- const ziehe=(p,g)=>{const z=L=>L.filter(i=>hat(p,KAT[i].k)<stufen(KAT[i].k)).sort(()=>Math.random()-.5);return[...(g?z(BOSS).slice(0,g===1?3:1):[]),...z(LISTE)].slice(0,3)};
+ // g: 0 normale Pause, 1 nach dem Boss. alt = bisheriges Angebot bei NEU: diese Boss-Waren kommen erst wieder dran, wenn es keine anderen gibt
+ const ziehe=(p,g,alt=[])=>{const z=L=>L.filter(i=>hat(p,KAT[i].k)<stufen(KAT[i].k)).sort(()=>Math.random()-.5);return[...(g?z(BOSS).sort((a,b)=>alt.includes(a)-alt.includes(b)).slice(0,BOSSN):[]),...z(LISTE)].slice(0,3)};
  const ort=()=>{const M=K3D.M,q=M.haendler||[M.w/2,M.h/2];return{x:q[0],y:q[1]}};
 
  // ---------------------------------------------------------- HOST: kommen, gehen, kaufen
- function kommt(){const V=Wv,q=ort(),gr=bossW(S().welle),g=gr?H1==='b'?2:1:0;V.hdl={x:q.x,y:q.y,f:q.x<K3D.M.w/2?1:-1,w:S().welle,A:V.P.map(p=>p&&!p.gone?{a:ziehe(p,g),b:[0,0,0],r:0,g}:0)};if(gr)S().pt+=EXTRA;
+ function kommt(){const V=Wv,q=ort(),gr=bossW(S().welle),g=gr?1:0;V.hdl={x:q.x,y:q.y,f:q.x<K3D.M.w/2?1:-1,w:S().welle,A:V.P.map(p=>p&&!p.gone?{a:ziehe(p,g),b:[0,0,0],r:0,g}:0)};if(gr)S().pt+=EXTRA;
   V.al=V.al.filter(a=>!a.hd);   // nie zwei
   V.al.push({id:++V.mid,kind:'knight',o:-1,hd:1,knecht:0,   /* knecht 0: kein Lebensbalken */t:'knecht',team:0,x:q.x,y:q.y,z:K3D.hAt(q.x,q.y),f:V.hdl.f,vx:0,vy:0,act:'idle',at:0,cd:0,hp:1,maxhp:1,dm:0,sp:0,reich:0,life:1e9,flash:0});
   if(!gr){ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#c080ff',n:14});return}   // nach einer normalen Welle ohne grossen Auftritt
   ev({k:'num',x:r1(q.x),y:r1(q.y-70),v:'SCHAETZE VOM BOSS!',c:'#ffd040',b:true});ev({k:'ring',x:r1(q.x),y:r1(q.y),r:40,c:'#ffd040'});ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#c080ff',n:26});ev({k:'sfx',s:'haendler'});SURV.ev({a:'haendler'})}
  function geht(){const V=Wv;if(V.hdl){const q=V.hdl;ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#c080ff',n:20})}V.hdl=null;V.al=V.al.filter(a=>!a.hd)}
  function kauf(s,j){const V=Wv,p=V.P[s],H=da();if(!H||!p||p.gone)return false;const A=H.A[s];if(!A)return false;const G=S().geld;
-  if(j===3){const c=neuPreis(s);if((G[s]|0)<c)return false;G[s]-=c;A.r++;A.a=ziehe(p,A.g);A.b=[0,0,0];ev({k:'sfx',s:'kauf'});SURV.ev({a:'kauf',s,neu:1});return true}
+  if(j===3){const c=neuPreis(s);if((G[s]|0)<c)return false;G[s]-=c;A.r++;A.a=ziehe(p,A.g,A.a);A.b=[0,0,0];ev({k:'sfx',s:'kauf'});SURV.ev({a:'kauf',s,neu:1});return true}
   if(!(j>=0&&j<3)||A.b[j]||A.a[j]==null)return false;const i=A.a[j],D=KAT[i],c=preis(p,i);if((G[s]|0)<c||hat(p,D.k)>=stufen(D.k))return false;G[s]-=c;A.b[j]=1;p.it=p.it||{};p.it[D.k]=(p.it[D.k]|0)+1;
   if(D.k==='herz'){p.st.hp*=1.35;recalcHP(p);p.hp=p.maxhp}else if(D.k==='feder')p.st.phoenix=(p.st.phoenix||0)+1;rechne(p);if(HK.gekauft)HK.gekauft(p,D);
   ev({k:'num',x:r1(p.x),y:r1(p.y-60),v:D.n+'!',c:D.c,b:true});ev({k:'ring',x:r1(p.x),y:r1(p.y),r:44,c:D.c});ev({k:'puff',x:r1(p.x),y:r1(p.y-12),c:D.c,n:20});ev({k:'sfx',s:'kauf'});SURV.ev({a:'kauf',s,w:D.k});return true}
@@ -119,7 +119,7 @@ const HAENDLER=(()=>{
  function zeichne(){if(!offen())return;const p=me(),H=da(),A=H.A[mySlot()];if(!A)return;const L=felder(),{x,y0,w}=L,g=S().geld[mySlot()]|0,rest=Math.max(0,Math.ceil(S().pt/60)),u=Math.min(1,(tick-UI.t0)/8),nr=neuPreis(mySlot());ctx.save();ctx.globalAlpha=u;
   ST.tafel(x-6,y0,w+12,222,{c:A.g?'#ffd040':'#c8a050'});txt(A.g?'SCHATZ VOM BOSS':'DER HAENDLER',x+4,y0+5,9,A.g?'#ffd040':'#f0d080','left',null);txt(g+'$',x+w-4,y0+6,8,'#ffd040','right',null);
   for(let j=0;j<3;j++)zeile(j,L.F[j].r,p,A);knopfF(L.F[3].r,(TOUCH.on?'':'4 ')+'NEU '+nr+'$',UI.wahl===3&&!TOUCH.on,g<nr);knopfF(L.F[4].r,'ZU',UI.wahl===9&&!TOUCH.on,false,'#a08060');
-  txt((A.g===1?'GIBT ES NUR NACH DEM BOSS - ':A.g?'OBEN: NUR NACH DEM BOSS - ':'')+'NOCH '+rest+'s',x+w/2,y0+212,5,A.g?'#ffd040':'#c8b890','center',null);ctx.restore()}
+  txt((A.a.some(i=>KAT[i]&&KAT[i].boss)?'OBEN: NUR NACH DEM BOSS - ':'')+'NOCH '+rest+'s',x+w/2,y0+212,5,A.g?'#ffd040':'#c8b890','center',null);ctx.restore()}
  // Hinweis ueber dem Haendler, solange das Fenster zu ist
  function schild(){const H=da();if(!H||offen()||typeof A3D==='undefined'||!A3D.on)return;const s=A3D.toScreen(H.x,H.y,K3D.hAt(H.x,H.y)+78);if(!s||!(s.s>0))return;const a=.75+.25*Math.sin(tick*.12);ctx.save();ctx.globalAlpha=a;
   HUDK.platte(s.x-34,s.y-9,68,14,{f:'#3a2a10',r:7,rand:'#ffd040'});txt(TOUCH.on?'HAENDLER':'T HAENDLER',s.x,s.y-6,6,'#ffe9a0','center',null);ctx.restore()}
@@ -134,4 +134,4 @@ const HAENDLER=(()=>{
  {const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);const V=Wv;if(!V||!V.arena||!V.srv)return;
    if('shd' in d){const z=d.shd;V.hdl=z?{x:z[0],y:z[1],f:z[2],A:z.slice(3).map(a=>a?{a:a.slice(0,3).map(i=>i<0?null:i),b:[a[3]&1,a[3]>>1&1,a[3]>>2&1],g:a[3]>>3,r:a[4]}:0)}:null}
    if(d.sit)d.sit.forEach((t,s)=>{const p=V.P[s];if(!p)return;const it={};for(const ch of t){const D=KAT[ch.charCodeAt(0)-97];if(D)it[D.k]=(it[D.k]|0)+1}p.it=it})}}
- return{WERT,GW,stufen,anteil,plus,summe,rechne,proz,katalog,H1,ikon,malen:()=>{schild();zeichne()},offen,auf,zu,da,kauf,preis,neuPreis,hat,felder,UI,KAT,LISTE,BOSS,ALLE,EXTRA,HK,schritt}})();
+ return{WERT,GW,stufen,anteil,plus,summe,rechne,proz,katalog,ikon,malen:()=>{schild();zeichne()},offen,auf,zu,da,kauf,preis,neuPreis,hat,felder,UI,KAT,LISTE,BOSS,ALLE,EXTRA,HK,schritt}})();
