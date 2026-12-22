@@ -155,7 +155,7 @@
  }
 
  // ---------- X3: KERZENFUERST. Ein Berg aus schmelzendem Wachs mit Kerzenkrone, Leuchterschultern und hohlen Glutaugen; Sense aus Messing mit Flammenblatt
- function mal3(){B.SP=.56;const wa='#f2e2c0',wa2='#d2b888',wa3='#fff6e0',ro='#a02838',ro2='#6a1624',me='#d8a03a',me2='#8a5c1c',du='#2a1a1c',l1=ton('#ff8a1e',1.25),l2=ton('#ffd86a',1.35),l3=ton('#fffbe0',1.35),bl=ton('#4a9aff',1.2);
+ function mal3(){B.SP=.48;const wa='#f2e2c0',wa2='#d2b888',wa3='#fff6e0',ro='#a02838',ro2='#6a1624',me='#d8a03a',me2='#8a5c1c',du='#2a1a1c',l1=ton('#ff8a1e',1.25),l2=ton('#ffd86a',1.35),l3=ton('#fffbe0',1.35),bl=ton('#4a9aff',1.2);
   // Kerze mit Tropfen und Flamme
   const kerze=(b,x,y,z,h,r,c=wa)=>{an(b,.25);dreh([[y,r*1.25,r*1.25,x,z],[y+h*.3,r,r,x,z],[y+h,r*.95,r*.95,x,z],[y+h-.3,.1,.1,x,z]],{c,n:9,sh:[.84,1.08]});for(let i=0;i<(r>1.2?2:1);i++){const a=i*2.6+x-.5;rohr([[x+cos(a)*r*.8,y+h,z+sin(a)*r*.8],[x+cos(a)*r*1.1,y+h*(.75-i*.12),z+sin(a)*r*1.1],[x+cos(a)*r*1.05,y+h*(.45-i*.1),z+sin(a)*r*1.05]],[.4*r,.32*r,.42*r],wa3,5)}an(b);rohr([[x,y+h-.4,z],[x,y+h+.7,z]],.2,du,4);an(b,2);dreh([[y+h+.4,.2*r,.2*r,x,z],[y+h+1.4*r+.2,.62*r,.62*r,x,z],[y+h+3.6*r,.05,.05,x-.1*r,z]],{c:l1,n:7});dreh([[y+h+.5,.15*r,.15*r,x+.25*r,z],[y+h+1.2*r+.2,.42*r,.42*r,x+.25*r,z],[y+h+2.5*r,.05,.05,x+.2*r,z]],{c:l3,n:6})};
   // Wachsrock: dicke Laeufe an den Bahnen
@@ -177,7 +177,7 @@
   W.umhang(ro,ro2,me)}
 
  // ---------- X4: TOTENKOPFFALTER. Riesige Nachtfalterfluegel mit Schaedelzeichnung, Pelzkragen, Federfuehler, grosse Facettenaugen; Sense aus Mondsichel, ueber der Hand der Vollmond
- function mal4(){B.SP=.57;const n1='#2e2440',n2='#4a3a62',n3='#1a1428',pe='#c8a878',pe2='#8e6c48',pe3='#f0dcb0',or='#e8942e',or2='#b85a1a',kn='#f6ecd0',vi=ton('#b88aff',1.25),mo=ton('#eef0ff',1.3),mo2='#c8d0f0',gl=ton('#ffc04a',1.3);
+ function mal4(){B.SP=.55;const n1='#2e2440',n2='#4a3a62',n3='#1a1428',pe='#c8a878',pe2='#8e6c48',pe3='#f0dcb0',or='#e8942e',or2='#b85a1a',kn='#f6ecd0',vi=ton('#b88aff',1.25),mo=ton('#eef0ff',1.3),mo2='#c8d0f0',gl=ton('#ffc04a',1.3);
   // Fluegel als Feld mit Farbe je Punkt, beidseitig. P = Umriss, m = Mitte
   const flug=(s,M,O,ring)=>{an(CH,.1);W.neuesTeil();const X=p=>W.tx([p[0],p[1],s*p[2]]),n=O.length;for(let r=0;r<ring.length;r++){const[a,b,c,c2]=ring[r];for(let i=0;i<n-1;i++){const L=(p,t)=>M.map((v,e)=>v+(p[e]-v)*t+(e===0?-sin(t*3.1)*1.6:0)),A=L(O[i],a),E=L(O[i+1],a),F=L(O[i+1],b),D=L(O[i],b),k=Q.col(i%2?c:c2||c);for(const g of S2){const o=g*.22,T=[A,E,F,D].map(p=>X([p[0]+o,p[1],p[2]])),z=X([M[0]-g*40,M[1],M[2]]),f=W.farb(k,g>0?1:.86);W.dr(T[0],T[1],T[2],f,f,f,z);W.dr(T[0],T[2],T[3],f,f,f,z)}}}};
   for(const s of S2){const OB=[[-4,8,2],[-6,19,4],[-7,28,10],[-8,33,20],[-8.4,31,28],[-8,25,29],[-7.4,20,27],[-7,15,26],[-6.4,11,21],[-5.4,8.4,12],[-4,8,2]],UN=[[-4,8,2],[-6,9,14],[-7,8,23],[-7.4,2,25],[-7.2,-4,22],[-7.6,-10,20],[-7,-12,15],[-6,-6,10],[-5,-1,5],[-4,8,2]];flug(s,[-5.4,17,13],OB,[[0,.28,or,'#f6b85a'],[.28,.42,n3],[.42,.72,n2,'#5a4874'],[.72,.9,n1,'#382c50'],[.9,1,pe3,pe]]);flug(s,[-5.8,1,14],UN,[[0,.3,or2,or],[.3,.44,n3],[.44,.86,or,'#d07c24'],[.86,1,n1,n3]]);// Augenflecken und Adern
