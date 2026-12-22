@@ -56,7 +56,7 @@ const A3D=(()=>{
  // ---------------------------------------------------------- LADEN
  A.preload=function(){if(st!==0)return;hook();if(!K3D.webgl()){st=-1;return}st=1;let pr;
   try{pr=new Function('u','return import(u)')(SRC)}catch(e){st=-1;return}
-  pr.then(m=>{T=m;farbSpeicher(m);schattenKurz(m);if(st===-1)spaet=true;else{st=2;A.ok=true}},e=>{console.warn('3D: Three.js konnte nicht geladen werden',e);st=-1})};
+  pr.then(m=>{T=m;farbSpeicher(m);schattenKurz(m);knochenKurz(m);if(st===-1)spaet=true;else{st=2;A.ok=true}},e=>{console.warn('3D: Three.js konnte nicht geladen werden',e);st=-1})};
   // SCHATTEN BILLIGER, GLEICHES BILD: Three.js liest je Bildpunkt 17-mal in der Schattenkarte, trifft dabei aber nur 9 verschiedene Punkte. Hier jeder Punkt hoechstens einmal, mit denselben Gewichten (Summe 17).
  // Erst die Mitte und die vier Ecken: sind sie gleich (ganz im Licht oder ganz im Schatten, fast ueberall), ist das Ergebnis schon klar. Flaechen, die von der Sonne weg zeigen, bekommen im Comic-Stoff ohnehin kein Sonnenlicht (LOOK.stufen: erst ab .16): dort gar nicht lesen
  function schattenKurz(T){const C=T.ShaderChunk,a=C.shadowmap_pars_fragment,b=C.lights_fragment_begin,i=a.indexOf('vec2 texelSize',a.indexOf('SHADOWMAP_TYPE_PCF )',a.indexOf('float getShadow'))),k='* ( 1.0 / 17.0 );',j=a.indexOf(k,i),z='directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap';if(i<0||j<0||!b.includes(z)){console.warn('3D: Schatten-Kurzweg passt nicht zu dieser Three.js-Fassung');return}
@@ -68,6 +68,21 @@ const A3D=(()=>{
 		if(dot(geometryNormal,directLight.direction)>.12)
 		#endif
 		`+z)}
+ // FIGUREN BILLIGER, GLEICHES BILD: fast jede Ecke haengt an genau einem Knochen, Three.js holt trotzdem vier Knochen (16 Lesevorgaenge) und rechnet mit ganzen Matrizen. Hier: ein Knochen, weitere nur bei Ecken mit geteiltem Gewicht
+ function knochenKurz(T){const C=T.ShaderChunk;if(!/boneMatW = getBoneMatrix/.test(C.skinbase_vertex)||!/boneMatW \* skinVertex/.test(C.skinning_vertex)){console.warn('3D: Knochen-Kurzweg passt nicht zu dieser Three.js-Fassung');return}
+  C.skinbase_vertex=`#ifdef USE_SKINNING
+	mat4 boneM=getBoneMatrix(skinIndex.x);
+	if(skinWeight.x<.999){boneM*=skinWeight.x;if(skinWeight.y>0.)boneM+=getBoneMatrix(skinIndex.y)*skinWeight.y;if(skinWeight.z>0.)boneM+=getBoneMatrix(skinIndex.z)*skinWeight.z;if(skinWeight.w>0.)boneM+=getBoneMatrix(skinIndex.w)*skinWeight.w;}
+#endif`;
+  C.skinnormal_vertex=`#ifdef USE_SKINNING
+	objectNormal=(bindMatrixInverse*(boneM*(bindMatrix*vec4(objectNormal,0.)))).xyz;
+	#ifdef USE_TANGENT
+		objectTangent=(bindMatrixInverse*(boneM*(bindMatrix*vec4(objectTangent,0.)))).xyz;
+	#endif
+#endif`;
+  C.skinning_vertex=`#ifdef USE_SKINNING
+	transformed=(bindMatrixInverse*(boneM*(bindMatrix*vec4(transformed,1.)))).xyz;
+#endif`}
  // Farbtexte ('#ff8a30') liest Three.js jedes Mal neu mit Suchmustern aus. Effekte, Ringe und Figuren setzen sie in jedem Bild: Ergebnis merken
  function farbSpeicher(T){const P=T.Color.prototype,s0=P.setStyle,M=new Map();P.setStyle=function(s,r){if(r!==undefined||typeof s!=='string')return s0.apply(this,arguments);let c=M.get(s);if(!c){s0.call(this,s);if(M.size>500)M.clear();M.set(s,[this.r,this.g,this.b]);return this}this.r=c[0];this.g=c[1];this.b=c[2];return this}}
  Object.defineProperty(A,'lost',{get:()=>verl||not2});   // true: gerade laeuft das 2D-Bild, auch die Steuerung ist dann nicht gedreht (K3D.view)
