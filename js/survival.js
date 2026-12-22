@@ -88,8 +88,15 @@ const SURV=(()=>{
   if(m.act==='light'){if(m.at===(m.boss?20:14)){if(d<R+10&&Math.abs(H3.hz(z)-H3.hz(m))<=18)treffer(m,z,m.dm,{push:m.boss?6:m.t==='mons'?3.5:1.5,stun:m.boss?14:0});if(m.boss)ev({k:'ring',x:r1(m.x),y:r1(m.y),r:R+10,c:'#ff6040'})}if(m.at>=(m.boss?40:30)){m.act='walk';m.at=0}return}
   if(d<=R&&Math.abs(H3.hz(z)-H3.hz(m))<=18){m.f=z.x>m.x?1:-1;if(m.cd<=0){m.act='light';m.at=0;m.cd=m.boss?70:m.t==='mons'?60:48}else if(m.act!=='idle'){m.act='idle';m.at=0}return}
   lauf(m,z.x,z.y)}
- // Abstand zueinander, damit die Gruppe nicht zu einem Haufen wird
- function abstand(m){for(const a of Wv.al){if(a===m||!a.mon||a.act==='die')continue;const dx=m.x-a.x,dy=(m.y-a.y)*YS,d=Math.hypot(dx,dy),R=m.r+a.r;if(d<R&&d>.01){const k=(R-d)/R*.6;m.x+=dx/d*k;m.y+=dy/d*k/YS}}}
+ // Abstand zueinander, damit die Gruppe nicht zu einem Haufen wird. H3.world stellt waehrend updAllies nur den einen Eintrag in Wv.al, darum merkt sich FELD die Liste vor dem Weltschritt
+ // Jeder weicht nur selbst aus, der Schwerere weniger; der Boss und wer gerade anstuermt weichen nie. Waende und Kanten prueft danach slide() in arena_hoehen.js
+ let FELD=[];
+ {const w0=H3.world;H3.world=function(){FELD=an()?Wv.al.filter(lebt):[];try{return w0.apply(this,arguments)}finally{FELD=[]}}}
+ function abstand(m){if(m.boss||m.ma==='sturm')return;let sx=0,sy=0;
+  for(const a of FELD){if(a===m||!lebt(a)||Math.abs((a.z||0)-(m.z||0))>16)continue;let dx=m.x-a.x,dy=(m.y-a.y)*YS,d=Math.hypot(dx,dy);const R=(m.r+a.r)*.95;if(d>=R)continue;
+   if(d<.5){const w=m.id*2.4;dx=Math.cos(w);dy=Math.sin(w);d=1}   // genau aufeinander: jeder in seine eigene Richtung
+   const k=(R-d)/R*2.2*a.r/(m.r+a.r);sx+=dx/d*k;sy+=dy/d*k}
+  const L=Math.hypot(sx,sy);if(L<.06)return;const f=Math.min(1,1.1/L);m.x+=sx*f;m.y+=sy*f/YS}
  // Ein Schritt eines Monsters. Laeuft in H3.world (updAllies je Eintrag), danach schiebt slide() es an Waenden entlang
  function schritt(m){const V=Wv;m.at++;if(m.act==='die')return;if(!(m.hp>0)){m.act='die';m.at=0;return}
   if(m.act==='rise'){if(m.at>(m.boss&&typeof BOSSE!=='undefined'&&BOSSE.AUF||30)){m.act='walk';m.at=0}return}   // Boss: Auftritt so lang wie BOSSE.AUF
