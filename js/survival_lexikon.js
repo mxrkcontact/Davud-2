@@ -18,7 +18,7 @@ const SLEX=(()=>{
   glutpriester:'Heilt die anderen Monster. Besieg ihn zuerst!',henker:'Wirbelt mit der Axt. Danach ist ihm schwindlig!',titan:'Feuer, Risse, Steine: Raus aus allem Roten!',
   arrow:'Schiesst Pfeile auf Monster in der Naehe.',mortar:'Wirft Granaten mitten in die Gruppe.',spawn:'Schickt Truppen, die fuer dich kaempfen.',
   stiefel:'Du laeufst schneller und weichst oefter aus.',flamme:'Deine Treffer setzen Monster in Brand.',frost:'Deine Treffer machen Monster langsam.',hammer:'Immer wieder schlaegt ein Blitz mit ein.',
-  spiegel:'Haelt ab und zu einen Treffer ganz ab.',trank:'Heilt dich ganz und danach langsam weiter.',gold:'Eine Zeit lang mehr Geld fuer jedes Monster.',tier:'Ein kleiner Begleiter kaempft mit dir.',
+  spiegel:'Haelt ab und zu einen Treffer ganz ab.',trank:'Heilt dich ganz und danach langsam weiter.',gold:'Eine Zeit lang mehr Geld fuer jedes Monster.',tier:'Ein Thronling kaempft mit dir. Kaufst du ihn dreimal, wird er zweimal groesser.',
   fackel:'Blendet immer wieder alle Monster um dich.',trommel:'Alle treffen haerter. Der Schlag stoesst Monster weg.',feder:'Faellst du um, stehst du einmal wieder auf.',kelch:'Fast besiegt? Dann schlaegst du viel haerter zu!',
   seele:'Was du besiegst, explodiert.',sog:'Zieht Monster heran und friert sie ein.',panzer:'Wer dich trifft, fliegt weg.',komet:'Ein Komet trifft das staerkste Monster.',quell:'Jedes besiegte Monster heilt dich ein wenig.',zeit:'Spezial und Ultimate laden viel schneller.'};
  // ---------------------------------------------------------- EINTRAEGE. {id, g Gruppe, k Schluessel, n Name, u kleine Zeile darunter, d Satz, c Farbe, dazu w Welt oder ty lv w1 w2}

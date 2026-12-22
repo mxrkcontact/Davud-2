@@ -88,9 +88,11 @@
    const x=T.x+T.C*20,z=T.z+T.I*20;for(const n of[21,26,31]){if(k>=n-3&&k<n+6)zaehne(x,T.g+16,z,T.a,glatt((k-n+3)/3),1-glatt((k-n-2)/4),5,n===21?1:.75,n===21?W:c[0]);if(f.b(n)){const g=n===21;stern(x,T.g+16,z,g?38:22,c[1],g?10:7);if(g)ring(x,T.g,z,36,15,'#ffd860',c[2]);spane(x,T.g+16,z,g?14:7,[W,c[1],'#ffd860'],g?4.2:3)}}
    if(f.b(33))for(let i=0;i<5;i++){const a=i*TAU/5;hoch(kristall,x+cos(a)*11,T.g+34,z+sin(a)*11,{l:26,vy:.5,c:'#ffd860',je(q,u){q.s=[.7*(1-u),1.1*(1-u),.7*(1-u)]}})}}];
 
- E.forEach((fn,ci)=>P('wk'+ci,(p,m,g,z,k)=>{const a=tier(p.o);if(!a||a.act!=='special'&&k>2&&k<S[ci].e){if(m.we){m.we.l=m.we.t;m.we=null}return}
-  if(m.k===k)return;m.k=k;m.B=m.B||{};m.b=m.b||(n=>k0>=n&&!m.B[n]&&(m.B[n]=1));k0=k;const w=typeof a.aim==='number'&&a.act==='special'?a.aim:p.col||0,T={x:a.x,z:a.y*YS,g:K3D.hAt(a.x,a.y),a:w,C:cos(w),I:sin(w),o:p.o};fn(T,m,k,F[ci]);if(m.we&&k>=S[ci].e){m.we.l=m.we.t;m.we=null}}));let k0=0;
- // Verwandlung beim zweiten Kauf: Lichtsaeule in den Farben des Helden, Splitter der alten Form fliegen weg
+ // Anmelden: Schluessel, Held, Bild-Funktion, Ende. Auch fuer die dritte Form (effekte3d_kumpan3.js)
+ const neu3=(key,ci,fn,e)=>P(key,(p,m,g,z,k)=>{const a=tier(p.o);if(!a||a.act!=='special'&&k>2&&k<e){if(m.we){m.we.l=m.we.t;m.we=null}return}
+  if(m.k===k)return;m.k=k;m.B=m.B||{};m.b=m.b||(n=>k0>=n&&!m.B[n]&&(m.B[n]=1));k0=k;const w=typeof a.aim==='number'&&a.act==='special'?a.aim:p.col||0,T={x:a.x,z:a.y*YS,g:K3D.hAt(a.x,a.y),a:w,C:cos(w),I:sin(w),o:p.o};fn(T,m,k,F[ci]);if(m.we&&k>=e){m.we.l=m.we.t;m.we=null}});let k0=0;
+ E.forEach((fn,ci)=>neu3('wk'+ci,ci,fn,S[ci].e));FX3.KUM={F,glatt,feinde,wumms,lade,bug,staubspur,zaehne,hoch,neu:neu3};
+ // Verwandlung beim zweiten und dritten Kauf: Lichtsaeule in den Farben des Helden, Splitter der alten Form fliegen weg
  P('wevo',(p,f,g,z,k,neu)=>{const o=Wv.P[p.o],c=F[o?o.ci:0];if(neu){bogen(2,p.x,g,z,{w:PI,r0:20,r1:28,h:0,st:130,l:44,c:c[1]});ring(p.x,g,z,56,20,c[0],c[2]);decke(2,p.x,g+1,z,{r:34,l:60,g:6,aus:24,c:c[1],c2:c[2]});stern(p.x,g+20,z,60,c[1],13);stern(p.x,g+20,z,34,W,9);for(let i=0;i<9;i++){const a=i*TAU/9;kristall.lass(p.x,g+12,z,{l:32,vx:cos(a)*2,vz:sin(a)*2,vy:rn(1.4,2.6),schwer:.12,a,c:i%2?W:c[1],je(q,u){q.n+=.25;q.s=.7*(1-u)}})}}
   if(f.l!==k){f.l=k;if(k<36&&k%2===0){const a=k*.5;for(const s of[0,PI])funke.lass(p.x+cos(a+s)*(24-k*.4),g+k*1.2,z+sin(a+s)*(24-k*.4),{l:20,vy:.8,c:s?c[0]:c[1],je(q,u){q.s=2*(1-u)}})}if(k===24){ring(p.x,g,z,44,16,W,c[1]);spane(p.x,g+18,z,18,[W,c[0],c[1]],4.4)}}});
 

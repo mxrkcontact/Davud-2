@@ -5,7 +5,7 @@
 // Grundwerte aller Waren: Tabelle WERT, die einzige Stelle. Laden (Text), Tafel im Kampf (survival_werte.js), Takt (survival_dauer.js) und die Wirkung am Helden (rechne) lesen alle daraus.
 // Katalog KAT = WARE (wellen_handel.js) mit Survival-Texten (AEND) plus neue Waren (NEU).
 // WARE selbst bleibt unveraendert: ihre Laenge steht im Spielstand der Wellen (pause.js). Die Stelle in KAT geht ueber das Netz, neue Waren darum nur hinten anhaengen.
-// Preise wie im Wellenmodus: PREIS.ware(Welle) * Teamfaktor * Ware.p, ab Stufe 2 +50 %, danach steigt der Aufschlag nicht weiter, weil MEISTER-Stufen nur noch den Grundwert geben; NEU WUERFELN wie neuPreis. Bezahlt wird mit Wv.srv.geld[Platz].
+// Preise wie im Wellenmodus: PREIS.ware(Welle) * Teamfaktor * Ware.p, ab Stufe 2 +50 %, danach steigt der Aufschlag nicht weiter, weil MEISTER-Stufen nur noch den Grundwert geben (Ausnahme THRONLING: der dritte Kauf bringt die letzte Form, p3 = sein Preisfaktor, d3 = sein Text); NEU WUERFELN wie neuPreis. Bezahlt wird mit Wv.srv.geld[Platz].
 // Wirkungen, Begleiter und Dauer: survival_waren.js (haengt sich mit HK.gekauft ein), Bilder der Waren: waren_bilder.js (HK.karte, HK.ikon), am Helden: effekte3d_srv.js, begleiter3d.js, begleiter_figuren.js. Feldschmiede in survival_bau.js.
 // Oeffnen: Tipp auf den Haendler, Knopf HAENDLER (Pause) oder Taste T. Gekaufte Waren stehen in der Tafel rechts oben (survival_werte.js).
 // Online: der Gast schickt {t:'skf',j} (0..2 kaufen, 3 neu wuerfeln), der Host entscheidet; Angebot und Waren kommen mit dem Schnappschuss (shd, sit).
@@ -17,7 +17,7 @@ const HAENDLER=(()=>{
   fackel:{n:'SONNENFACKEL',d:'Blendet alle 7s Monster um dich',c:'#ffe070'},trommel:{d:'Team +15% Schaden, Schlag stoesst weg'}};
  const NEU=[{k:'flamme',n:'FLAMMENKLINGE',d:'Treffer setzen Monster 3s in Brand',c:'#ff7a20',p:1.2},{k:'frost',n:'FROSTHERZ',d:'Treffer bremsen, jeder 5. friert ein',c:'#8fe4ff',p:1.1},
   {k:'trank',n:'LEBENSTRANK',d:'Voll geheilt, 3 Wellen 1% je Sekunde',c:'#6aff8a',p:.8,w:3},{k:'gold',n:'GOLDNASE',d:'4 Wellen +50% Geld je Kill',c:'#ffd040',p:.8,w:4},
-  {k:'tier',n:'THRONLING',d:'Thronling hilft. 2x: neue Form',c:'#ffb070',p:1.4},
+  {k:'tier',n:'THRONLING',d:'Thronling hilft. 2x und 3x: neue Form',c:'#ffb070',p:1.4,p3:2,d3:'LETZTE FORM mit neuer Attacke'},
   // BOSS-WAREN: nur nach dem Boss. Wirkung in survival_waren.js, Bild am Helden und Ausloeser in boss_waren3d.js
   {k:'seele',n:'SEELENBOMBE',d:'Was du besiegst, explodiert',c:'#c07aff',p:1.8,boss:1},{k:'sog',n:'MAHLSTROM',d:'Alle 8s: Sog friert Monster vor dir ein',c:'#38c0ff',p:1.8,boss:1},
   {k:'panzer',n:'TITANENPANZER',d:'Wer dich trifft, fliegt verletzt weg',c:'#d8a868',p:1.8,boss:1},{k:'komet',n:'HIMMELSKOMET',d:'Alle 6s: Komet auf das staerkste Monster',c:'#ff8a40',p:1.9,boss:1},
@@ -52,7 +52,7 @@ const HAENDLER=(()=>{
  const pause=()=>an()&&Wv.phase==='fight'&&S().phase==='pause';
  const da=()=>pause()&&Wv.hdl?Wv.hdl:null;
  const team=()=>[1,1,.75,.6,.5][Math.min(4,Wv.P.filter(p=>p&&!p.gone&&!p.bot).length)];   // MITSPIELER kaufen nichts und zaehlen nicht mit
- const preis=(p,i)=>{const D=KAT[i];return rund(PREIS.ware(S().welle)*team()*D.p*(1+.5*Math.min(1,hat(p,D.k))))};
+ const preis=(p,i)=>{const D=KAT[i];const h=hat(p,D.k);return rund(PREIS.ware(S().welle)*team()*D.p*(h===2&&D.p3||1+.5*Math.min(1,h)))};
  const neuPreis=s=>{const A=Wv.hdl&&Wv.hdl.A[s];return rund(PREIS.neu(S().welle)*team()*(1+(A?A.r:0)))};
  // g: 0 normale Pause, 1 nach dem Boss. alt = bisheriges Angebot bei NEU: diese Boss-Waren kommen erst wieder dran, wenn es keine anderen gibt
  const ziehe=(p,g,alt=[])=>{const z=L=>L.filter(i=>hat(p,KAT[i].k)<stufen(KAT[i].k)).sort(()=>Math.random()-.5);return[...(g?z(BOSS).sort((a,b)=>alt.includes(a)-alt.includes(b)).slice(0,BOSSN):[]),...z(LISTE)].slice(0,3)};
@@ -109,11 +109,11 @@ const HAENDLER=(()=>{
  function schatz(x,y,w,h,j){ctx.save();const v=ctx.createLinearGradient(x,y,x+w,y+h);v.addColorStop(0,'#43206e');v.addColorStop(.55,'#26123f');v.addColorStop(1,'#3a1a5c');ctx.fillStyle=v;HUDK.pfad(x,y,w,h,6);ctx.fill();
   HUDK.pfad(x,y,w,h,6);ctx.clip();const u=(tick*.9+j*40)%340-40;ctx.globalAlpha*=.13;ctx.fillStyle='#ffe9a0';ctx.beginPath();ctx.moveTo(x+u,y);ctx.lineTo(x+u+18,y);ctx.lineTo(x+u,y+h);ctx.lineTo(x+u-18,y+h);ctx.closePath();ctx.fill();ctx.restore();
   ctx.strokeStyle='rgba(255,208,64,.5)';ctx.lineWidth=.8;HUDK.pfad(x+2,y+2,w-4,h-4,4.5);ctx.stroke();for(const[a,b]of[[x,y],[x+w,y],[x,y+h],[x+w,y+h]]){ctx.fillStyle='#ffd040';ctx.beginPath();ctx.moveTo(a,b-3.6);ctx.lineTo(a+3.6,b);ctx.lineTo(a,b+3.6);ctx.lineTo(a-3.6,b);ctx.closePath();ctx.fill()}}
- function zeile(j,r,p,A){const[x,y,w,h]=r,i=A.a[j];if(i==null)return;const D=KAT[i],c=preis(p,i),weg=A.b[j],ok=(S().geld[mySlot()]|0)>=c,n=hat(p,D.k),hv=UI.wahl===j&&!TOUCH.on,bo=!!D.boss,st=weg?n:n+1,mei=!weg&&n>=2&&stufen(D.k)>2;
+ function zeile(j,r,p,A){const[x,y,w,h]=r,i=A.a[j];if(i==null)return;const D=KAT[i],c=preis(p,i),weg=A.b[j],ok=(S().geld[mySlot()]|0)>=c,n=hat(p,D.k),hv=UI.wahl===j&&!TOUCH.on,bo=!!D.boss,st=weg?n:n+1,mei=!weg&&n>=(D.d3?3:2)&&stufen(D.k)>2;
   ctx.fillStyle=hv?'#f0d080':weg?'#4a4436':bo?'#ffd040':shade(D.c,-.2);HUDK.pfad(x-1.5,y-1.5,w+3,h+3,7);ctx.fill();if(bo&&!weg)schatz(x,y,w,h,j);else{ctx.fillStyle=hv?'#2a2110':'#17120a';HUDK.pfad(x,y,w,h,6);ctx.fill()}
   ctx.save();ctx.globalAlpha*=weg?.35:1;if(!(HK.karte&&HK.karte(D.k,x+21,y+20,36))){circ(ctx,x+21,y+20,14,shade(D.c,-.65));ikon(D.k,x+21,y+20,D.c,.75)}
   ANZ.zeile(D.n,x+42,y+4,w-96,bo?'#ffe49a':'#ffffff','left',7);txt('STUFE '+st,x+w-6,y+5,5,n?'#7dff9a':bo?'#ffd040':'#a89c80','right',null);
-  ANZ.zeilen(mei?'Meisterstufe: nur der Grundwert':D.d,x+42+(w-98)/2,y+15,w-98,2,9,bo?'#e6d8f6':'#d8ccb0');ctx.restore();
+  ANZ.zeilen(mei?'Meisterstufe: nur der Grundwert':n===2&&D.d3||D.d,x+42+(w-98)/2,y+15,w-98,2,9,bo?'#e6d8f6':'#d8ccb0');ctx.restore();
   ctx.fillStyle=weg?'#1e3a24':ok?'#4a3a10':'#3a1414';HUDK.pfad(x+w-52,y+16,46,15,5);ctx.fill();txt(weg?'OK':(TOUCH.on?'':(j+1)+' ')+c+'$',x+w-29,y+20,7,weg?'#7dff9a':ok?'#ffd040':'#ff8080','center',null);
   const W=typeof HWERT!=='undefined'&&HWERT.kauf(p,D.k,1);if(W){ctx.fillStyle='rgba(90,220,130,.13)';HUDK.pfad(x+4,y+36,w-8,12,4);ctx.fill();txt(W.n,x+9,y+39,6,'#b8e8c4','left',null);if(weg)txt(W.alt,x+w-9,y+39,6,'#7dff9a','right',null);else{txt(W.neu,x+w-9,y+39,6,'#7dff9a','right',null);txt(W.alt+' >',x+w-13-W.neu.length*6,y+39,6,'#c8d4cc','right',null)}}}
  function zeichne(){if(!offen())return;const p=me(),H=da(),A=H.A[mySlot()];if(!A)return;const L=felder(),{x,y0,w}=L,g=S().geld[mySlot()]|0,rest=Math.max(0,Math.ceil(S().pt/60)),u=Math.min(1,(tick-UI.t0)/8),nr=neuPreis(mySlot());ctx.save();ctx.globalAlpha=u;

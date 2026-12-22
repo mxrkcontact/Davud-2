@@ -1,7 +1,7 @@
 // Fallen Thrones - VORSCHAU: die Heldenwahl zeigt jede Faehigkeit so, wie sie im Spiel ist.
 // Nichts ist nachgebaut: ein kleiner Uebungskampf laeuft mit dem echten Spielcode (updWP, updWProj, updAllies, stepFight). Aendert sich eine Faehigkeit, aendert sich die Vorschau mit.
 // Waehrend ein Schritt gerechnet oder gemalt wird, sind die Spielstaende getauscht (drin); danach ist alles wie vorher. Kein Ton, kein Online, keine Statistik.
-// Schluessel k: a_a a_s a_u (3 gegen 3), s1 s2 (Wellen), d1 du (Duell), k1 k2 ks (Kumpan im Survival: Hauptangriff der ersten und zweiten Form, Spezialattacke). 3D-Buehne: buehne3d.js, Aufrufe: lobby.js
+// Schluessel k: a_a a_s a_u (3 gegen 3), s1 s2 (Wellen), d1 du (Duell), k1 k2 k3 ks kt (Kumpan im Survival: Hauptangriff der ersten, zweiten und dritten Form, Spezialattacke der zweiten und dritten). 3D-Buehne: buehne3d.js, Aufrufe: lobby.js
 // =====================================================================================
 const VORSCHAU=(()=>{
  const YS=K3D.YS,X0=250,Y0=230,WX=200,WY=186,BLICK=.32,VOR=20;   // Startplatz in der 2D-Karte, in den Wellen; Blickrichtung auf der Buehne; Bilder bis zum Druck
@@ -49,15 +49,16 @@ const VORSCHAU=(()=>{
   if(typeof HWERT!=='undefined'&&HWERT.modus()==='srv')p.st.dmg/=REGEL.schaden;   // im SURVIVAL zaehlt der Schaden gegen Monster, wie in der Zahl daneben (helden_werte.js)
   V.P=[p];s.held=p;s.puppen=stellung(ci,k,s.evo).map(([a,d],i)=>{const q=held(i+1,8,1,X0+Math.cos(BLICK+a)*d,Y0+Math.sin(BLICK+a)*d*.8);q.f=-1;q.aim=BLICK+Math.PI;q.maxhp=q.hp=200;V.P.push(q);return q});V.np=V.P.length}
 
+ const SPZ=s=>s.k==='ks'||s.k==='kt';
  // Kumpan (Survival): der Held schaut zu, der Kumpan kaempft. Es rechnet die echte Regel (WAREN.probe), dafuer steht Wv.kp statt Wv.srv
- function neuKump(s){const ci=s.ci,n=s.k==='k1'?1:2,Z=WAREN.SPEZ[ci],bahn=[1,2,4,5,11].includes(ci)&&s.k==='ks',V=s.V=feld({arena:true,am:'tdm',ami:0,world:s.welt,timer:9e5,score:[0,0],feed:[],pk:[],pkT:1e9,egT:1e9,win:-1,en:[],cr:[],prin:[],kp:{welle:1,phase:'kampf',L:[]}}),p=held(0,ci,0,X0-56,Y0-34);
-  p.aim=BLICK;p.evo=[-1,-1,-1,-1];p.evoQ=[];p.ka=V.frame;p.it={tier:n};V.P=[p];V.np=1;s.held=p;const kx=X0-22,ky=Y0+8,kind='kp'+ci+(n>1?'b':''),T=WAREN.TIER[kind];
+ function neuKump(s){const ci=s.ci,n=s.k==='k1'?1:s.k==='k3'||s.k==='kt'?3:2,bahn=s.k==='ks'&&[1,2,4,5,11].includes(ci)||s.k==='kt'&&[0,2,7,10,15].includes(ci),V=s.V=feld({arena:true,am:'tdm',ami:0,world:s.welt,timer:9e5,score:[0,0],feed:[],pk:[],pkT:1e9,egT:1e9,win:-1,en:[],cr:[],prin:[],kp:{welle:1,phase:'kampf',L:[]}}),p=held(0,ci,0,X0-56,Y0-34);
+  p.aim=BLICK;p.evo=[-1,-1,-1,-1];p.evoQ=[];p.ka=V.frame;p.it={tier:n};V.P=[p];V.np=1;s.held=p;const kx=X0-22,ky=Y0+8,kind='kp'+ci+(n>2?'c':n>1?'b':''),T=WAREN.TIER[kind];
   s.kump={id:1,kind,o:0,pet:1,knecht:1,t:'knecht',team:0,x:kx,y:ky,z:0,f:1,vx:0,vy:0,act:'idle',at:0,cd:1e9,sk:1e9,hp:T.hp,maxhp:T.hp,sp:T.sp,r:8,life:1e9,flash:0};V.al=[s.kump];s.bisse=0;s.genug=false;
   s.puppen=(bahn?[[-.05,60],[.06,88],[-.04,112]]:[[.05,64],[-.55,86],[.36,100]]).map(([a,d],i)=>{const hp=ci===12&&s.k==='ks'&&!i?150:i===1?900:600;return{pup:1,id:1001+i,t:'fisch',x:kx+Math.cos(a)*d,y:ky+Math.sin(a)*d/YS*.8,z:0,vx:0,vy:0,kvx:0,kvy:0,hp,maxhp:hp,klein:hp<200,r:9,f:-1,act:'walk',at:0,frz:0,flash:0,stun:0}});V.kp.L=s.puppen;V.kp.ort=[kx,ky]}
  function kumpan(s){const V=Wv,p=s.held,a=s.kump,kampf=s.t>VOR&&!s.ende&&!s.genug;V.frame++;for(const q of s.puppen){if(!q.klein)q.hp=q.maxhp;if(q.flash>0)q.flash--;if(q.stun>0)q.stun--;q.x+=q.kvx;q.y+=q.kvy;q.kvx*=.75;q.kvy*=.75}
-  arEnemies();V.M=V.en[0]||[];updWP(p,LEER());V.M=[];if(s.t===VOR){a[s.k==='ks'?'sk':'cd']=0}
+  arEnemies();V.M=V.en[0]||[];updWP(p,LEER());V.M=[];if(s.t===VOR){a[SPZ(s)?'sk':'cd']=0}
   const v=a.act;WAREN.probe(a,kampf||v==='light'||v==='special'?s.puppen:[]);if(a.act!==v&&(a.act==='light'||a.act==='special')){s.bisse++;s.log.push([s.t,a.act])}
-  if((v==='light'||v==='special')&&a.act!==v&&s.bisse>=(s.k==='ks'?1:3))s.genug=true;
+  if((v==='light'||v==='special')&&a.act!==v&&s.bisse>=(SPZ(s)?1:3))s.genug=true;
   if(s.puppen.some(q=>!(q.hp>0)))V.kp.L=s.puppen=s.puppen.filter(q=>q.hp>0);updWProj()}
 
  // Bildausschnitt: alles, was in diesem Durchlauf schon gebraucht wurde. Stuerme und Stoesse gehen weit, die Kamera faehrt mit
