@@ -76,21 +76,29 @@ const BAUFX=(()=>{
  // Splitter: kurz, gerade, dreht sich schnell
  WEG.a_bsplit=true;
  PROJ.a_bsplit=(p,f,g,z)=>{if(!da())return;const a=Math.atan2((p.vy||0)*YS,p.vx||0),y=(typeof p.z==='number'?p.z:g)+11,t=bt();hier(p,f,{w:'splitter',x:p.x,y,z,g,a});splitt.zeig(p.x,y,z,{a,r:t*.7,s:1.25});if(je(f,p.age))spane(p.x-cos(a)*5,y,z-sin(a)*5,1,['#ffffff','#ffd060'],2.4,{a:a+PI,w:.08,h:.03})};
- FX3.TEIL.push({netze(){LEB.clear()},je(){bild++;for(const[f,e]of LEB)if(e.bild<bild-1){LEB.delete(f);if(da()&&bt()-e.tk<14&&ENDE[e.t])FX3.gross(KLAR3.fremd(Wv.P[e.o]),()=>ENDE[e.t](e))}},weg(){LEB.clear()}});
+ FX3.TEIL.push({netze(){LEB.clear()},je(){bild++;for(const[f,e]of LEB)if(e.bild<bild-1){LEB.delete(f);if(da()&&bt()-e.tk<14&&ENDE[e.t])FX3.leise(FX3.stimme(e.o,e.t),()=>FX3.gross(KLAR3.fremd(Wv.P[e.o]),()=>ENDE[e.t](e)))}},weg(){LEB.clear()}});
 
  // ============================================================ BODENFLAECHEN
- const MAXF=48,NF=1800,NK=700,ART={flamme:0,frost:1,inferno:2},FL=new Map();let T=null,sc=null,q=1,N=null,uT={value:0},t0=0,neuBau=false;
+ const MAXF=48,NF=1800,NK=700,ART={flamme:0,frost:1,inferno:2},FL=new Map();let T=null,sc=null,q=1,N=null,uT={value:0},uR={value:0},uF={value:1},t0=0,neuBau=false,vR=0;
+ // Ruhige Flaechen (SRUHE, uebersicht.js): duenne Fuellung, klarer Rand. Gleiche Flaechen, die sich ueberlappen, verschmelzen: iN0 bis iN3 = Nachbarn (Abstand x, z, Radius, minus = der Nachbar malt den gemeinsamen Teil)
+ // uR 0 = altes volles Bild, sonst an. uF = Staerke der Fuellung und der Flammen (1 voll, 0 nur Rand)
+ const ruhe=()=>typeof SRUHE!=='undefined'?SRUHE.flaeche():null;
  // Farben unten stehen so, wie man sie sieht (sRGB); pow 2.2 rechnet sie fuer colorspace_fragment um
  const RAU=`float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}`,
   // i = (Start, Ende): waechst schnell heran, geht weich aus
   ZEIT=`float da(vec2 i){return smoothstep(0.,14.,uT-i.x)*smoothstep(0.,22.,i.y-uT);}`;
  // Boden: eine Scheibe je Flaeche. iA = (Radius, Art, Saat)
- const BV=`uniform float uT;attribute vec3 iP;attribute vec3 iA;attribute vec2 iZ;varying vec2 vP;varying vec2 vA;varying float vD;${ZEIT}
-  void main(){vD=da(iZ);vP=position.xz;vA=iA.yz;vec3 p=vec3(position.x*iA.x,0.,position.z*iA.x)*(.55+.45*vD)+iP;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-  BF=`uniform float uT;varying vec2 vP;varying vec2 vA;varying float vD;${RAU}
+ const BV=`uniform float uT;attribute vec3 iP;attribute vec3 iA;attribute vec2 iZ;attribute vec3 iN0;attribute vec3 iN1;attribute vec3 iN2;attribute vec3 iN3;varying vec2 vP;varying vec2 vA;varying float vD;varying float vQ;varying vec3 vN0;varying vec3 vN1;varying vec3 vN2;varying vec3 vN3;${ZEIT}
+  void main(){vD=da(iZ);vQ=iA.x*(.55+.45*vD);vN0=iN0;vN1=iN1;vN2=iN2;vN3=iN3;vP=position.xz;vA=iA.yz;vec3 p=vec3(position.x*iA.x,0.,position.z*iA.x)*(.55+.45*vD)+iP;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+  BF=`uniform float uT;uniform float uR;uniform float uF;varying vec2 vP;varying vec2 vA;varying float vD;varying float vQ;varying vec3 vN0;varying vec3 vN1;varying vec3 vN2;varying vec3 vN3;${RAU}
+  float nb(vec2 w,vec3 k,float d){if(k.z==0.)return d;float q=abs(k.z)-length(w-k.xy);if(q>0.){if(k.z<0.)return -99.;return max(d,q);}return d;}
   void main(){float r=length(vP),a=atan(vP.y,vP.x),s=vA.y;vec3 c;float al=1.;
-   if(vA.x>.5&&vA.x<1.5){   // Eis: Schollen, helle Risse, wandernder Glanz, gezackter Schneerand
+   if(uR>.5){   // d = Abstand zum gemeinsamen Rand in Kartenpunkten
+    if(r>1.)discard;vec2 w=vP*vQ;float d=(1.-r)*vQ;d=nb(w,vN0,d);d=nb(w,vN1,d);d=nb(w,vN2,d);d=nb(w,vN3,d);if(d<-50.)discard;
+    float eis=step(.5,vA.x)*step(vA.x,1.5),inf=step(1.5,vA.x),m=n(w*.11+s+vec2(uT*.006,0.));vec3 R1=mix(mix(vec3(1.,.62,.16),vec3(1.,.74,.3),inf),vec3(.72,.95,1.),eis),F1=mix(vec3(.95,.34,.06),vec3(.36,.76,1.),eis);
+    c=F1;al=uF*(.12+.2*exp(-d*.16)+.1*smoothstep(.5,.62,m));if(d<1.9){c=R1;al=.9;}else if(d<3.1){c=F1*.45;al=.35+.2*uF;}}
+   else if(vA.x>.5&&vA.x<1.5){   // Eis: Schollen, helle Risse, wandernder Glanz, gezackter Schneerand
     float R=.95-.09*abs(fract(a/6.28318*13.+s)-.5)*2.;if(r>R)discard;vec2 g=vP*3.2+s,i=floor(g);float d1=9.,d2=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y)),k=i+o+vec2(h(i+o),h(i+o+7.));float d=length(g-k);if(d<d1){d2=d1;d1=d;id=h(i+o+3.);}else if(d<d2)d2=d;}
     c=mix(vec3(.16,.5,.82),vec3(.42,.8,.97),id);float e=d2-d1;if(e<.07)c=vec3(.86,.97,1.);float gl=fract((vP.x+vP.y*.6)*.45-uT*.0065+s);if(gl>.44&&gl<.5||gl>.52&&gl<.54)c=mix(c,vec3(1.),.75);if(r>R-.1)c=vec3(.93,.99,1.);if(r>R-.025)c=vec3(.2,.5,.75);al=.9;}
    else{   // Glut: dunkle Kruste, fliessende helle Adern, leuchtender Rand. Inferno heller und mit mehr Adern
@@ -101,8 +109,8 @@ const BAUFX=(()=>{
    #include <colorspace_fragment>
   }`;
  // Flammen, Rauch, Funken, Glitzer, Nebel: Karten zur Kamera. iA = (Groesse, Art, Saat); Art 0 Flamme, 1 Inferno-Flamme, 2 Rauch, 3 Funke, 4 Glitzer, 5 Nebel
- const FV=`uniform float uT;attribute vec3 iP;attribute vec3 iA;attribute vec2 iZ;varying vec2 vU;varying vec3 vA;varying float vK;varying float vD;${ZEIT}
-  void main(){vD=da(iZ);float s=iA.z,k=iA.y,g=iA.x,ph;vU=vec2(position.x,position.y);vec3 p=iP;vec2 e=vec2(position.x,position.y);
+ const FV=`uniform float uT;attribute vec3 iP;attribute vec3 iA;attribute vec2 iZ;uniform float uR;uniform float uF;varying vec2 vU;varying vec3 vA;varying float vK;varying float vD;${ZEIT}
+  void main(){vD=da(iZ);float s=iA.z,k=iA.y,g=iA.x*(uR>.5?.55+.45*uF:1.),ph;vU=vec2(position.x,position.y);vec3 p=iP;vec2 e=vec2(position.x,position.y);
    if(k<1.5){ph=fract(uT/(34.+16.*s)+s*7.);float l=.62+.38*sin(ph*3.14159)+.1*sin(uT*.37+s*40.);e*=vec2(g*.5*(.8+.2*l),g*l)*vD;}
    else if(k<2.5){ph=fract(uT/(90.+30.*s)+s*5.);p.y+=8.+ph*42.;p.x+=sin(uT*.02+s*20.)*5.*ph;e=(e-vec2(0.,.5))*vec2(1.,2.)*g*(.45+.75*ph);}
    else if(k<3.5){ph=fract(uT/(42.+26.*s)+s*9.);p.y+=3.+ph*40.;p.x+=sin(uT*.09+s*30.)*4.;p.z+=cos(uT*.07+s*50.)*4.;e=(e-vec2(0.,.5))*vec2(1.,2.)*g*(1.-ph);}
@@ -127,28 +135,35 @@ const BAUFX=(()=>{
   KF=`varying vec3 vN;varying float vO;varying float vH;void main(){vec3 c;if(vO>.5){if(gl_FrontFacing)discard;c=vec3(.03,.07,.16);}else{if(!gl_FrontFacing)discard;float l=dot(normalize(vN),normalize(vec3(.5,.6,.62)));c=l>.55?vec3(.9,.98,1.):l>.05?vec3(.5,.84,1.):vec3(.2,.52,.86);if(vH>.86)c=vec3(1.);}gl_FragColor=vec4(pow(c,vec3(2.2)),1.);
    #include <colorspace_fragment>
   }`;
- function netze(T3,s,qq){weg(sc);T=T3;sc=s;q=qq;const inst=(g,n)=>{const G=new T.InstancedBufferGeometry();for(const k in g)G.setAttribute(k,new T.Float32BufferAttribute(g[k][0],g[k][1]));for(const[k,m]of[['iP',3],['iA',3],['iZ',2]]){const a=new T.InstancedBufferAttribute(new Float32Array(n*m),m);a.setUsage(T.DynamicDrawUsage);G.setAttribute(k,a)}G.instanceCount=0;return G},
-   stoff=(v,f,o)=>new T.ShaderMaterial(Object.assign({uniforms:{uT},vertexShader:v,fragmentShader:f},o)),netz=(G,m,ro)=>{const o=new T.Mesh(G,m);o.frustumCulled=false;o.visible=false;o.renderOrder=ro;s.add(o);return o};
+ function netze(T3,s,qq){weg(sc);T=T3;sc=s;q=qq;const inst=(g,n,nb)=>{const G=new T.InstancedBufferGeometry();for(const k in g)G.setAttribute(k,new T.Float32BufferAttribute(g[k][0],g[k][1]));for(const[k,m]of[['iP',3],['iA',3],['iZ',2],...(nb?[['iN0',3],['iN1',3],['iN2',3],['iN3',3]]:[])]){const a=new T.InstancedBufferAttribute(new Float32Array(n*m),m);a.setUsage(T.DynamicDrawUsage);G.setAttribute(k,a)}G.instanceCount=0;return G},
+   stoff=(v,f,o)=>new T.ShaderMaterial(Object.assign({uniforms:{uT,uR,uF},vertexShader:v,fragmentShader:f},o)),netz=(G,m,ro)=>{const o=new T.Mesh(G,m);o.frustumCulled=false;o.visible=false;o.renderOrder=ro;s.add(o);return o};
   const kp=[],kn3=[],ko=[];for(const o of[1,0])for(let i=0;i<5;i++){const a=i/5*TAU,b=(i+1)/5*TAU,m=(a+b)/2,P=(w,r,y)=>[cos(w)*r,y,sin(w)*r],F=[[P(b,.7,0),P(a,.7,0),P(a,1,.35)],[P(b,.7,0),P(a,1,.35),P(b,1,.35)],[P(b,1,.35),P(a,1,.35),[0,1,0]]];F.forEach((t,j)=>{for(const v of t){kp.push(...v);const w=o?Math.atan2(v[2],v[0]):m,y=o&&v[1]>.9?1:j===2?.35:.05,l=Math.hypot(1,y);kn3.push(o&&v[1]>.9?0:cos(w)/l,y/l,o&&v[1]>.9?0:sin(w)/l);ko.push(o)}})}
-  N={b:netz(inst({position:[[-1,0,1,1,0,1,1,0,-1,-1,0,1,1,0,-1,-1,0,-1],3]},MAXF),stoff(BV,BF,{transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}),1.15),
+  N={b:netz(inst({position:[[-1,0,1,1,0,1,1,0,-1,-1,0,1,1,0,-1,-1,0,-1],3]},MAXF,1),stoff(BV,BF,{transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}),1.15),
    f:netz(inst({position:[[-1,0,0,1,0,0,1,1,0,-1,0,0,1,1,0,-1,1,0],3]},NF),stoff(FV,FF,{transparent:true,depthWrite:false}),3.3),
    k:netz(inst({position:[kp,3],normal:[kn3,3],o:[ko,1]},NK),stoff(KV,KF,{side:T.DoubleSide}),2)};neuBau=true}
  function weg(s){if(!N)return;for(const k in N){if(s)s.remove(N[k]);N[k].geometry.dispose();N[k].material.dispose()}N=null}
  // Alle Netze neu fuellen: nur bei neuer oder verschwundener Flaeche
  const zf=(a,b)=>{const v=sin(a*127.1+b*311.7)*43758.5;return v-Math.floor(v)};
  function fuelle(){const Z={b:0,f:0,k:0},max={b:MAXF,f:NF,k:NK},setz=(k,x,y,z,a,b,c,e)=>{const i=Z[k];if(i>=max[k])return;Z[k]++;const A=N[k].geometry.attributes;A.iP.array.set([x,y,z],i*3);A.iA.array.set([a,b,c],i*3);A.iZ.array.set([e.s-t0,e.e-t0],i*2)};
+  const LF=vR?[...FL.values()]:null,NB=N.b.geometry.attributes;
   for(const e of FL.values()){const x=e.x,z=e.y*YS,g=K3D.hAt(e.x,e.y),R=e.r,s=zf(e.n,1),inf=e.art===2,fl=kl(R*R/1600,.4,3);setz('b',x,g+1.2,z,R,e.art,s*10,e);
    const ort=(i,n,m)=>{const a=i*2.39996+s*6,r=Math.sqrt((i+.5)/n)*R*m;return[x+cos(a)*r,z+sin(a)*r]},hoch=(X,Z1)=>{const h=K3D.hAt(X,Z1/YS);return Math.abs(h-g)>12?null:h},teil=(n,m,k,art,gr,h=0)=>{for(let i=0;i<n;i++){const[X,Z1]=ort(i,n,m),y=hoch(X,Z1);if(y===null)continue;setz(k,X,y+h,Z1,gr(i),art,zf(i+e.n*7,art+2),e)}};
    const hq=q?1:.5;
+   if(vR){   // ruhig: kleine Flammen oder Kristalle nur am sichtbaren Rand, kein Rauch
+    const i=Z.b-1,j=LF.indexOf(e),L=[];LF.forEach((o,k)=>{if(o===e||L.length>=4||o.art===1!==(e.art===1))return;const dx=o.x-e.x,dz=(o.y-e.y)*YS;if(Math.hypot(dx,dz)<o.r+R&&Math.abs(K3D.hAt(o.x,o.y)-g)<2)L.push([dx,dz,k<j?-o.r:o.r])});
+    if(i>=0&&i<MAXF)for(let k=0;k<4;k++)NB['iN'+k].array.set(L[k]||[0,0,0],i*3);
+    const n=Math.max(4,Math.round(R/(e.art===1?6.5:5.4)*hq*vR.n));for(let k=0;k<n;k++){const a=(k+.35*zf(k,e.n))/n*TAU+s*6,r=R*.93,dx=cos(a)*r,dz=sin(a)*r;if(L.some(o=>Math.hypot(dx-o[0],dz-o[1])<Math.abs(o[2])*.93))continue;const y=hoch(x+dx,z+dz);if(y===null)continue;
+     if(e.art===1){const h=4+5*zf(k,e.n+5);setz('k',x+dx,y-.5,z+dz,h,1.5+h*.08,a,e)}else setz('f',x+dx,y,z+dz,(inf?11:9)*(.75+.5*zf(k,e.n)),inf?1:0,zf(k+e.n*7,inf?3:2),e)}
+    if(e.art===1)teil(Math.round(4*fl*hq),.8,'f',4,k=>4+3*zf(k,9));else teil(Math.round(3*fl*hq*vR.n),.7,'f',3,k=>1.2+zf(k,7));continue}
    if(e.art===1){const n=Math.round(9*Math.sqrt(fl)*hq);for(let i=0;i<n;i++){const a=i/n*TAU+zf(i,e.n)*.5+s*6,r=R*(i%3?.78+.12*zf(i,3):.35+.2*zf(i,4)),X=x+cos(a)*r,Z1=z+sin(a)*r,y=hoch(X,Z1);if(y===null)continue;const h=7+9*zf(i,e.n+5);setz('k',X,y-.5,Z1,h,1.7+h*.09,a,e);if(i%2)setz('k',X+cos(a+1.5)*3.4,y-.5,Z1+sin(a+1.5)*3.4,h*.55,1.5,a+.9,e)}
     teil(Math.round(8*fl*hq),.85,'f',4,i=>5+3*zf(i,9));if(q)teil(Math.round(5*fl),.75,'f',5,i=>12+6*zf(i,8))}
    else{const n=Math.round((inf?20:13)*fl*hq);teil(n,.86,'f',inf?1:0,i=>(inf?19:14)*(1.15-.45*i/n)*(.8+.45*zf(i,e.n)));if(q)teil(Math.round((inf?6:4)*fl),.6,'f',2,i=>6+3*zf(i,6),inf?8:3);teil(Math.round((inf?10:6)*fl*hq),.8,'f',3,i=>(inf?1.6:1.2)+zf(i,7))}}
-  for(const k in N){const G=N[k].geometry;G.instanceCount=Z[k];N[k].visible=Z[k]>0;for(const a of['iP','iA','iZ']){const A=G.attributes[a];A.clearUpdateRanges&&A.clearUpdateRanges();A.addUpdateRange&&A.addUpdateRange(0,Z[k]*A.itemSize);A.needsUpdate=true}}}
+  for(const k in N){const G=N[k].geometry;G.instanceCount=Z[k];N[k].visible=Z[k]>0;for(const a of k==='b'&&vR?['iP','iA','iZ','iN0','iN1','iN2','iN3']:['iP','iA','iZ']){const A=G.attributes[a];A.clearUpdateRanges&&A.clearUpdateRanges();A.addUpdateRange&&A.addUpdateRange(0,Z[k]*A.itemSize);A.needsUpdate=true}}}
  let nr=0;
  function flaechen(){if(!N)return;const L=da()&&Wv.bfl||[];if(!L.length&&!FL.size){if(N.b.visible||N.f.visible||N.k.visible)for(const k in N)N[k].visible=false;return}
-  let neu=neuBau;neuBau=false;if(!FL.size)t0=tick;const jetzt=tick;
+  let neu=neuBau;neuBau=false;const v=ruhe();if((vR&&vR.n)!==(v&&v.n))neu=true;vR=v;uR.value=v?1:0;uF.value=v?v.f:1;if(!FL.size)t0=tick;const jetzt=tick;
   for(let i=0;i<L.length;i++){const b=L[i];if(!b||b.x!==b.x||!(b.t>0))continue;const art=ART[b.art]??0,id=b.id??i,e=FL.get(id),end=jetzt+b.t;
-   if(!e||e.x!==b.x||e.y!==b.y||e.art!==art){FL.set(id,{x:b.x,y:b.y,r:b.r||40,art,s:jetzt,e:end,n:(typeof id==='number'?id:i)%997+1,da:jetzt});neu=true;if(FL.size<=MAXF)auf(b,art)}else{e.da=jetzt;if(Math.abs(e.e-end)>8||e.r!==(b.r||40)){e.e=end;e.r=b.r||40;neu=true}}}
+   if(!e||e.x!==b.x||e.y!==b.y||e.art!==art){FL.set(id,{x:b.x,y:b.y,r:b.r||40,art,s:jetzt,e:end,n:(typeof id==='number'?id:i)%997+1,da:jetzt});neu=true;if(FL.size<=MAXF)FX3.leise(FX3.stimme(b.o,'a_bgran'),()=>auf(b,art))}else{e.da=jetzt;if(Math.abs(e.e-end)>8||e.r!==(b.r||40)){e.e=end;e.r=b.r||40;neu=true}}}
   // Flaeche weg: kurz ausgehen lassen, dann loeschen
   for(const[id,e]of FL){if(e.da!==jetzt&&(jetzt-e.da>1||jetzt<e.da)&&e.e>jetzt+16){e.e=jetzt+16;neu=true}if(e.e<=jetzt||jetzt<e.s){FL.delete(id);neu=true}}
   uT.value=jetzt-t0;if(neu)fuelle()}

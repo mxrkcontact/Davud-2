@@ -25,11 +25,12 @@
   kreuz=modell(()=>{H.GL=2;H.kug(0,0,0,2.6,.9,.9,W,{n:6,m:4,e:.3});H.kug(0,0,0,.9,2.6,.9,W,{n:6,m:4,e:.3})},28,{rand:.36,schatten:false}),
   scherbe=modell(()=>{H.GL=0;H.dreh([[-2.6,.05],[0,1.5],[4.6,.05]],{c:'#8a78d0',n:4,sh:[.6,1.25]})},40,{rand:.32});
  // ---------------------------------------------------------- HILFEN
+ const nach=()=>typeof SRUHE!=='undefined'?SRUHE.nach():1;   // Nachhall kuerzer und duenner (uebersicht.js)
  const je=(f,k)=>{if(f.l===k)return false;f.l=k;return true},flug=(b,u)=>{b.s=b.s0*(1-u)};
  const lodern=(x,y,z,s,c,o)=>{const b=flamme.lass(x,y,z,Object.assign({l:rn(12,20),vy:rn(.5,1.1),c,s:s,s0:s,a:rn(0,TAU),n:rn(-.25,.25),je(b,u){const w=b.s0*(1-u*u);b.s=[w*(1-.4*u),w*(1+.5*u),w*(1-.4*u)]}},o));return b};
  const spritz=(x,y,z,n,v,F,h=1)=>{n=kn(n);for(let i=0;i<n;i++){const a=rn(0,TAU),w=v*rn(.4,1.1),s=rn(.7,1.7);tropfen.lass(x+cos(a)*3,y,z+sin(a)*3,{l:rn(20,34),vx:cos(a)*w,vz:sin(a)*w,vy:rn(1.6,3.4)*h,schwer:.17,c:F[i%F.length],s,s0:s,je:flug})}};
- const rauch=(x,y,z,n,r,v=.6)=>{n=kn(n);for(let i=0;i<n;i++){const a=rn(0,TAU);ball(x+cos(a)*r*.4,y+rn(0,r*.3),z+sin(a)*r*.4,rn(.6,1)*r*.42,RAUCH[i%2],{vx:cos(a)*v,vz:sin(a)*v,vy:rn(.3,.8),l:rn(26,44)})}};
- const TON=['#ffe88a','#ffb83a','#ff8424','#e0501e','#a83420','#6a2a2a'],riss=(x,y,z,r,l)=>risse.lass(x,y+.2,z,{l,a:rn(0,TAU),c:TON[0],s:[.1,.4,.1],je(b,u){const e=Math.min(1,b.t/5),q=r/30*(1-(1-e)*(1-e));b.s=[q,.42*(1-.5*u),q];b.c=TON[Math.min(5,u*6.4|0)];if(u>.8)b.y-=.09}});
+ const rauch=(x,y,z,n,r,v=.6)=>{n=Math.max(1,Math.round(kn(n)*nach()));for(let i=0;i<n;i++){const a=rn(0,TAU);ball(x+cos(a)*r*.4,y+rn(0,r*.3),z+sin(a)*r*.4,rn(.6,1)*r*.42,RAUCH[i%2],{vx:cos(a)*v,vz:sin(a)*v,vy:rn(.3,.8),l:rn(26,44)})}};
+ const TON=['#ffe88a','#ffb83a','#ff8424','#e0501e','#a83420','#6a2a2a'],riss=(x,y,z,r,l)=>risse.lass(x,y+.2,z,{l:l*(.4+.6*nach()),a:rn(0,TAU),c:TON[0],s:[.1,.4,.1],je(b,u){const e=Math.min(1,b.t/5),q=r/30*(1-(1-e)*(1-e));b.s=[q,.42*(1-.5*u),q];b.c=TON[Math.min(5,u*6.4|0)];if(u>.8)b.y-=.09}});
  // Druckwelle am Boden, art: 0 Faustschlag (Fels), 1 Lava platzt, 2 Boss
  const welle=(x,y,z,R,art)=>{const F=FEU;
   stern(x,y+R*.3,z,R*(art===1?1.05:.8),art===1?'#ffd050':'#ffb050',art===2?14:10);bogen(1,x,y+1.6,z,{w:PI,r0:6,r1:R*1.12,l:art===2?22:15,c:'#ffa030',c2:'#8a2c10'});bogen(1,x,y+1.8,z,{w:PI,r0:3,r1:R*.72,l:11,c:'#fff0a0',c2:'#ff7a20'});

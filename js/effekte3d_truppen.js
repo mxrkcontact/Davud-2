@@ -17,7 +17,7 @@
   pfeilM=M(()=>{H.GL=.8;H.rohr([[-9,0,0],[7,0,0]],[.7,.7],'#e0c890',4);H.GL=2;H.rohr([[6,0,0],[8,0,0],[13.5,0,0]],[.6,2.1,.05],'#fff0a0',4);H.GL=.5;H.kug(-8,0,0,2.8,2,.4,'#f4f0e0',{n:5,m:3});H.kug(-8,0,0,2.8,.4,2,'#c8f070',{n:5,m:3})},90,{rand:.45});
  // Ende eines Geschosses: jedes meldet sich je Bild (hier). Fehlt es im naechsten, laeuft einmal ENDE am letzten Ort
  const LEB=new Map(),ENDE={};let bild=0;const hier=(f,o)=>{let e=LEB.get(f);if(!e)LEB.set(f,e={});Object.assign(e,o);e.bild=bild};
- FX3.TEIL.push({netze(){},je(){for(const[f,e]of LEB)if(e.bild!==bild){LEB.delete(f);if(da())try{ENDE[e.t](e)}catch(x){console.error('Truppen-Effekt',e.t,x)}}bild++},weg(){LEB.clear()}});
+ FX3.TEIL.push({netze(){},je(){for(const[f,e]of LEB)if(e.bild!==bild){LEB.delete(f);if(da())try{FX3.leise(FX3.stimme(e.o,'a_tblitz'),()=>ENDE[e.t](e))}catch(x){console.error('Truppen-Effekt',e.t,x)}}bild++},weg(){LEB.clear()}});
  const P=(t,f)=>{WEG['a_'+t]=true;PROJ['a_'+t]=(p,m,g,z)=>{if(!da())return;const neu=!m.e;m.e=1;f(p,m,g,z,p.age,neu,je(m,p.age))}};
  const rauch=(x,y,z,n,r,c,v=1)=>{for(let i=0;i<kn(n);i++){const a=rn(0,TAU),w=rn(.4,1.4)*v;ball(x+cos(a)*4,y+rn(0,5),z+sin(a)*4,rn(.6,1)*r,c[i%c.length],{vx:cos(a)*w,vz:sin(a)*w,vy:rn(.3,.9),l:rn(24,40)})}};
 
@@ -53,7 +53,7 @@
  ENDE.teisen=e=>{const g=hoehe(e.x,e.z);stern(e.x,g+11,e.z,24,'#ffb040',7);ring(e.x,g,e.z,TRUPPEN.W.donnerschlund.kugel*1.05,12,'#ffd090','#c8782a');spane(e.x,g+8,e.z,8,FEU,3.2);brocken(e.x,g+3,e.z,3,STEIN(),1.5);rauch(e.x,g+3,e.z,4,4,[ERDE(),'#8a7c74'],.9)};
 
  // BLITZSPEER
- P('tblitz',(p,f,g,z,k,neu,sch)=>{const x=p.x,a=Math.atan2(p.vy*YS,p.vx),C=cos(a),I=sin(a),y=(typeof p.z==='number'?p.z:g)+16,t=bt();hier(f,{t:'tblitz',x,y,z,a});
+ P('tblitz',(p,f,g,z,k,neu,sch)=>{const x=p.x,a=Math.atan2(p.vy*YS,p.vx),C=cos(a),I=sin(a),y=(typeof p.z==='number'?p.z:g)+16,t=bt();hier(f,{t:'tblitz',o:p.o,x,y,z,a});
   if(neu){stern(x,y,z,30,'#8fe4ff',8);spane(x,y,z,12,[W,'#8fe4ff'],4.6,{a,w:.5});bogen(1,x-C*10,g+1.4,z-I*10,{w:PI,r0:5,r1:28,l:12,c:'#8fe4ff',c2:W})}
   speerM.zeig(x,y,z,{a,r:t*.5,s:1.25});if(!sch)return;for(let i=0;i<2;i++){const q=rn(4,26),s=i?1:-1;zack.lass(x-C*q,y+rn(-3,3),z-I*q,{l:8,a:a+s*rn(.3,1),n:-PI/2+rn(-.5,.5),c:i?W:'#8fe4ff',je(b,u){b.s=[1.6*(1-u),1.5,1.6*(1-u)]}})}
   ball(x-C*16,y,z-I*16,rn(2,3.2),k%2?'#bff0ff':'#5cc0ff',{vy:0,l:16});if(k%2===0)spane(x-C*8,y,z-I*8,1,[W,'#8fe4ff'],2.6,{a:a+PI,w:.4})});
