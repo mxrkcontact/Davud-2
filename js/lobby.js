@@ -345,13 +345,12 @@ const BUEHNE=(()=>{const BW=290,BH=190,FX=120,FY=176,B={cv:null,ci:-1,t:-9,st:{l
   const k=Math.min(2.5,158/(50*C.scale+12));drawFighter(ctx,C,m-6,gy,1,poseOf(p),k,{shadow:true,gy,trail:TRAIL.sel||(TRAIL.sel=[]),atk:isAtk(p),flap:C.fly&&p.act!=='idle'?1:0});ctx.restore()}
  return{zeichne,bestie}})();
 // KLEINE WERTE (W1): KRAFT, TEMPO, REICHWEITE, RUESTUNG, wo die Entwicklungen den Platz der grossen Balken brauchen (eigener Held im 3 gegen 3 und SURVIVAL). Fuer Mitstreiter und in Wellen und Duell bleiben die grossen
-// W1a (Empfehlung): eine Zeile ganz unten in der Tafel. W1b: schmale Spalte links auf der Buehne, im SURVIVAL unter dem Knopf THRONLING. ?w1=a|b
+// Eine Zeile ganz unten in der Tafel, die Buehne bleibt frei
 const WNAM=['KRAFT','TEMPO','REICHW.','RUESTUNG'];
-const WERTE1=(()=>{let art='a';try{const q=/[?&]w1=([ab])/.exec(location.search);if(q)art=q[1]}catch(e){}
+const WERTE1=(()=>{
  const balken=(ci,j,x,y,b,c)=>{const w=(b+1)/5;for(let i=0;i<5;i++){ctx.fillStyle=i<STATS[ci][j]?c:'#2a3e4e';ctx.fillRect(x+i*w,y,w-1,4)}};
- function mal(ci,c){if(art==='a'){const w=(RW()+8)/4,y=RW()<230?230.5:226.5;ctx.fillStyle='rgba(120,170,195,.28)';ctx.fillRect(RX,y,RW(),.8);WNAM.forEach((l,j)=>{const x=RX+j*w;txt(l,x,y+2.5,6,'#b4ccd8','left',null);balken(ci,j,x,y+9.5,w-8,c)});return}   // schmal: ein Text mit vier Zeilen reicht bis 229
-  const x=-OX+6,y=KWAHL.an()?113:66,w=50,h=52;ctx.fillStyle='rgba(5,13,23,.78)';ST.rund(x,y,w,h,5);ctx.fill();WNAM.forEach((l,j)=>{const v=y+4+j*12;txt(l,x+4,v,5,'#c4d8e2','left',null);balken(ci,j,x+4,v+5.5,w-8,c)})}
- return{mal,art:v=>v?art=v:art}})();
+ function mal(ci,c){const w=(RW()+8)/4,y=RW()<230?230.5:226.5;ctx.fillStyle='rgba(120,170,195,.28)';ctx.fillRect(RX,y,RW(),.8);WNAM.forEach((l,j)=>{const x=RX+j*w;txt(l,x,y+2.5,6,'#b4ccd8','left',null);balken(ci,j,x,y+9.5,w-8,c)})}   // schmal: ein Text mit vier Zeilen reicht bis 229
+ return{mal}})();
 const selLook=(ci,side)=>evoWidget(ci,side)?evoArr(side):AEVO.an()?AEVO.arr(side):null;
 function drawDetail(ci,side){const C=CHARS[ci],p=sel.dpv,col=PCOL[side],x=RX,R=RX+RW(),x0=-OX,x1=RX-5,M=(x0+x1)/2;
  const EW=evoWidget(ci,side),AE=AEVO.an(),PC=EW?lookC(ci,evoArr(side)):AE?lookC(ci,AEVO.arr(side)):C;
