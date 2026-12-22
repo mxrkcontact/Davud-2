@@ -78,15 +78,13 @@ const BEGL3=(()=>{
   if(o.l)orte([r*.04,r*(o.h??.72),0],rot(0,0,-s*(o.k||0)),()=>K(0,0,0,r*.74,r*.56,r*1.16,o.l,7,3))});W.GL=g};
  const beine4=(c,c2,r,l,pf,o={})=>{for(const[a,u,v]of[[UAR,FAR,1],[UAL,FAL,1],[THR,SHR,0],[THL,SHL,0]]){an(a);dreh([[-.6,r*(v?1.1:1.5),r*(v?1:1.25)],[l*.5,r*(v?1.05:1.3),r],[l,r*.8,r*.76]],{c:v&&o.v||c,n:6,auf:1});an(u);dreh([[-.2,r*.82,r*.78],[l*.85,r*.7,r*.68]],{c:v&&o.v||c2,n:6,auf:1});if(o.huf)dreh([[l-.5,r*.75,r*.75],[l+.9,r*1.15,r*1.1]],{c:pf,n:6});else K(0,l,.0,r*.7,r*.95,r*.9,v&&o.vp||pf,6,3)}};
  const ring=(o,n,r,h,c,f=1,N=9)=>orte(o,rot(0,n,0),()=>dreh([[-h,r*.98,r*.98*f],[0,r*1.06,r*1.06*f],[h,r*.98,r*.98*f]],{c,n:N,auf:1}));
- // Zweite Stufe der Ware: goldener Stachelkragen, dazu etwas groesser (siehe melde)
- const kragen=(b,o,n,r,f=1)=>{an(b,1);ring(o,n,r,.8,'#ffc83c',f,10);orte(o,rot(0,n,0),()=>{for(let i=0;i<8;i++){const a=(i+.5)/8*TAU;spitz([cos(a)*r,.2,sin(a)*r*f],[cos(a),.35,sin(a)],2.1,.6,'#fff0b0')}});an(b,2);orte(o,rot(0,n,0),()=>K(r*1.08,0,0,.5,.9,.9,leucht('#ff5a3c'),5,3));W.GL=0};
 
- // ---------------------------------------------------------- ANMELDEN (wie monster3d_a.js): k Groesse, C Farben und Stufe, key Form, h Haltung, vor Formen fuer das Ladebild
- const FA={},stufe=a=>{const p=Wv&&Wv.P&&Wv.P[a.o];return Math.max(1,Math.min(2,HAENDLER.hat(p,'tier')||1))},farbe=(kd,n)=>FA[kd+n]||(FA[kd+n]={scale:1,n,key:kd+(n>1?'+':'')});
- function melde(ci,m,bau){const kd='kp'+ci,M=MA[kd]=m;let n=1;
+ // ---------------------------------------------------------- ANMELDEN (wie monster3d_a.js): k Groesse, C Farben, key Form, h Haltung, vor Formen fuer das Ladebild
+ const FA={},farbe=kd=>FA[kd]||(FA[kd]={scale:1,key:kd});
+ function melde(ci,m,bau){const kd='kp'+ci,M=MA[kd]=m;
   D[kd]={hh:9,ta:.5,ha:9,kh:m.kh||12,sh:[2,3],bm:1,oa:4,ua:4,hw:2,os:4,us:4,kn:1,ro:0,kl:3,takt:m.takt||4.4,kk:1,zier:false,fx:false,art:(p,a)=>p.steigt?'steigt':a,zusatz:(m.hy?vier:zwei)(kd)};
   BEW[kd]=(a,p)=>{if(a!=='steigt')return NULL;const u=glatt((p.at||0)/18),Z=NULL.slice();Z[W.OFS.s]=.62+.38*u+.16*sin(u*Math.PI);return Z};
-  FIG[kd]=C=>{bau(C.n>1);if(C.n>1&&M.kra)kragen(...M.kra)};W.neu(kd);const N=H3D.NEU[kd];if(!N)return;
-  N.kn={get k(){return(M.k||1)*(n>1?1.12:1)},C:a=>{n=stufe(a);return farbe(kd,n)},key:a=>farbe(kd,stufe(a)).key,al:a=>a.act!=='die'?1:klemm((30-a.at)/12,0,1),
-   h(a,h){h.at=a.at;h.mv=a.act==='light'?{s:TREFF,a:3,r:ENDE-TREFF-3}:null},vor:V=>V&&V.srv&&V.P.some(p=>p&&p.ci===ci)?[farbe(kd,1)]:[]}}
+  FIG[kd]=()=>bau();W.neu(kd);const N=H3D.NEU[kd];if(!N)return;
+  N.kn={k:M.k||1,C:()=>farbe(kd),key:()=>kd,al:a=>a.act!=='die'?1:klemm((30-a.at)/12,0,1),
+   h(a,h){h.at=a.at;h.mv=a.act==='light'?{s:TREFF,a:3,r:ENDE-TREFF-3}:null},vor:V=>V&&V.srv&&V.P.some(p=>p&&p.ci===ci)?[farbe(kd)]:[]}}
  return{W,MA,farbe,melde,SEI,TAU,an,K,spitz,blatt,auge,beine4,ring,richt,VORN,leucht,glatt}})();
