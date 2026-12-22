@@ -3,6 +3,7 @@
 // Figuren: H3N-Baukasten wie die Helden (helden3d_neu.js), Schluessel t_ritter, t_schuetze, t_tank in D/BEW/FIG, gezeichnet ueber H3D.ally (H3D.NEU[kind].kn wie monster3d_a.js).
 // Tuch, Busch und Schildfarbe zeigen den Besitzer (gleiche Farbe wie die Fahne seiner Bauten). Jede Figur bleibt unter 3000 Dreiecken.
 // RITTER Schlosswache (T2a), SCHUETZE Waldlaeufer (T2a), TANK Schildbrecher (T2b).
+// Die sechs Endformen der Stufe 3 stehen in truppen3d_end.js und benutzen die Bauteile und bew von hier (TRUPP3D.X).
 // Kreis: TRUPPEN.bildKreis() liefert Ort und Groesse, das Netz folgt dem Boden (Stufen, Rampen) und wird nur bei einer Aenderung neu gerechnet.
 const TRUPP3D=(()=>{
  if(typeof H3N==='undefined'||!H3N||typeof TRUPPEN==='undefined')return null;
@@ -22,9 +23,9 @@ const TRUPP3D=(()=>{
   const v=sub(add(m,mul(Zs,1)),P),Y=nrm(v),X=quer([0,1,0],Y),f=sp?1:.001;setz(ZUS+2,[mul(X,f),mul(Y,f),mul(crs(X,Y),f)],P)}
 
  // ---------------------------------------------------------- BEWEGUNGEN: gleiche Spuren, je Art eigene Haltung und eigener Angriff
- // o: b Fussbreite, w Schrittweite, f Groesse der Gesten, t Atemtempo, A Liste der Angriffe [Ausholen, Treffer, Nachschwung]
+ // o: b Fussbreite, w Schrittweite, f Groesse der Gesten, t Atemtempo, A Liste der Angriffe [Ausholen, Treffer, Nachschwung], Z Spezialattacke genauso, halt = so lange bleibt der Treffer stehen
  const satz=ST=>z=>flach(Object.assign({H:[0,-.4,0],y:[0,0,0],c:[0,0,0],n:[0,0,0],R:[4,-5,9],L:[4,-5,-9],W:[.6,.6,.3],E:[1,-.4,0],N:[.9,0,-.3],A:[-4,0,5,0],B:[4.4,0,-4.4,0],s:[1,0,0]},ST,z));
- const bew=(ci,ST,o)=>{const m=satz(ST),I=m({}),AN=o.A.map(L=>L.map(m)),b0=o.b,
+ const bew=(ci,ST,o)=>{const m=satz(ST),I=m({}),AN=o.A.map(L=>L.map(m)),SZ=o.Z&&o.Z.map(m),b0=o.b,
    TR=m({H:[-2.8,-1.6,0],y:[.1,-.24,.08],c:[.1,-.28,.08],n:[.1,-.36,.1],A:[-6,0,b0,.2],B:[2,0,-b0,-.3],s:[.95,0,0]}),
    K1=m({H:[-4,3,0],y:[.3,-.5,.2],c:[.2,-.4,.1],n:[0,-.5,.2],R:[4,6,12],L:[5,7,-11],W:[.3,.9,.3],A:[4,6,b0,-.6],B:[7,8,-b0,-.8],s:[1.05,.45,7]}),
    K2=m({H:[-2,-2,0],y:[.1,0,.06],c:[.1,-.1,.05],n:[.5,-.1,.1],R:[-2,-2,15],L:[0,1,-14.5],W:[.1,.1,1],N:[.9,.1,-.1],A:[1,0,b0+1,-.3],B:[3,3,-b0-.5,-.5],s:[.92,1.5,4]}),
@@ -33,6 +34,7 @@ const TRUPP3D=(()=>{
    if(a==='steigt'){const u=klemm(k/22,0,1);return plus(spur([[0,E0],[12,E0],[24,I,auf]],k),{s:[0,0,(1-auf(u))*26]})}   // springt aus dem Zelt und landet
    if(a==='lauf'){const f=S.ph*TAU,c=cos(f),d=sin(f);return plus(beine(I,S.ph,o.w,o.w*.5,b0-.6,w),{H:[.8,-.7+.6*cos(f*2),0],y:[-.12*c-ST.y[0]*.5,.08,.04*d],c:[.17*c,.07,-.04*d],R:[-1.3*c*o.f,.4*d,0],L:[1.1*c*o.f,.4*d,0]})}
    if(a==='steh'){const Z=plus(I,{H:[0,.35*b,0],c:[0,.03*b,0],R:[0,.35*b,0],L:[0,.35*b,0],n:[.16*sin(t*.019),0,0]});return Z}
+   if(a==='special'&&SZ){const h=q.s+(o.halt||6);return spur([[0,S.von||I],[q.s-3,SZ[0],auf],[q.s+.6,SZ[1],ab],[h,SZ[1]],[h+4,SZ[2]||SZ[1],auf],[Math.max(e,h+8),I]],k)}
    if(a==='light'||a==='special'||a==='ult'){const L=AN[S.nr%AN.length];return spur([[0,S.von||I],[q.s-2,L[0],auf],[q.s+.6,L[1],ab],[q.s+5,L[2]||L[1],auf],[e,I]],k)}
    if(a==='hit')return spur([[0,TR,auf],[4,TR],[10,I]],k);
    if(a==='ko')return spur([[0,S.von||TR],[7,K1,auf],[15,K2,ab],[19,mi(K2,K1,.12)],[24,K2]],t-S.ko);
@@ -104,12 +106,13 @@ const TRUPP3D=(()=>{
    const sh=rund(13.4,9);an(SHD);schild(sh,HO,HO2,3,.012,(j,i)=>(i+(j>5?1:0))%2?f.t:HO);an(SHD,1);rand(sh,ST2,3,1.1,.012);kug(0,0,3.2,4,4,2.8,ST,{n:8,m:4});kug(0,0,5.6,1.5,1.5,1.6,GO,{n:6,m:4});const L=[];for(let i=0;i<6;i++){const a=i/6*TAU+.39;L.push([cos(a)*10.6,sin(a)*10.6,1.9])}kugeln(SHD,L,.95,GO)};
 
  // ---------------------------------------------------------- ANMELDEN beim Knechte-Weg (H3D.ally). k Groesse, C Farben, key Form, h Haltung, al Deckkraft beim Sterben, vor Formen fuers Ladebild
- const GRO={t_ritter:.72,t_schuetze:.7,t_tank:.8};
+ const GRO={t_ritter:.86,t_schuetze:.84,t_tank:.94};
  const farben=(kd,o)=>({o:o|0,scale:1,key:kd+(o|0)});
- for(const kd in GRO){W.neu(kd);const N=H3D.NEU[kd];if(!N)continue;N.kn={k:GRO[kd],C:a=>farben(kd,a.bes),key:a=>farben(kd,a.bes).key,
-  h(a,h){const K=TRUPPEN.W[TRUPPEN.ART[kd]],ac=a.act;h.act=ac==='die'?'ko':ac==='attack'?'light':ac==='walk'?'walk':ac==='hit'?'hit':'idle';h.mv=ac==='attack'?{s:K.ws,a:3,r:Math.max(4,K.wr-3)}:null},
+ function melde(kd,k){GRO[kd]=k;W.neu(kd);const N=H3D.NEU[kd];if(!N)return;N.kn={k,C:a=>farben(kd,a.bes),key:a=>farben(kd,a.bes).key,
+  h(a,h){const K=TRUPPEN.W[TRUPPEN.ART[kd]],ac=a.act,Z=ac==='attack'&&a.sz?K.sz:null;h.act=ac==='die'?'ko':Z?'special':ac==='attack'?'light':ac==='walk'?'walk':ac==='hit'?'hit':'idle';h.mv=Z?{s:Z.ws,a:3,r:Z.wr-3}:ac==='attack'?{s:K.ws,a:3,r:Math.max(4,K.wr-3)}:null},
   al:a=>a.act!=='die'?1:klemm((40-a.at)/12,0,1),
   vor:V=>V.P.map((p,s)=>p&&!p.gone&&!p.bot?farben(kd,s):null).filter(Boolean)}}
+ for(const kd of Object.keys(GRO))melde(kd,GRO[kd]);
 
  // ---------------------------------------------------------- KREIS AM BODEN: Ring, weicher Innensaum und die Plaetze der Truppen. Folgt der Hoehe des Bodens
  const NS=72,PL=TRUPPEN.MAXK;let K=null;
@@ -122,9 +125,10 @@ const TRUPP3D=(()=>{
   n.renderOrder=3;d.renderOrder=6;n.frustumCulled=d.frustumCulled=false;X.g=new T.Group();X.g.add(n);X.g.add(d);X.m=m;X.d=d.material;X.geo=g;X.g.visible=false;X.k=''}   // d: scheint schwach durch Mauern und Figuren
  function form(X,C){const a=X.geo.attributes.position,A=a.array,YS=K3D.YS,M=K3D.M;let q=0;const h=(x,y)=>K3D.hAt(clamp(x,1,M.w-1),clamp(y,1,M.h-1)),setz=(x,y)=>{A[q++]=x;A[q++]=h(x,y)+1.1;A[q++]=y*YS};
   const pt=(w,r)=>setz(C.x+cos(w)*r,C.y+sin(w)*r/YS),R=C.r;for(let i=0;i<=NS;i++){const w=i/NS*TAU;for(const r of[R-2.6,R-1,R+.8,R+2.2])pt(w,r)}for(let i=0;i<=NS;i++){const w=i/NS*TAU;pt(w,R-1);pt(w,R*.55)}
-  for(const[x,y]of TRUPPEN.plaetze(C.x,C.y,R))for(let i=0;i<10;i++){const w=i/10*TAU;setz(x+cos(w)*5.4,y+sin(w)*5.4/YS);setz(x+cos(w)*3.4,y+sin(w)*3.4/YS)}a.needsUpdate=true}
- function lebe(X){const C=TRUPPEN.bildKreis();if(!C){X.g.visible=false;return}const k=(C.x|0)+','+(C.y|0)+','+C.r;if(k!==X.k){X.k=k;form(X,C)}
+  const PLA=TRUPPEN.plaetze(C.x,C.y,R,C.n);while(PLA.length<PL)PLA.push(PLA[0]);
+  for(const[x,y]of PLA)for(let i=0;i<10;i++){const w=i/10*TAU;setz(x+cos(w)*9,y+sin(w)*9/YS);setz(x+cos(w)*6.4,y+sin(w)*6.4/YS)}a.needsUpdate=true}
+ function lebe(X){const C=TRUPPEN.bildKreis();if(!C){X.g.visible=false;return}const k=(C.x|0)+','+(C.y|0)+','+C.r+','+C.n;if(k!==X.k){X.k=k;form(X,C)}
   const c=C.ok?'#6dffa0':'#ff5a4a';X.m.color.set(c);X.d.color.set(c);X.m.opacity=.8+.2*sin(tick*.12);X.g.visible=true}
  {const n0=KBILD.netze,l0=KBILD.lebe;KBILD.netze=function(Kx,V,g){const r=n0(Kx,V,g);try{if(Wv&&Wv.srv){K=Kx;const X=r.trk={};netz(X);r.g.add(X.g);r.mats.push(X.m,X.d)}}catch(e){console.error('TRUPP3D netze',e)}return r};
   KBILD.lebe=function(r,V,me){l0(r,V,me);if(r.trk)try{lebe(r.trk)}catch(e){console.error('TRUPP3D lebe',e)}}}
- return{farben,GRO}})();
+ return{farben,GRO,melde,X:{an,mass,bew,F,PC,bein,arm,rock,gurt,gesicht,klinge,schwert,schild,rand,rund,busch,koecher,kugeln,BE,AR,SEI,ST,ST2,ST3,GO,GO2,LE,LE2,HO,HO2,HAUT,NA,KE}}})();

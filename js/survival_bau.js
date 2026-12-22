@@ -62,12 +62,11 @@ const BAU=(()=>{
   if(!z.rep&&!SUPG.wege(b).includes(w))return false;
   if((S().geld[s]|0)<z.c)return nein(p,'BRAUCHE '+z.c+'$'),false;S().geld[s]-=z.c;
   if(z.rep){b.hp=b.maxhp;ev({k:'heal',x:b.x,y:b.y-24,c:'#ffd040'})}
-  else{const D=SUPG.W[w];b.lv++;b[b.lv>2?'w2':'w1']=w;b.maxhp=Math.round(TYP[b.ty].hp*STU.hp[b.lv-1]);b.hp=b.maxhp;b.bl=BL*.6;if(b.ty==='spawn')truppeNeu(b,w);
+  else{const D=SUPG.W[SUPG.zeig(b,w)];b.lv++;b[b.lv>2?'w2':'w1']=w;b.maxhp=Math.round(TYP[b.ty].hp*STU.hp[b.lv-1]);b.hp=b.maxhp;b.bl=BL*.6;if(b.ty==='spawn')truppeNeu(b);
    ev({k:'num',x:b.x,y:b.y-78,v:D.n+'!',c:D.c,b:true});ev({k:'ring',x:b.x,y:b.y,r:34+b.lv*10,c:D.c});ev({k:'puff',x:b.x,y:b.y-20,c:D.c,n:26})}
   ev({k:'sfx',s:'build'});ev({k:'sfx',s:'kauf'});SURV.ev({a:'bau',x:r1(b.x),y:r1(b.y),ty:b.ty,lv:b.lv});return true}
- // Kaserne ausgebaut: lebende Truppen wechseln gleich zur gewaehlten Art (sonst blieben die Plaetze bis zu ihrem Tod mit Rittern belegt), ELITE staerkt auch die, die schon stehen
- function truppeNeu(b,w){const T=TRUPPEN.vonKas(b.id);if(TRUPPEN.W[w]){const L0=T.filter(a=>a.art!==w);if(!L0.length)return;Wv.al=Wv.al.filter(a=>!L0.includes(a));for(const a of L0){ev({k:'puff',x:r1(a.x),y:r1(a.y-10),c:'#d8d0c0',n:8});TRUPPEN.spawn(b,w,a.sl)}}else if(w==='elite')T.forEach(elite)}
- function elite(a){if(!a||a.elite)return;const E=SUPG.Z.elite;a.elite=1;a.maxhp=Math.round(a.maxhp*E.hp);a.hp=Math.round(a.hp*E.hp);a.dm*=E.dm}
+ // Kaserne ausgebaut: lebende Truppen wechseln gleich zur neuen Art und Stufe. Freie Plaetze fuellt die Kaserne beim Start der Welle
+ function truppeNeu(b){const T=TRUPPEN.vonKas(b.id),w=TRUPPEN.artVon(b);if(!T.length)return;Wv.al=Wv.al.filter(a=>!T.includes(a));for(const a of T){ev({k:'puff',x:r1(a.x),y:r1(a.y-10),c:'#d8d0c0',n:8});TRUPPEN.spawn(b,w,a.sl)}}
  // ---------------------------------------------------------- WUNSCH (eigener Held, beim Gast an den Host)
  function wunschBau(x,y,ty){const V=Wv,s=mySlot(),p=V.P[s];if(!p||p.gone)return false;x=Math.round(x);y=Math.round(y);
   if(gast()){const ok=(S().geld[s]|0)>=preis(ty)&&!platz(x,y)&&meine(s).length<MAXJE;sfx(ok?'select':'block');sendHost({t:'sbau',x,y,k:ty});return ok}if(!bauen(s,x,y,ty)){sfx('block');return false}return true}
@@ -110,8 +109,9 @@ const BAU=(()=>{
   // DOPPEL: die zweite Granate faellt kurz danach, auf ein anderes Monster oder knapp daneben
   if(Z.zwei){const F2=F+9,t2=ziel1(b,T.reich,T.min,m=>m===t?1e6:ab(t,m)<Z.kreis*.6?60:0);if(t2&&t2!==t)granate(b,Z,...vor(t2,F2),F2);else{const a=b.aim+1.57;granate(b,Z,zx+Math.cos(a)*26,zy+Math.sin(a)*26/YS,F2)}}
   b.cd=Z.cd;b.sh=14;ev({k:'sfx',s:'moerser',x:r1(b.x),y:r1(b.y)});ev({k:'puff',x:r1(b.x),y:r1(b.y-30),c:'#a0a0a0',n:6})}
- // Kaserne: alle 20 s eine Gruppe (zwei, mit MEHR drei) der gewaehlten Art b.w1, ohne Weg Ritter. Hoechstens 6 zugleich, mit MEHR 8. Arten, Verhalten und Kreis: survival_truppen.js
- function kaserne(b){if(S().phase==='pause')return;if(--b.spT>0)return;b.spT=TYP.spawn.takt[b.lv-1];let n=0;for(let i=0;i<(SUPG.werte(b).schub||2);i++){const a=TRUPPEN.spawn(b,b.w1||'ritter');if(!a)break;n++;if(b.w2==='elite')elite(a)}if(!n)return;
+ // Kaserne: zum Start jeder Welle sind alle Plaetze voll (eine Truppe auf Stufe 1, sonst zwei). Faellt eine, kommt nach einem Takt die naechste. Arten, Verhalten und Kreis: survival_truppen.js
+ function kaserne(b){if(S().phase==='pause'){b.voll=1;return}const n=TRUPPEN.zahl(b)-TRUPPEN.vonKas(b.id).length,takt=TYP.spawn.takt[b.lv-1];if(n<1){b.voll=0;b.spT=takt;return}if(!b.voll&&--b.spT>0)return;
+  let da=0;for(let i=b.voll?n:1;i>0;i--)if(TRUPPEN.spawn(b,TRUPPEN.artVon(b)))da++;b.voll=0;b.spT=takt;if(!da)return;
   b.sh=20;ev({k:'ring',x:r1(b.x),y:r1(b.y),r:30,c:'#7dff9a'});ev({k:'sfx',s:'magic',x:r1(b.x),y:r1(b.y)})}
  function schritt(){const V=Wv;vorhalt();for(const b of V.bau){if(b.tot){b.tot++;continue}if(b.bl>0)b.bl--;if(b.sh>0)b.sh--;if(b.fl>0)b.fl--;if(b.cd>0)b.cd--;
    const n=schmied(b);if(n&&b.hp<b.maxhp)b.hp=Math.min(b.maxhp,b.hp+b.maxhp*.0004*n);
