@@ -4,7 +4,7 @@
 // PUNKTE (Code Z<n>, Varianten a/b/c, o = aus). Schalter: localStorage davud_glanz {"2":"b",...}, Adresse ?z2=b (wird gemerkt), ?z=0 alles aus, GLZ.setze(n,v)
 //  Z2 Randlicht (348)   Z3 Farbstimmung (351)   Z4 Leuchtpunkte (352)   Z5 Kamera mit Schwung (356)
 //  Z6 Himmel und Tageszeit (355)   Z7 Wasser, Lava, Eis (350)   Z8 Ultimate-Moment (358)   Z9 Mikro-Zeitlupe und Zoom-Puls (344)
-// KOSTEN UND STUFEN (364): jeder Punkt hat eine Stufe s. 0 = laeuft auch auf NIEDRIG, 1 = HOCH und Automatik-Stufe 1 bis 3, 2 = nur HOCH ohne Senkung.
+// KOSTEN UND STUFEN (364): jeder Punkt hat eine Stufe s. 0 = laeuft auch auf NIEDRIG, 1 = HOCH und Automatik-Stufe 1 bis 4, 2 = nur HOCH ohne Senkung.
 //  Senkt die Automatik (wache in arena3d.js, A3D.stufe()), fallen die Punkte mit s 2 sofort weg; GRAFIK NIEDRIG laesst nur s 0 an.
 //  GLZ.kosten() = Rechenzeit je Bild und Punkt (Haupt-Thread, ms, geglaettet). Die Last der Grafikkarte misst .claude/s_kosten.mjs durch Ein- und Ausschalten.
 // Teile: glanz.js (Schalter, Stufen, Uhr, Farbstimmung, Kamera, Momente), glanz_licht.js (Randlicht, Leuchtpunkte), glanz_himmel.js (Himmel, Tageszeit, Wasser)
@@ -73,7 +73,7 @@ const GLZ=(()=>{
  // ---------------------------------------------------------- JEDES 3D-BILD (aus frame3 in arena3d.js)
  const hooks=[],wh=[],ph=[T=>[tonStoff(T)]];   // weitere Teile haengen sich hier ein: hooks f(V,q,me) je Bild, wh f(g,V,q,wd,o) beim Aufbau der Welt, ph f(T,q) = Stoffe zum Vorab-Uebersetzen
  function bild(V,q,me){uhrTakt();wache(V,me);for(const h of hooks)h(V,q,me);zeit(3,()=>stimmung(V,me))}
- function stimmung(V,me){if(!an(3)||A3D.stufe()>1){ton('',0,0);return}const wd=Math.max(0,Math.min(3,V.world|0)),art=v(3),[c0,a0]=TON[wd];
+ function stimmung(V,me){if(!an(3)||A3D.stufe()>2){ton('',0,0);return}const wd=Math.max(0,Math.min(3,V.world|0)),art=v(3),[c0,a0]=TON[wd];
   let c=c0,a=art==='c'?0:art==='b'?a0*1.45:a0;
   const tz=typeof GLZH!=='undefined'?GLZH.ton(V):null;if(tz){c=mix(c,tz[0],tz[1]);a=Math.max(a,art==='c'?0:tz[2])}
   if(V.phase==='fight'&&typeof MB!=='undefined'&&MB.hat&&V.score.some((s,i)=>MB.hat(i))){c=mix(c,'#ff9a30',.55);a=Math.max(a,.3)+.08}

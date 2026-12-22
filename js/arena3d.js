@@ -56,7 +56,33 @@ const A3D=(()=>{
  // ---------------------------------------------------------- LADEN
  A.preload=function(){if(st!==0)return;hook();if(!K3D.webgl()){st=-1;return}st=1;let pr;
   try{pr=new Function('u','return import(u)')(SRC)}catch(e){st=-1;return}
-  pr.then(m=>{T=m;farbSpeicher(m);if(st===-1)spaet=true;else{st=2;A.ok=true}},e=>{console.warn('3D: Three.js konnte nicht geladen werden',e);st=-1})};
+  pr.then(m=>{T=m;farbSpeicher(m);schattenKurz(m);knochenKurz(m);if(st===-1)spaet=true;else{st=2;A.ok=true}},e=>{console.warn('3D: Three.js konnte nicht geladen werden',e);st=-1})};
+  // SCHATTEN BILLIGER, GLEICHES BILD: Three.js liest je Bildpunkt 17-mal in der Schattenkarte, trifft dabei aber nur 9 verschiedene Punkte. Hier jeder Punkt hoechstens einmal, mit denselben Gewichten (Summe 17).
+ // Erst die Mitte und die vier Ecken: sind sie gleich (ganz im Licht oder ganz im Schatten, fast ueberall), ist das Ergebnis schon klar. Flaechen, die von der Sonne weg zeigen, bekommen im Comic-Stoff ohnehin kein Sonnenlicht (LOOK.stufen: erst ab .16): dort gar nicht lesen
+ function schattenKurz(T){const C=T.ShaderChunk||{},a=C.shadowmap_pars_fragment||'',b=C.lights_fragment_begin||'',i=a.indexOf('vec2 texelSize',a.indexOf('SHADOWMAP_TYPE_PCF )',a.indexOf('float getShadow'))),k='* ( 1.0 / 17.0 );',j=a.indexOf(k,i),z='directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap';if(i<0||j<0||!b.includes(z)){console.warn('3D: Schatten-Kurzweg passt nicht zu dieser Three.js-Fassung');return}
+  C.shadowmap_pars_fragment=a.slice(0,i)+`vec2 tz=1./shadowMapSize,sp=shadowCoord.xy*shadowMapSize,sc=floor(sp),sf=sp-sc;vec2 sx=vec2(sf.x<.5?-tz.x:tz.x,0.),sy=vec2(0.,sf.y<.5?-tz.y:tz.y),su=(sc+.5)*tz;float cz=shadowCoord.z;
+			float s0=texture2DCompare(shadowMap,su,cz),s1=texture2DCompare(shadowMap,su+sx+sy,cz),s2=texture2DCompare(shadowMap,su-sx-sy,cz)+texture2DCompare(shadowMap,su+sx-sy,cz)+texture2DCompare(shadowMap,su-sx+sy,cz),s5=s0+s1+s2;
+			if(s5<.5)shadow=0.;else if(s5>4.5)shadow=1.;
+			else shadow=(4.*s0+2.*s1+s2+3.*(texture2DCompare(shadowMap,su+sx,cz)+texture2DCompare(shadowMap,su+sy,cz))+texture2DCompare(shadowMap,su-sx,cz)+texture2DCompare(shadowMap,su-sy,cz))/17.;`+a.slice(j+k.length);
+  C.lights_fragment_begin=b.replace(z,`#ifdef TOON
+		if(dot(geometryNormal,directLight.direction)>.12)
+		#endif
+		`+z)}
+ // FIGUREN BILLIGER, GLEICHES BILD: fast jede Ecke haengt an genau einem Knochen, Three.js holt trotzdem vier Knochen (16 Lesevorgaenge) und rechnet mit ganzen Matrizen. Hier: ein Knochen, weitere nur bei Ecken mit geteiltem Gewicht
+ function knochenKurz(T){const C=T.ShaderChunk||{};if(!/boneMatW = getBoneMatrix/.test(C.skinbase_vertex)||!/boneMatW \* skinVertex/.test(C.skinning_vertex)){console.warn('3D: Knochen-Kurzweg passt nicht zu dieser Three.js-Fassung');return}
+  C.skinbase_vertex=`#ifdef USE_SKINNING
+	mat4 boneM=getBoneMatrix(skinIndex.x);
+	if(skinWeight.x<.999){boneM*=skinWeight.x;if(skinWeight.y>0.)boneM+=getBoneMatrix(skinIndex.y)*skinWeight.y;if(skinWeight.z>0.)boneM+=getBoneMatrix(skinIndex.z)*skinWeight.z;if(skinWeight.w>0.)boneM+=getBoneMatrix(skinIndex.w)*skinWeight.w;}
+#endif`;
+  C.skinnormal_vertex=`#ifdef USE_SKINNING
+	objectNormal=(bindMatrixInverse*(boneM*(bindMatrix*vec4(objectNormal,0.)))).xyz;
+	#ifdef USE_TANGENT
+		objectTangent=(bindMatrixInverse*(boneM*(bindMatrix*vec4(objectTangent,0.)))).xyz;
+	#endif
+#endif`;
+  C.skinning_vertex=`#ifdef USE_SKINNING
+	transformed=(bindMatrixInverse*(boneM*(bindMatrix*vec4(transformed,1.)))).xyz;
+#endif`}
  // Farbtexte ('#ff8a30') liest Three.js jedes Mal neu mit Suchmustern aus. Effekte, Ringe und Figuren setzen sie in jedem Bild: Ergebnis merken
  function farbSpeicher(T){const P=T.Color.prototype,s0=P.setStyle,M=new Map();P.setStyle=function(s,r){if(r!==undefined||typeof s!=='string')return s0.apply(this,arguments);let c=M.get(s);if(!c){s0.call(this,s);if(M.size>500)M.clear();M.set(s,[this.r,this.g,this.b]);return this}this.r=c[0];this.g=c[1];this.b=c[2];return this}}
  Object.defineProperty(A,'lost',{get:()=>verl||not2});   // true: gerade laeuft das 2D-Bild, auch die Steuerung ist dann nicht gedreht (K3D.view)
@@ -252,7 +278,7 @@ const A3D=(()=>{
   U.uV.value.set(...[[0,.42],[.16,.5],[.55,-.55],[.1,.13]][wd]);U.uA.value.set(wd?0:1,[.6,.8,.75,.7][wd],wd===3?1:0);U.uC.value.set(['#d0f8ff','#ff9a3c','#ffffff','#c8ff8a'][wd]);
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('q0',new T.Float32BufferAttribute(a,4));const o=new T.Points(g,m);o.frustumCulled=false;o.renderOrder=5;return o}
  // je Bild: nur Zahlen an die Grafikkarte, keine neue Geometrie
- function belebe(){const U=wgrp&&wgrp.userData;if(!U||!U.par)return;if(U.leb)U.leb.uniforms.uT.value=tick;const P=U.par.uniforms;P.uT.value=tick;P.uP.value=KS*gl.height/H;U.bas.color.setScalar(.9+.14*Math.sin(tick*.04));if(U.dun)U.dun.position.x=Math.sin(tick*.004)*46}
+ function belebe(){const U=wgrp&&wgrp.userData;if(!U||!U.par)return;if(U.leb)U.leb.uniforms.uT.value=tick;const P=U.par.uniforms;P.uT.value=tick;P.uP.value=KS*gl.height*KM/H;U.bas.color.setScalar(.9+.14*Math.sin(tick*.04));if(U.dun)U.dun.position.x=Math.sin(tick*.004)*46}
 
  // ---------------------------------------------------------- RENDERER
  // Entsteht in zwei Schritten. Wird dazwischen abgebrochen (Kampf startet), gibt es R ohne scene3: dann wirft kill() ihn weg und es geht von vorn los
@@ -276,6 +302,7 @@ const A3D=(()=>{
   matSil=new T.ShaderMaterial(Object.assign({fragmentShader:'uniform sampler2D map;uniform vec2 px;varying vec2 vU;varying vec4 vC;void main(){if(vC.a<.5)discard;if(texture2D(map,vU).a<.5)discard;'+
    'float m=min(min(texture2D(map,vU+vec2(px.x,0.)).a,texture2D(map,vU-vec2(px.x,0.)).a),min(texture2D(map,vU+vec2(0.,px.y)).a,texture2D(map,vU-vec2(0.,px.y)).a));float o=m<.5?.95:.28;gl_FragColor=vec4(vC.rgb*o,o);}',depthFunc:T.GreaterDepth},mo));
   const bb=bbM=new T.Mesh(bbGeo,matBB),sil=silM=new T.Mesh(bbGeo,matSil);bb.frustumCulled=sil.frustumCulled=false;bb.renderOrder=3;sil.renderOrder=4;scene3.add(bb);scene3.add(sil);
+  if(typeof VEK!=='undefined')scene3.add(VEK.netz(T,{transparent:true,premultipliedAlpha:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));   // einfache Zeichnungen ohne Textur (vektor3d.js)
   // Zielkegel am Boden
   const NA=24,FR=[.06,.5,.9,1],AL=[.2,.4,.48,1],cg=new T.BufferGeometry(),cc=[],ci=[];coneP=new Float32Array(FR.length*(NA+1)*3);
   for(let j=0;j<FR.length;j++)for(let i=0;i<=NA;i++)cc.push(1,1,1,AL[j]);
@@ -284,7 +311,7 @@ const A3D=(()=>{
   cone=new T.Mesh(cg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.55,depthWrite:false,depthTest:false,side:T.DoubleSide,forceSinglePass:true}));
   cone.frustumCulled=false;cone.renderOrder=6;   // weiss und durchsichtig UEBER allem, auch ueber den Gegnern: man sieht, wen es trifft
  cone.userData={NA,FR};scene3.add(cone)}   // Form und Punkte kommen aus STEUER (arena_steuer.js)
- function kill(){release();if(sh){sh.weg.forEach(o=>o.dispose());sh=null}if(!R)return;if(!scene3){R.dispose();gl.remove();R=gl=null;verl=false;return}zaun=null;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();if(tusch)tusch.dispose();if(stufB)stufB.dispose();tusch=stufB=null;R.dispose();gl.remove();R=gl=scene3=null;lkey='';verl=false}
+ function kill(){release();if(sh){sh.weg.forEach(o=>o.dispose());sh=null}if(!R)return;if(!scene3){R.dispose();gl.remove();R=gl=null;verl=false;return}zaun=null;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();if(tusch)tusch.dispose();if(stufB)stufB.dispose();if(typeof VEK!=='undefined')VEK.weg();tusch=stufB=null;R.dispose();gl.remove();R=gl=scene3=null;lkey='';verl=false}
  // Aufraeumen beim Verlassen der Arena: Welt und Texturen freigeben, Canvas verstecken (der Renderer bleibt fuer das naechste Match)
  function release(){A.halte();A.on=not2=false;ld=vb=null;if(typeof KLOOK!=='undefined'&&KLOOK.randAus)KLOOK.randAus();if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
   for(const e of TF.values()){e.t.dispose();e.c.width=e.c.height=0}TF.clear();tf=null;wsig=psig='';camInit=false;cT=-1;HDG.clear();E=null;lastT=0;if(R)R.renderLists.dispose()}
@@ -296,22 +323,30 @@ const A3D=(()=>{
  // hat es kaum geholfen, bremst nicht die Grafik (Bildschirm, Stromsparen), dann zurueck zur schaerferen Stufe und nicht mehr senken, bis es einmal glatt lief (aR).
  // Acht glatte Fenster in Folge (unter 17,2 ms): wieder eine Stufe schaerfer. Dazwischen (17,2 bis 18,2) bleibt alles, wie es ist. Wird es danach gleich wieder schlecht, zurueck und bis Rundenende nicht mehr hoch.
  // Reicht die groebste Stufe nicht, obwohl Senken geholfen hat, startet die naechste Runde auf NIEDRIG (k3da). Laeuft NIEDRIG eine Runde lang spielend leicht, probiert die naechste wieder HOCH (k3db zaehlt Fehlversuche, ab 2 nicht mehr)
- const PRF=[1,.82,.66,.52],SCHL=18.2,GUT=17.2;let aS=0,aN=0,aT=0,aL=0,aG=0,aV=null,aB=0,aC=0,aZ=0,aR=0,aU=0,aY=0,aD=0;   // aD: Stufe, die in DIESEM Spielstart gemessen wurde (deckel ist eine Spielregel und darf nicht an der gemerkten Stufe haengen)
- {const s=+store.get('k3ds');if(s>0&&s<4&&K3D.auto())aS=s|0}   // k3ds: zuletzt gefundene Stufe, damit ein schwaches Handy nicht jedes Mal mit Ruckeln anfaengt
+ // Stufen (Tempo 22.12., am Mac gemessen, Last der Grafikkarte gegen voll): 1 = 92 % Schaerfe ohne Wolken und Wasserschimmer, spart rund 20 bis 27 % und faellt kaum auf. 2 = 82 % (rund 30 bis 40 %). 3 = 68 % ohne Farbstimmung (um 50 %). 4 = 54 %, Notstufe (bis 60 %)
+ const PRF=[1,.92,.82,.68,.54],SCHL=18.2,GUT=17.2;let aS=0,aN=0,aT=0,aL=0,aG=0,aV=null,aB=0,aC=0,aZ=0,aR=0,aU=0,aY=0,aD=0;   // aD: Stufe, die in DIESEM Spielstart gemessen wurde (deckel ist eine Spielregel und darf nicht an der gemerkten Stufe haengen)
+ {const s=+store.get('k3ds');if(s>0&&s<PRF.length&&K3D.auto())aS=s|0}   // k3ds: zuletzt gefundene Stufe, damit ein schwaches Handy nicht jedes Mal mit Ruckeln anfaengt
  const stelle=n=>{aS=aD=n;store.set('k3ds',String(n))};
  function wache(V,q,dt){if(V!==aV){aV=V;aN=aT=aL=aG=aC=aZ=aU=0}if(!K3D.auto()||V.phase!=='fight'||document.hidden){aN=aT=0;return}if(dt>=400)return;aN++;aT+=Math.min(dt,50);if(aN<60&&(aT<1300||aN<12))return;const m=aT/aN;aN=aT=0;
   if(aC){if(--aC>0)return;if(aZ<0){if(m>aB*.9){stelle(aS+aZ);aR=1}else aY=1}else if(m>SCHL){stelle(aS+1);aU=1}aZ=aL=aG=0;return}   // Pruefung nach einem Schritt
-  if(m>SCHL){aG=0;if(++aL<2)return;aL=0;if(aR)return;if(aS<3){aB=m;aZ=m>26&&aS<2?-2:-1;stelle(aS-aZ);aC=2}else if(q&&aY&&store.get('k3da')!=='0'){store.set('k3da','0');store.set('k3db',String((+store.get('k3db')||0)+1))}return}
+  if(m>SCHL){aG=0;if(++aL<2)return;aL=0;if(aR)return;if(aS<PRF.length-1){aB=m;aZ=m>26&&aS<2?-3:-1;stelle(aS-aZ);aC=2}else if(q&&aY&&store.get('k3da')!=='0'){store.set('k3da','0');store.set('k3db',String((+store.get('k3db')||0)+1))}return}
   aL=0;if(m>=GUT){aG=0;return}aG++;aR=0;
   if(aS>0&&!aU&&aG>=8){aG=0;stelle(aS-1);aZ=1;aC=2}
   else if(!q&&!aS&&A.ms<5&&aG>=12&&(+store.get('k3db')||0)<2)store.set('k3da','1')}
  A.stufe=()=>aS;A.deckel=()=>aD>=1||rq===0?10:99;   // SURVIVAL: ab Automatik-Stufe 1 oder auf NIEDRIG hoechstens 10 Monster zugleich (survival_hud.js reicht es an SURV.deckel)
- A.dichte=()=>R?R.getPixelRatio():0;A.q=()=>rq;
+ A.dichte=()=>R?R.getPixelRatio()*KM:0;A.q=()=>rq;
  // GLANZ (glanz*.js) braucht Renderer, Szene und Licht des Kampfs
- A.teile=()=>({T,R,gl,scene:scene3,cam:cam3,sun,hemi,wgrp,BOT,DIST,YS,LV,KS});
+ A.teile=()=>({T,R,gl,scene:scene3,cam:cam3,sun,hemi,wgrp,BOT,DIST,YS,LV,KS,KM});
  // Schaerfe (232): am Handy 1,75 statt 2 bei voller Kantenglaettung, rund 23 % weniger Bildpunkte, kaum sichtbar (2 ohne Glaettung zeigte Treppenkanten)
- function layout(q){const r=cv.getBoundingClientRect(),pr=(q?Math.min(K3D.handy()?1.75:2,window.devicePixelRatio||1):1)*(K3D.auto()?PRF[aS]:1),k=r.left+','+r.top+','+r.width+','+r.height+','+pr+','+CW;if(k===lkey||r.width<2)return;lkey=k;
-  const s=gl.style;s.left=r.left+'px';s.top=r.top+'px';s.width=r.width+'px';s.height=r.height+'px';R.setPixelRatio(pr);R.setSize(r.width,r.height,false);cam3.aspect=CW/H;cam3.updateProjectionMatrix()}
+ // Stufen der Automatik im Kampf (Tempo 22.12.): die Flaeche bleibt gleich gross, das 3D-Bild fuellt unten links nur den Anteil KM davon und wird per CSS passend vergroessert.
+ // Frueher legte jeder Stufenwechsel die ganze Flaeche neu an (setSize) und wartete dafuer auf die Grafikkarte: am Mac 160 bis 1700 ms Stillstand, genau dann, wenn es ohnehin eng war.
+ // art: 0 = volle Flaeche (Laden, Vorstellung, Ende), 1 = Kampf mit Anteil, 2 = Menue und Buehne (kleine Flaeche wie bisher)
+ let KM=1,KW=0,KH=0;
+ function layout(q,art=0){const r=cv.getBoundingClientRect(),st=K3D.auto()?PRF[aS]:1,km=art===1?st:1,pr=(q?Math.min(K3D.handy()?1.75:2,window.devicePixelRatio||1):1)*(art===2?st:1),k0=r.width+','+r.height+','+pr+','+CW,k=k0+','+r.left+','+r.top+','+km+','+innerWidth;if(k===lkey||r.width<2)return;
+  if(!lkey.startsWith(k0+',')){R.setPixelRatio(pr);R.setSize(r.width,r.height,false);cam3.aspect=CW/H;cam3.updateProjectionMatrix()}lkey=k;KM=km;KW=Math.round(gl.width*km);KH=Math.round(gl.height*km);
+  const w=r.width*gl.width/KW,h=r.height*gl.height/KH,s=gl.style;s.left=r.left+'px';s.top=r.top+r.height-h+'px';s.width=w+'px';s.height=h+'px';
+  s.clipPath=km<1&&(r.top>.5||r.right<innerWidth-.5)?'inset('+(h-r.height)+'px '+(w-r.width)+'px 0 0)':''}   // Rand nur abschneiden, wenn er nicht ohnehin ausserhalb des Bildschirms liegt
+ function rendere(){if(KM===1)return R.render(scene3,cam3);const p=R.getPixelRatio(),w=KW/p,h=KH/p;R.setViewport(0,0,w,h);R.setScissor(0,0,w,h);R.setScissorTest(true);try{R.render(scene3,cam3)}finally{const a=gl.width/p,b=gl.height/p;R.setScissorTest(false);R.setViewport(0,0,a,b);R.setScissor(0,0,a,b)}}
 
  // ---------------------------------------------------------- WELT (einmal je Karte/Welt/Grafik-Stufe)
  // Generator: gibt nach jedem Stueck ab, damit der Aufbau ueber mehrere Bilder laufen kann
@@ -471,29 +506,29 @@ const A3D=(()=>{
   const add=(k,e,l,r,t,b,draw,o)=>{const x=e.x,y=e.y;if(!(x===x&&y===y))return;const z=gz(e),S=ts(x,y,z);if(!S.s)return;const fl=o&&o.flat,m=(fl?Math.max(l,r,t*1.9,b*1.9):Math.max(l,r))*S.s;
    if(S.x+m<-OX-8||S.x-m>W+OX+8||S.y-(fl?m:t*S.s)>H+8||S.y+(fl?m:b*S.s)<-8)return;const it={k,e,x,y,z,l,r,t,b,draw,S,tx:[],al:1,flat:false,sil:null,skip:false};if(o)Object.assign(it,o);L.push(it);return it};
   const h3=typeof H3D!=='undefined'&&H3D.on?H3D:null;if(h3)h3.begin(T,scene3,rq);   // echte 3D-Figuren; liefert H3D 0, bleibt die Bildtafel
-  if(V.mi){const m=V.mi,q=MITTE.R+6;add('proj',m,q,q,q*.55+2,q*.55+2,()=>MITTE.boden(m),{flat:true});add('proj',m,26,26,82,4,()=>MITTE.hoch(m))}   // Kraftfeld in der Mitte
-  if(V.wa){const m=V.wa,a=m.ak&&m.da===1?WAECHTER.A[m.ak].r*1.2:0;add('proj',m,76,76,44,44,()=>WAECHTER.boden(m),{flat:true});if(a)add('proj',{x:m.tx,y:m.ty},a,a,a*.55+4,a*.55+4,()=>WAECHTER.warn({...m}),{flat:true});   // Waechter
+  if(V.mi){const m=V.mi,q=MITTE.R+6;add('proj',m,q,q,q*.55+2,q*.55+2,()=>MITTE.boden(m),{flat:true,n:'mitteB'});add('proj',m,26,26,82,4,()=>MITTE.hoch(m),{n:'mitteH'})}   // Kraftfeld in der Mitte
+  if(V.wa){const m=V.wa,a=m.ak&&m.da===1?WAECHTER.A[m.ak].r*1.2:0;add('proj',m,76,76,44,44,()=>WAECHTER.boden(m),{flat:true,n:'waB'});if(a)add('proj',{x:m.tx,y:m.ty},a,a,a*.55+4,a*.55+4,()=>WAECHTER.warn({...m}),{flat:true,n:'waW'});   // Waechter
    add('waechter',m,50,50,118,12,()=>{const f=m.f;if(vw||K3D.dreh){const q=K3D.toViewD(vw,m.ak?m.tx-m.x:m.f*9,m.ak?(m.ty-m.y)*YS:4)[0];if(q)m.f=q<0?-1:1}try{WAECHTER.hoch(m,1)}finally{m.f=f}})}
   for(const p of V.proj){const t=p.t;if(FX3.weg(p))continue;
-   if(t.startsWith('u_')){const b=FX3.box(p,AU.box(p)),F=b.f*.55+4;if(b.f)add('proj',p,b.f+4,b.f+4,F,F,()=>AU.boden(p),{flat:true});if(!b.h)continue;PC[t]=b.h}
-   if(AA.ist(p)){const b=FX3.box(p,AA.box(p)),e=AA.einschlag(p);if(e)add('proj',{x:e.x,y:e.y},p.r+4,p.r+4,p.r*.55+4,p.r*.55+4,e.f,{flat:true});if(b.f)add('proj',p,b.f+4,b.f+4,b.f*.55+4,b.f*.55+4,()=>AA.boden(p),{flat:true});if(!b.h)continue;PC[t]=b.h}
+   if(t.startsWith('u_')){const b=FX3.box(p,AU.box(p)),F=b.f*.55+4;if(b.f)add('proj',p,b.f+4,b.f+4,F,F,()=>AU.boden(p),{flat:true,n:'b '+t});if(!b.h)continue;PC[t]=b.h}
+   if(AA.ist(p)){const b=FX3.box(p,AA.box(p)),e=AA.einschlag(p);if(e)add('proj',{x:e.x,y:e.y},p.r+4,p.r+4,p.r*.55+4,p.r*.55+4,e.f,{flat:true,n:'e '+t});if(b.f)add('proj',p,b.f+4,b.f+4,b.f*.55+4,b.f*.55+4,()=>AA.boden(p),{flat:true,n:'b '+t});if(!b.h)continue;PC[t]=b.h}
    if(AGROUND.includes(t)&&!(t==='slam'&&p.age>=40)){const r=p.r||(t==='sanct'?54:t==='thorns'?52:60),c=t==='trap'?[16,16,10,10]:t==='slam'?[38,38,22,22]:t==='sanct'?[r+6,r+6,Math.max(r*.55+6,66),r*.55+6]:t==='thorns'?[r+8,r+8,r*.55+18,r*.55+8]:[r+4,r+4,r*.55+4,r*.55+4];
-    add('proj',p,c[0],c[1],c[2],c[3],()=>drawWProj(p),{flat:true})}
-   else{const c=t==='slam'?[82,82,100,22]:t==='zbolt'&&p.r>0?[44,44,50,14]:PC[t]||[24,24,44,8];add('proj',p,c[0],c[1],c[2],c[3],()=>{const vx=p.vx,vy=p.vy,fv=(vw!==0||!!K3D.dreh)&&typeof vy==='number'&&typeof vx==='number',o=p.o;if(fv){const q=K3D.toViewD(vw,vx,vy*YS);p.vx=q[0];p.vy=q[1]*.8}if(t==='hook')p.o=-1;try{drawWProj(p)}finally{if(fv){p.vx=vx;p.vy=vy}if(t==='hook')p.o=o}})}}
+    add('proj',p,c[0],c[1],c[2],c[3],()=>drawWProj(p),{flat:true,n:'f '+t})}
+   else{const c=t==='slam'?[82,82,100,22]:t==='zbolt'&&p.r>0?[44,44,50,14]:PC[t]||[24,24,44,8];add('proj',p,c[0],c[1],c[2],c[3],()=>{const vx=p.vx,vy=p.vy,fv=(vw!==0||!!K3D.dreh)&&typeof vy==='number'&&typeof vx==='number',o=p.o;if(fv){const q=K3D.toViewD(vw,vx,vy*YS);p.vx=q[0];p.vy=q[1]*.8}if(t==='hook')p.o=-1;try{drawWProj(p)}finally{if(fv){p.vx=vx;p.vy=vy}if(t==='hook')p.o=o}},{n:'h '+t})}}
   const zm=STEUER.marke();
   for(const p of V.P)if(p&&!p.gone&&!arWeg(p)){const C=lookC(p.ci,p.evo),sc=(C.scale||1)*AH.BILD,hw=34+24*sc+(C.wings?14:0),fr=!!me&&(p===me||p.team===me.team),al=p.invis>0?(fr?.5:.15):BUSCH.halb(p)?.5:1;
    const it=add('hero',p,hw,hw,26+62*sc,18,faced('h'+p.slot,p,drawWPlayer),{al,fr,sil:al<.3||!fr&&typeof KAMN!=='undefined'&&KAMN.an()?null:hexRGB(V.srv&&typeof SCHIM!=='undefined'?SCHIM.MIT:arCol(p)),hh:50*(C.scale||1)*AH.BILD})
    if(h3&&it){const t=h3.hero(p,p.x,it.z-LEBEN.tief(p),p.y*YS,head('h'+p.slot,p).a,al,arCol(p),AH.BILD);if(t){it.fig=true;it.hh=t*CP+2}}
-   if(it&&al===1&&MITTE.an(p)){add('proj',p,20,20,12,12,()=>MITTE.ring(p),{flat:true});add('proj',p,22,22,48,4,()=>MITTE.pfeile(p))}
-   if(it&&al===1&&WAECHTER.an(p)){add('proj',p,22,22,14,14,()=>WAECHTER.ring(p),{flat:true});add('proj',p,26,26,36,6,()=>WAECHTER.schild(p))}
-   if(it&&p===zm)add('proj',p,24,24,15,15,()=>STEUER.markeBild(p),{flat:true});
-   if(it&&al===1&&AA.zeichen(p)){add('proj',p,21,21,13,13,()=>AA.amBoden(p),{flat:true});add('proj',p,16,16,24,8,()=>AA.amHeld(p))}
-   if(it&&al===1&&KFZ.an(p)){add('proj',p,24,24,15,15,()=>KFZ.boden(p),{flat:true});add('proj',p,44,44,74,12,()=>KFZ.hoch(p))}
-   if(it&&al===1&&PASSIV.an(p)){add('proj',p,26,26,15,15,()=>PASSIV.boden(p),{flat:true});add('proj',p,60,60,74,12,()=>PASSIV.hoch(p))}}
+   if(it&&al===1&&MITTE.an(p)){add('proj',p,20,20,12,12,()=>MITTE.ring(p),{flat:true,n:'mitteR'});add('proj',p,22,22,48,4,()=>MITTE.pfeile(p),{n:'mitteP'})}
+   if(it&&al===1&&WAECHTER.an(p)){add('proj',p,22,22,14,14,()=>WAECHTER.ring(p),{flat:true,n:'waR'});add('proj',p,26,26,36,6,()=>WAECHTER.schild(p),{n:'waS'})}
+   if(it&&p===zm)add('proj',p,24,24,15,15,()=>STEUER.markeBild(p),{flat:true,n:'marke'});
+   if(it&&al===1&&AA.zeichen(p)){add('proj',p,21,21,13,13,()=>AA.amBoden(p),{flat:true,n:'aaB'});add('proj',p,16,16,24,8,()=>AA.amHeld(p),{n:'aaH'})}
+   if(it&&al===1&&KFZ.an(p)){add('proj',p,24,24,15,15,()=>KFZ.boden(p),{flat:true,n:'kfzB'});add('proj',p,44,44,74,12,()=>KFZ.hoch(p),{n:'kfzH'})}
+   if(it&&al===1&&PASSIV.an(p)){add('proj',p,26,26,15,15,()=>PASSIV.boden(p),{flat:true,n:'pasB'+p.ci});add('proj',p,60,60,74,12,()=>PASSIV.hoch(p),{n:'pasH'+p.ci})}}
   let ai=0;const kn=h3&&h3.knechte?h3.knechte(V.al):null;for(let i=0;i<V.al.length;i++){const a=V.al[i],kt=kn&&kn[i],key=kt?'k'+kt.n:'a'+(a.id!=null?a.id:a.kind+(a.o??'')+'_'+ai++);if(kt&&kt.neu)HDG.delete(key);const it=a.kind==='comp'?add('al',a,28,28,46,8,faced(key,a,drawComp)):add('al',a,a.kind==='giant'?44:32,a.kind==='giant'?44:32,a.kind==='giant'?92:66,10,faced(key,a,drawAlly));if(kt&&it&&h3.ally(a,kt.n,a.x,it.z,a.y*YS,head(key,a).a,null,AH.BILD/.82))it.fig=true}   // Malachars Knechte als echte 3D-Figuren
   for(const t of V.tw)add('tw',t,28,28,84,10,()=>{drawTowerHL(t);drawTower(t);drawTowerBlink(t)});
-  for(const k of V.pk)add('pk',k,26,26,42,8,()=>drawPickup(k));
-  if(KRI.an()){const q=KRI.mitte();add('proj',q,30,30,17,17,()=>KRI.boden(q),{flat:true});for(const k of V.kl||[])add('pk',{x:k.x,y:k.y},k.a<26?64:14,k.a<26?64:14,k.a<26?90:34,k.a<26?40:6,()=>KRI.liegt(k))}
+  for(const k of V.pk)add('pk',k,26,26,42,8,()=>drawPickup(k),{n:'pk '+k.k});
+  if(KRI.an()){const q=KRI.mitte();add('proj',q,30,30,17,17,()=>KRI.boden(q),{flat:true,n:'kriB'});for(const k of V.kl||[])add('pk',{x:k.x,y:k.y},k.a<26?64:14,k.a<26?64:14,k.a<26?90:34,k.a<26?40:6,()=>KRI.liegt(k),{n:'kriL'})}
   for(const q of V.prin){const it=add('prin',q,30,30,78,10,()=>drawPrincess(q),{sil:hexRGB('#ffb0d8')});if(!h3||!it)continue;const c=q.st==='carried'&&V.P[q.car],t=h3.princess(q,q.x,it.z,q.y*YS,c?head('h'+c.slot,c).a+1.57:q.t?Math.PI:0);if(!t)continue;it.fig=true;
    if(c&&tick%40<26)it.tx.push(['HILFE!',0,-t*CP-12,8,'#ffb0d0','center']);if(q.st==='drop')it.tx.push([String(Math.ceil((q.dt||0)/60)),0,-t*CP-12,8,'#ffd0f0','center'])}
   if(h3)h3.end();
@@ -579,19 +614,23 @@ const A3D=(()=>{
 
  // ---------------------------------------------------------- EIN 3D-BILD
  // probe = Probelauf waehrend des Ladens: alles wird gerechnet und hochgeladen, aber nichts gezeigt
+ // Was der Vektor-Stift kann, geht als Dreiecke in die Szene (hinten zuerst, Boden vor Stehendem). Zurueck kommt der Rest fuer die Bildtafeln
+ const VO={ys:YS};
+ function vektoren(L){if(typeof VEK==='undefined')return L;VO.rx=RX;VO.rz=RZ;VO.tx=TX;VO.tz=TZ;VO.sp=SP;VO.cp=CP;VO.li=LIFT;const dep=i=>i.x*TX+i.y*YS*TZ,R2=[];VEK.neu();
+  for(const i of L.slice().sort((a,b)=>a.flat!==b.flat?(a.flat?-1:1):dep(a)-dep(b)))if(i.sil||!VEK.male(i,VO))R2.push(i);VEK.fertig();return R2}
  function frame3(V,probe){const t0=performance.now(),dt=lastT?Math.min(100,t0-lastT):16.7;lastT=t0;
   const q=rq;if(!probe)wache(V,q,dt);
-  layout(q);const ms=mySlot(),me=V.P[ms];setView(K3D.view(V,ms));{const n=tick-cT;camUpd(me,cT<0?DT:n>0?Math.min(6,n)*DT:dt);cT=tick}   // Kamera im Takt der Spielschritte (nicht der Uhr): sonst zittert der Held vor dem Hintergrund, wenn die Bilddauer schwankt. Pause: Uhr
+  layout(q,V.phase==='fight'?1:0);const ms=mySlot(),me=V.P[ms];setView(K3D.view(V,ms));{const n=tick-cT;camUpd(me,cT<0?DT:n>0?Math.min(6,n)*DT:dt);cT=tick}   // Kamera im Takt der Spielschritte (nicht der Uhr): sonst zittert der Held vor dem Hintergrund, wenn die Bilddauer schwankt. Pause: Uhr
   dyn(V,q,me);belebe();if(typeof GLZ!=='undefined')GLZ.bild(V,q,me);
-  const t1=performance.now(),L=collect(V,me),t1b=performance.now(),L2=L.filter(i=>!i.fig);let hp=0;if(L2.length){pack(L2);atlas(L2);hp=tafeln(L2)}fill(L2);const t2=performance.now();
+  const t1=performance.now(),L=collect(V,me),t1b=performance.now();let L2=L.filter(i=>!i.fig);let hp=0;L2=vektoren(L2);if(L2.length){pack(L2);atlas(L2);hp=tafeln(L2)}fill(L2);const t2=performance.now();
   if(hp){matBB.uniforms.map.value=matSil.uniforms.map.value=tf.t;matBB.uniforms.px.value.set(1.3/CW,1.3*aKY);tf.t.needsUpdate=true}   // ohne Tafeln: nichts hochladen (die Tafeln werden dann gar nicht gezeichnet)
-  if(q>0&&sun.castShadow)schatten();R.render(scene3,cam3);const t3=performance.now();
+  if(q>0&&sun.castShadow)schatten();rendere();const t3=performance.now();
   // Atlas ist kopiert: nur seinen Streifen im Spiel-Canvas leeren (der Rest ist seit hdFrame leer), dann Effekte, Anzeige und HUD obenauf
   if(hp){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,hp);ctx.restore()}
   overlay(V,me,L);
   if(probe){for(const h of TFS)if(h<=256&&h<cv.height)R.initTexture(tafel(cv.width,h).t);return}   // die kleinen Tafel-Texturen schon hinter dem Ladebild anlegen
   if(!A.on){A.on=true;not2=false;gl.style.display='block';cv.style.zIndex='1'}
-  KLOOK.rand(clamp(V.world|0,0,3));arenaHUD();const t4=performance.now(),PR=A.prof;PR[0]+=(t1-t0-PR[0])*.05;PR[1]+=(t2-t1-PR[1])*.05;PR[2]+=(t3-t2-PR[2])*.05;PR[3]+=(t4-t3-PR[3])*.05;PR[4]+=(t1b-t1-PR[4])*.05;A.ms+=(t4-t0-A.ms)*.05;A.dt+=(dt-A.dt)*.05}
+  KLOOK.rand(clamp(V.world|0,0,3));arenaHUD();const t4=performance.now(),PR=A.prof;PR[0]+=(t1-t0-PR[0])*.05;PR[1]+=(t2-t1-PR[1])*.05;PR[2]+=(t3-t2-PR[2])*.05;PR[3]+=(t4-t3-PR[3])*.05;PR[4]+=(t1b-t1-PR[4])*.05;A.roh=t3-t2;A.ms+=(t4-t0-A.ms)*.05;A.dt+=(dt-A.dt)*.05}
  A.info=()=>R?{ms:+A.ms.toFixed(2),dt:+A.dt.toFixed(2),prof:A.prof.map(v=>+v.toFixed(2)),calls:R.info.render.calls,tris:R.info.render.triangles,geo:R.info.memory.geometries,tex:R.info.memory.textures,q:rq,at:tf?tf.c.height:0}:null;
 
  // ---------------------------------------------------------- AUFBAU IN STUECKEN UND LADEBILD
@@ -626,7 +665,7 @@ const A3D=(()=>{
  // BUEHNE (buehne3d.js): Menue, Heldenwahl und Siegerbild leihen sich Renderer, Szene, Kamera und Licht. null = gerade nicht zu haben, sieg = auch nach dem Ende eines 3D-Kampfs
  A.vorab=()=>{hook();vorab()};
  // Laeuft noch ein Kampfbild, gilt dessen Grafik-Stufe: die Automatik kann waehrend der Runde schon eine andere fuer die naechste gemerkt haben
- A.leihe=sieg=>{const q=A.on?rq:K3D.quality();if(st!==2||verl||ld||!R||!scene3||!cone||vg||rq!==q||(A.on?!sieg:!sh||sh.offen>0))return null;layout(q);return{T,R,gl,q,scene:scene3,cam:cam3,sun,hemi}};
+ A.leihe=sieg=>{const q=A.on?rq:K3D.quality();if(st!==2||verl||ld||!R||!scene3||!cone||vg||rq!==q||(A.on?!sieg:!sh||sh.offen>0))return null;layout(q,A.on?0:2);return{T,R,gl,q,scene:scene3,cam:cam3,sun,hemi}};
  function* bau(V,q,vor){const stueck=function*(g,a,b,n){let i=0;for(const _ of g)yield a+(b-a)*Math.min(1,++i/n)};if(vg){vg=null;sh=null}
   if(R&&(rq!==q||!scene3))kill0();if(!R)yield* stueck(mkR(q),.1,.16,1);yield .16;
   if(!K3D.M||K3D.M.i!==(V.map3d|0))K3D.use(V.map3d|0);
