@@ -52,7 +52,7 @@
  }
 
  // ---------- O3: LOEWENTAENZER. Festlicher Tanzloewe: riesiger Loewenkopf aus Lack und Fell, Fransenbeine, die Faeuste sind zwei Trommeln mit Goldloewen
- function vol3(){B.SP=.5;ZS=4;const ro='#d8202c',ro2='#8e101c',go='#f6b83a',we='#fff4e0',ge='#ffd84a',gr='#1ea06a',bl='#2a6ad0',sc='#1e1622',or='#f27a22',gl=ton('#fff2a0',1.35);
+ function vol3(){B.SP=.62;ZS=4;const ro='#d8202c',ro2='#8e101c',go='#f6b83a',we='#fff4e0',ge='#ffd84a',gr='#1ea06a',bl='#2a6ad0',sc='#1e1622',or='#f27a22',gl=ton('#fff2a0',1.35);
   // Fransenlage: Kranz aus Zotten
   const kranz=(b,y,r,rz,l,n,c,o=0,dy=-1)=>{for(let i=0;i<n;i++){const a=(i+o)/n*TAU;zo(b,[cos(a)*r*.86,y,sin(a)*rz*.86],[cos(a)*.42,dy,sin(a)*.42],l,1.35,c[i%c.length])}};
   an(HIP);dreh([[-3.6,5.4,6.4],[3.4,6.2,7.2]],{c:ro,n:13});kranz(HIP,1,7,8,6.4,10,[go,we]);an(HIP,1);dreh([[2,6.9,7.9],[3.8,6.8,7.8]],{c:go,n:15,auf:1});schlauch(HIP,[[-5,0,0],[-9.6,2,0],[-12,7,0],[-10.6,12,0]],[1.8,2,1.8,1.2],[ro,go,ro],8,.2);for(let i=0;i<7;i++){const a=i/7*TAU;zo(HIP,[-10.6,11,0],[cos(a)*.7,.8,sin(a)*.7],5.4,1.4,i%2?we:go)}
@@ -133,7 +133,7 @@
   an(WPN);rohr([[0,-17,0],[.6,-8,0],[-.4,2,0],[0,12,0]],[1,1.3,1.1,1.3],'#5a3a28',7);for(const y of[-4,4,10]){an(WPN,1);dreh([[y,1.7],[y+1.2,1.7]],{c:go,n:9})}an(WPN,1);dreh([[12,1.6],[13,3.2],[14,3.4]],{c:go,n:12});for(let i=0;i<6;i++){const w=i/6*TAU;rohr([[cos(w)*3.2,13.6,sin(w)*3.2],[cos(w)*4.4,17.6,sin(w)*4.4],[cos(w)*3.2,22,sin(w)*3.2],[0,24.4,0]],.42,go,5)}kreis;an(WPN,1);dreh([[17.4,4.6],[18,4.6]],{c:go,n:14,auf:1});kug(0,25,0,1.2,1.2,1.2,go,{n:8,m:5});an(WPN,2);kug(0,18.2,0,2.9,2.9,2.9,mo,{n:13,m:9});for(const s of S2)for(let i=0;i<2;i++)fed(WPN,[s*1.2,11,0],[s*.7,-.8+i*.4,.4],6,1.4,i?f1:f3,f2)}
 
  // ---------- Y3: KORALLENKOENIGIN. Koerper aus Koralle, Anemonenhaar, Muschelkleid; Stab ist ein Korallenast mit Perle in der Muschel
- function syl3(){B.SP=.48;const ko='#f2604e',ko2='#c83a4a',ko3='#ffa07a',tk='#1fa8a8',tk2='#0e6474',tk3='#7af0dc',pe='#fdf4ea',vi='#a06ae0',ge='#ffd06a',ha='#ffc4a8',li=ton('#8afff0',1.3),pk='#ff8ab8';
+ function syl3(){B.SP=.55;const ko='#f2604e',ko2='#c83a4a',ko3='#ffa07a',tk='#1fa8a8',tk2='#0e6474',tk3='#7af0dc',pe='#fdf4ea',vi='#a06ae0',ge='#ffd06a',ha='#ffc4a8',li=ton('#8afff0',1.3),pk='#ff8ab8';
   const muschel=(b,p,d,q,r,c,c2)=>{for(let i=-2;i<=2;i++){const a=i*.42,Y=W.nrm(d),X=W.nrm(q),v=[0,1,2].map(e=>Y[e]*cos(a)+X[e]*sin(a));an(b,.4);blatt(p,v,r*(1-Math.abs(i)*.07),r*.3,i%2?c2:c,ton(i%2?c2:c,1.25),{quer:W.nrm([0,1,2].map(e=>X[e]*cos(a)-Y[e]*sin(a)))})}};
   // Korallenast mit Knubbeln
   const ast=(b,L,r,c,k=1)=>{an(b,.1);rohr(L,L.map((_,i)=>r*(1-i/L.length*.55)),c,6);if(k){const e=L[L.length-1];kug(e[0],e[1],e[2],r*.75,r*.75,r*.75,ko3,{n:5,m:3})}};
@@ -205,11 +205,11 @@
   paar(c4,b=>{sichel(b,c2,c3,.7);an(b,.7);WB.klinge([[3.4,1.2,2.6,.6],[7,3.4,5.4,.65],[10.6,4.6,6.8,.6],[13.4,5.4,7,.4],[15.6,6.6,6.9,.06]],c1,c3,{m:.5});schale(b,0,3.4,0,2.4,2,1.8,c1);an(b,2);kug(0,3.6,1.5,.9,.9,.5,gi,{n:8,m:4});kug(0,3.6,-1.5,.9,.9,.5,gi,{n:8,m:4});an(b,1);for(const y of[-4,-1.4])dreh([[y,1.35],[y+.8,1.35]],{c:au,n:8,auf:1});an(b,.6);zacke([0,-5,0],[0,-7,0],[1.4,-9.4,0],1.2,c3,5)})}
 
  // ---------- F3: PFAUENTAENZERIN. Grosses Rad aus Augenfedern, Federkrone, Seide und Gold; die Sicheln sind Faecher aus Klingenfedern
- function zep3(){B.SP=.52;const t1='#0f8f9a',t2='#0a5468',bl='#2a4ee0',bl2='#182c9a',gr='#2ec27a',gr2='#8ff07a',go='#f4c04a',vi='#7a3ad0',ha='#e8b890',we='#fff6e0',gl=ton('#7afff0',1.3);
+ function zep3(){B.SP=.62;const t1='#0f8f9a',t2='#0a5468',bl='#2a4ee0',bl2='#182c9a',gr='#2ec27a',gr2='#8ff07a',go='#f4c04a',vi='#7a3ad0',ha='#e8b890',we='#fff6e0',gl=ton('#7afff0',1.3);
   an(HIP);dreh([[-2.8,3.6,4.4],[-.6,4.1,5],[1.6,3.5,4.2],[4,2.6,3.1]],{c:bl2,n:13});
   // Rad: Federn mit Auge, zwei Kraenze
   const rad=(n,sp,l,w,x0,o)=>{for(let i=0;i<n;i++){const a=(i-(n-1)/2)*sp,c=cos(a),d=sin(a),D=W.nrm([-.2,c,d]),q=[0,-d,c],P=t=>[x0+D[0]*l*t,2+D[1]*l*t,D[2]*l*t];an(HIP,.2);blatt(P(.12),D,l*.88,w,(i+o)%2?gr:t1,(i+o)%2?gr2:gr,{quer:q});an(HIP,1);rohr([P(.05),P(.72)],[.5,.3],go,4);const e=P(.76);orte(e,[W.crs(D,q),D,q],()=>{an(HIP,.5);kug(0,0,0,.75,w*.98,w*.82,go,{n:10,m:3});kug(0,-.15,0,.95,w*.74,w*.62,gr,{n:9,m:3});an(HIP,.6);kug(0,-.3,0,1.12,w*.5,w*.44,bl,{n:8,m:3});})}};
-  rad(11,.3,31,4.3,-6.4,0);rad(4,.44,20,3.6,-5,1);
+  rad(11,.3,31,4.3,-6.4,0);if(B.fein())rad(4,.44,20,3.6,-5,1);
   rock(ZUS+1,[[1.8,3.9,4.7,0],[-3,5.8,6.8,.4],[-9,7.6,8.8,1]],bl,{a0:.75,a1:TAU-.75,n:18,innen:vi,fal:.4,zack:(u,i)=>i%2?-1.8:.6});for(let i=0;i<6;i++){const a=(i-2.5)*.44;an(HIP,.3);blatt([cos(a)*4.2,2.2,sin(a)*5],[cos(a)*.4,-1,sin(a)*.4],7.4-Math.abs(i-2.5)*.8,1.7,i%2?t1:gr,gr2,{quer:[-sin(a),0,cos(a)]})}an(HIP,1);dreh([[1.4,4.4,5.2],[3,4.2,5]],{c:go,n:15,auf:1});an(HIP,2);kug(4.8,2.2,0,.8,1.4,1.4,gl,{n:10,m:6});
   an(CH,.2);dreh([[-1,2.6,3.2],[3,3.2,3.9],[6.6,4.4,5.3],[9,3.7,4.8],[10.8,2.4,2.8]],{c:bl,n:15,sh:[.84,1.1]});for(let r=0;r<3;r++)for(let i=0;i<4+(r>0?1:0);i++){const n=4+(r>0?1:0),a=(i-(n-1)/2)*.38;an(CH,.4);orte([cos(a)*(3.7+r*.5),3+r*2.1,sin(a)*(4.4+r*.5)],rot(-a,0,0),()=>{an(CH,.4);kug(0,0,0,.5,1.4,1.05,(i+r)%2?t1:gr,{n:6,m:3})})}an(CH,1);dreh([[8.8,4.6,5.6],[10.2,4.2,5],[11.4,2.8,3.2]],{c:go,n:16,auf:1});an(CH,2);kug(4.8,9.4,0,.7,1.1,1.1,gl,{n:9,m:5});an(CH,1);for(const s of S2)for(let i=0;i<2;i++)kug(4.2-i*.8,8.8,s*(1.9+i*1.5),.6,.7,.7,go,{n:7,m:4});
   {const E={x:.3,y:6,z:0,rx:5.5,ry:6.2,rz:5.2};antlitz(E,{haut:ha,iris:'#1a9ad0',braue:bl2,mund:'#c02a5a'});an(HD,.2);WB.kappe(E,[[-1,1.4,2],[3,1.4,1.7],[6,1.5,1.4],[9,1.5,1.1],[11,1.3,.7],[12.4,.9,0],[13.4,.2,0]],bl,{n:18,w:.3});an(HD,1);WB.band(E,[-5,-2.5,0,2.5,5].map((z,i)=>[z,[9.8,9.9,10.6,9.9,9.8][i]]),[-5,-2.5,0,2.5,5].map((z,i)=>[z,[8.8,8.9,8.8,8.9,8.8][i]]),.5,go);an(HD,2);kug(...WB.auf3(E,0,9.6,.8),.5,.9,.7,gl,{n:8,m:5});for(let i=0;i<5;i++){const a=(i-2)*.36,l=8-Math.abs(i-2)*.9;an(HD);rohr([[.6,12,sin(a)*2],[-.6,12+cos(a)*l*.6,sin(a)*l*.8],[-1,12+cos(a)*l,sin(a)*l*1.1]],[.4,.35,.3],go,4);an(HD,.5);kug(-1,12.6+cos(a)*l,sin(a)*l*1.16,.7,1.5,1.2,i%2?gr:bl,{n:7,m:4});an(HD,2);kug(-1,12.6+cos(a)*l,sin(a)*l*1.16,.95,.6,.5,gl,{n:4,m:3})}for(const s of S2){an(HD,1);kug(.6,3.6,s*5.7,.6,1.6,.7,go,{n:8,m:5});an(HD,.2);rohr([[3.2,9.8,s*3.8],[3,6,s*5.6],[1.4,.6,s*5.6]],[1.1,1,.06],bl,6);WB.fleck(E,[[s*4.6,7.4],[s*5.4,9],[s*4.2,5.6]],.18,t1)}}

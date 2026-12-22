@@ -11,7 +11,19 @@ const NEULOOK=(()=>{
  const TAU=6.28318,S2=[-1,1],AUG=ZUS+7,SBK=ZUS+3,cos=Math.cos,sin=Math.sin,an=(k,g=0)=>{W.K=k;W.GL=g},ton=(c,f)=>{if(!Q.T){const a=[0,0,0];SPAET.push([a,c,f]);return a}return W.farb(Q.col(c),f)},fein=()=>W.fein>=1;
  const ARM=[[UAR,FAR,HAR,1],[UAL,FAL,HAL,-1]],BEIN=[[THR,SHR,FTR,1],[THL,SHL,FTL,-1]],GOLD='#e6b142';
  // SP: Sparfaktor fuer die Rundungen, damit auch reich geschmueckte Figuren unter der Grenze bleiben (7410 Dreiecke HOCH, 4548 NIEDRIG)
- let SP=1;const eck=(n,u)=>Math.max(u,Math.round(n*SP)),dreh=(P,o={})=>W.dreh(P,o.n<6?o:{...o,n:eck(o.n||12,6)}),kug=(x,y,z,a,b,c,f,o={})=>W.kug(x,y,z,a,b,c,f,{...o,n:o.n<6?o.n:eck(o.n||10,5),m:o.m<4?o.m:eck(o.m||6,4)}),rohr=(L,R,c,n=7)=>W.rohr(L,R,c,n<6?n:eck(n,5));
+ // LF, KL: nur auf NIEDRIG. LF = zusaetzlicher Sparfaktor, KL = Kugeln unter dieser Groesse fallen weg (Tabelle KNAPP weiter unten)
+ let SP=1,LF=1,KL=0;const eck=(n,u)=>Math.max(u,Math.round(n*SP*LF));
+ // Dieselben Formen wie W.dreh, W.kug und W.rohr, aber ohne Dreiecke ohne Flaeche: Pole und Spitzen laufen in einem Punkt zusammen
+ const PU=.13,ring=(p,q,A,B,ka,kb,m)=>{for(let i=0;i<A.length-1;i++){if(!p)W.dr(A[i],A[i+1],B[i+1],ka,ka,kb,m);if(!q)W.dr(A[i],B[i+1],B[i],ka,kb,kb,m)}},mitte=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
+ const dreh0=(P,o)=>{W.neuesTeil();let gr=0;for(const q of P)gr=Math.max(gr,Math.abs(q[1]),Math.abs(q[2]??q[1]));const n=Math.max(o.n>=6&&W.fein<1&&gr>4?(gr>7?8:6):4,Math.round((o.n||12)*(o.n<6?1:W.fein))),c=Q.col(o.c),e=o.e||1,off=o.a0!==undefined,a0=off?o.a0:0,a1=off?o.a1:6.28318,sg=v=>Math.sign(v)*Math.pow(Math.abs(v),e),sh=o.sh||[.84,1.1],y0=P[0][0],y1=P[P.length-1][0];
+  const R=P.map(([y,rx,rz,x=0,z=0,f])=>{const k=W.farb(f?Q.col(f):c,sh[0]+(sh[1]-sh[0])*(y1===y0?1:(y-y0)/(y1-y0))),r2=rz??rx,pt=Math.abs(rx)<PU&&Math.abs(r2)<PU,L=[];for(let i=0;i<=n;i++){const t=a0+(a1-a0)*i/n;L.push(W.tx(pt?[x,y,z]:[x+sg(cos(t))*rx,y,z+sg(sin(t))*r2]))}return{L,k,pt,m:W.tx([x,y,z])}});
+  for(let j=0;j<R.length-1;j++){const A=R[j],Z=R[j+1];if(!(A.pt&&Z.pt))ring(A.pt,Z.pt,A.L,Z.L,A.k,Z.k,mitte(A.m,Z.m))}
+  if(!off&&!o.auf){const I=mitte(R[0].m,R[R.length-1].m);for(const r of[R[0],R[R.length-1]]){if(r.pt)continue;W.neuesTeil();for(let i=0;i<n;i++)W.dr(r.m,r.L[i],r.L[i+1],r.k,r.k,r.k,I)}}};
+ const dreh=(P,o={})=>dreh0(P,o.n<6?o:{...o,n:eck(o.n||12,6)});
+ const kug=(x,y,z,a,b,c,f,o={})=>{const lo=W.fein<1,g=Math.max(a,b,c);if(lo&&g<KL)return;const n=o.n<6?o.n:eck(o.n||10,5),m0=o.m<4?o.m:eck(o.m||6,4),m=lo?Math.max(g<1.7?3:4,Math.round(m0*.67)):m0,e=o.e||1,P=[];for(let i=0;i<=m;i++){const t=-1.5708+i/m*3.14159,s=sin(t),k=i===0||i===m?0:Math.pow(Math.max(0,cos(t)),e);P.push([y+Math.sign(s)*Math.pow(Math.abs(s),e)*b,a*k,c*k,x,z])}dreh0(P,{c:f,e,...o,n})};
+ const rohr=(L,R,c,n0=7)=>{W.neuesTeil();let n=n0<6?n0:eck(n0,5);n=Math.max(W.fein<1&&(n0<4||LF<.75)?3:4,Math.round(n*W.fein*(LF<.75?.8:1)));const k=Q.col(c),S=L.map((p,i)=>{const v=L[Math.min(L.length-1,i+1)],w=L[Math.max(0,i-1)],d=nrm([v[0]-w[0],v[1]-w[1],v[2]-w[2]]),h=Math.abs(d[1])<.9?[0,1,0]:[1,0,0],u=quer(h,d),t2=crs(d,u),r=Array.isArray(R)?R[i]:R,pt=(i===0||i===L.length-1)&&r<PU,q=[];for(let j=0;j<=n;j++){const t=j/n*TAU,x=cos(t)*r,y=sin(t)*r;q.push(W.tx(pt?p:[p[0]+u[0]*x+t2[0]*y,p[1]+u[1]*x+t2[1]*y,p[2]+u[2]*x+t2[2]*y]))}return{q,pt,m:W.tx(p)}});
+  for(let i=0;i<S.length-1;i++)ring(S[i].pt,S[i+1].pt,S[i].q,S[i+1].q,k,k,mitte(S[i].m,S[i+1].m));
+  for(const[s,t]of[[S[0],S[1]],[S[S.length-1],S[S.length-2]]])if(!s.pt)for(let j=0;j<n;j++)W.dr(s.m,s.q[j],s.q[j+1],k,k,k,t.m)};
  // ---------------------------------------------------------- KLEINE HELFER
  // Saum an der vorderen Kante einer Haube: dieselben Reihen wie WB.kappe
  const kante=(E,R,r,c)=>{for(const s of S2)rohr(R.map(([y,d,a])=>{const u=(y-E.y)/E.ry,f=Math.sqrt(Math.max(0,1-u*u));return[E.x+cos(a)*(E.rx*f+d),y,s*sin(a)*(E.rz*f+d)]}),r,c,5)};
@@ -142,7 +154,7 @@ const NEULOOK=(()=>{
  RIG7[8]={mass:{hh:17.4},
   bew(Z,art){if(ruhig(art)){Z[O7.s+2]=Math.max(6,Z[O7.s+2]+3);setzZ(Z,'y',[0,0,0])}return Z},
   zusatz(x){const t=x.tk*.012,m=add(x.cb,ap(x.Mc,[0,5,0]));x.setz(FR,mm(x.Mc,rot(0,-.08,t)),add(m,ap(x.Mc,[-8,3,0])));x.setz(FR+1,mm(x.Mh,mm(rot(0,.3,.24),rot(t*1.6,0,0))),add(x.hp,ap(x.Mh,[0,-1,0])));x.setz(FR+2,mm(x.Mh,mm(rot(0,-.26,-.4),rot(-t*1.3+1,0,0))),add(x.hp,ap(x.Mh,[0,-10,0])))}};
- function sera8(){SP=fein()?.7:.6;const na='#2a2160',na2='#4a3aa0',vi='#8a6cf0',po='#efe9f4',ha='#efe3ea',tk=ton('#3ff0dc',1.3),hot=ton('#ffe08a',1.3),we=ton('#fbf6ff',1.15),la='#cbb8f4';
+ function sera8(){SP=fein()?.64:.6;const na='#2a2160',na2='#4a3aa0',vi='#8a6cf0',po='#efe9f4',ha='#efe3ea',tk=ton('#3ff0dc',1.3),hot=ton('#ffe08a',1.3),we=ton('#fbf6ff',1.15),la='#cbb8f4';
   // Auge: Y zeigt nach aussen
   const auge=(o,Y,Xt,g)=>orte(o,[Xt,Y,crs(Xt,Y)],()=>{const k=W.K;W.K=k;W.GL=0;W.kug(0,0,0,2.3*g,1.5*g,1.6*g,'#fffaf2',{n:7,m:4});W.GL=2;dreh([[.9*g,1.1*g],[1.62*g,.62*g]],{c:tk,n:7});W.GL=0;dreh([[1.5*g,.4*g,.8*g],[1.78*g,.24*g,.5*g]],{c:'#120a20',n:5});W.GL=1;if(fein())for(const s of S2){rohr([[-2.7*g,.1,0],[-.9*g,.85*g,s*1.5*g],[.9*g,.85*g,s*1.5*g],[2.7*g,.1,0]],[.1,.5*g,.5*g,.1],GOLD,4)}});
   const rad=(b,r,n,vorn,d)=>{an(b,1);const L=[],M=[],k=fein()?(vorn?26:20):14;for(let i=0;i<=k;i++){const a=i/k*TAU,p=vorn?[0,sin(a),cos(a)]:[cos(a),0,sin(a)],q=vorn?[1,0,0]:[0,1,0];L.push(add(mul(p,r),mul(q,.9)));M.push(add(mul(p,r),mul(q,-.9)))}rohr(L,d,GOLD,4);if(vorn)rohr(M,d,'#c98a2a',4);
@@ -404,11 +416,13 @@ const NEULOOK=(()=>{
  // Skin anmelden: o = {name, rar 0 bis 3, bau(C), mass, bew(Z,art,S,w,p), zusatz(x)}
  function skin(c,n,o){if(!NAME[c]){NAME[c]={0:'GRUNDFIGUR'};BILD[c]={};ALT[c]=FIG[c];STD[c]=0;WAHL[c]=0;const U=new URLSearchParams(location.search).get('m'+c);let L={};try{L=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}WUNSCH[c]=[+(U??L[c]??0),U!==null]}
   NAME[c][n]=o.name;BILD[c][n]=o.bau;(SELTEN[c]=SELTEN[c]||{})[n]=o.rar;if(o.kan)KSK[n]=o.kan;if(o.mass||o.bew||o.zusatz)(RIG[c]=RIG[c]||{})[n]=o;const u=WUNSCH[c];if(u&&u[0]===n)setze(c,n,u[1])}
+ // Sparsamer auf NIEDRIG: 'Held/Skin': [Sparfaktor, kleinste Kugel]. Nur fuer reich geschmueckte Skins, die sonst ueber 4548 Dreiecken liegen
+ const KNAPP={'0/3':[.9,.8],'15/6':[.7,.9],'16/2':[.8,.9],'16/4':[.7,.8],'5/3':[.7,.8],'5/4':[.8,1],'8/3':[.8,.8],'9/3':[.8,1],'9/4':[.9,.85],'10/3':[.7,1.15]};
  function setze(w,n,merken=true){n=+n>=0&&NAME[w][+n]?+n:STD[w];WAHL[w]=n;if(w!=='k'&&D[w]){haken(w);for(const q in D[w])if(!(q in DN[w]))delete D[w][q];Object.assign(D[w],DN[w],((RIG[w]||{})[n]||{}).mass)}
   if(w==='k'){for(const[k,f]of[['thronFuss','fuss'],['thronFluegel','fluegel'],['thronRohr','rohr']])BAU[k]=n?(...a)=>{mischen();SP=1;return KAN[n][f](...a)}:ALT.bau[k]}
-  else{FIG[w]=n?C=>{mischen();SP=1;W.K=0;W.GL=0;BILD[w][n](C)}:ALT[w];if(+w===14){BAU.monster=n?()=>{mischen();SP=1;an(0);NELL[n].geist(0)}:ALT.bau.monster;BAU.arm=n?()=>{mischen();SP=1;return hangArm(NELL[n].arm)}:ALT.bau.arm}
+  else{FIG[w]=n?C=>{mischen();SP=1;W.K=0;W.GL=0;const kn=W.fein<1&&KNAPP[w+'/'+n];LF=kn?kn[0]:1;KL=kn?kn[1]:0;try{BILD[w][n](C)}finally{LF=1;KL=0}}:ALT[w];if(+w===14){BAU.monster=n?()=>{mischen();SP=1;an(0);NELL[n].geist(0)}:ALT.bau.monster;BAU.arm=n?()=>{mischen();SP=1;return hangArm(NELL[n].arm)}:ALT.bau.arm}
    if(+w===16){const q=KSK[n];if(q)for(const[k,f]of[['thronFuss','fuss'],['thronFluegel','fluegel'],['thronRohr','rohr']])BAU[k]=(...a)=>{mischen();SP=1;return q[f](...a)};else setze('k',WAHL.k,false)}}
   if(merken)try{const o=JSON.parse(localStorage.getItem(KEY)||'{}')||{};o[w]=n;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
   return NAME[w][n]}
  {let L={};try{L=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}const U=new URLSearchParams(location.search);for(const w in STD){const u=U.get('m'+w);WUNSCH[w]=[+(u??L[w]??STD[w]),u!==null];setze(w,u??L[w]??STD[w],u!==null)}}
- return{setze,skin,NAME,WAHL,STD,RAR,SELTEN,BK:{W,WB,FR,O7,TAU,S2,AUG,cos,sin,an,ton,fein,ARM,BEIN,GOLD,eck,dreh,kug,rohr,kante,zacke,blatt,reif,kreis,stern,feder,platte,netz,aussen,fenster,riss,glied2,setzZ,ruhig,antlitz,beineS,gleve,panda,reiterin,schopf,sattel,kind,zoepfe,laterne,flamme,stell,ruheArm,hangArm,funkel,stich,NELL,SPN,figNell,SBK,get SP(){return SP},set SP(v){SP=v}}}})();
+ return{setze,skin,NAME,WAHL,STD,RAR,SELTEN,BK:{W,WB,FR,O7,TAU,S2,AUG,cos,sin,an,ton,fein,ARM,BEIN,GOLD,eck,dreh,kug,rohr,kante,zacke,blatt,reif,kreis,stern,feder,platte,netz,aussen,fenster,riss,glied2,setzZ,ruhig,antlitz,beineS,gleve,panda,reiterin,schopf,sattel,kind,zoepfe,laterne,flamme,stell,ruheArm,hangArm,funkel,stich,NELL,SPN,figNell,SBK,get SP(){return SP*LF},set SP(v){SP=v}}}})();
