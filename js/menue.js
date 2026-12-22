@@ -175,13 +175,14 @@ const ZULETZT=(()=>{
   if(A.m==='srv'){sel.srv=true;sel.v3=true;sel.rnd=false;sel.world=A.sw;sel.eb[0]=A.eb.slice();return}   // SURVIVAL: Lobby des 3 gegen 3 mit sel.srv, immer 3D
   if(sel.gm==='arena'){if(AMODES[A.a])sel.am=A.a;sel.tm[0]=A.t;sel.duo=!!A.duo;sel.v3=sel.v3&&!!A.v3;sel.eb[0]=A.eb.slice()}
   if(sel.gm==='duel'){sel.evoOn=!!A.ev;sel.es[0]=A.es;if(!on){sel.c[1]=gegner();sel.pv[1]=mkPrev(sel.c[1])}}}
- function los(){if(da().m==='srv'&&!srv3()){sfx('block');return say('Survival gibt es nur in 3D')}if(da().m==='srv'&&da().sw>0){sfx('block');return say('Erst Atlantis ist spielbar')}openLobby(ctrlVon(da().m));fuelle();doStart()}
+ function los(){if(da().m==='srv'&&!srv3()){sfx('block');return say('Survival gibt es nur in 3D')}if(da().m==='srv'&&!srvHat(da().sw)){sfx('block');return say('Diese Welt kommt bald')}openLobby(ctrlVon(da().m));fuelle();doStart()}
  const name=()=>da().m==='srv'?'SURVIVAL':da().m==='bots'?AMODES[da().a].n.length>15?AMODES[da().a].s:AMODES[da().a].n:({solo:'WELLEN',cpu:'DUELL',local:'DUELL'})[da().m];
  const klein=()=>{const A=da();return A.m==='srv'?'STUFE '+DIFF[A.df].n:A.m==='bots'?AMODES[A.a].k==='ffa'?A.duo?'ZU ZWEIT':'GEGEN 19 BOTS':'3 GEGEN 3':A.m==='solo'?'STUFE '+DIFF[A.df].n:A.m==='local'?'ZU ZWEIT':'GEGEN DIE CPU'};
  return{da,fuelle,los,name,klein,merk,setz,drei,gegner,duell,neu:()=>{Z=null},held:ci=>{da().h=ci}}})();
 
 // ---------------------------------------------------------- STARTBILD: links waehlt man den Modus, sofort wechseln Held und Hintergrund dazu. Rechts stehen die Einstellungen dieses Modus und der grosse Knopf
 const vollDa=()=>TOUCH.on||IOS;
+const srvHat=w=>typeof SRVK==='undefined'?!w:SRVK.hat(w);   // SURVIVAL: hat die Welt schon eine eigene Karte (karten_survival.js laedt spaeter)
 let MW0=null;const zufallWelt=()=>MW0??(MW0=Math.random()*4|0),menuWelt=()=>{const A=ZULETZT.da();if(A.m==='srv')return A.sw;const w=A.w;return w<0?zufallWelt():w};
 const menuModus=()=>{const m=ZULETZT.da().m;return ZULETZT.duell(m)?'duell':m};
 // Alles Anklickbare: k Schluessel, Flaeche, los. Neu berechnet, weil die Breite vom Geraet abhaengt
@@ -189,11 +190,11 @@ const MKB=150,MLX=()=>-OX+8+Math.min(10,OX*.2),MRX=()=>W+OX-8-Math.min(10,OX*.2)
 // Einstellungen je Modus: [Schluessel, Aufschrift, Wert, Farbe, oeffnet ein Fenster statt weiterzuschalten]
 function menuEinst(){const A=ZULETZT.da(),d=dreiD(),ffa=AMODES[A.a].k==='ffa',w=A.w<0?'ZUFALL':menuModus()==='bots'&&(d||ffa)?K3D.MAPS[K3D.karte(A.w,ffa)].n:WORLDS[A.w].n,wc=A.w<0?GOLDF:WORLDS[A.w].c,m=menuModus();
  if(m==='solo'){const r=REC[A.df];return[['welt','WELT',w,wc],['stufe','STUFE'+(r?' - REKORD WELLE '+r.wave:''),DIFF[A.df].n,DIFF[A.df].c]]}
- if(m==='srv'){const r=(typeof SREK!=='undefined'?SREK.wert(A.sw,A.df):0),ok=A.sw===0;return[['welt','WELT',WORLDS[A.sw].n+(ok?'':' - BALD'),ok?WORLDS[A.sw].c:'#6a7a84'],['stufe','STUFE'+(r?' - REKORD WELLE '+r:''),DIFF[A.df].n,DIFF[A.df].c]]}   // SURVIVAL: erst Atlantis spielbar
+ if(m==='srv'){const r=(typeof SREK!=='undefined'?SREK.wert(A.sw,A.df):0),ok=srvHat(A.sw);return[['welt','WELT',WORLDS[A.sw].n+(ok?'':' - BALD'),ok?WORLDS[A.sw].c:'#6a7a84'],['stufe','STUFE'+(r?' - REKORD WELLE '+r:''),DIFF[A.df].n,DIFF[A.df].c]]}   // SURVIVAL: spielbar sind die Welten mit eigener Karte (karten_survival.js)
  if(m==='bots')return[['art','SPIELART',AMODES[A.a].n,SPIELART.FA[AMODES[A.a].k]||GOLDF,1],['welt','KARTE',w,wc],['mehr','TEAM, BOTS, ANSICHT','MEHR','#9fe8ff',1]];
  return[['gegen','GEGNER',A.m==='local'?'ZU ZWEIT':'CPU','#ffb08a'],['welt','ARENA',w,wc],['evo','ENTWICKLUNGEN',A.ev?'AN':'AUS',A.ev?'#c080ff':'#a8c4d0']]}
 // 3 GEGEN 3 und SURVIVAL sind die grossen Kacheln untereinander in voller Breite (S1b), WELLEN und DUELL klein darunter, ONLINE unten
-function menuKacheln(l,A,S){const h2=MKB/2-2,r=(typeof SREK!=='undefined'?SREK.wert(A.sw,A.df):0),sd=A.sw?WORLDS[A.sw].n+' - BALD':r?'REKORD WELLE '+r:'WELLE UM WELLE';
+function menuKacheln(l,A,S){const h2=MKB/2-2,r=(typeof SREK!=='undefined'?SREK.wert(A.sw,A.df):0),sd=!srvHat(A.sw)?WORLDS[A.sw].n+' - BALD':r?'REKORD WELLE '+r:'WELLE UM WELLE';
  const G=[[l,38,MKB,58],[l,100,MKB,58],162,56,222,40];
  return[{k:'bots',x:G[0][0],y:G[0][1],w:G[0][2],h:G[0][3],n:'3 GEGEN 3',d:AMODES[A.a].n},{k:'srv',x:G[1][0],y:G[1][1],w:G[1][2],h:G[1][3],n:'SURVIVAL',d:srv3()?sd:'NUR IN 3D',aus:!srv3()},
   {k:'solo',x:l,y:G[2],w:h2,h:G[3],n:'WELLEN',d:S?'WELLE '+S.wave:'MONSTER'},{k:'duell',x:l+MKB/2+2,y:G[2],w:h2,h:G[3],n:'DUELL',d:'1 GEGEN 1'},{k:'online',x:l,y:G[4],w:MKB,h:G[5],n:'ONLINE',d:'MIT BIS ZU 5 FREUNDEN'}]}
