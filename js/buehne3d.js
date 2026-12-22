@@ -202,14 +202,25 @@ const B3D=(()=>{
  A.fotos=art=>{for(let i=0;i<CHARS.length;i++)A.foto(i,art)};
  A.fotoNeu=()=>FO.n;
  // Grosse Fotos (Art 'voll', je rund 0,6 MB) wieder freigeben, ausser denen des Helden ci. Gespeicherte kommen spaeter aus IndexedDB zurueck
- A.fotoWeg=(art,ci=-1)=>{for(const k of[...FO.M.keys()])if(k.startsWith(art)&&parseInt(k.slice(4))!==ci)FO.M.delete(k)};
- function knips(){let k=null;for(const[q,v]of FO.M)if(v===0){k=q;break}if(!k)return;const art=k.slice(0,4),[c0,s0]=k.slice(4).split('~'),ci=+c0,R=L.R,S=L.scene;let[w,h]=FW[art];const pr=R.getPixelRatio(),sz=R.getSize(FO.v2||(FO.v2=new T.Vector2())),f=Math.min(1,sz.y*pr/h,sz.x*pr/(2*w));FO.t=performance.now();w=Math.floor(w*f);h=Math.floor(h*f);
+ A.fotoWeg=(art,ci=-1)=>{for(const k of[...FO.M.keys()])if(k.startsWith(art)&&parseInt(k.slice(4))!==ci){const v=FO.M.get(k);FO.M.delete(k);if(v&&v.c&&v.c.close)v.c.close()}};
+ // Grosse Fotos liest ein Hilfsprozess (Worker) aus: sonst steht das Spiel 60 bis 110 ms, bis die Grafikkarte fertig ist. Gleiches Verfahren wie in survival_vorschau.js.
+ // WK: null = noch nicht versucht, 0 = geht nicht oder ausgefallen, dann gilt der alte Weg in knips. WA = laufender Auftrag {k,t}, solange kommt kein weiteres Foto dran
+ let WK=null,WA=null;const wkAus=()=>{if(WK)try{WK.terminate()}catch(e){}WK=0;if(WA&&FO.M.get(WA.k)==='w')FO.M.set(WA.k,0);WA=null};
+ function helfer(){if(WK!==null)return WK;WK=0;try{if(typeof OffscreenCanvas==='undefined'||typeof Worker==='undefined'||!new OffscreenCanvas(2,2).getContext('2d'))return 0;
+  const lies=()=>{onmessage=async e=>{const{bm,w,h,k,db}=e.data;try{const c=new OffscreenCanvas(w*2,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0);bm.close();const P=x.getImageData(0,0,w*2,h).data,I=new ImageData(w,h),s=I.data;
+    for(let y=0;y<h;y++)for(let X=0;X<w;X++){const i=(y*w+X)*4,a=(y*w*2+X)*4,b=a+w*4,al=255-Math.max(0,(P[b]-P[a]+P[b+1]-P[a+1]+P[b+2]-P[a+2])/3);if(al<5)continue;const f=255/al;s[i]=P[a]*f;s[i+1]=P[a+1]*f;s[i+2]=P[a+2]*f;s[i+3]=al}
+    const o=new OffscreenCanvas(w,h);o.getContext('2d').putImageData(I,0,0);const png=db?await o.convertToBlob({type:'image/png'}):null,r=o.transferToImageBitmap();postMessage({k,r,png,db},[r])}catch(q){postMessage({k,fehl:1})}}};
+  const q=new Worker(URL.createObjectURL(new Blob(['('+lies+')()'],{type:'text/javascript'})));q.onerror=wkAus;
+  q.onmessage=e=>{const d=e.data;if(!WA||WA.k!==d.k)return;if(d.fehl)return wkAus();WA=null;if(d.png)FDB.schreib(d.db,d.png);if(FO.M.get(d.k)==='w'){FO.M.set(d.k,{c:d.r});FO.n++}else d.r.close()};WK=q}catch(e){WK=0}return WK}
+ function knips(){if(WA){if(performance.now()-WA.t<4000)return;wkAus()}let k=null;for(const[q,v]of FO.M)if(v===0){k=q;break}if(!k)return;const art=k.slice(0,4),[c0,s0]=k.slice(4).split('~'),ci=+c0,R=L.R,S=L.scene;let[w,h]=FW[art];const pr=R.getPixelRatio(),sz=R.getSize(FO.v2||(FO.v2=new T.Vector2())),f=Math.min(1,sz.y*pr/h,sz.x*pr/(2*w));const vor=art==='voll'&&FO.vor!==k;FO.vor=k;FO.t=performance.now()-(vor?170:0);w=Math.floor(w*f);h=Math.floor(h*f);   // vor: bei grossen Fotos baut dieses Bild nur die Figur, aufgenommen wird kurz darauf. Beides zusammen ruckelt
   const g0=grp.visible,bg=S.background,fn=S.fog.near,ff=S.fog.far;let ok=false;grp.visible=false;try{
    const a=art==='lauf'?.5:art==='kopf'?A.blick(ci)+.05:A.blick(ci)-.1,o={id:'foto',ci,sk:s0===undefined?SKINS.std(ci):+s0,a,x:0,z:0,act:art==='lauf'?'walk':'idle',at:art==='lauf'?7:20};let top=0;tausch(()=>{const t0=tick;try{for(let i=0;i<(art==='lauf'?5:2);i++){if(art==='lauf'){o.at=7+i*3;tick=t0+i*3}H3D.begin(T,S,L.q);top=art[0]==='k'&&art!=='kopf'?(Wv=WELT0,H3D.ally({kind:'kp'+ci+(art==='kum2'?'b':''),o:-9,act:'idle',at:30,flash:0},'foto',0,0,0,.95)):einer(o)}}finally{tick=t0}H3D.end()});if(!top){FO.M.set(k,{c:null});return}
+   if(vor)return;
    const ku=art==='kum1'||art==='kum2',vh=ku?Math.max(top*(art==='kum1'?1.3:KWEIT.has(ci)?2.8:1.8),42):art==='kopf'?top*.62:top*1.32,hh=ku?top*.5:art==='kopf'?top*.80:top*.5,d=vh/2/TF;FO.cam=FO.cam||new T.PerspectiveCamera(FOV,1,10,2000);const c=FO.cam;c.aspect=w/h;c.position.set(0,hh+d*.1,d);c.lookAt(art==='kopf'?2:0,hh,0);c.updateProjectionMatrix();S.fog.near=5e4;S.fog.far=6e4;
    // Beide Aufnahmen (vor Schwarz links, vor Weiss rechts) nebeneinander, dann EIN Zuruecklesen statt zwei
    if(!FO.c){FO.c=document.createElement('canvas');FO.g=FO.c.getContext('2d',{willReadFrequently:true})}if(FO.c.width!==2*w||FO.c.height!==h){FO.c.width=2*w;FO.c.height=h}R.setScissorTest(true);
    for(let i=0;i<2;i++){S.background=FO.bg[i]||(FO.bg[i]=new T.Color(i?0xffffff:0));R.setViewport(i*w/pr,0,w/pr,h/pr);R.setScissor(i*w/pr,0,w/pr,h/pr);R.render(S,c)}
+   if(art==='voll'&&helfer()){const K=new OffscreenCanvas(2*w,h);K.getContext('2d').drawImage(L.gl,0,L.gl.height-h,2*w,h,0,0,2*w,h);const bm=K.transferToImageBitmap();WA={k,t:performance.now()};FO.M.set(k,'w');WK.postMessage({bm,w,h,k,db:FDB.an?fSchl(k,L.q):''},[bm]);return true}
    FO.g.drawImage(L.gl,0,L.gl.height-h,2*w,h,0,0,2*w,h);const D=FO.g.getImageData(0,0,2*w,h).data,O=FO.g.createImageData(w,h),s=O.data;
    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,a=(y*2*w+x)*4,b=a+w*4,al=255-Math.max(0,((D[b]-D[a])+(D[b+1]-D[a+1])+(D[b+2]-D[a+2]))/3),q=al>4?255/al:0;for(let j=0;j<3;j++)s[i+j]=Math.min(255,D[a+j]*q);s[i+3]=al<5?0:al}
    let X0=0,Y0=0,X1=w-1,Y1=h-1;if(ku){X0=w;Y0=h;X1=Y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(s[(y*w+x)*4+3]>8){if(x<X0)X0=x;if(x>X1)X1=x;if(y<Y0)Y0=y;if(y>Y1)Y1=y}if(X1<0){FO.M.set(k,{c:null});return}}
