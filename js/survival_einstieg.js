@@ -23,7 +23,9 @@ const EIN=(()=>{
 
  // ---------------------------------------------------------- KARTE IM VORAUS: ein Kampfstand nur zum Bauen. startArena laeuft einmal im Stillen, danach ist alles wieder wie vorher
  let pre=null,vz=0,aus=0,ruht=0,preW=0;
- const cfgVon=(c,df,erst,sz='boss',w=ZULETZT.da().sw)=>({am:0,df,wd:w,mp:0,v3:true,c:[...c,...SBOT.helden(c[0]).filter(x=>!c.includes(x)),4,5,6].slice(0,6),tm:[0,0,0,0,0,0],hum:[1,0,0,0,0,0],ev:[0,0,0,0,0,0],srv:{w,df,bt:[0,1,2,3,4,5].map(i=>i>0&&i<c.length?1:0),sz,...(erst?{erst:1}:{})}});
+ // Entwicklungen wie beim normalen Start: du bekommst die gewaehlte, die Mitspieler eine gewuerfelte. Einmal je Einstieg gewuerfelt, damit die im Voraus gebauten Figuren passen (der Vorbau nimmt dieselbe cfg)
+ let wurf=null;const neuWurf=()=>{wurf=[1,2,3,4,5].map(()=>Math.random()*2|0)};neuWurf();
+ const cfgVon=(c,df,erst,sz='boss',w=ZULETZT.da().sw)=>({am:0,df,wd:w,mp:0,v3:true,c:[...c,...SBOT.helden(c[0]).filter(x=>!c.includes(x)),4,5,6].slice(0,6),tm:[0,0,0,0,0,0],hum:[1,0,0,0,0,0],ev:[ZULETZT.da().eb[0]?1:0,...wurf],srv:{w,df,bt:[0,1,2,3,4,5].map(i=>i>0&&i<c.length?1:0),sz,...(erst?{erst:1}:{})}});
  function still(fn){const e0=ev,o=outEv.slice(),l=[parts,texts,fxs].map(a=>a.slice());ev=()=>{};try{return fn()}finally{ev=e0;outEv=o;[parts,texts,fxs]=l}}
  function probe(){const h=[scene,Wv,CAM.x,CAM.y,arEvoKey,BM.open,ARENA.x0,ARENA.x1,ARENA.y0,ARENA.y1];nurBau=true;try{still(()=>startArena(cfgVon(team(),1)));return Wv}finally{nurBau=false;[scene,Wv,CAM.x,CAM.y,arEvoKey,BM.open,ARENA.x0,ARENA.x1,ARENA.y0,ARENA.y1]=h}}
  let nurBau=false;const team=()=>{const c=ZULETZT.da().h;return[c,...SBOT.dabei(c)]};
@@ -43,7 +45,7 @@ const EIN=(()=>{
  const nimm=g=>{gabe=g};
  // Aus dem Schritt des Menues. true = die Runde laeuft
  function schritt(){if(!wunsch)return false;if(!filmDa()&&!gabe){if(tick-wunsch.t>30&&!B3D.an)ab();return false}if(!gabe)return false;const g=gabe;ab();los(g);return true}
- function los(g){const df=erst?0:ZULETZT.da().df,l=A3D.leihe(true),cam=l&&l.cam,cfg=cfgVon(g.c,df,erst,g.film);film=g;startArena(cfg);film=null;
+ function los(g){const df=erst?0:ZULETZT.da().df,l=A3D.leihe(true),cam=l&&l.cam,cfg=cfgVon(g.c,df,erst,g.film);film=g;startArena(cfg);film=null;neuWurf();
   if(pre&&pre.tz!==undefined)Wv.tz=pre.tz;   // die Tageszeit steckt schon in der gebauten Karte
   B3D.uebergabe();const ok=A3D.uebernehmen(Wv);pre=null;vz=0;if(!ok)Wv.phase='intro';   // Karte noch nicht fertig: gewohntes Ladebild, der Kampf beginnt danach
   if(typeof WECHSEL!=='undefined')WECHSEL.ohne();G={V:Wv,cam,g,t0:0,art:va,ok};erst&&(erst=2)}
