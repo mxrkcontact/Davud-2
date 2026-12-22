@@ -11,8 +11,8 @@ const SWEL=(()=>{
  for(const L of[TL,TM,TB])for(const i of[0,1,2])L[i+.5]=(L[i]+L[i+1])/2;   // halbe Plaetze fuer MITSPIELER
  const team=()=>clamp(Wv.P.reduce((n,p)=>n+(p&&!p.gone?p.bot?.5:1:0),0),1,4);   // MITSPIELER (survival_bots.js) zaehlen halb
  function faktor(n,boss){const D=DIFF[(Wv.srv&&Wv.srv.df)??1],t=team()-1,k=Math.max(0,n-1);
-  return{hp:(1+k*.2+Math.max(0,n-6)*.08+Math.max(0,n-12)*.12)*D.hp*(boss?TB[t]*(1+Math.floor(n/BOSSALLE-1)*.6):TL[t]),dm:(1+k*.09)*D.dmg,sp:Math.min(1.4,1+k*.018)*D.spd}}
- const menge=n=>{const D=DIFF[Wv.srv.df];return Math.max(3,Math.round((typeof STARK!=='undefined'?STARK.menge(n):6+n*1.6)*(1+Math.min(.25,(n-1)*.025))*D.cnt*TM[team()-1]))};
+  return{hp:(typeof SDAUER!=='undefined'?SDAUER.hp(boss):1)*(1+k*.2+Math.max(0,n-6)*.08+Math.max(0,n-12)*.12)*D.hp*(boss?TB[t]*(1+Math.floor(n/BOSSALLE-1)*.6):TL[t]),dm:(1+k*.09)*D.dmg,sp:Math.min(1.4,1+k*.018)*D.spd}}
+ const menge=n=>{const D=DIFF[Wv.srv.df];return Math.max(3,Math.round((typeof STARK!=='undefined'?STARK.menge(n):6+n*1.6)*(1+Math.min(.25,(n-1)*.025))*D.cnt*TM[team()-1]*(typeof SDAUER!=='undefined'?SDAUER.ME:1)))};
  const liste=w=>{if(typeof MON!=='undefined'&&MON.wellen)try{const L=MON.wellen(w);if(L&&L.length)return L}catch(e){console.error('MON.wellen',e)}return PLATZ};
  const bossArt=w=>{if(typeof MON!=='undefined'&&MON.boss)try{const b=MON.boss(w);if(b)return b}catch(e){console.error('MON.boss',e)}return'boss'};
  const istBoss=n=>n>0&&n%BOSSALLE===0,istMini=n=>n%BOSSALLE===3&&typeof MON!=='undefined'&&!!MON.mini,W=art=>typeof MON!=='undefined'&&MON.W&&MON.W[art]||{};
