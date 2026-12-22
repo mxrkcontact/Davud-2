@@ -109,7 +109,7 @@ const NEU5=(()=>{
   if(q.la&&k>=q.la){q.col=2;ev({k:'num',x:r1(q.x),y:r1(q.y-70),v:'DER THRON KOMMT!',c:'#d8a8ff'});return}   // s.la: so lange steht er (HOFSTAAT laenger), dann laeuft er zu Eskaron zurueck
   q.col=-Math.max(.01,Math.round(q.hp/q.maxhp*100)/100);if(q.flash>0)q.flash--;
   if(k%q.sch===q.sch-1){let b=null,bd=q.k;for(const m of Wv.M)if(m.isHero&&lebt(m)&&!(m.invis>0)){const d=dist(q,m);if(d<bd){bd=d;b=m}}
-   if(b){const a=Math.atan2((b.y-q.y)*YS,b.x-q.x),v=4.4;stelle(o,'thronschuss',q.x+Math.cos(a)*10,q.y+Math.sin(a)*8,6,{vx:Math.cos(a)*v,vy:Math.sin(a)*v/YS,n:Math.round(q.k/v),d:q.d/2,k3:1,gerade:1,o1:{kb:1.5,ur:'s1'}});ev({k:'sfx',s:'magic'})}}};
+   if(b){const a=Math.atan2((b.y-q.y)*YS,b.x-q.x),v=4.4;stelle(o,'thronschuss',q.x+Math.cos(a)*10,q.y+Math.sin(a)*8,6,{vx:Math.cos(a)*v,vy:Math.sin(a)*v/YS,n:Math.round(q.k/v),d:q.d/2,k3:1,z:K3D.hAt(q.x,q.y),gerade:1,o1:{kb:1.5,ur:'s1'}});ev({k:'sfx',s:'magic'})}}};   // z: ohne Hoehe trifft ein gerader Schuss in 3D nichts
  // Der zerstoerte Thron kommt nach einer Weile wieder: von der eigenen Basis (im Showdown aus einiger Entfernung) laeuft er zu Eskaron
  UPD.a_thronweg=(q,o,k)=>{if(o.down){q.dead=true;return}q.x=o.x;q.y=o.y;if(k<q.la)return;q.dead=true;
   let x,y;const B=Wv.am!=='ffa'&&arBs(o.team);if(B&&Math.hypot(B.x-o.x,(B.y-o.y)*YS)>80){x=B.x;y=B.y}else{const a=o.aim+Math.PI;x=o.x+Math.cos(a)*200;y=o.y+Math.sin(a)*200/YS}
