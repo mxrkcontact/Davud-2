@@ -17,7 +17,7 @@ const HAENDLER=(()=>{
   fackel:{n:'SONNENFACKEL',d:'Blendet alle 7s Monster um dich',c:'#ffe070'},trommel:{d:'Team +15% Schaden, Schlag stoesst weg'}};
  const NEU=[{k:'flamme',n:'FLAMMENKLINGE',d:'Treffer setzen Monster 3s in Brand',c:'#ff7a20',p:1.2},{k:'frost',n:'FROSTHERZ',d:'Treffer bremsen, jeder 5. friert ein',c:'#8fe4ff',p:1.1},
   {k:'trank',n:'LEBENSTRANK',d:'Voll geheilt, 3 Wellen 1% je Sekunde',c:'#6aff8a',p:.8,w:3},{k:'gold',n:'GOLDNASE',d:'4 Wellen +50% Geld je Kill',c:'#ffd040',p:.8,w:4},
-  {k:'tier',n:'THRONLING',d:'Dein Thronling kaempft mit. 2x: neue Form',c:'#ffb070',p:1.4},
+  {k:'tier',n:'THRONLING',d:'Thronling hilft. 2x: neue Form',c:'#ffb070',p:1.4},
   // BOSS-WAREN: nur nach dem Boss. Wirkung in survival_waren.js, Bild am Helden und Ausloeser in boss_waren3d.js
   {k:'seele',n:'SEELENBOMBE',d:'Was du besiegst, explodiert',c:'#c07aff',p:1.8,boss:1},{k:'sog',n:'MAHLSTROM',d:'Alle 8s: Sog friert Monster vor dir ein',c:'#38c0ff',p:1.8,boss:1},
   {k:'panzer',n:'TITANENPANZER',d:'Wer dich trifft, fliegt verletzt weg',c:'#d8a868',p:1.8,boss:1},{k:'komet',n:'HIMMELSKOMET',d:'Alle 6s: Komet auf das staerkste Monster',c:'#ff8a40',p:1.9,boss:1},
