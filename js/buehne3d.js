@@ -163,15 +163,18 @@ const B3D=(()=>{
  const OBEN=new Map(),PU=[];
  // Malachars Knechte der Vorschau: 3D wie im Kampf, Blick zur naechsten Uebungspuppe
  const KB=new Map();
- function knechte(s){const L=s.V.al,N=H3D.knechte(L),d=s.k3||(s.k3=new Set());d.clear();L.forEach((a,i)=>{const k=N[i];if(!k)return;let z=null,b=1e9;for(const q of s.puppen){const e=Math.hypot(q.x-a.x,(q.y-a.y)*YS);if(e<b){b=e;z=q}}
+ function knechte(s){if(s.kump)return kump(s);const L=s.V.al,N=H3D.knechte(L),d=s.k3||(s.k3=new Set());d.clear();L.forEach((a,i)=>{const k=N[i];if(!k)return;let z=null,b=1e9;for(const q of s.puppen){const e=Math.hypot(q.x-a.x,(q.y-a.y)*YS);if(e<b){b=e;z=q}}
   const w=z&&b>1?Math.atan2((z.y-a.y)*YS,z.x-a.x):a.f>0?0:Math.PI,w0=k.neu||!KB.has(k.n)?w:KB.get(k.n),n=w0+Math.atan2(Math.sin(w-w0),Math.cos(w-w0))*.2;KB.set(k.n,n);if(H3D.ally(a,k.n,a.x,0,a.y*YS,n))d.add(a)})}
+ // Kumpan der Vorschau: Blick wie im Kampf, im Angriff zum Ziel, sonst in Laufrichtung
+ function kump(s){const a=s.kump,d=s.k3||(s.k3=new Set());d.clear();const dx=a.x-(s.kx??a.x),dy=(a.y-(s.ky??a.y))*YS,neu=s.kR!==s.runde;s.kR=s.runde;if(tick!==s.kT){s.kT=tick;s.kx=a.x;s.ky=a.y;let w=s.kw??VORSCHAU.BLICK;if(a.act==='light'||a.act==='special')w=a.aim;else if(a.act==='walk'&&Math.hypot(dx,dy)>.3)w=Math.atan2(dy,dx);else if(a.act==='idle'&&(s.t<20||s.ende))w=VORSCHAU.BLICK;
+   const w0=neu||s.kw===undefined?w:s.kw;s.kw=w0+Math.atan2(Math.sin(w-w0),Math.cos(w-w0))*(a.act==='walk'?.25:.45)}if(H3D.ally(a,'vor',a.x,0,a.y*YS,s.kw))d.add(a)}
  function kaempfer(h,s){const p=s.held,t=H3D.hero(p,p.x,(h.y||0)+(p.lh||0),p.y*YS,VORSCHAU.blick(s),(h.al??1)*(p.invis>0?.3:1),h.ring||null);if(p.act==='idle'&&t){OBEN.set(h.id,t);const e=HM.get(h.id);if(e&&e.ci===h.ci){e.top=t;e.tk=tick}}}
  function puppen(s,tF=tick){const L=s?s.puppen:[];if(PU[0]!==puppe){PU.length=0;PU.push(puppe)}while(PU.length<L.length){const c=puppe.clone();grp.add(c);PU.push(c)}
-  PU.forEach((m,i)=>{const q=L[i];m.visible=!!q;if(!q)return;const x=q.x-VORSCHAU.X0,z=(q.y-VORSCHAU.Y0)*YS,u=Math.max(0,tF-(q.vsT??-99));m.position.set(x,0,z);m.rotation.set(u<40?Math.sin(u*.55)*-.3*Math.exp(-u*.09):0,Math.PI*1.5-Math.atan2(z,x),0)})}
+  PU.forEach((m,i)=>{const q=L[i];m.visible=!!q;if(!q)return;const x=q.x-VORSCHAU.X0,z=(q.y-VORSCHAU.Y0)*YS,u=Math.max(0,tF-(q.vsT??-99));m.position.set(x,0,z);m.scale.setScalar(s.kump?.72:1);m.rotation.set(u<40?Math.sin(u*.55)*-.3*Math.exp(-u*.09):0,Math.PI*1.5-Math.atan2(z,x),0)})}
 
  // ---------------------------------------------------------- FOTOS: kleine freigestellte Bilder der 3D-Helden fuer Kacheln, Koepfe und Karten
  // B3D.foto(ci,'kopf'|'ganz'|'lauf') -> Canvas oder null (dann das 2D-Bild nehmen). Eins je Bild, solange die Buehne steht. Zwei Aufnahmen vor Schwarz und Weiss ergeben die Deckung
- const FO={M:new Map(),n:0,c:null,t:0,zu:0,sc:'',bg:[]},FW={kopf:[132,132],ganz:[190,240],lauf:[190,240]};
+ const FO={M:new Map(),n:0,c:null,t:0,zu:0,sc:'',bg:[]},FW={kopf:[132,132],ganz:[190,240],lauf:[190,240],kum1:[150,150],kum2:[150,150]};
  // Fotos bleiben im Browser gespeichert (IndexedDB 'davud_fotos'), je Spielversion (?v= der Skripte) und Grafikstufe: beim naechsten Start sind sie sofort da, ohne Aufnahme.
  // Am eigenen Rechner (localhost) nur mit ?fotos=1, damit beim Testen geaenderter Figuren keine alten Fotos erscheinen. ?fotos=0 schaltet das Speichern ganz ab
  const FVER=(()=>{try{const c=document.currentScript;return c&&new URL(c.src,location.href).searchParams.get('v')||'0'}catch(e){return'0'}})();
@@ -195,8 +198,8 @@ const B3D=(()=>{
  A.fotoNeu=()=>FO.n;
  function knips(){let k=null;for(const[q,v]of FO.M)if(v===0){k=q;break}if(!k)return;const art=k.slice(0,4),ci=+k.slice(4),R=L.R,S=L.scene;let[w,h]=FW[art];const pr=R.getPixelRatio(),sz=R.getSize(FO.v2||(FO.v2=new T.Vector2())),f=Math.min(1,sz.y*pr/h,sz.x*pr/(2*w));FO.t=performance.now();w=Math.floor(w*f);h=Math.floor(h*f);
   const g0=grp.visible,bg=S.background,fn=S.fog.near,ff=S.fog.far;let ok=false;grp.visible=false;try{
-   const a=art==='lauf'?.5:art==='kopf'?A.blick(ci)+.05:A.blick(ci)-.1,o={id:'foto',ci,a,x:0,z:0,act:art==='lauf'?'walk':'idle',at:art==='lauf'?7:20};let top=0;tausch(()=>{const t0=tick;try{for(let i=0;i<(art==='lauf'?5:2);i++){if(art==='lauf'){o.at=7+i*3;tick=t0+i*3}H3D.begin(T,S,L.q);top=einer(o)}}finally{tick=t0}H3D.end()});if(!top){FO.M.set(k,{c:null});return}
-   const vh=art==='kopf'?top*.62:top*1.32,hh=art==='kopf'?top*.80:top*.5,d=vh/2/TF;FO.cam=FO.cam||new T.PerspectiveCamera(FOV,1,10,2000);const c=FO.cam;c.aspect=w/h;c.position.set(0,hh+d*.1,d);c.lookAt(art==='kopf'?2:0,hh,0);c.updateProjectionMatrix();S.fog.near=5e4;S.fog.far=6e4;
+   const a=art==='lauf'?.5:art==='kopf'?A.blick(ci)+.05:A.blick(ci)-.1,o={id:'foto',ci,a,x:0,z:0,act:art==='lauf'?'walk':'idle',at:art==='lauf'?7:20};let top=0;tausch(()=>{const t0=tick;try{for(let i=0;i<(art==='lauf'?5:2);i++){if(art==='lauf'){o.at=7+i*3;tick=t0+i*3}H3D.begin(T,S,L.q);top=art[0]==='k'&&art!=='kopf'?(Wv=WELT0,H3D.ally({kind:'kp'+ci+(art==='kum2'?'b':''),o:-9,act:'idle',at:30,flash:0},'foto',0,0,0,.95)):einer(o)}}finally{tick=t0}H3D.end()});if(!top){FO.M.set(k,{c:null});return}
+   const ku=art==='kum1'||art==='kum2',vh=ku?Math.max(top*1.25,42):art==='kopf'?top*.62:top*1.32,hh=ku?vh*.42:art==='kopf'?top*.80:top*.5,d=vh/2/TF;FO.cam=FO.cam||new T.PerspectiveCamera(FOV,1,10,2000);const c=FO.cam;c.aspect=w/h;c.position.set(0,hh+d*.1,d);c.lookAt(art==='kopf'?2:0,hh,0);c.updateProjectionMatrix();S.fog.near=5e4;S.fog.far=6e4;
    // Beide Aufnahmen (vor Schwarz links, vor Weiss rechts) nebeneinander, dann EIN Zuruecklesen statt zwei
    if(!FO.c){FO.c=document.createElement('canvas');FO.g=FO.c.getContext('2d',{willReadFrequently:true})}if(FO.c.width!==2*w||FO.c.height!==h){FO.c.width=2*w;FO.c.height=h}R.setScissorTest(true);
    for(let i=0;i<2;i++){S.background=FO.bg[i]||(FO.bg[i]=new T.Color(i?0xffffff:0));R.setViewport(i*w/pr,0,w/pr,h/pr);R.setScissor(i*w/pr,0,w/pr,h/pr);R.render(S,c)}
@@ -244,7 +247,7 @@ const B3D=(()=>{
    U.teil.uniforms.uT.value=tF;U.teil.uniforms.uP.value=L.gl.height/TF*.5;U.schein.material.uniforms.uS.value=.5+.12*Math.sin(tF*.04);
    const Ho=o.helden||[];puppen(vs&&vs.s,tF);
    tausch(()=>{WELT0.proj=[];WELT0.world=w;Wv=WELT0;H3D.begin(T,S,L.q);if(vs)vs.s.V.world=w;H3D.glatt=true;
-    try{for(const h of Ho)if(vs&&h.id===vs.id){Wv=vs.s.V;kaempfer(h,vs.s);knechte(vs.s)}else einer(h)}finally{H3D.glatt=false}Wv=vs?vs.s.V:WELT0;H3D.end()});
+    try{for(const h of Ho)if(vs&&h.id===vs.id){Wv=vs.s.V;kaempfer(h,vs.s);knechte(vs.s)}else if(h.kump){Wv=WELT0;H3D.ally(h.kump,'steht',h.x||0,h.y||0,h.z||0,h.a||0)}else einer(h)}finally{H3D.glatt=false}Wv=vs?vs.s.V:WELT0;H3D.end()});
    for(const[id,p]of HM)if(tick-p.tk>240)HM.delete(id);
    R.render(S,cam);if(frisch){frisch=false;L.gl.style.display='block';cv.style.zIndex='1'}
    A.an=true;A.da=Math.min(1,A.da+(A.daT===tick?0:.1));A.daT=tick;return true}

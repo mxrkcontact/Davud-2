@@ -1,0 +1,81 @@
+// Fallen Thrones - SURVIVAL: SPEZIALATTACKEN DER ZWEITEN KUMPAN-FORM. Nur Regeln und Texte. Figuren: begleiter_figuren2.js, Bilder: effekte3d_kumpan.js, Aufruf je Bild: tier() in survival_waren.js
+// =====================================================================================
+// Wer BEGLEITER zum zweiten Mal kauft, dessen Kumpan wird zur zweiten Form (Art kpNb). Sie beisst wie bisher und setzt dazu alle PAUSE Bilder ihre Spezialattacke ein, wenn ein Monster nah genug ist.
+// SPEZ[Held]: a Name der ersten Form, n Name der zweiten, s = Bild des Treffers, e = Ende, w = so nah muss ein Monster sein, stark = nimmt das staerkste statt des naechsten, h/t = Texte der Heldenwahl (Hauptangriff, Spezialattacke).
+// Die Zeiten s und e gehoeren zu den Bewegungen (Spur special in begleiter_figuren2.js): wer hier aendert, muss dort mitziehen.
+// =====================================================================================
+const KUMPAN=(()=>{
+ const PAUSE=360,YS=K3D.YS,cos=Math.cos,sin=Math.sin,PI=Math.PI;
+ const SPEZ=[   // h Text Hauptangriff, h2 derselbe fuer die zweite Form (nur wenn anders), t Text Spezialattacke
+  {a:'Topfhelm',n:'Glutritter',s:18,e:40,w:52,h:'Rammt Monster mit dem Helm.',h2:'Schlaegt mit dem Schwert zu.',t:'Schwingt sein gluehendes Schwert. Getroffene Monster brennen.'},
+  {a:'Buddel',n:'Bohrmaul',s:19,e:58,w:80,h:'Kratzt mit den Grabkrallen.',h2:'Sticht mit dem Bohrer zu.',t:'Bohrt sich in gerader Linie durch alle Monster.'},
+  {a:'Hoernchen',n:'Sturmhorn',s:19,e:56,w:92,stark:1,h:'Stoesst mit den Hoernern zu.',t:'Stuermt los und spiesst das staerkste Monster auf.'},
+  {a:'Klingenkatze',n:'Zwillingsklinge',s:19,e:44,w:96,h:'Schlaegt mit der Klinge am Schwanz.',h2:'Schlaegt mit beiden Schwanzklingen.',t:'Verschwindet und schlaegt zweimal von hinten zu.'},
+  {a:'Fenriskind',n:'Frostlaeufer',s:19,e:60,w:104,h:'Springt vor und beisst zu.',t:'Jagt durch die Monster und bremst sie mit Frost.'},
+  {a:'Totenkitz',n:'Geistersprung',s:17,e:50,w:88,h:'Stoesst mit dem Geweih zu.',t:'Springt durch Monster hindurch und heilt dich.'},
+  {a:'Saerglein',n:'Sargschlund',s:16,e:56,w:84,h:'Schnappt mit dem Deckel zu.',t:'Zieht bis zu drei Monster heran und beisst zu.'},
+  {a:'Aurelino',n:'Sturzgreif',s:22,e:46,w:120,stark:1,h:'Hackt mit dem Schnabel.',t:'Stuerzt sich von oben auf das staerkste Monster.'},
+  {a:'Funkenigel',n:'Blitzfaenger',s:18,e:48,w:84,h:'Rollt sich ein und sticht.',h2:'Stoesst mit dem Kopf zu.',t:'Laedt sich auf. Blitze treffen bis zu sechs Monster.'},
+  {a:'Farnhoernchen',n:'Borkenwache',s:20,e:46,w:42,h:'Schlaegt mit der Eichel zu.',h2:'Schlaegt mit der Holzkeule zu.',t:'Schlaegt auf den Boden. Wurzeln halten Monster fest.'},
+  {a:'Windhase',n:'Wirbelklinge',s:18,e:52,w:50,h:'Tritt mit beiden Beinen zu.',h2:'Schlaegt mit der Sichel zu.',t:'Dreht sich und zieht Monster in den Wirbel.'},
+  {a:'Frischling',n:'Sturmkeiler',s:17,e:58,w:92,h:'Rammt mit dem Knochenhelm.',h2:'Stoesst mit den Hauern zu.',t:'Rennt eine Linie frei und wirft Monster hoch.'},
+  {a:'Kuerbisknirps',n:'Kuerbisschlund',s:17,e:54,w:34,h:'Schiesst mit der Schleuder.',h2:'Beisst mit dem Kuerbismaul zu.',t:'Beisst zu und verschluckt kleine Monster ganz.'},
+  {a:'Kettenkerl',n:'Kerkermeister',s:18,e:48,w:46,h:'Schwingt seine Eisenkugel.',t:'Die Eisenkugel fegt im Kreis und wirft alles weg.'},
+  {a:'Flicki',n:'Schattenarm',s:16,e:50,w:66,h:'Schlaegt mit dem Schattenarm.',t:'Packt ein Monster und schleudert es weg.'},
+  {a:'Jadeloewe',n:'Bannerloewe',s:18,e:46,w:74,h:'Beisst kraeftig zu.',t:'Bruellt. Du und Freunde machen kurz mehr Schaden.'},
+  {a:'Hermelin',n:'Kronjaeger',s:21,e:50,w:96,stark:1,h:'Springt hoch und beisst zu.',h2:'Schnellt vor und beisst zu.',t:'Springt zum staerksten Monster und beisst sich fest.'}];
+
+ // H = Werkzeug aus survival_waren.js: ab Abstand, hz Hoehe, lebend Monster, kraft Wellenfaktor, zeig Effekt
+ function regeln({ab,hz,lebend,kraft,zeig}){
+  const frei=(x,y,z)=>!!Wv.kp||SURV.frei(x,y,z),held=o=>Wv.P[o];
+  // ziel: Blick fest in Richtung w. tx/ty = Punkt weit voraus, daraus liest der Gast die Richtung
+  const blick=(a,w)=>{a.aim=w;a.mv=1;a.tx=Math.round(a.x+cos(w)*400);a.ty=Math.round(a.y+sin(w)*400/YS);a.f=cos(w)<0?-1:1},richt=(a,m)=>Math.atan2((m.y-a.y)*YS,m.x-a.x);
+  const geh=(a,v,w=a.aim)=>{a.x+=cos(w)*v;a.y+=sin(w)*v/YS};
+  // f = Schaden in Bissen der zweiten Form
+  const hau=(a,m,f)=>hitArena({x:a.x,y:a.y,z:a.z,o:a.o,st:{},t:'bau',bau:1},m,30*f*kraft(),{chain:true,sx:a.x,sy:a.y,kb:0});
+  const um=(a,R,x=a.x,y=a.y)=>lebend().filter(m=>m.act!=='rise'&&Math.hypot(m.x-x,(m.y-y)*YS)<R+(m.r||9)&&Math.abs(hz(m)-a.z)<=22);
+  const diff=(a,b)=>Math.abs(Math.atan2(sin(a-b),cos(a-b))),keil=(a,R,w)=>um(a,R).filter(m=>ab(a,m)<14||diff(richt(a,m),a.aim)<w);
+  const stoss=(m,w,k)=>{if(m.boss)return;const q=m.el?k*.5:k;m.kvx=cos(w)*q;m.kvy=sin(w)*q/YS},halt=(m,n)=>{m.stun=Math.max(m.stun|0,m.boss?n>>2:m.el?n>>1:n)};
+  const zieh=(m,x,y,k)=>{if(m.boss)return;const q=m.el?k*.5:k,X=m.x+(x-m.x)*q,Y=m.y+(y-m.y)*q;if(frei(X,Y,hz(m))){m.x=X;m.y=Y}};
+  const heil=(p,n)=>{if(p&&!p.down&&p.hp<p.maxhp)p.hp=Math.min(p.maxhp,p.hp+p.maxhp*n)},ton=s=>ev({k:'sfx',s}),da=m=>m&&m.act!=='die'&&m.hp>0;
+  const wert=m=>(m.boss?1e6:0)+(m.el?1e5:0)+m.hp;
+  // Sturm: v je Bild, jedes Monster im Weg einmal (oder alle n Bilder). Ist vorn keins mehr, bremst er, statt weit vorbei zu rennen
+  const bahn=(a,v,R,fn,n=99)=>{if(a.hs.size&&!um(a,72).some(m=>!a.hs.has(m)&&diff(richt(a,m),a.aim)<1))v*=.3;geh(a,v);for(const m of um(a,R)){const t=a.hs.get(m);if(t!==undefined&&a.at-t<n)continue;a.hs.set(m,a.at);fn(m)}};
+  const seite=(a,m)=>a.aim+(sin(richt(a,m)-a.aim)<0?-1:1)*1.1;
+  // Sprung zu einem Ort: von Bild t0 bis t1, der Weg wird je Bild gleich lang
+  const flug=(a,t,t0,t1,R)=>{const m=a.zk;if(t===t0){const w=da(m)?richt(a,m):a.aim,d=da(m)?Math.max(0,ab(a,m)-R-(m.r||9)):40;blick(a,w);a.fv=d/(t1-t0)}if(t>=t0&&t<t1)geh(a,a.fv||0)};
+  const ZIEL=[17,17,17,12,17,15,14,8,14,18,14,15,15,14,14,14,12];   // bis zu diesem Bild dreht er sich noch mit dem Ziel mit
+
+  const TU=[
+   (a,t)=>{if(t===18){ton('heavy');for(const m of keil(a,60,1.15)){hau(a,m,1.9);if(da(m)){m.brT=180;m.brS=a.o;m.brN=2;stoss(m,a.aim,2.5)}}}},
+   (a,t)=>{if(t===19)ton('dash');if(t>=19&&t<37)bahn(a,4.6,16,m=>{hau(a,m,.75);stoss(m,seite(a,m),2)},6);if(t===49){ton('heavy');for(const m of um(a,32)){hau(a,m,1.1);halt(m,24)}}},
+   (a,t)=>{if(t===19)ton('dash');if(t>=19&&t<37){const z=a.zk;if(!(da(z)&&ab(a,z)<20+(z.r||9))||a.hs.size<1)bahn(a,5.2,16,m=>{hau(a,m,m===z?1:1.2);if(m!==z)stoss(m,seite(a,m),5)});else if(da(z))zieh(z,a.x+cos(a.aim)*22,a.y+sin(a.aim)*22/YS,.6)}
+    if(t===41){ton('heavy');const z=da(a.zk)&&ab(a,a.zk)<46?a.zk:null;for(const m of um(a,30))if(m===z||a.hs.has(m)){hau(a,m,m===z?2.3:.8);stoss(m,a.aim,m===z?6:3);halt(m,40)}}},
+   (a,t)=>{const m=a.zk;if(t===14&&da(m)){const w=richt(a,m);for(const d of[w,w+.7,w-.7,w+1.4,w-1.4,w+2.2,w-2.2,w+PI]){const R=(m.r||9)+13,x=m.x+cos(d)*R,y=m.y+sin(d)*R/YS;if(frei(x,y,a.z)&&(Wv.kp||Math.abs(K3D.hAt(x,y)-hz(m))<=8)){a.x=x;a.y=y;break}}blick(a,richt(a,m));ton('dash')}
+    if(t===19||t===28){ton('swing');for(const q of keil(a,30,1.2))hau(a,q,t===19?1.5:1.9)}},
+   (a,t)=>{if(t===5)ton('roar');if(t>=19&&t<37)bahn(a,5.2,17,m=>{hau(a,m,.9);if(da(m)){m.slow=Math.max(m.slow||0,m.boss?60:150);if(!m.boss)m.frz=Math.max(m.frz||0,m.el?14:30)}});
+    if(t===38){let b=null,bd=54;for(const m of um(a,54)){const d=ab(a,m);if(d<bd){bd=d;b=m}}a.zk=b;if(b)blick(a,richt(a,b))}if(t>38&&t<46&&da(a.zk)&&ab(a,a.zk)>14+(a.zk.r||9))geh(a,3.4);
+    if(t===46){ton('freeze');for(const m of keil(a,30,1.2)){hau(a,m,1.9);m.slow=Math.max(m.slow||0,m.boss?60:120)}}},
+   (a,t,o)=>{if(t===17)ton('magic');if(t>=17&&t<35)bahn(a,4.8,17,m=>{hau(a,m,1.5);heil(a,.05);if((a.sg=(a.sg|0)+1)<=4)heil(o,.02)})},
+   (a,t)=>{const X=a.x+cos(a.aim)*20,Y=a.y+sin(a.aim)*20/YS;if(t===16){ton('swing');a.fang=keil(a,88,.75).sort((p,q)=>ab(a,p)-ab(a,q)).slice(0,3)}
+    if(t>=16&&t<31&&a.fang)for(const m of a.fang)if(da(m)){halt(m,8);zieh(m,X,Y,.2)}if(t===31){ton('heavy');for(const m of um(a,24,X,Y)){hau(a,m,2);halt(m,14)}}},
+   (a,t)=>{if(t===6)ton('dash');flug(a,t,10,22,6);if(t===22){ton('heavy');for(const m of um(a,38)){hau(a,m,m===a.zk?2.8:1.1);halt(m,34);if(m!==a.zk)stoss(m,richt(a,m),4)}}},
+   (a,t)=>{if(t===4)ton('charge');if(t===18){a.fang=um(a,108).sort((p,q)=>ab(a,p)-ab(a,q)).slice(0,6);ton('zap')}if(t>=18&&(t-18)%3===0&&a.fang){const m=a.fang[(t-18)/3];if(da(m)){hau(a,m,1.6);halt(m,18);if(t>18)ton('zap')}}},
+   (a,t)=>{if(t===20){ton('heavy');for(const m of um(a,56)){hau(a,m,1.7);halt(m,m.boss?72:75)}}},
+   (a,t)=>{if(t===18)ton('swing');if(t>=18&&t<=34){for(const m of um(a,78))zieh(m,a.x,a.y,ab(a,m)>18?.07:0);if((t-18)%4===0)for(const m of um(a,36)){hau(a,m,.55);halt(m,6)}if(t===26)ton('swing');if(t===34)for(const m of um(a,40))stoss(m,richt(a,m),3)}},
+   (a,t)=>{if(t===17)ton('dash');if(t>=17&&t<35)bahn(a,5.2,18,m=>{hau(a,m,1.1);stoss(m,a.aim,4.6)});if(t===42){ton('heavy');for(const m of um(a,46)){hau(a,m,1.1);halt(m,44);stoss(m,a.aim,2)}}},
+   (a,t,o)=>{if(t===17){ton('heavy');const m=da(a.zk)&&ab(a,a.zk)<34+(a.zk.r||9)?a.zk:keil(a,34,1.2)[0];if(!m)return;const klein=!m.boss&&!m.el&&m.hp<30*7*kraft();a.satt=klein;hau(a,m,klein?Math.max(3,m.hp/(30*kraft())*1.6):3)}if(t===36){heil(a,a.satt?.2:.08);heil(o,a.satt?.05:.02)}},
+   (a,t)=>{if(t===18)ton('swing');if(t>=18&&t<=27){const w=a.aim+1.57-(t-18)/9*6.6;for(const m of um(a,58))if(!a.hs.has(m)&&(ab(a,m)<16||diff(richt(a,m),w)<.55)){a.hs.set(m,t);hau(a,m,1.8);stoss(m,richt(a,m),7);halt(m,20)}if(t===22)ton('heavy')}},
+   (a,t)=>{if(t===16){ton('swing');const m=keil(a,72,.9).sort((p,q)=>ab(a,p)-ab(a,q))[0];a.zk=m||null;if(m){hau(a,m,.8);blick(a,richt(a,m))}}const m=a.zk;if(t>16&&t<31&&da(m)){halt(m,8);zieh(m,a.x+cos(a.aim)*30,a.y+sin(a.aim)*30/YS,.25)}
+    if(t===31){ton('heavy');const X=a.x+cos(a.aim)*30,Y=a.y+sin(a.aim)*30/YS;for(const q of um(a,28,X,Y)){hau(a,q,q===m?2.2:1.2);stoss(q,q===m?a.aim:richt(a,q),q===m?10:4);halt(q,34)}}},
+   (a,t,o)=>{if(t===18){ton('roar');for(const m of um(a,84)){hau(a,m,.8);stoss(m,richt(a,m),5);halt(m,24)}for(const p of Wv.P)if(p&&!p.down&&!p.gone&&(p===o||p.team===o.team)&&ab(a,p)<150)p.muT=240}},
+   (a,t)=>{flug(a,t,12,21,4);if(t===12)ton('dash');const m=a.zk;if(t===21||t===26||t===31){ton('heavy');const L=da(m)&&ab(a,m)<34+(m.r||9)?[m]:t===21?keil(a,30,1.2).slice(0,1):[];for(const q of L){hau(a,q,t===21?2:.7);halt(q,30)}}}];
+
+  // Beginn: wahr, wenn ein Monster nah genug ist. m = Ziel, das der Kumpan gerade verfolgt
+  function start(a,o,m){const ci=o.ci,Z=SPEZ[ci];let z=m;if(Z.stark){for(const q of um(a,Z.w))if(!z||ab(a,z)>Z.w||wert(q)>wert(z))z=q}
+   if(!z||ab(a,z)>Z.w+(z.r||9)*.5||Math.abs(hz(z)-a.z)>18)return false;
+   a.act='special';a.at=0;a.sk=PAUSE;a.zk=z;a.hs=new Map();a.fang=null;a.sg=0;a.fv=0;a.satt=false;a.hx=undefined;blick(a,richt(a,z));zeig(o,'wk'+ci,a.x,a.y,Z.w,Math.round(a.aim*100)/100,true);return true}
+  // Ein Bild der Attacke. false = vorbei
+  function schritt(a,o){const ci=o.ci,Z=SPEZ[ci],t=a.at;if(t<=ZIEL[ci]&&da(a.zk)&&ci!==3)blick(a,richt(a,a.zk));TU[ci](a,t,o);if(t<Z.e)return true;a.zk=a.fang=a.hs=null;return false}
+  return{start,schritt,blick,richt}}
+ return{PAUSE,SPEZ,regeln}})();

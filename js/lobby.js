@@ -84,7 +84,7 @@ function stepAtt(){const L=attTabs(sel.desc),w=ATW(L.length),A=ATL();if(sel.tab>
 function vorfuehr(ci){const L=attTabs(ci),n=L.filter(l=>l[0]!=='p').length;if(sel.tab>=0){const i=Math.min(sel.tab,L.length-1);return{L,i,t:sel.tt||0,k:L[i][0]==='p'?'':L[i][0]}}
  const D=L.slice(0,n).map(l=>VORSCHAU.dauer(ci,l[0]));let t=(sel.tt||0)%(D.reduce((a,b)=>a+b,0)+110)-110,i=0;if(t<0)return{L,i:0,t:0,k:''};while(t>=D[i])t-=D[i++];return{L,i,t,k:L[i][0]}}
 // Der Uebungskampf zur gezeigten Faehigkeit (vorschau.js), null = gerade keine
-const vorspiel=(ci,side,V=vorfuehr(ci))=>V.k?VORSCHAU.lauf(ci,V.k,selLook(ci,side),V.t,SEL3.da&&sel.gm==='arena'):null;
+const vorspiel=(ci,side,V=vorfuehr(ci))=>KWAHL.offen()?KWAHL.lauf(ci):V.k?VORSCHAU.lauf(ci,V.k,selLook(ci,side),V.t,SEL3.da&&sel.gm==='arena'):null;
 function drawAtt(ci){const V=vorfuehr(ci),L=V.L,w=ATW(L.length),A=ATL(),ak=V.i;
  L.forEach(([,tag,c],i)=>{const x=ATX+i*(w+3),on=i===ak,y=A.y+(on?0:1.5);ctx.fillStyle=ST.F.tinte;ST.rund(x-1,y-1,w+2,A.h+3,5);ctx.fill();ctx.fillStyle=on?c:'#13222e';ST.rund(x,y,w,A.h,4);ctx.fill();ctx.fillStyle=on?'rgba(255,255,255,.28)':c;ctx.fillRect(x+4,y+(on?1:A.h-2.4),w-8,1.4);
   if(i===sel.tab)ST.rahmen(x,y,w,A.h,4);ANZ.zeile(tag,x+w/2,y+A.h/2-4,w-6,on?'#ffffff':'#a8c4d0','center')});
@@ -288,7 +288,7 @@ function stepSelect(){
   if(anyP([nav[0]]))setCur(side,(sel.c[side]+NCH()-1)%NCH());if(anyP([nav[1]]))setCur(side,(sel.c[side]+1)%NCH());
   const ok=set==='p1'?['KeyF','Space']:['Comma','Numpad1'];if(sel.ctrl!=='local')ok.push('Enter');else if(set==='p2')ok.push('Enter');
   if(anyP(ok)){if(!sel.lock[side])lockCur(side);else if(online&&NET.role==='host'&&side===0&&canStart())goStart()}}
- const mside=pickerSide();stepEvoPick(mside);AEVO.step(mside);if(sel.gm==='arena'&&sel.v3&&!sel.pre3&&A3D.preload){sel.pre3=1;A3D.preload()}if(!stageMode())stepAtt();
+ const mside=pickerSide();stepEvoPick(mside);const kw=KWAHL.step(mside);if(!kw)AEVO.step(mside);if(sel.gm==='arena'&&sel.v3&&!sel.pre3&&A3D.preload){sel.pre3=1;A3D.preload()}if(!stageMode()&&!kw)stepAtt();
  for(let i=0;i<NCH();i++){if(inR(PX(i),16,37*KS(),42*KS())){if(mouse.moved&&!sel.lock[mside])sel.desc=i;if(mouse.click){if(sel.c[mside]===i&&!sel.lock[mside])lockCur(mside);else{setCur(mside,i);sel.desc=i}}}}
  if(clickR(6,248,80,22)||anyP(['Escape'])){if(online){quitToMenu();return}
   if(sel.lock[1]&&sel.ctrl==='local')lockCur(1,false);else if(sel.lock[0])sel.lock=keiner();else{scene='menu';return}}
@@ -354,6 +354,7 @@ function drawDetail(ci,side){const C=CHARS[ci],p=sel.dpv,col=PCOL[side],x=RX,R=R
  if(lobbySlots().length>1)ST.marke(slotLabel(side),M,SEL3.da&&!VS?231:64,{al:'center',c:col,rand:col});
  ST.tafel(x-6,62,R-x+12,184,{bg:'rgba(5,13,23,.84)'});
  const es=EW?sel.es[side]:0,hp=es?Math.round(C.hp*(1+.1*es)):C.hp,hl=String(hp).length*8+16;
+ KWAHL.knopf(ci);if(KWAHL.offen())return KWAHL.tafel(ci);
  ST.gross(C.short,x,66,16,ST.F.gold,'left');ANZ.zeile(C.title,x,86,R-x-hl-6,'#ffffff','left');
  herz(R-hl+5,90,es?'#7dff9a':'#ff7a84');txt(String(hp),R,86,8,es?'#7dff9a':'#ffd0d4','right');
  if(es)txt('SCHADEN +'+es*8+'%',R,97,8,'#7dff9a','right');
@@ -371,7 +372,7 @@ const SEL3=(()=>{const S={da:false};let ci=-1,ab=-99,wi=1.1,wt=0,wiT=-1;
   const s=vorspiel(c,side,V);let pi=.05,bo=226,kz=0;
   if(s&&ar){const D=VORSCHAU.kamera(s,br);f=D.f;x=D.x;kz=D.z;z=VORSCHAU.BLICK;pi=.17;bo=198+f*8;demo={id:'ich',s}}
   else if(s){const p=s.held;if(isAtk(p))Object.assign(h,{act:p.act,at:p.at,mv:p.mv})}   // 2D-Spielarten: der grosse Held macht dieselbe Bewegung mit
-  if(fall<1&&ab>0)h.act='jump';f=Math.min(f,140/B3D.hoch('ich'));{const t=tF(),d=wiT<0?1:clamp(t-wiT,0,5);wiT=t;wi+=(z-wi)*(1-Math.pow(.86,d))}h.a=wi;return{helden:[h],kam:{d:f2d(f),hh:33,pitch:pi,sx:M,sy:bo-33*f,x,z:kz},demo}}
+  if(fall<1&&ab>0)h.act='jump';f=Math.min(f,140/B3D.hoch('ich'));{const t=tF(),d=wiT<0?1:clamp(t-wiT,0,5);wiT=t;wi+=(z-wi)*(1-Math.pow(.86,d))}h.a=wi;return{helden:demo?[h]:[h,...KWAHL.steht(c,h)],kam:{d:f2d(f),hh:33,pitch:pi,sx:M,sy:bo-33*f,x,z:kz},demo}}
  // Reihe von Helden nebeneinander: L=[{id,ci,x (Bildpunkte),al,lo (seit wann bereit),c Ringfarbe}], f Groesse, gy Boden, oben Platz fuer den Kopf
  function reihe(L,f,gy,oben=88){f=Math.min(f,...L.map(q=>(gy-oben)/B3D.hoch(q.id)));const d=f2d(f);return{helden:L.map(q=>{const x=(q.x-W/2)/f,t=q.lo==null?-1:tick-q.lo;return{id:q.id,ci:q.ci,x,a:q.a??B3D.blick(q.ci)+Math.atan(x/d),al:q.al??1,art:t>=0&&t<110?'sieg':undefined,ring:q.c,y:t>=0&&t<14?Math.sin(t/14*Math.PI)*9:0}}),kam:{d,hh:33,pitch:.05,sx:W/2,sy:gy-33*f,x:0}}}
  S.mal=side=>{const o=stageMode()?buehneHelden(reihe):wahl(side);if(o)o.welt=uiWelt();const d=!!o&&B3D.zeige(o);if(d&&o.demo)VORSCHAU.bild3(o.demo.s,B3D.punkt);for(const q of PLAETZE)if(sel.present[q])B3D.foto(sel.c[q],'ganz');S.da=d&&B3D.da>.5;if(!d||B3D.da<1){ctx.save();if(d)ctx.globalAlpha=1-B3D.da;uiBG(.6);ctx.restore()}

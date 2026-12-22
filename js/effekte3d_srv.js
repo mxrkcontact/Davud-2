@@ -82,7 +82,7 @@
  const um3=(o,a,r,h)=>[o.x+cos(a)*r,o.y+h,o.z+sin(a)*r];
 
  // Anschluss: held() laeuft je Spielschritt und merkt sich die Figur, end() malt die festen Dinge in jedem Bild (auch bei 120 Hz ohne Flackern)
- const da=()=>typeof Wv!=='undefined'&&Wv&&Wv.srv&&Wv.arena&&scene==='arena',FIG=[],WK=Object.keys(DAUER);let fehler=0;
+ const da=()=>typeof Wv!=='undefined'&&Wv&&(Wv.srv||Wv.kp)&&Wv.arena&&(scene==='arena'||!!Wv.kp),FIG=[],WK=Object.keys(DAUER);let fehler=0;
  const sicher=f=>{try{f()}catch(e){if(fehler++<3)console.error('WAREN-Effekt',e)}};
  {const h0=FX3.held;FX3.held=function(p,s,S,art,o){const r=h0.call(FX3,p,s,S,art,o);if(!da()||p.down||art==='ko'||!p.it)return r;const t=bt();FIG[p.slot]={s,o:{x:o.x,y:o.y,z:o.z,a:o.a},t};
    sicher(()=>FX3.gross(KLAR3.fremd(p),()=>{for(const k of WK)if(SPUR[k]&&hat(p,k))SPUR[k](p,s,S,art,o,t)}));return r}}
@@ -123,6 +123,7 @@
   if(je(f,k)&&k<40)for(let i=0;i<2;i++){const a=rn(0,TAU),r=rn(8,20);flamme.lass(x+cos(a)*r,g+2,Z+sin(a)*r,{l:22,vy:rn(1,2),a,c:FEU[(k+i)%3],je(q,u){q.s=2.2*(1-u)}})}});
  P('wkelch',(p,f,g,z,k,neu)=>{if(!neu)return;const o=Wv.P[p.o]||p,x=o.x,Z=o.y*YS,R=p.r;stern(x,g+24,Z,32,'#ff2040',9);ring(x,g,Z,R*1.3,17,'#ff2040','#4a0410');spane(x,g+20,Z,18,['#ffffff','#ff2040','#8a0c1c'],4);
   for(let i=0;i<14;i++){const a=i*TAU/14*2.3,r=rn(6,14);flamme.lass(x+cos(a)*r,g+rn(0,10),Z+sin(a)*r,{l:rn(22,36),vy:rn(1,2.2),a,c:i%2?'#ff2a3a':'#ff6a3a',je(q,u){q.s=2.5*(1-u)}})}});
+ FX3.SRV={P,je,ring,blitz,pt,um3,FIG,funke,flamme,kristall,kreuz,geist,feder,zack,wolke,schwinge,FEU,GRUEN,GOLD};   // fuer effekte3d_kumpan.js
  // Biss: zwei Zahnreihen schnappen zu
  P('wbiss',(p,f,g,z,k,neu)=>{const a=p.col||0,u=glatt(k/5),w=1-glatt((k-9)/7);if(neu){stern(p.x,g+14,z,18,W,7);spane(p.x,g+14,z,8,['#ffffff','#ffb070'],2.8,{a,w:1})}if(w>.02)for(const s of[1,-1])for(let i=-2;i<=2;i++){const q=i*2.7;kristall.zeig(p.x-sin(a)*q-cos(a)*3,g+14+s*(10-7*u)+s*Math.abs(i)*.6,z+cos(a)*q-sin(a)*3,{a,r:s>0?PI:0,s:[.75*w,(i?.75:1)*w,.75*w],c:W})}});
 })();
