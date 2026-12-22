@@ -29,6 +29,9 @@ const KUMPAN=(()=>{
 
  const SPEZ3=[];   // dritte Form, Eintraege unten
  SPEZ3[0]={n:'Glutkoenig',s:20,e:54,w:92,h:'Schlaegt mit dem Riesenschwert zu.',t:'Rammt sein Schwert in den Boden. Eine Feuerwalze rollt nach vorn.'};
+ SPEZ3[1]={n:'Bohrkoloss',s:31,e:60,w:110,h:'Rammt mit dem Riesenbohrer zu.',t:'Taucht in den Boden ab und bricht unter dem Ziel heraus. Alles fliegt weg.'};
+ SPEZ3[2]={n:'Hornkoenig',s:22,e:56,w:92,h:'Stoesst mit fuenf Hoernern zu.',t:'Stampft auf. Vier Reihen Hoerner aus Stein brechen aus dem Boden.'};
+ SPEZ3[3]={n:'Neunklinge',s:14,e:58,w:110,h:'Schlaegt mit neun Klingen zugleich.',t:'Springt durch den Schatten zu vier Monstern. Dann dreht er alle Klingen.'};
  const stufe=kd=>kd&&kd.slice(-1)==='c'?3:kd&&kd.slice(-1)==='b'?2:1,spez=(ci,kd)=>stufe(kd)>2?SPEZ3[ci]:SPEZ[ci];
 
  // H = Werkzeug aus survival_waren.js: ab Abstand, hz Hoehe, lebend Monster, kraft Wellenfaktor, zeig Effekt
@@ -83,6 +86,11 @@ const KUMPAN=(()=>{
   const ZIEL3=[],TU3=[];
   ZIEL3[0]=19;TU3[0]=(a,t)=>{if(t===20){ton('heavy');for(const m of keil(a,34,1.1)){a.hs.set(m,t);hau(a,m,2.1);if(da(m)){m.brT=180;m.brS=a.o;m.brN=3;stoss(m,a.aim,3)}}}if(t===24)ton('dash');welle(a,t,22,36,7,20,m=>{hau(a,m,1.7);if(da(m)){m.brT=210;m.brS=a.o;m.brN=3;stoss(m,a.aim,3.4);halt(m,16)}})};
 
+  // hin: Schattensprung direkt neben ein Monster, auf der Seite des Tiers beginnend
+  const hin=(a,m,w=richt(a,m)+PI)=>{for(const d of[w,w+.7,w-.7,w+1.4,w-1.4,w+2.2,w-2.2,w+PI]){const R=(m.r||9)+13,x=m.x+cos(d)*R,y=m.y+sin(d)*R/YS;if(frei(x,y,a.z)&&(Wv.kp||Math.abs(K3D.hAt(x,y)-hz(m))<=8)){a.x=x;a.y=y;break}}blick(a,richt(a,m))};
+  ZIEL3[1]=14;TU3[1]=(a,t)=>{if(t===12)ton('dash');flug(a,t,17,30,0);if(t===31){ton('heavy');for(const m of um(a,40)){a.hs.set(m,t);hau(a,m,3);stoss(m,richt(a,m),5);halt(m,40)}}if(t===38)for(const m of um(a,64))if(!a.hs.has(m)){hau(a,m,1.4);stoss(m,richt(a,m),4);halt(m,20)}};
+  ZIEL3[2]=20;TU3[2]=(a,t)=>{if(t===8)ton('roar');if(t===22){ton('heavy');for(const m of um(a,30)){a.hs.set(m,t);hau(a,m,1.8);halt(m,30)}}const i=(t-24)/4;if(i>=0&&i<4&&i===(i|0)){const d=28+i*22;if(i%2===0)ton('heavy');for(const m of keil(a,d+12,.62))if(!a.hs.has(m)&&ab(a,m)>d-15-(m.r||9)){a.hs.set(m,t);hau(a,m,2.4);halt(m,36);stoss(m,a.aim,2)}}};
+  ZIEL3[3]=0;TU3[3]=(a,t,o)=>{const i=(t-14)/8;if(i>=0&&i<4&&i===(i|0)){const L=um(a,110).filter(m=>da(m)&&ab(o,m)<170).sort((p,q)=>(a.hs.has(p)-a.hs.has(q))||ab(a,p)-ab(a,q)),m=i===0&&da(a.zk)?a.zk:L[0];if(m){hin(a,m,richt(a,m)+(i%2?0:PI));a.hs.set(m,t);ton('swing');for(const q of keil(a,30,1.2))hau(a,q,q===m?1.7:.8)}}if(t===46){ton('heavy');for(const m of um(a,42)){hau(a,m,1.8);stoss(m,richt(a,m),4)}}};
   // Beginn: wahr, wenn ein Monster nah genug ist. m = Ziel, das der Kumpan gerade verfolgt
   function start(a,o,m){const ci=o.ci,Z=spez(ci,a.kind);let z=m;if(Z.stark){for(const q of um(a,Z.w))if(!z||ab(a,z)>Z.w||wert(q)>wert(z))z=q}
    if(!z||ab(a,z)>Z.w+(z.r||9)*.5||Math.abs(hz(z)-a.z)>18)return false;

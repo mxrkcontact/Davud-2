@@ -4,9 +4,12 @@
 // light = Hauptattacke (Treffer bei Bild 10, Ende 26), special = Spezialattacke (Treffer bei KUMPAN.SPEZ3[Held].s, Ende bei .e). Regeln: TU3 in begleiter_spezial.js, Bilder: effekte3d_kumpan3.js. Teil 2: begleiter_figuren3b.js
 // =====================================================================================
 if(typeof BEGL2!=='undefined'&&BEGL2)(()=>{
- const{W,melde,leib,glieder,kn,metall,g,mir,ku,auf,fleck,strich,ro,dorn,ka,la,pl,klinge,ring,kristall,flamme,auge,kette,tatze,huf,faust,lerp,reif,verband,lappen,kris,zottel,mix,dk,hl,rot,EX,EY,K}=BEGL2,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL}=W,TAU=6.28318,sin=Math.sin,cos=Math.cos,{tail,haupt,gal,mmS,HL}=K.hilf;
+ const{W,melde,leib,glieder,kn,metall,g,mir,ku,auf,fleck,strich,ro,dorn,ka,la,pl,klinge,ring,kristall,flamme,auge,kette,tatze,huf,faust,lerp,reif,verband,lappen,kris,zottel,mix,dk,hl,rot,EX,EY,K,MB}=BEGL2,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL}=W,TAU=6.28318,PI=3.1416,sin=Math.sin,cos=Math.cos,{tail,haupt,gal,mmS,HL}=K.hilf;
  const ST='#98a2b4',SD='#626b7c',GO='#dca632',RO='#c02028',LE='#6a4430',KN='#e2d6b4';
  const neu=K.neu3=(ci,art,M,bau)=>melde(ci,art,M,bau,'kp'+ci+'c');
+ // erb: Masse und Hauptattacke der zweiten Form uebernehmen, Rest neu. zunge: einfache Flamme aus zwei Spitzen (wenig Dreiecke). ruecken: Panzerplatte quer ueber den Ruecken
+ const erb=K.erb=(ci,o)=>({...MB['kp'+ci+'b'],my:0,...o}),zunge=K.zunge=(p,r,h,b,c,i)=>g(p,r,1,()=>{ro([[0,0,0],[b*.2,h*.4,0],[-b*.1,h,0]],[b*.7,b*.9,.05],c,{n:4,g:1,l:1,offen:1});ro([[0,0,b*.5],[b*.1,h*.3,b*.5],[0,h*.62,b*.2]],[b*.4,b*.46,.05],i,{n:3,g:1,l:1.1,offen:1})});
+ const ruecken=K.ruecken=(y,z,R,b,c,o={})=>la([[-b/2,R],[b/2,o.R2||R*.96]],c,{p:[0,y,z],r:[1.57+(o.n||0),0,0],n:o.nn||9,a0:PI-(o.w||1.35),a1:PI+(o.w||1.35),offen:1});
 
  // ============================================================ 0 MORVAK: GLUTKOENIG. Krone aus Hoernern, Schwingen aus Feuer, Riesenschwert
  {const PA='#5a6274',PD='#343a4a',GL='#ff8a2a',F1='#ff3a1a',F2='#ffb84a';metall(.8,PA,PD);
@@ -26,4 +29,43 @@ if(typeof BEGL2!=='undefined'&&BEGL2)(()=>{
   kn(HD);g([0,98,2],[.1,0,0],1.12,()=>{K[0].helm();kn(HD);mir(s=>{ro([[s*12,8,2],[s*23,13,0],[s*27,26,-3],[s*20,39,-4]],[4.8,4.4,3.2,.1],KN,{n:6,g:2});ring([s*14.4,9.2,1.6],4.8,1.4,GO,{r:[0,1.35,0],n:8})})});for(const i of[0,1]){kn(i?HAL:HAR);faust(Z.H[i],6.4,PD)}
   kn(HAL);g(Z.H[1],null,1,()=>flamme([0,3,2],26,8,F1,F2,0));
   kn(HAR);g(Z.H[0],null,1.1,()=>{ro([[0,-24,0],[0,4,0]],[2.4,2.4],'#3a2418',{n:5,g:1});ku([0,-26,0],4.4,GO,{n:6,m:4});ka([0,6,0],[5,4,30],GO);for(const s of[-1,1])dorn([0,6,s*14],[0,15,s*21],3,GO);g([0,8,0],[0,1.57,0],1,()=>{klinge(86,9.4,'#ff7436',{sp:.86,th:2.4,l:1,cs:'#ffd08a'});})})})}
+
+ // ============================================================ 1 BRAKK: BOHRKOLOSS. Riesenbohrer an der Schnauze, Stahlplatten, drei Schlote
+ {const FE='#5c463e',FD='#382a28',PK='#d08474',OR='#dc962a',KU='#b8662e',{mole,bohrer}=K[1];metall(.8,OR,KU);
+ neu(1,'vier',erb(1,{gr:.305,q:.74,cy:40,hy:35,l:25,b:[21,20,19],h:[18.6,17.4,18],bx:16.5,r:[11,9.6,8.6],pf:9.4,hals:[48,26],kopf:[[0,51,40],[.06,0,0],1.22],hoch:92,
+  zu:[[EX(0),HD,[0,37,64],(q,o)=>rot(0,0,q.p+o.w*o.tk*.05+o.ph*o.w*.6)],...tail([[0,36,-36],[0,35,-46],[0,42,-57]],1)],
+  light:[[0,{}],[6,{x:-9,a:.2,k:-.35,vr:[-2,6,0],vl:[-2,4,0],p:4},'auf'],[10,{x:15,n:.04,k:.16,kv:6,vr:[6,2,0],vl:[4,0,0],p:14},'ab'],[14,{x:16,n:.05,k:.2,kv:7,vr:[6,1,0],vl:[4,0,0],p:22}],[26,{p:25.13}]],
+  special:[[0,{}],[7,{x:-10,a:.5,k:-.3,vr:[2,16,0],vl:[2,16,0],p:8},'auf'],[10,{x:-9,a:.55,k:-.2,vr:[2,18,0],vl:[2,18,0],p:18}],[14,{x:16,n:.75,h:-22,k:.3,kv:4,vr:[16,2,-8],vl:[16,2,8],p:32},'ab'],[17,{x:18,n:1,h:-105,k:.3,p:44},'gerade'],[27,{x:0,n:-.9,h:-105,k:-.2,p:88}],[28,{x:0,n:-1.1,h:-90,k:-.2,p:94}],[31,{x:0,n:-1.05,h:16,k:-.15,kv:6,vr:[8,20,-6],vl:[8,20,6],fz:1,p:112},'auf'],[35,{x:2,n:-.8,h:20,k:-.1,vr:[10,16,-6],vl:[10,16,6],fz:1,p:126},'weich'],[40,{x:4,n:.1,h:0,y:-7,k:.2,p:138},'ab'],[45,{x:3,y:-4,k:.1,p:144}],[60,{p:150.8}]]}),M=>{
+  const Z=leib(M,{c:FE,c2:FD,cb:'#7a6052',ta:.96,fuss:(p,hin,s)=>{tatze(p,hin?8.6:10.4,PK,{kc:ST,kl:hin?1:1.7})}});
+  for(const i of[0,1]){kn(i?FAL:FAR);const s=i?1:-1;reif([s*17,22,22],[s*17.6,8,25],.42,11.4,OR,11);reif([s*17,22,22],[s*17.6,8,25],.42,12.2,SD,3)}
+  for(const[z,R,b,k]of[[17,23.4,13,CH],[4,23.8,13,CH],[-10,22.4,13,HIP],[-23,20.4,12,HIP]]){kn(k);ruecken(39+z*.06,z,R,b,z===17||z===-10?OR:SD,{nn:8,w:1.5});if(z!==4)for(const a of[-.75,.75])dorn([sin(a)*(R-1),39+cos(a)*(R-1),z],[sin(a)*(R+11),39+cos(a)*(R+11),z-6],3.8,ST)}
+  kn(CH);g([0,64,-3],[1.57,0,0],1,()=>{la([[-17,8],[-13,12.4],[13,12.4],[17,8]],KU,{n:9});la([[-3.4,12.9],[3.4,12.9]],'#ffb03a',{n:9,offen:1,l:1})});for(const[x,z,h]of[[-9,-12,24],[0,-15,33],[9,-12,24]]){ro([[x,70,z],[x*1.2,70+h*.6,z-3],[x*1.3,70+h,z-7]],[4,4,5],SD,{n:7,g:1});zunge([x*1.3,69+h,z-7],[-.4,0,0],15,4.6,'#ff6a1a','#ffd060')}
+  for(const s of[-1,1])g([s*20.6,38,10],[0,s*1.57,0],1,()=>{la([[-1,8.6],[2,8]],SD,{r:[1.57,0,0],n:8});for(const x of[-3.4,0,3.4])ka([x,0,2.4],[1.9,9,1.4],'#ffb03a',{l:1,k:0})});
+  kn(42);ro([[0,36,-36],[0,35,-48]],[5,3.8],PK,{n:6,g:1});kn(43);ro([[0,35,-46],[0,42,-60]],[3.8,.5],PK,{n:6,g:1});
+  haupt(M,()=>{mole();la([[-3,12.6],[4,11]],SD,{p:[0,-11.5,16],r:[1.57,0,0],n:9});kn(EX(0));g([0,-11.5,20],[1.5,0,0],1,()=>bohrer(50,11.4));kn(HD);mir(s=>dorn([s*13,10,-4],[s*25,22,-10],4.6,ST))})})}
+
+ // ============================================================ 2 VORGATH: HORNKOENIG. Brennender Kragen, fuenf Hoerner, Morgenstern am Schwanz
+ {const HC='#8a5a38',HD2='#4a3024',HB='#b88a5c',F1='#ff4a1a',F2='#ffc04a',{kopf}=K[2];
+ neu(2,'vier',erb(2,{gr:.3,q:.78,cy:45,hy:42,l:27,b:[19.6,20,20],h:[16,16.6,16],bx:13,r:[10.6,8.6,7.2],pf:8.4,hals:[51,26],kopf:[[0,53,37],[.2,0,0],1.2],hoch:100,
+  zu:[...[0,1,2,3,4,5,6].map(i=>[EX(i),HD,[0,58,33],(q,o)=>rot(0,-.1*o.L*o.w,.05*o.w*sin(o.tk*.16+i*2))]),...tail([[0,46,-34],[0,46,-50],[0,40,-66]],.7)],
+  special:[[0,{}],[8,{x:-6,y:3,a:.6,k:-.3,kv:3,vr:[2,20,0],vl:[-2,26,0],m:.3},'auf'],[14,{x:-8,y:6,a:.95,k:-.4,kv:4,vr:[4,28,0],vl:[0,34,0],m:.6,q1:.3},'weich'],[18,{x:-8,y:7,a:1,k:-.42,kv:4,vr:[4,30,0],vl:[0,36,0],m:.7,q1:.4}],[22,{x:12,y:-9,n:.12,k:.42,kv:5,vr:[8,-1,-4],vl:[8,-1,4],m:.1,q1:-.5},'ab'],[26,{x:12,y:-9,n:.12,k:.46,kv:5,vr:[8,-1,-4],vl:[8,-1,4],m:.5,q1:-.3}],[38,{x:11,y:-7,n:.08,k:.1,kv:5,vr:[8,0,-4],vl:[8,0,4],m:.9,q1:.2}],[43,{x:6,y:0,k:-.3,m:.3},'auf'],[56,{}]]}),M=>{
+  const Z=leib(M,{c:HC,c2:HD2,cb:HB,kc:KN,ru:1});kn(42);ro([[0,46,-32],[0,46,-51]],[10,6.4],HC,{n:7,g:1});kn(43);ro([[0,46,-50],[0,40,-67]],[6.2,4],HC,{n:6,g:1});ku([0,40,-71],10,SD,{n:7,m:4});for(const[x,y,z]of[[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,.5,-.9],[.6,.4,.7],[-.6,.4,.7]])dorn([x*7,40+y*7,-71+z*7],[x*18,40+y*18,-71+z*18],3.4,ST);
+  for(const[z,R,k]of[[12,22,CH],[-3,21.6,CH],[-20,19,HIP]]){kn(k);ruecken(44,z,R,12,SD,{nn:8,w:1.25});for(const a of[-.62,0,.62])dorn([sin(a)*(R-1),44+cos(a)*(R-1),z],[sin(a)*(R+(a?11:17)),44+cos(a)*(R+(a?11:17)),z-6],4.2,KN)}
+  for(const i of[0,1]){kn(i?FAL:FAR);const s=i?1:-1;reif([s*13.4,24,22],[s*13.6,9,24],.4,10,SD,8);reif([s*13.4,24,22],[s*13.6,9,24],.4,10.8,GO,2.6)}
+  for(const s of[-1,1]){kn(HIP);lappen([s*18.4,44,2],[s*17,44,-20],[22,27,20],RO,{n:[s*3,0,-3]})}
+  haupt(M,()=>{for(let i=0;i<7;i++){const a=(i-3)*.52;kn(EX(i));zunge([sin(a)*25,cos(a)*25*.86+4,-14-cos(a)*13],[-.5,0,-a],24+(i%2)*9,7.4,F1,F2)}kn(HD);kopf();g([0,4,-4],[-.55,0,0],1,()=>ring([0,2,1],[24.6,24.6],2.4,SD,{a0:-.5,a1:3.64,n:9}));
+   mir(s=>{ro([[s*10,2,0],[s*27,-1,6],[s*37,5,20]],[5.4,4.6,2.6],KN,{n:6,g:2});ro([[s*36.4,4.4,18.6],[s*38,9,27],[s*35,16,34]],[2.8,2.2,.1],'#ff7a2a',{n:5,g:1,l:1});ro([[s*16.4,31,17],[s*15.8,38,26]],[2.6,.1],'#ff7a2a',{n:5,g:1,l:1});ring([s*20,.4,3.6],[5.8,5.8],1.5,GO,{r:[0,1.3*s,0],n:8})});ro([[0,17,26.4],[0,27,28]],[2.4,.1],'#ff7a2a',{n:5,g:1,l:1})})})}
+
+ // ============================================================ 3 KAEL: NEUNKLINGE. Faecher aus neun Klingenschwaenzen
+ {const KC='#5a4088',KD='#2c1e4e',KW='#e4e8f4',KR='#c0202c',{katze}=K[3],B0=[0,41,-36];metall(.8,'#3a3450');
+ neu(3,'vier',erb(3,{gr:.285,q:.76,cy:38,hy:42,l:30,b:[16,16,18],h:[14,15.4,17],bx:12,r:[9.4,7,5.6],pf:7.6,hals:[42,32],kopf:[[0,47,55],[.05,0,0],1.24],hoch:92,
+  zu:[...Array.from({length:9},(_,i)=>[EX(i),HIP,B0,(q,o)=>{const s=i-4,w=o.w*(.07*sin(o.tk*.06+i*.9)+.06*sin(o.ph+i*.5)*o.L);return rot(w*.5,q.q1*(1-.06*Math.abs(s))-.25*o.L*o.w+w,s*q.q2*.12)}])],
+  light:[[0,{}],[6,{x:-9,y:-5,n:-.05,k:-.1,q1:-.35,q2:-.5},'auf'],[10,{x:14,y:0,n:.1,k:.1,vr:[14,8,0],q1:1.15,q2:-.8,m:.6},'ab'],[13,{x:15,y:0,n:.12,k:.12,vr:[16,3,0],q1:1.3,q2:-.6,m:.6}],[26,{}]],
+  special:[[0,{}],[7,{x:-8,y:-12,k:-.1,q1:-.4,q2:-.8},'auf'],[11,{x:-6,y:-13,kl:.2,q2:-.8}],[12,{x:4,y:-4,kl:1}],[14,{x:14,y:2,a:.1,k:.1,vr:[24,8,-12],q1:1.1,m:.7},'ab'],[18,{x:14,y:0,k:.1,vr:[24,4,-14],q1:1.2,m:.6}],[20,{x:6,kl:1,q1:.4}],[22,{x:16,y:2,g:.3,k:.1,vl:[26,8,12],q1:1.1,m:.7},'ab'],[26,{x:16,y:0,g:.35,k:.1,vl:[26,4,14],q1:1.2,m:.6}],[28,{x:6,kl:1,q1:.4}],[30,{x:14,y:2,a:.1,k:.1,vr:[24,8,-12],q1:1.1,m:.7},'ab'],[34,{x:14,y:0,k:.1,vr:[24,4,-14],q1:1.2,m:.6}],[36,{x:6,kl:1,q1:.4}],[38,{x:16,y:2,g:.3,k:.1,vl:[26,8,12],q1:1.1,m:.7},'ab'],[42,{x:4,y:-10,k:-.1,q1:-.2,q2:-.4},'auf'],[45,{x:0,y:-6,sp:3.2,q1:-1,q2:.9,m:.6},'ab'],[51,{y:-4,sp:11,q1:-1.1,q2:1,m:.6},'gerade'],[54,{sp:12.566,q1:-.4,q2:.4},'auf'],[58,{sp:12.566}]]}),M=>{
+  leib(M,{c:KC,c2:KD,cb:'#7a64a0',kc:KW,kl:1.6,ta:.78,ru:1});kn(HIP);ku(B0,[9,8,6],KD,{n:7,m:4});ring([B0[0],B0[1]+1,B0[2]-4],[8.4,8],2,GO,{n:8});
+  for(let i=0;i<9;i++){const s=i-4,a=s*.36,S=sin(a),C=cos(a),L=1-.05*Math.abs(s),z=i%2?-7:0,P=[B0,[S*17,42+C*15,-50+z],[S*40*L,44+C*40*L,-55+z],[S*56*L,44+C*56*L,-46+z]];kn(EX(i));ro(P,[4.6,4.8,4,2.6],i%2?mix(KC,KD,.55):KC,{n:4,g:1,offen:1});g(P[3],[.28,0,-a],1,()=>{ka([0,0,0],[10,3,4],GO,{k:0});klinge(33,4.8,'#a24cf4',{l:1,cs:'#e6b4ff',th:1.6,N:2})})}
+  for(const[z,k]of[[14,CH],[0,CH],[-18,HIP]]){kn(k);ruecken(40,z,17.6+(z>0?1:0),11,'#3a3450',{nn:7,w:1.1});for(const s of[-1,1])dorn([s*12,51,z],[s*19,62,z-7],3,KW)}
+  for(const i of[0,1]){kn(i?FAL:FAR);const s=i?1:-1;reif([s*13.4,21,21],[s*13.4,8,26],.4,7.8,'#3a3450',10);g([s*19,17,21],[-1.2,0,s*-.3],1,()=>klinge(24,3.6,'#aab4c8',{th:1,N:2}))}
+  kn(CH);ro([[0,40,33],[0,45,46]],[11.4,9.4],KC,{n:7,g:1});ring([0,43,38],[13.4,12.4],4,KR,{r:[-.5,0,0],n:9});for(const[y,z,w]of[[54,16,1],[43,16,-1]])ro([[-10,46,36],[-20,y,18],[-23,y+5*w,-4]],[4,6,.6],w>0?KR:dk(KR,.25),{n:4,g:1,f:[1,.4]});
+  haupt(M,()=>{katze();g([0,8.4,8.6],[-.55,0,0],1,()=>{pl([[0,7],[5,1],[0,-6],[-5,1]],2.4,GO,{e:.8,vorn:1});kristall([0,-3,1.6],[0,4.6,2.4],2.6,'#d88aff',{l:1.1})});mir(s=>ro([[s*9,-3,5],[s*17,-1,0],[s*24,5,-7]],[3.6,3.4,.1],KW,{n:4,g:1,f:[1,.5]}))})})}
 })();
