@@ -52,6 +52,7 @@ const HAENDLER=(()=>{
 
  // ---------------------------------------------------------- HOST: kommen, gehen, kaufen
  function kommt(){const V=Wv,q=ort(),gr=bossW(S().welle),g=gr?H1==='b'?2:1:0;V.hdl={x:q.x,y:q.y,f:q.x<K3D.M.w/2?1:-1,w:S().welle,A:V.P.map(p=>p&&!p.gone?{a:ziehe(p,g),b:[0,0,0],r:0,g}:0)};if(gr)S().pt+=EXTRA;
+  V.al=V.al.filter(a=>!a.hd);   // nie zwei
   V.al.push({id:++V.mid,kind:'knight',o:-1,hd:1,knecht:0,   /* knecht 0: kein Lebensbalken */t:'knecht',team:0,x:q.x,y:q.y,z:K3D.hAt(q.x,q.y),f:V.hdl.f,vx:0,vy:0,act:'idle',at:0,cd:0,hp:1,maxhp:1,dm:0,sp:0,reich:0,life:1e9,flash:0});
   if(!gr){ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#c080ff',n:14});return}   // nach einer normalen Welle ohne grossen Auftritt
   ev({k:'num',x:r1(q.x),y:r1(q.y-70),v:'DER HAENDLER IST DA!',c:'#ffd040',b:true});ev({k:'ring',x:r1(q.x),y:r1(q.y),r:40,c:'#ffd040'});ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#c080ff',n:26});ev({k:'sfx',s:'haendler'});SURV.ev({a:'haendler'})}
