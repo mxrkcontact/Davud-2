@@ -14,6 +14,14 @@ boss.m4a         "Boss Battle Music" - Juhani Junkala (SubspaceAudio)
 finale.m4a       "Determined Pursuit" - Emma_MA
 thron.m4a        "Battle Theme A" - cynicmusic
 
+MUSIK SURVIVAL (eigene Stuecke, am 22.12.2026 fuer dieses Spiel komponiert und errechnet, nichts Fremdes darin ausser Trommel-, Holz-, Wasser- und Metallaufnahmen aus der Geraeusche-Liste unten, alle CC0)
+srv_atlantis_a.m4a  "Flut"                 132 BPM, d-Moll
+srv_atlantis_b.m4a  "Tiefsee"              138 BPM, e-Moll
+srv_magma_a.m4a     "Schmiede"             128 BPM, c-Moll
+srv_magma_b.m4a     "Kriegstrommeln"       132 BPM im 12/8-Galopp, a-Moll
+srv_boss_atlantis.m4a "Der aus der Tiefe"  150 BPM, d-Moll
+srv_boss_magma.m4a  "Der aus der Glut"     150 BPM, e-Phrygisch
+
 GERAEUSCHE (OpenGameArt.org, jeweils Titel - Urheber)
 150 Combat Sound Effects - untamedpixels, Sammlung aus: CoMiGo's Bleeps and Bloops (Cosmo Myzrail Gorynych),
   Impact Sounds / RPG Audio / Sci-fi Sounds (Kenney), 200 Free SFX (Kronbits), Basic Spell Impacts /

@@ -38,7 +38,8 @@ const AUFNAHME=(()=>{const V='1';   // hochzaehlen, wenn sich Dateien in ton/ ae
   u_laub:[187.612,1.189],u_knochen:[188.861,0.852],u_geist:[189.7728,2.168,192.0004,1.949],u_glocke:[194.0098,3.829],u_chor:[197.8989,4.306],u_eule:[202.2647,1.893],
   bett0:[204.2182,7],bett1:[211.6782,7],bett2:[219.1382,7],bett3:[226.5982,7]};
  // Lied: Laenge der Schleife in s. Hinter der Schleife steht der Anfang noch einmal, darum ist die Naht nicht zu hoeren
- const LIED={atlantis:134.4,aschenreich:110.07501,eiskrone:142.2217,totenwald:88.97127,boss:123.429,finale:108,thron:92.05478,menue:67.2};
+ const LIED={atlantis:134.4,aschenreich:110.07501,eiskrone:142.2217,totenwald:88.97127,boss:123.429,finale:108,thron:92.05478,menue:67.2,
+  srv_atlantis_a:109.09091,srv_atlantis_b:104.34782,srv_magma_a:112.5,srv_magma_b:109.09091,srv_boss_atlantis:96,srv_boss_magma:96};   // eigene Stuecke fuer SURVIVAL, wann welches laeuft: survival_musik.js
  const LAUT=.68;   // alle Geraeusche gegen die Musik, gemessen: im Kampf rund 5 dB darueber
  let B=null,off=0,laeuft=false;const zuletzt={};
  const hol=async n=>{const r=await fetch('ton/'+n+'.m4a?v='+V);if(!r.ok)throw Error(n+' '+r.status);return r.arrayBuffer()};
@@ -66,13 +67,15 @@ const AUFNAHME=(()=>{const V='1';   // hochzaehlen, wenn sich Dateien in ton/ ae
  function raeumen(){for(let i=0;i<LETZT.length&&LETZT.length>2;){const n=LETZT[i];if(jetzt&&jetzt.n===n||n===will){i++;continue}LETZT.splice(i,1);delete P[n]}}
  // Im Showdown wird es eng, wenn nur noch drei Teams stehen
  const eng=()=>{const V=Wv;if(!V||!V.arena||!V.P||V.P.length<20||V.phase!=='fight')return false;const t=new Set();for(const p of V.P)if(p&&!p.down)t.add(p.team);return t.size<=3};
+ // Ein Lied im Voraus holen (survival_musik.js): hoechstens zwei liegen ausgepackt im Speicher, das aelteste andere geht vorher
+ function vor(n){if(P[n]||kaputt[n]>performance.now()||!jetzt||jetzt.n===n||will&&jetzt.n!==will)return;for(let i=0;i<LETZT.length&&LETZT.length>1;){const a=LETZT[i];if(a===jetzt.n){i++;continue}LETZT.splice(i,1);delete P[a]}lied(n)}
  const WELT=['atlantis','aschenreich','eiskrone','totenwald'];let will=null;
- function wunsch(){const w=MUS.want;if(scene==='arena'&&Wv&&Wv.phase==='over'&&jetzt&&jetzt.n!=='menue')return jetzt.n;   // beim Siegerbild laeuft das letzte Lied weiter
+ function wunsch(){const eig=typeof SMUS!=='undefined'&&SMUS.wunsch(jetzt&&jetzt.n);if(eig)return eig;const w=MUS.want;if(scene==='arena'&&Wv&&Wv.phase==='over'&&jetzt&&jetzt.n!=='menue')return jetzt.n;   // beim Siegerbild laeuft das letzte Lied weiter
   if(w==='boss'||w==='menu')return w==='boss'?'boss':'menue';if(w==='matchball')return'finale';const o=KLANG.wo();if(!o)return'menue';if(o[1]===3)return'thron';return eng()?'finale':WELT[o[0]]||WELT[0]}
  function stopp(l,dauer){const t=AC.currentTime;stand[l.n]=((t-l.t)*l.r+l.o)%LIED[l.n];l.g.gain.cancelScheduledValues(t);l.g.gain.setTargetAtTime(0,t,dauer/4);l.s.stop(t+dauer+.1);setTimeout(()=>{try{l.g.disconnect()}catch(e){}},dauer*1000+400)}
  function start(n){const t=AC.currentTime+.03,b=P[n].b,s=AC.createBufferSource(),g=AC.createGain(),L=LIED[n];if(!DU){DU=AC.createGain();DU.connect(MG)}
   // Kartenlieder gehen nach Boss oder Endphase dort weiter, wo sie waren. Alles andere beginnt vorn
-  const o=WELT.includes(n)&&KAMPF.has(jetzt&&jetzt.n)&&stand[n]||0;s.buffer=b;s.loop=true;s.loopStart=.2;s.loopEnd=.2+L;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(o?.5:.12));s.connect(g);g.connect(DU);s.start(t,o);if(jetzt)stopp(jetzt,n==='menue'||jetzt.n==='menue'?1.2:.5);jetzt={n,s,g,t,o,r:1};raeumen()}
+  const o=WELT.includes(n)&&KAMPF.has(jetzt&&jetzt.n)&&stand[n]||0;s.buffer=b;s.loop=true;s.loopStart=.2;s.loopEnd=.2+L;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(o?.5:.12));const sm=n.startsWith('srv_')&&SMUS.ziel(DU);if(sm){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(n.startsWith('srv_boss')?.1:1.2))}s.connect(g);g.connect(sm||DU);s.start(t,o);if(jetzt)stopp(jetzt,n==='menue'||jetzt.n==='menue'?1.2:sm&&!n.startsWith('srv_boss')?1.8:.5);jetzt={n,s,g,t,o,r:1};raeumen()}
  const KAMPF=new Set(['boss','finale','thron']);
  // Grosse Momente: die Musik macht kurz Platz
  const PLATZ={ult:.5,finalhit:1.6,bossauftritt:2.2,thronsieg:5,sieg:3.2,niederlage:3,waechter:1.4,waechtertod:1.2,matchball:.9,wave:.9,raumwechsel:1};
@@ -90,7 +93,8 @@ const AUFNAHME=(()=>{const V='1';   // hochzaehlen, wenn sich Dateien in ton/ ae
   if((!jetzt||jetzt.n!==will)&&P[will]&&P[will].b)start(will);
   else if(jetzt&&jetzt.n!==will&&!jetzt.leiser){jetzt.leiser=true;jetzt.g.gain.setTargetAtTime(.35,AC.currentTime,.3)}
   else if(jetzt&&jetzt.n===will&&jetzt.leiser){jetzt.leiser=false;jetzt.g.gain.setTargetAtTime(1,AC.currentTime,.2)}
-  // Wuetender Boss: etwas schneller
-  if(jetzt&&jetzt.n==='boss'){const r=MUS.heiss?1.06:1;if(r!==jetzt.r){const t=AC.currentTime;jetzt.o=((t-jetzt.t)*jetzt.r+jetzt.o)%LIED.boss;jetzt.t=t;jetzt.r=r;jetzt.s.playbackRate.setTargetAtTime(r,t,.2)}}};
+  // Wuetender Boss: etwas schneller. SURVIVAL: auch beim Mini-Boss ein wenig (SMUS.tempo)
+  if(typeof SMUS!=='undefined')SMUS.takt(jetzt&&jetzt.n,vor);
+  if(jetzt&&(jetzt.n==='boss'||jetzt.n.startsWith('srv_'))){const r=jetzt.n==='boss'?MUS.heiss?1.06:1:SMUS.tempo();if(r!==jetzt.r){const t=AC.currentTime;jetzt.o=((t-jetzt.t)*jetzt.r+jetzt.o)%LIED[jetzt.n];jetzt.t=t;jetzt.r=r;jetzt.s.playbackRate.setTargetAtTime(r,t,.2)}}};
  if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',()=>setTimeout(laden,600));
- return{spiel,bett,laden,lied,K,LIED,da:()=>!!B,jetzt:()=>jetzt&&jetzt.n}})();
+ return{spiel,bett,laden,lied,K,LIED,da:()=>!!B,jetzt:()=>jetzt&&jetzt.n,liegt:()=>LETZT.slice()}})();
