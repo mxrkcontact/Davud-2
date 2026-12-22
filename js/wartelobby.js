@@ -92,6 +92,8 @@ const WARTE=(()=>{
   if(srv()&&typeof SMENUE!=='undefined')btn(...LEX(),'LEXIKON',false);
   if(can)ST.knopf(...START(),'START',{art:bereit()?'gold':'aus',g:8,hi:bereit()&&!TOUCH.on});else txt(tick%60<40?'WARTE AUF DEN HOST':'',START()[0]+96,255,8,GOLDF,'right');
   ctx.restore();meldung(150)}
+ // SURVIVAL GEGENEINANDER (survival_duell_lobby.js): eigene Besetzung mit zwei Seiten. Das Feld MODUS unten links wechselt auch im normalen SURVIVAL
+ {const D=()=>srv()&&typeof SDLOB!=='undefined'&&SDLOB.an(),b0=besetzung,r0=reihenfolge,c0=schild,u0=unten,t0=stand;besetzung=()=>D()?SDLOB.besetzung():b0();reihenfolge=b=>D()?SDLOB.reihenfolge(b):r0(b);schild=(s,i,b)=>D()?SDLOB.schild(s,i,b,platz(i)):c0(s,i,b);stand=()=>D()?SDLOB.stand():t0();unten=()=>{u0();if(typeof SDLOB!=='undefined'){SDLOB.feld();if(D())SDLOB.regeln()}}}
  const s0=stepSelect;stepSelect=function(){return an()?schritt():s0()};
  const d0=drawSelect;drawSelect=function(){return an()?bild():d0()};
  // Nach jeder Runde wuerfeln neue Bots

@@ -39,18 +39,19 @@ const SURV=(()=>{
    const L=[[M.w-30,M.h/2],[M.w/2,24],[M.w/2,M.h-24],[30,M.h/2]].map(([gx,gy])=>{let b=null,bd=1e9;for(const q of c){const d=Math.hypot(q[0]-gx,q[1]-gy)-Math.hypot(q[0]-s[0],q[1]-s[1])*.2;if(d<bd){bd=d;b=q}}return b||[gx,gy]});
    TC={M,L:L.map(([x,y])=>{const dx=M.w/2-x,dy=M.h/2-y,l=Math.hypot(dx,dy)||1;return{x,y,dx:dx/l,dy:dy/l,n:'TOR'}})}}
   return TC.L[((i%4)+4)%4]}
- const torZahl=()=>{const M=K3D.M;return M.tore&&M.tore.length?M.tore.length:4};
+ const torZahl=()=>{const M=K3D.M;return Wv&&Wv.du?2:M.tore&&M.tore.length?M.tore.length:4};
  // Startplaetze der Helden: K3D.M.start, sonst die blaue Basis
  function start(){const M=K3D.M;if(M.start&&M.start.length)return M.start;const B=M.base[0];return[[B.x,B.y-20],[B.x,B.y+20],[B.x+24,B.y-10],[B.x+24,B.y+10]]}
  // ---------------------------------------------------------- MONSTER ANLEGEN
  let nid=0;
- function spawn(art,t,el){const V=Wv,S=V.srv;if(!S)return null;t=t|0;if(zahl()>=MAX()){S.warte.push([art,t,el?1:0]);return null}
-  const K=W_(art),q=tor(t),F=SWEL.faktor(S.welle,!!K.boss),E=el?1:0,hp=Math.max(1,Math.round(K.hp*F.hp*(E?2.5:1))),fig=K.fig||art;
+ // wo {x,y,o}: GEGENEINANDER (survival_duell.js), vom Gegner geschickt: kommt an dieser Stelle aus dem Boden, auch ueber MAX, m.ge = 1
+ function spawn(art,t,el,wo){const V=Wv,S=V.srv;if(!S)return null;t=t|0;if(!wo&&zahl()>=MAX()){S.warte.push([art,t,el?1:0]);return null}
+  const K=W_(art),q=wo?{x:wo.x,y:wo.y,dx:-1,dy:0}:tor(t),F=SWEL.faktor(S.welle,!!K.boss),E=el?1:0,hp=Math.max(1,Math.round(K.hp*F.hp*(E?2.5:1))),fig=K.fig||art;
   const m={id:5000+(++nid%4000),t:K.boss?'monb':K.schwer?'mons':'mon',art,kind:fig,o:-1,team:-1,mon:true,x:q.x+(Math.random()-.5)*10,y:q.y+(Math.random()-.5)*8,vx:0,vy:0,f:q.dx<0?-1:1,
    hp,maxhp:hp,dm:K.dm*F.dm*(E?1.35:1),   /* Elite-Schaden nur hier, fuer alle Arten (MON rechnet im Survival keinen, ELD nur ohne survival.js) */sp:K.sp*F.sp,r:K.r||9,act:'rise',at:0,cd:30+Math.random()*30|0,flash:0,frz:0,stun:0,slow:0,el:E,boss:!!K.boss,tor:t,ziel:null,weg:null,life:1e9,knecht:true,kvx:0,kvy:0};
-  m.z=K3D.hAt(m.x,m.y);V.al.push(m);S.n++;
+  if(wo){m.x=wo.x;m.y=wo.y;m.ge=1}m.z=K3D.hAt(m.x,m.y);V.al.push(m);S.n++;
   if(m.boss){S.boss=m;if(typeof BOSSE!=='undefined'&&BOSSE.auftritt)try{BOSSE.auftritt(m)}catch(e){console.error('BOSSE.auftritt',e)}}
-  ev({k:'puff',x:r1(m.x),y:r1(m.y-8),c:m.boss?'#ff5040':'#7a6a9a',n:m.boss?30:10});return m}
+  ev({k:'puff',x:r1(m.x),y:r1(m.y-8),c:wo?'#c79bff':m.boss?'#ff5040':'#7a6a9a',n:m.boss?30:wo?18:10});return m}
  // ---------------------------------------------------------- HELDEN
  const helden=()=>Wv.P.filter(p=>p&&!p.down&&!p.gone);
  function naechster(m){let b=null,bd=1e9;for(const p of Wv.P){if(!p||p.down||p.gone||p.flug>0||p.invis>0)continue;const d=Math.hypot(p.x-m.x,(p.y-m.y)*YS)+(Math.abs(H3.hz(p)-H3.hz(m))>16?60:0);if(d<bd){bd=d;b=p}}return b}
@@ -121,7 +122,7 @@ const SURV=(()=>{
    if(o&&o.kb&&!m.boss&&m.t==='mon'){const dx=m.x-(o.sx??p.x),dy=m.y-(o.sy??p.y),L=Math.hypot(dx,dy)||1;m.kvx=dx/L*o.kb*.5;m.kvy=dy/L*o.kb*.4}
    if(hp0>0&&m.hp<=0)tot(m,p);return d}}
  function tot(m,p){const V=Wv,S=V.srv;if(m.act!=='die'){m.act='die';m.at=0}if(!S)return;S.kills++;const K=W_(m.art),g=Math.max(1,Math.round((K.geld||(m.boss?120:m.t==='mons'?15:6))*(1+S.welle*.04)*DIFF[S.df].coin*(m.el?3:1)));
-  const k=p&&p.isHero?p:p&&p.o!=null&&V.P[p.o]?V.P[p.o]:null;if(k){k.kills=(k.kills||0)+1;geld(k.slot,g)}
+  const k=p&&p.isHero?p:p&&p.o!=null&&V.P[p.o]?V.P[p.o]:null;if(k){k.kills=(k.kills||0)+1;geld(k.slot,g)}if(V.du)SDUELL.kill(m,k);
   if(S.boss===m)S.boss=null;evS({a:'kill',x:r1(m.x),y:r1(m.y),el:m.el,b:m.boss?1:0})}
  // Nach dem Weltschritt: Geschosse der Monster, Boss-Bild
  {const w0=H3.world;H3.world=function(){w0();if(an()&&Wv.phase==='fight'){schuesse();if(typeof BOSSE!=='undefined'&&BOSSE.bruch)for(const m of Wv.al)if(m.boss&&m.act!=='die')try{BOSSE.bruch(m)}catch(e){}}}}

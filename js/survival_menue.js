@@ -27,11 +27,12 @@ const SMENUE=(()=>{
  const RING=()=>{const x=RX();return[{k:'kampf',x,y:62,r:40},{k:'bau',x:x+95,y:196,r:40},{k:'kauf',x:x-95,y:196,r:40},{k:'boss',x,y:154,r:33}]};
  const kn=(k,x,y,w,h,o)=>Object.assign({k,x,y,w,h},o),ZU=()=>kn('zu',L0()+6,5,72,24);
  const knopfe=()=>{const L=[ZU()],x=XR(),b=BR();
-  if(seite==='start'){for(const q of RING())L.push(kn(q.k,q.x-q.r,q.y-q.r,q.r*2,q.r*2,{rund:q.r}));L.push(kn('karte',x,58,b,50),kn('lex',x,120,b,40),kn('los',x,172,b,72))}
+  if(seite==='start'){for(const q of RING())L.push(kn(q.k,q.x-q.r,q.y-q.r,q.r*2,q.r*2,{rund:q.r}));L.push(...(gg()?[kn('karte',x,44,b,42),kn('gg0',x,95,b/2-3,32),kn('gg1',x+b/2+3,95,b/2-3,32),kn('e1',x,132,b/2-3,28),kn('e2',x+b/2+3,132,b/2-3,28),kn('lex',x,167,b,26),kn('los',x,200,b,56)]:[kn('karte',x,44,b,44),kn('gg0',x,98,b/2-3,36),kn('gg1',x+b/2+3,98,b/2-3,36),kn('lex',x,144,b,30),kn('los',x,184,b,68)]))}   // gg0, gg1: GEMEINSAM oder GEGENEINANDER, e1, e2: 1 GEGEN 1 oder 2 GEGEN 2 (survival_duell_lobby.js)
   else if(seite==='karte'){const w=welten(),n=w.length,bw=Math.min(230,(CW-40-(n-1)*16)/n),x0=W/2-(n*bw+(n-1)*16)/2;w.forEach((v,i)=>L.push(kn('w'+v,x0+i*(bw+16),40,bw,132)));DIFF.slice(0,3).forEach((D,i)=>L.push(kn('d'+i,W/2-207+i*140,190,134,36)));L.push(kn('gut',W/2-67,234,134,30))}
   else{G3.forEach(([k],i)=>L.push(kn('g'+k,R0()-8-(3-i)*96,6,92,26)));if(gr==='gegner'){const n=LI.length>1;if(n)L.push(kn('links',L0()+8,218,70,46),kn('rechts',R0()-78,218,70,46));for(const o of orte())L.push(kn('m'+o.q.id,o.x-(o.q.r?21:52),o.o,o.q.r?42:104,o.ny+5-o.o,{art:'fig',o}))}
    else{L.push(kn('links',LX()-88,206,82,54),kn('rechts',LX()+6,206,82,54));for(const p of marken())L.push(p)}}
   return L};
+ const gg=()=>typeof SDLOB!=='undefined'?SDLOB.merk():0;let ggz=1;   // ggz: zuletzt gewaehlte Groesse
  const welten=()=>SDOCK.wahl(),LX=()=>392-(48-rand())*.55;
  // Gruppenbild: Rahmen und Plaetze der Monster. Ohne 3D stehen gemalte Zeichen in denselben Reihen
  const GB=()=>({x:W/2,y:125,w:CW-16,h:174});
@@ -45,6 +46,7 @@ const SMENUE=(()=>{
  // ---------------------------------------------------------- BEDIENUNG
  function los(k){if(k==='zu')return zurueck();
   if(k==='los'){sfx('select');zu();return ZULETZT.los()}
+  if(k==='gg0'||k==='gg1'||k==='e1'||k==='e2'){sfx('select');if(gg())ggz=gg();SDLOB.setz(k==='gg0'?0:k==='gg1'?ggz:+k[1]);return}
   if(k==='karte'){sfx('select');seite='karte';fok='w'+da().sw;t0=tick;return}
   if(k==='lex'){sfx('select');return lexikon('gegner')}
   if(k==='kampf'){sfx('select');return lexikon('gegner')}
@@ -89,9 +91,10 @@ const SMENUE=(()=>{
   bogen(x,RY,110,89,-60,-2,GELB);bogen(x,RY,110,89,62,118,GELB);bogen(x,RY,110,89,182,240,GELB);
   const[a,b,c,d]=RING();rund(a.x,a.y,a.r,'#5fd8ff',()=>ringBild(0,a.x,a.y,a.r),hi('kampf'));rund(b.x,b.y,b.r,'#7dff9a',()=>ringBild(1,b.x,b.y,b.r),hi('bau'));rund(c.x,c.y,c.r,'#c080ff',()=>laden(c.x,c.y,c.r),hi('kauf'));rund(d.x,d.y,d.r,'#ff6a50',()=>ringBild(2,d.x,d.y,d.r),hi('boss'));
   pille('KAEMPFEN',a.x,100,8);pille('BAUEN',b.x,236,8);pille('KAUFEN',c.x,236,8);pille('BOSS',d.x,188,8,'#ffb0a0');txt('JEDE '+SWEL.BOSSALLE+'. WELLE',d.x,203,6,'#ffb0a0','center');
-  const k=q('karte'),e=q('lex'),s=q('los');ST.gross('SURVIVAL',k.x+k.w/2,18,20,GELB);
-  ctx.fillStyle='#05080f';ST.rund(k.x-2,k.y-2,k.w+4,k.h+5,7);ctx.fill();wand(KACHEL.srvBild(welt()),k.x,k.y,k.w,k.h);ctx.strokeStyle=hi('karte')?'#ffffff':'#8fc4dc';ctx.lineWidth=hi('karte')?2:1.3;ST.rund(k.x,k.y,k.w,k.h,6);ctx.stroke();ST.gross(SDOCK.name(welt()),k.x+k.w/2,k.y+13,12,'#fff');txt(DIFF[FN()].n,k.x+k.w/2,k.y+34,8,GELB,'center');
-  ST.knopf(e.x,e.y,e.w,e.h,'LEXIKON',{g:12,hi:hi('lex')});ST.knopf(s.x,s.y,s.w,s.h,'SPIELEN',{art:'gold',g:20,hi:hi('los')})}
+  const k=q('karte'),e=q('lex'),s=q('los');ST.gross('SURVIVAL',k.x+k.w/2,14,18,GELB);
+  ctx.fillStyle='#05080f';ST.rund(k.x-2,k.y-2,k.w+4,k.h+5,7);ctx.fill();wand(KACHEL.srvBild(welt()),k.x,k.y,k.w,k.h);ctx.strokeStyle=hi('karte')?'#ffffff':'#8fc4dc';ctx.lineWidth=hi('karte')?2:1.3;ST.rund(k.x,k.y,k.w,k.h,6);ctx.stroke();ST.gross(SDOCK.name(welt()),k.x+k.w/2,k.y+9,12,'#fff');txt(DIFF[FN()].n,k.x+k.w/2,k.y+28,8,GELB,'center');
+  for(const[i,n,j]of[['gg0','GEMEINSAM',!gg()],['gg1','GEGENEINANDER',gg()>0],['e1','1 GEGEN 1',gg()===1],['e2','2 GEGEN 2',gg()===2]]){const b=q(i);if(b)ST.knopf(b.x,b.y,b.w,b.h,n,{art:j?'an':'norm',g:Math.min(8,(b.w-8)/n.length),hi:hi(i)})}
+  ST.knopf(e.x,e.y,e.w,e.h,'LEXIKON',{g:10,hi:hi('lex')});ST.knopf(s.x,s.y,s.w,s.h,'SPIELEN',{art:'gold',g:20,hi:hi('los')})}
  function karten(L){nacht();ST.gross('KARTE UND STUFE',W/2,10,12,GELB);const hi=k=>fok===k&&!TOUCH.on;
   for(const q of L){if(q.k[0]==='w'){const w=+q.k.slice(1),ja=da().sw===w,r=SREK.wert(w,FN());ctx.fillStyle='#05080f';ST.rund(q.x-3,q.y-3,q.w+6,q.h+8,9);ctx.fill();wand(KACHEL.srvBild(w),q.x,q.y,q.w,q.h,true);ctx.strokeStyle=ja?'#ffd040':hi(q.k)?'#ffffff':'#4a7488';ctx.lineWidth=ja?3.5:1.5;ST.rund(q.x,q.y,q.w,q.h,6);ctx.stroke();ST.gross(SDOCK.name(w),q.x+q.w/2,q.y+q.h-43,16,ja?GELB:'#ffffff');txt(r?'REKORD: WELLE '+r:'NOCH KEIN REKORD',q.x+q.w/2,q.y+q.h-17,8,r?'#ffffff':'#a8c4d0','center')}
    else if(q.k[0]==='d'){const i=+q.k.slice(1);ST.knopf(q.x,q.y,q.w,q.h,DIFF[i].n,{art:FN()===i?'an':'norm',g:Math.min(12,(q.w-14)/DIFF[i].n.length),hi:hi(q.k)})}else if(q.k==='gut')ST.knopf(q.x,q.y,q.w,q.h,'FERTIG',{art:'gold',g:12,hi:hi('gut')})}}

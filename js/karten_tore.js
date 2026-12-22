@@ -37,7 +37,7 @@ const TORE=(()=>{
  const FARBE=[
   {fl:['#ff7a1c','#ffd070'],gl:'#ffa040',gi:'#ff9a40',ho:'#7cff9a',ri:'#ff4a1a',ne:'#9cb8d8',al:'#1e4a3a',am:'#2c6a4a',ah:'#3c8a5a',mo:'#3c7a52',rk:['#6a7a84','#55646e','#7e8c94'],sp:['#262a2e','#3c4246'],kn:'#d8d0bc',la:'#ffc860',dk:[.7,.74,.84],li:'#b4c4ff',ra:'#7a8590',fluss:['#1c86b8','#0c4a78','#bff0ff'],fa:[.5,.72,.55],tu:['#141c22','#010203']},
   {fl:['#ff6a14','#ffd060'],gl:'#ff8a34',gi:'#ff9a40',ho:'#ffc040',ri:'#ff3a10',ne:'#b8705a',al:'#1c1210',am:'#33201a',ah:'#4a2c22',mo:'#4a2a20',rk:['#5a4640','#46342e','#6e564c'],sp:['#241c1a','#3e302c'],kn:'#d8c8b0',la:'#ffc860',dk:[.8,.67,.66],wa:1.55,li:'#ffd0bc',ra:'#7c6258',fluss:['#ff6a14','#ffb838','#ffe48a'],fa:[.92,.98,.8],tu:['#2a120a','#0a0302'],lava:1}];
- const F=()=>FARBE[K3D.M.i-8]||FARBE[0];
+ const F=()=>FARBE[K3D.M.welt??K3D.M.i-8]||FARBE[0];
  // ---------------------------------------------------------- FESTE TEILE
  // Leuchten fuer das Leucht-Netz: [x,y,z, r,g,b,a, tor (-1 = Fackel), Grundanteil geschlossen]
  let LU=[],RA=[],ZT=[];   // LU Leucht-Ecken, RA Rauch-Punkte, ZT bewegte Teile je Tor {i,s,u,art,w}
@@ -120,7 +120,7 @@ const TORE=(()=>{
   for(let i=0;i<B.c.length;i+=3){B.c[i]*=f.dk[0];B.c[i+1]*=f.dk[1];B.c[i+2]*=f.dk[2]}
   // Oeffnungen je Seite: Tore und Nische
   const OF={E:[],W:[],N:[],S:[]};M.tore.forEach((t,i)=>{const s=seiteVon(t.x,t.y),o=oeffnung(s,t.x,t.y,t.b);OF[s].push({...o,i,n:t.n,tor:1})});
-  if(M.haendler){const[x,y]=M.haendler,s=seiteVon(x,y),o=oeffnung(s,x,y);OF[s].push({...o,i:-1,n:'NISCHE',tor:0})}
+  for(const[x,y]of M.nischen||(M.haendler?[M.haendler]:[])){const s=seiteVon(x,y),o=oeffnung(s,x,y);OF[s].push({...o,i:-1,n:'NISCHE',tor:0})}
   for(const s of['E','W','N','S']){const L0=s==='E'||s==='W'?WZ:WX,hw=s==='W'?HWW:HW,O=OF[s].sort((a,b)=>a.u0-b.u0);
    // Mauerstuecke zwischen den Oeffnungen, ueber Toren der Sturz
    let u=-DK;const ende=L0+DK;for(const o of[...O,{u0:ende,u1:ende}]){if(o.u0>u)kasten(K,B,s,u,o.u0,-8,hw,0,DK,MH,M0,MD);if(o.tor)kasten(K,B,s,o.u0,o.u1,HO,Math.max(hw,HO+10),0,DK,MH,M0,MD);u=Math.max(u,o.u1)}
@@ -145,7 +145,7 @@ const TORE=(()=>{
     ZT.push({i:o.i,s,u:um,w,n:o.n,ry,p})}
    else{const[R,L]=nische(K,B,G,w);ins(K,B,R,s,um);ins(K,G,L,s,um)}}
   // Randmauern (M.rand): Mauerwerk mit Feuerschale
-  for(const r of M.rand){if(r.ht<40){niedrig(K,B,G,r);continue}const x0=r.x-r.w/2,x1=r.x+r.w/2,z0=(r.y-r.h/2)*K3D.YS,z1=(r.y+r.h/2)*K3D.YS,h=r.ht+6;K.box(B,x0,x1,-6,h,z0,z1,K.mul(MH,.9),M0,MD);K.box(B,x0-1.2,x1+1.2,h-4,h-1,z0-1.2,z1+1.2,K.mul(TR,.7),K.mul(TR,.55));
+  for(const r of M.rand){if(r.ht<4)continue;if(r.ht<40){niedrig(K,B,G,r);continue}const x0=r.x-r.w/2,x1=r.x+r.w/2,z0=(r.y-r.h/2)*K3D.YS,z1=(r.y+r.h/2)*K3D.YS,h=r.ht+6;K.box(B,x0,x1,-6,h,z0,z1,K.mul(MH,.9),M0,MD);K.box(B,x0-1.2,x1+1.2,h-4,h-1,z0-1.2,z1+1.2,K.mul(TR,.7),K.mul(TR,.55));
    for(const[a,b]of[[x0,z0],[x1-5,z0],[x0,z1-5],[x1-5,z1-5]])K.box(B,a,a+5,h,h+5,b,b+5,MH,M0);for(let y=6;y<h-6;y+=10)K.box(B,x0-.4,x1+.4,y,y+.8,z0-.4,z1+.4,MD);
    const cx=(x0+x1)/2,cz=(z0+z1)/2;K.prism(B,cx,cz,h,h+3,3,6,8,K.colL('#2c2420'),K.colL('#4a3c30'));K.prism(G,cx,cz,h+2,h+9,4.5,0,6,K.colL(f.fl[0]),K.colL(f.fl[1]),.3);K.prism(G,cx,cz,h+3,h+12,2.4,0,5,K.colL(f.fl[1]),[1,1,1],1);halo(K,cx,h+8,cz,q?11:8,f.gl,.45,-1,1)}
   if(f.lava)klippen(K,G,D);wasser(K,D);zeichen(K,D);
