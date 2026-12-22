@@ -1,6 +1,6 @@
 // Fallen Thrones - SURVIVAL: ZWEITE FORMEN der Kumpane (BEGLEITER zum zweiten Mal gekauft). Hier Baukasten und Gerueste, die 17 Figuren und ihre Attacken stehen in begleiter_figuren2.js. Nur Bild, nie Spielregel
 // =====================================================================================
-// a.kind = kp + Heldennummer + b (kp0b Glutritter bis kp16b Kronjaeger). Gezeichnet wie die kleinen Kumpane ueber H3D.ally (begleiter3d.js). Regeln und Zeiten der Spezialattacken: survival_waren.js (WAREN.SPEZ).
+// a.kind = kp + Heldennummer + b (kp0b Glutritter bis kp16b Kronjaeger). DRITTE FORM: kp + Heldennummer + c, Figuren in begleiter_figuren3.js, gleicher Baukasten (melde mit fuenftem Wert). Gezeichnet wie die kleinen Kumpane ueber H3D.ally (begleiter3d.js). Regeln und Zeiten der Spezialattacken: survival_waren.js (WAREN.SPEZ).
 // BAUTEILE: dieselbe Sprache wie die Bauplaene der freigegebenen Bilder (ku Ellipsoid, ro Rohr, la Drehkoerper, ka Kasten, pl Platte ...). Raum der Bauplaene: Blick +z, oben +y, rechte Seite -x, etwa 100 hoch.
 //   Gebaut wird in Ruhehaltung. kn(Knochen) legt fest, wer das Teil traegt: der Ort wird dann in den Raum dieses Knochens umgerechnet. M.gr = Groesse im Spiel. M.q = Feinheit (Ecken je Rohr), haelt die Dreiecke klein.
 // GERUESTE: eine Funktion je Koerperbau rechnet alle Knochen aus Schluesselwerten q (0 = Ruhe). Dieselbe Funktion liefert die Ruhehaltung zum Bauen, darum passt beides immer zusammen.
@@ -107,12 +107,12 @@ const BEGL2=(()=>{
   const ko=a==='ko'?glatt((tk-S.ko)/13):0,q=satz(r);S.bq=mi1(S.bq??1,an?1-(M.halt||0):1,Math.min(1,.25*dt));for(const[P,f]of[[M._q0,S.bq*(1-ko)],[M._lauf,L]])if(P)for(const n in P){const i=n.length>1&&FELD.includes(n.slice(0,-1))?+n.slice(-1):-1;if(i<0)q[n]+=P[n]*f;else q[n.slice(0,-1)][i]+=P[n]*f}
   (M.zwei?zwei:vier)(M,q,{w:1,L,ph:S.ph*TAU,gal:M.gal??klemm((v-1.6)*1.4,0,1),ko,tk,ru:S.st?S.st[0]:0,an:an?1:0,k,act:a,v},(i,F,O)=>setz(i,F,O))};
 
- // ---------------------------------------------------------- ANMELDEN: ci Held, M Masse und Spuren, bau() mit den Bauteilen. art = 'vier' oder 'zwei'
- function melde(ci,art,M,bau){const kd='kp'+ci+'b';M.zwei=art==='zwei';M.zu=[...M.zu||[]];
+ // ---------------------------------------------------------- ANMELDEN: ci Held, M Masse und Spuren, bau(M) mit den Bauteilen. art = 'vier' oder 'zwei'. kd = Art, ohne Angabe die zweite Form
+ function melde(ci,art,M,bau,kd='kp'+ci+'b'){M.zwei=art==='zwei';M.zu=[...M.zu||[]];
   if(M.kopf){const[P,r,k]=M.kopf,ko=p=>add(P,ap(euler(r),mul(p,k||1)));if(M.ki)M.zu.unshift([45,HD,ko(M.ki),(q,o)=>rot(0,q.m+.04*o.w*Math.max(0,sin(o.tk*.05)),0)]);(M.ohr||[]).forEach((p,i)=>M.zu.unshift([40+i,HD,ko(p),(q,o)=>{const z=glatt(sin(o.tk*.011+i*2.6)*6-5);return rot(0,-.35*o.L*o.w-.5*q.m*(1-(M.ohrm||0))+.3*z*sin(o.tk*.6)*o.w,.05*o.w*sin(o.tk*.05+i*2))}]))}
   M.my=M.my||(M.zwei?(M.hy+M.sy)/2:(M.hy+M.cy)/2);MB[kd]=M;for(const a of['light','special'])M['_'+a]=spur(M[a]);M._q0=M.q0&&platt(M.q0);M._lauf=M.lauf&&platt(M.lauf);const h=M.hoch||100;
   D[kd]={hh:9,ta:.5,ha:9,kh:h-10,sh:[2,3],bm:1,oa:4,ua:4,hw:2,os:4,us:4,kn:1,ro:0,kl:3,takt:M.takt||3.6,kk:1,zier:false,fx:false,art:(p,a)=>p.steigt?'steigt':a,zusatz:spiel(M)};BEW[kd]=(a,p)=>BEW.kp0(a,p);
-  M._r=ruhe(M);FIG[kd]=()=>{RB=M._r;zahl=(M.q||.8)*(W.fein>.9?1:.62);f0=W.fein>.9?1.7:3.9;saat=7;ST=[{o:[0,0,0],R:EINS,s:1}];KC=null;kn(CH);bau();W.GL=0};W.neu(kd);const N3=H3D.NEU[kd];if(!N3)return;const C={scale:1,key:kd},Z=()=>typeof WAREN!=='undefined'&&WAREN.SPEZ?.[ci]||{s:14,e:40};
+  M._r=ruhe(M);FIG[kd]=()=>{RB=M._r;zahl=(M.q||.8)*(W.fein>.9?1:.62);f0=W.fein>.9?1.7:3.9;saat=7;ST=[{o:[0,0,0],R:EINS,s:1}];KC=null;kn(CH);bau(M);W.GL=0};W.neu(kd);const N3=H3D.NEU[kd];if(!N3)return;const C={scale:1,key:kd},Z=()=>typeof KUMPAN!=='undefined'&&KUMPAN.spez(ci,kd)||{s:14,e:40};
   N3.kn={k:M.gr,C:()=>C,key:()=>kd,al:a=>a.act!=='die'?1:klemm((30-a.at)/12,0,1),h(a,h){h.at=a.at;if(a.act==='special')h.act='special';h.mv=a.act==='light'?{s:10,a:3,r:13}:a.act==='special'?{s:Z().s,a:3,r:Z().e-Z().s-3}:null},vor:V=>V&&V.srv&&V.P.some(p=>p&&p.ci===ci)?[C]:[]}}   // vor: schon im Ladebildschirm bauen, nicht erst beim zweiten Kauf, sonst stockt dort das Bild
 
  // Koerper des Vierbeiners aus dem Bauplan: Brust, Huefte, Mittelstueck, Beine. o.ru Buckel, ta Taille, cb Bauch, fuss(p, hinten, s), kc Krallen
@@ -128,4 +128,4 @@ const BEGL2=(()=>{
  function glieder(M,o){const{c,c2=dk(o.c,.3)}=o,ar=M.ar,br=M.br,zu=v=>[-v[2],v[1],v[0]],Z={H:[],E:[],S:[]};for(const i of[0,1]){const C=i?mix(c,c2,.4):c,S=zu(RB[i?UAL:UAR].o),E=zu(RB[i?FAL:FAR].o),H=zu(RB[i?HAL:HAR].o);Z.S.push(S);Z.E.push(E);Z.H.push(H);if(o.arm&&o.arm[i]===0)continue;kn(i?UAL:UAR);ku(S,ar[0]*1.25,C,{n:7,m:4});ro([S,E],[ar[0],ar[1]],o.ac||C,{n:6,g:1,offen:1});kn(i?FAL:FAR);ku(E,ar[1],o.ac||C,{n:6,m:3});ro([E,H],[ar[1],ar[2]],o.ac||C,{n:6,g:1,offen:1})}
   if(!M.schweb)for(const i of[0,1]){const s=i?1:-1,C=i?mix(c,c2,.4):c,A=zu(RB[i?THL:THR].o),K=zu(RB[i?SHL:SHR].o),F=zu(RB[i?FTL:FTR].o);kn(i?THL:THR);ro([A,K],[br[0],br[1]],o.bc||C,{n:7,g:1});kn(i?SHL:SHR);ku(K,br[1]*1.02,o.bc||C,{n:6,m:3});ro([K,F],[br[1],br[2]],o.bc||C,{n:7,g:1,offen:1});kn(i?FTL:FTR);(o.fuss||(p=>tatze(p,M.pf,o.fc||C,{kc:o.kc})))([F[0],0,F[2]],s,C)}
   kn(CH);return Z}
- return{W,MB,melde,leib,glieder,kn,metall,g,mir,ku,auf,fleck,strich,ro,dorn,ka,la,pl,klinge,ring,glut,kristall,flamme,auge,narbe,niet,kette,tatze,huf,faust,lerp,reif,verband,pfeil,lappen,kris,blitz,zottel,prisma,mix,dk,hl,rot,mm,glatt,EX:i=>17+i,EY:i=>32+i,get rb(){return RB}}})();
+ return{W,MB,K:{},melde,leib,glieder,kn,metall,g,mir,ku,auf,fleck,strich,ro,dorn,ka,la,pl,klinge,ring,glut,kristall,flamme,auge,narbe,niet,kette,tatze,huf,faust,lerp,reif,verband,pfeil,lappen,kris,blitz,zottel,prisma,mix,dk,hl,rot,mm,glatt,EX:i=>17+i,EY:i=>32+i,get rb(){return RB}}})();

@@ -1,11 +1,13 @@
-// Fallen Thrones - SURVIVAL: SPEZIALATTACKEN DER ZWEITEN KUMPAN-FORM. Nur Regeln und Texte. Figuren: begleiter_figuren2.js, Bilder: effekte3d_kumpan.js, Aufruf je Bild: tier() in survival_waren.js
+// Fallen Thrones - SURVIVAL: SPEZIALATTACKEN DER ZWEITEN UND DRITTEN KUMPAN-FORM. Nur Regeln und Texte. Figuren: begleiter_figuren2.js, Bilder: effekte3d_kumpan.js, Aufruf je Bild: tier() in survival_waren.js
 // =====================================================================================
 // Wer BEGLEITER zum zweiten Mal kauft, dessen Kumpan wird zur zweiten Form (Art kpNb). Sie beisst wie bisher und setzt dazu alle PAUSE Bilder ihre Spezialattacke ein, wenn ein Monster nah genug ist.
 // SPEZ[Held]: a Name der ersten Form, n Name der zweiten, s = Bild des Treffers, e = Ende, w = so nah muss ein Monster sein, stark = nimmt das staerkste statt des naechsten, h/t = Texte der Heldenwahl (Hauptangriff, Spezialattacke).
 // Die Zeiten s und e gehoeren zu den Bewegungen (Spur special in begleiter_figuren2.js): wer hier aendert, muss dort mitziehen.
+// DRITTE FORM (Art kpNc, dritter Kauf): eigene Liste SPEZ3 mit n s e w stark h t, eigene Regeln TU3, Bewegungen in begleiter_figuren3.js, Bilder in effekte3d_kumpan3.js. spez(Held, Art) gibt die passende Zeile.
+// KRAFT = Staerke je Form (Leben und Biss, mal Grundwert in WAREN.TIER): die einzige Stelle dafuer. Startwerte, nicht getestet
 // =====================================================================================
 const KUMPAN=(()=>{
- const PAUSE=360,YS=K3D.YS,cos=Math.cos,sin=Math.sin,PI=Math.PI;
+ const PAUSE=360,KRAFT=[0,1,2,2.8],YS=K3D.YS,cos=Math.cos,sin=Math.sin,PI=Math.PI;
  const SPEZ=[   // h Text Hauptangriff, h2 derselbe fuer die zweite Form (nur wenn anders), t Text Spezialattacke
   {a:'Topfhelm',n:'Glutritter',s:18,e:40,w:52,h:'Rammt Monster mit dem Helm.',h2:'Schlaegt mit dem Schwert zu.',t:'Schwingt sein gluehendes Schwert. Getroffene Monster brennen.'},
   {a:'Buddel',n:'Bohrmaul',s:19,e:58,w:80,h:'Kratzt mit den Grabkrallen.',h2:'Sticht mit dem Bohrer zu.',t:'Bohrt sich in gerader Linie durch alle Monster.'},
@@ -25,14 +27,18 @@ const KUMPAN=(()=>{
   {a:'Jadeloewe',n:'Bannerloewe',s:18,e:46,w:74,h:'Beisst kraeftig zu.',t:'Bruellt. Du und Freunde machen kurz mehr Schaden.'},
   {a:'Hermelin',n:'Kronjaeger',s:21,e:50,w:96,stark:1,h:'Springt hoch und beisst zu.',h2:'Schnellt vor und beisst zu.',t:'Springt zum staerksten Monster und beisst sich fest.'}];
 
+ const SPEZ3=[];   // dritte Form, Eintraege unten
+ SPEZ3[0]={n:'Glutkoenig',s:20,e:54,w:92,h:'Schlaegt mit dem Riesenschwert zu.',t:'Rammt sein Schwert in den Boden. Eine Feuerwalze rollt nach vorn.'};
+ const stufe=kd=>kd&&kd.slice(-1)==='c'?3:kd&&kd.slice(-1)==='b'?2:1,spez=(ci,kd)=>stufe(kd)>2?SPEZ3[ci]:SPEZ[ci];
+
  // H = Werkzeug aus survival_waren.js: ab Abstand, hz Hoehe, lebend Monster, kraft Wellenfaktor, zeig Effekt
  function regeln({ab,hz,lebend,kraft,zeig}){
   const frei=(x,y,z)=>!!Wv.kp||SURV.frei(x,y,z),held=o=>Wv.P[o];
   // ziel: Blick fest in Richtung w. tx/ty = Punkt weit voraus, daraus liest der Gast die Richtung
   const blick=(a,w)=>{a.aim=w;a.mv=1;a.tx=Math.round(a.x+cos(w)*400);a.ty=Math.round(a.y+sin(w)*400/YS);a.f=cos(w)<0?-1:1},richt=(a,m)=>Math.atan2((m.y-a.y)*YS,m.x-a.x);
   const geh=(a,v,w=a.aim)=>{a.x+=cos(w)*v;a.y+=sin(w)*v/YS};
-  // f = Schaden in Bissen der zweiten Form
-  const hau=(a,m,f)=>hitArena({x:a.x,y:a.y,z:a.z,o:a.o,st:{},t:'bau',bau:1},m,30*f*kraft(),{chain:true,sx:a.x,sy:a.y,kb:0});
+  // f = Schaden in Bissen der eigenen Form (15 je Biss mal KRAFT)
+  const hau=(a,m,f)=>hitArena({x:a.x,y:a.y,z:a.z,o:a.o,st:{},t:'bau',bau:1},m,15*KRAFT[stufe(a.kind)]*f*kraft(),{chain:true,sx:a.x,sy:a.y,kb:0});
   const um=(a,R,x=a.x,y=a.y)=>lebend().filter(m=>m.act!=='rise'&&Math.hypot(m.x-x,(m.y-y)*YS)<R+(m.r||9)&&Math.abs(hz(m)-a.z)<=22);
   const diff=(a,b)=>Math.abs(Math.atan2(sin(a-b),cos(a-b))),keil=(a,R,w)=>um(a,R).filter(m=>ab(a,m)<14||diff(richt(a,m),a.aim)<w);
   const stoss=(m,w,k)=>{if(m.boss)return;const q=m.el?k*.5:k;m.kvx=cos(w)*q;m.kvy=sin(w)*q/YS},halt=(m,n)=>{m.stun=Math.max(m.stun|0,m.boss?n>>2:m.el?n>>1:n)};
@@ -71,11 +77,17 @@ const KUMPAN=(()=>{
    (a,t,o)=>{if(t===18){ton('roar');for(const m of um(a,84)){hau(a,m,.8);stoss(m,richt(a,m),5);halt(m,24)}for(const p of Wv.P)if(p&&!p.down&&!p.gone&&(p===o||p.team===o.team)&&ab(a,p)<150)p.muT=240}},
    (a,t)=>{flug(a,t,12,21,4);if(t===12)ton('dash');const m=a.zk;if(t===21||t===26||t===31){ton('heavy');const L=da(m)&&ab(a,m)<34+(m.r||9)?[m]:t===21?keil(a,30,1.2).slice(0,1):[];for(const q of L){hau(a,q,t===21?2:.7);halt(q,30)}}}];
 
+  // ---------------------------------------------------------- DRITTE FORM: ZIEL3 wie ZIEL, TU3 wie TU
+  // welle: laeuft von Bild t0 bis t1 vor dem Tier her, k Punkte je Bild, trifft jedes Monster einmal. br = halbe Breite
+  const welle=(a,t,t0,t1,k,br,fn,d0=14)=>{if(t<t0||t>t1)return;const d=d0+(t-t0)*k,C=cos(a.aim),I=sin(a.aim);for(const m of um(a,d+k+20)){if(a.hs.has(m))continue;const x=m.x-a.x,y=(m.y-a.y)*YS,v=x*C+y*I,q=Math.abs(y*C-x*I);if(v>d-k*2-(m.r||9)&&v<d+k+(m.r||9)*.5&&q<br+(m.r||9)*.6){a.hs.set(m,t);fn(m,d)}}};
+  const ZIEL3=[],TU3=[];
+  ZIEL3[0]=19;TU3[0]=(a,t)=>{if(t===20){ton('heavy');for(const m of keil(a,34,1.1)){a.hs.set(m,t);hau(a,m,2.1);if(da(m)){m.brT=180;m.brS=a.o;m.brN=3;stoss(m,a.aim,3)}}}if(t===24)ton('dash');welle(a,t,22,36,7,20,m=>{hau(a,m,1.7);if(da(m)){m.brT=210;m.brS=a.o;m.brN=3;stoss(m,a.aim,3.4);halt(m,16)}})};
+
   // Beginn: wahr, wenn ein Monster nah genug ist. m = Ziel, das der Kumpan gerade verfolgt
-  function start(a,o,m){const ci=o.ci,Z=SPEZ[ci];let z=m;if(Z.stark){for(const q of um(a,Z.w))if(!z||ab(a,z)>Z.w||wert(q)>wert(z))z=q}
+  function start(a,o,m){const ci=o.ci,Z=spez(ci,a.kind);let z=m;if(Z.stark){for(const q of um(a,Z.w))if(!z||ab(a,z)>Z.w||wert(q)>wert(z))z=q}
    if(!z||ab(a,z)>Z.w+(z.r||9)*.5||Math.abs(hz(z)-a.z)>18)return false;
-   a.act='special';a.at=0;a.sk=PAUSE;a.zk=z;a.hs=new Map();a.fang=null;a.sg=0;a.fv=0;a.satt=false;a.hx=undefined;blick(a,richt(a,z));zeig(o,'wk'+ci,a.x,a.y,Z.w,Math.round(a.aim*100)/100,true);return true}
+   a.act='special';a.at=0;a.sk=PAUSE;a.zk=z;a.hs=new Map();a.fang=null;a.sg=0;a.fv=0;a.satt=false;a.hx=undefined;blick(a,richt(a,z));zeig(o,(stufe(a.kind)>2?'wl':'wk')+ci,a.x,a.y,Z.w,Math.round(a.aim*100)/100,true);return true}
   // Ein Bild der Attacke. false = vorbei
-  function schritt(a,o){const ci=o.ci,Z=SPEZ[ci],t=a.at;if(t<=ZIEL[ci]&&da(a.zk)&&ci!==3)blick(a,richt(a,a.zk));TU[ci](a,t,o);if(t<Z.e)return true;a.zk=a.fang=a.hs=null;return false}
+  function schritt(a,o){const ci=o.ci,d3=stufe(a.kind)>2,Z=spez(ci,a.kind),t=a.at;if(t<=(d3?ZIEL3:ZIEL)[ci]&&da(a.zk)&&(d3||ci!==3))blick(a,richt(a,a.zk));(d3?TU3:TU)[ci](a,t,o);if(t<Z.e)return true;a.zk=a.fang=a.hs=null;return false}
   return{start,schritt,blick,richt}}
- return{PAUSE,SPEZ,regeln}})();
+ return{PAUSE,KRAFT,SPEZ,SPEZ3,spez,stufe,regeln}})();

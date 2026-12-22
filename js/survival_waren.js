@@ -1,17 +1,17 @@
-// Fallen Thrones - SURVIVAL: WIRKUNG DER WAREN (Chat WAREN). Kaufen und Fenster: survival_handel.js. Bilder: effekte3d_srv.js, Figuren der Begleiter: begleiter3d.js, begleiter_figuren.js, zweite Form: begleiter2.js, begleiter_figuren2.js, begleiter_spezial.js
+// Fallen Thrones - SURVIVAL: WIRKUNG DER WAREN (Chat WAREN). Kaufen und Fenster: survival_handel.js. Bilder: effekte3d_srv.js, Figuren der Begleiter: begleiter3d.js, begleiter_figuren.js, zweite und dritte Form: begleiter2.js, begleiter_figuren2.js, begleiter_figuren3.js, begleiter_spezial.js
 // =====================================================================================
 // Gerechnet wird nur beim Host. Gaeste bekommen: p.it (sit, survival_handel.js), p.wk (swk, hier), Ausloese-Effekte als Geschosse a_w... (stehen im Schnappschuss), Begleiter als Zeile in al.
 // BOSS-WAREN (KAT.boss): seele, sog, panzer, komet, quell, zeit. Bilder dazu in boss_waren3d.js, weil effekte3d_srv.js nur die ersten zwoelf kennt.
 // p.wk = eine Zahl je Held: 1 Schutzgeist bereit, 2 Phoenixfeder bereit, 4 Blutkelch tobt, ab Bit 3 je 3 Bits Restwellen (Trank, Gold), 512 vom Bannerloewen gestaerkt.
 // Waren mit Dauer (KAT.w) laufen am Ende der letzten Welle ab: p.itB[k] = diese Welle. Nachkaufen verlaengert.
-// Begleiter: jeder Held hat seinen eigenen Kumpan. Eintrag in Wv.al mit pet:1, kind kp + Heldennummer (kp0 bis kp16), nach dem zweiten Kauf die zweite Form mit eigener Spezialattacke (kp0b bis kp16b), o = Platz des Besitzers. Monster greifen ihn an (SURV.ziel, SURV.treffer), besiegt kommt er nach 10 s wieder.
+// Begleiter: jeder Held hat seinen eigenen Kumpan. Eintrag in Wv.al mit pet:1, kind kp + Heldennummer (kp0 bis kp16), nach dem zweiten Kauf die zweite Form mit eigener Spezialattacke (kp0b bis kp16b), nach dem dritten die letzte (kp0c bis kp16c), o = Platz des Besitzers. Monster greifen ihn an (SURV.ziel, SURV.treffer), besiegt kommt er nach 10 s wieder.
 // =====================================================================================
 const WAREN=(()=>{
- const YS=K3D.YS,KAT=HAENDLER.KAT,hat=(p,k)=>Math.min(2,HAENDLER.hat(p,k));   // Besonderheiten kennen hoechstens Stufe 2, darueber waechst nur der Grundwert (WERT in survival_handel.js)
+ const YS=K3D.YS,KAT=HAENDLER.KAT,hat=(p,k)=>Math.min(k==='tier'?3:2,HAENDLER.hat(p,k));   // Besonderheiten kennen hoechstens Stufe 2 (der Thronling 3: seine dritte Form), darueber waechst nur der Grundwert (WERT in survival_handel.js)
  const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.srv&&!!Wv.arena,gast=()=>NET.role==='guest',S=()=>Wv.srv||Wv.kp;   // Wv.kp: kleine Welt der Vorschau in der Heldenwahl (probe)
  const ab=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*YS),hz=o=>typeof o.z==='number'?o.z:K3D.hAt(o.x,o.y),kraft=()=>1+S().welle*.08;
  // ---------------------------------------------------------- AUSLOESE-EFFEKTE: a_w-Geschosse stehen still, LA = Bilder. Hoechstens VIEL zugleich, sonst waechst das Paket
- const LA={wbrand:31,wfrost:24,wblitz:26,wgeist:26,wtrank:34,wgold:44,wlicht:34,wtrom:26,wfeder:60,wkelch:30,wstaub:22,wbiss:16,wevo:50,wseele:30,wsog:44,wpanzer:24,wkomet:56,wquell:36},VIEL=18;KUMPAN.SPEZ.forEach((Z,i)=>{LA['wk'+i]=Z.e+6});
+ const LA={wbrand:31,wfrost:24,wblitz:26,wgeist:26,wtrank:34,wgold:44,wlicht:34,wtrom:26,wfeder:60,wkelch:30,wstaub:22,wbiss:16,wevo:50,wseele:30,wsog:44,wpanzer:24,wkomet:56,wquell:36},VIEL=18;KUMPAN.SPEZ.forEach((Z,i)=>{LA['wk'+i]=Z.e+6});KUMPAN.SPEZ3.forEach((Z,i)=>{LA['wl'+i]=Z.e+6});
  for(const t in LA){AA.UPD['a_'+t]=(q,o,k)=>{if(k>LA[t])q.dead=true};AA.BILD['a_'+t]={B:0,H:0}}
  function zeig(p,t,x,y,r,col,immer){let n=0;for(const q of Wv.proj)if(q.t.startsWith('a_w')&&LA[q.t.slice(2)])n++;if(n>=VIEL&&!immer)return;AA.stelle(p,t,r1(x),r1(y),Math.round(r),{col:col||0})}
  // ---------------------------------------------------------- TREFFER DER HELDEN: Schaden, Brand, Frost, Blitz, Geld
@@ -72,17 +72,17 @@ const WAREN=(()=>{
 
  // ---------------------------------------------------------- BEGLEITER. t = Trefferbild, e = Ende des Angriffs, R = Reichweite, cd = Pause
  // Alle Kumpane rechnen gleich, nur das Bild ist verschieden
- const TIER=Object.fromEntries(CHARS.map((_,ci)=>['kp'+ci,{hp:320,dm:15,sp:1.75,R:15,cd:26,t:10,e:26}]).concat(CHARS.map((_,ci)=>['kp'+ci+'b',{hp:320,dm:15,sp:1.75,R:20,cd:26,t:10,e:26}]))),SICHT=150,LEINE=190,WIEDER=600;
+ const TIER=Object.fromEntries(CHARS.map((_,ci)=>['kp'+ci,{hp:320,dm:15,sp:1.75,R:15,cd:26,t:10,e:26}]).concat(CHARS.map((_,ci)=>['kp'+ci+'b',{hp:320,dm:15,sp:1.75,R:20,cd:26,t:10,e:26}]),CHARS.map((_,ci)=>['kp'+ci+'c',{hp:320,dm:15,sp:1.8,R:24,cd:26,t:10,e:26}]))),SICHT=150,LEINE=190,WIEDER=600;
  // H3.world rechnet jeden Eintrag allein (V.al = [a]): Monster und Begleiter darum vorher merken, SURV.alle() waere waehrend des Schritts leer
  // PETS: die Begleiter daraus, meist keine oder wenige. So kostet die Zielsuche jedes Monsters keine eigene Liste
  let FELD=[],PETS=[];const lebend=()=>FELD.filter(m=>(m.mon||m.pup)&&m.act!=='die'&&m.hp>0);
  {const w0=H3.world;H3.world=function(){FELD=an()?Wv.al.slice():[];PETS=FELD.filter(a=>a.pet);try{return w0.apply(this,arguments)}finally{FELD=[];PETS=[]}}}
- const art=(p,n)=>'kp'+p.ci+(n>1?'b':'');
- // Zweiter Kauf: der Kumpan wird an Ort und Stelle zur zweiten Form
+ const art=(p,n)=>'kp'+p.ci+(n>2&&KUMPAN.SPEZ3[p.ci]?'c':n>1?'b':''),KR=KUMPAN.KRAFT;   // KR: Leben und Biss je Form
+ // Zweiter und dritter Kauf: der Kumpan wird an Ort und Stelle zur naechsten Form
  function tierRuf(p){const V=Wv,n=hat(p,'tier');if(!n)return;const i=V.al.findIndex(a=>a.pet&&a.o===p.slot);
-  if(i>=0){const a=V.al[i],kind=art(p,n);if(a.kind!==kind&&a.act!=='die'){const hp=Math.round(TIER[kind].hp*n*(1+S().welle*.1));V.al[i]=Object.assign({},a,{id:++V.mid,kind,act:'rise',at:0,cd:20,sk:60,hp,maxhp:hp,zl:null,flash:0});zeig(p,'wevo',a.x,a.y,34,0,true);ev({k:'num',x:r1(a.x),y:r1(a.y-52),v:KUMPAN.SPEZ[p.ci].n.toUpperCase()+'!',c:'#ffe08a'});ev({k:'sfx',s:'lvl'})}return}
+  if(i>=0){const a=V.al[i],kind=art(p,n);if(a.kind!==kind&&a.act!=='die'){const hp=Math.round(TIER[kind].hp*KR[n]*(1+S().welle*.1));V.al[i]=Object.assign({},a,{id:++V.mid,kind,act:'rise',at:0,cd:20,sk:60,hp,maxhp:hp,zl:null,flash:0});zeig(p,'wevo',a.x,a.y,34,0,true);ev({k:'num',x:r1(a.x),y:r1(a.y-52),v:KUMPAN.spez(p.ci,kind).n.toUpperCase()+'!',c:'#ffe08a'});ev({k:'sfx',s:'lvl'})}return}
   if(p.tiT>0&&--p.tiT>0||p.down)return;
-  const kind=art(p,n),K=TIER[kind],x=p.x+p.f*4,y=p.y+26,ok=SURV.frei(x,y),hp=Math.round(K.hp*n*(1+S().welle*.1));
+  const kind=art(p,n),K=TIER[kind],x=p.x+p.f*4,y=p.y+26,ok=SURV.frei(x,y),hp=Math.round(K.hp*KR[n]*(1+S().welle*.1));
   V.al.push({id:++V.mid,kind,o:p.slot,pet:1,knecht:1,t:'knecht',team:p.team,x:ok?x:p.x,y:ok?y:p.y,z:hz(p),f:p.f,vx:0,vy:0,act:'rise',at:0,cd:20,sk:90,hp,maxhp:hp,sp:K.sp,r:8,life:1e9,flash:0});
   ev({k:'puff',x:r1(x),y:r1(y-8),c:'#ffe0b0',n:14});ev({k:'sfx',s:'summon'})}
  const SP=KUMPAN.regeln({ab,hz,lebend,kraft,zeig}),frei=(x,y)=>!!Wv.kp||SURV.frei(x,y);
@@ -91,7 +91,7 @@ const WAREN=(()=>{
   if(!o||o.gone||!n){a.raus=1;return}
   if(a.act==='die'){if(a.at>30){a.raus=1;o.tiT=WIEDER-30}return}
   if(a.act==='rise'){if(a.at>24)wird(a,'idle');return}
-  a.z=Wv.kp?0:K3D.hAt(a.x,a.y);const mx=Math.round(K.hp*n*(1+S().welle*.1));if(mx>a.maxhp){a.hp+=mx-a.maxhp;a.maxhp=mx}
+  a.z=Wv.kp?0:K3D.hAt(a.x,a.y);const mx=Math.round(K.hp*KR[n]*(1+S().welle*.1));if(mx>a.maxhp){a.hp+=mx-a.maxhp;a.maxhp=mx}
   if((V.frame+a.id)%30===0&&S().phase==='pause')a.hp=Math.min(a.maxhp,a.hp+a.maxhp*.05);
   if(a.act==='special'){if(!SP.schritt(a,o))wird(a,'idle');return}
   let m=a.zl;if(!m||m.act==='die'||!(m.hp>0)||ab(m,o)>LEINE||(V.frame+a.id)%20===0){m=null;let bd=SICHT;for(const q of lebend()){if(q.act==='rise'||ab(q,o)>LEINE)continue;const d=ab(a,q)+(Math.abs(hz(q)-a.z)>16?50:0);if(d<bd){bd=d;m=q}}a.zl=m}
@@ -105,7 +105,7 @@ const WAREN=(()=>{
   if(d>(a.act==='walk'?8:26)&&!(a.hx!==undefined&&Math.hypot(o.x-a.hx,o.y-a.hy)<8)){a.hx=undefined;lauf(x,y,d>90?K.sp*1.5:K.sp);
    if(act!=='walk'||d<a.nah-1){a.nah=d;a.fest=0}else if(++a.fest>40&&d<60){a.hx=o.x;a.hy=o.y;wird(a,'idle')}}   // Platz zugestellt (kommt nicht mehr naeher): warten, bis der Held weitergeht, statt auf der Stelle zu traben
   else wird(a,'idle')}
- function beisst(a,o,m,K,n){const src={x:a.x,y:a.y,z:a.z,o:a.o,st:{},t:'bau',bau:1},dm=K.dm*n*kraft(),los=(q,x)=>hitArena(src,q,dm,Object.assign({chain:true,sx:a.x,sy:a.y},x));
+ function beisst(a,o,m,K,n){const src={x:a.x,y:a.y,z:a.z,o:a.o,st:{},t:'bau',bau:1},dm=K.dm*KR[n]*kraft(),los=(q,x)=>hitArena(src,q,dm,Object.assign({chain:true,sx:a.x,sy:a.y},x));
   if(!m||ab(a,m)>K.R+(m.r||9)+10)return;los(m,{kb:1.5});zeig(o,'wbiss',m.x,m.y,8,Math.round(Math.atan2((m.y-a.y)*YS,m.x-a.x)*100)/100);ev({k:'sfx',s:'hit'})}
  {const u0=updAllies;updAllies=function(...r){const V=Wv;if(V&&V.srv&&V.al.length===1&&V.al[0].pet){const a=V.al[0];tier(a);if(a.raus)V.al=[];return}return u0(...r)}}
  // Monster sehen den Begleiter als Ziel, wenn er deutlich naeher ist als Held, Bau oder Truppe (survival_bau.js setzt SURV.ziel beim ersten Rundenstart, danach haengt sich das hier davor)
