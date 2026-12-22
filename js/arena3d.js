@@ -665,6 +665,7 @@ const A3D=(()=>{
  // vorbau(V,fest,ms): ein Stueck weiter, 0..1 (1 = fertig), -1 = geht nicht. fest = Netze des Kampfs, die die Buehne nur versteckt hat. uebernehmen(V): die fertige Welt gehoert ab jetzt der Runde V. Jede andere Runde wirft sie weg (laden)
  let vb=null;
  A.vorbau=(V,fest,ms=4)=>{const q=rq;if(st!==2||verl||vg||ld||A.on||!R||!scene3||!sh||sh.offen>0||K3D.quality()!==q)return-1;
+  if(vb&&vb.ld.V!==V){vb=null;freeGrp(wgrp);freeGrp(pgrp);for(const g of[wgrp,pgrp])if(g)g.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;wsig=psig=''}   // Startbild: andere Welt gewaehlt, die halbe Karte der alten geht weg
   if(!vb)vb={kids:scene3.children.filter(o=>o.isLight||o===sun.target||fest.includes(o)),bg:null,fog:scene3.fog,ld:{V,q,u:0,w:0,g:bau(V,q,true),ok:false,t0:0,z:0,zl:0}};
   const b=vb;if(b.ld.ok)return 1;const W0=Wv,s0=scene,S=scene3,k0=S.children,b0=S.background,f0=S.fog,t=performance.now();S.children=b.kids;S.background=b.bg;S.fog=b.fog;ld=b.ld;Wv=b.ld.V;scene='arena';let aus=false;
   try{do{const r=b.ld.g.next();if(r.done){b.ld.ok=true;b.ld.u=1;break}if(r.value<0)break;b.ld.u=Math.max(b.ld.u,r.value||0)}while(performance.now()-t<ms)}catch(e){console.warn('3D: Vorbau uebersprungen',e);aus=true}

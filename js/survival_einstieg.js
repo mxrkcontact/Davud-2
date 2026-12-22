@@ -1,5 +1,5 @@
 // Fallen Thrones - SURVIVAL: FILM ZUM REINSPRINGEN (420). Ein Tipp ins Startbild macht aus der Szene, die gerade laeuft, eine echte Runde: gleicher Held, dieselben zwei Mitspieler, Monster und Bauten etwa da, wo der Film sie zeigt.
-// Vier Einstiege (Wunsch des Nutzers, SZ): LAUF = Welle 1 von vorn, KAMPF = mitten in Welle 3, TUERME = mitten in Welle 4 mit drei Bauten, BOSS = Welle 5 gegen den angeschlagenen Kraken. Muenzen und Ausbau stehen so, als haette man die Wellen davor gespielt.
+// Vier Einstiege (Wunsch des Nutzers, SZ): LAUF = Welle 1 von vorn, KAMPF = mitten in Welle 3, TUERME = mitten in Welle 4 mit drei Bauten, BOSS = Welle 5 gegen den angeschlagenen Boss der Welt (Kraken oder Vulkantitan). Muenzen und Ausbau stehen so, als haette man die Wellen davor gespielt.
 // Dazu der allererste Start ohne Namensfrage: nur der Bossfilm, zwei Pfeile fuer den Helden, ein Tipp startet. Der Name kommt nach der ersten Runde oder bei MENUE.
 // =====================================================================================
 // Ablauf: takt() baut hinter dem Film die Karte in kleinen Stuecken (A3D.vorbau). tipp() merkt den Wunsch, ein zu frueher Bossfilm springt zum Bruellen vor. Direkt nach einem Filmbild holt nimm() Standbild, Plaetze und Kamera ab, der naechste Schritt startet die Runde (los).
@@ -14,18 +14,22 @@ const EIN=(()=>{
  const SZ={lauf:{vor:0,kauf:[],mon:[]},kampf:{vor:2,kauf:[['arrow',1,-70,60]],mon:[['fisch',64,44],['krabbe',-74,50],['fisch',-20,-76],['aal',88,-44]]},
   tuerme:{vor:3,kauf:[['arrow',1,60,-70],['mortar',2,0,80],['spawn',3,-20,-90]],mon:[['fisch',-10,120],['fisch',14,170],['krabbe',-20,215],['fisch',10,250]]},
   boss:{vor:4,kauf:[['arrow',1,-10,90,'schnell'],['mortar',3,-50,-70]],mon:[]}};
+ // Monster ohne Film je Welt (0 = SZ). ERS: kennt das Regelwerk eine Art nicht, kommt die passende aus Atlantis, nie eine leere Szene
+ const MONW=[null,{kampf:[['glutling',64,44],['schlacker',-74,50],['glutling',-20,-76],['glutling',40,-60],['schamane',88,-44]],tuerme:[['glutling',-10,120],['glutling',14,170],['schlacker',-20,215],['kettenhund',10,250]]}];
+ const ERS={glutling:'fisch',schlacker:'krabbe',kettenhund:'krabbe',schamane:'aal',golem:'ritter',titan:'kraken'},artVon=a=>typeof MON!=='undefined'&&MON.W&&!MON.W[a]&&ERS[a]||a;
  let va='a';try{const u=new URLSearchParams(location.search).get('j1');if(u==='a'||u==='b')va=u}catch(e){}
  const klemm=(v,a,b)=>v<a?a:v>b?b:v,sanft=u=>{u=klemm(u,0,1);return u*u*(3-2*u)};
- const filmDa=()=>scene==='menu'&&NET.role==='none'&&menuModus()==='srv'&&ZULETZT.da().sw===0&&srv3()&&typeof MENUE_SRV!=='undefined'&&!MENUE_SRV.tot&&B3D.an&&!!MENUE_SRV.info().fertig;
+ const filmDa=()=>scene==='menu'&&NET.role==='none'&&menuModus()==='srv'&&srv3()&&typeof MENUE_SRV!=='undefined'&&!MENUE_SRV.tot&&B3D.an&&!!MENUE_SRV.info().fertig&&MENUE_SRV.info().welt===ZULETZT.da().sw;
 
  // ---------------------------------------------------------- KARTE IM VORAUS: ein Kampfstand nur zum Bauen. startArena laeuft einmal im Stillen, danach ist alles wieder wie vorher
- let pre=null,vz=0,aus=0,ruht=0;
- const cfgVon=(c,df,erst,sz='boss')=>({am:0,df,wd:0,mp:0,v3:true,c:[...c,...SBOT.helden(c[0]).filter(x=>!c.includes(x)),4,5,6].slice(0,6),tm:[0,0,0,0,0,0],hum:[1,0,0,0,0,0],ev:[0,0,0,0,0,0],srv:{w:0,df,bt:[0,1,1,0,0,0],sz,...(erst?{erst:1}:{})}});
+ let pre=null,vz=0,aus=0,ruht=0,preW=0;
+ const cfgVon=(c,df,erst,sz='boss',w=ZULETZT.da().sw)=>({am:0,df,wd:w,mp:0,v3:true,c:[...c,...SBOT.helden(c[0]).filter(x=>!c.includes(x)),4,5,6].slice(0,6),tm:[0,0,0,0,0,0],hum:[1,0,0,0,0,0],ev:[0,0,0,0,0,0],srv:{w,df,bt:[0,1,1,0,0,0],sz,...(erst?{erst:1}:{})}});
  function still(fn){const e0=ev,o=outEv.slice(),l=[parts,texts,fxs].map(a=>a.slice());ev=()=>{};try{return fn()}finally{ev=e0;outEv=o;[parts,texts,fxs]=l}}
  function probe(){const h=[scene,Wv,CAM.x,CAM.y,arEvoKey,BM.open,ARENA.x0,ARENA.x1,ARENA.y0,ARENA.y1];nurBau=true;try{still(()=>startArena(cfgVon(team(),1)));return Wv}finally{nurBau=false;[scene,Wv,CAM.x,CAM.y,arEvoKey,BM.open,ARENA.x0,ARENA.x1,ARENA.y0,ARENA.y1]=h}}
  let nurBau=false;const team=()=>{const c=ZULETZT.da().h;return[c,...SBOT.helden(c).slice(0,2)]};
  // Je Filmbild ein Stueck (menue_srv.js). Wer schon getippt hat, bekommt das volle Zeitfenster
- function takt(){if(!filmDa()||tick<ruht||aus>2)return;const t=MENUE_SRV.info().t;if(!wunsch&&!pre&&t<30)return;
+ function takt(){if(!filmDa()||tick<ruht||aus>2)return;const t=MENUE_SRV.info().t,w=ZULETZT.da().sw;if(w!==preW){preW=w;pre=null;vz=0}   // andere Welt, andere Karte
+  if(!wunsch&&!pre&&t<30)return;
   try{if(!pre)pre=probe();vz=A3D.vorbau(pre,B3D.hinten(),wunsch?16:4)}catch(e){console.warn('Einstieg: Vorbau',e);vz=-1}
   if(vz<0){pre=null;aus++;ruht=tick+90}}
  const fertig=()=>vz>=1;
@@ -78,9 +82,9 @@ const EIN=(()=>{
   still(()=>{const b=P.boss||ortVor(P.helden[0]);V.P.forEach((p,i)=>{if(!p)return;const q=P.helden[i];if(q){p.x=q[0];p.y=q[1];p.f=b[0]>=p.x?1:-1;H3.place(p);p.aim=p.la=Math.atan2((b[1]-p.y)*YS,b[0]-p.x)}p.inv=W0.inv;p.uc=Z.vor?W0.ult:0;p.act='idle';p.at=0});
    S.ein=Z.vor;S.geld[0]=S.verdient=verdient(S.ein,S.df);V.phase='fight';V.pt=0;V.banner=V.bsub='';einkauf(0,Z,F);S.rd=[];S.warte=[];S.n=0;S.pt=0;
    if(!Z.vor){S.welle=0;S.phase='pause';S.pt=70;return}   // LAUF: gleich geht das Tor zu Welle 1 auf
-   S.welle=S.ein+1;S.phase=bo?'boss':'kampf';const stell=(art,x,y)=>{const m=SURV.spawn(art,0,0);if(!m)return null;m.x=x;m.y=y;m.z=K3D.hAt(x,y);m.act='walk';m.at=0;m.cd=W0.inv+10+(Math.random()*40|0);m.f=V.P[0].x>=x?1:-1;return m};
+   S.welle=S.ein+1;S.phase=bo?'boss':'kampf';const stell=(art,x,y)=>{const m=SURV.spawn(artVon(art),0,0);if(!m)return null;m.x=x;m.y=y;m.z=K3D.hAt(x,y);m.act='walk';m.at=0;m.cd=W0.inv+10+(Math.random()*40|0);m.f=V.P[0].x>=x?1:-1;return m};
    if(bo){let a='kraken';try{a=MON.boss(S.w)||a}catch(e){}const m=stell(a,P.boss[0],P.boss[1]);if(m){m.hp=Math.round(m.maxhp*W0.leben);m.dm*=W0.hieb}}
-   else{const{ort,nah}=karte(),K=P.helden.map(q=>[q[0],q[1],34]);let L=F&&F.mon.length?F.mon:Z.mon;for(const[art,r,v]of L){const[x,y]=ort(P.helden[0],r,v),q=nah(x,y,null,90,K);if(!q)continue;if(stell(art,q[0],q[1]))K.push([q[0],q[1],20])}
+   else{const{ort,nah}=karte(),K=P.helden.map(q=>[q[0],q[1],34]);const L=F&&F.mon.length?F.mon:MONW[S.w]&&MONW[S.w][cfg.srv.sz]||Z.mon;for(const[art,r,v]of L){const[x,y]=ort(P.helden[0],r,v),q=nah(x,y,null,90,K);if(!q)continue;if(stell(art,q[0],q[1]))K.push([q[0],q[1],20])}
     S.warte=SWEL.plan(S.welle).slice(S.n);for(const e of S.warte)tore.add(e[1])}   // der Rest der Welle kommt wie immer aus den Toren
    S.tot=S.n+S.warte.length;S.uebrig=S.tot});
   for(const i of tore)try{if(typeof TORE!=='undefined'&&TORE.auf)TORE.auf(i)}catch(e){}
@@ -93,7 +97,7 @@ const EIN=(()=>{
 
  // ---------------------------------------------------------- KAMERA: aus der Lage des Films in die des Kampfs. Laeuft nach der Kampfkamera und vor den Bildtafeln (GLZ.hooks), darum stimmen alle Anzeigen
  let G=null,A1=null;const D1={a:62,b:40},bildT=()=>G?tick-G.t0:99;
- function gleit(V,q,me){if(!G||G.V!==V||!me||!G.cam)return;if(!G.t0){G.t0=tick;if(G.art==='b'){const m=V.srv.boss;ev({k:'shake',v:9});ev({k:'sfx',s:m?'roar':'heavy'});if(m){m.ma='wut';m.act='attack';m.at=0;for(const r of[40,70,110])ev({k:'ring',x:m.x,y:m.y,r,c:'#5fe8ff'})}}}
+ function gleit(V,q,me){if(!G||G.V!==V||!me||!G.cam)return;if(!G.t0){G.t0=tick;if(G.art==='b'){const m=V.srv.boss;ev({k:'shake',v:9});ev({k:'sfx',s:m?'roar':'heavy'});if(m){m.ma='wut';m.act='attack';m.at=0;for(const r of[40,70,110])ev({k:'ring',x:m.x,y:m.y,r,c:V.srv.w===1?'#ff9a30':'#5fe8ff'})}}}
   const t=bildT(),D=D1[G.art];if(t>=D)return;const c=G.cam,T=c.position.constructor,A=A1||(A1={r:new T(),z:new T(),o:new T()}),v=K3D.view(V,mySlot()),R=K3D.toWorld(v,1,0),F=K3D.toWorld(v,0,-1),hx=me.x,hz=me.y*YS,hy=me.z||0;
   // Kampf: Blickpunkt auf der Sehlinie, so weit wie der Held
   c.getWorldDirection(A.r);const dk=A.o.set(hx,hy,hz).sub(c.position).length();A.z.copy(c.position).addScaledVector(A.r,dk);const N={x:A.z.x,y:A.z.y,z:A.z.z,g:Math.atan2(c.position.x-A.z.x,c.position.z-A.z.z),n:Math.asin(klemm(-A.r.y,-1,1)),d:dk,r:0};
@@ -110,7 +114,7 @@ const EIN=(()=>{
  {const t0=touchOverlay;touchOverlay=function(){gedimmt(t0);if(LE&&scene==='arena'&&Wv===LE.V)lehrBild();if(!G||G.V!==Wv||scene!=='arena')return;const t=bildT();
    if(!G.t0){if(G.ok||!G.g||!G.g.bild)return}   // noch kein 3D-Bild
    if(G.art==='a'&&G.g&&G.g.bild){const a=1-sanft(t/30);if(a>0){const z=1+t*.0022;ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.drawImage(G.g.bild,-CW/2,-H/2,CW,H);ctx.restore()}}
-   if(G.art==='b'){const a=Math.pow(klemm(1-t/16,0,1),1.5);if(a>0){ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#e6fbff';ctx.fillRect(-OX,0,CW,H);ctx.restore()}}
+   if(G.art==='b'){const a=Math.pow(klemm(1-t/16,0,1),1.5);if(a>0){ctx.save();ctx.globalAlpha=a;ctx.fillStyle=Wv.srv.w===1?'#fff0d8':'#e6fbff';ctx.fillRect(-OX,0,CW,H);ctx.restore()}}
    if(t>D1[G.art]+30)G=null}}
 
  // ---------------------------------------------------------- ERSTE RUNDE: erst leuchtet nur ANGRIFF, dann kommen DASH, SPEZIAL und ULTIMATE dazu. Die Knoepfe gehen von Anfang an, sie sind nur noch blass
@@ -126,19 +130,15 @@ const EIN=(()=>{
  let erst=0;const raum=/[?&]raum=/.test(location.search);
  function beginn(){if(NAME.mein()||NAME.offen())return;if(raum||!srv3()||typeof MENUE_SRV==='undefined'||A3D.state()===-1)return NAME.start(true);erst=1;ZULETZT.setz({m:'srv',sw:0})}
  function erstEnde(){erst=0;ab();NAME.start(true)}
- const PF=()=>[[W/2-86,206,36,36],[W/2+50,206,36,36]],MK=()=>[W+OX-70,6,62,20];
+ const MK=()=>[W+OX-70,6,62,20];let fok='';
  function wechsle(d){sfx('tick');ZULETZT.setz({h:(ZULETZT.da().h+d+CHARS.length)%CHARS.length});if(wunsch)ab()}
  // true = das gewohnte Menue ruht
  function stepErst(){if(!erst)return false;if(erst===2||NAME.mein()||A3D.state()===-1||MENUE_SRV.tot||menuModus()!=='srv'){erstEnde();return false}
   if(clickR(...MK())){MDREH.tipp();sfx('select');erstEnde();return true}
-  for(const[i,r]of PF().entries())if(clickR(...r)){MDREH.tipp();wechsle(i?1:-1);return true}
+  for(const q of SDOCK.punkte()){if(inR(q.x,q.y,q.w,q.h)&&mouse.moved)fok=q.k;if(clickR(q.x,q.y,q.w,q.h)){MDREH.tipp();menuLos(q.k);return true}}
   if(anyP(['KeyA','ArrowLeft']))wechsle(-1);if(anyP(['KeyD','ArrowRight']))wechsle(1);
   const t=MDREH.tipp();if(t||anyP(['Enter','Space','KeyF']))tipp();return true}
- // Hinweis unter dem Film. y Mitte
- function hinweis(y,g=6){if(!filmDa())return;if(wunsch){const s='GLEICH GEHT ES LOS';txt(s,W/2,y,g,'#ffe48a','center','#02101c');if(!fertig()){const w=90,u=klemm(vz,0,1);ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(W/2-w/2,y+g+3,w,3);ctx.fillStyle='#ffd040';ctx.fillRect(W/2-w/2,y+g+3,w*u,3)}return}
-  ctx.save();ctx.globalAlpha*=.62+.3*Math.sin(tick*.06);txt('TIPPE INS BILD UND SPIELE MIT',W/2,y,g,'#e8f8ff','center','#02101c');ctx.restore()}
- function malErst(){if(!erst)return false;ST.schleier('u',92,.8);ST.schleier('o',40,.45);drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));const C=CHARS[ZULETZT.da().h];ST.gross(C.short,W/2,216,16,'#fff6d8');
-  PF().forEach(([x,y,w,h],i)=>{ST.knopf(x,y,w,h,'',{g:8});const m=x+w/2,n=y+h/2-1,d=i?1:-1;poly(ctx,[{x:m-d*5,y:n-8},{x:m+d*7,y:n},{x:m-d*5,y:n+8}],'#ffe48a')});
-  ST.knopf(...MK(),'MENUE',{g:7});if(filmDa())hinweis(250,8);else txt('LAEDT'+'.'.repeat((tick/20|0)%4),W/2-20,250,8,'#d8e8ee');return true}
- return{takt,tipp,will,nimm,schritt,ab,hinweis,beginn,stepErst,malErst,plaetze,NORM,SZ,verdient,cfgVon,erst:()=>erst,wartet:()=>!!wunsch,frisch,bereit:fertig,W0,art:v=>{if(v==='a'||v==='b')va=v;return va},info:()=>({vz,aus,wunsch:!!wunsch,gabe:!!gabe,g:G&&{t:bildT(),art:G.art,ok:G.ok},le:LE&&LE.n,erst})}})();
+ function malErst(){if(!erst)return false;ST.schleier('u',112,.84);ST.schleier('o',40,.45);drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));SDOCK.mal(SDOCK.punkte(),k=>!TOUCH.on&&fok===k);
+  ST.knopf(...MK(),'MENUE',{g:7});if(!filmDa())txt('LAEDT'+'.'.repeat((tick/20|0)%4),W/2-20,190,8,'#d8e8ee');return true}
+ return{takt,tipp,will,nimm,schritt,ab,filmDa,beginn,stepErst,malErst,plaetze,NORM,SZ,verdient,cfgVon,erst:()=>erst,wartet:()=>!!wunsch,frisch,bereit:fertig,W0,art:v=>{if(v==='a'||v==='b')va=v;return va},info:()=>({vz,aus,wunsch:!!wunsch,gabe:!!gabe,g:G&&{t:bildT(),art:G.art,ok:G.ok},le:LE&&LE.n,erst})}})();
 EIN.beginn();   // kein Name: Film statt Namensfrage
