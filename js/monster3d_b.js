@@ -186,7 +186,7 @@ const MON3B=(()=>{
 
  // ============================================================ ANMELDEN beim Knechte-Weg (H3D.ally), Felder wie in monster3d_a.js
  // Der Mini-Boss ist ein groesserer Muschelritter oder Haikrieger: der Radius a.r steht im Schnappschuss, wenn er vom Grundwert abweicht. h() laeuft vor dem Zeichnen und setzt die Groesse k
- // Klein gehalten (22.12.2026): Ritter und Hai etwas hoeher als der Fischkrieger, der Mini-Boss knapp unter dem Tiefseeritter. BALK: Hoehe des Lebensbalkens dazu (MHB in arena3d.js)
+ // Klein gehalten (22.12.2026): Ritter und Hai etwas hoeher als der Fischkrieger, der Mini-Boss etwas hoeher als der Tiefseeritter. BALK: Hoehe des Lebensbalkens dazu (MHB in arena3d.js)
  const GR={mritter:.71,hai:.66,qualle:.61,graete:.72,krebs:.78},BALK={mritter:.74,hai:.68,qualle:.94,graete:.5,krebs:.72};let bk=0;
  const balken=()=>{if(!bk&&typeof MHB!=='undefined'){bk=1;Object.assign(MHB,BALK)}};
  const KN=kd=>{const N={k:GR[kd],C:a=>farben(kd,a.el),key:a=>farben(kd,a.el).key,
