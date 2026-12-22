@@ -291,7 +291,7 @@ function drawTouch(extra){
   if(ready<1){ctx.strokeStyle='#f0d080';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(b.x,b.y,b.r-2,-Math.PI/2,-Math.PI/2+Math.PI*2*ready);ctx.stroke()}
   txt(b.l,b.x,b.y-(b.s?6:3),6,ready>=1?'#fff':'#9ab','center');if(b.s)txt(b.s,b.x,b.y+1,6,ready>=1?'#ffd040':'#7a8a9a','center')}
  if(TOUCH.stick!==null){ctx.globalAlpha=.5;circ(ctx,TOUCH.ox,TOUCH.oy,30,'rgba(10,50,70,.6)');ctx.globalAlpha=.85;const dx=clamp(TOUCH.x-TOUCH.ox,-30,30),dy=clamp(TOUCH.y-TOUCH.oy,-30,30);circ(ctx,TOUCH.ox+dx,TOUCH.oy+dy,12,'rgba(207,239,255,.7)')}
- else{ctx.globalAlpha=.35;ctx.strokeStyle='#cfefff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(62-OX,212,28,0,7);ctx.stroke();txt('LAUFEN',62-OX,209,6,'#cfefff','center',null)}
+ else{ctx.globalAlpha=.35;SPR.mal('stick',32-OX,182,60,60,()=>{ctx.strokeStyle='#cfefff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(62-OX,212,28,0,7);ctx.stroke();txt('LAUFEN',62-OX,209,6,'#cfefff','center',null)})}
  ctx.restore()}
 // Deckung gebrochen: kreisende Splitter und Text ueber der Figur
 function drawBroken(F){const C=CHARS[F.ci],q=1-F.gb/GBREAK,hy=F.y-58*C.scale;ctx.save();ctx.globalAlpha=Math.max(0,.8-q*1.4);ctx.strokeStyle='#bfe8ff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(F.x,F.y-28*C.scale,14+q*50,20+q*44,0,0,7);ctx.stroke();ctx.restore();

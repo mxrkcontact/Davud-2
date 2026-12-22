@@ -4,7 +4,7 @@
 //  Duell (1v1) + Wellen-Koop (1-3 Spieler, online / Handy)
 // =====================================================================
 const W=480,H=270,GROUND=236,GRAV=0.32,FONT='"Press Start 2P", monospace';
-const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const cv=document.getElementById('c');let ctx=cv.getContext('2d');   // let: SPR (hd.js) malt kurz in ein kleines Canvas um
 let CW=480,OX=0;
 // Am Handy endet das Bild ueber der Wischleiste unten (sicherer Rand von iOS), sonst loest ein Daumen dort den Wechsel zum Startbildschirm aus
 const RAND=(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none';(document.body||document.documentElement).appendChild(d);return()=>Math.min(40,d.offsetHeight|0)})();

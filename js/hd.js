@@ -23,13 +23,45 @@ function hdPace(){const t=performance.now(),d=t-hdPT;hdPT=t;if(d<=0||d>250||docu
  if(hdPN>=90){const avg=hdPA/hdPN;hdPA=hdPN=0;if(avg>23){if(++hdPS>=2&&HD.qs>.5){HD.qs=Math.max(.5,HD.qs-.25);hdPS=0;if(HD.cap>2)HD.cap=2}}else hdPS=0}}   // Figuren-Puffer groeber; am Handy ist die 2D-Flaeche schon ab Start klein (cap 2), am Computer wird sie dann kleiner (4 -> 2)
 function hdFrame(){hdPace();
  if(!HD.inst){HD.inst=true;hdInstall()}
- hdFit();HD.n=0;HD.light=HDLIGHT[(scene==='waves'||scene==='arena'||scene==='stats')&&Wv?Wv.world||0:scene==='fight'&&G?G.wd||0:uiWelt()];
+ hdFit();SPR.takt();HD.n=0;HD.light=HDLIGHT[(scene==='waves'||scene==='arena'||scene==='stats')&&Wv?Wv.world||0:scene==='fight'&&G?G.wd||0:uiWelt()];
  ctx.setTransform(HD.sx,0,0,HD.sy,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,CW,H);ctx.setTransform(HD.sx,0,0,HD.sy,OX*HD.sx,0)}
 // Vorgerenderte Kulissen liegen in HD.L-facher Aufloesung vor (canvas._ss): drawImage rechnet das zurueck.
-{const di=ctx.drawImage.bind(ctx);
- ctx.drawImage=function(img,...a){const q=img&&img._ss;if(!q||q===1)return di(img,...a);
+// hdBild haengt das an jeden Kontext, in den mit dem globalen ctx gemalt wird.
+function hdBild(c){const di=c.drawImage.bind(c);
+ c.drawImage=function(img,...a){const q=img&&img._ss;if(!q||q===1)return di(img,...a);
   if(a.length===2)return di(img,a[0],a[1],img.width/q,img.height/q);if(a.length===4)return di(img,...a);
   return di(img,a[0]*q,a[1]*q,a[2]*q,a[3]*q,a[4],a[5],a[6],a[7])}}
+hdBild(ctx);
+
+// ---------------------------------------------------------- SPR: fertig gemalte Teile der Anzeige als kleine Bilder
+// Platten, Knoepfe und Balkenrahmen aendern sich kaum. SPR malt sie einmal in echter Bildschirm-Aufloesung in ein kleines Canvas, danach kommt nur noch das Bild.
+// mal(key,x,y,w,h,draw): fuer Teile mit festem Platz. x,y,w,h = Kasten, in dem draw malt. Lage im Pixelraster und Deckkraft stehen mit im Schluessel, darum ist das Bild gleich wie direkt gemalt.
+//   Erst wenn derselbe Schluessel in einem zweiten Bild vorkommt, entsteht ein Bild. Was sich staendig bewegt, blendet oder waechst, wird also weiter direkt gemalt.
+// frei(key,x,y,w,h,draw): fuer Teile, die mit den Figuren wandern (Lebensbalken). Massstab in Sechzehnteln, weich verschoben. Liefert false, wenn (noch) kein Bild da ist: dann malt der Rufer selbst.
+// key muss alles nennen, wovon draw abhaengt (Groesse, Farbe, Zustand). draw nimmt nur das globale ctx. Mit HD aus (F2) laeuft alles wie frueher.
+const SPR=(()=>{const M=new Map(),SAH=new Map(),MAXN=200,MAXP=HD.cap>2?6e6:2e6,GROSS=3e5,JE=4;let bild=0,px=0,neu=0,innen=false,sx=0,sy=0;   // MAXP: Pixel zusammen (2 Mio = 8 MB am Handy), JE: so viele neue je Bild
+ const weg=k=>{const e=M.get(k);M.delete(k);px-=e.p;e.C.width=e.C.height=0};
+ const leer=()=>{for(const k of[...M.keys()])weg(k);SAH.clear()};
+ function takt(){bild++;neu=0;if(sx!==HD.sx||sy!==HD.sy){sx=HD.sx;sy=HD.sy;leer()}if(SAH.size>600)SAH.clear()}
+ // Platz schaffen: das am laengsten unbenutzte Bild geht. Was gerade gebraucht wird, bleibt
+ function platz(p){while(M.size>=MAXN||px+p>MAXP){let a=null,n=bild-2;for(const[k,e]of M)if(e.n<n){n=e.n;a=k}if(a===null)return false;weg(a)}return true}
+ function hol(k,w,h,a,d,e,f,ga,draw){const da=M.get(k);if(da){da.n=bild;return da}
+  const v=SAH.get(k);if(v===bild)return null;SAH.set(k,bild);if(!(bild-v<=3)||neu>=JE||!(w*h<=GROSS)||!platz(w*h))return null;
+  const C=document.createElement('canvas');C.width=w;C.height=h;const c=C.getContext('2d');if(!c)return null;neu++;hdBild(c);c.setTransform(a,0,0,d,e,f);c.globalAlpha=ga;
+  const alt=ctx;innen=true;ctx=c;try{draw()}finally{ctx=alt;innen=false}
+  const o={C,w,h,p:w*h,n:bild};M.set(k,o);px+=o.p;SAH.delete(k);return o}
+ function mal(key,x,y,w,h,draw){if(innen||!bild||!HD.on)return draw();const m=ctx.getTransform(),a=m.a,d=m.d;if(m.b||m.c||!(a>0&&d>0))return draw();
+  const X=a*x+m.e,Y=d*y+m.f,X0=Math.floor(X),Y0=Math.floor(Y),ga=ctx.globalAlpha,
+   s=hol(key+'#'+Math.round(a*1000)+','+Math.round(d*1000)+','+Math.round((X-X0)*8)+','+Math.round((Y-Y0)*8)+','+Math.round(ga*100),Math.ceil(w*a)+2,Math.ceil(h*d)+2,a,d,m.e-X0,m.f-Y0,ga,draw);
+  if(!s)return draw();if(ga!==1)ctx.globalAlpha=1;ctx.drawImage(s.C,(X0-m.e)/a,(Y0-m.f)/d,s.w/a,s.h/d);if(ga!==1)ctx.globalAlpha=ga}
+ function frei(key,x,y,w,h,draw){if(innen||!bild||!HD.on||ctx.globalAlpha<.995)return false;const m=ctx.getTransform();if(m.b||m.c||!(m.a>0&&m.d>0))return false;
+  const q=Math.ceil(m.a/HD.sx*16-.01)/16,a=q*HD.sx,d=q*HD.sy,s=hol(key+'~'+q,Math.ceil(w*a)+2,Math.ceil(h*d)+2,a,d,1-x*a,1-y*d,1,draw);
+  if(!s)return false;ctx.drawImage(s.C,x-1/a,y-1/d,s.w/a,s.h/d);return true}
+ // Fester Text mit Schatten (Schrift ist gleich breit: Zeichen mal Groesse)
+ function text(t,x,y,g,c,al='left',sh='#000'){const b=String(t).length*g;mal('t|'+t+'|'+g+'|'+c+'|'+al+'|'+sh,(al==='center'?x-b/2:al==='right'?x-b:x)-2,y-2,b+5,g+6,()=>txt(t,x,y,g,c,al,sh))}
+ // Die Schrift kommt erst nach dem Start: Bilder mit der Ersatzschrift verwerfen. Nach dem Zurueckkehren in die App koennen Bilder leer sein (iPhone)
+ try{const F=document.fonts;if(F){if(F.ready&&F.ready.then)F.ready.then(leer);if(F.addEventListener)F.addEventListener('loadingdone',leer)}document.addEventListener('visibilitychange',()=>{if(!document.hidden)leer()})}catch(e){}
+ return{mal,frei,text,takt,leer,info:()=>({n:M.size,px,bild})}})();
 addEventListener('keydown',e=>{if(e.code==='F2'){e.preventDefault();HD.on=!HD.on;if(typeof say==='function')say(HD.on?'HD-LOOK: AN':'HD-LOOK: AUS')}});
 
 // ---------------------------------------------------------- LICHT-PUFFER

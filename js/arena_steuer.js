@@ -125,7 +125,10 @@ const STEUER=(()=>{
 
  // ---------------------------------------------------------- ANZEIGE
  // Drei Striche unter dem eigenen Lebensbalken, Mitte x, Oberkante y
- function striche(x,y,w,p,h=2.6){const a=p.amo??N,b=(w-(N-1)*1.8)/N,rot=Wv.frame-(p.leN??-99)<14,R=h/2;for(let i=0;i<N;i++){const X=x-w/2+i*(b+1.8),q=clamp(a-i,0,1);ctx.fillStyle=HUDK.DUN;HUDK.pfad(X-.8,y-.8,b+1.6,h+1.6,R+.8);ctx.fill();ctx.fillStyle=rot?'#7a1c1c':'#3a2410';HUDK.pfad(X,y,b,h,R);ctx.fill();if(q>0){ctx.fillStyle=q>=1?'#ffb52e':'#a86a1c';HUDK.pfad(X,y,b*q,h,Math.min(R,b*q/2));ctx.fill();if(q>=1){ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(X+R,y+.4,b-2*R,.8)}}}}
+ function striche(x,y,w,p,h=2.6){const a=p.amo??N,b=(w-(N-1)*1.8)/N,rot=Wv.frame-(p.leN??-99)<14,R=h/2,F=(i,q)=>{const X=x-w/2+i*(b+1.8);ctx.fillStyle=q>=1?'#ffb52e':'#a86a1c';HUDK.pfad(X,y,b*q,h,Math.min(R,b*q/2));ctx.fill();if(q>=1){ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(X+R,y+.4,b-2*R,.8)}},voll=clamp(Math.floor(a),0,N);
+  // Faecher und volle Ladungen als Bild (SPR), nur die gerade ladende direkt
+  const fest=()=>{for(let i=0;i<N;i++){const X=x-w/2+i*(b+1.8);ctx.fillStyle=HUDK.DUN;HUDK.pfad(X-.8,y-.8,b+1.6,h+1.6,R+.8);ctx.fill();ctx.fillStyle=rot?'#7a1c1c':'#3a2410';HUDK.pfad(X,y,b,h,R);ctx.fill();if(i<voll)F(i,1)}};
+  if(!SPR.frei('st|'+w+'|'+h+'|'+voll+(rot?'r':''),x-w/2-2,y-2,w+4,h+4,fest))fest();if(voll<N&&a-voll>0)F(voll,a-voll)}
  // Ein grosser Angriffsknopf, darum herum Spezial, Dash und Ultimate
  const l0=btnLayout;btnLayout=function(){if(scene!=='arena')return l0();const R=OX;return[{id:'light',x:432+R,y:216,r:33,l:'ANGRIFF'},{id:'special',x:367+R,y:240,r:21,l:'SPEZIAL'},{id:'dash',x:374+R,y:189,r:20,l:'DASH'},{id:'ulti',x:422+R,y:150,r:21,l:'ULTIMATE'}]};
  function schwert(x,y,k,c){ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.scale(k,k);ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(2.2,-8);ctx.lineTo(2.2,3);ctx.lineTo(-2.2,3);ctx.lineTo(-2.2,-8);ctx.closePath();ctx.fill();ctx.fillRect(-5,3,10,2);ctx.fillRect(-1.2,5,2.4,5);ctx.restore()}
@@ -133,10 +136,12 @@ const STEUER=(()=>{
  function ziehbild(b){const d=D[b.id];if(!d||!d.zog)return;const z=zug(d),L=Math.hypot(d.dx,d.dy)||1,q=Math.min(L,WEG),c=FARB[b.id];ctx.save();ctx.globalAlpha=.5;ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,WEG,0,7);ctx.stroke();ctx.globalAlpha=1;
   circ(ctx,b.x,b.y,TOT,z?'rgba(2,12,20,.75)':'#d03040');ctx.strokeStyle='#ffffff';ctx.lineWidth=z?1.4:2.2;ctx.beginPath();for(const s of[-1,1]){ctx.moveTo(b.x-4,b.y-4*s);ctx.lineTo(b.x+4,b.y+4*s)}ctx.stroke();
   if(z){const x=b.x+d.dx/L*q,y=b.y+d.dy/L*q;circ(ctx,x,y,11,'rgba(2,12,20,.6)');circ(ctx,x,y,9.5,c);circ(ctx,x-2.5,y-3,2.6,'rgba(255,255,255,.7)')}else txt('ABBRUCH',b.x,b.y-b.r-9,6,'#ff9aa4','center','#02101c');ctx.restore()}
- const k0=ANZ.knopf;ANZ.knopf=function(b,q,g){if(scene!=='arena')return k0(b,q,g);if(b.id!=='light'){const r=k0(b,q,g);ziehbild(b);return r}const p=Wv.P[mySlot()],a=p?p.amo??N:N,T=Math.PI*2,leer=a<1;
-  ctx.save();circ(ctx,b.x,b.y,b.r+2,HUDK.DUN);ctx.globalAlpha=g?.97:.88;ctx.fillStyle=HUDK.verlauf(b.y-b.r,2*b.r,leer?'#4a2018':g?'#e0782a':'#b4521e',.15,-.45);ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,T);ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.arc(b.x,b.y,b.r-3,Math.PI*1.2,Math.PI*1.8);ctx.stroke();schwert(b.x,b.y-3,1.35,leer?'#b09080':'#fff4dc');
-  for(let i=0;i<N;i++){const s=-T/4+i*T/N+.1,e=T/N-.2,u=clamp(a-i,0,1);ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.arc(b.x,b.y,b.r-1,s,s+e);ctx.stroke();if(u>0){ctx.strokeStyle=u>=1?'#ffc23a':'#b87a2a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,b.r-1,s,s+e*u);ctx.stroke()}}
-  txt(b.l,b.x,b.y+14,6,'#ffffff','center','#02101c');ctx.restore();ziehbild(b);return true};
+ const k0=ANZ.knopf;ANZ.knopf=function(b,q,g){if(scene!=='arena')return k0(b,q,g);if(b.id!=='light'){const r=k0(b,q,g);ziehbild(b);return r}const p=Wv.P[mySlot()],a=p?p.amo??N:N,T=Math.PI*2,leer=a<1,voll=clamp(Math.floor(a),0,N);
+  // Knopf mit Schwert, Schrift und vollen Ladungen als Bild (SPR), nur die gerade ladende direkt
+  const bogen=(i,u)=>{const s=-T/4+i*T/N+.1,e=T/N-.2;ctx.strokeStyle=u>=1?'#ffc23a':'#b87a2a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,b.r-1,s,s+e*u);ctx.stroke()};
+  ctx.save();SPR.mal('ang|'+b.r+'|'+voll+(g?'g':''),b.x-b.r-3,b.y-b.r-3,2*b.r+6,2*b.r+6,()=>{circ(ctx,b.x,b.y,b.r+2,HUDK.DUN);ctx.globalAlpha=g?.97:.88;ctx.fillStyle=HUDK.verlauf(b.y-b.r,2*b.r,leer?'#4a2018':g?'#e0782a':'#b4521e',.15,-.45);ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,T);ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.arc(b.x,b.y,b.r-3,Math.PI*1.2,Math.PI*1.8);ctx.stroke();schwert(b.x,b.y-3,1.35,leer?'#b09080':'#fff4dc');
+  for(let i=0;i<N;i++){const s=-T/4+i*T/N+.1,e=T/N-.2;ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.arc(b.x,b.y,b.r-1,s,s+e);ctx.stroke();if(i<voll)bogen(i,1)}
+  txt(b.l,b.x,b.y+14,6,'#ffffff','center','#02101c')});if(voll<N&&a>voll)bogen(voll,a-voll);ctx.restore();ziehbild(b);return true};
 
  // ---------------------------------------------------------- HILFE IM MENUE (Seite STEUERUNG, menue.js liest diese Listen beim Zeichnen)
  CT[1]=[[['W','A','S','D'],'Laufen'],[['MAUS'],'Zielen, Klick = Angriff'],[['F'],'Angriff (3 Ladungen)'],[['H'],'Spezial (Rechtsklick)'],[['LEER'],'Dash (2x Richtung)'],[['R'],'ULTIMATE bei 100%']];

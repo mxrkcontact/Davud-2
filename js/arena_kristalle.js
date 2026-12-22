@@ -70,6 +70,8 @@ const KRI=(()=>{
   poly(ctx,[{x:x-w,y:b-h*.42},{x:x-w,y:y-h*.35},{x:x-w*.5,y:y+h*.05},{x,y:y-h}],'#fff0a0');
   circ(ctx,x,b-h*.21,r*.2,'#ff3048');circ(ctx,x-w*.62,b-h*.21,r*.13,'#49b4ff');circ(ctx,x+w*.62,b-h*.21,r*.13,'#49b4ff');circ(ctx,x,y-h-o*.2,r*.15,'#ffffff')}
  const stein=krone;
+ // Dieselbe Krone von vorn als fertiges Bild (SPR): fest = steht still in der Tafel oben, sonst wandert sie mit einem Kopf
+ const kroneB=(x,y,r,fest)=>{const n=r*1.45+1,mal=()=>krone(x,y,r);if(fest)SPR.mal('kr|'+r,x-n,y-n,2*n,2*n,mal);else if(!SPR.frei('kr|'+r,x-n,y-n,2*n,2*n,mal))mal()};
  // Liegende Krone: springt im Bogen an seinen Platz und schwebt dort. Der Bogen gilt nur fuers Bild
  function liegt(k){const u=Math.min(1,k.a/FLUG),x=k.x0+(k.x-k.x0)*u,y=k.y0+(k.y-k.y0)*u,h=Math.sin(Math.PI*u)*34+(u>=1?3+Math.sin(tick*.09+k.id)*1.6:0);
   ctx.save();ctx.globalAlpha*=.4;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(x,y+1,6,2.4,0,0,7);ctx.fill();ctx.restore();stein(x,y-9-h,8,Math.cos(tick*.05+k.id))}
@@ -77,14 +79,14 @@ const KRI=(()=>{
  function boden(q){const r=24,u=clamp(1-(Wv.kt??ALLE)/ALLE,0,1);ctx.save();ctx.beginPath();ctx.ellipse(q.x,q.y,r,r*.55,0,0,TAU);ctx.fillStyle='rgba(60,40,6,.5)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#2a1a04';ctx.stroke();ctx.lineWidth=1.8;ctx.strokeStyle=C;ctx.stroke();
   ctx.globalAlpha=.55;ctx.beginPath();ctx.ellipse(q.x,q.y,r*.78*u,r*.43*u,0,0,TAU);ctx.fillStyle=C;ctx.fill();ctx.restore()}
  // Getragene Kristalle ueber dem Kopf: Stein und Zahl, Mitte x, Mitte y
- function kopf(p,x,y){const n=p.kr|0;if(!n||p.down)return;const s=String(n),b=s.length*8+13;ctx.save();ctx.fillStyle='rgba(20,2,18,.78)';ctx.fillRect(x-b/2,y-6.5,b,13);ctx.restore();stein(x-b/2+6,y,5.4);txt(s,x-b/2+12,y-3.5,8,'#ffffff')}
+ function kopf(p,x,y){const n=p.kr|0;if(!n||p.down)return;const s=String(n),b=s.length*8+13;ctx.save();ctx.fillStyle='rgba(20,2,18,.78)';ctx.fillRect(x-b/2,y-6.5,b,13);ctx.restore();kroneB(x-b/2+6,y,5.4);txt(s,x-b/2+12,y-3.5,8,'#ffffff')}
  const b0=drawArenaBG;drawArenaBG=function(){b0();if(!an()||A3D.on)return;const q=mitte();withP(q.x,q.y,()=>boden(q))};
  // 2D: liegende Steine mit den Helden nach Tiefe sortieren geht ueber V.prin (drawArena kennt nur seine Listen); darum hier als Aufsatz auf drawPickup
  const d0=drawPickup;drawPickup=function(k){if(k.k!=='kri')return d0(k);liegt(k.s)};
  const a0=drawArena;drawArena=function(){const V=Wv;if(!an()||A3D.on||!V.kl)return a0();const pk=V.pk;V.pk=pk.concat(V.kl.map(s=>({k:'kri',x:s.x,y:s.y,s})));try{a0()}finally{V.pk=pk}};
  const w0=drawWPlayer;drawWPlayer=function(p){w0(p);if(an()&&!A3D.on)kopf(p,p.x,p.y-50*lookC(p.ci,p.evo).scale*AH.BILD-(p.slot===mySlot()?25:17)-ANZ.nh(p)+ANZ.dy(p))};
  // Kopfzeile: Steine neben den Zahlen; der Countdown gross darunter
- const h0=arenaHUD;arenaHUD=function(){h0();const V=Wv;if(!an()||V.phase==='over'&&V.pt>=0)return;if(V.phase==='over')return;ANZ.oben(()=>{stein(W/2-20,30,6);stein(W/2+20,30,6)});
+ const h0=arenaHUD;arenaHUD=function(){h0();const V=Wv;if(!an()||V.phase==='over'&&V.pt>=0)return;if(V.phase==='over')return;ANZ.oben(()=>{kroneB(W/2-20,30,6,1);kroneB(W/2+20,30,6,1)});
   if(V.kc&&V.phase==='fight'){const s=Math.ceil(V.kc.n/60),c=TCOL[V.kc.t],k=V.kc.n%60>48&&s<=5?1:0;ctx.save();HUDK.platte(W/2-22,25,44,23,{r:6,rand:c});ctx.fillStyle=HUDK.DUN;HUDK.pfad(W/2-17,43,34,3,1.5);ctx.fill();ctx.fillStyle=c;HUDK.pfad(W/2-17,43,34*V.kc.n/HALT,3,1.5);ctx.fill();txt(String(s),W/2,28+(k?-1:0),16,k?'#ffffff':c,'center','#02101c');ctx.restore()}};
  const m0=H3.mini;H3.mini=function(){const V=Wv,pk=V.pk;if(!an()||!V.kl)return m0();V.pk=V.kl.map(k=>({k:'kri',x:k.x,y:k.y}));try{return m0()}finally{V.pk=pk}};
  return{an,ZIEL,HALT,C,mitte,bot,traeger,liegt,boden,kopf,stein}})();

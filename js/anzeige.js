@@ -35,11 +35,16 @@ const ANZ=(()=>{
  // Merkt sich, wann etwas bereit wurde. Liefert 0..1 = Alter des Aufleuchtens (1 = vorbei)
  function blitz(id,q,n,c){if(fV!==Wv){fV=Wv;for(const k in F)delete F[k];LB=null}const z=F[id]||(F[id]={b:q>=1,t:-99});if(q>=1&&!z.b){z.t=tick;if(n)LB={t:tick,s:n,c}}z.b=q>=1;return clamp((tick-z.t)/26,0,1)}
  // q 0..1 Ladung, sek Restsekunden (0 = keine Zahl), an = gedrueckt
- function rund(id,x,y,r,q,c,sek,u,an){const b=q>=1,T=Math.PI*2;ctx.save();circ(ctx,x,y,r+1.8,HUDK.DUN);ctx.fillStyle=b?HUDK.verlauf(y-r,2*r,c,an?.02:-.3,an?-.4:-.68):HUDK.verlauf(y-r,2*r,'#183042',.12,-.5);ctx.beginPath();ctx.arc(x,y,r,0,T);ctx.fill();
-  if(!b&&q>.01){ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,T);ctx.clip();ctx.fillStyle=shade(c,-.62);ctx.fillRect(x-r,y+r-2*r*q,2*r,2*r*q);ctx.fillStyle=shade(c,-.2);ctx.fillRect(x-r,y+r-2*r*q,2*r,1);ctx.restore()}
-  const k=r/10;zeichen(id,x,y+.5*k,k,b?shade(c,.25):sek?shade(c,-.5):shade(c,-.25));if(sek)txt(String(sek),x+.5,y-3.5,8,'#ffffff','center','#02101c');
-  ctx.lineWidth=b?1.6:1.2;ctx.strokeStyle=b?c:'rgba(130,160,180,.35)';ctx.beginPath();ctx.arc(x,y,r,0,T);ctx.stroke();if(!b){ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,-T/4,-T/4+T*q);ctx.stroke()}
-  ctx.lineWidth=1.2;ctx.strokeStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.arc(x,y,r-2.2,Math.PI*1.18,Math.PI*1.82);ctx.stroke();if(b&&id==='ulti'){ctx.globalAlpha=.35+.35*Math.sin(tick*.15);ctx.lineWidth=2;ctx.strokeStyle='#fff0a0';ctx.beginPath();ctx.arc(x,y,r+2.2,0,T);ctx.stroke()}
+ function rund(id,x,y,r,q,c,sek,u,an){const b=q>=1,T=Math.PI*2,k=r/10;
+  const unten=()=>{circ(ctx,x,y,r+1.8,HUDK.DUN);ctx.fillStyle=b?HUDK.verlauf(y-r,2*r,c,an?.02:-.3,an?-.4:-.68):HUDK.verlauf(y-r,2*r,'#183042',.12,-.5);ctx.beginPath();ctx.arc(x,y,r,0,T);ctx.fill()},
+  oben=()=>{zeichen(id,x,y+.5*k,k,b?shade(c,.25):sek?shade(c,-.5):shade(c,-.25));if(sek)txt(String(sek),x+.5,y-3.5,8,'#ffffff','center','#02101c');
+  ctx.lineWidth=b?1.6:1.2;ctx.strokeStyle=b?c:'rgba(130,160,180,.35)';ctx.beginPath();ctx.arc(x,y,r,0,T);ctx.stroke();
+  ctx.lineWidth=1.2;ctx.strokeStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.arc(x,y,r-2.2,Math.PI*1.18,Math.PI*1.82);ctx.stroke()},X=x-r-2.5,Y=y-r-2.5,B=2*r+5,K=id+'|'+r+'|'+c+'|'+sek;
+  // Fester Teil als Bild (SPR): bereit alles in einem. Beim Laden liegt die steigende Fuellung zwischen Grund und Symbol und wird mit dem Ring direkt gemalt
+  ctx.save();if(b||q<=.01)SPR.mal('r|'+K+(b?an?'|a':'|b':'|0'),X,Y,B,B,()=>{unten();oben()});
+  else{SPR.mal('ru|'+r,X,Y,B,B,unten);const d=r-2*r*q,w=Math.asin(d/r),s=Math.sqrt(Math.max(0,r*r-(d+.5)*(d+.5)));ctx.fillStyle=shade(c,-.62);ctx.beginPath();ctx.arc(x,y,r,w,Math.PI-w);ctx.fill();ctx.fillStyle=shade(c,-.2);ctx.fillRect(x-s,y+d,2*s,1);SPR.mal('ro|'+K,X,Y,B,B,oben)}
+  if(!b){ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,-T/4,-T/4+T*q);ctx.stroke()}
+  if(b&&id==='ulti'){ctx.globalAlpha=.35+.35*Math.sin(tick*.15);ctx.lineWidth=2;ctx.strokeStyle='#fff0a0';ctx.beginPath();ctx.arc(x,y,r+2.2,0,T);ctx.stroke()}
   if(u<1){ctx.globalAlpha=(1-u)*.8;circ(ctx,x,y,r,'#ffffff');ctx.globalAlpha=1-u;ctx.strokeStyle=c;ctx.lineWidth=3*(1-u)+.5;ctx.beginPath();ctx.arc(x,y,r+u*11,0,T);ctx.stroke()}ctx.restore()}
  const GOLD='#ffd040',HELL='#8fd8ff',DASHC='#9fe8c8',sek=f=>f>0?Math.ceil(f/60):0;
  // Was der eigene Held gerade kann: [Symbol, Ladung, Farbe, Restsekunden, Taste, Name]
@@ -48,7 +53,7 @@ const ANZ=(()=>{
  // Dieselben Symbole auf den Tippknoepfen am Handy: id des Knopfs -> Symbol
  const KN={special:'s1',ult:'s2',ulti:'ulti',dash:'dash'};
  function knopf(b,q,an){let id=KN[b.id],c=id==='s1'?HELL:id==='dash'?DASHC:GOLD,n='';if(!id)return false;if(scene==='fight'){if(id==='s2')id='ulti'}else{const p=Wv&&Wv.P[mySlot()];if(p&&id==='s2')c=S2[p.ci].c}
-  rund(id,b.x,b.y-(b.r>14?2:0),b.r,q,c,0,scene==='fight'?blitz('f'+id,q):clamp((tick-((F[id]||{}).t??-99))/26,0,1),an);txt(b.l,b.x,b.y+b.r-6,6,q>=1?'#ffffff':'#b0c4d0','center','#02101c');return true}
+  rund(id,b.x,b.y-(b.r>14?2:0),b.r,q,c,0,scene==='fight'?blitz('f'+id,q):clamp((tick-((F[id]||{}).t??-99))/26,0,1),an);SPR.text(b.l,b.x,b.y+b.r-6,6,q>=1?'#ffffff':'#b0c4d0','center','#02101c');return true}
 
  // ---------------------------------------------------------- KASTEN UNTEN: klein, und durchsichtig, sobald jemand dahinter steht
  const F3=[];let luft=1,luV=null;                                                      // F3: Figuren im 3D-Bild (Bildschirm), fuellt arena3d.js
