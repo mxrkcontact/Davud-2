@@ -1,4 +1,4 @@
-// Fallen Thrones - SURVIVAL: FILM ZUM REINSPRINGEN (420). Ein Tipp ins Startbild macht aus der Szene, die gerade laeuft, eine echte Runde: gleicher Held, dieselben zwei Mitspieler, Monster und Bauten etwa da, wo der Film sie zeigt.
+// Fallen Thrones - SURVIVAL: FILM ZUM REINSPRINGEN (420). Ein Tipp ins Startbild macht aus der Szene, die gerade laeuft, eine echte Runde: gleicher Held, dieselben Mitspieler (nur die eingeschalteten, SBOT.dabei), Monster und Bauten etwa da, wo der Film sie zeigt.
 // Vier Einstiege (Wunsch des Nutzers, SZ): LAUF = Welle 1 von vorn, KAMPF = mitten in Welle 3, TUERME = mitten in Welle 4 mit drei Bauten, BOSS = Welle 5 gegen den angeschlagenen Boss der Welt (Kraken oder Vulkantitan). Muenzen und Ausbau stehen so, als haette man die Wellen davor gespielt.
 // Dazu der allererste Start ohne Namensfrage: nur der Bossfilm, zwei Pfeile fuer den Helden, ein Tipp startet. Der Name kommt nach der ersten Runde oder bei MENUE.
 // =====================================================================================
@@ -23,10 +23,10 @@ const EIN=(()=>{
 
  // ---------------------------------------------------------- KARTE IM VORAUS: ein Kampfstand nur zum Bauen. startArena laeuft einmal im Stillen, danach ist alles wieder wie vorher
  let pre=null,vz=0,aus=0,ruht=0,preW=0;
- const cfgVon=(c,df,erst,sz='boss',w=ZULETZT.da().sw)=>({am:0,df,wd:w,mp:0,v3:true,c:[...c,...SBOT.helden(c[0]).filter(x=>!c.includes(x)),4,5,6].slice(0,6),tm:[0,0,0,0,0,0],hum:[1,0,0,0,0,0],ev:[0,0,0,0,0,0],srv:{w,df,bt:[0,1,1,0,0,0],sz,...(erst?{erst:1}:{})}});
+ const cfgVon=(c,df,erst,sz='boss',w=ZULETZT.da().sw)=>({am:0,df,wd:w,mp:0,v3:true,c:[...c,...SBOT.helden(c[0]).filter(x=>!c.includes(x)),4,5,6].slice(0,6),tm:[0,0,0,0,0,0],hum:[1,0,0,0,0,0],ev:[0,0,0,0,0,0],srv:{w,df,bt:[0,1,2,3,4,5].map(i=>i>0&&i<c.length?1:0),sz,...(erst?{erst:1}:{})}});
  function still(fn){const e0=ev,o=outEv.slice(),l=[parts,texts,fxs].map(a=>a.slice());ev=()=>{};try{return fn()}finally{ev=e0;outEv=o;[parts,texts,fxs]=l}}
  function probe(){const h=[scene,Wv,CAM.x,CAM.y,arEvoKey,BM.open,ARENA.x0,ARENA.x1,ARENA.y0,ARENA.y1];nurBau=true;try{still(()=>startArena(cfgVon(team(),1)));return Wv}finally{nurBau=false;[scene,Wv,CAM.x,CAM.y,arEvoKey,BM.open,ARENA.x0,ARENA.x1,ARENA.y0,ARENA.y1]=h}}
- let nurBau=false;const team=()=>{const c=ZULETZT.da().h;return[c,...SBOT.helden(c).slice(0,2)]};
+ let nurBau=false;const team=()=>{const c=ZULETZT.da().h;return[c,...SBOT.dabei(c)]};
  // Je Filmbild ein Stueck (menue_srv.js). Wer schon getippt hat, bekommt das volle Zeitfenster
  function takt(){if(!filmDa()||tick<ruht||aus>2)return;const t=MENUE_SRV.info().t,w=ZULETZT.da().sw;if(w!==preW){preW=w;pre=null;vz=0}   // andere Welt, andere Karte
   if(!wunsch&&!pre&&t<30)return;
@@ -49,7 +49,7 @@ const EIN=(()=>{
   if(typeof WECHSEL!=='undefined')WECHSEL.ohne();G={V:Wv,cam,g,t0:0,art:va,ok};erst&&(erst=2)}
 
  // ---------------------------------------------------------- PLAETZE auf der geladenen Karte. r nach rechts, v nach vorn in Bildrichtung (wie im Film), alle Zahlen ab dem Helden
- const NORM=[[0,0],[-56,6],[56,2]];   // ohne Film: die drei Helden, der Boss steht 128 vor dem ersten
+ const NORM=[[0,0],[-56,6],[56,2]],VIER=[8,-54];   // ohne Film: die drei Helden (VIER: ein vierter dahinter), der Boss steht 128 vor dem ersten
  function karte(){const M=K3D.M,v=K3D.view(Wv,mySlot()),R=K3D.toWorld(v,1,0),F=K3D.toWorld(v,0,-1),N=H3.nav();
   const gut=(x,y,h)=>x>20&&y>20&&x<M.w-20&&y<M.h-20&&(h==null||K3D.hAt(x,y)===h)&&M.rp[K3D.idx(x,y)]<0&&!!N.reach[K3D.idx(x,y)]&&SURV.frei(x,y);
   const rund=(x,y,h,r)=>{for(let i=0;i<8;i++){const a=i*Math.PI/4;if(!gut(x+Math.cos(a)*r,y+Math.sin(a)*r/YS,h))return false}return true};
@@ -76,8 +76,8 @@ const EIN=(()=>{
   for(const[ty,w,v,r,weg]of Z.kauf)try{S.welle=w;const f=F&&F.bau.find(b=>b[0]===ty),[x,y]=ort([p.x,p.y],f?f[1]:r,f?f[2]:v),a=BAU.sucheFrei(Math.round(x),Math.round(y),240);if(!a||!BAU.bauen(s,a[0],a[1],ty))continue;if(weg){S.welle=w+1;BAU.ausbau(s,V.bau[V.bau.length-1].id,weg)}}catch(e){console.error('Einstieg: Bauten',e)}
   for(const q of V.bau||[])q.bl=0}
  let film=null;
- function richte(cfg){const V=Wv,S=V.srv,Z=SZ[cfg.srv.sz]||SZ.boss,bo=Z===SZ.boss,F=LG(film),nb=bo?[0,128]:null;let P=plaetze(F?F.h:NORM,bo?F&&F.boss||nb:null)||plaetze(NORM,nb);
-  if(!P){const s=SURV.start(),{ort}=karte();P={boss:bo?ort(s[0],0,130):null,helden:[0,1,2].map(i=>s[i%s.length])}}
+ function richte(cfg){const V=Wv,S=V.srv,Z=SZ[cfg.srv.sz]||SZ.boss,bo=Z===SZ.boss,F=LG(film),nb=bo?[0,128]:null,np=V.P.filter(Boolean).length,L4=h=>[...h,...NORM.slice(h.length),VIER].slice(0,np);let P=plaetze(L4(F?F.h:NORM),bo?F&&F.boss||nb:null)||plaetze(L4(NORM),nb);
+  if(!P){const s=SURV.start(),{ort}=karte();P={boss:bo?ort(s[0],0,130):null,helden:[0,1,2,3].map(i=>s[i%s.length])}}
   const tore=new Set();
   still(()=>{const b=P.boss||ortVor(P.helden[0]);V.P.forEach((p,i)=>{if(!p)return;const q=P.helden[i];if(q){p.x=q[0];p.y=q[1];p.f=b[0]>=p.x?1:-1;H3.place(p);p.aim=p.la=Math.atan2((b[1]-p.y)*YS,b[0]-p.x)}p.inv=W0.inv;p.uc=Z.vor?W0.ult:0;p.act='idle';p.at=0});
    S.ein=Z.vor;S.geld[0]=S.verdient=verdient(S.ein,S.df);V.phase='fight';V.pt=0;V.banner=V.bsub='';einkauf(0,Z,F);S.rd=[];S.warte=[];S.n=0;S.pt=0;

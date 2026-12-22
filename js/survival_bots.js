@@ -1,5 +1,6 @@
 // Fallen Thrones - SURVIVAL: MITSPIELER, die der Computer steuert (Chat FILM UND THRON). Echte Helden (p.bot) mit den Bots des 3 gegen 3 (H3.bot, TB, SPIEL). Rechnet nur der Host.
-// Teil 1 WER: wie viele (0 bis 3, Voreinstellung ALLEIN) und welche Helden. Gespeichert in davud_mit. Die ersten zwei stehen immer auch im Film des Startbilds (menue_srv.js).
+// Teil 1 WER: drei Plaetze, jeder an oder aus, dazu ihre Helden. Gespeichert in davud_mit (an = Schalter je Platz, n = wie viele an sind, c = Helden). Alte Werte ohne an: die ersten n sind an. Nie gewaehlt: Nummer 1 und 2 sind an, so wie der Film sie zeigt.
+// Der Film des Startbilds, der Einstieg aus dem Film, die Wartelobby und die Runde nehmen alle dabei(): genau die eingeschalteten.
 // Teil 2 KAMPF: Monster als Ziele, Spezial, Dash, Ultimate, Ausweichen (rote Kreise, Tinte, Blitze, Anlauf der Krabbe), beim Menschen bleiben, in der Pause beiseite gehen.
 // Teil 3 REGELN: bauen und kaufen nichts, ihr Geld geht zu gleichen Teilen an die Menschen (Haken in SURV geld), in der Pause druecken sie selbst BEREIT (botsBereit in survival_wellen.js). Sie zaehlen halb in SWEL.team.
 // Teil 4 BEDIENUNG: Auswahl auf dem Startbild und in der Wartelobby (J2a Zaehler, J2b Koepfe), dazu die zwei Mitstreiter in der Heldenauswahl.
@@ -11,7 +12,8 @@ const SBOT=(()=>{
  // ---------------------------------------------------------- TEIL 1: WER
  let D=null;
  function da(){if(D)return D;let o=null;try{o=JSON.parse(store.get(KEY))}catch(e){}o=o&&typeof o==='object'?o:{};const c=Array.isArray(o.c)?o.c:[];
-  return D={n:Number.isInteger(o.n)?clamp(o.n,0,MAXN):0,c:[0,1,2].map(i=>Number.isInteger(c[i])&&CHARS[c[i]]?c[i]:null)}}
+  const n=Number.isInteger(o.n)?clamp(o.n,0,MAXN):2,s=Array.isArray(o.an)&&o.an.length===MAXN?o.an.map(v=>v?1:0):[0,1,2].map(i=>i<n?1:0);
+  return D={n:s.filter(Boolean).length,an:s,c:[0,1,2].map(i=>Number.isInteger(c[i])&&CHARS[c[i]]?c[i]:null)}}
  const sichern=()=>store.set(KEY,JSON.stringify(da()));
  // Drei verschiedene Helden, keiner davon in weg (die Helden der Menschen). Selbst gewaehlte zuerst, der Rest aus TEAM
  function helden(weg){const W0=new Set(Array.isArray(weg)?weg:[weg]),o=[null,null,null],A=da();
@@ -19,18 +21,22 @@ const SBOT=(()=>{
   for(let i=0;i<3;i++)if(o[i]==null){const c=TEAM.find(q=>!W0.has(q));o[i]=c;W0.add(c)}return o}
  const netz=()=>!!sel&&scene==='select'&&sel.ctrl==='online',kann=()=>!netz()||NET.role==='host';
  const ichCi=()=>scene==='select'&&sel?sel.c[mySlot()]:ZULETZT.da().h;
- // Online faengt jeder Raum ohne Mitspieler an, allein gilt der gemerkte Wert
- const zahl=()=>netz()?clamp(sel.mitN|0,0,MAXN):da().n;
- function setzZahl(n){n=clamp(n,0,MAXN);if(netz())sel.mitN=n;else{da().n=n;sichern()}melde()}
+ // Schalter je Platz. Online faengt jeder Raum ohne Mitspieler an, allein gilt der gemerkte Wert
+ const schalter=()=>netz()?sel.mitA||(sel.mitA=[0,0,0]):da().an,zahl=()=>schalter().filter(Boolean).length;
+ function setzAn(j,v){schalter()[j]=v?1:0;if(!netz()){da().n=zahl();sichern()}melde()}
+ // Auf n Mitspieler bringen: der erste freie Platz geht an, der letzte belegte aus
+ function setzZahl(n){n=clamp(n,0,MAXN);const S=schalter();while(zahl()<n)S[S.indexOf(0)]=1;while(zahl()>n)S[S.lastIndexOf(1)]=0;if(!netz()){da().n=n;sichern()}melde()}
+ // Nummern der eingeschalteten Plaetze und ihre Helden
+ const dran=()=>[0,1,2].filter(i=>schalter()[i]),dabei=weg=>{const L=helden(weg);return dran().map(i=>L[i])};
  const melde=()=>{if(NET.role==='host'&&sel)broadcastLobby()};
  // Held j (0 bis 2) festlegen. Hat ihn schon ein anderer Mitspieler, tauschen die beiden
  function setzHeld(j,ci,ich=ichCi()){const L=helden(ich),k=L.indexOf(ci);if(k>=0&&k!==j)L[k]=L[j];L[j]=ci;da().c=L;sichern();melde()}
- function weg(j){const L=helden(ichCi());L.push(L.splice(j,1)[0]);da().c=L;sichern();setzZahl(zahl()-1)}
+ const weg=j=>setzAn(j,0);
  // Besetzung der Wartelobby: fuellt c fuer die Plaetze der Mitspieler und liefert bt. Menschen gehen vor, zusammen hoechstens vier
  function plaetze(hum,c){const bt=PLAETZE.map(()=>0),n=hum.filter(Boolean).length,F=PLAETZE.filter(s=>!hum[s]);
-  const L=NET.role==='guest'?(sel.mtL||[]):helden(PLAETZE.filter(s=>hum[s]).map(s=>c[s])).slice(0,zahl());
+  const L=NET.role==='guest'?(sel.mtL||[]):dabei(PLAETZE.filter(s=>hum[s]).map(s=>c[s]));
   L.slice(0,Math.max(0,4-n)).forEach((ci,i)=>{const s=F[i];if(s==null)return;bt[s]=1;c[s]=ci});return bt}
- {const a0=sendAll;sendAll=function(o){if(o&&o.t==='lobby'&&sel&&sel.srv){const h=PLAETZE.filter(s=>sel.present[s]);o.mt=helden(h.map(s=>sel.c[s])).slice(0,Math.min(zahl(),Math.max(0,4-h.length)))}return a0(o)}}
+ {const a0=sendAll;sendAll=function(o){if(o&&o.t==='lobby'&&sel&&sel.srv){const h=PLAETZE.filter(s=>sel.present[s]);o.mt=dabei(h.map(s=>sel.c[s])).slice(0,Math.max(0,4-h.length))}return a0(o)}}
  {const o0=onGuestData;onGuestData=function(d){o0(d);if(d&&d.t==='lobby'&&sel)sel.mtL=Array.isArray(d.mt)?d.mt.filter(c=>CHARS[c]).slice(0,3):[]}}
 
  // ---------------------------------------------------------- TEIL 2: KAMPF
@@ -107,10 +113,10 @@ const SBOT=(()=>{
  const kx=(q,i)=>q.x+q.w-14-(2-i)*24;
  function stell(q){if(art==='a'||!q){setzZahl((da().n+1)%4);sfx('tick');return}
   const i=mouse.click?[0,1,2].find(i=>Math.abs(mouse.x-kx(q,i))<12):null;if(i==null){setzZahl((da().n+1)%4);sfx('tick');return}
-  if(i>=da().n){setzZahl(da().n+1);sfx('select')}else auf(i)}
+  if(!da().an[i]){setzAn(i,1);sfx('select')}else auf(i)}
  // Malt den Inhalt der Zeile fuer J2b. false = die uebliche Zeile (J2a)
- function malZeile(q,hi){if(art==='a')return false;const L=helden(ichCi()),n=da().n,cy=q.y+q.h/2;ANZ.zeile('MITSPIELER',q.x+7,q.y+6,45,'#a3c0cc','left',6);ANZ.zeile(n?n+' DABEI':'ALLEIN',q.x+7,q.y+18,45,n?'#7dff9a':'#ffffff','left');
-  for(let i=0;i<3;i++){const x=kx(q,i);if(i<n){kopf(L[i],x,cy,21);ring(x,cy,21,'#7dff9a')}else plus(x,cy,20,i===n?'#cfe6ee':'#5f8090')}return true}
+ function malZeile(q,hi){if(art==='a')return false;const L=helden(ichCi()),{n,an:S}=da(),fr=S.indexOf(0),cy=q.y+q.h/2;ANZ.zeile('MITSPIELER',q.x+7,q.y+6,45,'#a3c0cc','left',6);ANZ.zeile(n?n+' DABEI':'ALLEIN',q.x+7,q.y+18,45,n?'#7dff9a':'#ffffff','left');
+  for(let i=0;i<3;i++){const x=kx(q,i);if(S[i]){kopf(L[i],x,cy,21);ring(x,cy,21,'#7dff9a')}else plus(x,cy,20,i===fr?'#cfe6ee':'#5f8090')}return true}
  // ---- Auswahlfenster (Startbild und Lobby): alle Helden, ENTFERNEN, ZURUECK
  let W1=null;   // {j, t}
  function auf(j){W1={j,t:tick,sc:scene};sfx('select')}
@@ -124,7 +130,7 @@ const SBOT=(()=>{
   if(mouse.click&&!inR(f.x,f.y,f.w,f.h)){W1=null;sfx('tick')}mouse.click=false}
  const belegt=()=>scene==='select'&&sel?PLAETZE.filter(s=>sel.present[s]).map(s=>sel.c[s]):[ZULETZT.da().h];
  function malWahl(){const f=felder(),e=ease(clamp((tick-W1.t)/8,0,1)),B=belegt(),L=helden(B),j=W1.j;ctx.save();ctx.globalAlpha*=e;ctx.fillStyle='rgba(2,8,16,.62)';ctx.fillRect(-OX,0,CW,H);ST.tafel(f.x,f.y,f.w,f.h,{c:'#3f7088',bg:'rgba(5,13,23,.96)'});ST.gross('MITSPIELER '+(j+1),W/2,f.y+6,12,'#ffe9a0');
-  for(const[i,x,y,w,h]of f.F){const ich=B.includes(i),k=L.indexOf(i),da_=k>=0&&k<zahl();ctx.save();if(ich)ctx.globalAlpha*=.35;kopf(i,x+w/2,y+18,34);ring(x+w/2,y+18,34,k===j?'#ffd040':da_?'#7dff9a':'#2d5266');ANZ.zeile(CHARS[i].short,x+w/2,y+38,w,k===j?'#ffe48a':'#d8e8ee',undefined,CHARS[i].short.length>8?5:6);ctx.restore()}
+  for(const[i,x,y,w,h]of f.F){const ich=B.includes(i),k=L.indexOf(i),da_=k>=0&&!!schalter()[k];ctx.save();if(ich)ctx.globalAlpha*=.35;kopf(i,x+w/2,y+18,34);ring(x+w/2,y+18,34,k===j?'#ffd040':da_?'#7dff9a':'#2d5266');ANZ.zeile(CHARS[i].short,x+w/2,y+38,w,k===j?'#ffe48a':'#d8e8ee',undefined,CHARS[i].short.length>8?5:6);ctx.restore()}
   ST.knopf(...f.weg,'ENTFERNEN',{g:7});ST.knopf(...f.zu,'ZURUECK',{g:7});ctx.restore()}
  {const s0=stepMenu;stepMenu=function(){return offen()?stepWahl():s0()}}
  {const s0=stepSelect;stepSelect=function(){return offen()?stepWahl():s0()}}
@@ -132,26 +138,34 @@ const SBOT=(()=>{
  {const d0=drawSelect;drawSelect=function(){d0();if(offen())malWahl()}}
  // ---- Wartelobby: Tipp auf einen Platz. true = erledigt. R = Reihenfolge der Plaetze, b = Besetzung
  const xf=r=>[r[0]+r[2]-15,r[1]-3,18,16];
- function lobby(R,b,platz){if(!kann())return false;let j=-1;for(let i=0;i<4;i++){const s=R[i];if(s==null||b.hum[s])continue;const r=platz(i);
-   if(!b.bt[s]){if(clickR(...r)){setzZahl(zahl()+1);sfx('select');mouse.click=false;return true}continue}j++;
+ function lobby(R,b,platz){if(!kann())return false;const D1=dran();let k=-1;for(let i=0;i<4;i++){const s=R[i];if(s==null||b.hum[s])continue;const r=platz(i);
+   if(!b.bt[s]){if(clickR(...r)){setzZahl(zahl()+1);sfx('select');mouse.click=false;return true}continue}const j=D1[++k];if(j==null)continue;
    if(clickR(...xf(r))){weg(j);sfx('tick');mouse.click=false;return true}
-   if(clickR(r[0],r[1]-96,r[2],r[3]+96)){mouse.click=false;if(art==='b'){auf(j);return true}const B=belegt(),L=helden(B),N=HN();let c=L[j];do c=(c+1)%N;while(B.includes(c)||L.slice(0,zahl()).includes(c));setzHeld(j,c);sfx('tick');return true}}
+   if(clickR(r[0],r[1]-96,r[2],r[3]+96)){mouse.click=false;if(art==='b'){auf(j);return true}const B=belegt(),L=helden(B),N=HN();let c=L[j];do c=(c+1)%N;while(B.includes(c)||dran().some(q=>L[q]===c));setzHeld(j,c);sfx('tick');return true}}
   return false}
  function malX(r){if(!kann())return;const[x,y,w,h]=xf(r),cx=x+w/2,cy=y+h/2;circ(ctx,cx,cy,7,'#02101c');circ(ctx,cx,cy,6,'#7a2a2a');ctx.strokeStyle='#ffd8d0';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(cx-2.4,cy-2.4);ctx.lineTo(cx+2.4,cy+2.4);ctx.moveTo(cx+2.4,cy-2.4);ctx.lineTo(cx-2.4,cy+2.4);ctx.stroke()}
 
- // ---- HELDENAUSWAHL im SURVIVAL (Wunsch des Nutzers 22.12.): unten stehen DU und die zwei Mitstreiter aus dem Film. Antippen, dann oben einen Helden nehmen. BEREIT nimmt alle drei
- const leiste=()=>scene==='select'&&!!sel&&!!sel.srv&&sel.ctrl!=='online'&&!sel.wsel&&!stageMode(),cf=i=>[92+i*100,247,96,21];
- const wer=i=>i?helden(sel.c[0])[i-1]:sel.c[0];
+ // ---- HELDENAUSWAHL im SURVIVAL (Wunsch des Nutzers 22.12.): unten stehen DU und die Mitstreiter. Antippen waehlt aus, dann oben einen Helden nehmen. Nochmal antippen schaltet den Mitstreiter aus, der naechste Tipp wieder ein.
+ // Nummer 3 (nur ueber das Startbild oder die Wartelobby) steht hier, wenn er beim Oeffnen an ist. RUHE: so viele Schritte zaehlt ein zweiter Tipp auf dasselbe Feld nicht (Doppeltipp)
+ const RUHE=30;
+ const leiste=()=>scene==='select'&&!!sel&&!!sel.srv&&sel.ctrl!=='online'&&!sel.wsel&&!stageMode(),reihe=()=>(sel.m3=sel.m3||!!da().an[2])?[0,1,2,3]:[0,1,2],cf=i=>sel.m3?[92+i*75,247,72,21]:[92+i*100,247,96,21];
+ const wer=i=>i?helden(sel.c[0])[i-1]:sel.c[0],an1=i=>!i||!!da().an[i-1];
  const titel=()=>sel.mS>0&&leiste()?'SURVIVAL - WAEHLE MITSTREITER '+sel.mS:'SURVIVAL - WAEHLE DEINEN HELDEN';
  const zeig=i=>{sel.mS=i;sel.desc=wer(i);sel.tab=-1;sel.tt=0};
- function stepLeiste(s0){for(const i of[0,1,2])if(clickR(...cf(i))){zeig(i);sfx('select');mouse.click=false;break}
+ function tippe(i){if(sel.mI===i&&tick-sel.mT<RUHE)return;sel.mI=i;sel.mT=tick;
+  if(i&&an1(i)&&sel.mS===i){setzAn(i-1,0);zeig(0);sfx('tick');return}   // aus: zurueck zum eigenen Helden
+  if(i&&!an1(i))setzAn(i-1,1);zeig(i);sfx('select')}
+ function stepLeiste(s0){for(const i of reihe())if(clickR(...cf(i))){tippe(i);mouse.click=false;break}
+  if(sel.mS&&!an1(sel.mS))zeig(0);
   const m=sel.mS|0;if(!m)return s0();const N=NCH(),c=wer(m),nimm=i=>{setzHeld(m-1,i,sel.c[0]);sel.desc=i;sel.ct=tick;sel.tt=0;sfx('tick')};
   for(const[K,d]of[[['KeyA','ArrowLeft'],N-1],[['KeyD','ArrowRight'],1]])if(anyP(K)){let i=c;do i=(i+d)%N;while(i===sel.c[0]);nimm(i);for(const k of K)pressed.delete(k)}
   if(mouse.click)for(let i=0;i<N;i++)if(inR(PX(i),16,37*KS(),42*KS())){mouse.click=false;if(i===sel.c[0]){sfx('block');say('Das ist schon dein Held')}else if(i===c){zeig(0);sfx('select')}else nimm(i);break}
   const a=AEVO.step;AEVO.step=()=>{};try{s0()}finally{AEVO.step=a}}   // Entwicklungen waehlt man nur fuer sich selbst
- function malLeiste(){for(const i of[1,2]){const x=PX(wer(i))+31*KS(),y=22;circ(ctx,x,y,5.4,HUDK.DUN);circ(ctx,x,y,4.5,'#2a8a50');txt(String(i),x+.3,y-3,6,'#ffffff','center',null)}
-  for(const i of[0,1,2]){const[x,y,w,h]=cf(i),c=wer(i),j=(sel.mS|0)===i;ST.form(x,y,w,h,{art:j?'an':'norm',r:5});kopf(c,x+12,y+h/2-.5,17);ring(x+12,y+h/2-.5,17,i?'#7dff9a':'#ffd040');txt(i?'MITSTREITER '+i:'DU',x+24,y+3.5,5,j?'#fff2c0':'#a3c0cc','left',null);ANZ.zeile(CHARS[c].short,x+24,y+10.5,w-28,'#ffffff','left',7);if(j)ST.rahmen(x,y,w,h,5,'#ffe48a')}}
+ function malLeiste(){const R=reihe(),eng=R.length>3;for(const i of R)if(i&&an1(i)){const x=PX(wer(i))+31*KS(),y=22;circ(ctx,x,y,5.4,HUDK.DUN);circ(ctx,x,y,4.5,'#2a8a50');txt(String(i),x+.3,y-3,6,'#ffffff','center',null)}
+  for(const i of R){const[x,y,w,h]=cf(i),c=wer(i),j=(sel.mS|0)===i,an=an1(i),cy=y+h/2-.5,n=(eng?'MITSTR. ':'MITSTREITER ')+i;ST.form(x,y,w,h,{art:!an?'aus':j?'an':'norm',r:5});
+   if(!an){kopf(c,x+12,cy,17);circ(ctx,x+12,cy,8.6,'rgba(16,24,30,.78)');ring(x+12,cy,17,'#5a6870');txt(n,x+24,y+3.5,5,'#7f8d96','left',null);txt('AUS',x+24,y+10.5,7,'#a9b6be','left',null);continue}
+   kopf(c,x+12,cy,17);ring(x+12,cy,17,i?'#7dff9a':'#ffd040');txt(i?j?eng?'TIPP: AUS':'NOCHMAL: AUS':n:'DU',x+24,y+3.5,5,j?'#fff2c0':'#a3c0cc','left',null);ANZ.zeile(CHARS[c].short,x+24,y+10.5,w-28,'#ffffff','left',7);if(j)ST.rahmen(x,y,w,h,5,'#ffe48a')}}
  {const s0=stepSelect;stepSelect=function(){return leiste()&&!offen()?stepLeiste(s0):s0()}}
  {const d0=drawSelect;drawSelect=function(){if(!leiste())return d0();const m=sel.mS|0,c=sel.c[0];if(m){const a=AEVO.an;sel.c[0]=wer(m);AEVO.an=()=>false;try{d0()}finally{sel.c[0]=c;AEVO.an=a}}else d0();malLeiste()}}
 
- return{leiste,titel,da,helden,zahl,setzZahl,setzHeld,weg,plaetze,kann,geld,menschen,zeile,stell,malZeile,lobby,malX,auf,offen,kopf,plus,ring,belegt,art:v=>v?art=v:art,neu:()=>{D=null},ziel,ZT,HN}})();
+ return{leiste,titel,da,helden,dabei,zahl,setzAn,setzZahl,setzHeld,weg,plaetze,kann,geld,menschen,zeile,stell,malZeile,lobby,malX,auf,offen,kopf,plus,ring,belegt,art:v=>v?art=v:art,neu:()=>{D=null},ziel,ZT,HN}})();

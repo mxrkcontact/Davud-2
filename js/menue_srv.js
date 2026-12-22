@@ -109,7 +109,8 @@ const MENUE_SRV=(()=>{
  const wx=lx=>MX+lx,wy=lz=>(MZ+lz)/YS;
  // Mitspieler fuer den letzten Film: die zwei MITSTREITER aus der Heldenauswahl (survival_bots.js), dieselben stehen auch in der Runde
  const HOCH={15:1.35};   // HOCH: Tova traegt eine Reiterin, im ersten Film geht die Kamera fuer sie weiter weg
- const team=ci=>(typeof SBOT!=='undefined'?SBOT.helden(ci):[0,8,4].filter(c=>c!==ci)).slice(0,2),wer=ci=>[ci,...team(ci)].join();
+ const alle=ci=>typeof SBOT!=='undefined'?SBOT.dabei(ci):[0,8,4].filter(c=>c!==ci).slice(0,2);   // nur die eingeschalteten. Im Film ist Platz fuer zwei, Nummer 3 kommt erst in der Runde dazu
+ const team=ci=>alle(ci).slice(0,2),wer=ci=>[ci,...team(ci)].join();
  function held(s,ci,lx,lz){const V0=s.V,slot=V0.P.length,p=mkWP(slot,ci);Object.assign(p,{team:0,bot:false,t:'hero',isHero:true,id:900+slot,deaths:0,cd2:0,cd2m:1,rsp:0,item:null,stun:0,kvx:0,kvy:0,invis:0,x:wx(lx),y:wy(lz)});p.base=p.maxhp=p.hp=Math.round(CHARS[ci].hp*1.4*AT.hpf(ci));p.st.crit=-1;p.evo=[-1,-1,-1,-1];p.evoQ=[];p.ka=V0.frame;p.uc=0;p.v0=AH.W[ci].v||.9;p.bl=-Math.PI/2;p.aim=-Math.PI/2;V0.P.push(p);s.H.push(p);return p}
  // Monster m und sein unsichtbarer Uebungsgegner q. hp = Treffer bis zum Fall
  const WS={fisch:16,krabbe:18,aal:22,ritter:22,kraken:34},REICH={fisch:30,krabbe:34,aal:96,ritter:38,kraken:170},TEMPO={fisch:.95,krabbe:.72,aal:.85,ritter:.7,kraken:.3},RAD={fisch:9,krabbe:12,aal:9,ritter:12,kraken:34};
@@ -265,7 +266,7 @@ const MENUE_SRV=(()=>{
    for(const[N,mo]of[[P.pf,false],[P.kg,true]]){const Q=s.pf.filter(f=>f.mo===mo);N.forEach((m,i)=>{const f=Q[i];m.visible=!!f;if(!f)return;const u=kl((f.t-1+sf)/f.T),b=mo?70:4,at=q=>[lerp1(f.x0,f.zx,q),lerp1(f.y0,mo?4:16,q)+b*4*q*(1-q),lerp1(f.z0,f.zz,q)],a=at(u),e=at(u+.03),h=Math.hypot(e[0]-a[0],e[2]-a[2]);m.position.set(MX+a[0],a[1],MZ+a[2]);m.rotation.set(0,-Math.atan2(e[2]-a[2],e[0]-a[0]),Math.atan2(e[1]-a[1],h),'YZX')})}}
   tausch(()=>{Wv=s.V;H3D.begin(T,S3,L.q);H3D.glatt=true;try{figuren(s);effekte(s)}finally{H3D.glatt=false}Wv=s.V;H3D.end()});
   L.R.render(S3,cam);
-  if(EI()&&EIN.will()){foto(L,1);sbT=-99;const c=document.createElement('canvas');c.width=SB.width;c.height=SB.height;c.getContext('2d').drawImage(SB,0,0);const o=e=>({x:e.x,z:e.z}),B=s.M.find(m=>m.boss);EIN.nimm({bild:c,film:F.n,c:[s.H[0].ci,...team(X.ci)],helden:s.H.map(p=>({x:p.x-MX,z:p.y*YS-MZ})),boss:B?o(B):null,mon:s.M.filter(m=>!m.boss&&lebt(m)).map(m=>({art:m.art,...o(m)})),bau:F.bauten&&P.bauten?P.bauten.L.map(b=>({ty:b.ty,...o(b)})):[],kam:[px,py,pz,bx,k[4],bz,k[6],k[7]]});return}
+  if(EI()&&EIN.will()){foto(L,1);sbT=-99;const c=document.createElement('canvas');c.width=SB.width;c.height=SB.height;c.getContext('2d').drawImage(SB,0,0);const o=e=>({x:e.x,z:e.z}),B=s.M.find(m=>m.boss);EIN.nimm({bild:c,film:F.n,c:[s.H[0].ci,...alle(X.ci)],helden:s.H.map(p=>({x:p.x-MX,z:p.y*YS-MZ})),boss:B?o(B):null,mon:s.M.filter(m=>!m.boss&&lebt(m)).map(m=>({art:m.art,...o(m)})),bau:F.bauten&&P.bauten?P.bauten.L.map(b=>({ty:b.ty,...o(b)})):[],kam:[px,py,pz,bx,k[4],bz,k[6],k[7]]});return}
   if(s.t>=F.dauer){foto(L,46);const w=EI()&&EIN.wartet();if(erste()||w&&nr===3)bossAb(X.ci,w?250:0);else if(w)neu(nr,X.ci);else neu((nr+1)%FILME.length,X.ci);runde++;return}};
  // Reinspringen (survival_einstieg.js): wer getippt hat und noch auf die Karte wartet, bleibt in seinem Film. Erster Start = nur der Bossfilm. bossAb(ci,t) stellt den Bossfilm mitten hinein, ohne die Schritte davor zu rechnen
  let ciX=0,LX=null;const EI=()=>typeof EIN!=='undefined',erste=()=>EI()&&EIN.erst()?3:0;
