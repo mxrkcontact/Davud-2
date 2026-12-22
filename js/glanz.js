@@ -26,19 +26,23 @@ const GLZ=(()=>{
  function uhrTakt(){const d=tick-uT;uT=tick;if(d<=0||d>30)return;U.t+=d*uhr()}
  function uhr(){if(!lp)return 1;if(tick>=lp.bis){lp=null;return 1}return lp.f}
  function lupe(n,f){const b=tick+n;if(!lp||lp.bis<b)lp={bis:b,f:Math.min(f,lp?lp.f:1)}}
- // ---------------------------------------------------------- FARBSTIMMUNG (351): CSS-Ebene zwischen 3D-Bild und dunklem Rand, kostet am Handy trotzdem eine Mischung ueber das ganze Bild: ab Automatik-Stufe 2 aus
- // Z3a leicht, Z3b kraeftig, Z3c nur bei Ereignissen (Matchball, eigener K.o., Ultimate). Welt-Ton mit mix-blend-mode soft-light, K.o. ueber eine zweite Ebene (saturation)
+ // ---------------------------------------------------------- FARBSTIMMUNG (351): eine bildfuellende Flaeche als letztes Netz im 3D-Bild. Vorher eine CSS-Ebene mit soft-light: dafuer musste der Browser das ganze Bild in voller Handy-Aufloesung (3x) jedes Mal neu mischen
+ // Z3a leicht, Z3b kraeftig, Z3c nur bei Ereignissen (Matchball, eigener K.o., Ultimate). K.o. ueber eine CSS-Ebene (saturation), nur in diesem Moment
  const TON=[['#3fd8ff',.34],['#ff8a3a',.34],['#8ab8ff',.36],['#a8c878',.34]];   // Atlantis tuerkis, Asche warm, Eiskrone kalt, Totenwald gruen-grau
- let td=null,te=null,tk='',tc='',ta=-1,ec=-1,tt=0,tw=false;
+ let te=null,tk='',ec=-1,tt=0,tw=false,tq=null;
+ // Neues Bild = A + C * altes Bild je Farbkanal, die beste Gerade durch die alte soft-light-Kurve (gemessen an allen vier Welten, im Mittel 2 bis 3 von 255 daneben): helle Farbkanaele legen etwas dazu (TH), dunkle nehmen anteilig weg (TD)
+ // Ebene 1: nur die Kampfkamera sieht die Flaeche, Portraets und Karten nicht
+ const TH=.15,TD=.37,tonStoff=T=>new T.ShaderMaterial({vertexShader:'void main(){gl_Position=vec4(position.xy*2.,0.,1.);}',fragmentShader:'uniform vec3 uC;void main(){gl_FragColor=vec4(uC,0.);}',uniforms:{uC:{value:new T.Color(0,0,0)}},transparent:true,depthTest:false,depthWrite:false,fog:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.ConstantColorFactor,blendColor:new T.Color(1,1,1),blendAlpha:1});
+ function tonNetz(g){const{T,cam}=A3D.teile(),m=tonStoff(T),q=new T.PlaneGeometry(1,1);q.deleteAttribute('normal');q.deleteAttribute('uv');tq=new T.Mesh(q,m);tq.frustumCulled=false;tq.renderOrder=999;tq.layers.set(1);cam.layers.enable(1);g.add(tq);g.userData.mats.push(m)}
  function ebene(z){const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;touch-action:none;z-index:0;display:none;mix-blend-mode:'+z;
   const r=document.getElementById('klook-rand');document.body.insertBefore(d,r&&r.parentNode===document.body?r:cv);return d}   // unter dem dunklen Rand
  function lage(d,r){const s=d.style;s.left=r.left+'px';s.top=r.top+'px';s.width=r.width+'px';s.height=r.height+'px'}
- function tonAus(){if(td&&td.style.display!=='none')td.style.display='none';if(te&&te.style.display!=='none')te.style.display='none';ta=ec=-1}
+ function tonAus(){if(te&&te.style.display!=='none')te.style.display='none';ec=-1}
  function wachT(){if(!tw)return;if(performance.now()-tt>150){tonAus();tw=false;return}requestAnimationFrame(wachT)}
  // c = Farbe, a = Deckkraft (0 = aus), g = Grau-Anteil (eigener K.o., 0..1)
- function ton(c,a,g){if(!td){td=ebene('soft-light');te=ebene('saturation');te.style.background='#808080'}tt=performance.now();if(!tw){tw=true;requestAnimationFrame(wachT)}
-  const r=cv.getBoundingClientRect(),k=r.left+'|'+r.top+'|'+r.width+'|'+r.height;if(k!==tk){tk=k;lage(td,r);lage(te,r)}
-  a=Math.round(a*100)/100;if(a<.01){if(ta!==0){td.style.display='none';ta=0}}else{if(c!==tc){tc=c;td.style.background=c}if(a!==ta){td.style.opacity=a;if(ta<=0)td.style.display='block';ta=a}}
+ function ton(c,a,g){if(tq){if(tq.visible=a>=.01){const m=tq.material,A=m.uniforms.uC.value,C=m.blendColor;for(let i=0;i<3;i++){const k=a*(parseInt(c.slice(1+i*2,3+i*2),16)/127.5-1),n='rgb'[i];A[n]=k>0?k*TH:0;C[n]=k>0?1:1+k*TD}}}
+  if(g<.01&&!(ec>0))return;if(!te){te=ebene('saturation');te.style.background='#808080'}tt=performance.now();if(!tw){tw=true;requestAnimationFrame(wachT)}
+  const r=cv.getBoundingClientRect(),k=r.left+'|'+r.top+'|'+r.width+'|'+r.height;if(k!==tk){tk=k;lage(te,r)}
   g=Math.round(g*50)/50;if(g!==ec){ec=g;if(g<.01)te.style.display='none';else{te.style.opacity=g;te.style.display='block'}}}
  const mix=(a,b,t)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((x,i)=>Math.round(x+(B[i]-x)*t).toString(16).padStart(2,'0')).join('')};
  // ---------------------------------------------------------- MOMENTE: eigenes Ultimate (358), eigener K.o. und Kill (344). Nur beim eigenen Geraet
@@ -67,9 +71,9 @@ const GLZ=(()=>{
    for(let i=0;i<n;i++){const w=.16;kvx+=((zx-kx)*w*w-2*w*kvx);kvy+=((zy-ky)*w*w-2*w*kvy);kx+=kvx;ky+=kvy}}
   return{x:kx,y:ky}}
  // ---------------------------------------------------------- JEDES 3D-BILD (aus frame3 in arena3d.js)
- const hooks=[],wh=[],ph=[];   // weitere Teile haengen sich hier ein: hooks f(V,q,me) je Bild, wh f(g,V,q,wd,o) beim Aufbau der Welt, ph f(T,q) = Stoffe zum Vorab-Uebersetzen
+ const hooks=[],wh=[],ph=[T=>[tonStoff(T)]];   // weitere Teile haengen sich hier ein: hooks f(V,q,me) je Bild, wh f(g,V,q,wd,o) beim Aufbau der Welt, ph f(T,q) = Stoffe zum Vorab-Uebersetzen
  function bild(V,q,me){uhrTakt();wache(V,me);for(const h of hooks)h(V,q,me);zeit(3,()=>stimmung(V,me))}
- function stimmung(V,me){if(!an(3)||typeof A3D!=='undefined'&&A3D.stufe()>1){if(td)ton('',0,0);return}const wd=Math.max(0,Math.min(3,V.world|0)),art=v(3),[c0,a0]=TON[wd];
+ function stimmung(V,me){if(!an(3)||A3D.stufe()>1){ton('',0,0);return}const wd=Math.max(0,Math.min(3,V.world|0)),art=v(3),[c0,a0]=TON[wd];
   let c=c0,a=art==='c'?0:art==='b'?a0*1.45:a0;
   const tz=typeof GLZH!=='undefined'?GLZH.ton(V):null;if(tz){c=mix(c,tz[0],tz[1]);a=Math.max(a,art==='c'?0:tz[2])}
   if(V.phase==='fight'&&typeof MB!=='undefined'&&MB.hat&&V.score.some((s,i)=>MB.hat(i))){c=mix(c,'#ff9a30',.55);a=Math.max(a,.3)+.08}
@@ -77,7 +81,7 @@ const GLZ=(()=>{
   let g=0;if(ko){const t=(tick-ko)/60;if(t>=0&&t<1.6)g=t<1?.85:.85*(1-(t-1)/.6);else ko=0}
   ton(c,a,g)}
  return{PK,v,an,lv,zeit,KO,uhr,lupe,U,bild,kam,hooks,wh,ph,mS,mo:()=>mo,HF,mix,
-  welt(g,V,q,wd,o){for(const f of wh)try{f(g,V,q,wd,o)}catch(e){console.warn('GLANZ: Welt',e)}},
+  welt(g,V,q,wd,o){tq=null;try{tonNetz(g)}catch(e){console.warn('GLANZ: Farbstimmung',e)}for(const f of wh)try{f(g,V,q,wd,o)}catch(e){console.warn('GLANZ: Welt',e)}},
   proben(T,q){const L=[];for(const f of ph)try{L.push(...f(T,q))}catch(e){console.warn('GLANZ: Stoff',e)}return L},
   setze(n,x){if(!PK[n])return;if(x==null)delete W[n];else W[n]=x;store.set(KEY,JSON.stringify(W))},
   // Rechenzeit je Punkt in ms (Haupt-Thread)
