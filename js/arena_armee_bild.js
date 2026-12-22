@@ -12,8 +12,8 @@ const ARMEEB=(()=>{
  function netz(R,V){const{K}=R,{colL,mul,box,quad,wa,prism}=K;R.th=V.ar.th.map((s,t)=>{const c=colL(TCOL[t]),T=[1,0].map(h=>SPIEL.teil(R,B=>sitz(R,B,c,h),'lack',1.5));
    T.push(SPIEL.teil(R,B=>{for(let i=0;i<15;i++){const a=K.hs(i,1)*TAU,r=K.hs(i,2)*22,w=3+K.hs(i,3)*6,x=Math.cos(a)*r,z=Math.sin(a)*r;box(B,x-w,x+w,0,3+K.hs(i,5)*10,z-w,z+w,i%3?mul(c,.55):colL(GD),colL('#2c2440'))}},'lack',1));
    const kup=SPIEL.teil(R,B=>{const n=18,h=5,P=(i,j)=>{const b=j/h*1.5708,a=i/n*TAU;return[Math.cos(a)*Math.cos(b)*34,Math.sin(b)*66,Math.sin(a)*Math.cos(b)*34]};for(let j=0;j<h;j++)for(let i=0;i<n;i++)quad(B,P(i+1,j),P(i,j),P(i,j+1),P(i+1,j+1),wa(colL('#9fe8ff'),(i+j)%2?.1:.2))},'klar');
-   const boden=SPIEL.teil(R,B=>{for(let i=0;i<36;i++){const a=i/36*TAU,b=(i+1)/36*TAU,p=(t,r)=>[Math.cos(t)*r,0,Math.sin(t)*r];quad(B,p(b,35),p(a,35),p(a,32),p(b,32),wa(c,.9));quad(B,p(b,32),p(a,32),p(a,22),p(b,22),wa(c,.22))}},'klar');return{T,kup,boden}})}
- function lebt3(R,V){if(!R.th||!V.ar)return;V.ar.th.forEach((s,t)=>{const o=R.th[t],u=s.hp/s.maxhp,z=u<=0?2:u<.5?1:0,h=K3D.hAt(s.x,s.y),x=s.x+(s.flash>0?Math.sin(tick*2.4)*1.2:0);
+   const boden=SPIEL.teil(R,B=>{for(let i=0;i<36;i++){const a=i/36*TAU,b=(i+1)/36*TAU,p=(t,r)=>[Math.cos(t)*r,0,Math.sin(t)*r];quad(B,p(b,35),p(a,35),p(a,32),p(b,32),wa(c,.9));quad(B,p(b,32),p(a,32),p(a,22),p(b,22),wa(c,.22))}},'klar');return{T,kup,boden}});if(typeof ARMEEU!=='undefined')ARMEEU.netz(R)}
+ function lebt3(R,V){if(!R.th||!V.ar)return;if(typeof ARMEEU!=='undefined')ARMEEU.lebe(R,V);V.ar.th.forEach((s,t)=>{const o=R.th[t],u=s.hp/s.maxhp,z=u<=0?2:u<.5?1:0,h=K3D.hAt(s.x,s.y),x=s.x+(s.flash>0?Math.sin(tick*2.4)*1.2:0);
    o.T.forEach((g,j)=>{g.visible=j===z;if(j!==z)return;g.position.set(x,h,s.y*YS);g.rotation.y=s.f*.95;const m=g.userData.m;if(m.emissive)m.emissive.setScalar(s.flash>3?.4:0)});
    const k=V.ar.sch>0&&u>0;o.kup.visible=k;if(k){o.kup.position.set(s.x,h,s.y*YS);o.kup.rotation.y=tick*.004;const e=V.ar.sch<90?.5+.5*Math.sin(tick*.5):1;o.kup.scale.setScalar(.9+.1*e)}
    o.boden.visible=u>0;o.boden.position.set(s.x,h+1.2,s.y*YS)})}
@@ -31,9 +31,9 @@ const ARMEEB=(()=>{
  let V0=null,not=0,alt=0;
  function hud(V){if(!an())return;const me=V.P[mySlot()];ANZ.oben(()=>oben(V));
   if(A3D.on)for(const s of A().th)if(s.hp>0){const q=A3D.toScreen(s.x,s.y,s.z+74);if(q&&q.s>0&&q.x>-OX-30&&q.x<W+OX+30&&q.y>58&&q.y<H)balken(q.x,q.y,s,44)}
-  if(!me||V.phase!=='fight')return;const s=A().th[me.team];if(V!==V0){V0=V;not=0;alt=s.hp}if(s.hp<alt-.01)not=90;alt=s.hp;
+  if(!me||V.phase!=='fight')return;if(typeof ARMEEU!=='undefined')ARMEEU.male(V);const s=A().th[me.team];if(V!==V0){V0=V;not=0;alt=s.hp}if(s.hp<alt-.01)not=90;alt=s.hp;
   if(not>0){not--;SPIEL.schild('EUER THRON WIRD ANGEGRIFFEN!',tick%20<12?'#ff6060':'#ffd0d0',V.vl?70:60)}
-  else if(A().sch>0){const n=Math.ceil(A().sch/60);SPIEL.schild(n>50?'BESIEGT WILDE MONSTER: SIE KAEMPFEN DANN FUER EUCH':'SAMMELT EURE ARMEE: THRONE GESCHUETZT '+n,n<=5?'#ffe060':'#9fe8ff',60)}}
+  else if(A().sch>0){const n=Math.ceil(A().sch/60);SPIEL.schild(n>53?'BESIEGT WILDE MONSTER: SIE KAEMPFEN DANN FUER EUCH':'SAMMELT EURE ARMEE: THRONE GESCHUETZT '+n,n<=5?'#ffe060':'#9fe8ff',60)}}
  const punkte=V=>V.ar.th.filter(s=>s.hp>0).map(s=>[s.x,s.y,TCOL[s.team]]);
  const steht=V=>V.ar.th.map(s=>({x:s.x,y:s.y,f:()=>{ctx.fillStyle=s.hp>0?TCOL[s.team]:'#2a2420';ctx.fillRect(s.x-14,s.y-34,28,36);ctx.fillStyle=G;ctx.fillRect(s.x-14,s.y-38,28,5)}}));
  SPIEL.neu('armee',{init:ARMEE.init,takt:ARMEE.takt,sieg:ARMEE.sieg,snap:ARMEE.snap,lies:ARMEE.lies,netz,lebt:lebt3,hud,punkte,steht,hat:i=>Wv.score[1-i]<=20,schluss:'THRON ZERSTOERT!'});
