@@ -27,7 +27,7 @@ const TRUPPEN=(()=>{
  // Zwei Wahlen ergeben eine Endform, die Reihenfolge ist egal
  const PAAR={'ritter+ritter':'riesenklinge','ritter+schuetze':'speersturm','ritter+tank':'kettenhammer','schuetze+schuetze':'himmelsschuetze','schuetze+tank':'donnerschlund','tank+tank':'torwacht'};
  const paar=(a,b)=>PAAR[[a||'ritter',b||a||'ritter'].sort().join('+')]||'ritter';
- const artVon=b=>(b.lv||1)>2?paar(b.w1,b.w2):b.lv>1&&ZA[b.w1]?b.w1:'ritter',zahl=b=>(b.lv||1)>1?MAXK:1;
+ const artVon=b=>(b.lv||1)>2?paar(b.w1,b.w2):b.lv>1&&ZA[b.w1]?b.w1:'ritter',zahl=b=>(b.lv||1)>1&&!(b.kf>1)?MAXK:1;   // b.kf 2: eine doppelt starke Truppe statt zwei (survival_zahl.js)
  const LEB=[1,1.15,2.16],SCH=[1,1.1,2.1];   // Leben und Schaden je Stufe der Kaserne. Zusammen mit der Zahl der Truppen mindestens so stark wie frueher sechs kleine
  const ART={};for(const k in ZA)ART[ZA[k].fig]=k;
  const an=()=>typeof SURV!=='undefined'&&SURV.an(),gast=()=>NET.role==='guest',S=()=>Wv&&Wv.srv;
@@ -65,8 +65,8 @@ const TRUPPEN=(()=>{
  function spawn(b,art='ritter',slot){const V=Wv,K=ZA[art];if(!K||!b||b.tot||gast())return null;const L=vonKas(b.id);
   if(slot==null){slot=0;while(L.some(a=>a.sl===slot))slot++}if(slot<0||slot>=zahl(b)||L.some(a=>a.sl===slot))return null;
   const C=kreisVon(b),lv=(b.lv||1)-1,f=1+(Math.max(1,S().welle)-1)*.08,dx=C.x-b.x,dy=(C.y-b.y)*YS,l=Math.hypot(dx,dy)||1,s=zahl(b)>1?slot*26-13:0,q=naechsteStelle(b.x+dx/l*18-dy/l*s,b.y+(dy/l*18+dx/l*s)/YS,50);if(!q)return null;
-  const hp=Math.round(K.hp*LEB[lv]*f),a={id:++V.mid,kind:K.fig,art,o:-1,bes:b.o,kas:b.id,sl:slot,kr:C,trp:1,knecht:1,t:'knecht',team:0,x:q[0],y:q[1],z:K3D.hAt(q[0],q[1]),r:K.r,f:dx>0?1:-1,aim:Math.atan2(dy,dx),rush:1,vx:0,vy:0,
-   act:'rise',at:0,cd:20,hp,maxhp:hp,dm:K.dm*SCH[lv]*f*(1+.5*schmied(b.o)),sp:K.sp,life:1e9,flash:0,hc:0,scd:120+slot*140};V.al.push(a);return a}
+  const kf=b.kf||1,hp=Math.round(K.hp*LEB[lv]*f*kf),a={id:++V.mid,kind:K.fig,art,o:-1,bes:b.o,kas:b.id,sl:slot,kr:C,trp:1,knecht:1,t:'knecht',team:0,x:q[0],y:q[1],z:K3D.hAt(q[0],q[1]),r:K.r,f:dx>0?1:-1,aim:Math.atan2(dy,dx),rush:1,vx:0,vy:0,
+   act:'rise',at:0,cd:20,hp,maxhp:hp,kf,dm:K.dm*SCH[lv]*f*kf*(1+.5*schmied(b.o)),sp:K.sp,life:1e9,flash:0,hc:0,scd:120+slot*140};V.al.push(a);return a}
  function stirb(a){a.act='die';a.at=0;a.down=true;a.hp=0;a.rush=0;a.sz=0;ev({k:'puff',x:r1(a.x),y:r1(a.y-10),c:'#d8d0c0',n:10})}
  // Monster treffen eine Truppe (SURV.treffer -> BAU.trifft -> hier). Kurzer Halt, wer fest ist, steht
  function trifft(m,a,dmg){if(!lebtT(a)||!(dmg>0))return 0;a.hp-=dmg;a.flash=5;if(a.hp<=0)stirb(a);else if(!ZA[a.art].fest&&a.act!=='attack'&&a.act!=='rise'&&!(a.hc>0)){a.act='hit';a.at=0;a.hc=45}return dmg}

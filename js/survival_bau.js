@@ -54,7 +54,7 @@ const BAU=(()=>{
  const nein=(p,v)=>{if(p)ev({k:'num',x:r1(p.x),y:r1(p.y-56),v,c:'#ff9090'})};
  let bid=0;
  function bauen(s,x,y,ty){const V=Wv,p=V&&V.P[s];if(!pause()||!p||p.gone||!TYP[ty])return false;x=Math.round(+x);y=Math.round(+y);
-  const g=platz(x,y);if(g)return nein(p,'HIER NICHT: '+g),false;if(meine(s).length>=MAXJE)return nein(p,'HOECHSTENS '+MAXJE+' BAUTEN'),false;const c=preis(ty);if((S().geld[s]|0)<c)return nein(p,'BRAUCHE '+c+'$'),false;
+  const g=platz(x,y);if(g)return nein(p,'HIER NICHT: '+g),false;if(meine(s).length>=MAXJE)return nein(p,'HOECHSTENS '+MAXJE+' BAUTEN'),false;const zv=SZAHL.voll(s,ty);if(zv)return nein(p,zv),false;const c=preis(ty);if((S().geld[s]|0)<c)return nein(p,'BRAUCHE '+c+'$'),false;
   S().geld[s]-=c;const T=TYP[ty],hp=T.hp,b={id:++bid,ty,lv:1,x,y,z:K3D.hAt(x,y),o:s,hp,maxhp:hp,cd:30,spT:90,aim:Math.atan2(K3D.M.h/2-y,K3D.M.w/2-x),sh:0,bl:BL,tot:0,bau:1,t:'bau',r:12,slot:s};
   V.bau.push(b);ev({k:'ring',x:b.x,y:b.y,r:34,c:T.col});ev({k:'puff',x:b.x,y:b.y-10,c:'#d8c8a0',n:22});ev({k:'num',x:b.x,y:b.y-60,v:T.n+'!',c:T.col,b:true});ev({k:'sfx',s:'build'});ev({k:'sfx',s:'kauf'});SURV.ev({a:'bau',x:r1(b.x),y:r1(b.y),ty:b.ty,lv:b.lv});return true}
  // w = Weg (Schluessel aus SUPG.WK). Er muss zur naechsten Stufe und zum ersten Weg passen, sonst passiert nichts. Auf Stufe 3 ohne Weg: reparieren
@@ -69,7 +69,7 @@ const BAU=(()=>{
  function truppeNeu(b){const T=TRUPPEN.vonKas(b.id),w=TRUPPEN.artVon(b);if(!T.length)return;Wv.al=Wv.al.filter(a=>!T.includes(a));for(const a of T){ev({k:'puff',x:r1(a.x),y:r1(a.y-10),c:'#d8d0c0',n:8});TRUPPEN.spawn(b,w,a.sl)}}
  // ---------------------------------------------------------- WUNSCH (eigener Held, beim Gast an den Host)
  function wunschBau(x,y,ty){const V=Wv,s=mySlot(),p=V.P[s];if(!p||p.gone)return false;x=Math.round(x);y=Math.round(y);
-  if(gast()){const ok=(S().geld[s]|0)>=preis(ty)&&!platz(x,y)&&meine(s).length<MAXJE;sfx(ok?'select':'block');sendHost({t:'sbau',x,y,k:ty});return ok}if(!bauen(s,x,y,ty)){sfx('block');return false}return true}
+  if(gast()){const ok=(S().geld[s]|0)>=preis(ty)&&!platz(x,y)&&meine(s).length<MAXJE&&!SZAHL.voll(s,ty);sfx(ok?'select':'block');sendHost({t:'sbau',x,y,k:ty});return ok}if(!bauen(s,x,y,ty)){sfx('block');return false}return true}
  function wunschAus(b,w){const s=mySlot();if(!b)return false;if(gast()){const z=ausZiel(b),ok=!!z&&!z.voll&&(S().geld[s]|0)>=z.c;sfx(ok?'select':'block');if(ok)sendHost(z.rep?{t:'saus',id:b.id}:{t:'saus',id:b.id,w});return ok}if(ausbau(s,b.id,w))return true;sfx('block');return false}
  {const h0=onHostData;onHostData=function(slot,d){if(d&&(d.t==='sbau'||d.t==='saus')){if(an()){if(d.t==='sbau')bauen(slot,+d.x,+d.y,String(d.k));else ausbau(slot,d.id|0,typeof d.w==='string'?d.w:undefined)}return}h0(slot,d)}}
  // ---------------------------------------------------------- ZIELE DER MONSTER: Helden, Bauten, Truppen. Ein Monster greift einen Bau an, wenn er naeher ist als der naechste Held
@@ -110,7 +110,7 @@ const BAU=(()=>{
   if(Z.zwei){const F2=F+9,t2=ziel1(b,T.reich,T.min,m=>m===t?1e6:ab(t,m)<Z.kreis*.6?60:0);if(t2&&t2!==t)granate(b,Z,...vor(t2,F2),F2);else{const a=b.aim+1.57;granate(b,Z,zx+Math.cos(a)*26,zy+Math.sin(a)*26/YS,F2)}}
   b.cd=Z.cd;b.sh=14;ev({k:'sfx',s:'moerser',x:r1(b.x),y:r1(b.y)});ev({k:'puff',x:r1(b.x),y:r1(b.y-30),c:'#a0a0a0',n:6})}
  // Kaserne: zum Start jeder Welle sind alle Plaetze voll (eine Truppe auf Stufe 1, sonst zwei). Faellt eine, kommt nach einem Takt die naechste. Arten, Verhalten und Kreis: survival_truppen.js
- function kaserne(b){if(S().phase==='pause'){b.voll=1;return}const n=TRUPPEN.zahl(b)-TRUPPEN.vonKas(b.id).length,takt=TYP.spawn.takt[b.lv-1];if(n<1){b.voll=0;b.spT=takt;return}if(!b.voll&&--b.spT>0)return;
+ function kaserne(b){if(S().phase==='pause'){b.voll=1;return}const n=TRUPPEN.zahl(b)-TRUPPEN.vonKas(b.id).length,takt=TYP.spawn.takt[b.lv-1]*(b.kf>1?1.5:1);if(n<1){b.voll=0;b.spT=takt;return}if(!b.voll&&--b.spT>0)return;
   let da=0;for(let i=b.voll?n:1;i>0;i--)if(TRUPPEN.spawn(b,TRUPPEN.artVon(b)))da++;b.voll=0;b.spT=takt;if(!da)return;
   b.sh=20;ev({k:'ring',x:r1(b.x),y:r1(b.y),r:30,c:'#7dff9a'});ev({k:'sfx',s:'magic',x:r1(b.x),y:r1(b.y)})}
  function schritt(){const V=Wv;vorhalt();for(const b of V.bau){if(b.tot){b.tot++;continue}if(b.bl>0)b.bl--;if(b.sh>0)b.sh--;if(b.fl>0)b.fl--;if(b.cd>0)b.cd--;
@@ -174,7 +174,7 @@ const BAU=(()=>{
  // Stelle der Karte unter einem Bildpunkt: die hoechste Stufe, deren Boden dort wirklich liegt (Galerien verdecken den Boden dahinter)
  function boden(sx,sy){if(typeof A3D==='undefined'||!A3D.on||!A3D.toBoden)return null;const LV=K3D.LV||32;for(let l=3;l>=0;l--){const q=A3D.toBoden(sx,sy,l*LV);if(q&&Math.abs(K3D.hAt(q[0],q[1])-l*LV)<2)return q}return A3D.toBoden(sx,sy,0)}
  function setzGeist(x,y){const M=K3D.M;UI.gx=clamp(x,4,M.w-4);UI.gy=clamp(y,4,M.h-4);const s=mySlot(),c=UI.art?preis(UI.art):0;
-  UI.g=platz(UI.gx,UI.gy)||(UI.wand?'MAUER':'')||(meine(s).length>=MAXJE?'HOECHSTENS '+MAXJE:'')||((S().geld[s]|0)<c?'BRAUCHE '+c+'$':'')}
+  UI.g=platz(UI.gx,UI.gy)||(UI.wand?'MAUER':'')||(meine(s).length>=MAXJE?'HOECHSTENS '+MAXJE:'')||SZAHL.voll(s,UI.art)||((S().geld[s]|0)<c?'BRAUCHE '+c+'$':'')}
  const geist=()=>aktiv()?{ty:UI.art,x:UI.gx,y:UI.gy,z:K3D.hAt(UI.gx,UI.gy),ok:!UI.g,o:mySlot()}:null;
  // Der Geist steht vor dem Helden in seiner letzten Laufrichtung. Wie weit, haengt an der Kamera: zur Seite VOR, auf sie zu VOR-23 (er steht vor dem Helden, nicht unter den Knoepfen).
  // Laeuft der Held von der Kamera weg, steht der Geist hinter ihm im Bild: dann so weit vorn, dass er ueber Kopf, Namen und Lebensbalken des Helden zu sehen ist (sicht, hoechstens VWEG).
@@ -221,7 +221,7 @@ const BAU=(()=>{
   if(pressed.has('KeyE')&&!offen()&&!SUPG.offen()){const b=nahBau(p);if(b){pressed.delete('KeyE');SUPG.auf(b)}}
   if(UI.wahl){let j=-1;['Digit1','Digit2','Digit3'].forEach((k,n)=>{if(pressed.has(k))j=n});
    if(mouse.click&&!hudKlick()){for(const[n,w]of wahlen().entries())if(inR(...w.r)){j=w.zu?9:n;break}if(j<0&&tick-UI.t0>4)j=9;mouse.click=false}   // Tipp daneben schliesst
-   if(j===9)zu();else if(j>=0){if(meine(mySlot()).length>=MAXJE){nein0('HOECHSTENS '+MAXJE+' BAUTEN');zu()}else waehle(TK[j])}return}
+   if(j===9)zu();else if(j>=0){if(meine(mySlot()).length>=MAXJE){nein0('HOECHSTENS '+MAXJE+' BAUTEN');zu()}else if(SZAHL.voll(mySlot(),TK[j]))nein0(SZAHL.voll(mySlot(),TK[j]));else waehle(TK[j])}return}
   if(!UI.art)return;
   folge(p);   // Geist: vor dem Helden (Finger, Tasten) oder unter dem Mauszeiger
   if(mouse.click&&!hudKlick()){mouse.click=false;const K=knoepfe().find(k=>inR(...k.r));if(K){if(K.k==='zu'){zu();sfx('select')}else setze();return}if(!TOUCH.on&&tick-UI.t0>2)setze()}   // Maus: Klick setzt. Finger: nur SETZEN setzt
@@ -251,9 +251,9 @@ const BAU=(()=>{
  // Leiste: drei Arten mit Preis, dazu ZU
  function zeichneWahl(){const p=me();if(!UI.wahl||!pause()||!p)return;const W2=wahlen(),g=(S().geld[mySlot()]|0),u=Math.min(1,(tick-UI.t0)/8),r0=W2[0].r,r2=W2[3].r;
   ctx.save();ctx.globalAlpha=u;ST.tafel(r0[0]-8,r0[1]-20,r2[0]+r2[2]-r0[0]+16,r0[3]+28,{c:'#c8a050'});txt('WAS BAUEN? - '+meine(mySlot()).length+'/'+MAXJE+' BAUTEN',r0[0],r0[1]-15,6,'#ffe9a0','left',null);
-  W2.forEach((w,j)=>{const[x,y,ww,hh]=w.r;if(w.zu){ST.knopf(x,y,ww,hh,'ZU',{art:'norm',g:7});return}const T=TYP[w.ty],c=preis(w.ty),ok=g>=c,hv=inR(x,y,ww,hh)&&!TOUCH.on;
+  W2.forEach((w,j)=>{const[x,y,ww,hh]=w.r;if(w.zu){ST.knopf(x,y,ww,hh,'ZU',{art:'norm',g:7});return}const T=TYP[w.ty],c=preis(w.ty),sv=SZAHL.voll(mySlot(),w.ty),ok=g>=c&&!sv,hv=inR(x,y,ww,hh)&&!TOUCH.on;
    ctx.fillStyle=hv?'#f0d080':ok?T.col:'#5a4a40';HUDK.pfad(x-1.5,y-1.5,ww+3,hh+3,6);ctx.fill();ctx.fillStyle=ok?'#1c2430':'#1a1414';HUDK.pfad(x,y,ww,hh,5);ctx.fill();ikon(w.ty,x+16,y+24,1.1);
-   txt(T.n,x+31,y+5,6,'#ffffff','left',null);txt(T.d,x+31,y+17,6,'#b8c8d0','left',null);ctx.fillStyle=ok?'#4a3a10':'#3a1414';HUDK.pfad(x+30,y+30,ww-34,13,4);ctx.fill();txt((TOUCH.on?'':(j+1)+'  ')+c+'$',x+30+(ww-34)/2,y+33,7,ok?'#ffd040':'#ff8080','center',null)});ctx.restore()}
+   txt(T.n,x+31,y+5,6,'#ffffff','left',null);txt(sv?'MAX '+SZAHL.kas():T.d,x+31,y+17,6,'#b8c8d0','left',null);ctx.fillStyle=ok?'#4a3a10':'#3a1414';HUDK.pfad(x+30,y+30,ww-34,13,4);ctx.fill();txt((TOUCH.on?'':(j+1)+'  ')+c+'$',x+30+(ww-34)/2,y+33,7,ok?'#ffd040':'#ff8080','center',null)});ctx.restore()}
  // Geist (das 3D-Bild malt bauten3d.js): Reichweite als gestrichelter Kreis am Boden, Grund ueber dem roten Geist, unten Name, Preis, Hinweis und die Knoepfe
  function zeichneGeist(){const G=geist();if(!G)return;const T=TYP[G.ty],col=G.ok?'#7dff9a':'#ff6a5a',u=Math.min(1,(tick-UI.t0)/6);ctx.save();ctx.globalAlpha=u;
   const R=T.reich||34,P=[];for(let i=0;i<=40;i++){const a=i/40*6.2832,s=bild(G.x+Math.cos(a)*R,G.y+Math.sin(a)*R/YS,G.z+1);if(s)P.push(s)}
