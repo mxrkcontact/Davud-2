@@ -178,7 +178,7 @@ const B3D=(()=>{
  // B3D.foto(ci,'kopf'|'ganz'|'lauf') -> Canvas oder null (dann das 2D-Bild nehmen). Eins je Bild, solange die Buehne steht. Zwei Aufnahmen vor Schwarz und Weiss ergeben die Deckung
  // Thronlinge mit weiten Fluegeln, Geweih oder Fahne brauchen mehr Abstand (Malachar, Seraphine, Tova). Danach schneidet knips den leeren Rand ab
  const KWEIT=new Set([5,7,15]);
- const FO={M:new Map(),n:0,c:null,t:0,zu:0,sc:'',bg:[]},FW={kopf:[132,132],ganz:[190,240],lauf:[190,240],kum1:[150,150],kum2:[230,230]};
+ const FO={M:new Map(),n:0,c:null,t:0,zu:0,sc:'',bg:[]},FW={kopf:[132,132],voll:[400,400],ganz:[190,240],lauf:[190,240],kum1:[150,150],kum2:[230,230]};
  // Fotos bleiben im Browser gespeichert (IndexedDB 'davud_fotos'), je Spielversion (?v= der Skripte) und Grafikstufe: beim naechsten Start sind sie sofort da, ohne Aufnahme.
  // Am eigenen Rechner (localhost) nur mit ?fotos=1, damit beim Testen geaenderter Figuren keine alten Fotos erscheinen. ?fotos=0 schaltet das Speichern ganz ab
  const FVER=(()=>{try{const c=document.currentScript;return c&&new URL(c.src,location.href).searchParams.get('v')||'0'}catch(e){return'0'}})();
@@ -201,6 +201,8 @@ const B3D=(()=>{
  A.foto=(ci,art='ganz',sk)=>{if(!dreiD())return null;const k=art+ci+SKINS.marke(ci,art,sk),v=FO.M.get(k);if(v)return v.c||null;if(v===undefined)holen(k);return null};
  A.fotos=art=>{for(let i=0;i<CHARS.length;i++)A.foto(i,art)};
  A.fotoNeu=()=>FO.n;
+ // Grosse Fotos (Art 'voll', je rund 0,6 MB) wieder freigeben, ausser denen des Helden ci. Gespeicherte kommen spaeter aus IndexedDB zurueck
+ A.fotoWeg=(art,ci=-1)=>{for(const k of[...FO.M.keys()])if(k.startsWith(art)&&parseInt(k.slice(4))!==ci)FO.M.delete(k)};
  function knips(){let k=null;for(const[q,v]of FO.M)if(v===0){k=q;break}if(!k)return;const art=k.slice(0,4),[c0,s0]=k.slice(4).split('~'),ci=+c0,R=L.R,S=L.scene;let[w,h]=FW[art];const pr=R.getPixelRatio(),sz=R.getSize(FO.v2||(FO.v2=new T.Vector2())),f=Math.min(1,sz.y*pr/h,sz.x*pr/(2*w));FO.t=performance.now();w=Math.floor(w*f);h=Math.floor(h*f);
   const g0=grp.visible,bg=S.background,fn=S.fog.near,ff=S.fog.far;let ok=false;grp.visible=false;try{
    const a=art==='lauf'?.5:art==='kopf'?A.blick(ci)+.05:A.blick(ci)-.1,o={id:'foto',ci,sk:s0===undefined?SKINS.std(ci):+s0,a,x:0,z:0,act:art==='lauf'?'walk':'idle',at:art==='lauf'?7:20};let top=0;tausch(()=>{const t0=tick;try{for(let i=0;i<(art==='lauf'?5:2);i++){if(art==='lauf'){o.at=7+i*3;tick=t0+i*3}H3D.begin(T,S,L.q);top=art[0]==='k'&&art!=='kopf'?(Wv=WELT0,H3D.ally({kind:'kp'+ci+(art==='kum2'?'b':''),o:-9,act:'idle',at:30,flash:0},'foto',0,0,0,.95)):einer(o)}}finally{tick=t0}H3D.end()});if(!top){FO.M.set(k,{c:null});return}
