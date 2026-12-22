@@ -1,36 +1,66 @@
-// Fallen Thrones - SURVIVAL: Arena-Karten (Karte 8 + Welt). Zuerst SURVIVAL ATLANTIS, umgebaut aus dem Gezeitenhof (Karte 0)
+// Fallen Thrones - SURVIVAL: Arena-Karten (Karte 8 + Welt). Zuerst SURVIVAL ATLANTIS
 // =====================================================================================
 // Aufbau wie RAW in karten3d.js, dazu die Survival-Felder (srv, tore, start, bauplatz, haendler, rand), siehe Kopf von karten3d.js.
 // Geschlossen: der Kartenrand ist fest, karten_tore.js zeichnet darauf eine hohe Arenamauer mit den Toren (nur hinten, Seite Blau, bleibt sie niedrig: dort steht die Kamera).
-// Helden spielen als Team Blau: die Kamera schaut nach +x, die Tore liegen vorn und an den Seiten.
-// Gewaehlt (Sammelentscheidung 21.12.2026): Form K2a GALERIEN, Tore K4a, Stimmung K5a NACHT. Die anderen Formen sind entfernt.
+// Helden spielen als Team Blau: die Kamera schaut nach +x, die Tore liegen vorn und an den Seiten, hinten (x = 0) steht der Haendler.
+// Runde 4, Welle 3 (KARTE GROSS): 52 x 40 Zellen statt 38 x 32 (1,7-fache Flaeche), drei Ebenen (0, 1, 2), fuenf Tore, drei Stellen zum Verschanzen je Form.
+//  Breiter als 1000 Einheiten = "grosse Karte" (wie SHOWDOWN): arena3d.js zeichnet nur die Kartenstuecke im Bild, arena_hoehen.js sucht Mauern im Raster.
+//  Feste niedrige Mauern: rand mit fuenfter Zahl = Hoehe (NIEDRIG). Sie sind zwei Zellen dick, damit niemand hindurchschlaegt. Zerstoerbare mauern stehen nie quer
+//  in einem Durchgang: Monster zerschlagen keine Mauern, sie laufen aussen herum.
+//  Engster Durchgang drei Zellen (60 Einheiten), damit auch der Kraken hindurchpasst.
+// Zwei Formen zur Wahl: Adresse ?k6=a oder ?k6=b, gemerkt unter davud_srvkarte. Ohne Angabe gilt a. Online muessen alle dieselbe Form eingestellt haben (nur zum Ausprobieren).
 // Test: ?karte=8 startet jede 3-gegen-3-Runde (nicht SHOWDOWN) auf Karte 8.
 const SRVK=(()=>{
- const v=()=>'a';   // frueher Schalter K2/K4/K5, jetzt fest a
+ const NX=52,NY=40,NIEDRIG=26,WX=NX*20,WY=NY*16,MY=WY/2;
  const c=(x,y)=>[(x+.5)*K3D.CX,(y+.5)*K3D.CY];
- // DR wie in karten3d.js: jedes Rechteck auch um die Mitte gedreht (Richtungen drehen mit)
- const NX=38,NY=32,WEND={e:'w',w:'e',n:'s',s:'n'},DR=L=>{const O=[];for(const a of L){O.push(a);const[x,y,b,t,...r]=a,d=[NX-x-b,NY-y-t,b,t,...r.map(q=>WEND[q]||q)];if(d.join()!==a.join())O.push(d)}return O};
- const DP=L=>{const O=[];for(const[x,y]of L){O.push([x,y]);if(x!==NX-1-x||y!==NY-1-y)O.push([NX-1-x,NY-1-y])}return O};
+ // DY legt zu jedem Rechteck das an der Mittelachse gespiegelte dazu (oben und unten gleich), Richtungen drehen mit. DZ dasselbe fuer einzelne Zellen
+ const WEND={n:'s',s:'n'},DY=L=>{const O=[];for(const a of L){O.push(a);const[x,y,b,t,...r]=a,d=[x,NY-y-t,b,t,...r.map(q=>WEND[q]||q)];if(d.join()!==a.join())O.push(d)}return O};
+ const DZ=L=>{const O=[];for(const[x,y]of L){O.push([x,y]);if(y!==NY-1-y)O.push([x,NY-1-y])}return O};
+ const st=L=>L.map(a=>[...a,NIEDRIG]);   // niedrige feste Mauer
  const gemein={id:'srv_atlantis',n:'SURVIVAL ATLANTIS',d:'Die Tore oeffnen sich: halte die Arena',nx:NX,ny:NY,base:0,srv:1,
-  eggs:[[380,256]],bases:[[84,256],[676,256]],prin:[[112,256],[648,256]]};
- // Tore: x,y vor dem Tor auf freiem Boden, dx,dy in die Arena hinein, b Breite der Oeffnung entlang der Mauer (Spiel-Einheiten, nur Bild)
- const T_O={x:730,y:256,dx:-1,dy:0,n:'GITTER',b:64},T_W={x:30,y:256,dx:1,dy:0,n:'GITTER',b:64};
+  eggs:[[WX/2,MY]],bases:[[84,MY],[WX-84,MY]],prin:[[112,MY],[WX-112,MY]],haendler:[18,MY],
+  ffa:[]};   // keine FFA-Startpunkte: arena3d.js malte sie im Survival als weisse Kreise auf den Boden (SHOWDOWN hat eigene Karten)
+ const NISCHE=DY([[0,16,2,2]]);   // Mauern links und rechts der Haendler-Nische
+ // Tore: x,y vor dem Tor auf freiem Boden, dx,dy in die Arena hinein, b Breite der Oeffnung entlang der Mauer (Spiel-Einheiten, nur Bild). Hoechstens fuenf (karten_tore.js)
+ const tO=y=>({x:WX-30,y,dx:-1,dy:0,n:'GITTER',b:64}),tN=(x,n)=>({x,y:24,dx:0,dy:1,n,b:60}),tS=(x,n)=>({x,y:WY-24,dx:0,dy:-1,n,b:60});
  const FORM={
- // K2a GALERIEN: die tiefen Seitenwege des Gezeitenhofs sind jetzt zwei hohe Galerien (je zwei Treppen), die Mitte bleibt offen.
- //  Drei Tore vorn (Gitter) und vorn an den Seiten (Hoehle, Riss), hinten die Haendler-Nische
+ // K6a RINGFESTUNG: grosse Terrasse in der Mitte (Ebene 1, vier Treppen), darauf der BERGFRIED (Ebene 2) mit nur einer Treppe. Aussen zwei Galerien (Ebene 1).
+ //  Verschanzen: BERGFRIED (eine Treppe), MUSCHELGANG hinten links (Sackgasse, ein Eingang), WACHHOF hinten rechts (Platz hinter einer Engstelle zwischen zwei Mauern)
  a:{...gemein,
-  areas:DR([[13,3,12,5,1]]),ramps:DR([[10,4,3,3,'e',0,1],[25,4,3,3,'w',0,1]]),
-  walls:DR([[12,12,2,2],[24,12,2,2]]),
-  rand:[[36,11,2,3],[36,18,2,3],[0,11,2,3],[0,18,2,3]],
-  mauern:[...DR([[15,7,2,1],[20,7,2,1]]),...DR([[9,14,1,4]])],
-  crates:DP([[6,6],[31,9]]),barrels:DP([[17,11]]),
-  bush:[...DR([[3,3,3,2]]),[7,12,2,2],[7,18,2,2]],
-  tore:[T_O,{x:630,y:24,dx:0,dy:1,n:'HOEHLE',b:60},{x:630,y:488,dx:0,dy:-1,n:'RISS',b:60}],
-  start:[[300,236],[300,276],[340,236],[340,276]],
-  haendler:[18,256],
-  ffa:[[60,60],[380,180],[700,60],[700,452],[380,330],[60,452]]}};
- const k2='a';
- K3D.dazu([FORM.a]);
+  areas:[[16,12,20,16,1],[22,16,8,8,2],...DY([[24,0,10,5,1]])],
+  ramps:[[13,18,3,4,'e',0,1],[36,18,3,4,'w',0,1],...DY([[24,9,4,3,'s',0,1]]),[19,18,3,4,'e',1,2],...DY([[21,0,3,5,'e',0,1],[34,0,3,5,'w',0,1]])],
+  walls:DY([[16,12,2,2],[34,12,2,2]]),
+  rand:[...NISCHE,...DY([[50,15,2,3]]),...st([[5,0,2,12],[3,10,2,2]]),...st([[0,27,5,2],[8,27,4,2],[10,29,2,11]])],
+  mauern:DY([[42,15,1,3],[12,8,2,1]]),
+  crates:DZ([[8,14],[46,9]]),barrels:DZ([[39,14]]),
+  bush:DY([[44,12,3,2],[18,7,2,2],[8,5,2,3]]),
+  tore:[tO(MY),tN(810,'HOEHLE'),tS(810,'RISS'),tN(330,'HOEHLE'),tS(330,'RISS')],
+  start:[[170,300],[170,340],[206,300],[206,340]],
+  spots:[{n:'BERGFRIED',x:520,y:MY,ein:[400,MY]},{n:'MUSCHELGANG',x:50,y:70,ein:[30,184]},{n:'WACHHOF',x:100,y:540,ein:[130,448]}]},
+ // K6b SCHLUCHTEN: links ein Felsmassiv mit der HOCHWACHT (Ebene 2, eine Treppe), dahinter die lange SCHLUCHT (Sackgasse), rechts eine Galerie und ein Hohlweg.
+ //  Hinten der Hof der Helden hinter einer Mauer mit einer Engstelle in der Mitte (LOEWENTOR) und einem schmalen Hintereingang am Hohlweg. Zwei Tore vorn, zwei links und rechts vorn, eins am Hohlweg
+ b:{...gemein,
+  areas:[[23,7,12,8,1],[14,7,9,8,2],[21,28,13,6,1]],
+  ramps:[[23,9,3,4,'w',1,2],[35,9,3,4,'w',0,1],[28,15,4,3,'n',0,1],[18,29,3,4,'e',0,1],[34,29,3,4,'w',0,1],[25,25,4,3,'s',0,1]],
+  walls:[[18,22,2,2],[38,19,2,2]],
+  rand:[...NISCHE,...DY([[50,5,2,3],[50,12,2,3]]),...st([[12,0,2,18],[14,5,17,2],[29,3,2,2],[12,22,2,15]])],
+  mauern:[[17,18,1,3],[34,22,1,2],[43,16,1,3],[43,22,1,3]],
+  crates:[[4,8],[4,31],[46,16],[40,35]],barrels:[[33,18],[42,8],[42,31]],
+  bush:[[9,8,2,3],[9,29,2,3],[45,19,3,2],[39,4,3,2],[15,33,2,2],[36,35,3,2]],
+  tore:[tO(160),tO(480),tN(850,'HOEHLE'),tS(850,'RISS'),tS(450,'RISS')],
+  start:[[130,300],[130,340],[166,300],[166,340]],
+  spots:[{n:'HOCHWACHT',x:350,y:170,ein:[500,176]},{n:'SCHLUCHT',x:330,y:40,ein:[610,24]},{n:'LOEWENTOR',x:200,y:MY,ein:[270,MY]}]}};
+ // Welche Form? Adresse vor Speicher vor Empfehlung
+ const KEY='davud_srvkarte',q6=/[?&]k6=([ab])/.exec(location.search);if(q6)store.set(KEY,q6[1]);
+ const g6=store.get(KEY),k6=FORM[g6]?g6:'a';
+ K3D.dazu([FORM[k6]]);
  // Test im 3 gegen 3: ?karte=8 (nicht SHOWDOWN)
  {const k0=K3D.karte,q=/[?&]karte=(\d+)/.exec(location.search);if(q)K3D.karte=(w,g)=>g?k0(w,g):Math.min(+q[1],K3D.MAPS.length-1)}
- return{v,k2,FORM,c}})();
+ // Ecken: ein Monster, das an einer Mauerecke oder Kante haengt, fragt SURV.weg jedes Bild neu und bekommt immer denselben Punkt schraeg hinter der Ecke. Steht es dabei
+ //  laenger als EWART Fragen auf der Stelle (weniger als 1,5 Einheiten), geht es zuerst zurueck in die Mitte seiner Zelle (oder einer freien Nachbarzelle), von dort ist der Weg frei.
+ //  Aufruf nur in SURV.weg (survival.js): liefert [x,y] oder null
+ const EWART=12,ES=new WeakMap();
+ function ecke(m){let s=ES.get(m);if(!s||Math.hypot(m.x-s.x,m.y-s.y)>=1.5){ES.set(m,{x:m.x,y:m.y,n:0});return null}if(++s.n<EWART)return null;s.n=0;
+  const X=Math.floor(m.x/K3D.CX),Y=Math.floor(m.y/K3D.CY),z=K3D.hAt(m.x,m.y);let b=null,bd=1e9;
+  for(const[i,j]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const[u,v]=c(X+i,Y+j),d=Math.hypot(u-m.x,(v-m.y)*K3D.YS);if(d>2.5&&d<bd&&H3.walk(m.x,m.y,z,u,v,10)){bd=d;b=[u,v]}}return b}
+ return{k6,ecke,KEY,NIEDRIG,FORM,spots:()=>FORM[k6].spots,c}})();

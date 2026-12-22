@@ -62,7 +62,8 @@ const SURV=(()=>{
   if(p.down)arKO(p,null);return h0-Math.max(0,p.hp)}
  // ---------------------------------------------------------- WEGE (Wegfindung der Bots aus arena_hoehen.js)
  // Liefert eine Wegliste [[x,y],...] (hier der naechste Wegpunkt, bei freier Sicht das Ziel selbst) oder null
- function weg(m,x,y){m.z=H3.hz(m);const w=H3.way(m,x,y);return w?[[w[0],w[1]]]:null}
+ function weg(m,x,y){m.z=H3.hz(m);const e=typeof SRVK!=='undefined'&&SRVK.ecke(m);if(e)return[e];   // haengt an einer Ecke: erst zurueck in die Zellenmitte (KARTE GROSS, karten_survival.js)
+  const w=H3.way(m,x,y);return w?[[w[0],w[1]]]:null}
  const frei=(x,y,z)=>!H3.bl(x,y,1e9)&&!H3.objAt(x,y)&&(z==null||K3D.hAt(x,y)<=z+6);   // mit z: Stufe hoechstens 6 hoeher (wie H3.walk)
  // Ein Schritt Richtung (x,y) ueber die Wegfindung, Tempo sp (Standard m.sp). Neu geplant alle paar Schritte
  function lauf(m,x,y,sp){if(!m.weg||--m.wf<=0||Math.hypot(m.weg[0][0]-m.x,m.weg[0][1]-m.y)<7){m.weg=weg(m,x,y)||[[x,y]];m.wf=8+(m.id%6)}

@@ -81,6 +81,24 @@ const TORE=(()=>{
   K.prism(R,0,4,H1+15,H1+15.6,8,8,12,K.TR,K.TR);K.prism(R,0,4.6,H1+16,H1+16.6,5,5,10,K.colL('#ffe9a0'),K.colL('#ffe9a0'));
   for(const s of[-1,1]){const x=s*(w/2+4);K.prism(L,x,6,H1-14,H1-6,3,3,6,K.colL(f.la),[1,1,1]);kette(K,R,[x,H1+6,6],[x,H1-6,6],0);halo(K,x,H1-10,6,11,f.la,.75,-1,1)}
   return[R,L]}
+ // Niedrige feste Mauer der Verschanz-Stellen (M.rand mit ht 26): Steinlagen, heller Deckstein, darauf Saeulen, jede zweite traegt eine Feuerschale, dazwischen Stuempfe
+ function niedrig(K,B,G,r){const f=F(),YS=K3D.YS,x0=r.x-r.w/2,x1=r.x+r.w/2,z0=(r.y-r.h/2)*YS,z1=(r.y+r.h/2)*YS,g=K3D.hAt(r.x,r.y),h=g+r.ht,MA=K.mul(K.WC,.95),MD=K.mul(K.WD,1),MH=K.mul(K.WC,1.35),TR=K.mul(K.TR,.8);
+  K.box(B,x0,x1,g-4,h-4,z0,z1,MA,MA,MD);K.box(B,x0-1.2,x1+1.2,g,g+4,z0-1.2,z1+1.2,MD,MD,MD);K.box(B,x0-1.8,x1+1.8,h-4,h,z0-1.8,z1+1.8,MH,MA,MD);K.box(B,x0-.5,x1+.5,h-9,h-7,z0-.5,z1+.5,TR,TR);
+  if(K.q){const lx=x1-x0,lz=z1-z0,fu=(a,b,c,d)=>K.box(B,a,b,g+4,h-9,c,d,MD,MD,MD);for(let x=x0+20;x<x1-4;x+=20)fu(x-.5,x+.5,z0-.3,z1+.3);for(let z=z0+20;z<z1-4;z+=20)fu(x0-.3,x1+.3,z-.5,z+.5);K.box(B,x0-.3,x1+.3,g+10.5,g+11.4,z0-.3,z1+.3,MD,MD,MD);
+   // Tang haengt ueber den Deckstein
+   const al=K.colL(f.al),am=K.colL('#2c6a4a');for(let i=0,n=Math.round((lx+lz)/26);i<n;i++){const t=K.hs(i,r.x+3),s=K.hs(i,r.y+5)<.5?1:-1,w=5+K.hs(i,7)*6,l=7+K.hs(i,r.x+9)*11,c=K.mixc(al,am,K.hs(i,11));if(lx>lz){const x=x0+4+t*(lx-12),z=s>0?z1+2:z0-2;K.box(B,x,x+w,h-l,h+.4,Math.min(z,z-s*4),Math.max(z,z-s*4),c,c,al)}else{const z=z0+4+t*(lz-12),x=s>0?x1+2:x0-2;K.box(B,Math.min(x,x-s*4),Math.max(x,x-s*4),h-l,h+.4,z,z+w,c,c,al)}}}
+  const quer=r.w>=r.h*YS,L=quer?r.w:r.h*YS,n=Math.max(1,Math.round((L-24)/70)),SA=K.mul(K.WC,1.16);
+  for(let i=0;i<=n;i++){const t=(L<60?.5:(12+(L-24)*i/n)/L),x=quer?x0+t*r.w:r.x,z=quer?r.y*YS:z0+t*(z1-z0);if(L<60&&i)break;K.box(B,x-7,x+7,h,h+3,z-7,z+7,MH,MA);
+   if(i%2===0){K.prism(B,x,z,h+3,h+22,5,4.2,8,MA,SA);K.box(B,x-6.5,x+6.5,h+22,h+25,z-6.5,z+6.5,MH,TR);K.prism(B,x,z,h+25,h+28,2.6,5.4,8,K.colL('#2c2420'),K.colL('#4a3c30'));K.prism(G,x,z,h+27,h+34,4,0,6,K.colL(f.fl[0]),K.colL(f.fl[1]),.3);K.prism(G,x,z,h+28,h+37,2.1,0,5,K.colL(f.fl[1]),[1,1,1],1);halo(K,x,h+33,z,K.q?10:7,f.gl,.42,-1,1)}
+   else K.prism(B,x,z,h+3,h+8+K.hs(i,r.x)*7,5,4.6,8,MA,SA,0,MH)}}
+ // Wasser am Rand: schmales flaches Rinnsal an den Seitenmauern mit heller Kante (nur Bild), nicht vor Toren, Treppen und Galerien
+ function wasser(K,D){const M=K3D.M,nx=M.nx,c=K.wa(K.colL('#1c86b8'),.5),t=K.wa(K.colL('#0c4a78'),.72),s=K.wa(K.colL('#bff0ff'),.55),o=K.wa(K.colL('#bff0ff'),0),WZ=M.h*K3D.YS;
+  for(const u of[0,1])for(let x=0;x<nx;x++){const k=(u?M.ny-1:0)*nx+x;if(M.sol[k]||M.rp[k]>=0||M.lv[k]||M.tore.some(q=>Math.abs(q.x-(x+.5)*20)<48&&(u?q.y>M.h-40:q.y<40)))continue;
+   const x0=x*20,x1=x0+20,w=i=>11+K.hs(i,u+91)*9,a=w(x),b=w(x+1);
+   if(u)K.quad(D,[x0,.7,WZ],[x1,.7,WZ],[x1,.7,WZ-b],[x0,.7,WZ-a],t,t,c,c);else K.quad(D,[x0,.7,a],[x1,.7,b],[x1,.7,0],[x0,.7,0],c,c,t,t);
+   if(u)K.quad(D,[x0,.8,WZ-a],[x1,.8,WZ-b],[x1,.8,WZ-b-3],[x0,.8,WZ-a-3],s,s,o,o);else K.quad(D,[x0,.8,a+3],[x1,.8,b+3],[x1,.8,b],[x0,.8,a],o,o,s,s)}}
+ // Goldenes Zeichen am Boden jeder Verschanz-Stelle: hier lohnt sich eine Festung (nur Bild)
+ function zeichen(K,D){if(typeof SRVK==='undefined')return;for(const s of SRVK.spots()){const c=K.colL('#e8c060');K.ring(D,s.x,s.y,21,22.4,c,.5,32);K.ring(D,s.x,s.y,25,25.8,c,.3,32);const h=K3D.hAt(s.x,s.y)+.7,z=s.y*K3D.YS,a=K.wa(c,.5);for(let i=0;i<4;i++){const t=i*1.5708,C=Math.cos(t),N=Math.sin(t),p=(u,v)=>[s.x+C*u-N*v,h,z+N*u+C*v];K.quad(D,p(12,3.4),p(19,0),p(12,-3.4),p(8,0),a)}}}
  // ---------------------------------------------------------- AUFBAU (feste Netze B beleuchtet, G leuchtend, D durchsichtig)
  function boden(K,B,G,D){LU=[];RA=[];ZT=[];if(!an())return;const M=K3D.M,f=F(),q=K.q,WX=M.w,WZ=M.h*K3D.YS,M0=K.mul(K.WC,.78),MD=K.mul(K.WD,.85),MH=K.mul(K.WC,.95),TR=K.TR,al=K.colL(f.al),hs=K.hs;
   // Grundton der ganzen Karte (Boden, Klippen, Statuen) dunkler und kuehler, bevor die Arena dazukommt
@@ -111,9 +129,10 @@ const TORE=(()=>{
     ZT.push({i:o.i,s,u:um,w,n:o.n,ry,p})}
    else{const[R,L]=nische(K,B,G,w);ins(K,B,R,s,um);ins(K,G,L,s,um)}}
   // Randmauern (M.rand): Mauerwerk mit Feuerschale
-  for(const r of M.rand){const x0=r.x-r.w/2,x1=r.x+r.w/2,z0=(r.y-r.h/2)*K3D.YS,z1=(r.y+r.h/2)*K3D.YS,h=r.ht+6;K.box(B,x0,x1,-6,h,z0,z1,K.mul(MH,.9),M0,MD);K.box(B,x0-1.2,x1+1.2,h-4,h-1,z0-1.2,z1+1.2,K.mul(TR,.7),K.mul(TR,.55));
+  for(const r of M.rand){if(r.ht<40){niedrig(K,B,G,r);continue}const x0=r.x-r.w/2,x1=r.x+r.w/2,z0=(r.y-r.h/2)*K3D.YS,z1=(r.y+r.h/2)*K3D.YS,h=r.ht+6;K.box(B,x0,x1,-6,h,z0,z1,K.mul(MH,.9),M0,MD);K.box(B,x0-1.2,x1+1.2,h-4,h-1,z0-1.2,z1+1.2,K.mul(TR,.7),K.mul(TR,.55));
    for(const[a,b]of[[x0,z0],[x1-5,z0],[x0,z1-5],[x1-5,z1-5]])K.box(B,a,a+5,h,h+5,b,b+5,MH,M0);for(let y=6;y<h-6;y+=10)K.box(B,x0-.4,x1+.4,y,y+.8,z0-.4,z1+.4,MD);
    const cx=(x0+x1)/2,cz=(z0+z1)/2;K.prism(B,cx,cz,h,h+3,3,6,8,K.colL('#2c2420'),K.colL('#4a3c30'));K.prism(G,cx,cz,h+2,h+9,4.5,0,6,K.colL(f.fl[0]),K.colL(f.fl[1]),.3);K.prism(G,cx,cz,h+3,h+12,2.4,0,5,K.colL(f.fl[1]),[1,1,1],1);halo(K,cx,h+8,cz,q?11:8,f.gl,.45,-1,1)}
+  wasser(K,D);zeichen(K,D);
   // Boden: Knochen, Algenflecken, Nebel (flach, nie ein Hindernis)
   const frei=(x,y)=>{if(!K3D.inside(x,y))return-1;const k=K3D.idx(x,y);return M.sol[k]||M.rp[k]>=0?-1:M.lv[k]};
   const kn=K.colL(f.kn),knd=K.mul(kn,.7),n=q?46:16;for(let i=0;i<n;i++){const r=hs(i,40),t=hs(i,41),x=r<.5?(t<.5?14+hs(i,42)*30:WX-14-hs(i,42)*30):hs(i,43)*WX,y=r<.5?hs(i,44)*M.h:(t<.5?10+hs(i,45)*22:M.h-10-hs(i,45)*22),l=frei(x,y);if(l<0)continue;const h=l*K.LV+.2,z=y*K3D.YS;
