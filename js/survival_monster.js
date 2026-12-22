@@ -23,9 +23,10 @@ const MON=(()=>{
  // ---------------------------------------------------------- WELLEN je Welt (0 = Atlantis): ab welcher Welle, Anteil an der Welle. Boss alle 5 Wellen
  const WEL=[[{art:'fisch',ab:1,anteil:.42},{art:'graete',ab:2,anteil:.1},{art:'krabbe',ab:2,anteil:.17},{art:'aal',ab:3,anteil:.14},{art:'krebs',ab:4,anteil:.12},{art:'mritter',ab:4,anteil:.035},{art:'hai',ab:5,anteil:.035},{art:'qualle',ab:5,anteil:.1},{art:'ritter',ab:6,anteil:.08}]];
  const wellen=welt=>WEL[welt]||WEL[0];
- const boss=welt=>'kraken';
+ // Weitere Welten tragen sich selbst ein (survival_magma.js): WEL[welt], BW[welt] Boss, MW[welt] zwei Mini-Bosse
+ const BW=['kraken'],MW=[['mritter','hai']],boss=welt=>BW[welt]||BW[0];
  // Mini-Boss in den Wellen 3, 8, 13 ...: abwechselnd Muschelritter und Haikrieger (Auftritt: BOSSE.mini)
- const mini=(welt,n)=>Math.floor(n/5)%2?'hai':'mritter';
+ const mini=(welt,n)=>(MW[welt]||MW[0])[Math.floor(n/5)%2];
  // ---------------------------------------------------------- TEMPO: Lauftempo aller Monster (der Held bleibt gleich). Die Pause zwischen den Wellen steht in survival_wellen.js
  const TEMPO=1.15;
  // ---------------------------------------------------------- HELFER
@@ -62,13 +63,13 @@ const MON=(()=>{
   if(m.cd<=0){m.act='attack';m.at=0;m.rush=1;blick(m,t.x,t.y);if(K.schwer)SURV.ev({k:'sfx',s:'heavy'})}else{m.act='idle';m.rush=1;blick(m,t.x,t.y)}}
  // ---------------------------------------------------------- SCHUETZE: Abstand halten, vorhalten, Blitz ueber SURV.schuss
  function fern(m,t,d,K){
-  if(m.act==='attack'){blick(m,m.zx??t.x,m.zy??t.y);if(m.at===K.ws&&K.art==='hexe')blase(m,t);else if(m.at===K.ws){const vx=t.x-(m.px??t.x),vy=t.y-(m.py??t.y),T=Math.min(30,d/K.sv),zx=t.x+vx*T,zy=t.y+vy*T,dx=zx-m.x,dy=(zy-m.y)*YS,L=Math.hypot(dx,dy)||1;
+  if(m.act==='attack'){blick(m,m.zx??t.x,m.zy??t.y);if(m.at===K.ws&&K.wurf)K.wurf(m,t,d);else if(m.at===K.ws&&K.art==='hexe')blase(m,t);else if(m.at===K.ws){const vx=t.x-(m.px??t.x),vy=t.y-(m.py??t.y),T=Math.min(30,d/K.sv),zx=t.x+vx*T,zy=t.y+vy*T,dx=zx-m.x,dy=(zy-m.y)*YS,L=Math.hypot(dx,dy)||1;
     schuss(m,{t:'a_mblitz',x:m.x+dx/L*8,y:m.y+dy/L*8/YS,z:(m.z||0)+10,vx:dx/L*K.sv,vy:dy/L*K.sv/YS,dmg:schaden(m),r:7,o:slotVon(t),mon:m.id,age:0,hs:[]})}
    if(m.at>=K.ws+K.wr){m.act='walk';m.at=0;m.cd=K.cd;m.rush=0}m.px=t.x;m.py=t.y;return}
   m.px=t.x;m.py=t.y;const S=sicht(m,t);   // erst hier: beim Ausholen braucht er die Sichtlinie nicht
   if(d<K.abst-30){const dx=m.x-t.x,dy=(m.y-t.y)*YS,L=Math.hypot(dx,dy)||1;geh(m,m.x+dx/L*40,m.y+dy/L*40/YS,tempo(m,.9));m.act='walk';m.rush=0;return}   // zu nah: zurueck
   if(d>K.abst+24||!S){geh(m,t.x,t.y,tempo(m));m.act='walk';m.rush=0;return}
-  if(m.cd<=0&&S){m.act='attack';m.at=0;m.rush=1;m.zx=t.x;m.zy=t.y;blick(m,t.x,t.y);SURV.ev({k:'spark',x:m.x,y:m.y-14,c:K.art==='hexe'?'#8ae85a':'#e8ff60'})}
+  if(m.cd<=0&&S){m.act='attack';m.at=0;m.rush=1;m.zx=t.x;m.zy=t.y;blick(m,t.x,t.y);SURV.ev({k:'spark',x:m.x,y:m.y-14,c:K.fb||(K.art==='hexe'?'#8ae85a':'#e8ff60')})}
   else{m.act='idle';m.rush=1;blick(m,t.x,t.y);const s=Math.sin((m.id*37+Wv.frame)*.02)>0?1:-1,dx=t.x-m.x,dy=(t.y-m.y)*YS,L=Math.hypot(dx,dy)||1;zuf(m,m.x-dy/L*tempo(m,.35)*s,m.y+dx/L*tempo(m,.35)*s/YS)}}   // seitlich pendeln
  // ---------------------------------------------------------- STUERMER: naeher kommen, Anlauf ansagen (Ring, Figur hebt die Scheren), dann geradeaus rennen; trifft mit Rueckstoss und Betaeubung. Nah dran zwickt er
  function sturm(m,t,d,K){const A=K.an;
@@ -117,7 +118,7 @@ const MON=(()=>{
   geh(m,t.x,t.y,tempo(m));m.act='walk';m.rush=0}
  function knall(m,K){for(const p of alleZiele())if(abst(m,p)<K.rad+(p.r||8)*.6&&eben(m,p))SURV.treffer(m,p,schaden(m)*(p.bau?K.bau:1),{push:6,stun:12});
   SURV.ev({k:'ring',x:m.x,y:m.y,r:K.rad,c:'#ff8a3a'});SURV.ev({k:'puff',x:m.x,y:m.y-8,c:'#ffb060',n:22});SURV.ev({k:'shake',v:4});SURV.ev({k:'sfx',s:'heavy'});m.ma='';m.hp=0;m.act='die';m.at=0}
- const zu=m=>(m.ma==='a1'||m.ma==='sturm')&&(W[m.art]||{}).art==='roller';
+ const zu=m=>{const K=W[m.art];return!!K&&(K.zu?K.zu(m):(m.ma==='a1'||m.ma==='sturm')&&K.art==='roller')};
  // Betaeubt oder eingefroren (survival.js laesst den Schritt dann aus): Anlauf, Sturm, Ruf und Zuendung brechen ab
  function abbruch(m,K){if(!m.ma)return;if(K.an){m.cd=Math.max(m.cd,K.an.cd*.5);m.li=null}m.ma='';m.act='walk';m.at=0;m.rush=0;if(K.art==='roller')m.rz=90}
  // ---------------------------------------------------------- SCHRITT je Monster (GERUEST ruft ihn fuer jedes Monster in Wv.al)
@@ -145,10 +146,10 @@ const MON=(()=>{
   if(k>LA.a_mblitz){q.dead=true;return}q.x+=q.vx;q.y+=q.vy;const g=K3D.hAt(q.x,q.y);if(K3D.solid(q.x,q.y)||g>(q.z||0)+6){q.dead=true;SURV.ev({k:'spark',x:q.x,y:q.y-10,c:'#e8ff60'});return}
    if(q.src==null)for(const p of alleZiele())if(Math.hypot(p.x-q.x,(p.y-q.y)*YS)<q.r+(p.bau?14:8)&&Math.abs((p.z||0)-(q.z||0)+8)<20){SURV.treffer(quelle(q),p,q.dmg,{push:1,stun:6});SURV.ev({k:'spark',x:q.x,y:q.y-12,c:'#e8ff60'});q.dead=true;return}};
   // Bodenzeichen des Bosses: nur Zeit, Schaden rechnet survival_bosse.js
-  UPD.a_mwarn=(q,o,k)=>{if(k>=(q.la||LA.a_mwarn)||q.mid!=null&&!wach(q,'wut'))q.dead=true};
+  UPD.a_mwarn=(q,o,k)=>{if(k>=(q.la||LA.a_mwarn)||q.mid!=null&&!wach(q,q.wa||'wut'))q.dead=true};   // wa: zu welchen Haltungen das Zeichen gehoert ('anlauf sturm'), 'attack' = solange er zuschlaegt
   // Zeichen eines Monsters (q.mid) verschwindet, wenn es faellt, betaeubt oder eingefroren wird
-  const wach=(q,ma)=>{const m=Wv.al.find(a=>a.id===q.mid);return!!m&&m.hp>0&&m.act!=='die'&&m.ma===ma&&!(m.stun>0)&&!(m.frz>0)};
-  UPD.a_mlinie=(q,o,k)=>{if(k>=q.r||q.mid!=null&&!wach(q,'anlauf'))q.dead=true};
+  const wach=(q,ma)=>{const m=Wv.al.find(a=>a.id===q.mid);return!!m&&m.hp>0&&m.act!=='die'&&(ma==='attack'?m.act==='attack':!!m.ma&&ma.includes(m.ma))&&!(m.stun>0)&&!(m.frz>0)};
+  UPD.a_mlinie=(q,o,k)=>{if(k>=q.r||q.mid!=null&&!wach(q,q.wa||'anlauf'))q.dead=true};
   // Giftblase: fliegt q.r Schritte im Bogen, wirkt erst beim Aufschlag. Wolke: q.r = Radius, wirkt alle 24 Schritte auf Helden, Bauten und Truppen
   const imKreis=(q,r,f)=>{const z=K3D.hAt(q.x,q.y);for(const p of alleZiele())if(Math.hypot(p.x-q.x,(p.y-q.y)*YS)<r+(p.bau?8:4)&&Math.abs((p.z||0)-z)<17)f(p)};
   UPD.a_mblase=(q,o,k)=>{q.x+=q.vx;q.y+=q.vy;if(k<q.r)return;q.dead=true;const r=q.col||WOLKE;imKreis(q,r,p=>SURV.treffer(quelle(q),p,q.dmg,{push:1.5}));Wv.proj.push({t:'a_mgift',x:q.x,y:q.y,vx:0,vy:0,r,o:q.o,age:0,col:0,dmg:q.dmg*.3,mid:q.mid,hs:[]});SURV.ev({k:'puff',x:q.x,y:q.y-6,c:'#8ae85a',n:14});SURV.ev({k:'sfx',s:'s_tgift'})};
@@ -167,10 +168,11 @@ const MON=(()=>{
  const meld=(m,v,c)=>{if(Wv.frame-(m.bl0??-99)<26)return;m.bl0=Wv.frame;SURV.ev({k:'num',x:Math.round(m.x),y:Math.round(m.y-44),v,c});SURV.ev({k:'spark',x:Math.round(m.x+Math.cos(m.aim||0)*12),y:Math.round(m.y-14),c})};
  const vorn=(p,m,o)=>{const x=o.sx??(p&&p.x),y=o.sy??(p&&p.y);if(x==null||y==null)return false;const a=Math.atan2((y-m.y)*YS,x-m.x)-(m.aim??(m.f<0?Math.PI:0));return Math.cos(a)>.34};
  function schutz(p,m,o){const K=W[m.art];if(!K||m.act==='die'||!an())return 1;if(zu(m)){meld(m,'ZU','#ecdcb4');return 0}
-  if(!K.block)return 1;if(m.ma==='a3')return 1.25;if(m.act==='attack'||m.act==='rise'||m.act==='hit'||m.stun>0||m.frz>0||!vorn(p,m,o))return 1;meld(m,'BLOCK','#cfe8ff');return K.block}
+  if(m.ma==='a3'&&!m.boss)return 1.25;if(!K.block)return 1;if(m.act==='attack'||m.act==='rise'||m.act==='hit'||m.stun>0||m.frz>0||!vorn(p,m,o))return 1;meld(m,'BLOCK','#cfe8ff');return K.block}
  if(typeof hitArena==='function'){const h0=hitArena;hitArena=function(p,m,b,o={}){if(m&&m.mon){const f=schutz(p,m,o||{});if(!f)return 0;b*=f}const d=h0(p,m,b,o);if(d>0&&m&&m.mon&&m.act!=='die'){if(o.frz)m.frz=Math.max(m.frz|0,Math.min(m.boss?20:60,o.frz*.5));if(o.st&&!m.boss)m.stun=Math.max(m.stun|0,Math.min(30,o.st*6));if(o.brems||o.slow)m.slow=Math.max(m.slow|0,90)}return d}}
  // Trefferradius fuer die Helden-Attacken (MT[m.t].r): ein Eintrag fuer alle Monster, wie MT.knecht in arena_neu5.js
  if(typeof MT!=='undefined'&&!MT.mon)MT.mon={n:'Monster',r:9,h:30,k:'mon'};   // survival.js legt mon, mons, monb selbst an
  // Klaenge der neuen Monster (STON, survival_ton.js, wird spaeter geladen)
  if(typeof startArena==='function'){const s0=startArena;startArena=function(...a){if(typeof STON!=='undefined'&&STON.ART&&!STON.ART.mritter)Object.assign(STON.ART,{mritter:{auf:'s_ruf',hol:'s_zweit',tot:'s_twucht'},hai:{auf:'s_ruf',hol:'s_zweit',tot:'s_twucht'},qualle:{auf:'s_blasen',hol:null,tot:'s_tgift'},graete:{auf:'s_knochen',hol:null,tot:'s_knochen'},krebs:{auf:'s_knochen',hol:null,tot:'s_twucht'}});return s0(...a)}}
- return{W,WEL,wellen,boss,mini,TEMPO,step,schuss,ELD,LA,abst,geh,blick,ziel,zustand,fremd}})();
+ // innen: Bausteine fuer die Welten in eigenen Dateien (survival_magma.js)
+ return{innen:{NEU,FERN,geht,boden,eben,sicht,nah,fern,sturm,tempo,schaden,alleZiele,slotVon,matt,bahn,richten,quelle,LA},BW,MW,W,WEL,wellen,boss,mini,TEMPO,step,schuss,ELD,LA,abst,geh,blick,ziel,zustand,fremd}})();

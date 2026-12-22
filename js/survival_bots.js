@@ -70,7 +70,7 @@ const SBOT=(()=>{
   const bahn=(x,y,vx,vy,r,weit)=>{const v=Math.hypot(vx,vy);if(!(v>=.05))return false;const X=p.x-x,Y=(p.y-y)*YS,l=(X*vx+Y*vy)/v,k=(Y*vx-X*vy)/v;if(l<-6||l>weit||Math.abs(k)>r)return false;return los(Math.atan2(vy,vx)+(k>=0?1:-1)*Math.PI/2,(r-Math.abs(k))/1.5+5,l/v<14)};
   if(!A.aw)for(const q of V.proj){if(q.dead)continue;
    if(q.t==='a_mwarn'){if(q.age<S(SPAET)||!klug(q,p))continue;if(kreis(q,q.x,q.y,q.r+13,(q.la||40)-q.age))break}
-   else if(q.t==='a_mtinte'){if(klug(q,p)&&kreis(q,q.x,q.y,q.r+4,99))break}
+   else if(q.t==='a_mtinte'||q.t==='a_mlava'){if(klug(q,p)&&kreis(q,q.x,q.y,q.r+4,99))break}
    else if(q.mon!=null&&(q.vx||q.vy)){if(klug(q,p)&&bahn(q.x,q.y,q.vx,q.vy*YS,(q.r||7)+13,Math.hypot(q.vx,q.vy*YS)*26))break}}
   if(!A.aw)for(const m of V.al){if(!m.mon||m.act==='die')continue;
    if(m.ma==='anlauf'&&m.at>=S(SPAET)){const li=m.li,k=li||(m.zx*1000+m.zy|0);if(m.akz!==k){m.akz=k;m.akl={}}if((m.akl[p.slot]??(m.akl[p.slot]=Z()<S(AUS)?1:0))&&(li?bahn(m.x,m.y,m.sx,m.sy,m.r+16,Math.hypot(li.vx,li.vy*YS)+20):bahn(m.x,m.y,m.zx-m.x,(m.zy-m.y)*YS,m.r+16,150)))break}   // li: Muschelritter und Haikrieger zeigen ihren Sturm als Linie (a_mlinie), Richtung in sx,sy

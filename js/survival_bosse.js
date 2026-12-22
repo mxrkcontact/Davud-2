@@ -12,7 +12,7 @@ const BOSSE=(()=>{
  // Sichtbar kaputt: 0 heil, 1 ab zwei Dritteln (Risse, ein Arm kuerzer), 2 ab einem Drittel (mehr Risse, Narbe am Auge, zweiter Arm kuerzer). Nur Bild
  const bruch=m=>{const f=m.maxhp>0?m.hp/m.maxhp:1;return f>.66?0:f>.33?1:2};
  function auftritt(m){if(!m)return;m.t='mboss';m.act='rise';m.at=0;m.ma='';m.wut=0;m.cd=90;m.zug=0;m.boss=true;
-  if(!an())return;SURV.ev({k:'sfx',s:'bossauftritt'});SURV.ev({k:'shake',v:7});for(const r of[30,52,74])SURV.ev({k:'ring',x:m.x,y:m.y,r,c:'#5fe8ff'});SURV.ev({k:'puff',x:m.x,y:m.y-10,c:'#9fe8ff',n:30})}
+  if(!an())return;const E=(MON.W[m.art]||{}).eigen;if(E)return E.auftritt(m);SURV.ev({k:'sfx',s:'bossauftritt'});SURV.ev({k:'shake',v:7});for(const r of[30,52,74])SURV.ev({k:'ring',x:m.x,y:m.y,r,c:'#5fe8ff'});SURV.ev({k:'puff',x:m.x,y:m.y-10,c:'#9fe8ff',n:30})}
  // Mini-Boss (Wellen 3, 8, 13 ..., survival_wellen.js): ein groesserer Elite-Muschelritter oder -Haikrieger, Verhalten in survival_monster.js (art wache). t monb = grosser Trefferradius, kein Haken
  function mini(m){if(!m||!an())return;m.mini=1;m.t='monb';m.hp=m.maxhp=Math.round(m.maxhp*1.5);m.dm*=1.15;m.r=17;m.cd=80;const n=(MON.W[m.art]||{}).n||'';
   SURV.ev({k:'sfx',s:'bossauftritt'});SURV.ev({k:'shake',v:5});for(const r of[24,44])SURV.ev({k:'ring',x:m.x,y:m.y,r,c:'#ffd040'});SURV.ev({k:'puff',x:m.x,y:m.y-10,c:'#ffe27a',n:24});SURV.ev({k:'num',x:Math.round(m.x),y:Math.round(m.y-70),v:n,c:'#ffd040',b:true})}
@@ -36,11 +36,12 @@ const BOSSE=(()=>{
   if(!m.wut&&m.hp<=m.maxhp*.5){m.wut=1;m.ma='wut';m.act='attack';m.at=0;m.rush=0;SURV.ev({k:'sfx',s:'roar'});SURV.ev({k:'shake',v:8});SURV.ev({k:'num',x:m.x,y:m.y-90,v:'WUT!',c:'#ff4050',b:true});for(const r of[40,70])SURV.ev({k:'ring',x:m.x,y:m.y,r,c:'#ff4050'});return}
   if(m.ma==='wut'){if(m.at>=WUT){m.ma='';m.act='walk';m.at=0;m.cd=20}return}
   const t=MON.ziel(m);if(!t){m.act='idle';m.ma='';m.rush=0;return}const d=MON.abst(m,t);
+  if(K.eigen&&(m.act==='attack'||m.cd<=0&&d<K.eigen.weit)){if(m.act!=='attack')K.eigen.angriff(m,t,K,d);else if(K.eigen.wirkt(m,t,K,d)){m.act='walk';m.ma='';m.at=0;m.cd=ws(m,K.cd);m.rush=0}return}   // Bosse anderer Welten mit eigenen Angriffen (survival_magma.js)
   if(m.act==='attack'){wirkt(m,K);if(m.at>=m.ws+(m.ma==='a1'?18:24)){m.act='walk';m.ma='';m.at=0;m.cd=ws(m,K.cd);m.rush=0}return}
   if(m.cd<=0&&d<220){angriff(m,t,K,d);return}
   if(d>m.r+40){MON.geh(m,t.x,t.y,m.sp*(m.wut?1.35:1)*(m.slow>0?.6:1));m.act='walk';m.rush=0}else{m.act='idle';m.rush=1;MON.blick(m,t.x,t.y)}}
  // Grosser Tod: Wellen, Tinte, Beben (einmal, wenn der Boss faellt)
- if(typeof hitArena==='function'){const h0=hitArena;hitArena=function(p,m,...r){const d=h0(p,m,...r);if(m&&m.boss&&m.mon&&m.act==='die'&&!m.weg_){m.weg_=1;m.ma='';if(an()){SURV.ev({k:'sfx',s:'waechtertod'});SURV.ev({k:'shake',v:10});for(const q of[30,60,90,120])SURV.ev({k:'ring',x:m.x,y:m.y,r:q,c:q%60?'#5fe8ff':'#ff60c0'});SURV.ev({k:'puff',x:m.x,y:m.y-30,c:'#2a1438',n:40});SURV.ev({k:'puff',x:m.x,y:m.y-10,c:'#9fe8ff',n:30})}}
+ if(typeof hitArena==='function'){const h0=hitArena;hitArena=function(p,m,...r){const d=h0(p,m,...r);if(m&&m.boss&&m.mon&&m.act==='die'&&!m.weg_){m.weg_=1;m.ma='';const E=(MON.W[m.art]||{}).eigen;if(E&&an())E.ende(m);else if(an()){SURV.ev({k:'sfx',s:'waechtertod'});SURV.ev({k:'shake',v:10});for(const q of[30,60,90,120])SURV.ev({k:'ring',x:m.x,y:m.y,r:q,c:q%60?'#5fe8ff':'#ff60c0'});SURV.ev({k:'puff',x:m.x,y:m.y-30,c:'#2a1438',n:40});SURV.ev({k:'puff',x:m.x,y:m.y-10,c:'#9fe8ff',n:30})}}
   if(m&&m.mini&&m.act==='die'&&!m.weg_){m.weg_=1;if(an()){SURV.ev({k:'sfx',s:'waechtertod'});SURV.ev({k:'shake',v:6});for(const q of[24,48,72])SURV.ev({k:'ring',x:m.x,y:m.y,r:q,c:'#ffd040'});SURV.ev({k:'puff',x:m.x,y:m.y-14,c:'#ffe27a',n:30})}}return d}}
  if(typeof MT!=='undefined')Object.assign(MT,{mboss:{n:'Boss',r:28,h:84,k:'mon',boss:true}});   // grosser Trefferradius fuer die Helden-Attacken
  return{auftritt,mini,step,bruch,AUF,WUT}})();

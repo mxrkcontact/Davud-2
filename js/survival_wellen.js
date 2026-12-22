@@ -15,13 +15,13 @@ const SWEL=(()=>{
  const menge=n=>{const D=DIFF[Wv.srv.df];return Math.max(3,Math.round((typeof STARK!=='undefined'?STARK.menge(n):6+n*1.6)*(1+Math.min(.25,(n-1)*.025))*D.cnt*TM[team()-1]*(typeof SDAUER!=='undefined'?SDAUER.ME:1)))};
  const liste=w=>{if(typeof MON!=='undefined'&&MON.wellen)try{const L=MON.wellen(w);if(L&&L.length)return L}catch(e){console.error('MON.wellen',e)}return PLATZ};
  const bossArt=w=>{if(typeof MON!=='undefined'&&MON.boss)try{const b=MON.boss(w);if(b)return b}catch(e){console.error('MON.boss',e)}return'boss'};
- const istBoss=n=>n>0&&n%BOSSALLE===0,istMini=n=>n%BOSSALLE===3&&typeof MON!=='undefined'&&!!MON.mini,W=art=>typeof MON!=='undefined'&&MON.W&&MON.W[art]||{};
+ const istBoss=n=>n>0&&n%BOSSALLE===0,istMini=n=>n%BOSSALLE===3&&typeof MON!=='undefined'&&!!MON.mini,W=art=>typeof MON!=='undefined'&&MON.W&&MON.W[art]||{},gr=a=>W(a).art==='wache'||!!W(a).elite;   // elite: grosse Elite-Monster anderer Welten
  // Aufstellung einer Welle: [[art,tor,elite,folgt],...], gleichmaessig auf die benutzten Tore verteilt. elite 2 = Mini-Boss. folgt 1 = gehoert zum Schwarm davor (gleiches Tor, gleich danach)
  // Ein Schwarmfisch zaehlt nur halb zur Menge. Grosse Elite-Monster (art wache) hoechstens 1 + n/5 je Welle. Elite-Chance waechst je Welle, LEICHT bleibt ohne Elite
  function plan(n){const S=Wv.srv,w=S.w,D=DIFF[S.df],b=istBoss(n),mb=istMini(n),L=liste(w).filter(e=>n>=(e.ab||1)),TZ=SURV.torZahl(),nt=Math.min(TZ,1+Math.floor((n+1)/3)),t0=n%TZ,G=[],elite=D.elite?Math.min(.35,D.elite+n*.004+Math.max(0,n-2)*.01):0;
   let rest=Math.round(menge(n)*(b?.4:mb?.85:1)),gross=1+Math.floor(n/5)-(mb?1:0),i=0;
-  while(rest>0){const K=L.filter(e=>W(e.art).art!=='wache'||gross>0),sum=K.reduce((a,e)=>a+(e.anteil||1),0);let r=Math.random()*sum,e=K[0];for(const q of K){r-=q.anteil||1;if(r<=0){e=q;break}}
-   const g=W(e.art).gruppe,t=(t0+i++%nt)%TZ;if(W(e.art).art==='wache')gross--;
+  while(rest>0){const K=L.filter(e=>!gr(e.art)||gross>0),sum=K.reduce((a,e)=>a+(e.anteil||1),0);let r=Math.random()*sum,e=K[0];for(const q of K){r-=q.anteil||1;if(r<=0){e=q;break}}
+   const g=W(e.art).gruppe,t=(t0+i++%nt)%TZ;if(gr(e.art))gross--;
    if(g){const z=g[0]+Math.floor(Math.random()*(g[1]-g[0]+1));G.push(Array.from({length:z},(_,k)=>[e.art,t,0,k?1:0]));rest-=z*.5}else{G.push([[e.art,t,Math.random()<elite?1:0]]);rest--}}
   for(let k=G.length-1;k>0;k--){const q=Math.floor(Math.random()*(k+1));[G[k],G[q]]=[G[q],G[k]]}
   if(b)G.splice(Math.min(3,G.length),0,[[bossArt(w),t0,0]]);if(mb)G.splice(Math.min(2,G.length),0,[[MON.mini(w,n),t0,2]]);return G.flat()}

@@ -8,7 +8,7 @@ const SNETZ=(()=>{
  // ---------------------------------------------------------- MONSTERFELDER KURZ (Chat SCHLIFF): je Monster [c, id, aim, r]. c = Art-Nummer | Typ<<5 | Schalter<<7 | Haltung<<13,
  // Schalter: el, boss, stun, frz, wut, rush. aim als ganze Zahl (x40), r nur, wenn es vom Grundwert der Art abweicht. Unbekannte Art oder Typ: lange Form wie bisher (Liste mit Namen)
  // Mit 20 Monstern rund 25 statt 45 Zeichen je Monster, dazu faellt kind in al weg (der Gast rechnet es aus der Art)
- const TY=['mon','mons','monb','mboss'],MA=['','anlauf','sturm','wut','a1','a2','a3'];let ARTEN=null;
+ const TY=['mon','mons','monb','mboss'],MA=['','anlauf','sturm','wut','a1','a2','a3','a4'];let ARTEN=null;
  const arten=()=>ARTEN||(ARTEN=[...new Set([...(typeof MON!=='undefined'&&MON.W?Object.keys(MON.W):[]),...Object.keys(SURV.T)])]);
  const kind=art=>{const K=SURV.W(art);return K&&K.fig||art};
  function pack(a){const ai=arten().indexOf(a.art),ti=TY.indexOf(a.t),mi=MA.indexOf(a.ma||'');
