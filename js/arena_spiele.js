@@ -5,6 +5,7 @@
 //                     sieg(V) liefert Sieger 0/1, -2 unentschieden, -1 geht weiter. Gerufen nach jedem K.o., bei Punkten und in jedem Bild nach Ablauf der Zeit
 //  BOTS               bot(p,A,tg,bd) Wegziel [x,y] oder [x,y,r] oder null | ziel(p,A,tg,bd) anderes Angriffsziel oder null | hand(p,o) letzte Aenderung der Eingabe | wert(q) wie wichtig ist Gegner q (0..200)
 //  ONLINE             snap(V) liefert ein kleines Objekt, lies(V,d) liest es beim Gast
+//                     bereit(V) Text statt des Punktestands, kurz bevor es nach der Pause weitergeht
 //  BILD               boden(V) flach in 2D | steht(V) [{x,y,f}] aufrecht in 2D | kopf(p,x,y) ueber dem Kopf | hud(V) | punkte(V) [[x,y,Farbe]] Minikarte | netz(R,V), lebt(R,V) eigene 3D-Teile | schluss Text beim Sieg | hat(i) fehlt Seite i nur noch wenig (MATCHBALL)
 // Pause: Wv.phase==='pause' haelt alle Helden an und nimmt jeden Schaden weg. Wv.pa = {n Bilder bis es weitergeht, m Bild des Neustarts, w Team mit dem Punkt oder -1}
 // Wv.vl = Bilder seit Beginn der Verlaengerung (0 = keine). Held: pkt = Punkte der Spielart (Tore, Zonenbilder, Tresorschaden, Kristalle), nur fuer Auszeichnungen
@@ -48,7 +49,7 @@ const SPIEL=(()=>{
  const mb=V=>V.phase==='fight'&&V.score.some((s,i)=>MB.hat(i));
  function schild(t,c,y){HUDA.banner(t,c,y-19,99,0,6)}   // Bild: hud_ansage.js
  function meldung(V,s){const[t,u]=s.meldung?s.meldung(V):['WEITER',''],w=V.pa.w,c=w>=0?TCOL[w]:'#ffd040',vor=V.pa.n>V.pa.m,k=vor?1:Math.min(1,V.pa.n/12);ctx.save();ctx.globalAlpha=k;ctx.fillStyle='rgba(2,10,18,.62)';ctx.fillRect(-OX,78,CW,50);ctx.fillStyle=c;ctx.fillRect(-OX,78,CW,2);ctx.fillRect(-OX,126,CW,2);
-  txt(vor?t:'BEREIT?',W/2,86,24,c,'center','#02101c');txt(vor?u:V.score[0]+' : '+V.score[1],W/2,114,8,'#ffffff','center');ctx.restore()}
+  txt(vor?t:'BEREIT?',W/2,86,24,c,'center','#02101c');txt(vor?u:s.bereit?s.bereit(V):V.score[0]+' : '+V.score[1],W/2,114,8,'#ffffff','center');ctx.restore()}
  // ---------------------------------------------------------- BILD: 3D. R = {K Werkzeuge aus arena3d.js, g Gruppe, mats Stoffe zum Aufraeumen}
  const n3=KBILD.netze;KBILD.netze=function(K,V,g){const r=n3(K,V,g),s=R[V.am];if(s&&s.netz){const q=r.spielart={K,g:new K.T.Group(),mats:[]};r.g.add(q.g);s.netz(q,V);r.mats.push(...q.mats)}return r};
  const l3=KBILD.lebe;KBILD.lebe=function(r,V,me){l3(r,V,me);const s=S();if(r.spielart&&s&&s.lebt)s.lebt(r.spielart,V)};

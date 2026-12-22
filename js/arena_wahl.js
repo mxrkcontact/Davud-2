@@ -2,8 +2,8 @@
 // SPIELART.auf() oeffnet sie ueber dem Startbild oder der Wartelobby, solange sie offen ist, gehoert jede Eingabe ihr. SPIELART.bild(k,x,y,r) malt das Zeichen einer Spielart
 // =====================================================================================
 const SPIELART=(()=>{
- const FA={tdm:'#ff7060',ctp:'#ffb0d8',ffa:'#ffe070',kri:'#ffc828',ball:'#ffc93a',aus:'#c070ff',zone:'#5fe8c0',tresor:'#ffa060'};let offen=null,cur=0,T0=-99;const C1=1.70158,C3=C1+1,zurueck=x=>1+C3*Math.pow(x-1,3)+C1*Math.pow(x-1,2);   // Karten springen beim Oeffnen nacheinander auf und federn nach
- const N=4,kw=112,kh=78,feld=i=>[W/2-(N*(kw+5)-5)/2+(i%N)*(kw+5),60+(i/N|0)*(kh+6),kw,kh];
+ const FA={tdm:'#ff7060',ctp:'#ffb0d8',ffa:'#ffe070',kri:'#ffc828',ball:'#ffc93a',aus:'#c070ff',zone:'#5fe8c0',tresor:'#ffa060',thron:'#ffd860'};let offen=null,cur=0,T0=-99;const C1=1.70158,C3=C1+1,zurueck=x=>1+C3*Math.pow(x-1,3)+C1*Math.pow(x-1,2);   // Karten springen beim Oeffnen nacheinander auf und federn nach
+ const N=AMODES.length>8?5:4,kw=N>4?90:112,kh=78,feld=i=>[W/2-(N*(kw+5)-5)/2+(i%N)*(kw+5),60+(i/N|0)*(kh+6),kw,kh];
  const poly=(P,f,s)=>{ctx.beginPath();P.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=f;ctx.fill();if(s){ctx.strokeStyle=s;ctx.lineWidth=1.5;ctx.stroke()}};
  const Z={
   tdm:(r,c)=>{for(const s of[-1,1]){ctx.save();ctx.rotate(s*.75);ctx.fillStyle='#e8f0f4';ctx.fillRect(-r*.12,-r,r*.24,r*1.4);ctx.fillStyle=c;ctx.fillRect(-r*.42,r*.36,r*.84,r*.2);ctx.fillRect(-r*.1,r*.5,r*.2,r*.45);ctx.restore()}},
@@ -17,6 +17,7 @@ const SPIELART=(()=>{
    poly(P(o),'#1a0e04');poly(P(0),'#ffc828');poly([[-w,b],[-w,b-h*.42],[w,b-h*.42],[w,b]],'#e09a10');poly([[-w,b-h*.42],[-w,-h*.35],[-w*.5,h*.05],[0,-h]],'#fff0a0');
    circ(ctx,0,b-h*.21,r*.2,'#ff3048');circ(ctx,-w*.62,b-h*.21,r*.13,'#49b4ff');circ(ctx,w*.62,b-h*.21,r*.13,'#49b4ff');circ(ctx,0,-h-o*.2,r*.15,'#ffffff')},
   ball:r=>BALL.kugel(0,0,r*.85,.5),
+  thron:(r,c)=>{ctx.fillStyle='#3a2006';ctx.fillRect(-r*.62,-r*.62,r*1.24,r*1.6);ctx.fillStyle=c;ctx.fillRect(-r*.5,-r*.5,r,r*1.4);ctx.fillStyle='#8a1c38';ctx.fillRect(-r*.32,-r*.34,r*.64,r*.72);ctx.fillRect(-r*.5,r*.42,r,r*.16);ctx.fillStyle='#a8700c';ctx.fillRect(-r*.78,r*.12,r*.26,r*.8);ctx.fillRect(r*.52,r*.12,r*.26,r*.8);NURTHRON.krone(0,-r*.78,r*.34)},
   aus:(r,c)=>{circ(ctx,0,-r*.15,r*.75,c);ctx.fillStyle=c;ctx.fillRect(-r*.42,r*.3,r*.84,r*.55);ctx.fillStyle='#0c1810';for(const s of[-1,1]){circ(ctx,s*r*.3,-r*.1,r*.2,'#0c1810');ctx.fillRect(s*r*.2-r*.05,r*.5,r*.1,r*.35)}poly([[0,r*.12],[r*.11,r*.34],[-r*.11,r*.34]],'#0c1810')},
   zone:(r,c)=>{ctx.lineWidth=r*.2;ctx.strokeStyle=c;ctx.beginPath();ctx.ellipse(0,r*.15,r*.95,r*.6,0,0,7);ctx.stroke();ctx.lineWidth=r*.12;ctx.beginPath();ctx.ellipse(0,r*.15,r*.5,r*.3,0,0,7);ctx.stroke();ctx.fillStyle='#ffffff';ctx.fillRect(-r*.06,-r,r*.12,r*1.15);poly([[r*.06,-r],[r*.7,-r*.72],[r*.06,-r*.44]],c)},
   tresor:(r,c)=>{ctx.fillStyle='#20140a';ctx.fillRect(-r*.9,-r*.8,r*1.8,r*1.6);ctx.fillStyle=c;ctx.fillRect(-r*.78,-r*.68,r*1.56,r*1.36);ctx.fillStyle='#7a4a1a';ctx.fillRect(-r*.6,-r*.5,r*1.2,r);circ(ctx,0,0,r*.36,'#ffe9a0');circ(ctx,0,0,r*.2,'#7a4a1a');ctx.fillStyle='#ffe9a0';ctx.fillRect(-r*.5,-r*.05,r,r*.1);ctx.fillRect(-r*.05,-r*.5,r*.1,r)}};

@@ -176,6 +176,9 @@ Im Menü **3 GEGEN 3** oder online in der Party mit bis zu 6 Spielern (Host: MOD
 - **Ausscheiden:** 2 Runden gewinnen. Wer fällt, wartet bis zur nächsten Runde. Nach 60 Sekunden kommt Gift vom Rand.
 - **Zone:** Das Team mit mehr Leuten im Kreis bekommt 1 Punkt je Sekunde, 60 gewinnen.
 - **Tresor:** den gegnerischen Tresor zerstören. Ist die Zeit um, zählt, welcher mehr Leben übrig hat.
+- **Nur ein Thron:** Erst 2 Minuten normales 3 gegen 3, das Team mit mehr K.o. kommt weiter (bei Gleichstand entscheidet das nächste). Dann steigt in der Mitte ein Thron auf und die drei Sieger kämpfen 30 Sekunden **jeder gegen jeden**. Wer am längsten auf dem Thron sitzt, wird König. Hinsetzen: einfach hineinlaufen. Wer sitzt, kann angreifen, aber nicht laufen, **DASH** springt herunter. Genug Treffer oder ein Stein werfen einen vom Thron. Wer umfällt, ist nach 2,5 Sekunden wieder da.
+  - **Die drei Verlierer** stehen am Rand und dürfen einmal werfen: **HEILUNG** oder **STEIN**, auf wen sie wollen (zwei Tipps, am PC Tasten 1 bis 3). Bots helfen dem, der sie am wenigsten besiegt hat, und bewerfen den, der sie am meisten besiegt hat.
+  - **Pokale:** König 10, seine zwei Mitspieler 6, die Verlierer 3.
 
 **Wartelobby:** Erst wählt man den Helden, danach Modus und Karte. Dort sieht man alle gewählten Helden. Online stellt der Host ein, alle sehen es live.
 
