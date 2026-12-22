@@ -31,7 +31,7 @@ const SDLOB=(()=>{
     if(b.bt[s]&&darf()){const j=PLAETZE.filter(q=>b.bt[q]).indexOf(s),B=sel.gb,A=vorrat(),W=menschen().map(q=>sel.c[q]);let c=B[j],g=40;do c=HWAHL.weiter(c,1,A);while(--g&&(W.includes(c)||B.some((q,k)=>k!==j&&q===c)));B[j]=c;sfx('tick');broadcastLobby();return true}}
    if(anyP(['KeyT'])){seite(me);return true}return false}}
  // Seite wechseln: gewechselt wird, was man sieht (die wirkliche Seite). Ist drueben kein Computer, tauscht im 1 gegen 1 der Host mit
- function seite(me){const t=besetzung().sd[me];sel.tm[me]=t===1?0:1;if(darf())for(const s of menschen())if(s!==me&&wert()===1)sel.tm[s]=1-sel.tm[me];sfx('tick');syncPick(me)}
+ function seite(me){const t=besetzung().sd[me],alt=sel.tm[me];sel.tm[me]=t===1?0:1;if(darf())for(const s of menschen())if(s!==me&&wert()===1)sel.tm[s]=1-sel.tm[me];if(besetzung().sd[me]===t){sel.tm[me]=alt;sfx('block');return say('Diese Seite ist voll')}sfx('tick');syncPick(me)}
  {const c0=canStart;canStart=function(){return c0()&&!(an()&&menschen().length>wert()*2)}}
  {const z0=zuVoll;zuVoll=function(){return sel&&sel.srv&&wert()>0?-1:z0()}}
  {const a0=arCfg;arCfg=function(){const c=a0();if(sel.srv&&an()&&c.srv){c.srv.du=WARTE.besetzung().sd.slice()}return c}}
@@ -43,7 +43,7 @@ const SDLOB=(()=>{
  function schild(s,i,b,r){if(s==null)return;const[x,y,w,h]=r,cx=x+w/2,m=b.hum[s],ich=s===mySlot(),lo=sel.lock[s],c=SF[b.sd[s]]||'#8aa4b0';ctx.save();
   ctx.fillStyle=ST.F.tinte;ST.rund(x-1.5,y-1.5,w+3,h+4,6);ctx.fill();const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,ich?'rgba(20,52,74,.95)':'rgba(6,16,26,.92)');g.addColorStop(1,shade(c,ich?-.35:-.55));ctx.fillStyle=g;ST.rund(x,y,w,h,5);ctx.fill();ST.rahmen(x,y,w,h,5,ich?'#ffe48a':c);if(s===0&&NET.role!=='none')ST.marke('HOST',cx,y-11,{al:'center',g:6,c:GOLDF});
   ANZ.zeile(CHARS[b.c[s]].short,cx,y+4,w-6,'#ffffff');NAME.zeile(m?NAME.von(s):'COMPUTER',cx,y+14,w-6,m?ich?'#fff2c0':'#9fe8ff':'#8fa8b4');
-  ANZ.zeile(m&&!lo?'WAEHLT NOCH':ich?'SEITE WECHSELN':m?'BEREIT':darf()?'HELD WECHSELN':'',cx,y+24,w-6,m&&!lo?'#ffd060':ich?'#ffe48a':m?'#7dff9a':'#9fd0e4');ctx.restore();
+  ANZ.zeile(m&&!lo?'WAEHLT NOCH':ich?wert()===1&&!darf()?'BEREIT':'SEITE WECHSELN':m?'BEREIT':darf()?'HELD WECHSELN':'',cx,y+24,w-6,m&&!lo?'#ffd060':ich?'#ffe48a':m?'#7dff9a':'#9fd0e4');ctx.restore();
   if(i===2){ctx.save();ST.gross('VS',W/2,y+8,14,GOLDF);ctx.restore()}}
  // Feld MODUS links unten (auch im normalen SURVIVAL, tippen wechselt)
  function feld(){const[x,y,w,h]=WARTE.MOD(),v=wert(),d=darf();ST.form(x,y,w,h,{art:d?'norm':'aus',r:5});ST.rund(x+1,y+1,w-2,h-3,5);ctx.strokeStyle=v?'#ff8a6a':'#7dff9a';ctx.lineWidth=1.2;ctx.stroke();txt('SURVIVAL',x+w/2,y+6,6,'#a3c0cc','center',null);
