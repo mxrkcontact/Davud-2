@@ -59,7 +59,7 @@ const A3D=(()=>{
   pr.then(m=>{T=m;farbSpeicher(m);schattenKurz(m);knochenKurz(m);if(st===-1)spaet=true;else{st=2;A.ok=true}},e=>{console.warn('3D: Three.js konnte nicht geladen werden',e);st=-1})};
   // SCHATTEN BILLIGER, GLEICHES BILD: Three.js liest je Bildpunkt 17-mal in der Schattenkarte, trifft dabei aber nur 9 verschiedene Punkte. Hier jeder Punkt hoechstens einmal, mit denselben Gewichten (Summe 17).
  // Erst die Mitte und die vier Ecken: sind sie gleich (ganz im Licht oder ganz im Schatten, fast ueberall), ist das Ergebnis schon klar. Flaechen, die von der Sonne weg zeigen, bekommen im Comic-Stoff ohnehin kein Sonnenlicht (LOOK.stufen: erst ab .16): dort gar nicht lesen
- function schattenKurz(T){const C=T.ShaderChunk,a=C.shadowmap_pars_fragment,b=C.lights_fragment_begin,i=a.indexOf('vec2 texelSize',a.indexOf('SHADOWMAP_TYPE_PCF )',a.indexOf('float getShadow'))),k='* ( 1.0 / 17.0 );',j=a.indexOf(k,i),z='directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap';if(i<0||j<0||!b.includes(z)){console.warn('3D: Schatten-Kurzweg passt nicht zu dieser Three.js-Fassung');return}
+ function schattenKurz(T){const C=T.ShaderChunk||{},a=C.shadowmap_pars_fragment||'',b=C.lights_fragment_begin||'',i=a.indexOf('vec2 texelSize',a.indexOf('SHADOWMAP_TYPE_PCF )',a.indexOf('float getShadow'))),k='* ( 1.0 / 17.0 );',j=a.indexOf(k,i),z='directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap';if(i<0||j<0||!b.includes(z)){console.warn('3D: Schatten-Kurzweg passt nicht zu dieser Three.js-Fassung');return}
   C.shadowmap_pars_fragment=a.slice(0,i)+`vec2 tz=1./shadowMapSize,sp=shadowCoord.xy*shadowMapSize,sc=floor(sp),sf=sp-sc;vec2 sx=vec2(sf.x<.5?-tz.x:tz.x,0.),sy=vec2(0.,sf.y<.5?-tz.y:tz.y),su=(sc+.5)*tz;float cz=shadowCoord.z;
 			float s0=texture2DCompare(shadowMap,su,cz),s1=texture2DCompare(shadowMap,su+sx+sy,cz),s2=texture2DCompare(shadowMap,su-sx-sy,cz)+texture2DCompare(shadowMap,su+sx-sy,cz)+texture2DCompare(shadowMap,su-sx+sy,cz),s5=s0+s1+s2;
 			if(s5<.5)shadow=0.;else if(s5>4.5)shadow=1.;
@@ -69,7 +69,7 @@ const A3D=(()=>{
 		#endif
 		`+z)}
  // FIGUREN BILLIGER, GLEICHES BILD: fast jede Ecke haengt an genau einem Knochen, Three.js holt trotzdem vier Knochen (16 Lesevorgaenge) und rechnet mit ganzen Matrizen. Hier: ein Knochen, weitere nur bei Ecken mit geteiltem Gewicht
- function knochenKurz(T){const C=T.ShaderChunk;if(!/boneMatW = getBoneMatrix/.test(C.skinbase_vertex)||!/boneMatW \* skinVertex/.test(C.skinning_vertex)){console.warn('3D: Knochen-Kurzweg passt nicht zu dieser Three.js-Fassung');return}
+ function knochenKurz(T){const C=T.ShaderChunk||{};if(!/boneMatW = getBoneMatrix/.test(C.skinbase_vertex)||!/boneMatW \* skinVertex/.test(C.skinning_vertex)){console.warn('3D: Knochen-Kurzweg passt nicht zu dieser Three.js-Fassung');return}
   C.skinbase_vertex=`#ifdef USE_SKINNING
 	mat4 boneM=getBoneMatrix(skinIndex.x);
 	if(skinWeight.x<.999){boneM*=skinWeight.x;if(skinWeight.y>0.)boneM+=getBoneMatrix(skinIndex.y)*skinWeight.y;if(skinWeight.z>0.)boneM+=getBoneMatrix(skinIndex.z)*skinWeight.z;if(skinWeight.w>0.)boneM+=getBoneMatrix(skinIndex.w)*skinWeight.w;}
