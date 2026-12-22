@@ -29,7 +29,7 @@ const NEULOOK=(()=>{
  // 7 SERAPHINE
  // =====================================================================================
  // Feder an einem Schwingenknochen: x Ort am Arm, w Winkel (0 haengt, groesser zeigt nach aussen), l lang, b breit, sp Farbe der Spitze
- const feder=(b,x,y,w,l,br,c,c2,z,sp)=>{an(b);const d=[sin(w),-cos(w),0];orte([x,y,z||0],[[cos(w),sin(w),0],d,[0,0,-1]],()=>{WB.klinge([[0,-br*.4,br*.4,.25],[l*.5,-br,br,.42],[l*.8,-br*.9,br*.9,.34],...(sp?[]:[[l,-br*.12,br*.12,.06]])],c,c2,{m:.5});if(sp)WB.klinge([[l*.8,-br*.9,br*.9,.34],[l,-br*.1,br*.1,.06]],sp,sp,{m:.5})})};
+ const feder=(b,x,y,w,l,br,c,c2,z,sp)=>{an(b);const d=[sin(w),-cos(w),0];orte([x,y,z||0],[[cos(w),sin(w),0],d,[0,0,-1]],()=>{WB.klinge([[0,-br*.4,br*.4,.25],[l*.5,-br,br,.42],[l*.8,-br*.9,br*.9,.34],...(sp?[]:[[l,-br*.12,br*.12,.06]])],c,c2,{m:.5});if(sp){W.GL=2;WB.klinge([[l*.8,-br*.9,br*.9,.34],[l,-br*.1,br*.1,.06]],sp,sp,{m:.5});W.GL=0}})};
  // Zwei grosse Schwingen. o: hell, dunkel (Wechsel), arm, deck (Deckfedern), spitze, nur = nur diese Seite
  function schwingen(o){for(const sg of S2){if(o.nur&&o.nur!==sg)continue;const i=CAP+(sg>0?0:2),F=o.f||1;
   an(i);rohr([[-.8,0,0],[5,1.5,0],[11,.4,0]],[1.7,2,1.9],o.arm,8);an(i+1);rohr([[0,.4,0],[5,1.5,0],[10.6,.2,0],[13.4,-2.2,0]],[1.9,1.7,1.1,.1],o.arm,8);
@@ -59,7 +59,7 @@ const NEULOOK=(()=>{
   an(HD,1);WB.kappe(E,[[7.8,1.1,1.25],[9,1.3,.5],[9.8,1.35,0],[11.6,1.3,0],[13.2,1.1,0],[14.2,.2,0]],st,{n:22,w:0});dreh([[8.4,7.1,6.8,.3],[9.8,6.8,6.5,.3]],{c:GOLD,n:20,auf:1});
   for(const s of S2){an(HD,1);kug(.2,8.6,s*6.7,1.7,1.7,.8,GOLD,{n:12,m:5});an(HD);const F=(w,l,b,c)=>blatt([-.2,8.8,s*7.1],[-sin(w),cos(w),s*.24],l,b,c,'#ffffff',{quer:[0,0,1]});F(.34,11.4,1.7,st2);F(.78,9.6,1.6,we);F(1.22,7.4,1.4,st2)}
   an(HD,2);kug(7.4,9.2,0,.5,1.1,.9,ton(bl2,1.2),{n:8,m:4});kreis(-6.8,10,0,8.6,.5,ton(li,1.2),0,TAU,24,5);
-  schwingen({hell:we,dunkel:'#e6edfb',arm:we,deck:'#c3d3f4',spitze:ton('#ffe38c',1.15)});
+  schwingen({hell:we,dunkel:'#e6edfb',arm:we,deck:'#c3d3f4',spitze:'#ffdf6a'});
   gleve({schaft:'#34508e',gold:GOLD});for(const s of S2)rohr([[0,15.6,0],[s*3.6,16.4,0],[s*5,19.6,0]],[1.1,.9,.08],GOLD,6);
   an(WPN,.9);WB.klinge([[17,-1.2,1.6,.8],[21,-2,3.8,.95],[28,-2,4.6,.9],[34,-.6,3.4,.6],[39.4,1.6,1.8,.06]],st2,'#ffffff',{m:.3})}
 
