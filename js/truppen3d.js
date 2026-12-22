@@ -118,7 +118,7 @@ const TRUPP3D=(()=>{
   for(let i=0;i<NS;i++){for(let j=0;j<3;j++){const a=i*4+j,b=a+4;ix.push(a,b,a+1,b,b+1,a+1)}const a=(NS+1)*4+i*2;ix.push(a,a+2,a+1,a+2,a+3,a+1)}
   const o0=(NS+1)*6;for(let n=0;n<PL;n++){for(let i=0;i<10;i++){p.push(0,0,0,0,0,0);c.push(1,1,1,.75,1,1,1,.1)}for(let i=0;i<10;i++){const a=o0+n*20+i*2,b=o0+n*20+(i+1)%10*2;ix.push(a,b,a+1,b,b+1,a+1)}}
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,4));g.setIndex(ix);
-  const m=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}),n=new T.Mesh(g,m),d=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,depthTest:false,side:T.DoubleSide,opacity:.22}));
+  const m=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,blending:T.AdditiveBlending}),n=new T.Mesh(g,m),d=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,depthTest:false,side:T.DoubleSide,forceSinglePass:true,opacity:.22}));
   n.renderOrder=3;d.renderOrder=6;n.frustumCulled=d.frustumCulled=false;X.g=new T.Group();X.g.add(n);X.g.add(d);X.m=m;X.d=d.material;X.geo=g;X.g.visible=false;X.k=''}   // d: scheint schwach durch Mauern und Figuren
  function form(X,C){const a=X.geo.attributes.position,A=a.array,YS=K3D.YS,M=K3D.M;let q=0;const h=(x,y)=>K3D.hAt(clamp(x,1,M.w-1),clamp(y,1,M.h-1)),setz=(x,y)=>{A[q++]=x;A[q++]=h(x,y)+1.1;A[q++]=y*YS};
   const pt=(w,r)=>setz(C.x+cos(w)*r,C.y+sin(w)*r/YS),R=C.r;for(let i=0;i<=NS;i++){const w=i/NS*TAU;for(const r of[R-2.6,R-1,R+.8,R+2.2])pt(w,r)}for(let i=0;i<=NS;i++){const w=i/NS*TAU;pt(w,R-1);pt(w,R*.55)}

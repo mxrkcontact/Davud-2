@@ -55,7 +55,7 @@ const SPIEL=(()=>{
  const l3=KBILD.lebe;KBILD.lebe=function(r,V,me){l3(r,V,me);const s=S();if(r.spielart&&s&&s.lebt)s.lebt(r.spielart,V)};
  // Ein Teil bauen: fn(B) fuellt das Netz. art: lack (beleuchtet, mit Kontur), licht (leuchtet), klar (durchsichtig, Farben mit Deckkraft)
  function teil(r,fn,art='lack',rand=1.4){const{K}=r,{T,LOOK}=K,B=K.mkB(art==='klar'?1:0),G=new T.Group();fn(B);
-  const m=art==='lack'?LOOK.stoff({satt:1.3}):art==='licht'?new T.MeshBasicMaterial({vertexColors:true}):new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});r.mats.push(m);
+  const m=art==='lack'?LOOK.stoff({satt:1.3}):art==='licht'?new T.MeshBasicMaterial({vertexColors:true}):new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});r.mats.push(m);
   const q=K.mesh(B,m);if(q){if(art==='klar')q.renderOrder=1.3;if(art==='lack')q.castShadow=K.q>0;G.add(q)}if(art==='lack'&&rand>0){const k=LOOK.kontur(B,0,B.p.length,rand);if(k)G.add(k)}G.userData.m=m;r.g.add(G);return G}
  // Kugel um den Nullpunkt, farbe(Breite 0..1, Laenge 0..1)
  function kugel(B,K,r,farbe,n=14,h=9){const P=(i,j)=>{const a=j/h*Math.PI,b=i/n*6.2832;return[Math.sin(a)*Math.cos(b)*r,Math.cos(a)*r,Math.sin(a)*Math.sin(b)*r]};for(let j=0;j<h;j++)for(let i=0;i<n;i++)K.quad(B,P(i+1,j+1),P(i,j+1),P(i,j),P(i+1,j),farbe((j+.5)/h,(i+.5)/n))}

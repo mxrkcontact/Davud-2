@@ -41,14 +41,14 @@ const WUCHT=(()=>{
    if(!top)return false;
    if(!cam)cam=new T.PerspectiveCamera(26,1,10,2000);const vh=top*.86,hh=top*.70,d=vh/2/Math.tan(13*Math.PI/180);cam.aspect=w/h;cam.position.set(0,hh+d*.08,d);cam.lookAt(0,hh,0);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
    sun.position.set(130,260,190);sun.target.position.set(0,10,-40);sun.target.updateMatrixWorld();R.shadowMap.autoUpdate=false;if(S.fog){S.fog.near=5e4;S.fog.far=6e4}
-   if(!ca){ca=document.createElement('canvas');cg=ca.getContext('2d',{willReadFrequently:true})}ca.width=w;ca.height=h;R.setViewport(0,0,w/pr,h/pr);R.setScissor(0,0,w/pr,h/pr);R.setScissorTest(true);const D=[];
-   for(const b of[0,0xffffff]){S.background=new T.Color(b);R.render(S,cam);cg.drawImage(gl,0,gl.height-h,w,h,0,0,w,h);D.push(cg.getImageData(0,0,w,h))}
+   if(!ca){ca=document.createElement('canvas');cg=ca.getContext('2d',{willReadFrequently:true})}ca.width=w*2;ca.height=h;R.setViewport(0,0,w/pr,h/pr);R.setScissor(0,0,w/pr,h/pr);R.setScissorTest(true);const D=[];
+   for(const b of[0,1]){S.background=new T.Color(b?0xffffff:0);R.render(S,cam);cg.drawImage(gl,0,gl.height-h,w,h,b*w,0,w,h)}for(const b of[0,1])D.push(cg.getImageData(b*w,0,w,h));   // erst beide malen, dann lesen: nur einmal auf die Grafikkarte warten
    const s=D[0].data,e=D[1].data;for(let i=0;i<s.length;i+=4){const al=255-Math.max(0,((e[i]-s[i])+(e[i+1]-s[i+1])+(e[i+2]-s[i+2]))/3),z=al>4?255/al:0;for(let j=0;j<3;j++)s[i+j]=Math.min(255,s[i+j]*z);s[i+3]=al<5?0:al}
    const r=document.createElement('canvas');r.width=w;r.height=h;r.getContext('2d').putImageData(D[0],0,0);FO.set(k,r);return true}
   catch(e){fehl++;console.warn('Portraet uebersprungen',e);return false}
   finally{for(const o of S.children)if(!o.isLight&&o!==sun.target)o.visible=false;for(const o of da)o.visible=true;S.background=bg;if(S.fog){S.fog.near=fn;S.fog.far=ff}R.shadowMap.autoUpdate=au;R.setScissorTest(false);R.setViewport(0,0,sz.x,sz.y)}}
- const z0=drawArena;drawArena=function(){const V=Wv;if(an()&&A3D.on&&V.phase==='intro'&&tick%6===0){const p=V.P.find(p=>p&&p.slot!==mySlot()&&!FO.has(schl(p)));if(p)knips(p)}
-  else if(an()&&A3D.on&&V.phase==='fight'){const me=V.P[mySlot()],k=me&&me.down&&me.wm&&V.P[me.wm[0]];if(k)knips(k)}return z0()};
+ // Nur im Vorspann, nie beim eigenen K.o. mitten im Kampf (zwei Extra-Bilder und Zuruecklesen waren dort ein Haenger). Hat sich der Sieger inzwischen veraendert, nimmt bild() die Aufnahme aus dem Vorspann
+ const z0=drawArena;drawArena=function(){const V=Wv;if(an()&&A3D.on&&V.phase==='intro'&&tick%6===0){const p=V.P.find(p=>p&&p.slot!==mySlot()&&!FO.has(schl(p)));if(p)knips(p)}return z0()};
  // Malt das Portraet in den Kasten x,y,b,h (Unterkante = Rand der Tafel). false = kein 3D-Bild da, dann malt warten.js die alte Figur
- function bild(p,x,y,b,h,t=99){if(!A3D.on)return false;const c=FO.get(schl(p))||B3D.foto(p.ci,'kopf');if(!c)return false;const u=clamp(t/9,0,1),k=1+.22*(1-u)*(1-u),g=h*k,w=g*c.width/c.height;ctx.drawImage(c,x+b/2-w/2,y+h-g,w,g);return true}
+ function bild(p,x,y,b,h,t=99){if(!A3D.on)return false;let c=FO.get(schl(p));if(!c)for(const[k,b]of FO)if(b&&k.startsWith(p.ci+':'))c=b;c=c||B3D.foto(p.ci,'kopf');if(!c)return false;const u=clamp(t/9,0,1),k=1+.22*(1-u)*(1-u),g=h*k,w=g*c.width/c.height;ctx.drawImage(c,x+b/2-w/2,y+h-g,w,g);return true}
  return{von,bild,knips,fotos:FO,info:()=>({rot,tief,puls,hp:alt,fotos:[...FO].map(([k,c])=>k+(c?'':' fehlt'))})}})();

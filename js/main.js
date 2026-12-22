@@ -25,11 +25,15 @@ function draw(){if(typeof hdFrame==='function')hdFrame();else{ctx.setTransform(1
  touchOverlay();PAUSE.draw()}
 // Fester Takt von 60 Schritten je Sekunde. Liegt ein Bild nur knapp neben 1/60 Sekunde (Schwanken der Bildschirm-Uhr), zaehlt es als genau ein Schritt:
 // sonst kommen abwechselnd 0 und 2 Schritte, und das Bild stockt. Ohne neuen Schritt (Bildschirme mit 90 oder 120 Hz) wird nicht neu gemalt, das Bild ist ja gleich.
+// Seit dem Tempo-Umbau: laeuft der Bildschirm mit rund 60 oder 30 Bildern (mD = geglaettete Bilddauer), bekommt JEDES Bild gleich viele ganze Schritte. Schwankt die Uhr um ein paar ms, wartet der Rest in acc,
+// erst wenn ein ganzer Schritt zusammenkommt, wird er ausgeglichen. In der Summe laeuft das Spiel genau so schnell wie die echte Zeit.
 // Ausnahme: steht die 3D-Buehne (Hauptmenue, Heldenwahl, Siegerbild), wird jedes Bild gemalt, mit Zwischenbildern nach SCHRITTF (0..1 = wie weit die Zeit schon zum naechsten Schritt ist)
-let last=performance.now(),acc=0,gemalt=false,SCHRITTF=1;const DT=1000/60;
-function frame(now){let d=Math.min(100,now-last);last=now;if(Math.abs(d-DT)<1.5)d=DT;acc+=d;if(acc>DT*.92&&acc<DT)acc=DT;let n=0;
- while(acc>=DT){acc-=DT;n++;try{step()}catch(e){console.error(e);RUNDE.fehler()}if(!PAUSE.steht())tick++;pressed.clear();mouse.click=false;mouse.moved=false}
- const weich=typeof B3D!=='undefined'&&B3D.an&&!PAUSE.steht();if(n||!gemalt||weich){gemalt=true;SCHRITTF=weich?Math.min(1,acc/DT):1;try{draw()}catch(e){console.error(e)}}requestAnimationFrame(frame)}
+let last=performance.now(),acc=0,mD=1000/60,gemalt=false,SCHRITTF=1;const DT=1000/60;
+function frame(now){let d=Math.min(100,now-last);last=now;mD+=(Math.min(d,40)-mD)*.05;const takt60=mD>14&&d>8;let n;
+ if(takt60){n=Math.max(1,Math.round(d/DT));acc+=d-n*DT;if(acc>DT){n++;acc-=DT}else if(acc<-DT){n--;acc+=DT}}
+ else{acc=Math.max(0,acc)+d;n=0;while(acc>=DT-1e-6){acc-=DT;n++}}
+ for(let i=0;i<n;i++){try{step()}catch(e){console.error(e);RUNDE.fehler()}if(!PAUSE.steht())tick++;pressed.clear();mouse.click=false;mouse.moved=false}
+ const weich=typeof B3D!=='undefined'&&B3D.an&&!PAUSE.steht();if(n||!gemalt||weich){gemalt=true;SCHRITTF=weich&&!takt60?Math.max(0,Math.min(1,acc/DT)):1;try{draw()}catch(e){console.error(e)}}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 NAME.start();   // beim ersten Mal: Usernamen waehlen
 {const q=new URLSearchParams(location.search).get('raum');if(q)setTimeout(()=>joinRoom(q),300)}

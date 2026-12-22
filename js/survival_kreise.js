@@ -10,7 +10,7 @@ const HITKREIS=(()=>{
  function netz(X){const T=K.T,g=new T.BufferGeometry(),p=[0,0,0],c=[1,1,1,.4],ix=[];for(const[r,a]of[[.86,.4],[.93,1],[1,.75]])for(let i=0;i<NS;i++){const w=i/NS*6.28318;p.push(Math.cos(w)*r,0,Math.sin(w)*r);c.push(1,1,1,a)}
   for(let i=0;i<NS;i++){const j=(i+1)%NS;ix.push(0,1+j,1+i);for(const o of[1])ix.push(o+i,o+j,o+NS+i,o+j,o+NS+j,o+NS+i,o+NS+i,o+NS+j,o+2*NS+i,o+NS+j,o+2*NS+j,o+2*NS+i)}
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,4));g.setIndex(ix);
-  const m=new T.MeshBasicMaterial({color:'#ffffff',vertexColors:true,transparent:true,opacity:ST*2.5,depthWrite:false,side:T.DoubleSide,fog:false}),n=new T.InstancedMesh(g,m,MAX);n.instanceMatrix.setUsage(T.DynamicDrawUsage);n.frustumCulled=false;n.castShadow=n.receiveShadow=false;n.renderOrder=2;n.count=0;n.visible=false;X.n=n;X.m=m}
+  const m=new T.MeshBasicMaterial({color:'#ffffff',vertexColors:true,transparent:true,opacity:ST*2.5,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,fog:false}),n=new T.InstancedMesh(g,m,MAX);n.instanceMatrix.setUsage(T.DynamicDrawUsage);n.frustumCulled=false;n.castShadow=n.receiveShadow=false;n.renderOrder=2;n.count=0;n.visible=false;X.n=n;X.m=m}
  const radius=m=>typeof MT!=='undefined'&&MT[m.t]&&MT[m.t].r||m.r||9;
  function lebe(X){const n=X.n,A=n.instanceMatrix.array;let c=0;if(Wv&&Wv.srv&&Wv.al)for(const m of Wv.al){if(!m.mon||m.act==='die'||m.act==='rise'||m.trp||m.pet||c>=MAX)continue;
    const r=radius(m),o=c*16;for(let i=0;i<16;i++)A[o+i]=0;A[o]=A[o+10]=r;A[o+5]=A[o+15]=1;A[o+12]=m.x;A[o+13]=hoch(m.x,m.y,r)+.9;A[o+14]=m.y*K3D.YS;c++}

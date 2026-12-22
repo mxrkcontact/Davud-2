@@ -8,7 +8,7 @@
 const H3N=(()=>{
  if(typeof H3D==='undefined')return null;
  const HIP=0,CH=1,HD=2,UAR=3,FAR=4,HAR=5,UAL=6,FAL=7,HAL=8,THR=9,SHR=10,FTR=11,THL=12,SHL=13,FTL=14,WPN=15,SHD=16,CAP=17,CRE=32,TAB=36,GND=38,ORB=39,ZUS=40,BRR=48,BRL=49,MUN=50,KOA=51,KOB=52;   // ZUS bis ZUS+7: acht freie Knochen je Held, gesetzt in D[ci].zusatz
- const CR=5,CC=3;                                                    // Umhang: 5 Reihen, 3 Spalten
+ const CR=5,CC=3,ANK=new Float64Array(9);   // Umhang: 5 Reihen, 3 Spalten
  const Q=H3D.teile;let T=null;
  // ---------------------------------------------------------- RECHNEN
  const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,f)=>[a[0]*f,a[1]*f,a[2]*f],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
@@ -17,7 +17,7 @@ const H3N=(()=>{
   mix=(a,b,t)=>a+(b-a)*t,klemm=(v,a,b)=>v<a?a:v>b?b:v;
  const ap=(M,v)=>[M[0][0]*v[0]+M[1][0]*v[1]+M[2][0]*v[2],M[0][1]*v[0]+M[1][1]*v[1]+M[2][1]*v[2],M[0][2]*v[0]+M[1][2]*v[1]+M[2][2]*v[2]],mm=(A,B)=>[ap(A,B[0]),ap(A,B[1]),ap(A,B[2])];
  // Drehung: g > 0 = rechte Schulter nach vorn, n > 0 = nach vorn beugen, s > 0 = nach rechts kippen
- const rot=(g,n,s)=>{const c=Math.cos(g),d=Math.sin(g),e=Math.cos(n),f=Math.sin(n),h=Math.cos(s),i=Math.sin(s);return mm(mm([[c,0,-d],[0,1,0],[d,0,c]],[[e,-f,0],[f,e,0],[0,0,1]]),[[1,0,0],[0,h,i],[0,-i,h]])},EINS=[[1,0,0],[0,1,0],[0,0,1]];
+ const rot=(g,n,s)=>{const c=Math.cos(g),d=Math.sin(g),e=Math.cos(n),f=Math.sin(n),h=Math.cos(s),i=Math.sin(s);return[[c*e,-f,-d*e],[h*c*f+i*d,h*e,i*c-h*d*f],[h*d-i*c*f,-i*e,i*d*f+h*c]]},EINS=[[1,0,0],[0,1,0],[0,0,1]];
 
  // ---------------------------------------------------------- FORMEN
  // M sammelt Punkte. Jedes Bauteil ist rund (weiche Normalen) und bekommt harte Kanten nur, wo die Flaeche wirklich knickt.
@@ -40,9 +40,9 @@ const H3N=(()=>{
   for(let i=0;i<S.length-1;i++){const m=mul(add(S[i].m,S[i+1].m),.5);for(let j=0;j<n;j++){dr(S[i].q[j],S[i].q[j+1],S[i+1].q[j+1],k,k,k,m);dr(S[i].q[j],S[i+1].q[j+1],S[i+1].q[j],k,k,k,m)}}
   for(const[s,t]of[[S[0],S[1]],[S[S.length-1],S[S.length-2]]])for(let j=0;j<n;j++)dr(s.m,s.q[j],s.q[j+1],k,k,k,t.m)}
  // Fertig: gleiche Punkte eines Bauteils teilen sich die Normale, solange der Knick unter etwa 50 Grad bleibt. gn = ganz gemittelt, fuer die Kontur
- function fertig(){const N=M.p.length/3,H=new Map(),F=[];for(let i=0;i<N;i+=3){const a=M.p.slice(i*3,i*3+3),b=M.p.slice(i*3+3,i*3+6),c=M.p.slice(i*3+6,i*3+9);const f=crs(sub(b,a),sub(c,a));F.push(f,f,f)}
-  for(let i=0;i<N;i++){if(M.fest[i])continue;const k=M.teil[i]+'|'+Math.round(M.p[i*3]*25)+'|'+Math.round(M.p[i*3+1]*25)+'|'+Math.round(M.p[i*3+2]*25);let a=H.get(k);if(!a)H.set(k,a=[]);a.push(i)}
-  for(const L of H.values()){let g=[0,0,0];for(const i of L)g=add(g,F[i]);g=nrm(g);for(const i of L){const u=nrm(F[i]);let n=[0,0,0];for(const j of L)if(dot(u,nrm(F[j]))>.64)n=add(n,F[j]);n=nrm(n);for(let q=0;q<3;q++){M.n[i*3+q]=n[q];M.gn[i*3+q]=g[q]}}}
+ function fertig(){const P=M.p,N=P.length/3,F=new Float64Array(N*3),U=new Float64Array(N*3);for(let i=0;i<N;i+=3){const o=i*3,x=P[o+3]-P[o],y=P[o+4]-P[o+1],z=P[o+5]-P[o+2],u=P[o+6]-P[o],v=P[o+7]-P[o+1],w=P[o+8]-P[o+2],a=y*w-z*v,b=z*u-x*w,c=x*v-y*u,l=Math.hypot(a,b,c)||1;for(let q=0;q<9;q+=3){F[o+q]=a;F[o+q+1]=b;F[o+q+2]=c;U[o+q]=a/l;U[o+q+1]=b/l;U[o+q+2]=c/l}}
+  const H=new Map(),nx=new Int32Array(N).fill(-1),E=[],A=[];for(let i=0;i<N;i++){if(M.fest[i])continue;const o=i*3,h=((Math.round(P[o]*25)+16384)*32768+Math.round(P[o+1]*25)+16384)*32768+Math.round(P[o+2]*25)+16384,te=M.teil[i];let m=H.get(te);if(!m)H.set(te,m=new Map());const g=m.get(h);if(g===undefined){m.set(h,A.length);A.push(i);E.push(i)}else{nx[E[g]]=i;E[g]=i}}
+  for(const s of A){let a=0,b=0,c=0;for(let i=s;i>=0;i=nx[i]){a+=F[i*3];b+=F[i*3+1];c+=F[i*3+2]}let l=Math.hypot(a,b,c)||1;a/=l;b/=l;c/=l;for(let i=s;i>=0;i=nx[i]){const o=i*3,x=U[o],y=U[o+1],z=U[o+2];let p=0,q=0,r=0;for(let j=s;j>=0;j=nx[j]){const w=j*3;if(x*U[w]+y*U[w+1]+z*U[w+2]>.64){p+=F[w];q+=F[w+1];r+=F[w+2]}}l=Math.hypot(p,q,r)||1;M.n[o]=p/l;M.n[o+1]=q/l;M.n[o+2]=r/l;M.gn[o]=a;M.gn[o+1]=b;M.gn[o+2]=c}}
   const G=new T.BufferGeometry(),f=(n,a,s)=>G.setAttribute(n,new T.Float32BufferAttribute(a,s));f('position',M.p,3);f('normal',M.n,3);f('color',M.c,3);f('gn',M.gn,3);f('gl',M.gl,1);f('skinWeight',M.w,4);G.setAttribute('skinIndex',new T.Uint16BufferAttribute(M.i,4));M=null;return G}
  const neuM=()=>{M={p:[],n:[],c:[],gn:[],gl:[],i:[],w:[],fest:[],teil:[]};X0=null;K=0;GL=0;teil=0};
 
@@ -110,7 +110,7 @@ const H3N=(()=>{
    const[H,y,c,n,Rh,Lh,Wd,Ed,Nd,Fa,Fb,sq]=FE.map(q=>hol(Z,q)),b=s.bones,lieg=Math.abs(sq[1])>.5;
    // Grundlage: Stauchen, Kippen (K.o.), dann Ort und Blickrichtung in der Welt
    const sy=klemm(sq[0]+(lieg?0:S.sq[0]),.6,1.35),sx=1/Math.sqrt(sy),Rk=sq[1]?rot(0,-sq[1],0):null,we=q=>{let a=[q[0]*sx,q[1]*sy,q[2]*sx];if(Rk)a=ap(Rk,a);a[1]+=sq[2];a[0]+=S.dx||0;return[R.x+k*(a[0]*R.c-a[2]*R.s),R.y+k*a[1],R.z+k*(a[0]*R.s+a[2]*R.c)]},wd=q=>{let a=[q[0]*sx,q[1]*sy,q[2]*sx];if(Rk)a=ap(Rk,a);return[a[0]*R.c-a[2]*R.s,a[1],a[0]*R.s+a[2]*R.c]};
-   const setz=(i,F,O)=>{const e=b[i].matrixWorld.elements,X=wd(F[0]),Y=wd(F[1]),Z=wd(F[2]),P=we(O);for(let j=0;j<3;j++){e[j]=k*X[j];e[4+j]=k*Y[j];e[8+j]=k*Z[j];e[12+j]=P[j]}e[3]=e[7]=e[11]=0;e[15]=1};
+ const rc=R.c,rs=R.s,setz=(i,F,O)=>{const e=b[i].matrixWorld.elements;for(let q=0;q<4;q++){const v=q<3?F[q]:O;let x=v[0]*sx,y=v[1]*sy,z=v[2]*sx;if(Rk){const X=Rk[0][0]*x+Rk[1][0]*y+Rk[2][0]*z,Y=Rk[0][1]*x+Rk[1][1]*y+Rk[2][1]*z;z=Rk[0][2]*x+Rk[1][2]*y+Rk[2][2]*z;x=X;y=Y}const j=q*4;if(q<3){e[j]=k*(x*rc-z*rs);e[j+1]=k*y;e[j+2]=k*(x*rs+z*rc);e[j+3]=0}else{x+=S.dx||0;y+=sq[2];e[12]=R.x+k*(x*rc-z*rs);e[13]=R.y+k*y;e[14]=R.z+k*(x*rs+z*rc);e[15]=1}}};
    const welt=(i,X,Y,Z,P,f=1)=>{const e=b[i].matrixWorld.elements;for(let j=0;j<3;j++){e[j]=k*f*X[j];e[4+j]=k*f*Y[j];e[8+j]=k*f*Z[j];e[12+j]=P[j]}e[3]=e[7]=e[11]=0;e[15]=1};
    const kk=B.kk||1,bl=B.bl||1,hp=[H[0],(B.hh+H[1])*bl,H[2]],ste=lieg?0:1,Mh=rot(y[0],y[1]+S.le[0]*.55*ste,y[2]+S.se[0]*.5*ste),Mc=mm(Mh,rot(c[0],c[1]+(S.le[0]*.45+S.st[0])*ste,c[2]+S.se[0]*.6*ste)),cb=add(hp,ap(Mh,[0,B.ta,0])),cm=add(cb,ap(Mc,[0,B.bm,0]));
    setz(HIP,Mh,hp);setz(CH,Mc,cb);const Mk=(lieg?mm(Mc,rot(n[0],n[1],n[2])):rot(n[0]+(y[0]+c[0])*.18,n[1]+S.le[0]*.3+S.nk[0],n[2]+S.se[0]*.4)).map(v=>mul(v,kk)),ko=add(cb,ap(Mc,[0,B.ha,0]));setz(HD,Mk,ko);for(let i=BRR;i<=KOB;i++)setz(i,Mk,ko);   // Gesicht folgt dem Kopf, Ausdruck setzt GEF (helden3d_gefuehl.js)
@@ -135,14 +135,18 @@ const H3N=(()=>{
    if(B.busch){const Z0=B.busch.map(q=>we(add(ko,ap(Mk,q))));if(!S.kette)S.kette=Z0.map(q=>[q.slice(),[0,0,0]]);const St=[1,.3,.2,.14];for(let i=0;i<dt;i++)S.kette.forEach((q,j)=>{if(!j)return;const z=Z0[j];for(let e=0;e<3;e++){q[1][e]+=(z[e]-q[0][e])*St[j];q[1][e]*=.72;q[0][e]+=q[1][e]}});S.kette[0][0]=Z0[0];
      S.kette.forEach((q,j)=>{const l=Z0[j],d=sub(q[0],l),w=len(d),mx=k*j*2.6;if(w>mx&&w>0)q[0]=add(l,mul(d,mx/w))});const seit=wd(Mk[2]);for(let j=0;j<4;j++){const a=S.kette[Math.max(0,j-1)][0],e=S.kette[Math.min(3,j+1)][0],Y=nrm(sub(e,a)),Z=quer(seit,Y);welt(CRE+j,crs(Y,Z),Y,Z,S.kette[j][0],kk)}}
    // Umhang: Stoffpunkte in der Welt, Verlet-Schritte, bleibt hinter dem Ruecken und ueber dem Boden
-   if(B.tuch){const V=B.tuch,an=[-1,0,1].map(i=>we(add(cb,ap(Mc,[V.x-(i?0:.9),V.y,i*V.b])))),hin=wd([-1,0,0]),seit=wd(Mc[2]),L=V.l*k;let G=S.tuch;
-     if(!G){G=S.tuch=[];for(let j=0;j<CR;j++)for(let i=0;i<CC;i++){const q=add(an[i],add([0,-L*j,0],mul(hin,j*.8*k)));G.push([q,q.slice()])}}
-     const mid=we(add(hp,[0,4,0])),bo=R.y+k*.8;for(let t=0;t<dt;t++){const wi=tk*.06+(s.ph||0);for(let j=0;j<CR;j++)for(let i=0;i<CC;i++){const g=G[j*CC+i];if(!j){g[1]=g[0];g[0]=an[i];continue}const q=g[0],l=g[1],w=[0,1,2].map(e=>(q[e]-l[e])*.9);g[1]=q.slice();q[0]+=w[0]+Math.sin(wi+j*.9+i)*.05*k*j*(S.gWi||1);q[1]+=w[1]-.34*k;q[2]+=w[2]+Math.cos(wi*.8+j*.7)*.05*k*j*(S.gWi||1)}
-      for(let it=0;it<3;it++){for(let j=1;j<CR;j++)for(let i=0;i<CC;i++){const q=G[j*CC+i][0],u=G[(j-1)*CC+i][0],d=sub(q,u),l=len(d)||1;if(l>L){const f=(l-L)/l;if(j===1){for(let e=0;e<3;e++)q[e]-=d[e]*f}else for(let e=0;e<3;e++){q[e]-=d[e]*f*.75;u[e]+=d[e]*f*.25}}
-         if(!lieg){const r=sub(q,mid),x=-dot(r,hin),z=dot(r,seit),t0=-(V.d+(j>2?j*.35:0))*k;if(x>t0&&Math.abs(z)<11*k){const f=(x-t0)*.7;for(let e=0;e<3;e++)q[e]+=hin[e]*f}}if(q[1]<bo)q[1]=bo}
-       for(let j=1;j<CR;j++){const w=(V.b+j*V.w)*k;for(let i=0;i<CC-1;i++){const a=G[j*CC+i][0],e=G[j*CC+i+1][0],d=sub(e,a),l=len(d)||1,f=(l-w)/l*.4;for(let q=0;q<3;q++){a[q]+=d[q]*f;e[q]-=d[q]*f}}}}}
-     for(let i=0;i<CC;i++)if(!dt)G[i][0]=an[i];
-     for(let j=0;j<CR;j++)for(let i=0;i<CC;i++){const q=G[j*CC+i][0],Y=nrm(sub(G[Math.min(CR-1,j+1)*CC+i][0],G[Math.max(0,j-1)*CC+i][0])),X=quer(sub(G[j*CC+Math.min(CC-1,i+1)][0],G[j*CC+Math.max(0,i-1)][0]),Y);let Zz=crs(X,Y);if(dot(Zz,hin)<0)Zz=mul(Zz,-1);welt(CAP+j*CC+i,X,Y,Zz,q)}}
+if(B.tuch){const V=B.tuch,N3=CR*CC*3,hin=wd([-1,0,0]),seit=wd(Mc[2]),L=V.l*k,A3=ANK;for(let i=0;i<CC;i++){const q=we(add(cb,ap(Mc,[V.x-(i===1?.9:0),V.y,(i-1)*V.b])));A3[i*3]=q[0];A3[i*3+1]=q[1];A3[i*3+2]=q[2]}
+ let G=S.tuch;if(!G){G=S.tuch={p:new Float64Array(N3),o:new Float64Array(N3)};for(let j=0;j<CR;j++)for(let i=0;i<CC;i++)for(let e=0;e<3;e++){const a=(j*CC+i)*3+e;G.p[a]=G.o[a]=A3[i*3+e]-(e===1?L*j:0)+hin[e]*j*.8*k}}
+ const P=G.p,O=G.o,mid=we(add(hp,[0,4,0])),bo=R.y+k*.8,h0=hin[0],h1=hin[1],h2=hin[2],m0=mid[0],m1=mid[1],m2=mid[2],gw=S.gWi||1;
+ for(let t=0;t<dt;t++){const wi=tk*.06+(s.ph||0);for(let j=0;j<CR;j++)for(let i=0;i<CC;i++){const a=(j*CC+i)*3;if(!j){for(let e=0;e<3;e++){O[a+e]=P[a+e];P[a+e]=A3[a+e]}continue}
+   const x=P[a],y=P[a+1],z=P[a+2];P[a]=x+(x-O[a])*.9+Math.sin(wi+j*.9+i)*.05*k*j*gw;P[a+1]=y+(y-O[a+1])*.9-.34*k;P[a+2]=z+(z-O[a+2])*.9+Math.cos(wi*.8+j*.7)*.05*k*j*gw;O[a]=x;O[a+1]=y;O[a+2]=z}
+  for(let it=0;it<3;it++){for(let j=1;j<CR;j++)for(let i=0;i<CC;i++){const a=(j*CC+i)*3,u=a-CC*3,x=P[a]-P[u],y=P[a+1]-P[u+1],z=P[a+2]-P[u+2],l=Math.sqrt(x*x+y*y+z*z)||1;if(l>L){const f=(l-L)/l,g=j===1?f:f*.75;P[a]-=x*g;P[a+1]-=y*g;P[a+2]-=z*g;if(j>1){const q=f*.25;P[u]+=x*q;P[u+1]+=y*q;P[u+2]+=z*q}}
+    if(!lieg){const r0=P[a]-m0,r1=P[a+1]-m1,r2=P[a+2]-m2,q=-(r0*h0+r1*h1+r2*h2),w=r0*seit[0]+r1*seit[1]+r2*seit[2],t0=-(V.d+(j>2?j*.35:0))*k;if(q>t0&&Math.abs(w)<11*k){const f=(q-t0)*.7;P[a]+=h0*f;P[a+1]+=h1*f;P[a+2]+=h2*f}}if(P[a+1]<bo)P[a+1]=bo}
+   for(let j=1;j<CR;j++){const w=(V.b+j*V.w)*k;for(let i=0;i<CC-1;i++){const a=(j*CC+i)*3,x=P[a+3]-P[a],y=P[a+4]-P[a+1],z=P[a+5]-P[a+2],l=Math.sqrt(x*x+y*y+z*z)||1,f=(l-w)/l*.4;P[a]+=x*f;P[a+1]+=y*f;P[a+2]+=z*f;P[a+3]-=x*f;P[a+4]-=y*f;P[a+5]-=z*f}}}}
+ if(!dt)for(let a=0;a<CC*3;a++)P[a]=A3[a];
+ for(let j=0;j<CR;j++)for(let i=0;i<CC;i++){const a=(j*CC+i)*3,n=(Math.min(CR-1,j+1)*CC+i)*3,v=(Math.max(0,j-1)*CC+i)*3,r=(j*CC+Math.min(CC-1,i+1))*3,l=(j*CC+Math.max(0,i-1))*3;
+  let y0=P[n]-P[v],y1=P[n+1]-P[v+1],y2=P[n+2]-P[v+2],q=k/(Math.sqrt(y0*y0+y1*y1+y2*y2)||1);y0*=q;y1*=q;y2*=q;let x0=P[r]-P[l],x1=P[r+1]-P[l+1],x2=P[r+2]-P[l+2];q=(x0*y0+x1*y1+x2*y2)/(k*k);x0-=y0*q;x1-=y1*q;x2-=y2*q;q=k/(Math.sqrt(x0*x0+x1*x1+x2*x2)||1);x0*=q;x1*=q;x2*=q;
+  let z0=(x1*y2-x2*y1)/k,z1=(x2*y0-x0*y2)/k,z2=(x0*y1-x1*y0)/k;if(z0*h0+z1*h1+z2*h2<0){z0=-z0;z1=-z1;z2=-z2}const e=b[CAP+j*CC+i].matrixWorld.elements;e[0]=x0;e[1]=x1;e[2]=x2;e[3]=0;e[4]=y0;e[5]=y1;e[6]=y2;e[7]=0;e[8]=z0;e[9]=z1;e[10]=z2;e[11]=0;e[12]=P[a];e[13]=P[a+1];e[14]=P[a+2];e[15]=1}}
    setz(GND,EINS,[0,0,0]);const oa=tk*.06;setz(ORB,rot(oa,0,0),[0,24+Math.sin(tk*.08)*2,0]);
    if(typeof GEF!=='undefined')GEF.gesicht({p,s,S,art,tk,dt,Mk,ko,setz,lieg,ci,B});
    if(B.zusatz)B.zusatz({p,s,S,art,tk,dt,k,B,C,o,R,v,vf,vs,Mh,Mc,Mk,hp,cb,cm,ko,wr,wl,Yw,Xw,Zs,setz,welt,we,wd,lieg});   // eigene Teile: Fluegel, Schweif, zweite Waffe, Haare

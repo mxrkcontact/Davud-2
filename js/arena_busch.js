@@ -53,12 +53,18 @@ transformed.xz+=o*t;transformed.y-=s*t*hh*.42;}`)};m.customProgramCacheKey=()=>'
  function halm(B,h,rot,D,M,L){const ym=h*.55;for(let i=0;i<4;i++){const a0=rot+i/4*6.2832,a1=rot+(i+1)/4*6.2832,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);
    const p=[c1*5.6,0,s1*5.6],q=[c0*5.6,0,s0*5.6],r=[c0*4.4,ym,s0*4.4],t=[c1*4.4,ym,s1*4.4],[nx,ny,nz]=nrm(p,q,r);drei(B,p,q,r,D,D,M,nx,ny,nz);drei(B,p,r,t,D,M,M,nx,ny,nz);
    const S=[0,h,0],[mx,my,mz]=nrm(t,r,S);drei(B,t,r,S,M,M,L,mx,my,mz)}}
- // 3D: je Busch ein Netz aus schraegen Halmen; steht der eigene Held darin, wird genau dieser Busch durchscheinend. K = Bauteile aus arena3d.js
- function netze(K,wd,q){const{T,mkB,prism,an:setz,mesh,colL,hg,hs,YS}=K,[D,M,L]=F[wd].map(colL),mat=o=>wiege(A3D.LOOK.stoff({satt:1.25,transparent:o<1,opacity:o,side:T.DoubleSide})),voll=mat(1),klar=mat(.42),R={voll,klar,L:[],probe:null};   // voll deckend: nicht durchsichtig zeichnen (spart Mischen, die Grafikkarte kann Verdecktes auslassen)
-  liste().forEach((b,i)=>{const G=mkB(),st=q?13:17;let n=0;const HH=[];for(let z=b.y0*YS+6;z<b.y1*YS-2;z+=st)for(let x=b.x0+6;x<b.x1-2;x+=st){n++;const a0=G.p.length,X=x+(hs(n,i)-.5)*7,Z=z+(hs(i,n+50)-.5)*7,g=hg(X,Z/YS);
+ // 3D: Halme aus schraegen Prismen; steht der eigene Held darin, wird genau dieser Busch durchscheinend. K = Bauteile aus arena3d.js
+ // 3 gegen 3 und Survival: alle Buesche sind EIN Netz (2 Zeichenaufrufe samt Schatten statt 2 je Busch). R.ganz zeichnet alle ausser dem, in dem man steht, R.eins genau diesen (dieselben Ecken, nur ein anderer Ausschnitt).
+ // Grosse Karten (SHOWDOWN) behalten ein Netz je Busch: dort zaehlt, was gar nicht im Bild ist
+ function netze(K,wd,q){const{T,mkB,prism,an:setz,mesh,colL,hg,hs,YS}=K,[D,M,L]=F[wd].map(colL),mat=o=>wiege(A3D.LOOK.stoff({satt:1.25,transparent:o<1,opacity:o,side:T.DoubleSide})),voll=mat(1),klar=mat(.42),R={voll,klar,L:[],probe:null,ganz:null,eins:null,B:[],k:''},gross=K3D.M.w>1000,GA=gross?null:mkB(),HA=[];   // voll deckend: nicht durchsichtig zeichnen (spart Mischen, die Grafikkarte kann Verdecktes auslassen)
+  liste().forEach((b,i)=>{const G=GA||mkB(),von=G.p.length/3,st=q?13:17;let n=0;const HH=GA?HA:[];for(let z=b.y0*YS+6;z<b.y1*YS-2;z+=st)for(let x=b.x0+6;x<b.x1-2;x+=st){n++;const a0=G.p.length,X=x+(hs(n,i)-.5)*7,Z=z+(hs(i,n+50)-.5)*7,g=hg(X,Z/YS);
     for(let j=0;j<(q?5:3);j++){const Q=mkB(),h=19+hs(n*5+j,i+9)*13,a=hs(n+j*3,i+20)*6.28;halm(Q,h,a,D,M,L);setz(G,Q,X+Math.cos(a)*3,g,Z+Math.sin(a)*3,1,a,.12+j*.07)}for(let i=a0+1;i<G.p.length;i+=3)HH.push(Math.max(0,G.p[i]-g))}
-   const m=mesh(G,voll);if(m){m.geometry.setAttribute('hh',new T.Float32BufferAttribute(HH,1));m.receiveShadow=m.castShadow=q>0;m.renderOrder=.8;R.L.push([m,i])}});
+   if(GA){R.B[i]=[von,G.p.length/3-von];return}const m=mesh(G,voll);if(m){m.geometry.setAttribute('hh',new T.Float32BufferAttribute(HH,1));m.receiveShadow=m.castShadow=q>0;m.renderOrder=.8;R.L.push([m,i])}});
   // klar hat einen eigenen Shader (durchsichtig): ein unsichtbarer Stellvertreter, damit er schon beim Laden entsteht (Probelauf in arena3d.js) und nicht beim ersten Betreten ruckelt
-  if(R.L.length){const p=new T.Mesh(R.L[0][0].geometry,klar);p.visible=false;p.renderOrder=.8;R.probe=p}return R}
- function licht(R,me){druck(me);const i=me&&!me.down?platz(me.x,me.y):-1;for(const[m,n]of R.L){m.visible=!LEBEN.weg(liste()[n]);const z=n===i?R.klar:R.voll;if(m.material!==z)m.material=z}}
+  if(R.L.length){const p=new T.Mesh(R.L[0][0].geometry,klar);p.visible=false;p.renderOrder=.8;R.probe=p}
+  const m=GA&&mesh(GA,[voll]);if(m){const g=m.geometry,e=new T.BufferGeometry();g.setAttribute('hh',new T.Float32BufferAttribute(HA,1));A3D.idx(g,T);for(const k in g.attributes)e.setAttribute(k,g.attributes[k]);if(g.index)e.setIndex(g.index);e.setDrawRange(...R.B.find(b=>b&&b[1]));
+   const o=new T.Mesh(e,klar);o.visible=false;o.frustumCulled=false;for(const x of[m,o]){x.receiveShadow=x.castShadow=q>0;x.renderOrder=.8}g.addGroup(0,GA.p.length/3,0);R.ganz=m;R.eins=o}
+  return R}
+ function licht(R,me){druck(me);const i=me&&!me.down?platz(me.x,me.y):-1;if(R.ganz){let k=i+'';const Q=liste();for(let n=0;n<Q.length;n++)if(LEBEN.weg(Q[n]))k+=','+n;if(k===R.k)return;R.k=k;const g=R.ganz.geometry;g.clearGroups();let a=0,z=0;for(let n=0;n<R.B.length;n++){const[v,c]=R.B[n];if(n===i||LEBEN.weg(Q[n])){if(z>a)g.addGroup(a,z-a,0);a=z=v+c}else z=v+c}if(z>a)g.addGroup(a,z-a,0);R.eins.visible=i>=0&&R.B[i][1]>0;if(i>=0)R.eins.geometry.setDrawRange(...R.B[i]);return}
+  for(const[m,n]of R.L){m.visible=!LEBEN.weg(liste()[n]);const z=n===i?R.klar:R.voll;if(m.material!==z)m.material=z}}
  return{NAH,F,liste,platz,fuer,schutz,weg,halb,netze,licht,druckstellen:()=>DR}})();

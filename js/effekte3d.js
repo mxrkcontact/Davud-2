@@ -124,6 +124,8 @@ const FX3=(()=>{
  // ---------------------------------------------------------- JE BILD
  A.begin=(T3,s,qq)=>{if(T!==T3||sc!==s||q!==qq&&N){weg();T=T3;sc=s;q=qq}q=qq};
  A.proben=(T3,s,qq)=>{A.begin(T3,s,qq);netze();for(const t of A.TEIL)if(t.an!==sc){t.an=sc;t.netze(T,sc,q)}return[]};
+ // Nur die belegten n Stuecke eines Vorrats zur Grafikkarte schicken
+ A.teil=(at,n)=>{at.clearUpdateRanges();at.addUpdateRange(0,n*at.itemSize);at.needsUpdate=true};
  let MA=null,QA=null,VA=null,VB=null,EU=null,FA=null;
  A.end=()=>{if(!sc||!Wv)return;netze();if(!MA){MA=new T.Matrix4();QA=new T.Quaternion();VA=new T.Vector3();VB=new T.Vector3();EU=new T.Euler();FA=new T.Color()}
   if(Wv.proj){ulti();MERK=MERK.filter(m=>tick>=m.tk&&tick-m.tk<60);for(const p of Wv.proj)if(!p.dead&&A.PROJ[p.t])A.gross(KLAR3.fremd(Wv.P[p.o]),()=>zwP(p))}for(const t of A.TEIL){if(t.an!==sc){t.an=sc;t.netze(T,sc,q)}}const jt=bt(),n=lt<0||jt<lt?1:Math.min(4,jt-lt);A.dt=n;for(const t of A.TEIL)t.je&&t.je(n);lt=jt;
@@ -131,7 +133,7 @@ const FX3=(()=>{
    for(const b of BR){b.t++;b.vy-=.2;b.x+=b.vx;b.y+=b.vy;b.z+=b.vz;b.w+=b.d;const g=hg(b.x,b.z)+b.r*.5;if(b.y<g&&b.vy<0){b.y=g;b.vy*=-.35;b.vx*=.55;b.vz*=.55;b.d*=.5}}for(const b of bog)b.t++;for(const b of ste)b.t++;for(const b of dek)b.t++}
   for(const L of[bal,spa,BR,bog,ste,dek])for(let i=L.length-1;i>=0;i--)if(L[i].t>=L[i].l||L[i].m!==undefined&&jt-L[i].m>2)L.splice(i,1);
   const zu=typeof SCHRITTF==='number'&&SCHRITTF>0&&SCHRITTF<1?1-SCHRITTF:0;   // Menues: Teilchen gleiten zwischen zwei Spielschritten
-  const setz=(o,L,f)=>{o.count=L.length;L.forEach((b,i)=>{f(b);o.setMatrixAt(i,MA);FA.set(b.c);o.setColorAt(i,FA)});if(L.length){o.instanceMatrix.needsUpdate=true;o.instanceColor.needsUpdate=true}o.visible=L.length>0};
+  const setz=(o,L,f)=>{o.count=L.length;L.forEach((b,i)=>{f(b);o.setMatrixAt(i,MA);FA.set(b.c);o.setColorAt(i,FA)});if(L.length){A.teil(o.instanceMatrix,L.length);A.teil(o.instanceColor,L.length)}o.visible=L.length>0};
   setz(N.ballen,bal,b=>{const u=b.t/b.l,r=b.r*(u<.2?.5+2.5*u:1-Math.pow((u-.2)/.8,1.6));MA.makeScale(r,r*.9,r).setPosition(b.x-b.vx*zu,b.y-b.vy*zu,b.z-b.vz*zu)});
   setz(N.span,spa,b=>{const v=Math.hypot(b.vx,b.vy,b.vz)||1,u=1-b.t/b.l;VA.set(0,1,0);VB.set(b.vx/v,b.vy/v,b.vz/v);QA.setFromUnitVectors(VA,VB);const w=.95*b.s*u;MA.compose(VA.set(b.x-b.vx*zu,b.y-b.vy*zu,b.z-b.vz*zu),QA,VB.set(w,(1.4+v*1.7)*b.s*(.4+.6*u),w))});
   setz(N.brock,BR,b=>{const r=b.r*Math.min(1,(b.l-b.t)/12);EU.set(b.w,b.w*.7,0);MA.compose(VA.set(b.x-b.vx*zu,b.y-b.vy*zu,b.z-b.vz*zu),QA.setFromEuler(EU),VB.set(r,r,r))});
@@ -152,10 +154,10 @@ const FX3=(()=>{
  function modell(bau,max,o={}){let H=null,K=null,g=null,gr=null,E=null,Z=null;const jetzt=[],lang=[];
   const zeig=(x,y,z,w={})=>{if(jetzt.length<max)jetzt.push(Object.assign({x,y,z},w))},lass=(x,y,z,w={})=>{if(lang.length>=max)lang.shift();const b=Object.assign({x,y,z,vx:0,vy:0,vz:0,schwer:0,t:0,l:40},w);lang.push(b);return b};
   const t={netze(T,sc,q){g=H3N.W.form(bau,q,T);gr=g.clone();{const p=gr.attributes.position,n=gr.attributes.gn,w=o.rand??1;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*w,p.getY(i)+n.getY(i)*w,p.getZ(i)+n.getZ(i)*w)}
-    H=new T.InstancedMesh(g,MG||(MG=glanz()),max);K=new T.InstancedMesh(gr,new T.MeshBasicMaterial({color:A3D.LOOK.tinte,side:T.BackSide}),max);H.setColorAt(0,new T.Color('#ffffff'));for(const m of[H,K]){m.frustumCulled=false;m.count=0;m.visible=false;m.renderOrder=2;m.instanceMatrix.setUsage(T.DynamicDrawUsage);sc.add(m)}H.castShadow=q>0&&o.schatten!==false;E={m:new T.Matrix4(),q:new T.Quaternion(),e:new T.Euler(),p:new T.Vector3(),s:new T.Vector3(),c:new T.Color()}},
+    H=new T.InstancedMesh(g,MG||(MG=glanz()),max);K=new T.InstancedMesh(gr,new T.MeshBasicMaterial({color:A3D.LOOK.tinte,side:T.BackSide}),max);K.instanceMatrix=H.instanceMatrix;H.setColorAt(0,new T.Color('#ffffff'));for(const m of[H,K]){m.frustumCulled=false;m.count=0;m.visible=false;m.renderOrder=2;m.instanceMatrix.setUsage(T.DynamicDrawUsage);sc.add(m)}H.castShadow=q>0&&o.schatten!==false;E={m:new T.Matrix4(),q:new T.Quaternion(),e:new T.Euler(),p:new T.Vector3(),s:new T.Vector3(),c:new T.Color()}},
    je(n){if(!H)return;for(let i=0;i<n;i++)for(const b of lang){b.t++;b.vy-=b.schwer;b.x+=b.vx;b.y+=b.vy;b.z+=b.vz;if(b.je)b.je(b,Math.min(1,b.t/b.l))}for(let i=lang.length-1;i>=0;i--)if(lang[i].t>=lang[i].l)lang.splice(i,1);
-    let i=0;for(const L of[jetzt,lang])for(const b of L){if(i>=max)break;const s=b.s??1;E.e.set(b.r||0,-(b.a||0),b.n||0,'YZX');E.q.setFromEuler(E.e);Array.isArray(s)?E.s.set(Math.max(.001,s[0]),Math.max(.001,s[1]),Math.max(.001,s[2])):E.s.setScalar(Math.max(.001,s));E.m.compose(E.p.set(b.x,b.y,b.z),E.q,E.s);H.setMatrixAt(i,E.m);K.setMatrixAt(i,E.m);H.setColorAt(i,E.c.set(b.c||'#ffffff'));i++}
-    jetzt.length=0;H.count=K.count=i;H.visible=K.visible=i>0;if(i){H.instanceMatrix.needsUpdate=K.instanceMatrix.needsUpdate=H.instanceColor.needsUpdate=true}},
+    let i=0;for(const L of[jetzt,lang])for(const b of L){if(i>=max)break;const s=b.s??1;E.e.set(b.r||0,-(b.a||0),b.n||0,'YZX');E.q.setFromEuler(E.e);Array.isArray(s)?E.s.set(Math.max(.001,s[0]),Math.max(.001,s[1]),Math.max(.001,s[2])):E.s.setScalar(Math.max(.001,s));E.m.compose(E.p.set(b.x,b.y,b.z),E.q,E.s);H.setMatrixAt(i,E.m);H.setColorAt(i,E.c.set(b.c||'#ffffff'));i++}
+    jetzt.length=0;H.count=K.count=i;H.visible=K.visible=i>0;if(i){A.teil(H.instanceMatrix,i);A.teil(H.instanceColor,i)}},
    weg(sc){if(H){sc.remove(H,K);g.dispose();gr.dispose();K.material.dispose();H.dispose();K.dispose();H=K=null}if(MG){MG.dispose();MG=null}jetzt.length=lang.length=0}};
   A.TEIL.push(t);return{zeig,lass,get lang(){return lang}}}
  // In den Menues (Heldenwahl-Vorschau) wird zwischen zwei Spielschritten gemalt: fliegende Geschosse gleiten dann mit (SCHRITTF < 1 gibt es nur dort)

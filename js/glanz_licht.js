@@ -43,7 +43,7 @@ const GLZL=(()=>{
  function farbe(p){const V=Wv,me=V&&V.P?V.P[mySlot()]:null;if(!p||!me)return null;const S=SCHIM.licht();if(SCHIM.srv())return p===me||p.team===me.team?null:[MONF,1];return p===me?[S.L[0],S.l]:p.team===me.team?[S.L[1],S.l]:[S.L[2],S.l]}
  // ohne = Figuren, die erst nach dieser Datei dazukommen (Truppen, Begleiter): kein Randlicht. Sie teilen sich den Vorrat in helden3d.js mit Monstern und Knechten und wuerden sonst deren letztes Licht behalten
  const huelle=ohne=>{if(typeof H3D!=='undefined'&&H3D.NEU)for(const ci of Object.keys(H3D.NEU)){const N=H3D.NEU[ci],st=N.stoff;if(st.glanz||st.mvp)continue;
-  const neu=ohne?function(s){const m=st.apply(this,arguments);if(s.gRs)s.gRs.value=0;return m}:
+  const neu=ohne?function(s){const m=st.apply(this,arguments);ergaenze(s);if(s.gRs)s.gRs.value=0;return m}:
    function(s,o,q){const m=st.apply(this,arguments);ergaenze(s);if(s.gRs){const c=GLZ.an(2)&&o&&o.h?farbe(o.h):null;if(!c)s.gRs.value=0;else{const r=RB[GLZ.v(2)]||RB.b;s.gRc.value=c[0];s.gRw.value=[r[0],r[1]];s.gRs.value=r[2]*c[1]*(o.al<1?o.al:1)}}return m};
   neu.glanz=true;N.stoff=neu}};
  huelle(false);document.addEventListener('DOMContentLoaded',()=>huelle(true));
@@ -71,6 +71,6 @@ const GLZL=(()=>{
    if(V.lat&&V.lb)for(const l of V.lat)if(V.lb.la&&V.lb.la[l.i]&&nah(l.x,l.y))n=setze(n,l.x,hA(l.x,l.y)+39.5,l.y,34*k,LA,l.i*.29%1)}
   if(me&&!me.down&&!me.gone&&(me.uc|0)>=100&&V.phase==='fight'){const c=A3D.teile().cam.position,YS=K3D.YS,dx=me.x-c.x,dz=me.y*YS-c.z,l=Math.hypot(dx,dz)||1;   // hinter dem Helden (von der Kamera aus), sonst verdeckt ihn die Figur
    n=setze(n,me.x+dx/l*14,(typeof me.z==='number'?me.z:hA(me.x,me.y))+18,me.y+dz/l*14/YS,84*k,col(GLZ.HF[me.ci]||'#ffffff'),0)}
-  I.count=n;if(n){I.instanceMatrix.needsUpdate=true;geo.attributes.gF.needsUpdate=true}mat.uniforms.uT.value=GLZ.U.t;mat.uniforms.uA.value=art==='b'?1:.8;mat.uniforms.uP.value=1}
+  I.count=n;if(n){FX3.teil(I.instanceMatrix,n);FX3.teil(geo.attributes.gF,n)}mat.uniforms.uT.value=GLZ.U.t;mat.uniforms.uA.value=art==='b'?1:.8;mat.uniforms.uP.value=1}
  GLZ.hooks.push((V,q,me)=>GLZ.zeit(4,()=>lebe(V,q,me)));
  return{lebe}})();

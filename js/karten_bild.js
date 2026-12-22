@@ -82,21 +82,22 @@ const KBILD=(()=>{
   if(Math.abs(tick-R.du[3])<2)return;R.du[3]=tick;const E=LEBEN.sichtkreise();for(let y=0;y<=M.ny;y++)for(let x=0;x<=nx;x++)A[y*(nx+1)+x]=LEBEN.nebelAn(E,x*20,y*16)*.6;
   for(let k=0;k<nx*M.ny;k++){const x=k%nx,y=(k-x)/nx,i=y*(nx+1)+x;C[k*16+3]=A[i];C[k*16+7]=A[i+1];C[k*16+11]=A[i+nx+2];C[k*16+15]=A[i+nx+1]}m.geometry.attributes.color.needsUpdate=true}
  // ---------------------------------------------------------- SPRUNGPLATTEN: gelber Teller mit Pfeil, Punkte im Bogen, Landeplatz als Zielscheibe
- const klar=(R,o)=>{const m=new R.K.T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,...o});R.mats.push(m);return m},TIEFER={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4};
+ const klar=(R,o)=>{const m=new R.K.T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,forceSinglePass:true,...o});R.mats.push(m);return m},TIEFER={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4};
  function scheibe(K,B,r0,r1,h,c,n=24){for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,C=Math.cos,S=Math.sin;feld(K,B,r0>0?[[C(a)*r0,S(a)*r0],[C(a)*r1,S(a)*r1],[C(b)*r1,S(b)*r1],[C(b)*r0,S(b)*r0]]:[[0,0],[C(a)*r1,S(a)*r1],[C(b)*r1,S(b)*r1]],h,c)}}
  function platten(K,B){const{colL,mul,prism,hg,YS,wd}=K,s=colL(wd===0?'#2f6f86':'#4f7fa4');for(const q of K3D.M.sprung){const g=hg(q.x,q.y),z=q.y*YS;prism(B,q.x,z,g,g+3,20,17,10,mul(s,.7),s);for(let i=0;i<5;i++){const a=i/5*6.283+.3;prism(B,q.x+Math.cos(a)*18,z+Math.sin(a)*18,g,g+6,2.6,1.6,5,mul(s,.8),mul(s,1.3))}}}
  function sprungNetz(R){const{K}=R,{T,mkB,colL,wa,prism,hg,YS}=K,M=K3D.M,y=colL('#ffd21e'),y2=colL('#fff3a0'),dk=colL('#7a4a00'),w=colL('#ffffff'),st=R.mats[1],kl=klar(R,TIEFER),kl2=klar(R,{side:T.DoubleSide});R.sp=[];
+  // Die Punkte aller Flugbahnen sind ein einziges Netz mit Stueckzahl (ein Zeichenaufruf statt sechs je Platte)
+  const D1=mkB(),PN=6;prism(D1,0,0,-2.4,0,0,2.4,4,y,y2);prism(D1,0,0,0,2.4,2.4,0,4,y2,w);const dm=K.mesh(D1,st),I=R.pu=new T.InstancedMesh(dm.geometry,st,PN*M.sprung.length);I.instanceMatrix.setUsage(T.DynamicDrawUsage);I.frustumCulled=false;R.g.add(I);
   for(const s of M.sprung){const a=Math.atan2((s.Y-s.y)*YS,s.X-s.x),g=hg(s.x,s.y),h=hg(s.X,s.Y),z=s.y*YS,C=Math.cos(a),S=Math.sin(a),P=(u,v)=>[C*u-S*v,S*u+C*v],A=mkB(),Z=mkB(1),D=mkB(),W=mkB(1);
    // Teller mit dickem Pfeil in Flugrichtung
    scheibe(K,A,0,15,0,y);scheibe(K,A,12.6,15,.3,y2);feld(K,A,[P(10,0),P(1,8),P(1,3.2),P(1,-3.2),P(1,-8)],.5,dk);feld(K,A,[P(1,3.2),P(-9,3.2),P(-9,-3.2),P(1,-3.2)],.5,dk);
    scheibe(K,Z,14,17,1,wa(y,.95),32);scheibe(K,Z,0,14,1,wa(y,.2),24);scheibe(K,Z,0,4,1.1,wa(y,.95),12);for(let i=0;i<4;i++){const b=i*1.5708+.785,c=Math.cos(b),d=Math.sin(b);feld(K,Z,[[c*19-d*2.4,d*19+c*2.4],[c*25,d*25],[c*19+d*2.4,d*19-c*2.4]],1,wa(y,.9))}
-   const D1=mkB();prism(D1,0,0,-2.4,0,0,2.4,4,y,y2);prism(D1,0,0,0,2.4,2.4,0,4,y2,w);const dm=K.mesh(D1,st),dots=[];for(let i=0;i<6;i++){const m=i?new T.Mesh(dm.geometry,st):dm;m.frustumCulled=false;R.g.add(m);dots.push(m)}
    const mA=K.mesh(A,st),mZ=K.mesh(Z,kl);mA.position.set(s.x,g+3.2,z);mZ.position.set(s.X,h,s.Y*YS);mZ.renderOrder=1.15;R.g.add(mA);R.g.add(mZ);let mW=null;
    if(M.flut){for(let i=0;i<8;i++){const b=i/8*6.283,c=(i+1)/8*6.283,q=(r,e,H)=>[Math.cos(e)*r,H,Math.sin(e)*r];K.quad(W,q(15,b,0),q(15,c,0),q(18,c,24),q(18,b,24),wa(w,.75),wa(w,.75),wa(colL('#7fe0ff'),.05),wa(colL('#7fe0ff'),.05))}mW=K.mesh(W,kl2);mW.position.set(s.x,g+3,z);mW.renderOrder=1.4;R.g.add(mW)}
-   R.sp.push({s,g,h,dots,mA,mZ,mW})}}
- function sprungLebt(R){const H=SPRUNG.HOCH,w=LEBEN.pegel()*LEBEN.TIEF;for(const{s,g,h,dots,mA,mZ,mW}of R.sp){const u=.5+.5*Math.sin(tick*.1);mA.position.y=Math.max(g+3.2,w>1?w+1.4:0)+u*1.1;const k=1+u*.12;mZ.scale.set(k,1,k);
-   dots.forEach((m,i)=>{const t=(i+tick*.02%1)/dots.length,v=Math.min(1,Math.min(t,1-t)*7);m.position.set(s.x+(s.X-s.x)*t,g+(h-g)*t+H*4*t*(1-t)+6,(s.y+(s.Y-s.y)*t)*1.25);m.scale.set(v,v,v)});
-   if(mW){mW.position.y=mA.position.y;mW.scale.set(1,.75+.35*Math.sin(tick*.17+s.x),1);mW.rotation.y=tick*.03}}}
+   R.sp.push({s,g,h,n:PN,mA,mZ,mW})}}
+ function sprungLebt(R){const H=SPRUNG.HOCH,w=LEBEN.pegel()*LEBEN.TIEF,A=R.pu.instanceMatrix.array;let o=0;for(const{s,g,h,n,mA,mZ,mW}of R.sp){const u=.5+.5*Math.sin(tick*.1);mA.position.y=Math.max(g+3.2,w>1?w+1.4:0)+u*1.1;const k=1+u*.12;mZ.scale.set(k,1,k);
+   for(let i=0;i<n;i++,o+=16){const t=(i+tick*.02%1)/n,v=Math.min(1,Math.min(t,1-t)*7);A[o]=A[o+5]=A[o+10]=v;A[o+12]=s.x+(s.X-s.x)*t;A[o+13]=g+(h-g)*t+H*4*t*(1-t)+6;A[o+14]=(s.y+(s.Y-s.y)*t)*1.25;A[o+15]=1}
+   if(mW){mW.position.y=mA.position.y;mW.scale.set(1,.75+.35*Math.sin(tick*.17+s.x),1);mW.rotation.y=tick*.03}}R.pu.instanceMatrix.needsUpdate=true}
  // ---------------------------------------------------------- PORTALE: Steinkreis mit violettem Wirbel; der Ausgang blitzt, bevor jemand kommt
  function portale(K,B){const{colL,mul,prism,hg,hs,YS,an,mkB,box}=K,s=colL('#6f6a78'),d=colL('#3f3a4a');K3D.M.portal.forEach(([x,y],i)=>{const g=hg(x,y),z=y*YS;for(let j=0;j<9;j++){const a=j/9*6.283,Q=mkB(),h=5+hs(i+3,j)*6;box(Q,-4,4,0,h,-3,3,s,mul(s,.8),d);an(B,Q,x+Math.cos(a)*22,g,z+Math.sin(a)*22,1,-a+1.57,(hs(j,i)-.5)*.2)}})}
  function portalNetz(R){const{K}=R,{T,mkB,colL,wa,hg,YS}=K,v=colL('#7a2cff'),v2=colL('#d0a0ff'),w=colL('#ffffff'),dk=colL('#1c0c3a');R.po=K3D.M.portal.map(([x,y])=>{const A=mkB(1),W=mkB(1),S=mkB(1);scheibe(K,A,0,19,1.2,wa(dk,.95));scheibe(K,A,15.5,19,1.5,wa(v2,.95));

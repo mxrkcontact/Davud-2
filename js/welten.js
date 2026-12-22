@@ -293,8 +293,9 @@ WLEBEN[3]=()=>{wolken(324,46,.62);kraehen(KRAEHEN,1400,.85);augen(AUGEN);laterne
 const ARNS=[],WEBENE=[null,null,null,null];
 for(let i=0;i<4;i++)Object.defineProperty(ARNS,i,{enumerable:true,get(){return WEBENE[i]||(WEBENE[i]=mkLayer(WKARTE[i]))}});
 // Vorarbeit: Liste von Funktionen, je Pause wird eine erledigt
-const VORAB=[0,1,2,3].map(i=>()=>ARNS[i]).concat(()=>glutBild());
-{const ruhe=window.requestIdleCallback||(f=>setTimeout(f,60)),los=()=>{const f=VORAB.shift();if(!f)return;try{f()}catch(e){console.error(e)}setTimeout(()=>ruhe(los),30)};setTimeout(()=>ruhe(los),250)}
+// Mit 3D braucht das Hauptmenue diese grossen 2D-Ebenen nicht: dann entstehen sie erst, wenn ein 2D-Modus gewaehlt wird (sonst ruckelten die ersten Sekunden nach dem Start)
+const VORAB=[0,1,2,3].map(i=>()=>ARNS[i]).concat(()=>glutBild()),VORAB2D=()=>!['waves','fight','arena'].includes(scene)&&(typeof dreiD!=='function'||!dreiD());
+{const ruhe=window.requestIdleCallback||(f=>setTimeout(f,60)),los=()=>{if(VORAB.length&&!VORAB2D()){setTimeout(los,400);return}const f=VORAB.shift();if(!f)return;try{f()}catch(e){console.error(e)}setTimeout(()=>ruhe(los),30)};setTimeout(()=>ruhe(los),250)}
 function arenaFX(){ctx.save();if(scene==='waves'&&Wv&&!Wv.arena)REISE.leben(Wv);else WLEBEN[Wv?Wv.world||0:0]();ctx.restore()}
 
 // =====================================================================================

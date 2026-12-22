@@ -26,7 +26,7 @@ const GLZ=(()=>{
  function uhrTakt(){const d=tick-uT;uT=tick;if(d<=0||d>30)return;U.t+=d*uhr()}
  function uhr(){if(!lp)return 1;if(tick>=lp.bis){lp=null;return 1}return lp.f}
  function lupe(n,f){const b=tick+n;if(!lp||lp.bis<b)lp={bis:b,f:Math.min(f,lp?lp.f:1)}}
- // ---------------------------------------------------------- FARBSTIMMUNG (351): CSS-Ebene zwischen 3D-Bild und dunklem Rand, ohne Last fuer die Grafikkarte
+ // ---------------------------------------------------------- FARBSTIMMUNG (351): CSS-Ebene zwischen 3D-Bild und dunklem Rand, kostet am Handy trotzdem eine Mischung ueber das ganze Bild: ab Automatik-Stufe 2 aus
  // Z3a leicht, Z3b kraeftig, Z3c nur bei Ereignissen (Matchball, eigener K.o., Ultimate). Welt-Ton mit mix-blend-mode soft-light, K.o. ueber eine zweite Ebene (saturation)
  const TON=[['#3fd8ff',.34],['#ff8a3a',.34],['#8ab8ff',.36],['#a8c878',.34]];   // Atlantis tuerkis, Asche warm, Eiskrone kalt, Totenwald gruen-grau
  let td=null,te=null,tk='',tc='',ta=-1,ec=-1,tt=0,tw=false;
@@ -69,7 +69,7 @@ const GLZ=(()=>{
  // ---------------------------------------------------------- JEDES 3D-BILD (aus frame3 in arena3d.js)
  const hooks=[],wh=[],ph=[];   // weitere Teile haengen sich hier ein: hooks f(V,q,me) je Bild, wh f(g,V,q,wd,o) beim Aufbau der Welt, ph f(T,q) = Stoffe zum Vorab-Uebersetzen
  function bild(V,q,me){uhrTakt();wache(V,me);for(const h of hooks)h(V,q,me);zeit(3,()=>stimmung(V,me))}
- function stimmung(V,me){if(!an(3)){if(td)ton('',0,0);return}const wd=Math.max(0,Math.min(3,V.world|0)),art=v(3),[c0,a0]=TON[wd];
+ function stimmung(V,me){if(!an(3)||typeof A3D!=='undefined'&&A3D.stufe()>1){if(td)ton('',0,0);return}const wd=Math.max(0,Math.min(3,V.world|0)),art=v(3),[c0,a0]=TON[wd];
   let c=c0,a=art==='c'?0:art==='b'?a0*1.45:a0;
   const tz=typeof GLZH!=='undefined'?GLZH.ton(V):null;if(tz){c=mix(c,tz[0],tz[1]);a=Math.max(a,art==='c'?0:tz[2])}
   if(V.phase==='fight'&&typeof MB!=='undefined'&&MB.hat&&V.score.some((s,i)=>MB.hat(i))){c=mix(c,'#ff9a30',.55);a=Math.max(a,.3)+.08}

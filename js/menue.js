@@ -268,7 +268,7 @@ const KACHEL=(()=>{
   if(k==='online'){ctx.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(120,24,20+i*18,0,7);ctx.arc(120,24,12+i*18,0,7,true);ctx.fill()}symbol('party',122,17,'#e0fff0',1.7)}}
  const stand=k=>k==='online'?'':k==='srv'?srvBild()?'foto':[ZULETZT.da().sw,ZULETZT.da().h,drei(),drei()&&typeof SURV!=='undefined'&&!!KFOTO.da(SURV.karte(ZULETZT.da().sw)),drei()&&B3D.fertig(ZULETZT.da().h,'ganz')].join():k==='bots'?[menuWelt(),ZULETZT.da().a,drei(),drei()&&!!karte(menuWelt()),drei()&&foto()].join():[menuWelt(),ZULETZT.da().h,k==='duell'?ZULETZT.gegner()+(DVOR[menuWelt()]?'b':''):''].join();
  // Vor allem anderen im Bild rufen: malt hoechstens eine Kachel in die Ecke des leeren Canvas, merkt sie sich und wischt die Ecke wieder frei
- function vor(L){if(DVOR.includes(null)&&M.size>3){duellVorschau();ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();return}
+ function vor(L){if(!DVOR[menuWelt()]&&M.size>3){duellVorschau(menuWelt());ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();return}
   if(dreiD()){for(const[c]of HE)B3D.foto(c,'ganz');B3D.foto(ZULETZT.da().h,'ganz')}
   for(const q of L){if(!q.n)continue;const{k,w,h}=q,key=w+'x'+h+'/'+cv.height+':'+stand(k),e=M.get(k);if(e&&e.key===key)continue;
    const s=cv.height/H,C=e&&e.C||document.createElement('canvas');C.width=Math.ceil(w*s);C.height=Math.ceil(h*s);ctx.save();ctx.beginPath();ctx.rect(-OX,0,w,h);ctx.clip();ctx.translate(-OX,0);try{mal(k,w,h)}catch(f){}ctx.restore();C.getContext('2d').drawImage(cv,0,0,C.width,C.height,0,0,C.width,C.height);ctx.clearRect(-OX,0,w,h);M.set(k,{C,key});return}}
@@ -382,7 +382,7 @@ const WCW=116,WCH=102,WCY=40,WX=i=>{const p=clamp((CW-6)/4,119,132);return W/2+(
 const wIdx=()=>sel.rnd?4:clamp(sel.world|0,0,3),wKann=()=>sel.ctrl!=='online'||NET.role==='host';
 // Vorschau der Duell-Kulisse: je Welt einmal auf das Bild gemalt, klein gemerkt und danach ueberdeckt (hoechstens eine pro Bild)
 const DVOR=[null,null,null,null];
-function duellVorschau(){const i=DVOR.indexOf(null);if(i<0)return;ctx.save();drawDuelBG(i,null);ctx.restore();const c=document.createElement('canvas');c.width=110*HDL;c.height=60*HDL;const s=cv.height/H;c.getContext('2d').drawImage(cv,(OX+10)*s,24*s,460*s,232*s,0,0,c.width,c.height);DVOR[i]=c}
+function duellVorschau(i=DVOR.indexOf(null)){if(i<0||DVOR[i])return;ctx.save();drawDuelBG(i,null);ctx.restore();const c=document.createElement('canvas');c.width=110*HDL;c.height=60*HDL;const s=cv.height/H;c.getContext('2d').drawImage(cv,(OX+10)*s,24*s,460*s,232*s,0,0,c.width,c.height);DVOR[i]=c}
 function waehleWelt(i){if(i===wIdx())return;sel.rnd=i===4;if(i<4)sel.world=i;sfx('tick');broadcastLobby()}
 const wTeil=()=>PLAETZE.filter(s=>sel.present[s]);
 function drawWorlds(){const du=sel.gm==='duel',can=wKann(),ix=wIdx(),w=uiWelt();if(du)duellVorschau();

@@ -9,7 +9,7 @@ const SPUREN=(()=>{
  const boden=(x,y)=>{const M=K3D.M;if(!K3D.inside(x,y))return'';const k=K3D.idx(x,y);if(M.sol[k]||M.gleis&&Math.abs(x-M.gleis)<20||M.band&&M.band[k]>=0)return'';if(LEBEN.nass(x,y)||LEBEN.offen(x,y))return'wasser';if(M.pl&&M.pl[k]>=0)return'eis';if(M.rp[k]>=0)return'stufe';return M.flut&&M.flut[k]?'sand':'welt'};
  // R = {P,C: Felder des Netzes, S: Plaetze, i,g: naechster freier Platz, H: Zustand je Held}
  function netz(K){const{T}=K,P=new Float32Array(N*VT*3),C=new Float32Array(N*VT*4),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3).setUsage(T.DynamicDrawUsage));g.setAttribute('color',new T.BufferAttribute(C,4).setUsage(T.DynamicDrawUsage));
-  const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),m=new T.Mesh(g,mat);m.frustumCulled=false;m.renderOrder=1.05;
+  const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),m=new T.Mesh(g,mat);m.frustumCulled=false;m.renderOrder=1.05;
   return{K,P,C,m,mat,S:new Array(N).fill(null),i:GROSS,g:0,H:[],W:[],neu:false,t:tick,dP:new Uint8Array(N),dC:new Uint8Array(N)}}   // dP, dC: Plaetze, deren Lage bzw. Farbe neu hochmuss
  // Formen als Dreiecke [x,z,Deckkraft] um den Nullpunkt, +x = Laufrichtung
  const oval=(x,z,a,b,n,k=1)=>{const L=[];for(let i=1;i<n-1;i++)for(const j of[0,i,i+1]){const w=j/n*6.2832;L.push([x+Math.cos(w)*a,z+Math.sin(w)*b,k])}return L};
@@ -41,7 +41,8 @@ const SPUREN=(()=>{
    const f=b==='sand'?SAND:b==='welt'?F[V.world|0]:null,n=1-(tick-h.n)/420;if(n>0)leg(R,'nass',x,y,a,(V.world|0)===2?'#4a7fae':'#2f6672',{k:.4+.6*n,z:q});else if(f)leg(R,'fuss',x,y,a,f,{c2:b==='sand'?SANDH:HELL[V.world|0],z:q})})}
  function lebe(R,V){if(R.t===tick)return;if(tick<R.t||tick-R.t>120){R.S.fill(null);R.P.fill(0);R.C.fill(0);R.H.length=R.W.length=0;R.neu=true}R.t=tick;
   if(V.phase==='fight'||V.phase==='over'){schritte(R,V);for(const q of V.proj){const w=WANN[q.t];if(w&&q.age>=w[0]&&q.age<w[0]+3)schlag(R,q.x,q.y,w[1],FEUER.has(q.t))}}
-  const G=R.m.geometry.attributes,dP=R.dP,dC=R.dC,vi=tick&3;for(let i=0;i<N;i++){const s=R.S[i];if(!s)continue;if(tick-s.t>=ART[s.art].d){R.S[i]=null;const b=i*VT*4;for(let n=0;n<VT;n++)R.C[b+n*4+3]=0;dC[i]=1;continue}if(s.art==='ring'){form(R,i,s);farbe(R,i,s);dP[i]=dC[i]=1}else if((i*4/N|0)===vi){farbe(R,i,s);dC[i]=1}}   // jedes vierte Bild jede Spur, immer ein Viertel am Stueck
+  const G=R.m.geometry.attributes,dP=R.dP,dC=R.dC,vi=tick&3;for(let i=0;i<N;i++){const s=R.S[i];if(!s)continue;if(tick-s.t>=ART[s.art].d){R.S[i]=null;const b=i*VT*4;for(let n=0;n<VT;n++)R.C[b+n*4+3]=0;dC[i]=1;continue}if(s.art==='ring'){form(R,i,s);farbe(R,i,s);dP[i]=dC[i]=1}else if((i*4/N|0)===vi){const u=(tick-s.t)/ART[s.art].d;if(u<(s.art==='brand'?0:.54)||s.art==='brand'&&u>.22&&u<.54)continue;farbe(R,i,s);dC[i]=1}}   // solange die Deckkraft gleich bleibt (bis 54 %, Brand nach dem Gluehen), gibt es nichts zu schicken
+    // jedes vierte Bild jede Spur, immer ein Viertel am Stueck
   hoch(G.position,dP,3,R.neu);hoch(G.color,dC,4,R.neu);R.neu=false}
  // Faesser hinterlassen einen Brandfleck: das Ereignis kommt beim Host und beim Gast an
  let da=null;const e0=execEvent;execEvent=function(e){if(da&&e.k==='ring'&&e.c==='#ff8a30'&&e.r>60&&Wv&&Wv.arena&&Wv.v3&&A3D.on)schlag(da,e.x,e.y,38,true);return e0(e)};

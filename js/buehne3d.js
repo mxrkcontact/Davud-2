@@ -125,8 +125,8 @@ const B3D=(()=>{
   if(S&&alt&&L){S.background=alt.bg;if(S.fog&&alt.fog){S.fog.color.copy(alt.fog[0]);S.fog.near=alt.fog[1];S.fog.far=alt.fog[2]}const c=L.sun.shadow&&L.sun.shadow.camera;if(c&&alt.c){[c.left,c.right,c.top,c.bottom,c.near,c.far]=alt.c;c.updateProjectionMatrix()}L.R.renderLists.dispose()}
   if(L&&prA&&prA!==prS&&L.R.getPixelRatio()===prS)L.R.setPixelRatio(prA);prA=prS=0;
   if(!A3D.on&&L&&L.gl){L.gl.style.display='none';cv.style.zIndex=''}L=null;gS=null}
- // Takt fuer 60 neue 3D-Bilder je Sekunde: Zeit seit dem letzten Aufruf sammeln, ab rund 14 ms ist ein neues Bild faellig
- function takt(){const t=performance.now(),d=Math.min(40,Math.max(0,t-tT));tT=t;tB=Math.min(34,tB+d);if(tB<14.2)return false;tB=Math.max(0,tB-16.67);return true}
+ // Takt fuer 60 neue 3D-Bilder je Sekunde: Zeit seit dem letzten Aufruf sammeln, ab rund 14 ms ist ein neues Bild faellig. Laeuft der Bildschirm selbst mit hoechstens 60 (mD aus main.js), gilt jedes Bild: sonst fiel bei schwankender Uhr eins aus und das naechste sprang
+ function takt(){const t=performance.now(),d=Math.min(40,Math.max(0,t-tT));tT=t;if(d>6&&typeof mD==='number'&&mD>14){tB=0;return true}tB=Math.min(34,tB+d);if(tB<14.2)return false;tB=Math.max(0,tB-16.67);return true}
  // Pixeldichte der Menues am Handy 1,5 statt 2 (rund 45 % weniger Pixel). Den Wert des Kampfs (layout in arena3d.js) merken und beim Verlassen zurueckgeben
  function prMenue(R){if(!handy)return;const p=R.getPixelRatio();if(p===prS)return;prA=p;prS=Math.min(1.5,p);if(prS!==p)R.setPixelRatio(prS)}
  A.ende=()=>{if(an&&letzte!==bild)aus();else if(!an&&grp&&tick-vT>900){wegGrp();gS=L=null}bild++};let bild=0,vT=0;

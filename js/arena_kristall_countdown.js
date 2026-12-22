@@ -17,8 +17,9 @@
   const s=Math.ceil(kc.n/60);
   if(L.t!==kc.t){L.t=kc.t;L.s=s;L.blitz=18;L.bc=TCOL[kc.t];L.hin={s:'COUNTDOWN STARTET!',c:TCOL[kc.t],n:HIN};START();return}
   if(s!==L.s&&s>0){L.s=s;TICK(s);if(s===10)L.hin={s:'NOCH 10 SEKUNDEN!',c:TCOL[kc.t],n:HIN};if(s<=5){L.blitz=Math.max(L.blitz,9);L.bc=TCOL[kc.t]}}}
+ const RB=new Map();   // je Farbe einmal klein vorgemalt, danach nur gross gezogen
  // Leuchtender Rand: Mitte frei, aussen Teamfarbe. a = Deckkraft am Rand
- function rand(c,a){if(a<=.01)return;ctx.save();const g=ctx.createRadialGradient(W/2,H/2,H*.38,W/2,H/2,W*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,c);ctx.globalAlpha=Math.min(1,a);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
+ function rand(c,a){if(a<=.01)return;let b=RB.get(c);if(!b){b=document.createElement('canvas');b.width=W/4;b.height=H/4;const x=b.getContext('2d'),g=x.createRadialGradient(W/8,H/8,H*.095,W/8,H/8,W*.155);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,c);x.fillStyle=g;x.fillRect(0,0,W/4,H/4);RB.set(c,b)}ctx.save();ctx.globalAlpha=Math.min(1,a);ctx.drawImage(b,0,0,W,H);ctx.restore()}
  function bild(V){const kc=V.phase==='fight'?V.kc:null;
   if(L.stop>0){rand('#c8d0d8',L.stop/24*.5);L.stop--}
   if(L.blitz>0){ctx.save();ctx.globalAlpha=L.blitz/18*.22;ctx.fillStyle=L.bc;ctx.fillRect(0,0,W,H);ctx.restore();L.blitz--}
