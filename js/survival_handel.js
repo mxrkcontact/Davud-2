@@ -24,7 +24,7 @@ const HAENDLER=(()=>{
  const bossW=w=>w>0&&w%5===0;
  const pause=()=>an()&&Wv.phase==='fight'&&S().phase==='pause';
  const da=()=>pause()&&Wv.hdl?Wv.hdl:null;
- const team=()=>[1,1,.75,.6,.5][Math.min(4,Wv.P.filter(p=>p&&!p.gone).length)];
+ const team=()=>[1,1,.75,.6,.5][Math.min(4,Wv.P.filter(p=>p&&!p.gone&&!p.bot).length)];   // MITSPIELER kaufen nichts und zaehlen nicht mit
  const preis=(p,i)=>{const D=KAT[i];return rund(PREIS.ware(S().welle)*team()*D.p*(1+.5*hat(p,D.k)))};
  const neuPreis=s=>{const A=Wv.hdl&&Wv.hdl.A[s];return rund(PREIS.neu(S().welle)*team()*(1+(A?A.r:0)))};
  const ziehe=p=>LISTE.filter(i=>hat(p,KAT[i].k)<2).sort(()=>Math.random()-.5).slice(0,3);

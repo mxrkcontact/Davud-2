@@ -69,7 +69,7 @@ const SURV=(()=>{
  function lauf(m,x,y,sp){if(!m.weg||--m.wf<=0||Math.hypot(m.weg[0][0]-m.x,m.weg[0][1]-m.y)<7){m.weg=weg(m,x,y)||[[x,y]];m.wf=8+(m.id%6)}
   const[gx,gy]=m.weg[0],dx=gx-m.x,dy=(gy-m.y)*YS,L=Math.hypot(dx,dy);if(L<1.5)return false;const s=(sp??m.sp)*(m.slow>0?.55:1);m.x+=dx/L*s;m.y+=dy/L*s/YS;if(Math.abs(dx)>1)m.f=dx>0?1:-1;m.act='walk';return true}
  // ---------------------------------------------------------- GELD UND EREIGNISSE
- function geld(s,n){const S=Wv.srv;if(!S||!(n>0)||!Wv.P[s])return;S.geld[s]=(S.geld[s]||0)+n;const p=Wv.P[s];ev({k:'num',x:r1(p.x),y:r1(p.y-70),v:'+'+n,c:'#ffd040'})}
+ function geld(s,n){const S=Wv.srv;if(!S||!(n>0)||!Wv.P[s])return;if(typeof SBOT!=='undefined'&&SBOT.geld(s,n))return;S.geld[s]=(S.geld[s]||0)+n;const p=Wv.P[s];ev({k:'num',x:r1(p.x),y:r1(p.y-70),v:'+'+n,c:'#ffd040'})}
  // Ereignis fuer Bild und Ton, auch beim Gast: {a:'tor',i} {a:'welle',n} {a:'boss',n} {a:'pause',n} {a:'kill',x,y,el} {a:'geld'} ...; e.k wird 'srv'.
  // Ein Ereignis mit eigenem k (z. B. {k:'tor',...} von TORE, EREIGNIS.tor) geht unveraendert ueber ev()
  const HOER=[];
@@ -127,7 +127,7 @@ const SURV=(()=>{
  {const s0=startArena;startArena=function(cfg){if(!cfg||!cfg.srv)return s0(cfg);const w=clamp(cfg.srv.w|0,0,3),df=clamp(cfg.srv.df|0,0,2),K0=K3D.karte,mp=karte(w);
    kommt=cfg.srv;K3D.karte=(a,g)=>g?K0(a,g):mp;let r;
    try{r=s0(Object.assign({},cfg,{am:0,v3:true,wd:w,tm:cfg.tm.map(()=>0)}))}finally{K3D.karte=K0;kommt=null}
-   const V=Wv;V.P.forEach((p,s)=>{if(p&&!cfg.hum[s])V.P[s]=null});TC=null;nid=0;
+   const V=Wv;V.P.forEach((p,s)=>{if(p&&!cfg.hum[s]&&!(cfg.srv.bt&&cfg.srv.bt[s]))V.P[s]=null});TC=null;nid=0;
    V.srv={welle:0,phase:'pause',pt:SWEL.ERST,geld:V.P.map(()=>0),uebrig:0,rekord:SREK.wert(w,df),warte:[],kills:0,n:0,df,w,boss:null,rd:[]};
    V.timer=9e8;V.banner='SURVIVAL';V.bsub='HALTE SO VIELE WELLEN WIE MOEGLICH';V.score=[0,0];
    if(typeof SHUD!=='undefined')SHUD.haken();return r}}

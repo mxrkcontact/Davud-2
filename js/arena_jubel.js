@@ -44,5 +44,5 @@ const JUBEL3=(()=>{
  function bild(){posen();const V=Wv,d=V.pt+MB.JUBEL,me=V.P[mySlot()],w=V.win,c=TCOL[w]||GOLDF,F=[c,GOLDF,'#ffffff',shade(c,.3)];ctx.save();
   if(d<10){ctx.globalAlpha=.8*(1-d/10);ctx.fillStyle='#ffffff';ctx.fillRect(-OX,0,CW,H);ctx.globalAlpha=1}
   ST.schleier('o',64,.75);for(let i=0;i<70;i++){const t=d-z(i,1)*50;if(t<0)continue;const v=1.5+z(i,2)*1.6,y=-8+t*v;if(y>H+8)continue;const x=-OX+z(i,3)*CW+Math.sin(t*.07+i)*9,b=2+z(i,4)*2.4,k=Math.cos(t*(.12+z(i,5)*.14)+i);ctx.save();ctx.translate(x,y);ctx.rotate(z(i,6)*3+t*.03);ctx.fillStyle=F[i%4];ctx.fillRect(-b,-b*.6*Math.abs(k),b*2,Math.max(.6,b*1.2*Math.abs(k)));ctx.restore()}
-  const k=ease(clamp((d-4)/12,0,1));ctx.globalAlpha=k;ctx.translate(W/2,18);ctx.scale(1.4-.4*k,1.4-.4*k);ST.gross(me&&me.team===w?'DEIN TEAM GEWINNT!':'TEAM '+TNM[w]+' GEWINNT!',0,0,me&&me.team===w?24:16,c);ctx.restore()}
+  const k=ease(clamp((d-4)/12,0,1));ctx.globalAlpha=k;ctx.translate(W/2,18);ctx.scale(1.4-.4*k,1.4-.4*k);ST.gross(NURTHRON.titel(V)||(me&&me.team===w?'DEIN TEAM GEWINNT!':'TEAM '+TNM[w]+' GEWINNT!'),0,0,me&&me.team===w?24:16,c);ctx.restore()}
  return{bild,platz,stell}})();

@@ -22,6 +22,7 @@ const HUDK=(()=>{
   gross(fmtT(V.timer),W/2,20,8,knapp?(V.timer%60<30?'#ff6a6a':'#ffb0a0'):'#eaf4f8',k,DUN)}
  function tafel(V,me){ANZ.tafel(W/2-66,17,132,24,true);
   if(V.am==='ffa'){platte(W/2-66,17,132,24,{r:7});return SHOWDOWN.tafel(V,me)}
+  if(V.am==='thron'&&NURTHRON.teil2())return NURTHRON.tafel(V);   // NUR EIN THRON, zweiter Teil (arena_thron.js)
   block(0);block(1);platte(W/2-26,17,52,24,{r:8});
   uhr(V);zahl(V,0);zahl(V,1)}
 
