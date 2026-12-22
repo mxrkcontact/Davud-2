@@ -159,7 +159,7 @@ const ZULETZT=(()=>{
  function lies(){let o=null;try{o=JSON.parse(store.get(KEY))}catch(e){}if(!o||typeof o!=='object')o={};const N=CHARS.length-1,ev=a=>[0,1,2,3].map(i=>Array.isArray(a)?g(a[i],0,1,0):0),am=AMODES.findIndex(A=>A.k===o.a);
   return{m:MOD.includes(o.m)?o.m:'bots',d:duell(o.m)?o.m:o.d==='local'?'local':'cpu',h:g(o.h,0,N,0),h2:g(o.h2,0,N,1),a:am<0?3:am,t:g(o.t,0,1,0),duo:o.duo?1:0,df:g(o.df,0,2,1),w:g(o.w,-1,3,-1),v3:o.v3!==0,ev:o.ev?1:0,eb:ev(o.eb),es:g(o.es,0,7,0),sw:g(o.sw,0,3,0)}}   // sw: Welt im SURVIVAL
  // Die Helden 12 bis 16 gibt es nur im 3 gegen 3 in 3D: in jedem anderen Modus steht wieder der erste Held da
- let Z=null;const da=()=>{const z=Z||(Z=lies());if(z.h>=12&&!(z.m==='bots'&&z.v3&&store.get('davud_ar3d')!=='0'&&k3an()||z.m==='srv'&&srv3()))z.h=0;if(z.h2>=12)z.h2=1;return z};
+ let Z=null;const da=()=>{const z=Z||(Z=lies());if(z.h>=12&&!(z.m==='bots'&&z.v3&&store.get('davud_ar3d')!=='0'&&k3an()||z.m==='srv'&&srv3()))z.h=0;if(!HWAHL.da(z.h))z.h=0;if(z.h2>=12||!HWAHL.da(z.h2))z.h2=1;return z};
  const speichern=()=>store.set(KEY,JSON.stringify(Object.assign({},Z,{a:AMODES[Z.a].k})));
  // Aus der Lobby merken: Held und Einstellungen. Modus, Stufe und Welt nur, wenn man allein oder am selben Geraet spielt
  function merk(){if(!sel)return;const s=mySlot(),off=MOD.includes(sel.ctrl),A=da();if(sel.srv){Z=Object.assign({},A,{h:sel.c[s]},off?{m:'srv',df:sel.diff,sw:clamp(sel.world|0,0,3)}:{},{eb:sel.eb[s].slice()});speichern();return}Z=Object.assign({},A,{h:sel.c[s]},off?{m:sel.ctrl,df:sel.diff,w:sel.rnd?-1:sel.world}:{},off&&sel.gm==='duel'?{d:sel.ctrl,ev:sel.evoOn?1:0,es:sel.es[0]}:{},sel.ctrl==='local'?{h2:sel.c[1]}:{},sel.gm==='arena'?{a:sel.am,t:sel.tm[s],duo:sel.duo?1:0,v3:sel.v3?1:0,eb:sel.eb[s].slice()}:{});speichern()}
@@ -167,7 +167,7 @@ const ZULETZT=(()=>{
  function setz(o){Z=Object.assign({},da(),o);if(duell(Z.m))Z.d=Z.m;speichern()}
  const drei=()=>k3an()&&store.get('davud_ar3d')!=='0'&&!!da().v3;
  // Der naechste Gegner im Duell gegen die CPU steht schon auf dem Startbild. Nach jedem Duell kommt ein neuer
- let geg=-1;const gegner=()=>{const A=da();if(A.m==='local')return A.h2;if(geg<0||geg===A.h)do geg=Math.random()*12|0;while(geg===A.h);return geg};
+ let geg=-1;const gegner=()=>{const A=da();if(A.m==='local')return A.h2;if(geg<0||geg===A.h)do geg=HWAHL.zufall(HWAHL.grund());while(geg===A.h);return geg};
  // ZUFALL: gestartet wird in der Welt, die das Startbild gerade zeigt. Danach wuerfelt es eine neue
  const s0=doStart;doStart=function(){if(!sel)return s0();merk();const z=sel.rnd&&MOD.includes(sel.ctrl);if(z){sel.world=zufallWelt();sel.rnd=false}s0();if(z){sel.rnd=true;MW0=null}geg=-1};
  // Eine Lobby mit den gemerkten Werten fuellen (auch beim Antippen einer Kachel: der letzte Held steht schon da)
@@ -262,7 +262,7 @@ function szeneLaedt(w){const A=ZULETZT.da();if(scene==='menu'&&A.m==='srv'&&KACH
  if(scene!=='select'&&A.m==='srv'&&typeof SURV!=='undefined'){if(!KFOTO.mal(SURV.karte(A.sw),-OX,0,CW,H,1.12)){ctx.fillStyle='#0a1722';ctx.fillRect(-OX,0,CW,H)}ctx.fillStyle='rgba(2,8,16,.42)';ctx.fillRect(-OX,0,CW,H);if(!B3D.da)txt('LAEDT'+'.'.repeat((tick/20|0)%4),W/2-20,150,8,'#d8e8ee');return}
  if(!KFOTO.mal(K3D.karte(w,AMODES[scene==='select'&&sel?sel.am:ZULETZT.da().a].k==='ffa'),-OX,0,CW,H,1.12)){ctx.fillStyle='#0a1722';ctx.fillRect(-OX,0,CW,H)}ctx.fillStyle='rgba(2,8,16,.5)';ctx.fillRect(-OX,0,CW,H);txt('LAEDT'+'.'.repeat((tick/20|0)%4),W/2-20,150,8,'#d8e8ee')}
 // 3 gegen 3 in der 2D-Ansicht: der Boden der Welt und beide Teams
-function szeneFlach(w){ctx.drawImage(ARNS[w],-90,0);mitWelt(w,()=>arenaFX());const h=ZULETZT.da().h;[[-58,182,1],[58,182,-1]].forEach(([x,y,f],i)=>{ell(ctx,W/2+x,y,20,5,TCOL[i]);mHeld((h+3+i*4)%12,W/2+x,y,56,f,.9)});ell(ctx,W/2,213,46,8,TCOL[0]);mHeld(h,W/2,214,88)}
+function szeneFlach(w){ctx.drawImage(ARNS[w],-90,0);mitWelt(w,()=>arenaFX());const h=ZULETZT.da().h;[[-58,182,1],[58,182,-1]].forEach(([x,y,f],i)=>{ell(ctx,W/2+x,y,20,5,TCOL[i]);mHeld(HWAHL.grund()[(HWAHL.grund().indexOf(h)+3+i*4)%HWAHL.grund().length],W/2+x,y,56,f,.9)});ell(ctx,W/2,213,46,8,TCOL[0]);mHeld(h,W/2,214,88)}
 function menuSzene(w){const m=menuModus();if(m==='solo')szeneWellen(w);else if(m==='duell')szeneDuell(w);else if(dreiWartet())szeneLaedt(w);else szeneFlach(w)}
 
 // ---------------------------------------------------------- KACHELN: jede zeigt ihren Modus in seinem Look, einmal gemalt und gemerkt. Kommen die 3D-Helden dazu, wird neu gemalt
