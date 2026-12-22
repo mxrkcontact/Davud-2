@@ -38,7 +38,7 @@ const SWERT=(()=>{
  const feld=()=>{const p=me();if(!p)return null;return[X(),Y,breit(),mass(stand(p))]};
  const triff=q=>{if(!da()||W1==='b')return false;const f=feld();return!!f&&q.x>=f[0]-4&&q.x<=f[0]+f[2]+6&&q.y>=0&&q.y<=f[1]+Math.max(f[3],18)+3};
  const reif=(o,x,y,r)=>{if(!o.D.boss)return;circ(ctx,x,y,r+.9,'#ffd040');circ(ctx,x,y,r,'#3a1a5c')};   // Boss-Ware: goldener Ring
- function ware(o,x,y,eng){circ(ctx,x+4.5,y+4.5,5,'rgba(0,0,0,.45)');reif(o,x+4.5,y+4.5,4.4);H.ikon(o.D.k,x+4.5,y+4.5,o.D.c,.26);txt(o.t,x+11.5,y+2.2,5,FARBE[o.g],'left',null);if(o.n>2&&!eng)for(let i=0;i<o.n-2;i++){ctx.fillStyle='#ffd040';ctx.fillRect(x+34+i*2.6,y+3.4,1.8,1.8)}}
+ function ware(o,x,y,eng){circ(ctx,x+4.5,y+4.5,5,'rgba(0,0,0,.45)');reif(o,x+4.5,y+4.5,4.4);H.ikon(o.D.k,x+4.5,y+4.5,o.D.c,.26);txt(eng&&o.t.length>4?o.t.slice(0,-1):o.t,x+11.5,y+2.2,5,FARBE[o.g],'left',null);if(o.n>2&&!eng)for(let i=0;i<o.n-2;i++){ctx.fillStyle='#ffd040';ctx.fillRect(x+34+i*2.6,y+3.4,1.8,1.8)}}
  function malen(){if(!da()||typeof overlayUp==='function'&&overlayUp()&&!H.offen())return;const p=me(),S=stand(p),x=X(),y=Y,b=breit(),h=mass(S),r=S.r,F=HWERT.ART;let u=y+h;ctx.save();
   // als fertiges Bild (hd.js), neu gemalt nur nach einem Kauf oder Tipp
   SPR.mal('swert|'+S.k+'|'+W1+(auf?1:0),x-3,y-3,b+6,h+6,()=>{ctx.save();ctx.globalAlpha*=.94;HUDK.platte(x,y,b,h,{f:'#10202e',r:6,a:.8});ctx.globalAlpha=1;

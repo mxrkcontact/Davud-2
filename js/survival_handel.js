@@ -17,11 +17,11 @@ const HAENDLER=(()=>{
   fackel:{n:'SONNENFACKEL',d:'Blendet alle 7s Monster um dich',c:'#ffe070'},trommel:{d:'Team +15% Schaden, Schlag stoesst weg'}};
  const NEU=[{k:'flamme',n:'FLAMMENKLINGE',d:'Treffer setzen Monster 3s in Brand',c:'#ff7a20',p:1.2},{k:'frost',n:'FROSTHERZ',d:'Treffer bremsen, jeder 5. friert ein',c:'#8fe4ff',p:1.1},
   {k:'trank',n:'LEBENSTRANK',d:'Voll geheilt, 3 Wellen 1% je Sekunde',c:'#6aff8a',p:.8,w:3},{k:'gold',n:'GOLDNASE',d:'4 Wellen +50% Geld je Kill',c:'#ffd040',p:.8,w:4},
-  {k:'tier',n:'THRONLING',d:'Der Thronling deines Helden kaempft mit. 2x: neue Form',c:'#ffb070',p:1.4},
+  {k:'tier',n:'THRONLING',d:'Dein Thronling kaempft mit. 2x: neue Form',c:'#ffb070',p:1.4},
   // BOSS-WAREN: nur nach dem Boss. Wirkung in survival_waren.js, Bild am Helden und Ausloeser in boss_waren3d.js
-  {k:'seele',n:'SEELENBOMBE',d:'Was du besiegst, explodiert',c:'#c07aff',p:1.8,boss:1},{k:'sog',n:'MAHLSTROM',d:'Alle 8s: zieht Monster an und friert sie ein',c:'#38c0ff',p:1.8,boss:1},
-  {k:'panzer',n:'TITANENPANZER',d:'Wer dich trifft, wird verletzt und weggestossen',c:'#d8a868',p:1.8,boss:1},{k:'komet',n:'HIMMELSKOMET',d:'Alle 6s: Komet auf das staerkste Monster',c:'#ff8a40',p:1.9,boss:1},
-  {k:'quell',n:'LEBENSQUELL',d:'Jedes besiegte Monster heilt dich um 2%',c:'#4affa8',p:1.7,boss:1},{k:'zeit',n:'ZEITGLAS',d:'Spezial und Ultimate laden viel schneller',c:'#ffe27a',p:1.8,boss:1}];
+  {k:'seele',n:'SEELENBOMBE',d:'Was du besiegst, explodiert',c:'#c07aff',p:1.8,boss:1},{k:'sog',n:'MAHLSTROM',d:'Alle 8s: Sog friert Monster vor dir ein',c:'#38c0ff',p:1.8,boss:1},
+  {k:'panzer',n:'TITANENPANZER',d:'Wer dich trifft, fliegt verletzt weg',c:'#d8a868',p:1.8,boss:1},{k:'komet',n:'HIMMELSKOMET',d:'Alle 6s: Komet auf das staerkste Monster',c:'#ff8a40',p:1.9,boss:1},
+  {k:'quell',n:'LEBENSQUELL',d:'Jedes besiegte Monster heilt dich 2%',c:'#4affa8',p:1.7,boss:1},{k:'zeit',n:'ZEITGLAS',d:'Spezial und Ultimate laden viel schneller',c:'#ffe27a',p:1.8,boss:1}];
  const KAT=[...WARE.map(D=>Object.assign({},D,AEND[D.k])),...NEU],I=k=>KAT.findIndex(D=>D.k===k);
  const LISTE=['stiefel','flamme','frost','hammer','spiegel','trank','gold','tier','fackel','trommel','feder','kelch'].map(I),BOSS=KAT.map((D,i)=>D.boss?i:-1).filter(i=>i>=0),ALLE=[...LISTE,...BOSS];
  // ---------------------------------------------------------- GRUNDWERTE: Ware -> [Wert, Summe nach Stufe 1, 2, 3, 4, 5]. Anteile (.12 = +12 %), regen = Anteil des Lebens je Sekunde
@@ -119,7 +119,7 @@ const HAENDLER=(()=>{
  function zeichne(){if(!offen())return;const p=me(),H=da(),A=H.A[mySlot()];if(!A)return;const L=felder(),{x,y0,w}=L,g=S().geld[mySlot()]|0,rest=Math.max(0,Math.ceil(S().pt/60)),u=Math.min(1,(tick-UI.t0)/8),nr=neuPreis(mySlot());ctx.save();ctx.globalAlpha=u;
   ST.tafel(x-6,y0,w+12,222,{c:A.g?'#ffd040':'#c8a050'});txt(A.g?'SCHATZ VOM BOSS':'DER HAENDLER',x+4,y0+5,9,A.g?'#ffd040':'#f0d080','left',null);txt(g+'$',x+w-4,y0+6,8,'#ffd040','right',null);
   for(let j=0;j<3;j++)zeile(j,L.F[j].r,p,A);knopfF(L.F[3].r,(TOUCH.on?'':'4 ')+'NEU '+nr+'$',UI.wahl===3&&!TOUCH.on,g<nr);knopfF(L.F[4].r,'ZU',UI.wahl===9&&!TOUCH.on,false,'#a08060');
-  txt((A.g?'GIBT ES NUR NACH DEM BOSS - ':'')+'NOCH '+rest+'s',x+w/2,y0+212,5,A.g?'#ffd040':'#c8b890','center',null);ctx.restore()}
+  txt((A.g===1?'GIBT ES NUR NACH DEM BOSS - ':A.g?'OBEN: NUR NACH DEM BOSS - ':'')+'NOCH '+rest+'s',x+w/2,y0+212,5,A.g?'#ffd040':'#c8b890','center',null);ctx.restore()}
  // Hinweis ueber dem Haendler, solange das Fenster zu ist
  function schild(){const H=da();if(!H||offen()||typeof A3D==='undefined'||!A3D.on)return;const s=A3D.toScreen(H.x,H.y,K3D.hAt(H.x,H.y)+78);if(!s||!(s.s>0))return;const a=.75+.25*Math.sin(tick*.12);ctx.save();ctx.globalAlpha=a;
   HUDK.platte(s.x-34,s.y-9,68,14,{f:'#3a2a10',r:7,rand:'#ffd040'});txt(TOUCH.on?'HAENDLER':'T HAENDLER',s.x,s.y-6,6,'#ffe9a0','center',null);ctx.restore()}
