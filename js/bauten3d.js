@@ -222,6 +222,8 @@ const BAU3D=(()=>{
  function neu(X,b){const F=form(X,b.ty,b.lv,b.o,...wege(b)),T=K.T,g=new T.Group(),o={key:F.k,g,kopf:null,F,h0:b.hp,wk:0,s:(b.id*7919%1000)/1000};
   o.k=new T.Group();g.add(o.k);o.k.add(netz(X,F.b,K.q>0));if(F.h){o.kopf=netz(X,F.h,false);o.kopf.position.y=F.hy;o.k.add(o.kopf)}X.g.add(g);return o}
  function weg(X,o){X.g.remove(o.g)}
+ // Ein einzelnes Modell fuer die Vorschau (survival_vorschau.js): gleiche Netze wie im Kampf, haengt an keiner Szene. Waffe und Tuer zeigen schraeg nach vorn. null = Bauten noch nicht aufgebaut
+ function modell(q){const X=alt;if(!X||!K||!BAUER[q.ty])return null;const F=form(X,q.ty,q.lv||1,q.o|0,...wege(q)),g=new K.T.Group();g.add(netz(X,F.b,false));if(F.h){const k=netz(X,F.h,false);k.position.y=F.hy;k.rotation.y=-.62;g.add(k)}else g.rotation.y=.5;return g}
  function stelle(o,b){const g=o.g,YS=K3D.YS,s=GR[(b.lv||1)-1];g.position.set(b.x,b.z||K3D.hAt(b.x,b.y),b.y*YS);
   let sy=s,sx=s,dy=0,rz=0,rx=0;
   if(b.bl>0){const u=1-b.bl/BAU.BL,e=u<.7?u/.7:1+Math.sin((u-.7)/.3*Math.PI)*.08;sy=s*Math.max(.05,e);sx=s*(.85+.15*Math.min(1,u*1.4))}
@@ -304,4 +306,4 @@ const BAU3D=(()=>{
  function dreiecke(Kx){K=Kx;const out={};for(const ty of['arrow','mortar','spawn'])for(let lv=1;lv<=3;lv++){const f=BAUER[ty](lv,C('#4a8ad8'));out[ty+lv]=Math.round((f.B.p.length+(f.H?f.H.p.length:0))/9)}return out}
  // Fuer Tests und Bilder: Dreiecke aller Wege im Stil s
  function wegDreiecke(X,s){const s0=stil,out={};stil=s||stil;try{for(const ty in W2)for(const a of W2[ty])for(const c of['',...W3[a]]){const F=form(X,ty,c?3:2,0,a,c);out[ty+' '+a+(c?'+'+c:'')]=F.n}}finally{stil=s0}return out}
- return{netze,lebe,form,dreiecke,GR,W2,W3,WF,wege,wegDreiecke,FUNK,stil:v=>{if(v==='a'||v==='b'){stil=v;store.set('davud_bauform',v)}return stil}}})();
+ return{netze,lebe,form,modell,dreiecke,GR,W2,W3,WF,wege,wegDreiecke,FUNK,stil:v=>{if(v==='a'||v==='b'){stil=v;store.set('davud_bauform',v)}return stil}}})();
