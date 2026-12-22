@@ -32,6 +32,10 @@ const KUMPAN=(()=>{
  SPEZ3[1]={n:'Bohrkoloss',s:31,e:60,w:110,h:'Rammt mit dem Riesenbohrer zu.',t:'Taucht in den Boden ab und bricht unter dem Ziel heraus. Alles fliegt weg.'};
  SPEZ3[2]={n:'Hornkoenig',s:22,e:56,w:92,h:'Stoesst mit fuenf Hoernern zu.',t:'Stampft auf. Vier Reihen Hoerner aus Stein brechen aus dem Boden.'};
  SPEZ3[3]={n:'Neunklinge',s:14,e:58,w:110,h:'Schlaegt mit neun Klingen zugleich.',t:'Springt durch den Schatten zu vier Monstern. Dann dreht er alle Klingen.'};
+ SPEZ3[4]={n:'Fenriswolf',s:20,e:60,w:90,h:'Beisst mit Saebelzaehnen zu.',t:'Heult. Ein Eissturm friert alle ein, dann zerspringt das Eis.'};
+ SPEZ3[5]={n:'Seelenhirsch',s:20,e:60,w:100,h:'Stoesst mit dem Riesengeweih zu.',t:'Saugt bis zu sieben Monstern die Seele aus und heilt dich damit.'};
+ SPEZ3[7]={n:'Sonnengreif',s:24,e:64,w:130,stark:1,h:'Hackt mit dem Schnabel.',t:'Steigt auf und brennt einen Sonnenstrahl durch alle Monster.'};
+ SPEZ3[8]={n:'Gewitterkoenig',s:18,e:62,w:100,h:'Stoesst mit dem Kopf zu.',t:'Ruft ein Gewitter. Sieben Blitze schlagen in die Monster ein.'};
  const stufe=kd=>kd&&kd.slice(-1)==='c'?3:kd&&kd.slice(-1)==='b'?2:1,spez=(ci,kd)=>stufe(kd)>2?SPEZ3[ci]:SPEZ[ci];
 
  // H = Werkzeug aus survival_waren.js: ab Abstand, hz Hoehe, lebend Monster, kraft Wellenfaktor, zeig Effekt
@@ -91,6 +95,10 @@ const KUMPAN=(()=>{
   ZIEL3[1]=14;TU3[1]=(a,t)=>{if(t===12)ton('dash');flug(a,t,17,30,0);if(t===31){ton('heavy');for(const m of um(a,40)){a.hs.set(m,t);hau(a,m,3);stoss(m,richt(a,m),5);halt(m,40)}}if(t===38)for(const m of um(a,64))if(!a.hs.has(m)){hau(a,m,1.4);stoss(m,richt(a,m),4);halt(m,20)}};
   ZIEL3[2]=20;TU3[2]=(a,t)=>{if(t===8)ton('roar');if(t===22){ton('heavy');for(const m of um(a,30)){a.hs.set(m,t);hau(a,m,1.8);halt(m,30)}}const i=(t-24)/4;if(i>=0&&i<4&&i===(i|0)){const d=28+i*22;if(i%2===0)ton('heavy');for(const m of keil(a,d+12,.62))if(!a.hs.has(m)&&ab(a,m)>d-15-(m.r||9)){a.hs.set(m,t);hau(a,m,2.4);halt(m,36);stoss(m,a.aim,2)}}};
   ZIEL3[3]=0;TU3[3]=(a,t,o)=>{const i=(t-14)/8;if(i>=0&&i<4&&i===(i|0)){const L=um(a,110).filter(m=>da(m)&&ab(o,m)<170).sort((p,q)=>(a.hs.has(p)-a.hs.has(q))||ab(a,p)-ab(a,q)),m=i===0&&da(a.zk)?a.zk:L[0];if(m){hin(a,m,richt(a,m)+(i%2?0:PI));a.hs.set(m,t);ton('swing');for(const q of keil(a,30,1.2))hau(a,q,q===m?1.7:.8)}}if(t===46){ton('heavy');for(const m of um(a,42)){hau(a,m,1.8);stoss(m,richt(a,m),4)}}};
+  ZIEL3[4]=16;TU3[4]=(a,t)=>{if(t===18)ton('roar');if(t>=20&&t<=34)for(const m of um(a,(t-19)*6.4))if(!a.hs.has(m)){a.hs.set(m,t);hau(a,m,1.3);if(da(m)){m.slow=Math.max(m.slow||0,m.boss?60:180);if(!m.boss)m.frz=Math.max(m.frz||0,m.el?22:46-t+8)}}if(t===42){ton('freeze');for(const m of um(a,112))if(a.hs.has(m)){hau(a,m,1.9);stoss(m,richt(a,m),3);halt(m,16)}}};
+  ZIEL3[5]=18;TU3[5]=(a,t,o)=>{if(t===20){ton('magic');a.fang=um(a,112).sort((p,q)=>ab(a,p)-ab(a,q)).slice(0,7)}if(t>=20&&t<=44&&(t-20)%6===0&&a.fang){let n=0;for(const m of a.fang)if(da(m)){hau(a,m,.62);halt(m,8);n++}if(n){heil(a,.03);heil(o,.004*n)}}if(t===46){ton('heavy');for(const m of um(a,52)){hau(a,m,1.4);stoss(m,richt(a,m),5);halt(m,20)}}};
+  ZIEL3[7]=48;TU3[7]=(a,t)=>{if(t===5)ton('dash');if(t===14)ton('charge');if(t===24)ton('magic');if(t>=24&&t<=48&&(t-24)%4===0){const C=cos(a.aim),I=sin(a.aim);for(const m of um(a,150)){const x=m.x-a.x,y=(m.y-a.y)*YS;if(x*C+y*I>0&&Math.abs(y*C-x*I)<13+(m.r||9)*.7){hau(a,m,m===a.zk?.85:.6);if(da(m)&&!m.boss)m.slow=Math.max(m.slow||0,30)}}}};
+  ZIEL3[8]=17;TU3[8]=(a,t)=>{if(t===4)ton('charge');const i=(t-18)/6;if(i>=0&&i<7&&i===(i|0)){const L=um(a,108).filter(da).sort((p,q)=>(a.hs.get(p)|0)-(a.hs.get(q)|0)||ab(a,p)-ab(a,q)),z=L[0];if(z){a.hs.set(z,(a.hs.get(z)|0)+1);ton('zap');for(const m of um(a,20,z.x,z.y)){hau(a,m,m===z?1.7:.7);halt(m,m===z?20:10)}}}};
   // Beginn: wahr, wenn ein Monster nah genug ist. m = Ziel, das der Kumpan gerade verfolgt
   function start(a,o,m){const ci=o.ci,Z=spez(ci,a.kind);let z=m;if(Z.stark){for(const q of um(a,Z.w))if(!z||ab(a,z)>Z.w||wert(q)>wert(z))z=q}
    if(!z||ab(a,z)>Z.w+(z.r||9)*.5||Math.abs(hz(z)-a.z)>18)return false;

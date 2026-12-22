@@ -5,7 +5,7 @@
 // =====================================================================================
 (()=>{
  if(typeof FX3==='undefined'||!FX3.KUM)return;
- const{decke,ball,spane,brocken,bogen,stern,rn,kn,ERDE,STEIN,YS}=FX3.W,{ring,blitz,funke,flamme,kristall,kreuz,geist,feder,zack,schwinge,FEU,GRUEN,GOLD}=FX3.SRV,{F,glatt,feinde,wumms,lade,bug,staubspur,zaehne,hoch,neu}=FX3.KUM,TAU=6.28318,PI=3.1416,sin=Math.sin,cos=Math.cos,W='#ffffff';
+ const{decke,ball,spane,brocken,bogen,stern,rn,kn,ERDE,STEIN,YS}=FX3.W,{ring,blitz,funke,flamme,kristall,kreuz,geist,feder,zack,wolke,schwinge,FEU,GRUEN,GOLD}=FX3.SRV,{F,glatt,feinde,wumms,lade,bug,staubspur,zaehne,hoch,neu}=FX3.KUM,TAU=6.28318,PI=3.1416,sin=Math.sin,cos=Math.cos,W='#ffffff';
  // Punkt vor der Figur: d nach vorn, s nach rechts
  const vor=(T,d,s=0)=>({x:T.x+T.C*d-T.I*s,z:T.z+T.I*d+T.C*s});
  const E=[];
@@ -32,6 +32,32 @@
  E[3]=(T,f,k,c)=>{const rauch=n=>{for(let i=0;i<kn(n);i++){const a=rn(0,TAU);ball(T.x+cos(a)*rn(2,9),T.g+rn(3,26),T.z+sin(a)*rn(2,9),rn(4,8),i%3?'#5b2a8c':'#8a4ad0',{vx:cos(a)*.8,vz:sin(a)*.8,vy:rn(.2,.7),l:rn(16,26)})}ring(T.x,T.g,T.z,26,12,c[1],c[2])};lade(T,f,k,11,c,14);if(f.b(11))rauch(10);
   for(let i=0;i<4;i++){if(f.b(15+i*8)){rauch(8);const p=vor(T,18);for(const s of[-1,1])bogen(0,T.x,T.g+16,T.z,{a:T.a,w:1.1,r0:10,r1:38,h:13*s,ki:.5*s,l:11,c:W,c2:c[1]});stern(p.x,T.g+16,p.z,26,c[1],8);spane(p.x,T.g+14,p.z,8,[W,c[0],c[1]],4)}if(i<3&&f.b(20+i*8))rauch(6)}
   if(k>=45&&k<54){for(let i=0;i<3;i++)bogen(0,T.x,T.g+10+i*7,T.z,{a:k*.95+i*2.1,w:.9,r0:18,r1:46,h:3,l:7,c:i?c[0]:W,c2:c[1]})}if(f.b(46)){wumms(T.x,T.g,T.z,44,c,{ohne:1});spane(T.x,T.g+16,T.z,18,[W,c[0],c[1]],5)}};
+
+ // Strahl von Punkt zu Punkt aus einem langen Kristall. w Breite, nur fuer dieses Bild
+ const strahl=(x,y,z,X,Y,Z,w,c)=>{const dx=X-x,dy=Y-y,dz=Z-z,L=Math.hypot(dx,dy,dz)||1,a=Math.atan2(dz,dx),n=-Math.acos(Math.max(-1,Math.min(1,dy/L)));kristall.zeig(x+dx*.3,y+dy*.3,z+dz*.3,{a,n,c,s:[w,L/13.4,w]})};
+ const zackig=(x,y,z,X,Y,Z,w,c,l)=>{const dx=X-x,dy=Y-y,dz=Z-z,L=Math.hypot(dx,dy,dz)||1,a=Math.atan2(dz,dx),n=-Math.acos(Math.max(-1,Math.min(1,dy/L)));zack.lass(x,y,z,{l,a,n,c,je(q,u){const b=w*(1-u);q.s=[b,L/15*1.02,b]}})};
+ // 4 Fenriswolf: Heulen, ein Ring aus Eis waechst nach aussen, dann zerspringt alles
+ E[4]=(T,f,k,c)=>{lade(T,f,k,20,c,24);for(const n of[20,26,32])if(f.b(n)){ring(T.x,T.g,T.z,60+(n-20)*4,18,c[0],c[2]);bogen(5,T.x+T.C*12,T.g+44,T.z+T.I*12,{r0:4,r1:22,l:16,c:c[0]})}
+  for(let i=0;i<4;i++)if(f.b(21+i*4)){const r=24+i*24,n=kn(8+i*3);decke(4,T.x,T.g+1,T.z,{r:r+12,l:54,g:6,aus:22,c:c[1],c2:c[2]});for(let j=0;j<n;j++){const a=(j+(i%2)*.5)/n*TAU,x=T.x+cos(a)*r,z=T.z+sin(a)*r;kristall.lass(x,T.g-3,z,{l:40-i*3,vy:0,a,n:.35,c:j%2?c[1]:c[0],je(q,u){const w=glatt(q.t/4)*(u>.86?(1-u)/.14:1);q.s=[1.7*w,(2.6+i*.3)*w,1.7*w]}})}}
+  if(k>19&&k<40&&k%2)ball(T.x+rn(-70,70),T.g+rn(10,40),T.z+rn(-70,70),rn(2,4),W,{vx:2,vz:1,vy:-.3,l:20});
+  if(f.b(42)){wumms(T.x,T.g,T.z,54,c,{ohne:1});for(const m of feinde(T.x,T.z,112,9)){stern(m.x,m.g+m.h*.5,m.z,28,c[1],8);for(let i=0;i<5;i++){const a=i*TAU/5+rn(0,1);kristall.lass(m.x,m.g+12,m.z,{l:24,vx:cos(a)*2.4,vz:sin(a)*2.4,vy:rn(1.2,2.6),schwer:.16,a,c:i%2?W:c[1],je(q,u){q.n+=.3;q.s=.8*(1-u)}})}}spane(T.x,T.g+16,T.z,20,[W,c[0],c[1]],6)}};
+
+ // 5 Seelenhirsch: gruene Faeden zu jedem Opfer, Seelen fliegen heran, am Ende ein Stoss
+ E[5]=(T,f,k,c)=>{lade(T,f,k,20,c,30);const Y=T.g+46;if(f.b(20)){f.L=feinde(T.x,T.z,112,7);ring(T.x,T.g,T.z,80,20,c[1],c[2]);decke(2,T.x,T.g+1,T.z,{r:46,l:46,g:6,aus:16,c:c[1],c2:c[2]})}
+  if(k>=20&&k<46&&f.L){for(const m of f.L)for(let i=0;i<5;i++){const u=(i/5+k*.05)%1,v=1-u;funke.zeig(m.x+(T.x-m.x)*u,m.g+m.h*.5+(Y-m.g-m.h*.5)*u+sin(u*8+k*.4)*3,m.z+(T.z-m.z)*u,{s:.9+1.1*v,c:i%2?c[1]:c[0]})}
+   if(k%6===2)for(const m of f.L){geist.lass(m.x,m.g+m.h*.6,m.z,{l:26,a:Math.atan2(T.z-m.z,T.x-m.x),c:W,je(q,u){const h=.04+.2*u;q.x+=(T.x-q.x)*h;q.z+=(T.z-q.z)*h;q.y+=(Y-q.y)*h;q.s=1.25*(1-u*.7)}});stern(m.x,m.g+m.h*.5,m.z,14,c[1],6)}}
+  if(f.b(46)){const p=vor(T,10);wumms(p.x,T.g,p.z,56,c,{luft:1});decke(2,p.x,T.g+1.2,p.z,{r:50,l:50,g:5,aus:20,c:c[1],c2:c[2]});for(let i=0;i<8;i++){const a=i*TAU/8;geist.lass(p.x,T.g+16,p.z,{l:26,vx:cos(a)*2.8,vz:sin(a)*2.8,vy:.3,a,c:i%2?W:c[1],je(q,u){q.s=1.3*(1-u)}})}const o=Wv.P[T.o];if(o){const g=K3D.hAt(o.x,o.y);for(let i=0;i<6;i++){const a=i*TAU/6;hoch(kreuz,o.x+cos(a)*13,g+rn(4,14),o.y*YS+sin(a)*13,{l:30,vy:.6,c:GRUEN[i%3],je(q,u){q.s=1.6*(1-u)}})}}}};
+
+ // 7 Sonnengreif: Licht sammelt sich, dann ein breiter Strahl, der dem Ziel folgt
+ E[7]=(T,f,k,c)=>{if(f.b(2)){ring(T.x,T.g,T.z,34,15,W,c[1]);FX3.staub(T.x,T.g,T.z,8,ERDE(),1.4)}const m=vor(T,16),y=T.g+36;if(k<24&&k>8){for(let i=0;i<2;i++){const a=rn(0,TAU),r=rn(22,40),q=rn(-14,18);funke.lass(m.x+cos(a)*r,y+q,m.z+sin(a)*r,{l:10,vx:-cos(a)*r/10,vz:-sin(a)*r/10,vy:-q/10,c:c[i],je(e,u){e.s=.9+1.6*u}})}ball(m.x,y,m.z,2+(k-8)*.35,'#fff0a0',{l:3,vy:0})}
+  if(k>=24&&k<50){const L=140,e=vor(T,L),w=1+.18*sin(k*1.9),g=K3D.hAt(e.x,e.z/YS)+3;strahl(m.x,y,m.z,e.x,g,e.z,1.9*w,'#fff2a8');for(let i=0;i<9;i++){const u=((i/9+k*.045)%1),q=k*.5+i*1.4,p=vor(T,16+u*(L-16),cos(q)*8);funke.zeig(p.x,y+(g-y)*u+sin(q)*8,p.z,{s:1.7,c:i%2?c[1]:'#ffb020'})}if(k%2===0){const d=rn(34,L-10),p=vor(T,d,rn(-8,8)),h=K3D.hAt(p.x,p.z/YS);flamme.lass(p.x,h,p.z,{l:20,vy:.4,a:rn(0,6),c:k%4?'#ffd040':'#fff0a0',je(q,u){q.s=2.6*Math.min(1,q.t/3)*(1-u)}});spane(p.x,h+8,p.z,3,GOLD,3,{h:2})}if(k%5===0){const p=vor(T,30+((k*17)%100));decke(2,p.x,K3D.hAt(p.x,p.z/YS)+1,p.z,{r:20,l:40,g:3,aus:18,c:c[1],c2:c[2]})}
+   if(k%4===0)for(const q of feinde(T.x,T.z,150,9)){const v=(q.x-T.x)*T.C+(q.z-T.z)*T.I,s=Math.abs((q.z-T.z)*T.C-(q.x-T.x)*T.I);if(v>0&&s<13+q.r*.7)stern(q.x,q.g+q.h*.5,q.z,20,c[1],6)}stern(m.x,y,m.z,16+4*sin(k),k%2?W:c[1],3)}
+  if(f.b(24)){stern(m.x,y,m.z,40,c[1],9);ring(T.x,T.g,T.z,54,16,c[0],c[2])}};
+
+ // 8 Gewitterkoenig: dunkle Wolken ziehen auf, sieben Blitze vom Himmel
+ E[8]=(T,f,k,c)=>{lade(T,f,k,18,c,40);if(k<18&&k%4===2)blitz(T.x+rn(-10,10),T.g+34,T.z+rn(-10,10),24,1.2,c[k%8>3?0:1],6);if(k>=6&&k<60){const w=glatt((k-6)/9)*(1-glatt((k-52)/8));for(let i=0;i<4;i++){const a=i*1.571+k*.012,r=38;wolke.zeig(T.x+cos(a)*r,T.g+112+(i%2)*7,T.z+sin(a)*r,{a:i*1.3,s:[2.7*w,1.8*w,2.7*w],c:i%2?'#7f8cc0':'#5c6796'})}}
+  if(f.b(18)){stern(T.x,T.g+56,T.z,40,c[1],9);ring(T.x,T.g,T.z,86,18,c[1],c[2]);decke(0,T.x,T.g+1,T.z,{r:30,l:50,g:3,aus:18,c:c[1],c2:'#141e3a'})}
+  for(let i=0;i<7;i++)if(f.b(18+i*6)){const L=feinde(T.x,T.z,108,7),m=L[i%Math.max(1,L.length)];zackig(T.x,T.g+56,T.z,T.x+rn(-20,20),T.g+104,T.z+rn(-20,20),2.2,c[1],10);if(!m)continue;blitz(m.x,m.g,m.z,104,4.2,W,9);blitz(m.x,m.g,m.z,104,2.6,c[1],14);stern(m.x,m.g+m.h*.4,m.z,34,c[1],8);stern(m.x,m.g+m.h*.4,m.z,18,W,5);ring(m.x,m.g,m.z,30,13,c[1],c[2]);decke(0,m.x,m.g+1,m.z,{r:20,l:50,g:2,aus:20,c:c[1],c2:'#141e3a'});spane(m.x,m.g+8,m.z,10,[W,c[1]],4.4,{h:2})}};
 
  E.forEach((fn,ci)=>neu('wl'+ci,ci,fn,KUMPAN.SPEZ3[ci].e));
 })();
