@@ -119,7 +119,8 @@ const MON=(()=>{
   geh(m,t.x,t.y,tempo(m));m.act='walk';m.rush=0}
  function knall(m,K){for(const p of alleZiele())if(abst(m,p)<K.rad+(p.r||8)*.6&&eben(m,p))SURV.treffer(m,p,schaden(m)*(p.bau?K.bau:1),{push:6,stun:12});
   SURV.ev({k:'ring',x:m.x,y:m.y,r:K.rad,c:'#ff8a3a'});SURV.ev({k:'puff',x:m.x,y:m.y-8,c:'#ffb060',n:22});SURV.ev({k:'shake',v:4});SURV.ev({k:'sfx',s:'heavy'});m.ma='';m.hp=0;m.act='die';m.at=0}
- const zu=m=>{const K=W[m.art];return!!K&&(K.zu?K.zu(m):(m.ma==='a1'||m.ma==='sturm')&&K.art==='roller')};
+ // Wer festgefroren oder betaeubt ist, ist nicht mehr geschuetzt (Version 59): sonst blieb ein Einsiedler im Panzer oder ein Lavawurm im Boden unverwundbar, solange Frost und Schockfackel ihn hielten
+ const zu=m=>{const K=W[m.art];return!!K&&!(m.frz>0||m.stun>0)&&(K.zu?K.zu(m):(m.ma==='a1'||m.ma==='sturm')&&K.art==='roller')};
  // Betaeubt oder eingefroren (survival.js laesst den Schritt dann aus): Anlauf, Sturm, Ruf und Zuendung brechen ab
  function abbruch(m,K){if(!m.ma)return;if(K.an){m.cd=Math.max(m.cd,K.an.cd*.5);m.li=null}m.ma='';m.act='walk';m.at=0;m.rush=0;if(K.art==='roller')m.rz=90}
  // ---------------------------------------------------------- SCHRITT je Monster (GERUEST ruft ihn fuer jedes Monster in Wv.al)
