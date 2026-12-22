@@ -11,4 +11,5 @@ const WECHSEL=(()=>{
   else{const q=1-(1-u)*(1-u),s=70,x=-OX-s-12+q*(CW+s+30),X=W+OX+4;poly(ctx,[{x:x+s-16,y:0},{x:x+s,y:0},{x:x,y:H},{x:x-16,y:H}],'#f0b040');poly(ctx,[{x:x+s-5,y:0},{x:x+s,y:0},{x:x,y:H},{x:x-5,y:H}],'#fff0b8');poly(ctx,[{x:x+s,y:0},{x:X+s,y:0},{x:X+s,y:H},{x:x,y:H}],'#060b14')}
   ctx.restore()}
  const d0=draw;draw=function(){schau();d0();B3D.ende();mal()};
- return{an:()=>art}})();
+ // ohne(): der naechste Wechsel kommt ohne Vorhang (survival_einstieg.js: aus dem Film geht es mit eigener Blende in den Kampf)
+ return{an:()=>art,ohne:()=>{alt=jetzt();art=''}}})();

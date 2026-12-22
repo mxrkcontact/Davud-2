@@ -5,12 +5,12 @@ const EHRUNG=(()=>{
  const ZEIT_K=230,N=v=>fmt(Math.round(v)),sek=v=>Math.round(v/60)+' SEK';
  // Auszeichnung je Spielart: [Titel, Wert eines Helden, Anzeige, Gewicht fuer den besten Spieler]
  const ART={ffa:['MEISTE UPGRADES',p=>p.kw||0,v=>'LEVEL '+(v+1)],kri:['KRONENSAMMLER',p=>p.pkt||0,v=>v+(v===1?' KRONE':' KRONEN')],ctp:['PRINZESSIN GEHOLT',p=>p.pkt||0,v=>v+' MAL'],ball:['TORSCHUETZE',p=>p.pkt||0,v=>v+(v===1?' TOR':' TORE')],aus:['AM LAENGSTEN DABEI',p=>p.pkt||0,sek],
-  zone:['HERR DER ZONE',p=>p.pkt||0,sek],tresor:['TRESORKNACKER',p=>p.pkt||0,v=>N(v)+' SCHADEN']},SCHADEN=['MEISTER SCHADEN',p=>p.dmg||0,v=>N(v)];
+  zone:['HERR DER ZONE',p=>p.pkt||0,sek],tresor:['TRESORKNACKER',p=>p.pkt||0,v=>N(v)+' SCHADEN'],thron:['LAENGSTE THRONZEIT',p=>p.pkt||0,sek]},SCHADEN=['MEISTER SCHADEN',p=>p.dmg||0,v=>N(v)];
  const art=V=>{const A=ART[V.am]||SCHADEN;return[A[0],p=>Math.round(A[1](p)),A[2]]};   // gerundet wie im Schnappschuss, damit Host und Gaeste dasselbe zeigen
  // Beitrag: K.o. und Vorlagen, dazu der Anteil am Schaden und am Ziel der Spielart. Das Siegerteam hat einen kleinen Vorsprung
- function beitrag(V,p){const L=V.P.filter(Boolean),f=art(V)[1],su=g=>L.reduce((s,q)=>s+g(q),0)||1,sieg=V.win===p.team;return p.kills*2+(p.ast||0)-p.deaths*.5+12*Math.round(p.dmg||0)/su(q=>Math.round(q.dmg||0))+(V.am in ART?14*f(p)/su(f):0)+(sieg?3:0)}
- function liste(V){const L=V.P.filter(p=>p&&!p.gone),top=f=>L.slice().sort((a,b)=>f(b)-f(a)||beitrag(V,b)-beitrag(V,a))[0],A=art(V),b=V.am==='ffa'&&SHOWDOWN.sieger(V)||top(p=>beitrag(V,p)),k=top(p=>p.kills),v=top(p=>p.ast||0),m=top(A[1]);if(!b)return[];
-  return[{t:V.am==='ffa'?'PLATZ 1':'BESTER SPIELER',p:b,w:b.kills+' K.O.  '+(V.am==='ffa'?'LEVEL '+((b.kw|0)+1):(b.ast||0)+' VORL.'),c:'#ffd040',da:true},{t:'MEISTE K.O.',p:k,w:k.kills+' K.O.',c:'#ff7060',da:k.kills>0},{t:'MEISTE VORLAGEN',p:v,w:(v.ast||0)+(v.ast===1?' VORLAGE':' VORLAGEN'),c:'#9fe8ff',da:(v.ast||0)>0},{t:A[0],p:m,w:A[2](A[1](m)),c:SPIELART.FA[V.am]||GOLDF,da:A[1](m)>=1}]}
+ function beitrag(V,p){const L=V.P.filter(Boolean),f=art(V)[1],su=g=>L.reduce((s,q)=>s+g(q),0)||1,sieg=V.win===p.team;return p.kills*2+(p.ast||0)-p.deaths*.5+12*Math.round(p.dmg||0)/su(q=>Math.round(q.dmg||0))+(V.am in ART?14*f(p)/su(f):0)+(sieg?3:0)+(NURTHRON.koenig(V)===p?1e3:0)}   // NUR EIN THRON: der Koenig steht immer vorn
+ function liste(V){const L=V.P.filter(p=>p&&!p.gone),top=f=>L.slice().sort((a,b)=>f(b)-f(a)||beitrag(V,b)-beitrag(V,a))[0],A=art(V),b=V.am==='ffa'&&SHOWDOWN.sieger(V)||NURTHRON.koenig(V)||top(p=>beitrag(V,p)),k=top(p=>p.kills),v=top(p=>p.ast||0),m=top(A[1]);if(!b)return[];
+  return[{t:V.am==='ffa'?'PLATZ 1':NURTHRON.koenig(V)?'KOENIG':'BESTER SPIELER',p:b,w:b.kills+' K.O.  '+(V.am==='ffa'?'LEVEL '+((b.kw|0)+1):(b.ast||0)+' VORL.'),c:'#ffd040',da:true},{t:'MEISTE K.O.',p:k,w:k.kills+' K.O.',c:'#ff7060',da:k.kills>0},{t:'MEISTE VORLAGEN',p:v,w:(v.ast||0)+(v.ast===1?' VORLAGE':' VORLAGEN'),c:'#9fe8ff',da:(v.ast||0)>0},{t:A[0],p:m,w:A[2](A[1](m)),c:SPIELART.FA[V.am]||GOLDF,da:A[1](m)>=1}]}
  const offen=V=>V.pt<ZEIT_K&&!V.weiter;
  const s0=stepArena;stepArena=function(){const V=Wv;if(V&&V.arena&&V.phase==='over'&&V.pt>30&&offen(V)&&(mouse.click||anyP(['Enter','Space','KeyF']))){V.weiter=1;sfx('tick')}s0()};
  // Waehrend der Auszeichnungen steht der Beste gross in 3D (ui_ehrung.js), rechts daneben seine Tafel, die anderen drei Karten liegen als Leiste unten.
@@ -20,7 +20,7 @@ const EHRUNG=(()=>{
  // Hier und nicht in einer eigenen Datei: pokale.js haengt sich vorher ein (Pokale unter der Tabelle, wird hier selbst gerufen), arena_nochmal.js danach (Knoepfe NOCHMAL, MENUE)
  {const a0=arOver;arOver=function(){const V=Wv;if(!V||!V.arena||offen(V))return a0();tabelle(V);POKALE.ende(W/2-118+OX*.15,211,350,true)}}
  function tabelle(V){const me=V.P[mySlot()],ffa=V.am==='ffa',un=V.win===-2,drei=SCHLUSS.arena(V);if(V.tab0===undefined)V.tab0=V.pt;const T=V.pt-V.tab0;
-  const t=un?'UNENTSCHIEDEN':ffa?(V.duo?V.P.filter(p=>p.team===V.win).map(p=>arName(p)).join(' UND ')+' GEWINNEN!':me&&me.team===V.win?'DU GEWINNST!':arName(SHOWDOWN.sieger(V))+' GEWINNT!'):'TEAM '+TNM[V.win]+' GEWINNT!',c=un?GOLDF:ffa?arCol(SHOWDOWN.sieger(V)):TCOL[V.win],won=me&&V.win===me.team;
+  const t=un?'UNENTSCHIEDEN':ffa?(V.duo?V.P.filter(p=>p.team===V.win).map(p=>arName(p)).join(' UND ')+' GEWINNEN!':me&&me.team===V.win?'DU GEWINNST!':arName(SHOWDOWN.sieger(V))+' GEWINNT!'):NURTHRON.titel(V)||'TEAM '+TNM[V.win]+' GEWINNT!',c=un?GOLDF:ffa?arCol(SHOWDOWN.sieger(V)):TCOL[V.win],won=me&&V.win===me.team;
   ST.gross(un?'UNENTSCHIEDEN':won?'SIEG!':ffa&&me?'PLATZ '+me.pl+' VON '+SHOWDOWN.anzahl(V):'NIEDERLAGE',W/2,14,18,un?GOLDF:won?'#ffe070':ffa&&me&&me.pl<=5?'#c8e8ff':'#ff8a8a');if(!un)ANZ.zeile(t,W/2,37,300,c);
   let rows=V.P.filter(Boolean).slice().sort((a,b)=>ffa?a.pl-b.pl||a.team-b.team||b.kills-a.kills:(a.team===V.win?0:1)-(b.team===V.win?0:1)||a.team-b.team||b.kills-a.kills);if(ffa){rows=rows.slice(0,6);if(me&&!rows.includes(me)){rows[5]=me;const q=SHOWDOWN.partner(me);if(q){rows[4]=me;rows[5]=q}}}
   const gew=V.P.filter(p=>p&&(un||p.team===V.win)).sort((a,b)=>beitrag(V,b)-beitrag(V,a))[0];

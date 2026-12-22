@@ -138,7 +138,9 @@ const H3=(()=>{
  // Freie Schussbahn (Geschoss auf Hoehe z)?
  function los(x,y,z,X,Y){const n=Math.ceil(Math.hypot(X-x,(Y-y)*YS)/8);const G=K3D.M.w>1000;if(n>1&&!G)nahe(SL,x,y,X,Y,0,0,1);for(let i=1;i<n;i++){const a=x+(X-x)*i/n,b=y+(Y-y)*i/n,g=K3D.hAt(a,b);if(K3D.solid(a,b)||g>z+14)return false;const w=G?wallAt(a,b,0,0):wIn(SL,a,b,0,0);if(w&&Math.abs(w.gz-z)<=HZ)return false;if(g>z)z=g}return true}
  // Naechster Wegpunkt von p zum Ziel: [x,y,Mauer-im-Weg]
- function way(p,gx,gy){if(walk(p.x,p.y,p.z,gx,gy)&&!LEBEN.teuer(p,gx,gy))return[gx,gy,null];const G=nav();let goal=K3D.idx(gx,gy),k=K3D.idx(p.x,p.y);const f=field(goal,k);if(!f)return null;
+ // SURVIVAL: eine gerade Strecke, die knapp an der Ecke einer Treppe oder Erhoehung vorbeifuehrt, gilt dort nur bei einem tieferen Ziel. Sonst faellt die Figur seitlich
+ //  von der Treppe und laeuft endlos im Kreis (Truppe, die auf die Terrasse will). Andere Karten unveraendert
+ function way(p,gx,gy){if(walk(p.x,p.y,p.z,gx,gy)&&!LEBEN.teuer(p,gx,gy)&&!(K3D.M.srv&&K3D.hAt(gx,gy)>p.z-6&&!safe(p.x,p.y,p.z,gx,gy)))return[gx,gy,null];const G=nav();let goal=K3D.idx(gx,gy),k=K3D.idx(p.x,p.y);const f=field(goal,k);if(!f)return null;
   if(f.D[k]>=1e9){let bd=1e9,bk=-1;for(const b of G.fw[k])if(f.D[b]<bd){bd=f.D[b];bk=b}if(bk<0)return[gx,gy,null];return[ccx(bk),ccy(bk),null]}
   let best=null,w=null;for(let i=0;i<9;i++){const n=f.X[k];if(n<0)break;k=n;if(i<2&&G.ob[k]>=250){w=wallAt(ccx(k),ccy(k),1,1);if(w&&!best)best=[ccx(k),ccy(k)];break}if(G.ob[k]>=250)break;if(!best||safe(p.x,p.y,p.z,ccx(k),ccy(k))&&!LEBEN.teuer(p,ccx(k),ccy(k)))best=[ccx(k),ccy(k)];else if(i>3)break}
   return best?[best[0],best[1],w]:[gx,gy,null]}

@@ -62,13 +62,14 @@ const SURV=(()=>{
   if(p.down)arKO(p,null);return h0-Math.max(0,p.hp)}
  // ---------------------------------------------------------- WEGE (Wegfindung der Bots aus arena_hoehen.js)
  // Liefert eine Wegliste [[x,y],...] (hier der naechste Wegpunkt, bei freier Sicht das Ziel selbst) oder null
- function weg(m,x,y){m.z=H3.hz(m);const w=H3.way(m,x,y);return w?[[w[0],w[1]]]:null}
+ function weg(m,x,y){m.z=H3.hz(m);const e=typeof SRVK!=='undefined'&&SRVK.ecke(m);if(e)return[e];   // haengt an einer Ecke: erst zurueck in die Zellenmitte (KARTE GROSS, karten_survival.js)
+  const w=H3.way(m,x,y);return w?[[w[0],w[1]]]:null}
  const frei=(x,y,z)=>!H3.bl(x,y,1e9)&&!H3.objAt(x,y)&&(z==null||K3D.hAt(x,y)<=z+6);   // mit z: Stufe hoechstens 6 hoeher (wie H3.walk)
  // Ein Schritt Richtung (x,y) ueber die Wegfindung, Tempo sp (Standard m.sp). Neu geplant alle paar Schritte
  function lauf(m,x,y,sp){if(!m.weg||--m.wf<=0||Math.hypot(m.weg[0][0]-m.x,m.weg[0][1]-m.y)<7){m.weg=weg(m,x,y)||[[x,y]];m.wf=8+(m.id%6)}
   const[gx,gy]=m.weg[0],dx=gx-m.x,dy=(gy-m.y)*YS,L=Math.hypot(dx,dy);if(L<1.5)return false;const s=(sp??m.sp)*(m.slow>0?.55:1);m.x+=dx/L*s;m.y+=dy/L*s/YS;if(Math.abs(dx)>1)m.f=dx>0?1:-1;m.act='walk';return true}
  // ---------------------------------------------------------- GELD UND EREIGNISSE
- function geld(s,n){const S=Wv.srv;if(!S||!(n>0)||!Wv.P[s])return;S.geld[s]=(S.geld[s]||0)+n;const p=Wv.P[s];ev({k:'num',x:r1(p.x),y:r1(p.y-70),v:'+'+n,c:'#ffd040'})}
+ function geld(s,n){const S=Wv.srv;if(!S||!(n>0)||!Wv.P[s])return;if(typeof SBOT!=='undefined'&&SBOT.geld(s,n))return;S.geld[s]=(S.geld[s]||0)+n;const p=Wv.P[s];ev({k:'num',x:r1(p.x),y:r1(p.y-70),v:'+'+n,c:'#ffd040'})}
  // Ereignis fuer Bild und Ton, auch beim Gast: {a:'tor',i} {a:'welle',n} {a:'boss',n} {a:'pause',n} {a:'kill',x,y,el} {a:'geld'} ...; e.k wird 'srv'.
  // Ein Ereignis mit eigenem k (z. B. {k:'tor',...} von TORE, EREIGNIS.tor) geht unveraendert ueber ev()
  const HOER=[];
@@ -88,8 +89,15 @@ const SURV=(()=>{
   if(m.act==='light'){if(m.at===(m.boss?20:14)){if(d<R+10&&Math.abs(H3.hz(z)-H3.hz(m))<=18)treffer(m,z,m.dm,{push:m.boss?6:m.t==='mons'?3.5:1.5,stun:m.boss?14:0});if(m.boss)ev({k:'ring',x:r1(m.x),y:r1(m.y),r:R+10,c:'#ff6040'})}if(m.at>=(m.boss?40:30)){m.act='walk';m.at=0}return}
   if(d<=R&&Math.abs(H3.hz(z)-H3.hz(m))<=18){m.f=z.x>m.x?1:-1;if(m.cd<=0){m.act='light';m.at=0;m.cd=m.boss?70:m.t==='mons'?60:48}else if(m.act!=='idle'){m.act='idle';m.at=0}return}
   lauf(m,z.x,z.y)}
- // Abstand zueinander, damit die Gruppe nicht zu einem Haufen wird
- function abstand(m){for(const a of Wv.al){if(a===m||!a.mon||a.act==='die')continue;const dx=m.x-a.x,dy=(m.y-a.y)*YS,d=Math.hypot(dx,dy),R=m.r+a.r;if(d<R&&d>.01){const k=(R-d)/R*.6;m.x+=dx/d*k;m.y+=dy/d*k/YS}}}
+ // Abstand zueinander, damit die Gruppe nicht zu einem Haufen wird. H3.world stellt waehrend updAllies nur den einen Eintrag in Wv.al, darum merkt sich FELD die Liste vor dem Weltschritt
+ // Jeder weicht nur selbst aus, der Schwerere weniger; der Boss und wer gerade anstuermt weichen nie. Waende und Kanten prueft danach slide() in arena_hoehen.js
+ let FELD=[];
+ {const w0=H3.world;H3.world=function(){FELD=an()?Wv.al.filter(lebt):[];try{return w0.apply(this,arguments)}finally{FELD=[]}}}
+ function abstand(m){if(m.boss||m.ma==='sturm')return;let sx=0,sy=0;
+  for(const a of FELD){if(a===m||!lebt(a)||Math.abs((a.z||0)-(m.z||0))>16)continue;let dx=m.x-a.x,dy=(m.y-a.y)*YS,d=Math.hypot(dx,dy);const R=(m.r+a.r)*.95;if(d>=R)continue;
+   if(d<.5){const w=m.id*2.4;dx=Math.cos(w);dy=Math.sin(w);d=1}   // genau aufeinander: jeder in seine eigene Richtung
+   const k=(R-d)/R*2.2*a.r/(m.r+a.r);sx+=dx/d*k;sy+=dy/d*k}
+  const L=Math.hypot(sx,sy);if(L<.06)return;const f=Math.min(1,1.1/L);m.x+=sx*f;m.y+=sy*f/YS}
  // Ein Schritt eines Monsters. Laeuft in H3.world (updAllies je Eintrag), danach schiebt slide() es an Waenden entlang
  function schritt(m){const V=Wv;m.at++;if(m.act==='die')return;if(!(m.hp>0)){m.act='die';m.at=0;return}
   if(m.act==='rise'){if(m.at>(m.boss&&typeof BOSSE!=='undefined'&&BOSSE.AUF||30)){m.act='walk';m.at=0}return}   // Boss: Auftritt so lang wie BOSSE.AUF
@@ -119,7 +127,7 @@ const SURV=(()=>{
  {const s0=startArena;startArena=function(cfg){if(!cfg||!cfg.srv)return s0(cfg);const w=clamp(cfg.srv.w|0,0,3),df=clamp(cfg.srv.df|0,0,2),K0=K3D.karte,mp=karte(w);
    kommt=cfg.srv;K3D.karte=(a,g)=>g?K0(a,g):mp;let r;
    try{r=s0(Object.assign({},cfg,{am:0,v3:true,wd:w,tm:cfg.tm.map(()=>0)}))}finally{K3D.karte=K0;kommt=null}
-   const V=Wv;V.P.forEach((p,s)=>{if(p&&!cfg.hum[s])V.P[s]=null});TC=null;nid=0;
+   const V=Wv;V.P.forEach((p,s)=>{if(p&&!cfg.hum[s]&&!(cfg.srv.bt&&cfg.srv.bt[s]))V.P[s]=null});TC=null;nid=0;
    V.srv={welle:0,phase:'pause',pt:SWEL.ERST,geld:V.P.map(()=>0),uebrig:0,rekord:SREK.wert(w,df),warte:[],kills:0,n:0,df,w,boss:null,rd:[]};
    V.timer=9e8;V.banner='SURVIVAL';V.bsub='HALTE SO VIELE WELLEN WIE MOEGLICH';V.score=[0,0];
    if(typeof SHUD!=='undefined')SHUD.haken();return r}}

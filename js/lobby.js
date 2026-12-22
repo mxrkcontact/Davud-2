@@ -32,7 +32,7 @@ function canStart(){const pr=PLAETZE.filter(s=>sel.present[s]);if(sel.gm==='duel
 // Entwicklung je Platz: Menschen waehlen, Bots wuerfeln. SHOWDOWN: gleiche Helden sehen gleich aus, sonst baut das Ladebild bis zu 20 statt 12 Figuren
 function arEvo(c,hum){const M={},w=()=>Math.random()*2|0,ev=c.map((ci,s)=>hum[s]?AEVO.wahl(s):null);if(AMODES[sel.am].k!=='ffa')return ev.map(e=>e===null?w():e);
  ev.forEach((e,s)=>{if(e===0||e===1)M[c[s]]??=e});return ev.map((e,s)=>e===null?M[c[s]]??=w():e)}
-function arCfg(){const{c,tm,hum}=WARTE.besetzung();if(sel.srv)return{am:0,v3:true,mp:sel.world,wd:sel.world,df:sel.diff,c,tm,hum,ev:arEvo(c,hum),srv:{w:clamp(sel.world|0,0,3),df:sel.diff}};   // SURVIVAL (survival.js)
+function arCfg(){const{c,tm,hum,bt}=WARTE.besetzung();if(sel.srv)return{am:0,v3:true,mp:sel.world,wd:sel.world,df:sel.diff,c,tm,hum,ev:arEvo(c,hum),srv:{w:clamp(sel.world|0,0,3),df:sel.diff,bt}};   // SURVIVAL (survival.js)
  return{am:sel.am,...(duoAn()?{duo:1}:null),...(sel.v3?{v3:true,mp:sel.world}:null),wd:sel.world,df:sel.diff,c,tm,hum,ev:arEvo(c,hum)}}
 function doStart(){if(sel.rnd)sel.world=Math.random()*4|0;   // ZUFALL: nur wer startet wuerfelt, alle bekommen dieselbe Karte
  if(sel.gm==='arena'){sel.wsel=false;const cfg=arCfg();if(NET.role==='host')sendAll({t:'start',gm:'arena',cfg});startArena(cfg);return}
@@ -307,7 +307,7 @@ function stepSelect(){
 // Online schaltet der Host zwischen den drei Spielen um, erst nach seiner Heldenwahl
 // Online wechselt der Host reihum: 3 GEGEN 3, SURVIVAL (bis 4 Spieler, nur 3D), WELLEN, DUELL. Mit 4 Spielern geht es vom Survival zurueck zum 3 gegen 3
 function spielWeiter(){const n=Object.keys(NET.conns).length+1;
- if(sel.gm==='arena'&&!sel.srv&&n<=4&&K3D.webgl()){sel.srv=true;sel.v3=true;sel.world=0}else if(sel.srv&&n>3)sel.srv=false;else{sel.srv=false;sel.gm={waves:'duel',duel:'arena',arena:'waves'}[sel.gm];rueckeAuf()}
+ if(sel.gm==='arena'&&!sel.srv&&n<=4&&K3D.webgl()){sel.srv=true;sel.v3=true;sel.rnd=false;sel.world=0}else if(sel.srv&&n>3)sel.srv=false;else{sel.srv=false;sel.gm={waves:'duel',duel:'arena',arena:'waves'}[sel.gm];rueckeAuf()}
  sfx('tick');broadcastLobby()}
 const evoArr=side=>[0,1,2,3].map(t=>t<sel.es[side]?sel.eb[side][t]:-1);
 const EVB={x:RX,sy:191,lab:['BASIS','LV5','LV10','LV17','LV23'],
@@ -385,7 +385,7 @@ const KOEPFE=(()=>{let b=null,k='',da={};const R=(x,y)=>{const s=cv.width/CW;ret
 function drawSelect(){   // im 3 gegen 3 und Showdown gehoert der Bildschirm nach BEREIT der Wartelobby (wartelobby.js)
  if(sel.wsel){drawWorlds();meldung(150);return}
  const online=sel.ctrl==='online',me=mySlot(),ps=pickerSide();SEL3.mal(ps);
- const title={bots:sel.srv?'SURVIVAL - WAEHLE DEINEN HELDEN':'3 GEGEN 3 - WAEHLE DEINEN HELDEN',solo:'WELLEN - WAEHLE DEINEN HELDEN',cpu:'DUELL - WAEHLE DEINEN HELDEN',local:sel.lock[0]?'DUELL - SPIELER 2 WAEHLT':'DUELL - SPIELER 1 WAEHLT',online:'ONLINE-LOBBY'}[sel.ctrl];
+ const title={bots:sel.srv?SBOT.titel():'3 GEGEN 3 - WAEHLE DEINEN HELDEN',solo:'WELLEN - WAEHLE DEINEN HELDEN',cpu:'DUELL - WAEHLE DEINEN HELDEN',local:sel.lock[0]?'DUELL - SPIELER 2 WAEHLT':'DUELL - SPIELER 1 WAEHLT',online:'ONLINE-LOBBY'}[sel.ctrl];
  txt(title,6,3,8,'#f0d080');
  if(online){txt('CODE: '+NET.code,300,3,8,'#fff2c0','right');btn(306,0,66,15,'TEILEN',false);txt({waves:'WELLEN',duel:'DUELL',arena:'3 GEGEN 3'}[sel.gm],112,3,8,'#9fe8ff')}
  if(sel.gm==='waves'&&!online){const r=REC[sel.diff];txt('REKORD '+DIFF[sel.diff].n+': '+recTxt(r),474,3,8,'#ffd040','right')}
@@ -404,6 +404,7 @@ function drawSelect(){   // im 3 gegen 3 und Showdown gehoert der Bildschirm nac
  if(online&&host&&stageMode())btn(92,250,110,18,'SPIEL: '+{waves:'WELLEN',duel:'DUELL'}[sel.gm],false);
  if(diffBtn){const bx=online?208:150;btn(bx,250,180,18,'',false);txt('STUFE: '+DIFF[sel.diff].n,bx+90,255,8,DIFF[sel.diff].c,'center')}
  else if(online&&sel.gm==='waves')txt('STUFE: '+DIFF[sel.diff].n,W/2,255,8,DIFF[sel.diff].c,'center');
+ else if(sel.srv&&SBOT.leiste()){}   // dort stehen DU und die zwei Mitstreiter (survival_bots.js)
  else if(sel.zum&&sel.gm==='arena')txt('Nochmal tippen = nehmen',W/2,255,8,'#7a9aaa','center');
  else if(sel.gm==='arena')txt(sel.srv?'Danach: Welle um Welle':'Danach: Modus und Karte',W/2,255,8,'#9fe8ff','center');
  else if(sel.gm==='duel'&&(!online||host)){const bx=online?208:150;btn(bx,250,180,18,'',false);txt('ENTWICKLUNGEN: '+(sel.evoOn?'AN':'AUS'),bx+90,255,8,sel.evoOn?'#c080ff':'#7a9aaa','center')}

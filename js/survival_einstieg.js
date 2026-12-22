@@ -1,0 +1,144 @@
+// Fallen Thrones - SURVIVAL: FILM ZUM REINSPRINGEN (420). Ein Tipp ins Startbild macht aus der Szene, die gerade laeuft, eine echte Runde: gleicher Held, dieselben zwei Mitspieler, Monster und Bauten etwa da, wo der Film sie zeigt.
+// Vier Einstiege (Wunsch des Nutzers, SZ): LAUF = Welle 1 von vorn, KAMPF = mitten in Welle 3, TUERME = mitten in Welle 4 mit drei Bauten, BOSS = Welle 5 gegen den angeschlagenen Kraken. Muenzen und Ausbau stehen so, als haette man die Wellen davor gespielt.
+// Dazu der allererste Start ohne Namensfrage: nur der Bossfilm, zwei Pfeile fuer den Helden, ein Tipp startet. Der Name kommt nach der ersten Runde oder bei MENUE.
+// =====================================================================================
+// Ablauf: takt() baut hinter dem Film die Karte in kleinen Stuecken (A3D.vorbau). tipp() merkt den Wunsch, ein zu frueher Bossfilm springt zum Bruellen vor. Direkt nach einem Filmbild holt nimm() Standbild, Plaetze und Kamera ab, der naechste Schritt startet die Runde (los).
+// cfg.srv.sz = Szene, V.srv.ein = Wellen davor (zaehlen nicht fuer Rekord und Pokale). richte() stellt den Stand her. NOCHMAL spielt denselben Einstieg.
+// Alle Plaetze kommen aus der geladenen Karte (plaetze): keine festen Zahlen, eine groessere Karte passt von selbst.
+// Uebergang: J1a WEICH (Standbild blendet aus, die Kamera gleitet aus dem Film in die Kampfkamera, dann kommen die Knoepfe) oder J1b SCHLAG (Blitz, Kraken bruellt, Kamera reisst zurueck). ?j1=a|b
+const EIN=(()=>{
+ const YS=1.25;
+ // Startwerte, kein Balance-Test. leben Anteil am Leben des Kraken, hieb sein Schaden mal, inv Bilder ohne Schaden, ult Ladung der Ultimate
+ const W0={leben:.6,hieb:.75,inv:80,ult:60},GEDULD=900;
+ // vor geschaffte Wellen davor, kauf [Art, Welle des Kaufs, nach vorn, nach rechts (vom Helden aus), Ausbau], mon Monster ohne Film [Art, nach rechts, nach vorn]
+ const SZ={lauf:{vor:0,kauf:[],mon:[]},kampf:{vor:2,kauf:[['arrow',1,-70,60]],mon:[['fisch',64,44],['krabbe',-74,50],['fisch',-20,-76],['aal',88,-44]]},
+  tuerme:{vor:3,kauf:[['arrow',1,60,-70],['mortar',2,0,80],['spawn',3,-20,-90]],mon:[['fisch',-10,120],['fisch',14,170],['krabbe',-20,215],['fisch',10,250]]},
+  boss:{vor:4,kauf:[['arrow',1,-10,90,'schnell'],['mortar',3,-50,-70]],mon:[]}};
+ let va='a';try{const u=new URLSearchParams(location.search).get('j1');if(u==='a'||u==='b')va=u}catch(e){}
+ const klemm=(v,a,b)=>v<a?a:v>b?b:v,sanft=u=>{u=klemm(u,0,1);return u*u*(3-2*u)};
+ const filmDa=()=>scene==='menu'&&NET.role==='none'&&menuModus()==='srv'&&ZULETZT.da().sw===0&&srv3()&&typeof MENUE_SRV!=='undefined'&&!MENUE_SRV.tot&&B3D.an&&!!MENUE_SRV.info().fertig;
+
+ // ---------------------------------------------------------- KARTE IM VORAUS: ein Kampfstand nur zum Bauen. startArena laeuft einmal im Stillen, danach ist alles wieder wie vorher
+ let pre=null,vz=0,aus=0,ruht=0;
+ const cfgVon=(c,df,erst,sz='boss')=>({am:0,df,wd:0,mp:0,v3:true,c:[...c,...SBOT.helden(c[0]).filter(x=>!c.includes(x)),4,5,6].slice(0,6),tm:[0,0,0,0,0,0],hum:[1,0,0,0,0,0],ev:[0,0,0,0,0,0],srv:{w:0,df,bt:[0,1,1,0,0,0],sz,...(erst?{erst:1}:{})}});
+ function still(fn){const e0=ev,o=outEv.slice(),l=[parts,texts,fxs].map(a=>a.slice());ev=()=>{};try{return fn()}finally{ev=e0;outEv=o;[parts,texts,fxs]=l}}
+ function probe(){const h=[scene,Wv,CAM.x,CAM.y,arEvoKey,BM.open,ARENA.x0,ARENA.x1,ARENA.y0,ARENA.y1];nurBau=true;try{still(()=>startArena(cfgVon(team(),1)));return Wv}finally{nurBau=false;[scene,Wv,CAM.x,CAM.y,arEvoKey,BM.open,ARENA.x0,ARENA.x1,ARENA.y0,ARENA.y1]=h}}
+ let nurBau=false;const team=()=>{const c=ZULETZT.da().h;return[c,...SBOT.helden(c).slice(0,2)]};
+ // Je Filmbild ein Stueck (menue_srv.js). Wer schon getippt hat, bekommt das volle Zeitfenster
+ function takt(){if(!filmDa()||tick<ruht||aus>2)return;const t=MENUE_SRV.info().t;if(!wunsch&&!pre&&t<30)return;
+  try{if(!pre)pre=probe();vz=A3D.vorbau(pre,B3D.hinten(),wunsch?16:4)}catch(e){console.warn('Einstieg: Vorbau',e);vz=-1}
+  if(vz<0){pre=null;aus++;ruht=tick+90}}
+ const fertig=()=>vz>=1;
+
+ // ---------------------------------------------------------- WUNSCH: getippt, wartet auf den Bossfilm und die Karte
+ let wunsch=null,gabe=null;
+ function tipp(){if(wunsch)return true;if(!filmDa())return false;sfx('select');const I=MENUE_SRV.info(),da=I.film!=='boss'||I.t>=225;if(!da)MENUE_SRV.boss(250);wunsch={t:tick,ab:tick+(da?0:32)};gabe=null;return true}
+ const ab=()=>{wunsch=gabe=null};
+ // Nach einem Filmbild: ist alles bereit, Standbild und Lage abholen
+ const will=()=>!!wunsch&&!gabe&&tick>=wunsch.ab&&(fertig()||aus>2||tick-wunsch.t>GEDULD);
+ const nimm=g=>{gabe=g};
+ // Aus dem Schritt des Menues. true = die Runde laeuft
+ function schritt(){if(!wunsch)return false;if(!filmDa()&&!gabe){if(tick-wunsch.t>30&&!B3D.an)ab();return false}if(!gabe)return false;const g=gabe;ab();los(g);return true}
+ function los(g){const df=erst?0:ZULETZT.da().df,l=A3D.leihe(true),cam=l&&l.cam,cfg=cfgVon(g.c,df,erst,g.film);film=g;startArena(cfg);film=null;
+  if(pre&&pre.tz!==undefined)Wv.tz=pre.tz;   // die Tageszeit steckt schon in der gebauten Karte
+  B3D.uebergabe();const ok=A3D.uebernehmen(Wv);pre=null;vz=0;if(!ok)Wv.phase='intro';   // Karte noch nicht fertig: gewohntes Ladebild, der Kampf beginnt danach
+  if(typeof WECHSEL!=='undefined')WECHSEL.ohne();G={V:Wv,cam,g,t0:0,art:va,ok};erst&&(erst=2)}
+
+ // ---------------------------------------------------------- PLAETZE auf der geladenen Karte. r nach rechts, v nach vorn in Bildrichtung (wie im Film), alle Zahlen ab dem Helden
+ const NORM=[[0,0],[-56,6],[56,2]];   // ohne Film: die drei Helden, der Boss steht 128 vor dem ersten
+ function karte(){const M=K3D.M,v=K3D.view(Wv,mySlot()),R=K3D.toWorld(v,1,0),F=K3D.toWorld(v,0,-1),N=H3.nav();
+  const gut=(x,y,h)=>x>20&&y>20&&x<M.w-20&&y<M.h-20&&(h==null||K3D.hAt(x,y)===h)&&M.rp[K3D.idx(x,y)]<0&&!!N.reach[K3D.idx(x,y)]&&SURV.frei(x,y);
+  const rund=(x,y,h,r)=>{for(let i=0;i<8;i++){const a=i*Math.PI/4;if(!gut(x+Math.cos(a)*r,y+Math.sin(a)*r/YS,h))return false}return true};
+  // Naechste freie Stelle bei (x,y), nicht auf einem schon vergebenen Platz (weg: [x,y,Abstand]). ok prueft zusaetzlich
+  const nah=(x,y,h,R0,weg=[],ok=null)=>{for(let r=0;r<=R0;r+=10)for(let i=0,n=r?8+(r/20|0)*4:1;i<n;i++){const a=i/n*Math.PI*2,u=x+Math.cos(a)*r,o=y+Math.sin(a)*r/YS;if(gut(u,o,h)&&!weg.some(k=>Math.hypot(k[0]-u,(k[1]-o)*YS)<k[2])&&(!ok||ok(u,o)))return[u,o,r]}return null};
+  return{M,gut,rund,nah,ort:(b,r,v)=>[b[0]+R[0]*r+F[0]*v,b[1]+(R[1]*r+F[1]*v)/YS]}}
+ // Der Fleck, der dem Startplatz am naechsten liegt. boss = [r,v] des Kraken: rund um ihn eben und frei, alle Helden auf derselben Hoehe mit freiem Weg zu ihm. Nicht direkt vor einem Tor
+ function plaetze(L,boss){const{M,gut,rund,nah,ort}=karte(),s=SURV.start()[0],T=[];for(let i=0;i<SURV.torZahl();i++)T.push(SURV.tor(i));let b=null,bw=1e9;
+  for(let y=30;y<M.h-20;y+=14)for(let x=30;x<M.w-20;x+=14){let w=Math.hypot(x-s[0],(y-s[1])*YS);if(w>=bw)continue;const h=K3D.hAt(x,y);if(!gut(x,y,h)||!rund(x,y,h,22))continue;const B=boss&&ort([x,y],boss[0],boss[1]);if(B&&(!gut(B[0],B[1],h)||!rund(B[0],B[1],h,34)))continue;const H=[];
+   for(const[i,q]of L.entries()){const[hx,hy]=ort([x,y],q[0],q[1]),p=nah(hx,hy,h,i?40:0,H.map(k=>[...k,22]),B&&((u,o)=>{const e=Math.hypot(B[0]-u,(B[1]-o)*YS)||1,c=Math.max(0,1-38/e);return H3.walk(u,o,h,u+(B[0]-u)*c,o+(B[1]-o)*c,10)}));if(!p){w=1e9;break}H.push([p[0],p[1]]);w+=p[2]*2}
+   if(w>=bw)continue;for(const t of T)if(Math.hypot(t.x-(B||[x])[0],(t.y-(B||[x,y])[1])*YS)<90)w+=120;if(w<bw){bw=w;b={boss:B,helden:H}}}
+  return b}
+ // Lage aus dem Film, begrenzt: niemand steht im Kraken, niemand weit draussen
+ const LG=g=>{if(!g)return null;const h=g.helden[0],q=o=>[klemm(o.x-h.x,-125,125),h.z-o.z];return{h:g.helden.length>1?g.helden.map(q).map(([r,v])=>[r,klemm(v,-70,70)]):NORM,boss:g.boss&&[klemm(g.boss.x-h.x,-70,70),klemm(h.z-g.boss.z,86,190)],mon:g.mon.map(m=>[m.art,...q(m)]),bau:g.bau.map(b=>[b.ty,...q(b)])}};
+
+ // ---------------------------------------------------------- STAND WIE NACH VIER WELLEN: Lohn je Welle und Geld je Monster aus denselben Tabellen wie im Spiel, davon stehen schon Bauten
+ function verdient(n,df){const V=Wv,S=V.srv,w1=S.welle,D=DIFF[df],n1=V.P.filter(Boolean).length;   // auch der Lohn der Mitspieler geht an den Menschen (SBOT.geld)
+  // Geld je Monster wie in SURV.tot (Elite und Mini-Boss dreifach), gemittelt ueber 12 echte Aufstellungen je Welle: so zaehlen auch Schwarm und Mini-Boss richtig
+  let g=0;for(let w=1;w<=n;w++){S.welle=w;let m=0;for(let k=0;k<12;k++)for(const[art,,el]of SWEL.plan(w)){const K=SURV.W(art);m+=Math.max(1,Math.round((K.geld||(K.boss?120:K.schwer?15:6))*(1+w*.04)*D.coin*(el?3:1)))}
+   g+=m/12+Math.round((10+w*4)*D.coin)*n1}
+  S.welle=w1;return Math.round(g)}
+ // Einkauf wie in den Pausen, mit den Preisen von damals und ueber den echten Weg (BAU.bauen, BAU.ausbau): es wird nichts geschenkt. Bauten aus dem Film stehen etwa an ihrem Platz
+ function einkauf(s,Z,F){const V=Wv,S=V.srv;if(typeof BAU==='undefined')return;const p=V.P[s],{ort}=karte();S.phase='pause';
+  for(const[ty,w,v,r,weg]of Z.kauf)try{S.welle=w;const f=F&&F.bau.find(b=>b[0]===ty),[x,y]=ort([p.x,p.y],f?f[1]:r,f?f[2]:v),a=BAU.sucheFrei(Math.round(x),Math.round(y),240);if(!a||!BAU.bauen(s,a[0],a[1],ty))continue;if(weg){S.welle=w+1;BAU.ausbau(s,V.bau[V.bau.length-1].id,weg)}}catch(e){console.error('Einstieg: Bauten',e)}
+  for(const q of V.bau||[])q.bl=0}
+ let film=null;
+ function richte(cfg){const V=Wv,S=V.srv,Z=SZ[cfg.srv.sz]||SZ.boss,bo=Z===SZ.boss,F=LG(film),nb=bo?[0,128]:null;let P=plaetze(F?F.h:NORM,bo?F&&F.boss||nb:null)||plaetze(NORM,nb);
+  if(!P){const s=SURV.start(),{ort}=karte();P={boss:bo?ort(s[0],0,130):null,helden:[0,1,2].map(i=>s[i%s.length])}}
+  const tore=new Set();
+  still(()=>{const b=P.boss||ortVor(P.helden[0]);V.P.forEach((p,i)=>{if(!p)return;const q=P.helden[i];if(q){p.x=q[0];p.y=q[1];p.f=b[0]>=p.x?1:-1;H3.place(p);p.aim=p.la=Math.atan2((b[1]-p.y)*YS,b[0]-p.x)}p.inv=W0.inv;p.uc=Z.vor?W0.ult:0;p.act='idle';p.at=0});
+   S.ein=Z.vor;S.geld[0]=S.verdient=verdient(S.ein,S.df);V.phase='fight';V.pt=0;V.banner=V.bsub='';einkauf(0,Z,F);S.rd=[];S.warte=[];S.n=0;S.pt=0;
+   if(!Z.vor){S.welle=0;S.phase='pause';S.pt=70;return}   // LAUF: gleich geht das Tor zu Welle 1 auf
+   S.welle=S.ein+1;S.phase=bo?'boss':'kampf';const stell=(art,x,y)=>{const m=SURV.spawn(art,0,0);if(!m)return null;m.x=x;m.y=y;m.z=K3D.hAt(x,y);m.act='walk';m.at=0;m.cd=W0.inv+10+(Math.random()*40|0);m.f=V.P[0].x>=x?1:-1;return m};
+   if(bo){let a='kraken';try{a=MON.boss(S.w)||a}catch(e){}const m=stell(a,P.boss[0],P.boss[1]);if(m){m.hp=Math.round(m.maxhp*W0.leben);m.dm*=W0.hieb}}
+   else{const{ort,nah}=karte(),K=P.helden.map(q=>[q[0],q[1],34]);let L=F&&F.mon.length?F.mon:Z.mon;for(const[art,r,v]of L){const[x,y]=ort(P.helden[0],r,v),q=nah(x,y,null,90,K);if(!q)continue;if(stell(art,q[0],q[1]))K.push([q[0],q[1],20])}
+    S.warte=SWEL.plan(S.welle).slice(S.n);for(const e of S.warte)tore.add(e[1])}   // der Rest der Welle kommt wie immer aus den Toren
+   S.tot=S.n+S.warte.length;S.uebrig=S.tot});
+  for(const i of tore)try{if(typeof TORE!=='undefined'&&TORE.auf)TORE.auf(i)}catch(e){}
+  if(cfg.srv.erst)LE={V,n:0,t:0,z:0};   // die Knoepfe leuchten nacheinander auf
+  const me=V.P[mySlot()];CAM.x=me.x;CAM.y=me.y}
+ const ortVor=q=>karte().ort(q,0,60);
+ {const s0=startArena;startArena=function(cfg){G=null;LE=null;const r=s0(cfg);if(!nurBau&&cfg&&cfg.srv&&cfg.srv.sz&&Wv&&Wv.srv&&Wv.P[0])try{richte(cfg)}catch(e){console.error('Einstieg',e)}return r}}
+ // Ohne fertige Karte: erst wenn das 3D-Bild steht, geht der Kampf los
+ {const s0=stepArena;stepArena=function(){const V=Wv;if(G&&G.V===V&&!G.ok&&V.phase==='intro'&&A3D.on){V.phase='fight';V.pt=0;V.banner='';G.ok=true}s0();if(LE)lehrSchritt()}}
+
+ // ---------------------------------------------------------- KAMERA: aus der Lage des Films in die des Kampfs. Laeuft nach der Kampfkamera und vor den Bildtafeln (GLZ.hooks), darum stimmen alle Anzeigen
+ let G=null,A1=null;const D1={a:62,b:40},bildT=()=>G?tick-G.t0:99;
+ function gleit(V,q,me){if(!G||G.V!==V||!me||!G.cam)return;if(!G.t0){G.t0=tick;if(G.art==='b'){const m=V.srv.boss;ev({k:'shake',v:9});ev({k:'sfx',s:m?'roar':'heavy'});if(m){m.ma='wut';m.act='attack';m.at=0;for(const r of[40,70,110])ev({k:'ring',x:m.x,y:m.y,r,c:'#5fe8ff'})}}}
+  const t=bildT(),D=D1[G.art];if(t>=D)return;const c=G.cam,T=c.position.constructor,A=A1||(A1={r:new T(),z:new T(),o:new T()}),v=K3D.view(V,mySlot()),R=K3D.toWorld(v,1,0),F=K3D.toWorld(v,0,-1),hx=me.x,hz=me.y*YS,hy=me.z||0;
+  // Kampf: Blickpunkt auf der Sehlinie, so weit wie der Held
+  c.getWorldDirection(A.r);const dk=A.o.set(hx,hy,hz).sub(c.position).length();A.z.copy(c.position).addScaledVector(A.r,dk);const N={x:A.z.x,y:A.z.y,z:A.z.z,g:Math.atan2(c.position.x-A.z.x,c.position.z-A.z.z),n:Math.asin(klemm(-A.r.y,-1,1)),d:dk,r:0};
+  let S;const g=G.g,wd=(r,f)=>[R[0]*r+F[0]*f,R[1]*r+F[1]*f];
+  if(G.art==='b'||!g||!g.kam){const m=V.srv.boss,[a,b]=wd(-.35,-1);S={x:m?(hx+m.x)/2:hx,y:hy+34,z:m?(hz+m.y*YS)/2:hz,g:Math.atan2(a,b),n:.22,d:200,r:.05}}
+  else{const k=g.kam,h=g.helden[0],[tx,tz]=wd(k[3]-h.x,h.z-k[5]),[ox,oz]=wd(k[0]-k[3],k[5]-k[2]),w=Math.hypot(ox,oz),f=Math.tan(k[6]*Math.PI/360)/Math.tan(c.fov*Math.PI/360);S={x:hx+tx,y:hy+k[4],z:hz+tz,g:Math.atan2(ox,oz),n:Math.max(.2,Math.atan2(k[1]-k[4],w)),d:klemm(Math.hypot(w,k[1]-k[4])*f,180,420),r:k[7]||0}}
+  const u=G.art==='b'?1-Math.pow(1-t/D,3):sanft(t/D),m=(a,b)=>a+(b-a)*u,dg=Math.atan2(Math.sin(N.g-S.g),Math.cos(N.g-S.g)),w=S.g+dg*u,n=m(S.n,N.n),d=m(S.d,N.d),x=m(S.x,N.x),y=m(S.y,N.y),z=m(S.z,N.z);
+  c.position.set(x+Math.sin(w)*Math.cos(n)*d,y+Math.sin(n)*d,z+Math.cos(w)*Math.cos(n)*d);c.lookAt(x,y,z);if(S.r)c.rotateZ(S.r*(1-u));c.updateMatrixWorld(true)}
+ if(typeof GLZ!=='undefined'&&GLZ.hooks)GLZ.hooks.push(gleit);
+ // Anzeige und Knoepfe kommen erst, wenn die Kamera fast steht. Das Standbild des Films liegt oben und blendet weg
+ const frisch=()=>!!G&&G.V===Wv&&scene==='arena'&&bildT()<D1[G.art]+24,hell=()=>frisch()?klemm((bildT()-D1[G.art]+16)/26,0,1):1;
+ const gedimmt=fn=>{const a=hell();if(a<=0)return;if(a>=1)return fn();ctx.save();ctx.globalAlpha*=a;try{fn()}finally{ctx.restore()}};
+ {const h0=arenaHUD;arenaHUD=function(){gedimmt(h0)}}
+ {const t0=touchOverlay;touchOverlay=function(){gedimmt(t0);if(LE&&scene==='arena'&&Wv===LE.V)lehrBild();if(!G||G.V!==Wv||scene!=='arena')return;const t=bildT();
+   if(!G.t0){if(G.ok||!G.g||!G.g.bild)return}   // noch kein 3D-Bild
+   if(G.art==='a'&&G.g&&G.g.bild){const a=1-sanft(t/30);if(a>0){const z=1+t*.0022;ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.drawImage(G.g.bild,-CW/2,-H/2,CW,H);ctx.restore()}}
+   if(G.art==='b'){const a=Math.pow(klemm(1-t/16,0,1),1.5);if(a>0){ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#e6fbff';ctx.fillRect(-OX,0,CW,H);ctx.restore()}}
+   if(t>D1[G.art]+30)G=null}}
+
+ // ---------------------------------------------------------- ERSTE RUNDE: erst leuchtet nur ANGRIFF, dann kommen DASH, SPEZIAL und ULTIMATE dazu. Die Knoepfe gehen von Anfang an, sie sind nur noch blass
+ let LE=null;const FOLGE=['light','dash','special','ulti'],WORT={light:['TIPPE AUF ANGRIFF','ANGRIFF: F ODER MAUSKLICK'],dash:['DASH: SCHNELL AUSWEICHEN','LEERTASTE: AUSWEICHEN'],special:['SPEZIAL: DEINE STARKE ATTACKE','H: DEINE STARKE ATTACKE'],ulti:['ULTIMATE: WENN SIE VOLL IST','R: ULTIMATE, WENN SIE VOLL IST']};
+ function lehrSchritt(){const V=LE.V;if(V!==Wv||V.phase!=='fight'){if(V.phase==='over'||V!==Wv)LE=null;return}if(frisch())return;const p=V.P[mySlot()];if(!p)return;LE.t++;const k=FOLGE[LE.n],an=k==='light'?p.act==='light'&&LE.a!=='light':k==='dash'?p.act==='dash'&&LE.a!=='dash':k==='special'?p.cd>(LE.cd||0):(p.uc||0)<(LE.uc||0)-20;LE.a=p.act;LE.cd=p.cd;LE.uc=p.uc;
+  if(an)LE.z++;if(LE.z>=(k==='light'?3:1)&&LE.t>50||LE.t>(k==='ulti'?600:330)){LE.n++;LE.z=LE.t=0;if(LE.n<FOLGE.length)sfx('tick');else LE=null}}
+ function lehrBild(){if(frisch()||Wv.phase!=='fight'||overlayUp())return;const me=Wv.P[mySlot()];if(!me||me.down)return;const k=FOLGE[LE.n];if(!k)return;const b=TOUCH.on&&btnLayout().find(b=>b.id===k),q=(tick%50)/50;
+  if(b){ctx.save();ctx.globalAlpha=(1-q)*.9;ctx.strokeStyle='#ffe48a';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(b.x,b.y,b.r+3+q*12,0,7);ctx.stroke();ctx.restore()}
+  const s=WORT[k][TOUCH.on?0:1],w=s.length*6+18,a=klemm(LE.t/14,0,1);ctx.save();ctx.globalAlpha*=a;HUDK.platte(W/2-w/2,66,w,16,{f:'#3a2a08',r:7,rand:'#ffd040'});txt(s,W/2,71,6,'#fff2c0','center',null);ctx.restore()}
+ {const k0=ANZ.knopf;ANZ.knopf=function(b,q,g){if(!LE||scene!=='arena'||Wv!==LE.V)return k0(b,q,g);const i=FOLGE.indexOf(b.id);if(i<0||i<=LE.n||g)return k0(b,q,g);ctx.save();ctx.globalAlpha*=.3;circ(ctx,b.x,b.y,b.r,'rgba(8,24,36,.8)');ctx.strokeStyle='#a8c4d0';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(b.x,b.y,b.r-1,0,7);ctx.stroke();ctx.restore();return true}}
+
+ // ---------------------------------------------------------- ALLERERSTER START: kein Name. 1 = Startbild mit Film, 2 = erste Runde laeuft, 0 = gewohntes Menue. Ohne 3D fragt NAME wie bisher sofort
+ let erst=0;const raum=/[?&]raum=/.test(location.search);
+ function beginn(){if(NAME.mein()||NAME.offen())return;if(raum||!srv3()||typeof MENUE_SRV==='undefined'||A3D.state()===-1)return NAME.start(true);erst=1;ZULETZT.setz({m:'srv',sw:0})}
+ function erstEnde(){erst=0;ab();NAME.start(true)}
+ const PF=()=>[[W/2-86,206,36,36],[W/2+50,206,36,36]],MK=()=>[W+OX-70,6,62,20];
+ function wechsle(d){sfx('tick');ZULETZT.setz({h:(ZULETZT.da().h+d+CHARS.length)%CHARS.length});if(wunsch)ab()}
+ // true = das gewohnte Menue ruht
+ function stepErst(){if(!erst)return false;if(erst===2||NAME.mein()||A3D.state()===-1||MENUE_SRV.tot||menuModus()!=='srv'){erstEnde();return false}
+  if(clickR(...MK())){MDREH.tipp();sfx('select');erstEnde();return true}
+  for(const[i,r]of PF().entries())if(clickR(...r)){MDREH.tipp();wechsle(i?1:-1);return true}
+  if(anyP(['KeyA','ArrowLeft']))wechsle(-1);if(anyP(['KeyD','ArrowRight']))wechsle(1);
+  const t=MDREH.tipp();if(t||anyP(['Enter','Space','KeyF']))tipp();return true}
+ // Hinweis unter dem Film. y Mitte
+ function hinweis(y,g=6){if(!filmDa())return;if(wunsch){const s='GLEICH GEHT ES LOS';txt(s,W/2,y,g,'#ffe48a','center','#02101c');if(!fertig()){const w=90,u=klemm(vz,0,1);ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(W/2-w/2,y+g+3,w,3);ctx.fillStyle='#ffd040';ctx.fillRect(W/2-w/2,y+g+3,w*u,3)}return}
+  ctx.save();ctx.globalAlpha*=.62+.3*Math.sin(tick*.06);txt('TIPPE INS BILD UND SPIELE MIT',W/2,y,g,'#e8f8ff','center','#02101c');ctx.restore()}
+ function malErst(){if(!erst)return false;ST.schleier('u',92,.8);ST.schleier('o',40,.45);drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));const C=CHARS[ZULETZT.da().h];ST.gross(C.short,W/2,216,16,'#fff6d8');
+  PF().forEach(([x,y,w,h],i)=>{ST.knopf(x,y,w,h,'',{g:8});const m=x+w/2,n=y+h/2-1,d=i?1:-1;poly(ctx,[{x:m-d*5,y:n-8},{x:m+d*7,y:n},{x:m-d*5,y:n+8}],'#ffe48a')});
+  ST.knopf(...MK(),'MENUE',{g:7});if(filmDa())hinweis(250,8);else txt('LAEDT'+'.'.repeat((tick/20|0)%4),W/2-20,250,8,'#d8e8ee');return true}
+ return{takt,tipp,will,nimm,schritt,ab,hinweis,beginn,stepErst,malErst,plaetze,NORM,SZ,verdient,cfgVon,erst:()=>erst,wartet:()=>!!wunsch,frisch,bereit:fertig,W0,art:v=>{if(v==='a'||v==='b')va=v;return va},info:()=>({vz,aus,wunsch:!!wunsch,gabe:!!gabe,g:G&&{t:bildT(),art:G.art,ok:G.ok},le:LE&&LE.n,erst})}})();
+EIN.beginn();   // kein Name: Film statt Namensfrage

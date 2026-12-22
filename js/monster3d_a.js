@@ -199,7 +199,7 @@ const MON3=(()=>{
 
  // ============================================================ ANMELDEN: Figur im Baukasten, dazu was der Knechte-Weg in helden3d.js braucht (H3D.NEU[kind].kn)
  // k Groesse (wie ALLY[kind].k), C(a) Farben, key(a) Form-Schluessel, h(a,h) Haltung aus dem Monster-Objekt, al(a) Deckkraft beim Sterben, vor(V) Formen fuer das Ladebild
- const GR={fisch:.86,krabbe:.86,aal:1.05,ritter:1.02,kraken:1.9};
+ const GR={fisch:.86,krabbe:.86,aal:1.05,ritter:.78,kraken:1.9};if(typeof MHB!=='undefined')MHB.ritter=.76;   // Ritter am 22.12.2026 verkleinert (vorher 1.02), damit der Kampf uebersichtlich bleibt. MHB: Hoehe des Lebensbalkens (arena3d.js)
  const bruch=a=>a.boss&&typeof BOSSE!=='undefined'&&BOSSE.bruch?BOSSE.bruch(a):0;
  const KN=kd=>({k:GR[kd],C:a=>farben(kd,a.el,kd==='kraken'?bruch(a):0),key:a=>farben(kd,a.el,kd==='kraken'?bruch(a):0).key,
 

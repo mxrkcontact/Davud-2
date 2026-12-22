@@ -1,5 +1,5 @@
 // Fallen Thrones - SURVIVAL: Anzeige im Kampf (Chat GERUEST), im Stil von hud_kampf.js (HUDK-Platten, HUDA-Ansagen). Nur Bild, liest nur Wv.srv und Wv.al (beim Gast aus dem Schnappschuss).
-// Oben Welle, Gegner uebrig, Geld; in der Pause der Zaehler mit WEITER (und Platz fuer weitere Knoepfe aus SURV.pause.knoepfe); bei der Bosswelle ein Boss-Balken mit Namen.
+// Oben Welle, Gegner uebrig, Geld; in der Pause der Zaehler mit BEREIT (0/2) (und Platz fuer weitere Knoepfe aus SURV.pause.knoepfe); bei der Bosswelle ein Boss-Balken mit Namen.
 // Gewaehlt am 21.12.2026: S5b (Leiste links oben, Fortschrittsbalken der Welle) und Wellen-Ansage F3a (Pille plus Platte mit Monster-Zeichen). Schalter davud_survvar/davud_schliff entfernt.
 // =====================================================================================
 const SHUD=(()=>{
@@ -20,7 +20,8 @@ const SHUD=(()=>{
  if(typeof SURV!=='undefined'&&SURV.hoer)SURV.hoer(hoer);
  // Deckel fuer die Monsterzahl aus der Grafik-Automatik (arena3d.js A3D.deckel): MAX() in survival.js nimmt ihn, sobald der Chat BAUTEN die Zeile dort einbaut
  if(typeof SURV!=='undefined')SURV.deckel=()=>typeof A3D!=='undefined'&&A3D.deckel?A3D.deckel():99;
- function ansagen(){const s=S();if(aW!==Wv){aW=Wv;aK='';A=null;MZ=null}const k=s.welle+':'+s.phase;if(k===aK)return;const alt=aK;aK=k;if(!alt&&s.phase==='pause'){A={s:'SURVIVAL - '+DIFF[s.df].n,c:GOLD,t:tick,D:150};return}
+ function ansagen(){const s=S();if(aW!==Wv){aW=Wv;aK='';A=null;MZ=null}const k=s.welle+':'+s.phase;if(k===aK)return;const alt=aK;aK=k;if(!alt&&s.ein)return;   // mitten hinein aus dem Film (survival_einstieg.js): keine Ansage ueber dem Kampf
+  if(!alt&&s.phase==='pause'){A={s:'SURVIVAL - '+DIFF[s.df].n,c:GOLD,t:tick,D:150};return}
   if(s.phase==='kampf')A={s:'WELLE '+s.welle,c:'#9fe8ff',t:tick,D:130,w:s.welle};else if(s.phase==='boss')A={s:'WELLE '+s.welle,c:ROT,t:tick,D:170,w:s.welle,boss:1};else if(s.phase==='pause'&&s.welle>0)A={s:'WELLE '+s.welle+' GESCHAFFT - PAUSE',c:GR,t:tick,D:130}}
  const bossArt=()=>{const b=boss();if(b)return b.art;try{return SWEL&&typeof MON!=='undefined'&&MON.boss?MON.boss(Wv.srv.w):'boss'}catch(e){return'boss'}};
  // ---------------------------------------------------------- MONSTER-ZEICHEN: klein von Hand gemalt, s = Massstab (1 = rund 14 Punkte hoch), el = Goldrand
@@ -58,12 +59,12 @@ const SHUD=(()=>{
  function bossBalken(s){const b=boss();if(!b)return;const w=116,x=W/2-w/2,y=22,fr=clamp(b.hp/b.maxhp,0,1);
   HUDK.platte(x-4,y-1,w+8,20,{f:'#3a0c14',r:6,rand:'#ff6a5a'});txt(SURV.W(b.art).n,W/2,y+1,6,'#ffd0c8','center',HUDK.DUN);
   const by=y+9;ctx.fillStyle=HUDK.DUN;HUDK.pfad(x-1,by-1,w+2,10,4);ctx.fill();ctx.fillStyle='#2a0c10';HUDK.pfad(x,by,w,8,3);ctx.fill();ctx.fillStyle=fr<.5?'#ff3030':ROT;HUDK.pfad(x,by,Math.max(4,w*fr),8,3);ctx.fill();ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(x+2,by+1,Math.max(0,w*fr-4),1.5)}
- // ---------------------------------------------------------- PAUSE: WEITER und weitere Knoepfe (SURV.pause.knoepfe: {n, kann(), los(), c})
+ // ---------------------------------------------------------- PAUSE: BEREIT mit Zaehler (wie viele von allen, Mitspieler vom Computer zaehlen mit) und weitere Knoepfe (SURV.pause.knoepfe: {n, kann(), los(), c})
  const KW=()=>[W/2-50,21,100,20];   // oben in der Mitte (die Leiste steht links)
  // BAUEN, HAENDLER usw. stehen in einer Reihe direkt unter der Leiste links oben, so breit wie sie (links daneben liegt der Zoom-Knopf, rechts WEITER)
  const knoepfe=()=>{const L=SURV.pause.knoepfe.filter(k=>!k.da||k.da()),n=L.length,g=4,bw=(128-(n-1)*g)/Math.max(1,n),x=LX();return L.map((k,i)=>({k,r:[x+i*(bw+g),66,bw,18]}))};
  function pause(V,s){if(s.phase!=='pause'||V.phase!=='fight')return;const me=V.P[mySlot()];if(!me)return;const[x,y,w,h]=KW(),P=V.P.filter(p=>p&&!p.gone),n=P.filter(p=>p.rd).length;
-  ST.knopf(x,y,w,h,me.rd?(P.length>1?'BEREIT '+n+'/'+P.length:'BEREIT'):TOUCH.on?'WEITER':'WEITER [ENTER]',{art:me.rd?'aus':'gruen',g:7});
+  ST.knopf(x,y,w,h,'BEREIT ('+n+'/'+P.length+')',{art:me.rd?'aus':'gruen',g:7});
   for(const{k,r}of knoepfe())ST.knopf(...r,k.n,{art:k.kann&&!k.kann()?'aus':'norm',g:6})}
  function klick(){const V=Wv,s=S();if(!s||V.phase!=='fight'||s.phase!=='pause'||s.welle<0)return;const me=V.P[mySlot()];if(!me||me.gone)return;
   if(clickR(...ANZ.obR(...KW()))||anyP(['Enter'])){mouse.click=false;SWEL.weiter();return}for(const{k,r}of knoepfe())if(clickR(...ANZ.obR(...r))){mouse.click=false;if(!k.kann||k.kann())k.los()}}   // obR: die Knoepfe werden in ANZ.oben gemalt (kleiner, weiter oben), der Klick kommt in Bildmassen (Hauptchat 21.12.)

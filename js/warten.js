@@ -7,7 +7,7 @@ const TIPPS={wellen:['Kills geben Muenzen. Damit baust du in der Pause.','Mitspi
  hoch:['Hoch nur ueber Treppen, runter springst du ueberall.','Fernangriffe nach unten fliegen weiter.','Nahkampf trifft nur auf etwa gleicher Hoehe.','Mauern stoppen Geschosse. Stell dich dahinter.','Faesser explodieren und verletzen auch dein Team.'],
  duell:['2x nach vorn: Sprint. 2x zurueck: Ausweichen.','Ist die Block-Leiste leer, bist du kurz wehrlos.','Ein Druck waehrend eines Schlags wird kurz gemerkt.']};
 // SURVIVAL (Chat SCHLIFF): eigene Tipps im Ladebild, die 3-gegen-3-Tipps passen dort nicht
-TIPPS.srv=['Jede fuenfte Welle kommt ein Boss.','Wer faellt, steht am Ende der Welle wieder auf. Fallen alle, ist die Runde vorbei.','Goldene Monster halten mehr aus und bringen dreimal so viel Geld.','In der Pause: Druecken alle WEITER, geht es sofort los.','Die Monster kommen aus den Toren. Schau, welches Tor sich oeffnet.'];
+TIPPS.srv=['Jede fuenfte Welle kommt ein Boss.','Wer faellt, steht am Ende der Welle wieder auf. Fallen alle, ist die Runde vorbei.','Goldene Monster halten mehr aus und bringen dreimal so viel Geld.','In der Pause: Druecken alle BEREIT, geht es sofort los.','Die Monster kommen aus den Toren. Schau, welches Tor sich oeffnet.'];
 const tipp=(arten,n)=>{const L=arten.flatMap(a=>TIPPS[a]);return L[((n%L.length)+L.length)%L.length]};
 // DJ-Zauberer ohne Sprechblase: sein Spruch steht in einer eigenen Zeile und verdeckt nichts
 function djFigur(x,y){const m=DJ.msg;DJ.msg='';drawDJ(x,y);DJ.msg=m}
@@ -97,7 +97,7 @@ function drawKO(V,me){const ges=V.duo?SHOWDOWN.WIEDER:REGEL.rsp,t=ges-me.rsp,w=H
 
 // ---------------------------------------------------------- 3 GEGEN 3: ERGEBNIS
 function arOver(){const V=Wv,me=V.P[mySlot()],ffa=V.am==='ffa',un=V.win===-2,drei=SCHLUSS.arena(V);
- const t=un?'UNENTSCHIEDEN':ffa?(V.duo?V.P.filter(p=>p.team===V.win).map(p=>arName(p)).join(' UND ')+' GEWINNEN!':me&&me.team===V.win?'DU GEWINNST!':arName(SHOWDOWN.sieger(V))+' GEWINNT!'):'TEAM '+TNM[V.win]+' GEWINNT!',c=un?GOLDF:ffa?arCol(SHOWDOWN.sieger(V)):TCOL[V.win],won=me&&V.win===me.team;
+ const t=un?'UNENTSCHIEDEN':ffa?(V.duo?V.P.filter(p=>p.team===V.win).map(p=>arName(p)).join(' UND ')+' GEWINNEN!':me&&me.team===V.win?'DU GEWINNST!':arName(SHOWDOWN.sieger(V))+' GEWINNT!'):NURTHRON.titel(V)||'TEAM '+TNM[V.win]+' GEWINNT!',c=un?GOLDF:ffa?arCol(SHOWDOWN.sieger(V)):TCOL[V.win],won=me&&V.win===me.team;
  ST.gross(un?'UNENTSCHIEDEN':won?'SIEG!':ffa&&me?'PLATZ '+me.pl+' VON '+SHOWDOWN.anzahl(V):'NIEDERLAGE',W/2,18,EHRUNG.offen(V)?24:16,un?GOLDF:won?'#ffe070':ffa&&me&&me.pl<=5?'#c8e8ff':'#ff8a8a');if(!un)ANZ.zeile(t,W/2,EHRUNG.offen(V)?46:38,300,c);if(EHRUNG.offen(V))return EHRUNG.karten(V);
  let rows=V.P.filter(Boolean).slice().sort((a,b)=>ffa?a.pl-b.pl||a.team-b.team||b.kills-a.kills:a.team-b.team||b.kills-a.kills);if(ffa){const vor=rows;rows=rows.slice(0,6);if(me&&!rows.includes(me)){rows[5]=me;const q=SHOWDOWN.partner(me);if(q){rows[4]=me;rows[5]=q}}}   // SHOWDOWN: die ersten sechs Plaetze, der eigene ist immer dabei
  const gew=V.P.filter(p=>p&&(un||p.team===V.win)).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a))[0];   // wie bei den Auszeichnungen

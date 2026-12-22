@@ -54,7 +54,8 @@ const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 30 K.o. ge
  {k:'ball',n:'BALL',s:'BALL',d:'2 Tore gewinnen. Mit Ball: ANGRIFF schiesst',goal:2},
  {k:'aus',n:'AUSSCHEIDEN',s:'AUSSCHEIDEN',d:'2 Runden gewinnen. Wer besiegt ist, wartet',goal:2},
  {k:'zone',n:'ZONE',s:'ZONE',d:'Mehr Leute im Kreis bringen Punkte, 60 gewinnen',goal:60},
- {k:'tresor',n:'TRESOR',s:'TRESOR',d:'Zerstoert den Tresor der Gegner',goal:999}];
+ {k:'tresor',n:'TRESOR',s:'TRESOR',d:'Zerstoert den Tresor der Gegner',goal:999},
+ {k:'thron',n:'NUR EIN THRON',s:'THRON',d:'Gewinnt als Team, dann wird nur einer Koenig',goal:999}];   // Regeln: arena_thron.js. Im zweiten Teil gibt es Teamnummern ab 2
 const AW={w:700,h:460},TCOL=['#4fa8ff','#ff5050'],TNM=['BLAU','ROT'],FFAC=['#ff5a5a','#4fa8ff','#5fe070','#ffd040','#c060ff','#ff9a3a','#ff7ab8','#40d8d0','#b0e040','#8a90ff','#e0a070','#70c8ff','#ff4a90','#a8ffb0','#d890ff','#ffb870','#60a0a8','#e8e070','#c87878','#b8c8d8'];
 const arZahl=am=>am==='ffa'?20:6;   // so viele Helden kaempfen mit
 const ABASE=[{x:96,y:230},{x:604,y:230}],FFASP=[[85,85],[350,65],[615,85],[615,375],[350,395],[85,375]];
@@ -62,7 +63,7 @@ const APIL=[[230,120],[470,120],[230,340],[470,340]],ACRT=[[350,145],[350,315],[
 // Buesche der 2D-Karte (Regeln und Bild: arena_busch.js), punktsymmetrisch, damit beide Seiten gleich stehen
 const ABUSCH=[[262,85,332,125],[368,335,438,375],[368,85,438,125],[262,335,332,375],[140,160,190,210],[510,250,560,300],[140,250,190,300],[510,160,560,210],[30,34,90,70],[610,390,670,426]].map(([x0,y0,x1,y1])=>({x0,y0,x1,y1}));
 // Kartenabhaengige Zugriffe: 2D = feste Konstanten oben, 3D-Karte (Wv.v3) = K3D.M
-const AR0=[],arV3=()=>!!(Wv&&Wv.v3),arSz=()=>arV3()?K3D.M:AW,arBs=t=>arV3()?K3D.M.base[t]:ABASE[t],arFf=s=>arV3()?K3D.M.ffa[s]:FFASP[s],arPl=()=>arV3()?AR0:APIL;
+const AR0=[],arV3=()=>!!(Wv&&Wv.v3),arSz=()=>arV3()?K3D.M:AW,arBs=t=>{if(t>1)t=NURTHRON.basis(t);return arV3()?K3D.M.base[t]:ABASE[t]},arFf=s=>arV3()?K3D.M.ffa[s]:FFASP[s],arPl=()=>arV3()?AR0:APIL;
 const AP=[{t:['#1f4b5c','#1b4352'],g:'#123441',w:'#2a6e84',wd:'#173f50',tr:'#b08a3a',out:'#04131c'},{t:['#2c1d18','#241713'],g:'#120a08',w:'#4a3026',wd:'#2a1810',tr:'#b8501a',out:'#0a0302'},
  {t:['#4f7898','#466c8c'],g:'#345573',w:'#a8c4d8',wd:'#7a98b0',tr:'#d0ecff',out:'#0a1a2a'},{t:['#1c2618','#182214'],g:'#0c120a',w:'#3a2a1c',wd:'#1a120a',tr:'#4a6a2a',out:'#020402'}];
 Object.assign(MT,{hero:{n:'Held',r:9,h:46,k:'hero'},comp:{n:'Begleiter',r:7,h:24,k:'comp'},crate:{n:'Kiste',r:12,h:22,k:'crate',boss:true},tower:{n:'Turm',r:11,h:34,k:'tower',boss:true}});
@@ -259,7 +260,7 @@ function drawArena(){const V=Wv;ctx.save();if(shake>0)ctx.translate(rnd(-shake,s
 const fmtT=f=>{const s=Math.ceil(f/60);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
 const arName=p=>p.bot?CHARS[p.ci].short:NAME.von(p.slot);   // Menschen mit Usernamen, Bots mit ihrem Helden
 // SHOWDOWN: der eigene Held ist blau, der Partner tuerkis, alle anderen sind rot. Besiegte verschwinden nach drei Sekunden (arWeg)
-const arCol=p=>Wv.am==='ffa'?p.slot===mySlot()?'#4fa8ff':Wv.duo&&p.team===(Wv.P[mySlot()]||{}).team?'#5fe8d0':'#ff5a5a':TCOL[p.team],arWeg=p=>Wv.am==='ffa'&&p.down&&p.at>180;
+const arCol=p=>Wv.am==='ffa'?p.slot===mySlot()?'#4fa8ff':Wv.duo&&p.team===(Wv.P[mySlot()]||{}).team?'#5fe8d0':'#ff5a5a':p.team>1?p.slot===mySlot()?'#4fa8ff':'#ff5a5a':TCOL[p.team],arWeg=p=>Wv.am==='ffa'&&p.down&&p.at>180;
 function arenaHUD(){const V=Wv,me=V.P[mySlot()];
  ANZ.oben(()=>HUDK.tafel(V,me));   // Punktetafel und Feed: hud_kampf.js
  if(V.am==='ctp')V.prin.forEach((q,t)=>q.st==='home'||txt(q.st==='home'?'SICHER':q.st==='carried'?'ENTFUEHRT!':'AM BODEN',t?W/2+44:W/2-44,27,8,q.st==='home'?'#7a9aaa':'#ffb0d8','center'));

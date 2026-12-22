@@ -1,14 +1,33 @@
 // Fallen Thrones - GLANZ, Teil Licht: RANDLICHT an den Helden (348, Z2) und LEUCHTPUNKTE an wichtigen Dingen (352, Z4). Nur Bild. Schalter und Stufen in glanz.js
 // =====================================================================================
-// RANDLICHT: ein schmaler heller Rand im Toon-Stoff der Helden (dort, wo die Flaeche von der Kamera wegkippt). Eigener Held weiss, eigenes Team blau, Gegner rot,
+// RANDLICHT: ein schmaler heller Rand im Toon-Stoff der Helden (dort, wo die Flaeche von der Kamera wegkippt). Eigener Held weiss, eigenes Team blau, Gegner rot (seit SCHIMMER nur noch zart, siehe SCHIM),
 // auf der Sonnenseite etwas waermer. Der Stoff entsteht in helden3d_neu.js (stoff); hier wird er nur beim ersten Anlegen ergaenzt, die Zahlen kommen je Bild als Uniform.
 //  Z2a schmal und leicht, Z2b mittel (Standard), Z2c kraeftig und ersetzt am Handy den farbigen Saum der anderen Helden (spart je Held einen Zeichendurchgang)
 // LEUCHTPUNKTE: weiche, leicht pulsierende Lichtscheiben, alle in EINEM Zeichenaufruf (Instanzen): Kronen, Kraftkisten (Showdown), Eskarons Thron, Laternen im Laternenhain,
 //  eigenes Ultimate bereit. Liest nur, was im Spiel ohnehin da ist (auch beim Gast). Z4a dezent, Z4b kraeftig, Z4c nur Kronen und Ultimate
+// =====================================================================================
+// SCHIMMER (Survival Runde 4): wie stark die Teamfarbe um die Figuren leuchtet. Betrifft vier Teile: Leuchtrand rnd3 (helden3d.js), Randlicht 348 (unten), Umriss hinter Waenden sil, Bodenring.
+//  S2 = 3 gegen 3 und Showdown: a sehr dezent, b dezent, c wie frueher halbiert. S3 = SURVIVAL: a ohne, b nur der eigene Held mit zartem hellem Umriss.
+//  Schalter: Adresse ?s2=a, ?s3=b (wird gemerkt), Speicher davud_schimmer {"2":"b","3":"a"}, SCHIM.setze(n,v)
+//  Der weisse Rand im eigenen Ultimate-Moment (358, GLZ.weiss) bleibt ueberall, die Farben in KLAR3 auch (K.o.-Effekt und 2D-Bild brauchen sie)
+// w = Breite des Leuchtrands, a = Deckkraft, l = Staerke des Randlichts (mal Z2), s = Deckkraft hinter Waenden, r = Deckkraft des Bodenrings, F = Farben des Leuchtrands [Team, Gegner], L = Randlicht [ich, Team, Gegner]
+const SCHIM=(()=>{const PK={2:{v:'abc',d:'b'},3:{v:'ab',d:'a'}},KEY='davud_schimmer';let W={};try{W=JSON.parse(store.get(KEY)||'{}')||{}}catch(e){W={}}
+ {const U=new URLSearchParams(location.search);let neu=false;for(const n in PK){const x=U.get('s'+n);if(x&&PK[n].v.includes(x)){W[n]=x;neu=true}}if(neu)store.set(KEY,JSON.stringify(W))}
+ const v=n=>W[n]&&PK[n].v.includes(W[n])?W[n]:PK[n].d,srv=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.srv;
+ const ST={a:{w:.45,a:.4,l:.16,s:.22,r:.6,F:['#5f86c4','#c8605c'],L:[[.86,.9,.95],[.56,.7,.9],[.92,.5,.46]]},
+  b:{w:.6,a:.55,l:.28,s:.3,r:.7,F:['#4a7fd0','#d4504e'],L:[[.9,.93,.97],[.48,.68,.94],[.95,.42,.38]]},
+  c:{w:.7,a:.7,l:.5,s:.4,r:.8,F:['#3a78de','#e0444a'],L:[[1,1,1],[.3,.62,1],[1,.22,.2]]}};
+ const feind=p=>{const me=Wv&&Wv.P&&Wv.P[mySlot()];return!(p===me||me&&p.team===me.team)};
+ const HELL='#dfe8f0',MIT='#b8c4ce';   // SURVIVAL: eigener Held, Mitspieler
+ // Was fig() in helden3d.js fuer Held p bekommt. tc = Teamfarbe, c = Farbe des Leuchtrands (KLAR3.rand) oder null
+ function held(p,tc,c,rb){const ich=KLAR3.ich(p),ws=c&&typeof GLZ!=='undefined'&&GLZ.weiss(p);
+  if(srv()){const z=v(3)==='b'&&ich&&c;return{rand:ws?c:z?HELL:null,rb:ws?rb:rb*.5,ra:ws?1:.32,ring:ich?'#ffffff':tc?MIT:tc,ga:ich?1:.55,sil:ich?HELL:MIT,sa:.2}}
+  const S=ST[v(2)];return{rand:ws||!c?c:feind(p)?S.F[1]:S.F[0],rb:ws?rb:rb*S.w,ra:ws?1:S.a,ring:ich?'#ffffff':tc,ga:ich?1:S.r/.9,sil:tc,sa:S.s}}
+ return{PK,v,held,srv,licht:()=>ST[v(2)],HELL,MIT,setze(n,x){if(!PK[n])return;if(x==null)delete W[n];else W[n]=x;store.set(KEY,JSON.stringify(W))}}})();
 const GLZL=(()=>{
  // ---------------------------------------------------------- RANDLICHT
  const RB={a:[.66,.74,.55],b:[.58,.67,.75],c:[.5,.6,.9]};   // Anfang, Ende des Rands (1 - Blick auf die Flaeche), Staerke
- const FA={ich:[1,1,1],team:[.3,.62,1],feind:[1,.22,.2]},CODE=`
+ const CODE=`
       {vec3 gV=normalize(vViewPosition);float gF=1.-max(dot(normal,gV),0.),gS=0.;
       #if NUM_DIR_LIGHTS > 0
        gS=max(dot(normal,directionalLights[0].direction),0.);
@@ -19,10 +38,15 @@ const GLZL=(()=>{
   for(const m of s.neuM){const f=m.onBeforeCompile,k=m.customProgramCacheKey;m.onBeforeCompile=function(q){f.call(this,q);q.uniforms.gRc=s.gRc;q.uniforms.gRs=s.gRs;q.uniforms.gRw=s.gRw;
     const i=q.fragmentShader.lastIndexOf('#include <opaque_fragment>');if(i<0)return;q.fragmentShader='uniform vec3 gRc;uniform float gRs;uniform vec2 gRw;\n'+q.fragmentShader.slice(0,i)+CODE+q.fragmentShader.slice(i+26)};
    m.customProgramCacheKey=()=>k.call(m)+'r';m.needsUpdate=true}}
- function farbe(p){const V=Wv,me=V&&V.P?V.P[mySlot()]:null;if(!p||!me)return null;return p===me?FA.ich:p.team===me.team?FA.team:FA.feind}
- if(typeof H3D!=='undefined'&&H3D.NEU)for(const ci of Object.keys(H3D.NEU)){const N=H3D.NEU[ci],st=N.stoff;if(st.glanz)continue;
-  const neu=function(s,o,q){const m=st.apply(this,arguments);ergaenze(s);if(s.gRs){const c=GLZ.an(2)&&o&&o.h?farbe(o.h):null;if(!c)s.gRs.value=0;else{const r=RB[GLZ.v(2)]||RB.b;s.gRc.value=c;s.gRw.value=[r[0],r[1]];s.gRs.value=r[2]*(o.al<1?o.al:1)}}return m};
-  neu.glanz=true;N.stoff=neu}
+ // Farbe und Staerke. SURVIVAL: Helden, Knechte und Truppen ohne Randlicht, Monster wie bisher
+ const MONF=[1,.22,.2];
+ function farbe(p){const V=Wv,me=V&&V.P?V.P[mySlot()]:null;if(!p||!me)return null;const S=SCHIM.licht();if(SCHIM.srv())return p===me||p.team===me.team?null:[MONF,1];return p===me?[S.L[0],S.l]:p.team===me.team?[S.L[1],S.l]:[S.L[2],S.l]}
+ // ohne = Figuren, die erst nach dieser Datei dazukommen (Truppen, Begleiter): kein Randlicht. Sie teilen sich den Vorrat in helden3d.js mit Monstern und Knechten und wuerden sonst deren letztes Licht behalten
+ const huelle=ohne=>{if(typeof H3D!=='undefined'&&H3D.NEU)for(const ci of Object.keys(H3D.NEU)){const N=H3D.NEU[ci],st=N.stoff;if(st.glanz||st.mvp)continue;
+  const neu=ohne?function(s){const m=st.apply(this,arguments);if(s.gRs)s.gRs.value=0;return m}:
+   function(s,o,q){const m=st.apply(this,arguments);ergaenze(s);if(s.gRs){const c=GLZ.an(2)&&o&&o.h?farbe(o.h):null;if(!c)s.gRs.value=0;else{const r=RB[GLZ.v(2)]||RB.b;s.gRc.value=c[0];s.gRw.value=[r[0],r[1]];s.gRs.value=r[2]*c[1]*(o.al<1?o.al:1)}}return m};
+  neu.glanz=true;N.stoff=neu}};
+ huelle(false);document.addEventListener('DOMContentLoaded',()=>huelle(true));
  // Z2c: am Handy ersetzt das Randlicht den Saum um fremde Helden (eigener Held behaelt seinen weissen Rand)
  {const r0=KLAR3.rand;KLAR3.rand=function(p){const r=r0(p);if(r&&GLZ.v(2)==='c'&&GLZ.an(2)&&K3D.handy()&&Wv&&p!==Wv.P[mySlot()]&&!GLZ.weiss(p))return null;return r}}
  // ---------------------------------------------------------- LEUCHTPUNKTE
