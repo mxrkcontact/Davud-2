@@ -179,6 +179,9 @@ Im Menü **3 GEGEN 3** oder online in der Party mit bis zu 6 Spielern (Host: MOD
 - **Nur ein Thron:** Erst 2 Minuten normales 3 gegen 3, das Team mit mehr K.o. kommt weiter (bei Gleichstand entscheidet das nächste). Dann steigt in der Mitte ein Thron auf und die drei Sieger kämpfen 30 Sekunden **jeder gegen jeden**. Wer am längsten auf dem Thron sitzt, wird König. Hinsetzen: einfach hineinlaufen. Wer sitzt, kann angreifen, aber nicht laufen, **DASH** springt herunter. Genug Treffer oder ein Stein werfen einen vom Thron. Wer umfällt, ist nach 2,5 Sekunden wieder da.
   - **Die drei Verlierer** stehen am Rand und dürfen einmal werfen: **HEILUNG** oder **STEIN**, auf wen sie wollen (zwei Tipps, am PC Tasten 1 bis 3). Bots helfen dem, der sie am wenigsten besiegt hat, und bewerfen den, der sie am meisten besiegt hat.
   - **Pokale:** König 10, seine zwei Mitspieler 6, die Verlierer 3.
+- **Wilde Armee (seit Version 60, nur 3D):** 1 gegen 1, 2 gegen 2 oder 3 gegen 3. In der Mitte leben wilde Monster, die jeden angreifen. Wer eins besiegt, bekommt es für den Rest der Runde ins Team. Stirbt es, kommt es später am eigenen Thron wieder.
+  - **Befehle:** Der große Knopf (**V**) schaltet die eigene Armee zwischen **HALTEN** und **ANGRIFF** um. Mit der Fahne (**C**) legt man fest, wo sie steht: tippen heißt hier, ziehen wählt den Ort.
+  - **Ziel:** den Thron des Gegners zerstören. In der ersten Minute sind beide Throne geschützt. Nach 6 Minuten gewinnt der Thron mit mehr Leben. Die Größe der Teams wählt man in der Wartelobby.
 
 **Wartelobby:** Erst wählt man den Helden, danach Modus und Karte. Dort sieht man alle gewählten Helden. Online stellt der Host ein, alle sehen es live.
 
@@ -277,6 +280,13 @@ Bis zu 4 Spieler halten eine Arena gegen endlose Wellen aus Monstern. Jede fünf
 - **Film zum Reinspringen:** Im Hintergrund des Startbilds läuft ein Film mit deinem Helden, für jede Karte ein eigener. Unten stehen die Bilder **ATLANTIS** und **MAGMA** und dazwischen der runde Knopf **HELD**, der die Heldenauswahl mit Fähigkeiten und Thronling öffnet. Ein Tipp ins Bild macht aus der gezeigten Szene eine echte Runde, ohne Ladebild: Angriff am Anfang (Welle 1), Gefecht (Welle 3), Türme (Welle 4) oder der angeschlagene Boss (Welle 5, Kraken oder Vulkantitan). Münzen und Bauten stehen so, als hättest du die Wellen davor gespielt. Für Rekord und Pokale zählt nur, was du ab dem Einstieg schaffst.
 - **Allererster Start:** nur Film, die zwei Karten, HELD und MENUE. Nach dem Namen fragt das Spiel erst nach der ersten Runde.
 - Online wie im 3 gegen 3 über die Party, bis 4 Spieler; der Host rechnet.
+
+### Gegeneinander (seit Version 60)
+Zwei Seiten, 1 gegen 1 oder 2 gegen 2, jede auf ihrer eigenen kleinen Karte. Beide bekommen dieselben Wellen zur selben Zeit. Wer länger durchhält, gewinnt. Wählbar auf dem Startbild unter SPIELART, im Survival-Startmenü und in der Wartelobby, gegen den Computer oder online.
+- **Seelen:** Jedes besiegte Monster und jede geschaffte Welle bringt Seelen, getrennt vom Gold.
+- **Schicken:** In der Pause (30 Sekunden) kauft man damit Monster und tippt auf der Seite des Gegners an, wo sie aus dem Boden kommen, auch direkt neben einem Turm. Bis zum Start der Welle kann man sie zurücknehmen, höchstens 6-mal schicken je Welle.
+- Beim Gegner zeigt vorher ein Kreis am Boden, wo etwas kommt. Nach Welle 7 wird es für beide schnell härter.
+- Geht online jemand raus, spielt der Computer für ihn weiter.
 
 ## Pokale und Tagesaufgabe
 Jeder Held sammelt in Wellen und 3 gegen 3 eigene Pokale. Dafür gibt es nur Aussehen, nie Stärke: Titel, Rahmen und drei Farben für die Wellen.
