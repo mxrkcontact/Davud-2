@@ -210,7 +210,7 @@ const H3D=(()=>{
   s.rnd3.visible=!!o.rand&&o.al>=.5;if(o.rand){s.randM.color.set(o.rand);s.randM.opacity=o.ra??1;s.uW.value=(o.rb||1.5)+STRICH*.6}s.uK.value=STRICH*(.5+.5*(o.du??1));s.kon.visible=o.al>=.9;
   s.ring.visible=!!o.ring;if(o.ring){s.ringM.color.set(o.ring);s.ringM.opacity=.9*(o.ga??1)*Math.min(1,o.al+.1);s.ring.position.set(o.x,o.y+.8,o.z)}
   if(A.glatt)zwischen(s,o);else s.gT=-9;
-  blende(s,o);
+  blende(s,o);if(A.nach)A.nach(s,o);   // nach: Monster verformen beim Treffer (treffergefuehl.js, nur SURVIVAL)
   s.top=r.top*k;return{s,k,top:s.top}}
  // Zwischenbilder (Heldenwahl, Menue): Bild = Mischung aus den Haltungen der letzten zwei Schritte, je nach SCHRITTF. Laeuft so einen Schritt hinterher, dafuer ohne Ruckeln bei 120 Hz und schwankendem Takt
  function zwischen(s,o){const b=s.bones,n=b.length;if(!s.gC){s.gC=new Float32Array(n*16);s.gP=new Float32Array(n*16);s.gR=[0,0,0,0];s.gT=-9}
