@@ -126,19 +126,15 @@ const EIN=(()=>{
  let erst=0;const raum=/[?&]raum=/.test(location.search);
  function beginn(){if(NAME.mein()||NAME.offen())return;if(raum||!srv3()||typeof MENUE_SRV==='undefined'||A3D.state()===-1)return NAME.start(true);erst=1;ZULETZT.setz({m:'srv',sw:0})}
  function erstEnde(){erst=0;ab();NAME.start(true)}
- const PF=()=>[[W/2-86,206,36,36],[W/2+50,206,36,36]],MK=()=>[W+OX-70,6,62,20];
+ const MK=()=>[W+OX-70,6,62,20];let fok='';
  function wechsle(d){sfx('tick');ZULETZT.setz({h:(ZULETZT.da().h+d+CHARS.length)%CHARS.length});if(wunsch)ab()}
  // true = das gewohnte Menue ruht
  function stepErst(){if(!erst)return false;if(erst===2||NAME.mein()||A3D.state()===-1||MENUE_SRV.tot||menuModus()!=='srv'){erstEnde();return false}
   if(clickR(...MK())){MDREH.tipp();sfx('select');erstEnde();return true}
-  for(const[i,r]of PF().entries())if(clickR(...r)){MDREH.tipp();wechsle(i?1:-1);return true}
+  for(const q of SDOCK.punkte()){if(inR(q.x,q.y,q.w,q.h)&&mouse.moved)fok=q.k;if(clickR(q.x,q.y,q.w,q.h)){MDREH.tipp();menuLos(q.k);return true}}
   if(anyP(['KeyA','ArrowLeft']))wechsle(-1);if(anyP(['KeyD','ArrowRight']))wechsle(1);
   const t=MDREH.tipp();if(t||anyP(['Enter','Space','KeyF']))tipp();return true}
- // Hinweis unter dem Film. y Mitte
- function hinweis(y,g=6){if(!filmDa())return;if(wunsch){const s='GLEICH GEHT ES LOS';txt(s,W/2,y,g,'#ffe48a','center','#02101c');if(!fertig()){const w=90,u=klemm(vz,0,1);ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(W/2-w/2,y+g+3,w,3);ctx.fillStyle='#ffd040';ctx.fillRect(W/2-w/2,y+g+3,w*u,3)}return}
-  ctx.save();ctx.globalAlpha*=.62+.3*Math.sin(tick*.06);txt('TIPPE INS BILD UND SPIELE MIT',W/2,y,g,'#e8f8ff','center','#02101c');ctx.restore()}
- function malErst(){if(!erst)return false;ST.schleier('u',92,.8);ST.schleier('o',40,.45);drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));const C=CHARS[ZULETZT.da().h];ST.gross(C.short,W/2,216,16,'#fff6d8');
-  PF().forEach(([x,y,w,h],i)=>{ST.knopf(x,y,w,h,'',{g:8});const m=x+w/2,n=y+h/2-1,d=i?1:-1;poly(ctx,[{x:m-d*5,y:n-8},{x:m+d*7,y:n},{x:m-d*5,y:n+8}],'#ffe48a')});
-  ST.knopf(...MK(),'MENUE',{g:7});if(filmDa())hinweis(250,8);else txt('LAEDT'+'.'.repeat((tick/20|0)%4),W/2-20,250,8,'#d8e8ee');return true}
- return{takt,tipp,will,nimm,schritt,ab,hinweis,beginn,stepErst,malErst,plaetze,NORM,SZ,verdient,cfgVon,erst:()=>erst,wartet:()=>!!wunsch,frisch,bereit:fertig,W0,art:v=>{if(v==='a'||v==='b')va=v;return va},info:()=>({vz,aus,wunsch:!!wunsch,gabe:!!gabe,g:G&&{t:bildT(),art:G.art,ok:G.ok},le:LE&&LE.n,erst})}})();
+ function malErst(){if(!erst)return false;ST.schleier('u',112,.84);ST.schleier('o',40,.45);drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));SDOCK.mal(SDOCK.punkte(),k=>!TOUCH.on&&fok===k);
+  ST.knopf(...MK(),'MENUE',{g:7});if(!filmDa())txt('LAEDT'+'.'.repeat((tick/20|0)%4),W/2-20,190,8,'#d8e8ee');return true}
+ return{takt,tipp,will,nimm,schritt,ab,filmDa,beginn,stepErst,malErst,plaetze,NORM,SZ,verdient,cfgVon,erst:()=>erst,wartet:()=>!!wunsch,frisch,bereit:fertig,W0,art:v=>{if(v==='a'||v==='b')va=v;return va},info:()=>({vz,aus,wunsch:!!wunsch,gabe:!!gabe,g:G&&{t:bildT(),art:G.art,ok:G.ok},le:LE&&LE.n,erst})}})();
 EIN.beginn();   // kein Name: Film statt Namensfrage
