@@ -234,7 +234,7 @@ const H3D=(()=>{
  A.proben=[];
  A.vor=function*(T3,scene3,q,V){T=T3;sc=scene3;qual=q;guete();A.proben=[];let s=null;
   const eine=(id,key,C,b)=>{if(bad.has(b))return;try{const N=A.NEU[b];let g=geos.get(key);if(!g){g=N?N.bau(C,q):build(C);}frisch(key,g);s=slot(id);s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=key;s.mesh.castShadow=q>0}catch(e){bad.add(b);console.error('3D-Figur '+b+' faellt auf die Bildtafel zurueck',e)}};
-  for(const p of V.P)if(p&&!p.gone){eine('h'+p.slot,p.ci+':'+(p.evo?p.evo.join():''),lookC(p.ci,p.evo),p.ci);yield;if(p.ci===16&&A.NEU.ek&&!bad.has('ek')){const k='ek:'+(p.evo?p.evo.join():'');if(!geos.has(k)){try{geos.set(k,A.NEU.ek.bau(lookC(16,p.evo),q))}catch(e){bad.add('ek')}yield}}}   // Eskaron zu Fuss: sonst entstuende seine Form erst mitten im Kampf
+  for(const p of V.P)if(p&&!p.gone){eine('h'+p.slot,p.ci+':'+(p.evo?p.evo.join():'')+SKINS.stell(p),lookC(p.ci,p.evo),p.ci);yield;if(p.ci===16&&A.NEU.ek&&!bad.has('ek')){const k='ek:'+(p.evo?p.evo.join():'')+SKINS.stell(p);if(!geos.has(k)){try{geos.set(k,A.NEU.ek.bau(lookC(16,p.evo),q))}catch(e){bad.add('ek')}yield}}}   // Eskaron zu Fuss: sonst entstuende seine Form erst mitten im Kampf
   if(V.P.some(p=>p&&p.ci===5))for(const kd of['skel','knight','giant'])if(A.NEU[kd]&&!bad.has(kd)&&!geos.has(kd)){try{geos.set(kd,A.NEU[kd].bau(ALLY[kd].C,q))}catch(e){bad.add(kd);console.error('3D-Knecht '+kd+' faellt auf die Bildtafel zurueck',e)}yield}
   for(const kd in A.NEU){const M=A.NEU[kd].kn;if(!M||!M.vor||bad.has(kd)||!(V.srv||V.al&&V.al.some(a=>a.kind===kd)))continue;for(const C of M.vor(V))if(!geos.has(C.key)){try{geos.set(C.key,A.NEU[kd].bau(C,q))}catch(e){bad.add(kd);console.error('3D-Monster '+kd+' faellt auf die Bildtafel zurueck',e)}yield}}   // Monster (Survival): Formen vorbauen
   for(const p of V.prin){eine('q'+p.t,'pr'+p.t,PRC[p.t],'pr');yield}
@@ -253,7 +253,7 @@ const H3D=(()=>{
   if(p.down){const f=TOD.flug(p);if(f){x+=f.x;z+=f.y*1.25;y+=f.h;const S=A.zustand(p.slot),b=f.w+(S&&S.vorn?0:Math.PI);a+=Math.atan2(Math.sin(b-a),Math.cos(b-a))*f.dr}}
   try{const C=lookC(p.ci,p.evo),pf={act:p.down?'ko':p.act,at:p.at,mv:p.mv,ground:true,stunMax:12,dashD:p.dashD||1,ci:p.ci},ps=A.NEU[p.ci]?null:poseOf(pf),hell=p.inv>0&&!p.down&&al>=1?.2+.15*Math.sin(tick*.55):0;   // Schutz: hell pulsieren statt durchsichtig werden, sonst scheint der farbige Rand durch den Koerper
    const c0=p.down||al<1?null:KLAR3.rand(p),b0=(KLAR3.ich(p)?2.9:2.1)*KLAR3.duenn(p),SM=typeof SCHIM!=='undefined'?SCHIM.held(p,tc,c0,b0):{rand:c0,rb:b0,ring:KLAR3.ich(p)?'#ffffff':tc,sil:tc};   // Schimmer in Teamfarbe: glanz_licht.js
-   const r=fig('h'+p.slot,{h:p,key:p.ci+':'+(p.evo?p.evo.join():''),C,p:ps,x,y,z,a,k:gr,al,hell,flash:p.flash>0?Math.min(1,p.flash/7):0,...SM,sil:al<.3||p.down?null:SM.sil,du:KLAR3.duenn(p)}),s=r.s,h=r.top;
+   const r=fig('h'+p.slot,{h:p,key:p.ci+':'+(p.evo?p.evo.join():'')+SKINS.stell(p),C,p:ps,x,y,z,a,k:gr,al,hell,flash:p.flash>0?Math.min(1,p.flash/7):0,...SM,sil:al<.3||p.down?null:SM.sil,du:KLAR3.duenn(p)}),s=r.s,h=r.top;
    if(p.down&&typeof GEF!=='undefined'&&GEF.geist)GEF.geist(p,s,x,y,z,h,extra,T);   // Geist steigt auf (helden3d_gefuehl.js)
    if(p.stun>0&&!p.down){const e=extra(s,'st',sh.star,sh.bas);e.position.set(x,y+h+3,z);e.rotation.y=tick*.12}
    if(p.shield>0&&!p.down){const e=extra(s,'bub',sh.bub,sh.bubM);e.position.set(x,y+h*.5,z);const f=1+.04*Math.sin(tick*.3);e.scale.set(h*.42*f,h*.6*f,h*.42*f)}
