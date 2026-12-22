@@ -19,7 +19,8 @@ const SLEX=(()=>{
   arrow:'Schiesst Pfeile auf Monster in der Naehe.',mortar:'Wirft Granaten mitten in die Gruppe.',spawn:'Schickt Truppen, die fuer dich kaempfen.',
   stiefel:'Du laeufst schneller und weichst oefter aus.',flamme:'Deine Treffer setzen Monster in Brand.',frost:'Deine Treffer machen Monster langsam.',hammer:'Immer wieder schlaegt ein Blitz mit ein.',
   spiegel:'Haelt ab und zu einen Treffer ganz ab.',trank:'Heilt dich ganz und danach langsam weiter.',gold:'Eine Zeit lang mehr Geld fuer jedes Monster.',tier:'Ein kleiner Begleiter kaempft mit dir.',
-  fackel:'Blendet immer wieder alle Monster um dich.',trommel:'Alle treffen haerter. Der Schlag stoesst Monster weg.',feder:'Faellst du um, stehst du einmal wieder auf.',kelch:'Fast besiegt? Dann schlaegst du viel haerter zu!'};
+  fackel:'Blendet immer wieder alle Monster um dich.',trommel:'Alle treffen haerter. Der Schlag stoesst Monster weg.',feder:'Faellst du um, stehst du einmal wieder auf.',kelch:'Fast besiegt? Dann schlaegst du viel haerter zu!',
+  seele:'Was du besiegst, explodiert.',sog:'Zieht Monster heran und friert sie ein.',panzer:'Wer dich trifft, fliegt weg.',komet:'Ein Komet trifft das staerkste Monster.',quell:'Jedes besiegte Monster heilt dich ein wenig.',zeit:'Spezial und Ultimate laden viel schneller.'};
  // ---------------------------------------------------------- EINTRAEGE. {id, g Gruppe, k Schluessel, n Name, u kleine Zeile darunter, d Satz, c Farbe, dazu w Welt oder ty lv w1 w2}
  const welten=()=>typeof SDOCK!=='undefined'?SDOCK.wahl():[0];
  // Je Karte ein Eintrag. R = Reihen von hinten nach vorn, darin {id,k,n,d}
@@ -32,7 +33,9 @@ const SLEX=(()=>{
  function bauen(){const L=[];for(const ty of BAU.TK){const T=BAU.TYP[ty],[a,B]=SUPG.BAUM[ty],W=SUPG.W;L.push({id:'b'+ty,g:'bauen',k:ty,ty,lv:1,w1:'',w2:'',n:T.n,u:'STUFE 1',d:SATZ[ty]||T.d,c:BF[ty]||'#ffd040'});
    for(const w of a)L.push({id:'b'+ty+w,g:'bauen',k:w,ty,lv:2,w1:w,w2:'',n:W[w].n,u:T.n+' STUFE 2',d:W[w].d,c:W[w].c});
    const da=new Set();for(const w of a)for(const v of B[w]||[]){const z=ty==='spawn'?TRUPPEN.paar(w,v):v;if(da.has(z)||!W[z])continue;da.add(z);L.push({id:'b'+ty+z,g:'bauen',k:z,ty,lv:3,w1:w,w2:v,n:W[z].n,u:ty==='spawn'?W[w].n+' + '+W[v].n:T.n+' STUFE 3',d:W[z].d,c:W[z].c})}}return L}
- function waren(){return HAENDLER.LISTE.map(i=>HAENDLER.KAT[i]).filter(D=>D).map(D=>({id:'w'+D.k,g:'waren',k:D.k,n:D.n,u:D.w?'HAELT '+D.w+' WELLEN':'BLEIBT DIE GANZE RUNDE',d:SATZ[D.k]||D.d||'',c:D.c}))}
+ // Waren: HAENDLER.katalog() (erst die normalen, dann die Boss-Waren). v = Grundwert von der ersten bis zur hoechsten Stufe. Aeltere Fassung ohne katalog(): nur Name und Satz
+ const katalog=()=>HAENDLER.katalog?HAENDLER.katalog():HAENDLER.LISTE.map(i=>HAENDLER.KAT[i]).filter(D=>D).map(D=>({k:D.k,n:D.n,d:D.d,c:D.c,dauer:D.w}));
+ function waren(){return katalog().map(D=>{const T=D.text||[],m=T.length-1;return{id:'w'+D.k,g:'waren',k:D.k,n:D.n,boss:!!D.boss,u:D.boss?'GIBT ES NUR NACH DEM BOSS':D.dauer?'HAELT '+D.dauer+' WELLEN':'BLEIBT DIE GANZE RUNDE',v:m<0?'':D.wert+' '+T[0]+(m?' BIS '+T[m]:''),d:SATZ[D.k]||D.d||'',c:D.c}})}
  const liste=g=>{try{return g==='bauen'?bauen():g==='waren'?waren():gegner()}catch(e){console.error('SLEX '+g,e);return[]}};
  // Kleines Bild ohne 3D: beim Laden und wenn 3D nicht geht. Mitte x,y, r Radius
  function zeichen(e,x,y,r){if(!e)return;ctx.save();ctx.translate(x,y);const k=r/10;
@@ -74,7 +77,9 @@ const SLEX=(()=>{
  function ort(e,q){const n=e.R[q.r].length,F=REI[q.r],p=n%2?(q.p+1>>1)*(q.p%2?-1:1):((q.p>>1)+.5)*(q.p%2?-1:1);return{x:p*F.s*(n===2&&q.r<3?2:1),z:F.z,h:F.h}}
  const ZAEH={arrow:[.6,1,1.5],mortar:[.7,1,1.5]};                    // wie zaeh die Ziele vor einem Turm sind, je Stufe: sie sollen nach ein paar Treffern fallen
  // Was in dieser Ware-Vorfuehrung besonders ist. Unbekannte Waren: der Held kaempft einfach damit
- const LAGE={stiefel:{lauf:1},spiegel:{fern:1},trank:{hp:.15,ruhig:1,leer:1},kelch:{hp:.3},feder:{knapp:1},tier:{ruhig:1}};
+ const LAGE={stiefel:{lauf:1},spiegel:{fern:1},trank:{hp:.15,ruhig:1,leer:1},kelch:{hp:.3},feder:{knapp:1},tier:{ruhig:1},
+  // Boss-Waren. z = wie zaeh die Ziele sind, n = wie viele, vor = Zaehler der Ware, damit sie in der kurzen Vorfuehrung bald ausloest, spez = Held nutzt Spezial und Ultimate
+  seele:{z:.5,n:5},sog:{ruhig:1,n:4,z:4,vor:{mhT:400}},panzer:{ruhig:1,n:3,z:4},komet:{ruhig:1,n:3,z:3,vor:{kmT:270}},quell:{hp:.3,frei:1,z:.35,n:4},zeit:{z:4,n:3,spez:1}};
  // Der echte Kauf beim Haendler, damit jede Ware genau das tut, was sie im Spiel tut
  function kauf(k){const V=Wv,p=V.P[0],i=HAENDLER.KAT.findIndex(D=>D.k===k);V.srv.phase='pause';V.hdl={x:-999,y:-999,f:1,w:0,A:[{a:[i,i,i],b:[0,0,0],r:0}]};let ok=false;try{ok=HAENDLER.kauf(0,0)}catch(e){}V.hdl=null;V.srv.phase='kampf';if(!ok)p.it[k]=1;texts.length=0}
 
@@ -90,14 +95,14 @@ const SLEX=(()=>{
      if(t===20||n<1&&t-s.welle>50&&t<520){s.welle=t;const w=s.w,tr=e.ty==='spawn',N=tr?4:3;for(let j=0;j<N;j++)setz(laeufer(w,tr&&e.lv>1&&j===0?2:0),-.25+(j-(N-1)/2)*.2,(tr?92:104)+(j%2)*18,tr?e.lv>2?3.2:e.lv>1?2:1.3:ZAEH[e.ty][e.lv-1])}
      // Vor dem Turm bleiben sie stehen: man soll den Turm sehen, nicht das Gedraenge
      if(e.ty!=='spawn')for(const a of V.al)if(lebt(a)&&ab(a,s.b)<52){const d=ab(a,s.b)||1;a.x=s.b.x+(a.x-s.b.x)/d*52;a.y=s.b.y+(a.y-s.b.y)/d*52}}
-   else{if(t===1&&L.hp)p.hp=p.maxhp*L.hp;if(t===34)kauf(e.k);if(L.hp&&e.k!=='trank')p.hp=p.maxhp*L.hp;else if(L.knapp&&t>90&&!s.auf){p.hp=Math.min(p.hp,1)}else if(e.k!=='trank')p.hp=p.maxhp;if(L.knapp&&t>90&&p.hp>1)s.auf=1;
-     const n=V.al.filter(lebt).length;if(!L.lauf&&!L.leer&&(t===(L.ruhig?70:20)||!n&&t-s.welle>50&&t<440)){s.welle=t;const N=2;for(let j=0;j<N;j++)setz(L.fern?schuetze(s.w):laeufer(s.w),-.45+(j-(N-1)/2)*.75,L.fern?100:78,L.fern?4:2.4)}
-     if(L.lauf){const a=t*.034;i.ax=-Math.sin(a);i.ay=Math.cos(a);if(t>50&&t%70===0&&!(p.dash>0))i.dash=true}else if(L.fern||L.ruhig||L.knapp&&!s.auf||t<34)zurueck(p,i);else kaempft(p,i)}
+   else{if(t===1&&L.hp)p.hp=p.maxhp*L.hp;if(t===34){kauf(e.k);if(L.vor)Object.assign(p,L.vor)}if(L.frei)p.hp=Math.max(p.hp,p.maxhp*.2);else if(L.hp&&e.k!=='trank')p.hp=p.maxhp*L.hp;else if(L.knapp&&t>90&&!s.auf){p.hp=Math.min(p.hp,1)}else if(e.k!=='trank')p.hp=p.maxhp;if(L.knapp&&t>90&&p.hp>1)s.auf=1;
+     const n=V.al.filter(lebt).length;if(!L.lauf&&!L.leer&&(t===(L.ruhig?70:20)||!n&&t-s.welle>50&&t<440)){s.welle=t;const N=L.n||2;for(let j=0;j<N;j++)setz(L.fern?schuetze(s.w):laeufer(s.w),-.45+(j-(N-1)/2)*(N>2?.5:.75),L.fern?100:78,L.z||(L.fern?4:2.4))}
+     if(L.lauf){const a=t*.034;i.ax=-Math.sin(a);i.ay=Math.cos(a);if(t>50&&t%70===0&&!(p.dash>0))i.dash=true}else if(L.fern||L.ruhig||L.knapp&&!s.auf||t<34)zurueck(p,i);else{kaempft(p,i);if(L.spez&&t>50){if(p.cd<=0&&t%6===0)i.special=true;else if(p.uc>=100&&t%6===3)i.ulti=true}}}
    arEnemies();if(p.stun>0){p.stun--;i.ax=i.ay=0;i.light=false}if((p.kvx||p.kvy)&&!(p.stp>0)){p.x+=p.kvx;p.y+=p.kvy;p.kvx*=.8;p.kvy*=.8;if(Math.abs(p.kvx)+Math.abs(p.kvy)<.1)p.kvx=p.kvy=0}
    V.M=V.en[0]||[];H3.hero(p,i);if(p.invis>0)p.invis--;H3.world();V.M=[];WAREN.schritt();outEv.length=0;
    for(let j=texts.length;j--;)if(/^[-+]?\d/.test(String(texts[j].s??texts[j].v??'')))texts.splice(j,1)});   // keine Schadenszahlen: hier zaehlt nur das Bild
   const max=e.g==='bauen'?640:560;if(!s.ende&&t>max)s.ende=t;if(s.ende&&t-s.ende>46){const k=neu(e,s.ci,s.w);k.runde=(s.runde|0)+1;S=k}}
- B.probe=neu;B.takt=s=>{schritt(s);return S};                        // nur fuer den Test: rechnen ohne Bild
+ B.probe=neu;B.takt=s=>{const a=S;S=s;schritt(s);const n=S;S=a;return n};                        // nur fuer den Test: rechnen ohne Bild
  const puls=()=>{for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.l--;if(p.g>0&&p.y>=p.gy){p.y=p.gy;p.vx=0;p.vy=0}}halt(parts);for(const t of texts){t.y-=.45;t.l--}halt(texts);for(const f of fxs)f.l--;halt(fxs)},halt=L=>{let j=0;for(const o of L)if(o.l>0)L[j++]=o;L.length=j};
 
  // ---------------------------------------------------------- BODEN UND BAU. Eigene kleine Netze, nur solange das Lexikon offen ist

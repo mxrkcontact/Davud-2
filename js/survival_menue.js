@@ -113,6 +113,7 @@ const SMENUE=(()=>{
   const cx=LX(),bx=Math.min(cx-(K.x+K.r+10),R0()-8-cx)*2,g=Math.min(20,Math.floor(bx/e.n.length)),o=gr==='bauen'?0:12;ST.gross(e.n,cx,44+o*.7+(20-g)/2,g,e.c);
   txt(e.u,cx,68+o*.8,6,'#9fc0d0','center');
   if(e.d){const m=Math.min(24,Math.floor(bx/12)),Z=wrap(e.d,m).slice(0,3);Z.forEach((t,i)=>txt(t,cx,(Z.length>2?79:83)+o*1.2+i*(Z.length>2?13:16),Z.length>2?10:12,'#ffffff','center'))}
+  if(e.v)txt(e.v,cx,132,8,e.c,'center');
   if(gr==='bauen')baum(L,e);else for(const p of L)if(p.art){const a=p.j===nr;ctx.fillStyle=a?'#ffffff':'rgba(255,255,255,.36)';scheibe(p.x+p.w/2,p.y+p.h/2,a?4.4:2.8);ctx.fill()}
   pfeile(L)}
  // Ausbau-Baum: drei Bauten, darunter die Wege des gezeigten Baus. Linien zeigen, was woraus wird
