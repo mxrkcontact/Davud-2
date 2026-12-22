@@ -232,7 +232,7 @@ function szeneWellen(w){ctx.drawImage(ARNS[w],-90,0);mitWelt(w,()=>arenaFX());
 function szeneDuell(w){drawDuelBG(w,null);const A=ZULETZT.da(),b=ZULETZT.gegner(),gy=212,x=46+Math.min(22,OX*.3);
  for(const[ci,s]of[[A.h,-1],[b,1]]){ell(ctx,W/2+s*x,gy,36,6,'rgba(0,0,0,.45)');mHeld(ci,W/2+s*x,gy,82,-s)}}
 // 3D laedt noch: das Foto der gewaehlten Karte, ohne Figur
-function szeneLaedt(w){const A=ZULETZT.da();if(scene!=='select'&&A.m==='srv'){if(!KFOTO.mal(SURV.karte(A.sw),-OX,0,CW,H,1.12)){ctx.fillStyle='#0a1722';ctx.fillRect(-OX,0,CW,H)}ctx.fillStyle='rgba(2,8,16,.42)';ctx.fillRect(-OX,0,CW,H);if(!B3D.da)txt('LAEDT'+'.'.repeat((tick/20|0)%4),W/2-20,150,8,'#d8e8ee');return}
+function szeneLaedt(w){const A=ZULETZT.da();if(scene!=='select'&&A.m==='srv'&&typeof SURV!=='undefined'){if(!KFOTO.mal(SURV.karte(A.sw),-OX,0,CW,H,1.12)){ctx.fillStyle='#0a1722';ctx.fillRect(-OX,0,CW,H)}ctx.fillStyle='rgba(2,8,16,.42)';ctx.fillRect(-OX,0,CW,H);if(!B3D.da)txt('LAEDT'+'.'.repeat((tick/20|0)%4),W/2-20,150,8,'#d8e8ee');return}
  if(!KFOTO.mal(K3D.karte(w,AMODES[scene==='select'&&sel?sel.am:ZULETZT.da().a].k==='ffa'),-OX,0,CW,H,1.12)){ctx.fillStyle='#0a1722';ctx.fillRect(-OX,0,CW,H)}ctx.fillStyle='rgba(2,8,16,.5)';ctx.fillRect(-OX,0,CW,H);txt('LAEDT'+'.'.repeat((tick/20|0)%4),W/2-20,150,8,'#d8e8ee')}
 // 3 gegen 3 in der 2D-Ansicht: der Boden der Welt und beide Teams
 function szeneFlach(w){ctx.drawImage(ARNS[w],-90,0);mitWelt(w,()=>arenaFX());const h=ZULETZT.da().h;[[-58,182,1],[58,182,-1]].forEach(([x,y,f],i)=>{ell(ctx,W/2+x,y,20,5,TCOL[i]);mHeld((h+3+i*4)%12,W/2+x,y,56,f,.9)});ell(ctx,W/2,213,46,8,TCOL[0]);mHeld(h,W/2,214,88)}
