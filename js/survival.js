@@ -103,10 +103,11 @@ const SURV=(()=>{
  function schritt(m){const V=Wv;m.at++;if(m.act==='die')return;if(!(m.hp>0)){m.act='die';m.at=0;return}
   if(m.act==='rise'){if(m.at>(m.boss&&typeof BOSSE!=='undefined'&&BOSSE.AUF||30)){m.act='walk';m.at=0}return}   // Boss: Auftritt so lang wie BOSSE.AUF
   if(m.kvx||m.kvy){m.x+=m.kvx;m.y+=m.kvy;m.kvx*=.75;m.kvy*=.75;if(Math.abs(m.kvx)+Math.abs(m.kvy)<.1)m.kvx=m.kvy=0}
-  if(m.cd>0)m.cd--;if(m.slow>0)m.slow--;
+  if(m.cd>0)m.cd--;if(m.slow>0)m.slow--;const fest=m.fest>0;if(fest)m.fest--;if(typeof SFAEHIG!=='undefined'){SFAEHIG.vor(m);if(m.act==='die')return}   // Zustaende der Helden-Faehigkeiten (survival_faehig.js)
   if(m.frz>0){m.frz--;return}if(m.stun>0){m.stun--;m.act='hit';return}   // betaeubt: nicht auf der Stelle laufen
+  const fx=m.x,fy=m.y,fz=m.z;
   try{if(m.boss&&typeof BOSSE!=='undefined'&&BOSSE.step)BOSSE.step(m,V);else{const M=mon();if(M&&M.step&&M.W[m.art])M.step(m,V);else platz(m)}}catch(e){console.error('Monster-Schritt',m.art,e);platz(m)}
-  abstand(m)}
+  if(fest&&m.act!=='die'){m.x=fx;m.y=fy;m.z=fz;if(m.act==='walk'&&!m.ma)m.act='idle'}else abstand(m)}   // festgewurzelt oder in der Grube: kommt nicht vom Fleck, schlaegt aber weiter zu
  {const a0=updAllies;updAllies=function(){const V=Wv;if(V&&V.srv&&V.al.length===1&&V.al[0].mon){const m=V.al[0];schritt(m);if(m.act==='die'&&m.at>30)V.al=[];return}return a0()}}
  // Monster sind Gegner jedes Helden (alle Attacken treffen sie ueber hitArena)
  {const e0=arEnemies;arEnemies=function(){e0();const V=Wv;if(!V.srv||!V.en)return;const L=alle();if(L.length)V.en.forEach((E,i)=>{if(E&&V.P[i])for(const m of L)E.push(m)})}}
