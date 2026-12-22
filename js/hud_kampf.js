@@ -44,8 +44,8 @@ const HUDK=(()=>{
  // Weisser Nachlauf: der verlorene Teil bleibt kurz stehen und schmilzt dann ab (G merkt sich je Figur den angezeigten Wert)
  const G=new WeakMap();
  function nach(p,fr){let g=G.get(p);if(g===undefined||fr>g)g=fr;else if(g>fr)g=Math.max(fr,g-.008);G.set(p,g);return g}
- function balken(x,y,w,h,p,c,me){const fr=clamp(p.hp/p.maxhp,0,1),g=nach(p,fr),x0=x-w/2,sg=p.maxhp>600?100:p.maxhp>280?50:25,r=Math.min(2.2,h/2),aus=p.shield>0?'#ffe080':me?'#ffffff':'';
-  const striche=()=>{ctx.fillStyle='rgba(0,0,0,.75)';for(let v=sg;v<p.maxhp-1;v+=sg)ctx.fillRect(x0+w*v/p.maxhp-.35,y,.7,h)},   // Striche je 25, 50 oder 100 Leben
+ function balken(x,y,w,h,p,c,me){const fr=clamp(p.hp/p.maxhp,0,1),g=nach(p,fr),x0=x-w/2,sg=p.maxhp>1200?[250,500,1000,2500,5000].find(v=>p.maxhp/v<=8)||p.maxhp/8:p.maxhp>600?100:p.maxhp>280?50:25,r=Math.min(2.2,h/2),aus=p.shield>0?'#ffe080':me?'#ffffff':'';
+  const striche=()=>{ctx.fillStyle='rgba(0,0,0,.75)';for(let v=sg;v<p.maxhp-1;v+=sg)ctx.fillRect(x0+w*v/p.maxhp-.35,y,.7,h)},   // Striche je 25, 50 oder 100 Leben, ueber 1200 hoechstens 8 Teile (starke Truppen, sonst waere der Balken schwarz)
    aussen=()=>{if(aus){ctx.strokeStyle=aus;ctx.lineWidth=.9;pfad(x0-2,y-2,w+4,h+4,r+2);ctx.stroke()}},
    grund=()=>{ctx.fillStyle=DUN;pfad(x0-1.2,y-1.2,w+2.4,h+2.4,r+1.2);ctx.fill();ctx.fillStyle='#2a0c10';pfad(x0,y,w,h,r);ctx.fill()},
    decke=()=>{striche();ctx.fillStyle=DUN;ctx.beginPath();rand(x0-.9,y-.9,w+1.8,h+1.8,r+.9);rand(x0,y,w,h,r);ctx.fill('evenodd');aussen()};
