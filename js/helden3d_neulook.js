@@ -1,6 +1,6 @@
 // Fallen Thrones - NEUE MODELLE fuer Seraphine (7), Nell (14), Tova (15) und Eskarons Thronkanone ('k'). Nur Bild, nie Spielregel
 // =====================================================================================
-// Je Figur drei Modelle: 1 = das alte Modell aufgeraeumt, 2 und 3 = frei gestaltet. 0 = das Modell von vorher (helden3d_b.js, helden3d_neu5.js).
+// Je Figur drei Modelle: 1 = das alte Modell aufgeraeumt, 2 und 3 = frei gestaltet. Seraphine hat dazu 4 Sonnengoettin, 5 Sturmgoettin, 6 Glasengel. 0 = das Modell von vorher (helden3d_b.js, helden3d_neu5.js).
 // Umschalten: URL ?m7=2 ?m14=1 ?m15=3 ?mk=2, gemerkt in davud_modell, im Spiel NEULOOK.setze(7,2) und neu laden. Ohne Angabe gilt STD.
 // Laden nach helden3d_neu5.js und vor helden3d_gefuehl.js und effekte3d_neu5.js. Bewegungen, Knochen und Masse bleiben die alten.
 // =====================================================================================
@@ -110,6 +110,88 @@ const NEULOOK=(()=>{
   const glut=(b,x,w,l)=>{an(b);const d=[sin(w),-cos(w),0],q=[x+d[0]*l*.5,d[1]*l*.5,0],e=[x+d[0]*l,d[1]*l,0];rohr([[x,.2,0],[q[0]+.5,q[1],0],e],[.6,.4,.05],kn,5);W.GL=2;orte([x,0,0],[[cos(w),sin(w),0],d,[0,0,-1]],()=>WB.klinge([[l*.3,-.3,.3,.15],[l*.55,-1.5,1.5,.25],[l*.86,-1.1,1.1,.2],[l*1.12,-.05,.05,.04]],gh,gg,{m:.5}))};
   glut(i,3,0,10);glut(i,8,.14,13);[[1,.34,16],[4.4,.6,17],[7.6,.9,16],[10.4,1.28,13]].forEach(([x,w,l])=>glut(i+1,x,w,l));
   gleve({schaft:sw2,gold:GOLD});for(const s of S2)zacke([0,15.6,0],[s*3.4,17.6,0],[s*4.4,22,0],1.1,sw);an(WPN,.9);WB.klinge([[17,-1.4,1.8,.9],[21,-2.6,4.4,1],[28,-2,5.4,.95],[34,-.2,4,.6],[40,2.4,2.5,.06]],sw,el,{m:.35});an(WPN,2);for(const s of S2)rohr([[.2,19,s*1],[1,24,s*1.1],[1.2,30,s*.95],[2,35,s*.6]],[.2,.4,.35,.05],gh,4)}
+
+ // ---------- S4: SONNENGOETTIN. Dunkle Haut, Flammenhaar, grosse Sonnenscheibe im Ruecken; statt Federn schweben goldene Strahlenklingen
+ function sera4(){const ha='#9c6240',el='#fff2da',el2='#e2cfa8',ro='#b5281e',tk='#27b0a4',fl=[ton('#ff4a14',1.15),ton('#ff8a1e',1.25),ton('#ffd048',1.3)],hot=ton('#ffe27a',1.3);
+  an(HIP);dreh([[-3.4,3.3,4],[0,3.8,4.6],[3.2,2.8,3.3]],{c:el,n:14});an(HIP,1);dreh([[.2,4.3,5],[2.8,3.7,4.3]],{c:GOLD,n:16,auf:1});an(HIP,2);kug(4.3,1.5,0,.6,1.5,1.5,hot,{n:12,m:5});
+  an(HIP);WB.rock(ZUS+1,[[1.4,4.1,4.8,0],[-4,5.8,6.7,.45],[-10,7.6,8.9,.85],[-16,9.6,11.2,1]],el,{a0:.66,a1:TAU-.66,n:24,innen:ro,fal:.55});an(HIP,.9);WB.rock(ZUS+1,[[-14.4,9.15,10.7,.96],[-16.2,9.75,11.35,1]],GOLD,{a0:.66,a1:TAU-.66,n:24,fal:.55});
+  orte([4.4,.4,0],null,()=>{W.K=ZUS+1;W.GL=0;dreh([[-15,.25,2.3],[-13,.3,2.3],[0,.3,1.9]],{c:ro,n:6});W.GL=1;dreh([[-14.6,.4,2.4],[-13.4,.4,2.4]],{c:GOLD,n:6})});
+  an(CH);dreh([[-1.2,2.7,3.3],[1.6,3,3.6],[3,3.5,4.1]],{c:el,n:16});an(CH,1);dreh([[1.6,3.5,4.1],[4,4.3,4.9],[7,4.7,5.4],[9.4,3.9,5]],{c:GOLD,n:18});an(CH,2);kug(4.6,6,0,.45,1.3,1.3,hot,{n:12,m:4});for(let i=0;i<8;i++){const a=i/8*TAU;rohr([[4.7,6+sin(a)*1.7,cos(a)*1.7],[4.4,6+sin(a)*2.9,cos(a)*2.9]],[.34,.04],hot,4)}
+  // Halskragen aus Reihen: Gold, Rot, Tuerkis
+  for(const[y,a,b,c,g]of[[8.6,6.3,7.3,GOLD,1],[9.5,5.4,6.3,tk,.5],[10.4,4.4,5.2,ro,.4],[11.3,3.3,3.9,GOLD,1]]){an(CH,g);dreh([[y-.5,a,b],[y+.7,a-1,b-1.1]],{c,n:18,auf:1})}an(CH);dreh([[10.6,1.8,1.9],[13,1.6,1.7]],{c:ha,n:10});
+  for(const[a,f,h,s]of ARM){an(a);kug(0,-.1,0,2.6,2.5,2.6,ha,{n:10,m:6});dreh([[-.4,2.3],[3,2.2],[6.8,1.85]],{c:ha,n:10});an(a,1);kug(0,-.9,s*1.1,3.7,2.5,3.5,GOLD,{n:12,m:5});for(const w of[-.6,0,.6])zacke([sin(w)*2.4,-1.6,s*3],[sin(w)*3.8,-2.6,s*5],[sin(w)*4.8,-2.6,s*7],.8,GOLD);reif(4.6,2.3,1.1,GOLD);
+   an(f);dreh([[-.4,1.9],[2,2],[7,1.6]],{c:ha,n:10});an(f,1);dreh([[2.4,2.3],[4.6,2.6],[7,2]],{c:GOLD,n:12});an(f,.4);reif(4.6,2.72,.8,tk,.4);an(h);kug(0,0,0,2,1.95,2,ha,{n:9,m:6})}
+  beineS({hose:el2,knie:GOLD,schiene:GOLD,gl:1});
+  const E={x:.3,y:6.2,z:0,rx:5.8,ry:6.4,rz:5.5};antlitz(E,{haut:ha,iris:'#ffc23a',braue:'#3a1c10',mund:'#7a2a24'});an(HD,1);for(const s of S2)WB.fleck(E,[[s*2.2,3.6],[s*3.2,3.9],[s*3,2.9]],.2,GOLD);
+  // Flammenhaar: drei Schichten, lodert nach hinten oben
+  an(HD);WB.kappe(E,[[1,.4,1.9],[4,.7,1.6],[7,.9,1.35],[9.4,.8,.95],[11.2,.6,.5],[12.6,.2,0]],'#d23a12',{n:18,w:.35});an(HD,2);
+  for(const[y,z,l,h,k]of[[11.4,0,9,9.5,2],[10.8,2.6,8.6,7.6,1],[10.8,-2.6,8.6,7.6,1],[9,4.6,8.4,4.6,0],[9,-4.6,8.4,4.6,0],[6,5.4,8.6,1.4,1],[6,-5.4,8.6,1.4,1],[8.6,0,12,5,0],[5.4,2.6,11.4,1,2],[5.4,-2.6,11.4,1,2],[2.6,4.6,8.4,-2.6,0],[2.6,-4.6,8.4,-2.6,0]])rohr([[-1,y,z],[-3.6-l*.2,y+h*.15,z*1.25],[-3.4-l*.55,y+h*.7,z*1.2],[-3-l*.8,y+h,z*1.5]],[2.3,2.4,1.3,.05],fl[k],6);
+  an(HD,1);kante(E,[[7.6,1.2,1.3],[9,1.3,.8],[9.4,1.35,0]],.5,GOLD);for(let i=-3;i<=3;i++){const a=i*.3;orte([5.4-Math.abs(i)*.5,9.2,i*1.35],null,()=>rohr([[0,0,0],[.5,(5.6-Math.abs(i)*.9)*cos(a),(5.6-Math.abs(i)*.9)*sin(a)]],[.62,.05],GOLD,5))}an(HD,2);kug(6.5,9.5,0,.5,1.1,1.1,hot,{n:10,m:4});
+  // Sonnenscheibe im Ruecken
+  an(CH,1);kreis(-7.4,9,0,15,.85,GOLD,0,TAU,28,6);an(CH,2);kreis(-7.4,9,0,13,.4,hot,0,TAU,24,4);for(let i=0;i<16;i++){const a=i/16*TAU,l=i%2?3.4:6.6;an(CH,i%2?2:1);rohr([[-7.4,9+sin(a)*15.4,cos(a)*15.4],[-7.6,9+sin(a)*(15.6+l),cos(a)*(15.6+l)]],[i%2?.8:1.25,.05],i%2?hot:GOLD,4)}
+  // Strahlenklingen: schweben frei neben der Scheibe
+  const strahl=(b,x,w,ab,l,br)=>{const d=[sin(w),-cos(w),0];orte([x+d[0]*ab,d[1]*ab,0],[[cos(w),sin(w),0],d,[0,0,-1]],()=>{W.K=b;W.GL=1;WB.klinge([[0,-.1,.1,.1],[l*.22,-br,br,.6],[l*.7,-br*.7,br*.7,.45],[l,-.05,.05,.05]],GOLD,'#ffe9a8',{m:.5});W.GL=2;for(const z of S2)rohr([[0,l*.18,z*.5],[0,l*.78,z*.42]],[.42,.1],hot,4)})};
+  for(const i of[CAP,CAP+2]){strahl(i,8,.1,5,11,1.5);[[1,.42,6,15,1.7],[4,.78,6,17,1.8],[7,1.14,5,17,1.8],[9,1.5,4,15,1.6],[10,1.88,3,11,1.3]].forEach(q=>strahl(i+1,...q))}
+  // Sonnenspeer
+  gleve({schaft:'#7a2a1c',gold:GOLD});an(WPN,1);{const L=[];for(let i=0;i<=18;i++){const a=i/18*TAU;L.push([cos(a)*4.6,21+sin(a)*4.6,0])}rohr(L,.7,GOLD,5);for(let i=0;i<8;i++){const a=i/8*TAU;if(i!==2&&i!==6)rohr([[cos(a)*4.8,21+sin(a)*4.8,0],[cos(a)*7.4,21+sin(a)*7.4,0]],[.85,.05],GOLD,4)}}an(WPN,2);kug(0,21,0,2.7,2.7,.9,hot,{n:14,m:6});an(WPN,.9);WB.klinge([[25,-1.4,1.4,.8],[29,-2.2,2.2,.9],[40,-.05,.05,.05]],GOLD,'#fff0c0',{m:.5})}
+
+ // ---------- S5: STURMGOETTIN. Gewitterwolken als Pelz und Saum, Trommelkranz im Ruecken, Schwingen und Speer aus Blitzen, Haar steht im Wind
+ function sera5(){SP=.82;const ta='#2f4258',ta2='#20303f',st='#9fb4c6',cu='#c98a4a',ha='#e6c0a4',wo='#eef4fa',wo2='#a9bccd',wo3='#6f869c',bl=ton('#5fe6ff',1.3),bw=ton('#e8fdff',1.35),ge=ton('#ffe45a',1.3);
+  const wolke=(b,L)=>{an(b);L.forEach(([x,y,z,r],i)=>kug(x,y,z,r,r*.8,r,[wo,wo2,wo3][i%3],{n:7,m:fein()?4:3}))};
+  // Blitz von p in Richtung w (Ebene des Fluegels), Zickzack
+  const zick=(p,d,q,l,r,c,n=5)=>{const L=[],R=[];for(let i=0;i<=n;i++){const t=i/n,k=(i%2?1:-1)*(i&&i<n?1:0)*r*1.7;L.push([p[0]+d[0]*l*t+q[0]*k,p[1]+d[1]*l*t+q[1]*k,p[2]+d[2]*l*t+q[2]*k]);R.push(i===n?.05:r*(1-t*.55))}rohr(L,R,c,4)};
+  an(HIP);dreh([[-3.4,3.4,4.1],[0,3.8,4.6],[3.2,2.9,3.4]],{c:ta2,n:14});an(HIP,1);dreh([[.2,4.4,5.1],[2.6,3.9,4.5]],{c:cu,n:14,auf:1});an(HIP,2);zick([4.7,3.6,.6],[0,-1,0],[0,0,1],5,.5,ge,4);
+  an(HIP);WB.rock(ZUS+1,[[1.6,4.1,4.8,0,ta],[-3,5.6,6.4,.4,ta],[-8,7.2,8.4,.85,'#4a6680'],[-12,8.6,10,1,wo3]],ta,{a0:.7,a1:TAU-.7,n:22,innen:ta2,fal:.6});
+  wolke(ZUS+2,[[2.4,-12.6,9.4,2.9],[-2.6,-13.4,10,3.5]]);wolke(ZUS+4,[[-2.6,-13.4,-10,3.5],[2.4,-12.6,-9.4,2.9]]);wolke(ZUS+3,[[-7,-13.6,6,3.5],[-9.4,-13.4,0,3.9],[-7,-13.6,-6,3.5]]);
+  an(CH);dreh([[-1.2,2.8,3.4],[1.6,3,3.6],[3,3.5,4.1]],{c:ta2,n:14});an(CH,.8);dreh([[1.4,3.6,4.2],[4,4.5,5],[7,4.9,5.6],[9.6,4,5],[11,2.4,2.9]],{c:st,n:16});an(CH,.4);for(const s of S2)orte([0,0,0],null,()=>rohr([[4,2,s*1],[5,5.4,s*3],[3.4,9.4,s*3.8]],[.5,.9,.6],ta,6));an(CH,2);zick([5.1,9.6,.5],[0,-1,0],[0,0,1],7,.55,bl,4);an(CH);dreh([[10.6,1.8,1.9],[13,1.6,1.7]],{c:ha,n:10});
+  // Wolkenpelz auf den Schultern
+  wolke(CH,[[-2.6,11.4,5,3.3],[1.4,11,5.6,2.6],[-4.6,11.6,1.8,3.2],[-4.6,11.6,-1.8,3.2],[1.4,11,-5.6,2.6],[-2.6,11.4,-5,3.3]]);
+  for(const[a,f,h,s]of ARM){an(a);dreh([[-.4,2.4],[3,2.3],[6.8,1.9]],{c:ta,n:10});wolke(a,[[0,-1,s*1.6,3.7],[2,.4,s*2.4,2.5],[-2,.6,s*2.4,2.6]]);an(f,.8);dreh([[-.4,1.9],[1.4,2.9],[3.4,2.6],[7,2]],{c:st,n:12});reif(1.6,3,.8,cu);an(f,2);zick([2.7,2.2,0],[0,1,0],[0,0,s],4.6,.36,bl,4);an(h);kug(0,0,0,2.1,2,2.1,ha,{n:9,m:6})}
+  beineS({hose:ta,knie:cu,schiene:st});if(fein())for(const[,s]of BEIN)wolke(s,[[1.2,6.6,1.6,1.9],[1.2,6.4,-1.6,1.8],[-1.6,6.6,0,2.2]]);
+  const E={x:.3,y:6.2,z:0,rx:5.8,ry:6.4,rz:5.5};antlitz(E,{haut:ha,iris:'#4ae4ff',braue:'#7f98ac',mund:'#8a4a58'});an(HD,2);for(const s of S2)WB.band(E,[[s*2.6,4],[s*3.3,3.3],[s*3,2.4],[s*3.6,1.5]],[[s*2.2,3.8],[s*2.8,3.2],[s*2.5,2.3],[s*3.3,1.3]],.24,bl);
+  // Haar: hell, vom Wind nach oben und hinten gerissen, mit Blitzstraehnen
+  an(HD);WB.kappe(E,[[-.6,.5,2],[2.4,.9,1.75],[5.6,1.1,1.45],[8.4,1.1,1.05],[10.4,.9,.6],[12.2,.6,.2],[13,.1,0]],'#dfeaf4',{n:18,w:.4});
+  for(const[y,z,l,h,c]of[[11.6,0,10,8.6,wo],[11,2.4,9,10,'#c9dcec'],[11,-2.4,9,10,'#c9dcec'],[9.4,4.6,10,6,wo],[9.4,-4.6,10,6,wo],[6.4,5.6,11,3,'#b4cbe0'],[6.4,-5.6,11,3,'#b4cbe0'],[3,5.2,11,-.6,wo],[3,-5.2,11,-.6,wo],[5,0,14,2,'#c9dcec']])rohr([[1-(y<8?2:0),y,z],[-3-l*.2,y+h*.35,z*1.3],[-3-l*.6,y+h*.6,z*1.25+(z?0:1)],[-3-l,y+h,z*1.7]],[2,2.2,1.2,.05],c,6);an(HD,2);for(const s of S2)zick([-2,10.4,s*3.4],nrm([-1,.75,s*.35]),[0,.5,.86*s],12,.55,bl,5);
+  an(HD,1);rohr([[3.6,9,-4.6],[6.2,8.8,-2.2],[6.9,8.4,0],[6.2,8.8,2.2],[3.6,9,4.6]],.5,cu,5);an(HD,2);for(const s of S2)zick([6,9.2,s*2.4],nrm([.1,1,s*.45]),[0,0,1],7,.62,ge,4);kug(7.2,8.9,0,.5,.9,.9,bl,{n:8,m:4});
+  // Trommelkranz: Kupferring mit sieben Trommeln, jede mit leuchtendem Fell
+  an(CH,1);kreis(-8,8,0,15.4,.6,cu,-.55,3.69,24,5);for(let i=0;i<7;i++){const a=-.45+i*(4.04/6),y=8+sin(a)*15.4,z=cos(a)*15.4;orte([-8,y,z],[[0,1,0],[1,0,0],[0,0,-1]],()=>{W.K=CH;W.GL=.2;dreh([[-1.5,2.7],[0,3.1],[1.5,2.7]],{c:'#8a3a2c',n:10});W.GL=1;dreh([[1,3],[1.7,2.95]],{c:cu,n:10,auf:1});W.GL=0;dreh([[1.5,2.6],[1.75,2.6]],{c:'#f4ead2',n:10})});an(CH,2);zick([-6.1,y+1.8,z+.4],[0,-1,0],[0,0,1],3.6,.42,bl,3)}
+  // Schwingen aus Blitzen, an der Wurzel Wolken
+  for(const i of[CAP,CAP+2]){wolke(i,[[2,0,0,2.7],[5.6,.6,0,2.4],[9,.2,0,2]]);if(fein())wolke(i+1,[[1,.2,0,2],[4,.6,0,1.6]]);const b=(k,x,w,l,r,c)=>{an(k,2);zick([x,0,0],[sin(w),-cos(w),0],[cos(w),sin(w),0],l,r,c,5)};b(i,4,-.1,13,.95,bl);b(i,9,.1,16,1,bw);[[1.4,.36,19,1.1,bl],[3.6,.7,21,1.1,ge],[5.6,1.02,21,1.1,bl],[6.8,1.36,19,1,bw],[7.4,1.74,14,.85,bl]].forEach(q=>b(i+1,...q))}
+  // Blitzspeer
+  gleve({schaft:ta2,gold:cu});an(WPN,2);{const P=[[0,16.6],[-2.6,23],[.6,23.4],[-1.4,30],[1.8,30.2],[1.2,40.4]],B=[[2.4,17.4],[1.6,21.6],[4.6,22],[2.4,28.2],[5,28.6],[1.3,40.4]];for(const v of S2){W.neuesTeil();for(let j=0;j<5;j++){const q=[P[j],B[j],B[j+1],P[j+1]].map((p,k)=>W.tx([p[0],p[1],v*(j===4&&k>1?.05:.7)])),m=W.tx([1,28,-v*30]),c=j%2?bl:bw;W.dr(q[0],q[1],q[2],c,c,c,m);W.dr(q[0],q[2],q[3],c,c,c,m)}for(const R of[P,B])for(let j=0;j<5;j++){const a=R[j],e=R[j+1],q=[[a[0],a[1],.7],[e[0],e[1],j===4?.05:.7],[e[0],e[1],j===4?-.05:-.7],[a[0],a[1],-.7]].map(W.tx),m=W.tx([1.2,28,0]);if(v>0){W.dr(q[0],q[1],q[2],bl,bl,bl,m);W.dr(q[0],q[2],q[3],bl,bl,bl,m)}}}}an(WPN,1);for(const s of S2)zacke([0,15.8,0],[s*3.4,16.6,0],[s*4.6,20,0],1.1,cu)}
+
+ // ---------- S6: GLASENGEL. Eine Heilige aus dem Kirchenfenster: Schwingen, Rock, Strahlenkranz und Klinge aus leuchtendem Buntglas in Blei gefasst
+ function sera6(){SP=.84;const bl='#2b2733',po='#f5f1f6',po2='#d5cfe0',ha='#f1d6c6',hr='#8c2f35',hr2='#c0564a',G=['#e8384f','#3f74f0','#ffb638','#2fbf86','#9a55e6','#ff86b4'].map(c=>ton(c,1.12)),hell=G.map((_,i)=>ton(['#ff8a94','#8ab4ff','#ffdc8a','#8aeebf','#cfa4ff','#ffc4dc'][i],1.15));
+  // Scheibe: ebenes Vieleck in der xy-Ebene, von beiden Seiten sichtbar
+  const scheibe=(P,c,c2=c,z0=0,d=.22)=>{for(const v of S2){W.neuesTeil();const q=P.map(p=>W.tx([p[0],p[1],z0+v*d])),mx=P.reduce((a,p)=>a+p[0],0)/P.length,my=P.reduce((a,p)=>a+p[1],0)/P.length,mi=W.tx([mx,my,z0+v*(d+.12)]),m=W.tx([mx,my,z0-v*30]);for(let i=0;i<P.length;i++)W.dr(mi,q[i],q[(i+1)%P.length],c2,c,c,m)}};
+  const blei=(b,P,r=.36)=>{if(!fein()&&(r<.34||P.length>4||P.length===3))return;an(b,.5);rohr(P.map(p=>[p[0],p[1],p[2]||0]),r,bl,4)};
+  an(HIP);dreh([[-3.4,3.3,4],[0,3.8,4.6],[3.2,2.8,3.3]],{c:po,n:14});an(HIP,1);dreh([[.4,4.3,5],[2.4,3.8,4.4]],{c:GOLD,n:16,auf:1});
+  // Rock: Bahnen aus Glas, dazwischen Blei
+  an(HIP,2);WB.rock(ZUS+1,[[1.2,4.1,4.8,0,'#ffb638'],[-3.4,5.7,6.6,.42,'#e8384f'],[-9,7.4,8.7,.85,'#9a55e6'],[-15.4,9.7,11.3,1,'#3f74f0']],'#e8384f',{a0:.62,a1:TAU-.62,n:20,innen:'#4a3a7a',fal:.4});an(HIP,.5);for(const[y,x,z,w]of[[-3.4,5.78,6.68,.42],[-9,7.5,8.8,.85]])WB.rock(ZUS+1,[[y+.35,x,z,w],[y-.35,x+.12,z+.14,w]],bl,{a0:.62,a1:TAU-.62,n:20,fal:.4});an(HIP,1);WB.rock(ZUS+1,[[-14.6,9.5,11.1,.97],[-16,9.95,11.6,1]],GOLD,{a0:.62,a1:TAU-.62,n:20,fal:.4});
+  // Glasbahn vorn zwischen den Beinen
+  orte([4.9,.6,0],[[0,0,1],[0,1,0],[-1,0,0]],()=>{const Y=[0,-4.6,-9.6];W.K=ZUS+1;for(const[k,c]of[[0,1],[1,3]])for(const v of S2){W.GL=2;scheibe([[0,Y[k]],[v*2.1,Y[k]],[v*2.3,Y[k+1]],[0,Y[k+1]]],G[(c+(v>0?1:0))%6],hell[(c+(v>0?1:0))%6])}W.GL=2;scheibe([[-2.3,-9.6],[2.3,-9.6],[0,-14.6]],G[0],hell[0]);W.GL=.5;rohr([[0,0,0],[0,-9.6,0]],.3,bl,4);for(const y of[-4.6,-9.6])rohr([[-2.2,y,0],[2.2,y,0]],.3,bl,4);W.GL=1;rohr([[-2.1,0,0],[-2.4,-9.6,0],[0,-15,0],[2.4,-9.6,0],[2.1,0,0]],.38,GOLD,4)});
+  an(CH);dreh([[-1.2,2.7,3.3],[1.6,2.9,3.5],[3,3.4,4]],{c:bl,n:14});an(CH,.7);dreh([[1.4,3.5,4.1],[4,4.3,4.9],[7,4.8,5.5],[9.6,3.9,5],[11.2,2.2,2.6]],{c:po,n:18});an(CH,1);dreh([[1.1,3.65,4.25],[2.1,3.8,4.4]],{c:GOLD,n:16,auf:1});dreh([[10.4,3.1,3.8],[11.8,2.3,2.7]],{c:GOLD,n:14,auf:1});an(CH);dreh([[10.6,1.8,1.9],[13,1.6,1.7]],{c:ha,n:10});
+  // Kleine Rosette auf der Brust
+  an(CH,1);kreis(5,6.6,0,2.5,.3,GOLD,0,TAU,14,4);an(CH,2);for(let i=0;i<6;i++){const a=i/6*TAU;kug(4.95,6.6+sin(a)*1.5,cos(a)*1.5,.4,.72,.72,G[i],{n:7,m:3})}kug(5.2,6.6,0,.4,.7,.7,hell[2],{n:7,m:3});
+  for(const[a,f,h,s]of ARM){an(a);dreh([[-.4,2.3],[3,2.3],[6.8,1.9]],{c:po2,n:10});an(a,.7);kug(0,-.2,s*.8,4,3.4,4,po,{n:14,m:7});reif(1.8,4.05,.8,GOLD,1,4.15);an(a,2);for(let i=0;i<(fein()?3:1);i++){const w=-.7+i*.7;kug(sin(w)*2.7,-2,s*(1.6+cos(w)*2),.95,.8,.95,G[(i*2+(s>0?0:1))%6],{n:6,m:4})}
+   an(f);dreh([[-.4,1.9],[2,2.1],[4,2.1]],{c:po2,n:9});an(f,2);for(let i=0;i<6;i++){const u=i/6*TAU;dreh([[3,2.3],[7,2.9]],{c:G[i],n:5,a0:u+.1,a1:u+TAU/6-.1,auf:1})}an(f,.5);reif(3,2.4,.5,bl,.5);an(f,1);reif(7.1,3,.6,GOLD);an(h);kug(0,0,0,1.95,1.9,1.95,ha,{n:9,m:6})}
+  beineS({hose:po2,knie:GOLD,schiene:po,gl:.7});
+  const E={x:.3,y:6.2,z:0,rx:5.8,ry:6.4,rz:5.5};antlitz(E,{haut:ha,iris:'#4a86ff',braue:'#6a2428',mund:'#b2404e'});
+  an(HD);WB.kappe(E,[[-.8,.5,2],[2.4,.7,1.7],[5.6,.8,1.42],[8.4,.8,1.05],[10.6,.7,.6],[12.2,.4,.2],[12.9,.1,0]],hr,{n:20,w:.26});for(const s of S2){rohr([[4.4,10.4,s*1.6],[4.8,8,s*4.4],[2.4,3,s*6.3],[1.6,-3,s*6.2],[2.6,-9.6,s*5.2]],[1.1,1.4,1.6,1.4,.08],hr,7);rohr([[3.4,7.6,s*5.2],[2.6,1,s*6.6],[3.4,-5.4,s*6]],[.5,.8,.06],hr2,5)}W.strang(hr,hr2,[2.2,5.2],v=>(.7+.55*sin(Math.min(1,v+.1)*3))*(v>.96?.2:1),{welle:.05});
+  // Spitzbogen-Krone mit drei Fenstern
+  an(HD,1);kante(E,[[8,1.1,1.45],[8.8,1.3,.8],[9,1.35,0]],.55,GOLD);for(const[z,h,b,c]of[[0,7,1.5,1],[2.9,5,1.2,0],[-2.9,5,1.2,4]])orte([6-Math.abs(z)*.42,9.2,z],[[0,0,1],[0,1,0],[-1,0,0]],()=>{W.K=HD;W.GL=2;scheibe([[-b,0],[b,0],[b,h*.45],[0,h],[-b,h*.45]],G[c],hell[c]);W.GL=1;rohr([[-b,0,0],[-b,h*.45,0],[0,h+.4,0],[b,h*.45,0],[b,0,0]],.36,GOLD,4)});
+  // Rosettenfenster hinter dem Kopf
+  orte([-7.6,8.6,0],[[0,0,1],[0,1,0],[-1,0,0]],()=>{const n=8,R=(a,r)=>[cos(a)*r,sin(a)*r];for(let i=0;i<n;i++){const a=i/n*TAU,e=(i+1)/n*TAU,m=(a+e)/2;W.K=HD;W.GL=2;scheibe([R(a,3.4),R(e,3.4),R(e,8),R(m,9.4),R(a,8)],G[i%6],hell[i%6]);if(fein())scheibe([R(a+TAU/16,9.6),R(m+.18,11.6),R(m,13.4),R(m-.18,11.6)],G[(i+2)%6],hell[(i+2)%6]);W.GL=.5;rohr([[...R(a,3.2),0],[...R(a,8.4),0]],.34,bl,4)}W.K=HD;W.GL=1;for(const[r,d]of[[3.3,.42],[9.6,.55]]){const L=[];for(let i=0;i<=24;i++)L.push([...R(i/24*TAU,r),0]);rohr(L,d,GOLD,5)}});
+  // Schwingen: erst senkrechte Bahnen am Oberarm, dann ein Faecher, jede Reihe spitz zulaufend
+  for(const i of[CAP,CAP+2]){const z=(b,P,c)=>{an(b,2);scheibe(P,G[c],hell[c])},X=[-.4,3.6,7.6,11.6],Y=[[.4,-5,-10,-13.4],[.6,-5.6,-11.4,-15],[.6,-6.2,-12.8,-16.8],[.2,-6.6,-13.6,-17.6]];
+   for(let k=0;k<3;k++){for(let r=0;r<2;r++)z(i,[[X[k],Y[k][r]],[X[k+1],Y[k+1][r]],[X[k+1],Y[k+1][r+1]],[X[k],Y[k][r+1]]],(k*2+r*3)%6);z(i,[[X[k],Y[k][2]],[X[k+1],Y[k+1][2]],[(X[k]+X[k+1])/2+.4,Y[k+1][3]-1.4]],(k*2+4)%6)}
+   for(let k=0;k<4;k++)blei(i,[[X[k],Y[k][0]],[X[k],Y[k][2]]]);for(let r=1;r<3;r++)blei(i,X.map((x,k)=>[x,Y[k][r]]));for(let k=0;k<3;k++)blei(i,[[X[k],Y[k][2]],[(X[k]+X[k+1])/2+.4,Y[k+1][3]-1.4],[X[k+1],Y[k+1][2]]],.3);
+   const N=5,A=k=>.02+k*(1.82/N),rr=[2.2,8,14.6],P=(k,r)=>{const a=A(k),f=1+.12*sin(k/N*3.14);return[sin(a)*r*f+.2,-cos(a)*r*f]};
+   for(let k=0;k<N;k++){z(i+1,[[.2,.2],P(k,rr[1]),P(k+1,rr[1])],(k*2+1)%6);z(i+1,[P(k,rr[1]),P(k+1,rr[1]),P(k+1,rr[2]),P(k,rr[2])],(k*2+4)%6);z(i+1,[P(k,rr[2]),P(k+1,rr[2]),P(k+.5,21)],(k*2+3)%6);blei(i+1,[P(k,rr[2]),P(k+.5,21),P(k+1,rr[2])],.3)}
+   for(let k=0;k<=N;k++)blei(i+1,[[.2,.2],P(k,rr[2])]);for(const r of[1,2])blei(i+1,[...Array(N+1).keys()].map(k=>P(k,rr[r])));
+   an(i,1);rohr([[-.8,.4,0],[5,1.6,0],[11.4,.7,0]],[.9,1.1,1],GOLD,6);an(i+1,1);rohr([[0,.6,0],[4,1.4,0],[9.6,2,0],[14.4,3.4,0]],[1,.9,.7,.06],GOLD,6)}
+  // Klinge: Spitzbogenfenster
+  gleve({schaft:po2,gold:GOLD});an(WPN,2);const F=[[-2.4,17.6],[2.4,17.6],[3.4,24],[-3.4,24]],M=[[-3.4,24],[3.4,24],[3,30.4],[-3,30.4]];scheibe([F[0],[0,17.6],[0,24],F[3]],G[1],hell[1],0,.45);scheibe([[0,17.6],F[1],F[2],[0,24]],G[4],hell[4],0,.45);scheibe([M[0],[0,24],[0,30.4],M[3]],G[0],hell[0],0,.4);scheibe([[0,24],M[1],M[2],[0,30.4]],G[2],hell[2],0,.4);scheibe([M[3],M[2],[0,39.6]],G[3],hell[3],0,.3);an(WPN,1);rohr([[-2.4,17.4,0],[-3.5,24,0],[-3.1,30.4,0],[0,40.4,0]],[.7,.7,.62,.1],GOLD,5);rohr([[2.4,17.4,0],[3.5,24,0],[3.1,30.4,0],[0,40.4,0]],[.7,.7,.62,.1],GOLD,5);blei(WPN,[[0,17.4],[0,31]]);blei(WPN,[[-3.4,24],[3.4,24]]);blei(WPN,[[-3,30.4],[3,30.4]])}
 
  // =====================================================================================
  // 15 TOVA: Panda (Koerper des Helden) und Reiterin
@@ -308,11 +390,11 @@ const NEULOOK=(()=>{
  const KAN={1:k1,2:k2,3:k3};
 
  // ---------------------------------------------------------- WAHL
- const NAME={7:['VORHER','WALKUERE','STERNENSERAPH','DIE GEFALLENE'],14:['VORHER','DER SCHATTEN','DER GROSSE HASE','DIE NACHT'],15:['VORHER','PANDAREITERIN','KRIEGSPANDA','BERGGEIST'],k:['VORHER','OBSIDIANTHRON','DRACHENMAUL','KRONENKANONE']};
+ const NAME={7:['VORHER','WALKUERE','STERNENSERAPH','DIE GEFALLENE','SONNENGOETTIN','STURMGOETTIN','GLASENGEL'],14:['VORHER','DER SCHATTEN','DER GROSSE HASE','DIE NACHT'],15:['VORHER','PANDAREITERIN','KRIEGSPANDA','BERGGEIST'],k:['VORHER','OBSIDIANTHRON','DRACHENMAUL','KRONENKANONE']};
  const STD={7:1,14:1,15:1,k:1},KEY='davud_modell',WAHL={};
- const ALT={7:FIG[7],14:FIG[14],15:FIG[15],bau:Object.assign({},BAU)},BILD={7:{1:sera1,2:sera2,3:sera3},14:{1:figNell(1),2:figNell(2),3:figNell(3)},15:{1:tova1,2:tova2,3:tova3}};
+ const ALT={7:FIG[7],14:FIG[14],15:FIG[15],bau:Object.assign({},BAU)},BILD={7:{1:sera1,2:sera2,3:sera3,4:sera4,5:sera5,6:sera6},14:{1:figNell(1),2:figNell(2),3:figNell(3)},15:{1:tova1,2:tova2,3:tova3}};
  const SPN={1:1,2:.88,3:.86};
- function setze(w,n,merken=true){n=[0,1,2,3].includes(+n)?+n:STD[w];WAHL[w]=n;
+ function setze(w,n,merken=true){n=+n>=0&&NAME[w][+n]?+n:STD[w];WAHL[w]=n;
   if(w==='k'){for(const[k,f]of[['thronFuss','fuss'],['thronFluegel','fluegel'],['thronRohr','rohr']])BAU[k]=n?(...a)=>{mischen();SP=1;return KAN[n][f](...a)}:ALT.bau[k]}
   else{FIG[w]=n?C=>{mischen();SP=1;W.K=0;W.GL=0;BILD[w][n](C)}:ALT[w];if(+w===14){BAU.monster=n?()=>{mischen();SP=1;an(0);NELL[n].geist(0)}:ALT.bau.monster;BAU.arm=n?()=>{mischen();SP=1;return hangArm(NELL[n].arm)}:ALT.bau.arm}}
   if(merken)try{const o=JSON.parse(localStorage.getItem(KEY)||'{}')||{};o[w]=n;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
