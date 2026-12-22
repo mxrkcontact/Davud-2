@@ -98,7 +98,7 @@ const BAUFX=(()=>{
     if(r>1.)discard;vec2 w=vP*vQ;float d=(1.-r)*vQ;d=nb(w,vN0,d);d=nb(w,vN1,d);d=nb(w,vN2,d);d=nb(w,vN3,d);if(d<-50.)discard;
     if(vA.x>.5&&vA.x<1.5){   // Eis: durchscheinende Schollen, feine Risse, wandernder Glanz
      vec2 g=vW*.075,i=floor(g);float d1=9.,d2=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y)),k=i+o+vec2(h(i+o),h(i+o+7.));float q=length(g-k);if(q<d1){d2=d1;d1=q;id=h(i+o+3.);}else if(q<d2)d2=q;}
-     c=mix(vec3(.16,.48,.8),vec3(.36,.7,.94),id);al=.26+.16*id+.07*sin(uT*.05+id*20.);if(d2-d1<.06){c=vec3(.76,.92,1.);al=.5;}float gl=fract((vW.x+vW.y*.6)*.0085-uT*.0055);if(gl>.44&&gl<.5||gl>.52&&gl<.54){c=mix(c,vec3(.9,.98,1.),.6);al+=.2;}
+     c=mix(vec3(.08,.46,.95),vec3(.26,.68,1.),id);al=.38+.14*id+.07*sin(uT*.05+id*20.);if(d2-d1<.06){c=vec3(.76,.92,1.);al=.5;}float gl=fract((vW.x+vW.y*.6)*.0085-uT*.0055);if(gl>.44&&gl<.5||gl>.52&&gl<.54){c=mix(c,vec3(.9,.98,1.),.6);al+=.2;}
      al*=.5+.5*uF;float R=1.7+.9*n(vW*.35);if(d<R){c=vec3(.74,.93,1.);al=.78;}else if(d<R+4.){c=mix(c,vec3(.6,.86,1.),.5);al+=.16;}}
     else{   // Glut: dunkler Schleier, darin fliessen warme Adern, der Rand flackert
      float inf=step(1.5,vA.x);vec2 g=vW*(.075+.012*inf);float m=n(g+vec2(uT*.013,-uT*.009))*.65+n(g*2.1-vec2(uT*.018,uT*.004))*.35,ad=abs(m-.5),br=.05+.03*inf+.02*sin(uT*.09+vW.x*.05);
