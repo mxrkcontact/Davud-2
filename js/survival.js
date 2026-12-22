@@ -101,7 +101,8 @@ const SURV=(()=>{
    const k=(R-d)/R*2.2*a.r/(m.r+a.r);sx+=dx/d*k;sy+=dy/d*k}
   const L=Math.hypot(sx,sy);if(L<.06)return;const f=Math.min(1,1.1/L);m.x+=sx*f;m.y+=sy*f/YS}
  // Ein Schritt eines Monsters. Laeuft in H3.world (updAllies je Eintrag), danach schiebt slide() es an Waenden entlang
- function schritt(m){const V=Wv;m.at++;if(m.act==='die')return;if(!(m.hp>0)){m.act='die';m.at=0;return}
+ // Zuerst die Hoehe nachziehen (Version 59): wer eingefroren, betaeubt oder festgehalten von einer Kante geschoben wurde, behielt sonst die alte Hoehe, und jeder Treffer ging vorbei (H3.canHit)
+ function schritt(m){const V=Wv;m.at++;m.z=K3D.hAt(m.x,m.y);if(m.act==='die')return;if(!(m.hp>0)){m.act='die';m.at=0;return}
   if(m.act==='rise'){if(m.at>(m.boss&&typeof BOSSE!=='undefined'&&BOSSE.AUF||30)){m.act='walk';m.at=0}return}   // Boss: Auftritt so lang wie BOSSE.AUF
   if(m.kvx||m.kvy){m.x+=m.kvx;m.y+=m.kvy;m.kvx*=.75;m.kvy*=.75;if(Math.abs(m.kvx)+Math.abs(m.kvy)<.1)m.kvx=m.kvy=0}
   if(m.cd>0)m.cd--;if(m.slow>0)m.slow--;const fest=m.fest>0;if(fest)m.fest--;if(typeof SFAEHIG!=='undefined'){SFAEHIG.vor(m);if(m.act==='die')return}   // Zustaende der Helden-Faehigkeiten (survival_faehig.js)

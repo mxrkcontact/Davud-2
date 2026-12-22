@@ -79,9 +79,11 @@ const MAGMA=(()=>{
   if(m.cd<=0&&d<165&&sicht(m,t)){m.act='attack';m.at=0}}
  W.lavawurm.zu=m=>m.ma==='sturm'||m.ma==='a1'&&m.at>10;
  // ---------------------------------------------------------- GLUTPRIESTER: bleibt hinten, heilt verwundete Monster im Kreis (a2, 70 Schritte, unterbrechbar), sonst eine schwache kalte Flamme
+ // Jedes Monster laesst sich in seinem Leben nur begrenzt heilen (rest, Version 59): sonst heilte er einen Elite schneller, als ein Held allein ihn traf, und der starb nie
+ const rest=a=>a.maxhp*(a.boss?.1:a.mini?.12:a.el?.2:.36)-(a.geh||0);
  function priester(m,t,d,K){if(m.rz===undefined)m.rz=60;if(m.rz>0)m.rz--;
-  if(m.ma==='a2'){m.act='idle';if(m.at===40){for(const a of HERDE)if(a.mon&&a!==m&&a.act!=='die'&&a.hp>0&&a.hp<a.maxhp&&abst(m,a)<K.kreis){const h=a.maxhp*(a.boss?.025:a.mini?.06:K.heil);a.hp=Math.min(a.maxhp,a.hp+h);ev({k:'num',x:R(a.x),y:R(a.y-34),v:'+'+R(h),c:'#5affc8'});ev({k:'spark',x:R(a.x),y:R(a.y-12),c:'#5affc8'})}ev({k:'sfx',s:'magic'})}if(m.at>=70){frei(m);m.rz=K.pause;m.cd=Math.max(m.cd,30)}return}
-  if(m.rz<=0&&m.act!=='attack'){let n=0;for(const a of HERDE)if(a.mon&&a!==m&&a.act!=='die'&&a.hp>0&&a.hp<a.maxhp*.82&&abst(m,a)<K.kreis){n=1;break}
+  if(m.ma==='a2'){m.act='idle';if(m.at===40){for(const a of HERDE)if(a.mon&&a!==m&&a.act!=='die'&&a.hp>0&&a.hp<a.maxhp&&abst(m,a)<K.kreis){const h=Math.min(a.maxhp*(a.boss?.025:a.mini?.03:a.el?.06:K.heil),rest(a));if(h<1)continue;a.geh=(a.geh||0)+h;a.hp=Math.min(a.maxhp,a.hp+h);ev({k:'num',x:R(a.x),y:R(a.y-34),v:'+'+R(h),c:'#5affc8'});ev({k:'spark',x:R(a.x),y:R(a.y-12),c:'#5affc8'})}ev({k:'sfx',s:'magic'})}if(m.at>=70){frei(m);m.rz=K.pause;m.cd=Math.max(m.cd,30)}return}
+  if(m.rz<=0&&m.act!=='attack'){let n=0;for(const a of HERDE)if(a.mon&&a!==m&&a.act!=='die'&&a.hp>0&&a.hp<a.maxhp*.82&&abst(m,a)<K.kreis&&rest(a)>=1){n=1;break}
    if(n){m.ma='a2';m.act='idle';m.at=0;m.rush=1;blick(m,t.x,t.y);lege(m,'a_mheil',m.x,m.y,K.kreis);ev({k:'sfx',s:'magic'});return}m.rz=20}
   fern(m,t,d,K)}
  // ---------------------------------------------------------- GLUTHENKER: Nahkampf mit der Axt. Holt weit aus (anlauf), dreht sich 1,5 Sekunden auf das Ziel zu (sturm), trifft alle 18 Schritte im Kreis. Danach schwindlig (a3): mehr Schaden

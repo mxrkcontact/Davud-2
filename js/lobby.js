@@ -360,12 +360,12 @@ function drawDetail(ci,side){const C=CHARS[ci],p=sel.dpv,col=PCOL[side],x=RX,R=R
   else if(p)BUEHNE.zeichne(ci,PC,p,side,x0,x1)}
  if(lobbySlots().length>1)ST.marke(slotLabel(side),M,SEL3.da&&!VS?231:64,{al:'center',c:col,rand:col});
  ST.tafel(x-6,62,R-x+12,184,{bg:'rgba(5,13,23,.84)'});
- const es=EW?sel.es[side]:0,hp=es?Math.round(C.hp*(1+.1*es)):C.hp,hl=String(hp).length*8+16;
+ const es=EW?sel.es[side]:0,HW=!es&&typeof HWERT!=='undefined'&&HWERT.wahl(ci),hp=es?Math.round(C.hp*(1+.1*es)):HW?HW.w.leben:C.hp,hl=String(hp).length*8+16;
  KWAHL.knopf(ci);if(KWAHL.offen())return KWAHL.tafel(ci);
  ST.gross(C.short,x,66,16,ST.F.gold,'left');ANZ.zeile(C.title,x,86,R-x-hl-6,'#ffffff','left');
  herz(R-hl+5,90,es?'#7dff9a':'#ff7a84');txt(String(hp),R,86,8,es?'#7dff9a':'#ffd0d4','right');
  if(es)txt('SCHADEN +'+es*8+'%',R,97,8,'#7dff9a','right');
- if(AE)AEVO.draw(ci,side);else{const h=(R-x)/2,b=(h-54)/5;WNAM.forEach((l,j)=>{const xx=x+(j%2)*h,yy=(attPlatz()?100:108)+(j>>1)*11;txt(l,xx,yy+.5,6,'#a3bcc8','left',null);
+ if(AE)AEVO.draw(ci,side);else if(!(HW&&HWERT.gross(ci,x,attPlatz()?100:108,R-x,col))){const h=(R-x)/2,b=(h-54)/5;WNAM.forEach((l,j)=>{const xx=x+(j%2)*h,yy=(attPlatz()?100:108)+(j>>1)*11;txt(l,xx,yy+.5,6,'#a3bcc8','left',null);
    for(let i=0;i<5;i++){ctx.fillStyle=i<STATS[ci][j]?col:'#1c2c3a';ctx.fillRect(xx+50+i*b,yy,b-1.5,6)}})}
  drawAtt(ci);if(AE)WERTE1.mal(ci,col);
  if(EW)drawEvoPick(ci,side)}
