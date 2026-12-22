@@ -106,6 +106,7 @@ const SURV=(()=>{
   if(m.kvx||m.kvy){m.x+=m.kvx;m.y+=m.kvy;m.kvx*=.75;m.kvy*=.75;if(Math.abs(m.kvx)+Math.abs(m.kvy)<.1)m.kvx=m.kvy=0}
   if(m.cd>0)m.cd--;if(m.slow>0)m.slow--;const fest=m.fest>0;if(fest)m.fest--;if(typeof SFAEHIG!=='undefined'){SFAEHIG.vor(m);if(m.act==='die')return}   // Zustaende der Helden-Faehigkeiten (survival_faehig.js)
   if(m.frz>0){m.frz--;return}if(m.stun>0){m.stun--;m.act='hit';return}   // betaeubt: nicht auf der Stelle laufen
+  if(m.angst>0&&typeof SFAEHIG!=='undefined'&&SFAEHIG.flucht(m)){abstand(m);return}
   const fx=m.x,fy=m.y,fz=m.z;
   try{if(m.boss&&typeof BOSSE!=='undefined'&&BOSSE.step)BOSSE.step(m,V);else{const M=mon();if(M&&M.step&&M.W[m.art])M.step(m,V);else platz(m)}}catch(e){console.error('Monster-Schritt',m.art,e);platz(m)}
   if(fest&&m.act!=='die'){m.x=fx;m.y=fy;m.z=fz;if(m.act==='walk'&&!m.ma)m.act='idle'}else abstand(m)}   // festgewurzelt oder in der Grube: kommt nicht vom Fleck, schlaegt aber weiter zu
