@@ -48,6 +48,7 @@ const STEUER=(()=>{
  // ---------------------------------------------------------- ZIELHILFE: wen trifft ein Tipp? {m Ziel oder null, a Winkel, L Abstand}
  const hz=q=>Wv.v3?H3.hz(q):0;
  function kandidaten(p){const E=NET.role!=='guest'&&Wv.en&&Wv.en[p.slot];return E&&E.length?E:Wv.P.filter(q=>q&&q!==p&&!arFriend(p,q)).concat(Wv.al.filter(a=>a.isComp&&Wv.P[a.o]&&!arFriend(p,Wv.P[a.o])))}
+ {const k0=kandidaten;kandidaten=p=>NET.role==='guest'&&Wv.ar?k0(p).concat(ARMEE.ziele(p)):k0(p)}   // WILDE ARMEE (arena_armee.js): Wilde, fremde Monster und der Thron auch bei Gaesten
  const sieht=(p,q)=>!(q.invis>0||q.hm>>p.slot&1||q.luft||q.flug>0);   // niemanden im Busch, unsichtbar oder im Sprung verraten
  function auto(p,k='light'){const F=AH.form(p,k),bg=AH.bogen(F),R=(F.r||F.k)*(F.f==='faecher'?(p.st&&p.st.range)||1:1),z=hz(p);let b=null,bs=1e9,bd=0;
   for(const m of kandidaten(p)){if(!lebt(m)||!m.isHero&&m.hp<=0||!sieht(p,m))continue;const T=MT[m.t],d=dist(p,m),w=m.isCrate||m.isWall;if(d>(w?Math.min(R,62):R)+T.r+(bg?(F.k||0)*.5:2))continue;

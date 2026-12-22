@@ -77,7 +77,7 @@ const ARMEE=(()=>{
   if(o.push){const dx=p.x-m.x,dy=p.y-m.y,L=Math.hypot(dx,dy)||1;p.kvx=dx/L*o.push*.7;p.kvy=dy/L*o.push*.55}
   if(o.stun&&!p.down)p.stun=Math.max(p.stun||0,Math.min(40,o.stun));AU.laden(p,(h0-Math.max(0,p.hp))/p.maxhp*8);
   if(p.down)arKO(p,V.P[m.her]||null);return h0-Math.max(0,p.hp)}
- function anThron(s,d,slot,q){const V=Wv,p=V.P[slot];if(V.phase!=='fight'||!offen(s)||p&&p.team===s.team)return 0;d=Math.min(d,s.hp);s.hp-=d;s.flash=6;const alt=V.score[s.team],n=V.score[s.team]=prozent(s);if(V.ar.al[s.team]<V.frame-300)ev({k:'sfx',s:'heavy',x:s.x,y:s.y});V.ar.al[s.team]=V.frame;V.fh=[r1(s.x),r1(s.y),r1(s.z)];if(p)p.pkt=(p.pkt||0)+d;
+ function anThron(s,d,slot,q){const V=Wv,p=V.P[slot];if(V.phase!=='fight'||!offen(s)||p&&p.team===s.team)return 0;d=Math.min(d,s.hp);s.hp-=d;s.flash=6;const alt=V.score[s.team],n=V.score[s.team]=prozent(s);V.ar.al[s.team]=V.frame;V.fh=[r1(s.x),r1(s.y),r1(s.z)];if(p)p.pkt=(p.pkt||0)+d;
   if(V.frame%4===0)ev({k:'spark',x:r1(s.x+s.f*14),y:r1(s.y-20),c:'#ffd040'});for(const g of[50,25])if(alt>g&&n<=g)AU.ansage('THRON '+TNM[s.team]+': NUR NOCH '+g+'%',TCOL[s.team],1);
   if(s.hp<=0){s.hp=0;ev({k:'puff',x:s.x,y:s.y-14,c:'#ffd040',n:50});ev({k:'puff',x:s.x,y:s.y-10,c:'#4a3a30',n:30});ev({k:'ring',x:s.x,y:s.y,r:80,c:TCOL[1-s.team]});ev({k:'sfx',s:'ko'});arCheckWin()}return d}
  // Helden und ihre Geschosse. Eigene Monster und der eigene Thron nehmen nie Schaden
@@ -95,7 +95,7 @@ const ARMEE=(()=>{
   if(zahl(t)>=deck()){const S=armee(t).filter(da).sort((a,b)=>a.kl-b.kl||a.hp-b.hp)[0];
    if(!S||S.kl>=m.kl){for(const a of armee(t))if(da(a))a.hp=Math.min(a.maxhp,a.hp+a.maxhp*HEIL);ev({k:'num',x:r1(m.x),y:r1(m.y-46),v:'ARMEE VOLL: HEILT ALLE',c:'#7dff9a'});return}
    S.aus=1;gefallen(S,-1);ev({k:'puff',x:r1(S.x),y:r1(S.y-10),c:TCOL[t],n:14})}
-  m.ueber=slot;ev({k:'num',x:r1(m.x),y:r1(m.y-50),v:MON.W[m.art].n+' GEHOERT '+TNM[t],c:TCOL[t],b:m.kl>2});ev({k:'sfx',s:m.kl>2?'ult':'select',x:r1(m.x),y:r1(m.y)});if(m.kl===4)AU.ansage('TEAM '+TNM[t]+' HAT DEN BROCKEN',TCOL[t],1)}
+  m.ueber=slot;ev({k:'num',x:r1(m.x),y:r1(m.y-50),v:MON.W[m.art].n+' GEHOERT '+TNM[t],c:TCOL[t],b:m.kl>2});if(m.kl===4)AU.ansage('TEAM '+TNM[t]+' HAT DEN BROCKEN',TCOL[t],1)}
  function aufstehen(m){const V=Wv,s=besitzer(m.ueber);m.ueber=-1;if(s<0){V.al=[];return}Object.assign(m,{her:s,team:V.P[s].team,hp:m.maxhp,act:'rise',at:0,tot:0,down:false,lag:-1,heim:0,frz:0,stun:0,slow:0,fest:0,angst:0,gf:null,kvx:0,kvy:0,cd:30,uv:50,pv:-1,um:0,wp:null,wpf:0});
   ev({k:'ring',x:r1(m.x),y:r1(m.y),r:30+m.kl*6,c:TCOL[m.team]});ev({k:'puff',x:r1(m.x),y:r1(m.y-10),c:TCOL[m.team],n:16})}
 
@@ -169,5 +169,10 @@ const ARMEE=(()=>{
  // ---------------------------------------------------------- ONLINE: alles, was Gaeste sehen. Je Monster [Team, Besitzer, Staerke, ...Felder wie im SURVIVAL (SNETZ.pack)]
  const snap=V=>{const A=V.ar;return{n:A.n,t:A.th.map(s=>Math.ceil(s.hp)),s:A.sch,b:A.b.map((B,s)=>V.P[s]?[B.m,Math.round(B.x),Math.round(B.y),Math.round(B.r)]:0),w:A.w.map(w=>[w.her,w.kl,Math.ceil(w.t/60)]),g:V.P.map(p=>p&&p.fang|0),a:V.al.map(m=>m.arm?[m.team,m.her,m.kl].concat(SNETZ.pack(m)):0)}};
  function lies(V,d){if(!V.ar)init(V);const A=V.ar;A.n=d.n;A.sch=d.s;A.th.forEach((s,i)=>{s.maxhp=THRON[A.n];if(d.t[i]<s.hp-.5)s.flash=6;else if(s.flash>0)s.flash--;s.hp=d.t[i]});d.b.forEach((b,s)=>{if(b)A.b[s]={m:b[0],x:b[1],y:b[2],r:b[3],v:0}});A.w=d.w.map(([her,kl,t])=>({her,kl,t:t*60}));V.P.forEach((p,i)=>{if(p)p.fang=d.g[i]});
-  d.a.forEach((q,i)=>{const m=V.al[i];if(q&&m)Object.assign(m,SNETZ.unpack(q.slice(3)),{team:q[0],her:q[1],kl:q[2],arm:1,mon:true,knecht:true,boss:false})})}
- return{an,gast,init,takt,sieg,snap,lies,befehl,meine,armee,warten,zahl,deck,kraft,kreis,lebt,da,offen,stelle,boden,prozent,ab,KL,LAGER,ARTEN,THRON,ZEIT,SCHUTZ,DECK,radius}})();
+  d.a.forEach((q,i)=>{const m=V.al[i];if(q&&m)Object.assign(m,SNETZ.unpack(q.slice(3)),{team:q[0],her:q[1],kl:q[2],arm:1,mon:true,knecht:true,boss:false});if(q&&m&&!m.kind)m.kind=(SURV.W(m.art)||{}).fig||m.art})}
+ // Zeile eines Monsters in al kurz: [x, y, f, act, at, hp, maxhp, flash], hinten faellt weg, was gleich ist (maxhp = hp, flash 0). Die Art steht schon in snap. Volle Zeilen haben 13 Felder
+ {const a0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&an()&&o.al)o.al=o.al.map((e,i)=>{const m=Wv.al[i];if(!m||!m.arm||e.length!==13)return e;const z=[Math.round(e[0]),Math.round(e[1]),e[2],e[3],e[4],e[10]];if(e[12])z.push(e[11],e[12]);else if(e[11]!==e[10])z.push(e[11]);return z});return a0(o)}}
+ {const g0=applyArenaSnap;applyArenaSnap=function(d){if(d&&d.al&&Wv&&Wv.am==='armee')d.al=d.al.map(z=>z.length<13?[z[0],z[1],z[2],z[3],z[4],0,-1,0,0,0,z[5],z[6]??z[5],z[7]|0]:z);return g0(d)}}
+ // Wen kann Held p treffen? Fuer die Zielmarke der Gaeste (arena_steuer.js), beim Host macht das Wv.en
+ const ziele=p=>Wv.al.filter(m=>m.arm&&m.team!==p.team&&m.act!=='die').concat(Wv.ar.th.filter(s=>s.team!==p.team&&offen(s)));
+ return{an,gast,init,takt,ziele,sieg,snap,lies,befehl,meine,armee,warten,zahl,deck,kraft,kreis,lebt,da,offen,stelle,boden,prozent,ab,KL,LAGER,ARTEN,THRON,ZEIT,SCHUTZ,DECK,radius}})();

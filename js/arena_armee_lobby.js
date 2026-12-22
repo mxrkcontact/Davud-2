@@ -18,7 +18,7 @@ const ARMEEL=(()=>{
  const F=i=>{const[x,y,w,h]=WARTE.MOD();return[x+3+i*(w-4)/3,y+h-21,(w-4)/3-2,19]},offen=()=>an()&&WARTE.an()&&!(typeof SPIELART!=='undefined'&&SPIELART.an());
  function setz(n){if(n===wunsch()&&sel.ag)return;sel.ag=n;store.set(KEY,String(n));sfx('tick');if(gr()>n)say('Es sind mehr Spieler da: '+gr()+' gegen '+gr());broadcastLobby()}
  {const s0=stepSelect;stepSelect=function(){if(offen()){nur3();if(arCan()){for(let i=0;i<3;i++)if(clickR(...F(i))){mouse.click=false;setz(i+1);break}if(anyP(['KeyZ','KeyY']))setz(wunsch()%3+1)}}return s0()}}
- {const d0=drawSelect;drawSelect=function(){d0();if(!offen())return;const n=gr(),can=arCan();for(let i=0;i<3;i++){const[x,y,w,h]=F(i),j=i+1===n;ST.form(x,y,w,h-1,{art:j?'gold':can?'norm':'aus',r:4});txt((i+1)+' : '+(i+1),x+w/2,y+6,6,j?'#2a1400':can?'#d8ecf4':'#8aa4b0','center',null)}}}
+ {const d0=drawSelect;drawSelect=function(){d0();if(!offen())return;const n=gr(),can=arCan();for(let i=0;i<3;i++){const[x,y,w,h]=F(i),j=i+1===n;ST.form(x,y,w,h+1,{art:j?'gold':can?'norm':'aus',r:4});txt((i+1)+' : '+(i+1),x+w/2,y+6,6,j?'#2a1400':can?'#d8ecf4':'#8aa4b0','center',null)}}}
  {const a0=sendAll;sendAll=function(o){if(o&&o.t==='lobby'&&sel)o.ag=wunsch();return a0(o)};const g0=onGuestData;onGuestData=function(d){const r=g0(d);if(d&&d.t==='lobby'&&sel)sel.ag=clamp(d.ag|0||3,1,3);return r}}
  {const k0=ZULETZT.klein;ZULETZT.klein=()=>{const A=ZULETZT.da();return A.m==='bots'&&AMODES[A.a].k==='armee'?merk()+' GEGEN '+merk():k0()}}
  return{an,gr,wunsch,setz,dabei,reihe,F}})();

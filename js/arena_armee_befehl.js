@@ -9,7 +9,7 @@ const ARMEEU=(()=>{
  const UI={zieh:null,halt:null,tap:null,wo:null,sx:0,sy:0,x:0,y:0,ok:false,offen:0,wu:null,seh:-999,drk:-99,tipp:0};
  const B=()=>{const w=UI.wu,b=ARMEE.kreis(mySlot());return w&&tick-w.t<45?Object.assign({},b,w):b};
  // ---------------------------------------------------------- WUNSCH: hier oder beim Host
- function wunsch(m,x,y){if(!darf())return;const s=mySlot();UI.seh=UI.drk=tick;UI.tipp=2;sfx(m?'swing':'select');
+ function wunsch(m,x,y){if(!darf())return;const s=mySlot();UI.seh=UI.drk=tick;UI.tipp=2;sfx(m?'am_sturm':'am_halt');
   if(ARMEE.gast()){const b={m,t:tick};if(x!=null){const q=ARMEE.stelle(x,y,60);b.x=q[0];b.y=q[1]}UI.wu=b;sendHost(x!=null?{t:'armee',m,x:Math.round(x),y:Math.round(y)}:{t:'armee',m})}
   else ARMEE.befehl(s,m,x,y);say(m?'ARMEE GREIFT AN':x!=null?'ARMEE SAMMELT SICH HIER':'ARMEE HAELT DEN KREIS')}
  {const h0=onHostData;onHostData=function(slot,d){if(d&&d.t==='armee'){if(ARMEE.an())ARMEE.befehl(slot,d.m?1:0,d.x,d.y);return}h0(slot,d)}}
