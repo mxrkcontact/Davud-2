@@ -1,6 +1,6 @@
 // Fallen Thrones - SURVIVAL GEGENEINANDER (Duell): Regeln, Ablauf, Computer-Gegner, Online. Anzeige und SCHICKEN: survival_duell_bild.js. Karte: karten_survival.js (DUELL), Tore karten_tore.js.
 // Zwei Seiten, jede auf ihrer Haelfte EINER Karte. Dieselbe Welle fuer beide zur selben Zeit. Besiegte Monster geben SEELEN, damit schickt man dem Gegner in der Pause Monster. Wer laenger durchhaelt, gewinnt.
-// Wv.du (nur in diesem Modus da) = {s:[Seite0,Seite1], see:[Seelen je Platz], q:[geschickte Monster fuer die naechste Welle], n: Spieler je Seite, sieg:-2 laeuft, -1 unentschieden, sonst Seite}
+// Wv.du (nur in diesem Modus da) = {sl:[Seite je Platz], s:[Seite0,Seite1], see:[Seelen je Platz], q:[geschickte Monster fuer die naechste Welle], n: Spieler je Seite, sieg:-2 laeuft, -1 unentschieden, sonst Seite}
 //  Seite = {warte,uebrig,tot,kills,n,boss (wie Wv.srv, je Seite), done (Welle geschafft), ge:[angekuendigte], spT,schub,rz}. p.side = Seite des Helden (cfg.srv.du je Platz).
 // Der Trick: das ganze Survival rechnet mit EINEM Wv. Hier wird Wv reihum auf eine Seite verkleinert (nimm), der alte Code laeuft, danach wird wieder zusammengesetzt (voll).
 //  In der Sicht einer Seite stehen in Wv.P (andere Plaetze null), al, bau, proj, bfl, hdl und den Feldern FE von Wv.srv nur ihre Sachen. Darum suchen Monster, Bauten, Truppen und Thronling nur dort.
@@ -28,7 +28,7 @@ const SDUELL=(()=>{
  let AKT=-1,F=null;                     // AKT: gerade sichtbare Seite, -1 = alles. F: was dafuer beiseite liegt
  const da=()=>!!(Wv&&Wv.du&&Wv.srv),gast=()=>NET.role==='guest';
  const halb=o=>o.y<K3D.M.h/2?0:1,alleP=()=>AKT>=0?F.P:Wv.P;
- const ich=()=>{const p=alleP()[mySlot()];return p?p.side|0:0},seite=s=>alleP().filter(p=>p&&p.side===s);
+ const ich=()=>Wv.du.sl[mySlot()]===1?1:0,seite=s=>alleP().filter(p=>p&&p.side===s);
  function nimm(s,mit=-1){if(AKT===s&&F.mit===mit)return;if(AKT>=0)voll();const V=Wv,M=K3D.M,S=V.srv,Q=V.du.s[s];if(!M||!M.nischen)return;
   F={V,M,P:V.P,L:{},S:{},hdl:V.hdl,ha:M.haendler,st:M.start,mit};
   V.P=V.P.map((p,i)=>p&&(p.side===s||i===mit)?p:null);for(const k of LI){const L=V[k];if(!L)continue;const a=[],b=[];for(const o of L)(halb(o)===s?a:b).push(o);V[k]=a;F.L[k]=b}
@@ -131,9 +131,9 @@ const SDUELL=(()=>{
  function netz2(){const G=H3.nav(),M=K3D.M,a=K3D.idx(M.starts[1][0][0],M.starts[1][0][1]);if(G.reach[a])return;G.reach[a]=1;const q=[a];while(q.length)for(const b of G.fw[q.pop()])if(!G.reach[b]){G.reach[b]=1;q.push(b)}}
  {const s0=startArena;startArena=function(cfg){voll();const du=cfg&&cfg.srv&&cfg.srv.du;if(!du)return s0(cfg);cfg=Object.assign({},cfg,{srv:Object.assign({},cfg.srv,{bt:du.map((d,s)=>d>=0&&!(cfg.hum||[])[s]?1:0)})});   // wer im Duell steht, aber kein Mensch (mehr) ist, wird vom Computer gespielt (auch bei NOCHMAL)
    const k0=K3D.srv;K3D.srv=SRVK.duellNr;let r;try{r=s0(cfg)}finally{K3D.srv=k0}
-   const V=Wv;V.P.forEach((p,s)=>{if(p)p.side=du[s]===1?1:0});V.du={s:[leer(),leer()],see:V.P.map(()=>0),q:[],qid:0,n:clamp(Math.max(seite(0).length,seite(1).length),1,2),sieg:-2,dauer:0};
+   const V=Wv;V.P.forEach((p,s)=>{if(p)p.side=du[s]===1?1:0});V.du={sl:V.P.map((p,s)=>du[s]===1?1:0),s:[leer(),leer()],see:V.P.map(()=>0),q:[],qid:0,n:clamp(Math.max(seite(0).length,seite(1).length),1,2),sieg:-2,dauer:0};
    V.srv.pt=ERST;V.srv.rekord=0;V.banner='GEGENEINANDER';V.bsub='WER HAELT LAENGER DURCH?';netz2();if(!gast())for(const p of V.P)if(p&&p.bot)staerke(p);for(const s of[0,1])mit(s,()=>V.P.forEach(p=>p&&arSpawnPos(p)));return r}}
  // ---------------------------------------------------------- ONLINE: sd = [[uebrig,tot,done] je Seite, Seelen je Platz, geschickte [id,o,i,x,y], Sieger, Dauer]
  {const a0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&da()){const D=Wv.du;o.sd=[D.s.map(q=>[q.uebrig|0,q.tot|0,q.done|0]),D.see.map(v=>Math.floor(v)),D.q.map(q=>[q.id,q.o,q.i,q.x,q.y]),D.sieg,D.dauer]}return a0(o)}}
- {const g0=applyArenaSnap;applyArenaSnap=function(d){voll();g0(d);const V=Wv;if(!V||!V.du||!d.sd)return;const D=V.du,[S,see,q,sieg,da_]=d.sd;S.forEach((a,i)=>Object.assign(D.s[i],{uebrig:a[0],tot:a[1],done:a[2],warte:[]}));D.see=see;D.q=q.map(a=>({id:a[0],o:a[1],i:a[2],x:a[3],y:a[4],z:a[4]<K3D.M.h/2?0:1}));D.sieg=sieg;D.dauer=da_}}
+ {const g0=applyArenaSnap;applyArenaSnap=function(d){voll();g0(d);const V=Wv;if(!V||!V.du)return;V.P.forEach((p,s)=>{if(p)p.side=V.du.sl[s]});if(!d.sd)return;const D=V.du,[S,see,q,sieg,da_]=d.sd;S.forEach((a,i)=>Object.assign(D.s[i],{uebrig:a[0],tot:a[1],done:a[2],warte:[]}));D.see=see;D.q=q.map(a=>({id:a[0],o:a[1],i:a[2],x:a[3],y:a[4],z:a[4]<K3D.M.h/2?0:1}));D.sieg=sieg;D.dauer=da_}}
  return{FARB,SORTEN,PAUSE,MAXS,SEELE,da,ich,halb,seite,alleP,nimm,voll,mit,haerte,kill,gib,sorten,seelen,meine,darf,stelle,schicke,zurueck,wunsch,weg,step,steht,mensch,akt:()=>AKT}})();
