@@ -18,8 +18,9 @@ const SKLOOK=(()=>{
  // ---------------------------------------------------------- WISCHEN: der Ring klebt am Finger und rastet beim Loslassen ein
  const SCHR=58,MX=()=>RX+RW()/2,feld=p=>p.x>RX-10&&p.y>92&&p.y<244;
  if(cv.addEventListener){cv.addEventListener('pointerdown',e=>{if(scene!=='select'||!SKWAHL.offen()||Z.ci!==sel.desc)return;const p=cpos(e);if(feld(p))Z.zug={id:e.pointerId,x:p.x,x0:p.x,p:Z.p,weg:0}});
-  cv.addEventListener('pointermove',e=>{const z=Z.zug;if(!z||z.id!==e.pointerId)return;const p=cpos(e);z.weg=Math.max(z.weg,Math.abs(p.x-z.x0));z.v=p.x-z.x;z.x=p.x;if(z.weg>5)Z.p=z.p-(p.x-z.x0)/SCHR});
-  const los=e=>{const z=Z.zug;if(!z||z.id!==e.pointerId)return;Z.zug=null;if(z.weg>5){Z.neu=Math.round(Z.p-clamp((z.v||0)/14,-.6,.6))}else if(e.type==='pointerup'){const d=treffer(cpos(e));if(d)Z.neu=Math.round(Z.p)+d}};cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los)}
+  cv.addEventListener('pointermove',e=>{const z=Z.zug;if(!z||z.id!==e.pointerId)return;const p=cpos(e);z.weg=Math.max(z.weg,Math.abs(p.x-z.x0));z.v=p.x-z.x;z.tv=performance.now();z.x=p.x;if(z.weg>5)Z.p=z.p-(p.x-z.x0)/SCHR});
+  const los=e=>{const z=Z.zug;if(!z||z.id!==e.pointerId)return;Z.zug=null;if(z.weg>5){const v=performance.now()-z.tv<80?z.v:0;Z.neu=Math.round(Z.p-clamp(v/14,-.6,.6))}   // Schwung zaehlt nur, wenn der Finger bis zuletzt in Bewegung war
+  else if(e.type==='pointerup'){const d=treffer(cpos(e));if(d)Z.neu=Math.round(Z.p)+d}};cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los)}
  function step(ci,side){const i=Z.neu;Z.neu=null;if(i!==null&&Z.ci===ci)nimm(ci,i,side)}
  // Karte d Stellen neben der vordersten: ihr sichtbarer Streifen. treffer: getippte Karte, 0 = die vorderste oder daneben
  const streif=d=>d===0?[MX()-46,96,92,140]:d>0?[MX()+46+(d-1)*30,104,30,130]:[MX()-46+d*30,104,30,130];
@@ -53,7 +54,7 @@ const SKLOOK=(()=>{
   W1.translate(cx+Math.sign(d)*Math.pow(a,.82)*37,300+(1-e)*70);W1.rotate(d*.115*e);W1.translate(0,-134+a*3);W1.scale(k,k);if(vorn)W1.translate(0,Math.sin(t*.05)*1.2);W1.globalAlpha*=clamp(3.1-a,0,1)*clamp((t-Z.auf)/6,0,1);
   const x=-w/2,y=-h/2;ctx.fillStyle='rgba(0,0,0,.4)';ST.rund(x+2,y+4,w+2,h+2,9);ctx.fill();ctx.fillStyle='#05090f';ST.rund(x-2,y-2,w+4,h+4,9);ctx.fill();const f=ctx.createLinearGradient(x,y,x+w,y+h);f.addColorStop(0,TON[r][0]);f.addColorStop(.5,TON[r][1]);f.addColorStop(1,TON[r][0]);ctx.fillStyle=f;ST.rund(x,y,w,h,8);ctx.fill();
   ctx.save();ST.rund(x+3,y+3,w-6,h-6,6);ctx.clip();grund(x+3,y+3,w-6,h-6,r,vorn?t:0);foto(ci,q,x+3,y+6,w-6,h-6,1.22);fuss(x,y,w,h,r);if(r>=0&&vorn)glanz(x,y,w,h,t);
-  const nam=r<0?'NORMAL':SKINS.name(ci,q),Q=ANZ.passt(nam,w-12,2);ctx.save();ctx.globalAlpha*=clamp(1-a*1.7,0,1);Q.L.forEach((l,i)=>txt(l,0,y+h-17-(Q.L.length-1-i)*9+(8-Q.g)/2,Q.g,'#ffffff','center'));ctx.restore();if(!vorn){ctx.fillStyle=`rgba(4,9,18,${Math.min(.62,a*.42)})`;ctx.fillRect(x,y,w,h)}ctx.restore();if(r>=0)rauten(0,y+1,r,3.2);
+  const nam=r<0?'NORMAL':SKINS.name(ci,q),Q=ANZ.passt(nam,w-12,2);ctx.save();ctx.globalAlpha*=clamp(1-a*1.7,0,1);schrift(Q.g);const eng=Math.min(1,(w-14)/Math.max(...Q.L.map(l=>ctx.measureText(l).width)));ctx.translate(0,y+h-17);ctx.scale(eng,1);Q.L.forEach((l,i)=>txt(l,0,-(Q.L.length-1-i)*9+(8-Q.g)/2,Q.g,'#ffffff','center'));ctx.restore();if(!vorn){ctx.fillStyle=`rgba(4,9,18,${Math.min(.62,a*.42)})`;ctx.fillRect(x,y,w,h)}ctx.restore();if(r>=0)rauten(0,y+1,r,3.2);
   W1.restore()}
  function mal(ci){const t=takt(ci),l=L(ci),r=titel(ci,RX,65,RW()-66);band(r,RX+2,82);l.map((q,i)=>[q,abst(i,l.length)]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).forEach(([q,d])=>karte(ci,q,d,t,MX()))}
  // Statt der Heldentafel: kein Kasten, nur ein weicher Schatten hinter den Karten
