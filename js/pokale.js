@@ -30,7 +30,7 @@ const POKALE=(()=>{
  // ---------------------------------------------------------- RUNDENENDE
  const gewonnen=(V,me)=>V.win===me.team;
  const THRON=20;
- function lohn(V,me){if(V.srv)return /* SURVIVAL (survival.js): Pokale nach erreichter Welle */ Math.round(Math.max(1,V.srv.welle)*[.75,1,1.5][V.srv.df|0]);if(V.arena)return V.am==='ffa'?SHOWDOWN.lohn(me.pl||SHOWDOWN.anzahl(V),V.duo):V.win===-2?6:gewonnen(V,me)?10:4;
+ function lohn(V,me){if(V.srv)return /* SURVIVAL (survival.js): Pokale nach erreichter Welle */ Math.round(Math.max(1,V.srv.welle-(V.srv.ein|0))*[.75,1,1.5][V.srv.df|0]);if(V.arena)return V.am==='ffa'?SHOWDOWN.lohn(me.pl||SHOWDOWN.anzahl(V),V.duo):V.win===-2?6:gewonnen(V,me)?10:4;
   const o=V.over,w=o.erobert&&!o.sieg?Math.max(0,V.wave-THRON):V.wave+(o.sieg?10:0);   // nach dem Thron zaehlt nur noch, was dazukommt
   return Math.round(w*[.75,1,1.5][V.df??1])}
  let V0=null,b0=null,E=null,tagN=0;   // E = Ergebnis dieser Runde fuer die Anzeige, tagN = Pokale aus der Aufgabe in dieser Runde

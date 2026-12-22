@@ -102,9 +102,9 @@ const MENUE_SRV=(()=>{
 
  // ---------------------------------------------------------- SCHAUSPIELER
  const wx=lx=>MX+lx,wy=lz=>(MZ+lz)/YS;
- // Mitspieler fuer den letzten Film: zwei andere Helden, fest je gewaehltem Helden
- const TEAM=[0,8,4,10,1,3,6],HOCH={15:1.35};   // HOCH: Tova traegt eine Reiterin, im ersten Film geht die Kamera fuer sie weiter weg
- const team=ci=>TEAM.filter(c=>c!==ci&&CHARS[c]).slice(0,2);
+ // Mitspieler fuer den letzten Film: die zwei MITSTREITER aus der Heldenauswahl (survival_bots.js), dieselben stehen auch in der Runde
+ const HOCH={15:1.35};   // HOCH: Tova traegt eine Reiterin, im ersten Film geht die Kamera fuer sie weiter weg
+ const team=ci=>(typeof SBOT!=='undefined'?SBOT.helden(ci):[0,8,4].filter(c=>c!==ci)).slice(0,2),wer=ci=>[ci,...team(ci)].join();
  function held(s,ci,lx,lz){const V0=s.V,slot=V0.P.length,p=mkWP(slot,ci);Object.assign(p,{team:0,bot:false,t:'hero',isHero:true,id:900+slot,deaths:0,cd2:0,cd2m:1,rsp:0,item:null,stun:0,kvx:0,kvy:0,invis:0,x:wx(lx),y:wy(lz)});p.base=p.maxhp=p.hp=Math.round(CHARS[ci].hp*1.4*AT.hpf(ci));p.st.crit=-1;p.evo=[-1,-1,-1,-1];p.evoQ=[];p.ka=V0.frame;p.uc=0;p.v0=AH.W[ci].v||.9;p.bl=-Math.PI/2;p.aim=-Math.PI/2;V0.P.push(p);s.H.push(p);return p}
  // Monster m und sein unsichtbarer Uebungsgegner q. hp = Treffer bis zum Fall
  const WS={fisch:16,krabbe:18,aal:22,ritter:22,kraken:34},REICH={fisch:30,krabbe:34,aal:96,ritter:38,kraken:170},TEMPO={fisch:.95,krabbe:.72,aal:.85,ritter:.7,kraken:.3},RAD={fisch:9,krabbe:12,aal:9,ritter:12,kraken:34};
@@ -173,8 +173,8 @@ const MENUE_SRV=(()=>{
    kam:[[0,74,18,22,0,28,120,38,-.05],[95,40,20,156,0,44,-40,42,.03],[200,-26,16,118,0,72,-128,48,-.03],[320,-76,46,178,-4,54,-90,46,-.02],[450,-50,62,216,0,54,-96,44,0],[600,30,56,236,0,58,-96,43,.015]]}];
 
  // ---------------------------------------------------------- ABLAUF
- let S=null,nr=0,ciJ=-1,LT=-9,letzt=-9,SB=null,sbT=-99,sbL=45,runde=0,gitterU=0;
- function neu(i,ci){nr=i;ciJ=ci;const F=FILME[i],s=S={F,t:0,V:null,G:null,art:'arena',d3:true,parts:[],texts:[],fxs:[],puppen:[],held:null,welt:0,H:[],M:[],fx:[],ruck:0,tempo:1,ki:()=>null,gitter:()=>0,k3:new Set(),fk:null};
+ let S=null,nr=0,ciJ='',LT=-9,letzt=-9,SB=null,sbT=-99,sbL=45,runde=0,gitterU=0;
+ function neu(i,ci){nr=i;ciJ=wer(ci);const F=FILME[i],s=S={F,t:0,V:null,G:null,art:'arena',d3:true,parts:[],texts:[],fxs:[],puppen:[],held:null,welt:0,H:[],M:[],fx:[],ruck:0,tempo:1,ki:()=>null,gitter:()=>0,k3:new Set(),fk:null};
   s.V={P:[],M:[],proj:[],tw:[],al:[],wave:1,phase:'fight',pt:0,bt:0,q:[],spT:0,frame:300,mid:1000,np:1,over:null,qn:0,banner:'',bsub:'',df:1,arena:true,am:'tdm',ami:0,world:0,timer:9e5,score:[0,0],feed:[],pk:[],pkT:1e9,egT:1e9,win:-1,en:[],cr:[],prin:[]};
   F.start(s,ci);s.V.np=s.V.P.length;s.held=s.H[0];const h=s.held;s.fk={x:h.x-MX,z:h.y*YS-MZ,x0:h.x-MX,z0:h.y*YS-MZ};if(P&&P.bauten){for(const b of P.bauten.L){b.aim=Math.atan2(-RZ-b.z,-b.x);b.sh=0}}}
  // Bauten schiessen auf das naechste Monster. Pfeil gerade, Kugel im Bogen
@@ -211,18 +211,19 @@ const MENUE_SRV=(()=>{
  // ---------------------------------------------------------- VORBEREITEN: Platz bauen, dann je Bild eine Figur, zuletzt die Shader. Solange zeigt das Menue das Foto der Karte
  let bauG=null,fertig=false,gq=-1,gS=null;
  function*vorbereiten(X){const{L,cam,tausch}=X,s3=L.scene,vor=new Set(s3.children);T=L.T;LOOK=A3D.LOOK;B0=null;for(const k in CC)delete CC[k];P=platz(L.q);P.g.visible=false;s3.add(P.g);yield;bauten(L.q);s3.add(P.bauten.G);yield;
-  const ci=X.ci,fig=[()=>{neu(1,ci);H3D.hero(S.H[0],MX,0,MZ,0,1,null,AH.BILD)}];for(const k of['fisch','krabbe','aal','kraken','knight'])if(H3D.NEU[k])fig.push(()=>zeigM({kind:k,art:k,act:'idle',at:3,x:0,z:0,a:0,f:1,o:-1,hp:3,maxhp:3,boss:k==='kraken',flash:0,ws:14},'v'+k,1));
+  const ci=X.ci,fig=[()=>{neu(1,ci);Wv=S.V;H3D.hero(S.H[0],MX,0,MZ,0,1,null,AH.BILD)}];for(const k of['fisch','krabbe','aal','kraken','knight'])if(H3D.NEU[k])fig.push(()=>zeigM({kind:k,art:k,act:'idle',at:3,x:0,z:0,a:0,f:1,o:-1,hp:3,maxhp:3,boss:k==='kraken',flash:0,ws:14},'v'+k,1));
   for(const c of team(ci))fig.push(()=>{const s={V:S.V,H:[]},p=held(s,c,0,0);S.V.P.pop();H3D.hero(p,MX,0,MZ,0,1,null,AH.BILD)});
   for(const f of fig){tausch(()=>{H3D.begin(T,s3,L.q);try{Wv=(S||{}).V||Wv;f();if(S)Wv=S.V}finally{H3D.end()}});yield}
   const neue=s3.children.filter(o=>!vor.has(o)&&!o.isLight);let offen=neue.length;P.g.visible=P.bauten.G.visible=true;for(const o of neue)A3D.uebersetze(L.R,o,cam,s3).then(()=>{offen--},()=>{offen--});P.g.visible=P.bauten.G.visible=false;let n=0;while(offen>0&&n++<240)yield}
- A.bau=X=>{const L=X.L;if(P&&(gS!==L.scene||gq!==L.q))A.weg();if(fertig)return true;if(!bauG){gS=L.scene;gq=L.q;bauG=vorbereiten(X)}if(bauG.next().done){bauG=null;fertig=true;neu(0,X.ci);letzt=-9;SB&&(sbT=-99);return true}return false};
+ A.bau=X=>{const L=X.L;if(P&&(gS!==L.scene||gq!==L.q))A.weg();if(fertig)return true;if(!bauG){gS=L.scene;gq=L.q;bauG=vorbereiten(X)}if(bauG.next().done){bauG=null;fertig=true;neu(erste(),X.ci);letzt=-9;SB&&(sbT=-99);return true}return false};
  A.sicht=j=>{if(P){P.g.visible=j;if(P.bauten)P.bauten.G.visible=j&&!!(S&&S.F.bauten)}};
  A.weg=()=>{bauG=null;fertig=false;S=null;SB=null;sbT=-99;KB.clear();if(!P)return;const M=new Set(),t=(()=>{try{return LOOK.tusche()}catch(e){return null}})();for(const G of[P.g,P.bauten&&P.bauten.G])if(G){G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)M.add(o.material)});if(G.parent)G.parent.remove(G)}for(const m of M)if(m!==t)m.dispose();P=null;gS=null};
 
  // ---------------------------------------------------------- EIN BILD. X: {L, cam, tausch, punkt, ci, dreh}
  let ton=null,neb=null,neb2=null;
  A.bild=X=>{const{L,cam,tausch}=X,v=LICHTART,sf=typeof SCHRITTF==='number'?SCHRITTF:1,tF=tick-1+sf;
-  if(tick-letzt>20||tick<letzt){neu(0,X.ci);sbT=-99;LT=tick-1}else if(X.ci!==ciJ){foto(L,18);neu(0,X.ci);LT=tick-1}   // zurueck im Menue oder anderer Held: von vorn
+  ciX=X.ci;LX=L;if(tick-letzt>20||tick<letzt){neu(erste(),X.ci);sbT=-99;LT=tick-1}else if(wer(X.ci)!==ciJ){foto(L,18);if(erste())bossAb(X.ci,250);else neu(0,X.ci);LT=tick-1}   // zurueck im Menue, anderer Held oder andere Mitstreiter: von vorn
+  if(EI())EIN.takt(X);   // Karte fuer den Einstieg, ein kleines Stueck je Bild
   letzt=tick;let n=Math.min(4,Math.max(0,tick-LT));LT=tick;while(n-->0)schritt(S);
   const s=S,F=s.F,t=Math.max(0,s.t-1+sf);A.sicht(true);
   // Kamera
@@ -240,7 +241,12 @@ const MENUE_SRV=(()=>{
    for(const[N,mo]of[[P.pf,false],[P.kg,true]]){const Q=s.pf.filter(f=>f.mo===mo);N.forEach((m,i)=>{const f=Q[i];m.visible=!!f;if(!f)return;const u=kl((f.t-1+sf)/f.T),b=mo?70:4,at=q=>[lerp1(f.x0,f.zx,q),lerp1(f.y0,mo?4:16,q)+b*4*q*(1-q),lerp1(f.z0,f.zz,q)],a=at(u),e=at(u+.03),h=Math.hypot(e[0]-a[0],e[2]-a[2]);m.position.set(MX+a[0],a[1],MZ+a[2]);m.rotation.set(0,-Math.atan2(e[2]-a[2],e[0]-a[0]),Math.atan2(e[1]-a[1],h),'YZX')})}}
   tausch(()=>{Wv=s.V;H3D.begin(T,S3,L.q);H3D.glatt=true;try{figuren(s);effekte(s)}finally{H3D.glatt=false}Wv=s.V;H3D.end()});
   L.R.render(S3,cam);
-  if(s.t>=F.dauer){foto(L,46);neu((nr+1)%FILME.length,X.ci);runde++;return}};
+  if(EI()&&EIN.will()){foto(L,1);sbT=-99;const c=document.createElement('canvas');c.width=SB.width;c.height=SB.height;c.getContext('2d').drawImage(SB,0,0);const o=e=>({x:e.x,z:e.z}),B=s.M.find(m=>m.boss);EIN.nimm({bild:c,film:F.n,c:[s.H[0].ci,...team(X.ci)],helden:s.H.map(p=>({x:p.x-MX,z:p.y*YS-MZ})),boss:B?o(B):null,mon:s.M.filter(m=>!m.boss&&lebt(m)).map(m=>({art:m.art,...o(m)})),bau:F.bauten&&P.bauten?P.bauten.L.map(b=>({ty:b.ty,...o(b)})):[],kam:[px,py,pz,bx,k[4],bz,k[6],k[7]]});return}
+  if(s.t>=F.dauer){foto(L,46);const w=EI()&&EIN.wartet();if(erste()||w&&nr===3)bossAb(X.ci,w?250:0);else if(w)neu(nr,X.ci);else neu((nr+1)%FILME.length,X.ci);runde++;return}};
+ // Reinspringen (survival_einstieg.js): wer getippt hat und noch auf die Karte wartet, bleibt in seinem Film. Erster Start = nur der Bossfilm. bossAb(ci,t) stellt den Bossfilm mitten hinein, ohne die Schritte davor zu rechnen
+ let ciX=0,LX=null;const EI=()=>typeof EIN!=='undefined',erste=()=>EI()&&EIN.erst()?3:0;
+ function bossAb(ci,t){neu(3,ci);if(!t)return;const s=S;s.t=t;for(const p of s.H){p.x=wx(p.platz[0]);p.y=wy(p.platz[1]);p.wx0=p.x;p.wy0=p.y}const k=s.M[0];k.act='idle';k.at=0;k.bruell=1;k.cd=24}
+ A.boss=t=>{if(!fertig||!LX)return;foto(LX,30);bossAb(ciX,t);LT=tick};
  // Standbild des letzten Bildes: liegt ueber dem naechsten Film und blendet weich aus
  function foto(L,l){try{const g=L.gl,f=TOUCH.on?.6:1;SB=SB||document.createElement('canvas');const w=Math.max(2,Math.round(g.width*f)),h=Math.max(2,Math.round(g.height*f));if(SB.width!==w||SB.height!==h){SB.width=w;SB.height=h}const x=SB.getContext('2d');x.globalAlpha=1;x.drawImage(g,0,0,w,h);sbT=tick;sbL=l}catch(e){sbT=-99}}
  // 2D-Ebene: Funken und Bodenbilder des echten Kampfs, darueber das ausblendende Standbild. Laeuft auch in Bildern ohne neues 3D-Bild

@@ -120,8 +120,8 @@ const B3D=(()=>{
   handy=K3D.handy();   // Am Handy reicht im Menue die halbe Schattenkarte (1024), der Kampf regelt seine Karte danach selbst wieder (schatten in arena3d.js)
   if(c){if(handy&&s.castShadow){const m=s.shadow;if(m.mapSize.x!==1024||m.mapSize.y!==1024){m.mapSize.set(1024,1024);if(m.map){m.map.dispose();m.map=null}}}else if(A3D.schattenVoll)A3D.schattenVoll();c.left=-190;c.right=190;c.top=230;c.bottom=-130;c.near=10;c.far=900;c.updateProjectionMatrix()}an=true;frisch=true;kNeu=true;A.da=0}
  // Alles zurueck an den Kampf. Laeuft auch, wenn der Renderer inzwischen weg ist
- function aus(){if(!an)return;an=A.an=false;A.da=0;const n=A3D.leihe&&A3D.leihe(true),S=gS;HM.clear();FO.n=0;spotWeg();szeneWeg();if(SZ0){try{SZ0.weg()}catch(e){}SZ0=null}
-  try{H3D.release()}catch(e){}wegGrp();for(const o of versteckt)o.visible=true;versteckt=[];
+ function aus(mit){if(!an)return;an=A.an=false;A.da=0;const n=A3D.leihe&&A3D.leihe(true),S=gS;HM.clear();FO.n=0;spotWeg();szeneWeg();if(SZ0){try{SZ0.weg()}catch(e){}SZ0=null}
+  if(mit!==true)try{H3D.release()}catch(e){}wegGrp();for(const o of versteckt)o.visible=true;versteckt=[];
   if(S&&alt&&L){S.background=alt.bg;if(S.fog&&alt.fog){S.fog.color.copy(alt.fog[0]);S.fog.near=alt.fog[1];S.fog.far=alt.fog[2]}const c=L.sun.shadow&&L.sun.shadow.camera;if(c&&alt.c){[c.left,c.right,c.top,c.bottom,c.near,c.far]=alt.c;c.updateProjectionMatrix()}L.R.renderLists.dispose()}
   if(L&&prA&&prA!==prS&&L.R.getPixelRatio()===prS)L.R.setPixelRatio(prA);prA=prS=0;
   if(!A3D.on&&L&&L.gl){L.gl.style.display='none';cv.style.zIndex=''}L=null;gS=null}
@@ -133,6 +133,8 @@ const B3D=(()=>{
  // Welt im Voraus bauen, waehrend noch gekaempft wird, damit das Schlussbild sofort steht. true = fertig
  A.vor=w=>{if(!dreiD()||fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style||A3D.state()!==2)return false;vT=tick;if(an)return gw!==w||fertig;try{const l=A3D.leihe(true);if(!l)return false;if(grp&&gw===w&&gS===l.scene)return fertig;wegGrp();L=l;T=l.T;gS=l.scene;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);welt(w);grp.visible=false;return false}catch(e){fehler++;console.error('Buehne vorab',e);return false}};
  A.aus=aus;
+ // Fuer den FILM ZUM REINSPRINGEN (survival_einstieg.js): die Netze des Kampfs, die gerade versteckt sind, und die Uebergabe an den Kampf. Dabei bleiben die Figuren der Helden stehen, der Kampf zeichnet mit denselben weiter
+ A.hinten=()=>versteckt;A.uebergabe=()=>aus(true);
 
  // ---------------------------------------------------------- FIGUREN
  // h: {id,ci,x,y,z,a,al,act,at,mv,pose,art:'sieg'|'verloren',evo,down}. Je id bleibt ein Zustand, damit neue Helden fliessend weiterspielen

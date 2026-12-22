@@ -257,6 +257,9 @@ Bis zu 4 Spieler halten eine Arena gegen endlose Wellen aus Monstern. Jede fünf
 - Der Held läuft im Survival 20 % schneller als im 3 gegen 3, Monster nicht.
 - **Karte 8 Survival Atlantis:** drei Tore (Gitter, Höhle, Riss), Galerien an den Seiten, Nacht mit Fackeln. Monster: Fischkrieger, Riesenkrabbe, Blitzaal, Tiefseeritter, Boss Kraken (Tentakelschlag mit drei Warnkreisen, Tintenwolke). Elite-Monster sind golden und stärker.
 - Wer k.o. geht, wartet bis zum Ende der Welle. Sind alle k.o., ist die Runde vorbei: das Ergebnis zeigt alle Spieler, der beste Held steht vorne mit Krone. Der Rekord (höchste Welle) wird gespeichert, es gibt Pokale.
+- **Mitspieler vom Computer:** bis zu drei echte Helden kämpfen mit, wählbar auf dem Startbild und in der Wartelobby. Zwei davon wählst du auch in der Heldenauswahl; sie spielen auch im Film auf dem Startbild mit. Ihr Geld geht an dich, in der Pause entscheiden nur Menschen.
+- **Film zum Reinspringen:** Im Hintergrund des Startbilds läuft ein Film mit deinem Helden. Ein Tipp ins Bild macht aus der gezeigten Szene eine echte Runde, ohne Ladebild: Angriff am Anfang (Welle 1), Gefecht (Welle 3), Türme (Welle 4) oder der angeschlagene Kraken (Welle 5). Münzen und Bauten stehen so, als hättest du die Wellen davor gespielt. Für Rekord und Pokale zählt nur, was du ab dem Einstieg schaffst.
+- **Allererster Start:** nur Film, Held (zwei Pfeile) und MENUE. Nach dem Namen fragt das Spiel erst nach der ersten Runde.
 - Online wie im 3 gegen 3 über die Party, bis 4 Spieler; der Host rechnet.
 
 ## Pokale und Tagesaufgabe

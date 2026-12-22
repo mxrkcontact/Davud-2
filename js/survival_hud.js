@@ -20,7 +20,8 @@ const SHUD=(()=>{
  if(typeof SURV!=='undefined'&&SURV.hoer)SURV.hoer(hoer);
  // Deckel fuer die Monsterzahl aus der Grafik-Automatik (arena3d.js A3D.deckel): MAX() in survival.js nimmt ihn, sobald der Chat BAUTEN die Zeile dort einbaut
  if(typeof SURV!=='undefined')SURV.deckel=()=>typeof A3D!=='undefined'&&A3D.deckel?A3D.deckel():99;
- function ansagen(){const s=S();if(aW!==Wv){aW=Wv;aK='';A=null;MZ=null}const k=s.welle+':'+s.phase;if(k===aK)return;const alt=aK;aK=k;if(!alt&&s.phase==='pause'){A={s:'SURVIVAL - '+DIFF[s.df].n,c:GOLD,t:tick,D:150};return}
+ function ansagen(){const s=S();if(aW!==Wv){aW=Wv;aK='';A=null;MZ=null}const k=s.welle+':'+s.phase;if(k===aK)return;const alt=aK;aK=k;if(!alt&&s.ein)return;   // mitten hinein aus dem Film (survival_einstieg.js): keine Ansage ueber dem Kampf
+  if(!alt&&s.phase==='pause'){A={s:'SURVIVAL - '+DIFF[s.df].n,c:GOLD,t:tick,D:150};return}
   if(s.phase==='kampf')A={s:'WELLE '+s.welle,c:'#9fe8ff',t:tick,D:130,w:s.welle};else if(s.phase==='boss')A={s:'WELLE '+s.welle,c:ROT,t:tick,D:170,w:s.welle,boss:1};else if(s.phase==='pause'&&s.welle>0)A={s:'WELLE '+s.welle+' GESCHAFFT - PAUSE',c:GR,t:tick,D:130}}
  const bossArt=()=>{const b=boss();if(b)return b.art;try{return SWEL&&typeof MON!=='undefined'&&MON.boss?MON.boss(Wv.srv.w):'boss'}catch(e){return'boss'}};
  // ---------------------------------------------------------- MONSTER-ZEICHEN: klein von Hand gemalt, s = Massstab (1 = rund 14 Punkte hoch), el = Goldrand

@@ -284,7 +284,7 @@ const A3D=(()=>{
  cone.userData={NA,FR};scene3.add(cone)}   // Form und Punkte kommen aus STEUER (arena_steuer.js)
  function kill(){release();if(sh){sh.weg.forEach(o=>o.dispose());sh=null}if(!R)return;if(!scene3){R.dispose();gl.remove();R=gl=null;verl=false;return}zaun=null;[bbGeo,cone.geometry,matBB,matSil,cone.material,decM].forEach(o=>o.dispose());if(sun.shadow&&sun.shadow.map)sun.shadow.map.dispose();if(tusch)tusch.dispose();if(stufB)stufB.dispose();tusch=stufB=null;R.dispose();gl.remove();R=gl=scene3=null;lkey='';verl=false}
  // Aufraeumen beim Verlassen der Arena: Welt und Texturen freigeben, Canvas verstecken (der Renderer bleibt fuer das naechste Match)
- function release(){A.on=not2=false;ld=null;if(typeof KLOOK!=='undefined'&&KLOOK.randAus)KLOOK.randAus();if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
+ function release(){A.on=not2=false;ld=vb=null;if(typeof KLOOK!=='undefined'&&KLOOK.randAus)KLOOK.randAus();if(typeof H3D!=='undefined'&&scene3)H3D.release();if(gl)gl.style.display='none';cv.style.zIndex='';if(scene3){freeGrp(wgrp);freeGrp(pgrp)}if(wgrp)wgrp.userData.mats.forEach(m=>m.dispose());if(pgrp)pgrp.userData.mats.forEach(m=>m.dispose());wgrp=pgrp=null;
   if(tex){tex.dispose();tex=null;texKey=''}acv=actx=null;wsig=psig='';camInit=false;HDG.clear();E=null;lastT=0;if(R)R.renderLists.dispose()}
  function hook(){if(hooked||typeof draw!=='function')return;hooked=true;const d0=draw;draw=function(){if((A.on||ld)&&!(scene==='arena'&&Wv&&Wv.v3)){release();if(typeof B3D!=='undefined'&&B3D.an)B3D.aus()}   // die Buehne nutzt dieselbe Flaeche: neu anfangen lassen, sonst bleibt sie unsichtbar
   else if(scene==='select'&&typeof sel!=='undefined'&&sel&&sel.gm==='arena'&&sel.v3)vorab();return d0()}}
@@ -614,11 +614,11 @@ const A3D=(()=>{
  A.vorab=()=>{hook();vorab()};
  // Laeuft noch ein Kampfbild, gilt dessen Grafik-Stufe: die Automatik kann waehrend der Runde schon eine andere fuer die naechste gemerkt haben
  A.leihe=sieg=>{const q=A.on?rq:K3D.quality();if(st!==2||verl||ld||!R||!scene3||!cone||vg||rq!==q||(A.on?!sieg:!sh||sh.offen>0))return null;layout(q);return{T,R,gl,q,scene:scene3,cam:cam3,sun,hemi}};
- function* bau(V,q){const stueck=function*(g,a,b,n){let i=0;for(const _ of g)yield a+(b-a)*Math.min(1,++i/n)};if(vg){vg=null;sh=null}
+ function* bau(V,q,vor){const stueck=function*(g,a,b,n){let i=0;for(const _ of g)yield a+(b-a)*Math.min(1,++i/n)};if(vg){vg=null;sh=null}
   if(R&&(rq!==q||!scene3))kill0();if(!R)yield* stueck(mkR(q),.1,.16,1);yield .16;
   if(!K3D.M||K3D.M.i!==(V.map3d|0))K3D.use(V.map3d|0);
   // 1) Figuren bauen und alle Shader im Hintergrund uebersetzen lassen (faellt weg, wenn es in der Auswahl schon lief), waehrenddessen entsteht 2) die Welt
-  const h3=typeof H3D!=='undefined'&&H3D.on&&H3D.vor?H3D:null;if(h3)yield* stueck(h3.vor(T,scene3,q,V),.16,.35,V.P.length+V.prin.length);
+  const h3=!vor&&typeof H3D!=='undefined'&&H3D.on&&H3D.vor?H3D:null;if(h3)yield* stueck(h3.vor(T,scene3,q,V),.16,.35,V.P.length+V.prin.length);
   const pr=h3?h3.proben:[];if(!sh)yield* stueck(shader(q,pr),.35,.4,21);
   yield* stueck(buildWorld(V,q),.4,.65,q?75:38);wsig=sig(V,q);psig='';camInit=false;yield .65;
   layout(q);const ms=mySlot();setView(K3D.view(V,ms));camUpd(V.P[ms],16);dyn(V,q,V.P[ms]);yield .7;
@@ -629,15 +629,27 @@ const A3D=(()=>{
   const vis0=new Map(warm.map(o=>[o,o.visible])),N=neu.length;let i=0;
   for(const o of neu.concat(alt)){const p=pr.includes(o),t1=performance.now(),fc=o.frustumCulled;o.frustumCulled=false;if(p)scene3.add(o);for(const w of warm)w.visible=w===o;try{R.render(scene3,cam3)}finally{for(const w of warm)w.visible=vis0.get(w);if(p)scene3.remove(o);o.frustumCulled=fc}
    i++;ld.w=.8+.15*i/(N+alt.length);yield i<=N&&performance.now()-t1>5?-1:ld.w}
-  frame3(V,true);ld.w=.98;yield -1;camInit=false}
+  if(!vor){frame3(V,true);ld.w=.98;yield -1}camInit=false}
  function kill0(){const l=ld;kill();ld=l}   // Grafik-Stufe gewechselt: Renderer neu, der Aufbau laeuft weiter
  // Einen Schritt weiterbauen. true = fertig, das naechste Bild darf gezeigt werden
  let gV=null,gQ=0;const guete=V=>{if(V!==gV||!K3D.auto()){gV=V;gQ=K3D.quality()}return gQ};   // die Automatik stellt nie mitten in der Runde um
- function laden(V){const q=guete(V),now=performance.now();if(!ld||ld.V!==V||ld.q!==q)ld={V,q,u:0,w:0,g:null,ok:false,t0:now,z:0,zl:now};hook();if(ld.ok)return true;
+ function laden(V){const q=guete(V),now=performance.now();if(vb)release();if(!ld||ld.V!==V||ld.q!==q)ld={V,q,u:0,w:0,g:null,ok:false,t0:now,z:0,zl:now};hook();if(ld.ok)return true;
   ld.z+=Math.min(100,now-ld.zl);ld.zl=now;   // nur gezeigte Zeit zaehlt: ein verdeckter Tab verbraucht die Geduld nicht
   if(NET.role==='none'&&ld.z>GEDULD*(V.am==='ffa'?3:1)){console.warn('3D: Aufbau dauert zu lange, 2D-Bild');if(T){kill();spaet=true}ld=null;st=-1;A.ok=false;return false}
   if(st===1){ld.u=Math.max(ld.u,.1*(1-Math.exp(-(now-ld.t0)/1500)));return false}
   if(!ld.g)ld.g=bau(V,q);const L=ld,bud=not2?4:BUD;do{const r=L.g.next();if(r.done){L.ok=true;L.u=1;return false}if(r.value<0){L.u=Math.max(L.u,L.w);break}L.u=Math.max(L.u,r.value)}while(performance.now()-now<bud);return false}
+
+ // ---------------------------------------------------------- VORBAU (survival_einstieg.js, FILM ZUM REINSPRINGEN): die Karte einer Runde entsteht in kleinen Stuecken hinter dem Startbild, waehrend dort die Buehne laeuft.
+ // Welt und Buehne teilen sich Szene und Licht: waehrend eines Stuecks haengen die Kinder der Welt in der Szene, danach wieder die der Buehne. Figuren baut der Vorbau nicht, die Helden des Films gehen mit in den Kampf.
+ // vorbau(V,fest,ms): ein Stueck weiter, 0..1 (1 = fertig), -1 = geht nicht. fest = Netze des Kampfs, die die Buehne nur versteckt hat. uebernehmen(V): die fertige Welt gehoert ab jetzt der Runde V. Jede andere Runde wirft sie weg (laden)
+ let vb=null;
+ A.vorbau=(V,fest,ms=4)=>{const q=rq;if(st!==2||verl||vg||ld||A.on||!R||!scene3||!sh||sh.offen>0||K3D.quality()!==q)return-1;
+  if(!vb)vb={kids:scene3.children.filter(o=>o.isLight||o===sun.target||fest.includes(o)),bg:null,fog:scene3.fog,ld:{V,q,u:0,w:0,g:bau(V,q,true),ok:false,t0:0,z:0,zl:0}};
+  const b=vb;if(b.ld.ok)return 1;const W0=Wv,s0=scene,S=scene3,k0=S.children,b0=S.background,f0=S.fog,t=performance.now();S.children=b.kids;S.background=b.bg;S.fog=b.fog;ld=b.ld;Wv=b.ld.V;scene='arena';let aus=false;
+  try{do{const r=b.ld.g.next();if(r.done){b.ld.ok=true;b.ld.u=1;break}if(r.value<0)break;b.ld.u=Math.max(b.ld.u,r.value||0)}while(performance.now()-t<ms)}catch(e){console.warn('3D: Vorbau uebersprungen',e);aus=true}
+  finally{b.kids=S.children;b.bg=S.background;b.fog=S.fog;S.children=k0;S.background=b0;S.fog=f0;ld=null;Wv=W0;scene=s0}
+  if(aus){vb=null;freeGrp(wgrp);freeGrp(pgrp);wgrp=pgrp=null;return-1}return b.ld.ok?1:Math.min(.99,b.ld.u)};
+ A.uebernehmen=V=>{if(!vb||!vb.ld.ok||A.on||vb.ld.q!==rq||sig(V,rq)!==wsig)return false;const b=vb,S=scene3;S.children=[...new Set([...b.kids,...S.children])];S.background=b.bg;S.fog=b.fog;ld=b.ld;ld.V=V;vb=null;gV=V;gQ=rq;LOOK.beleuchte(clamp(V.world|0,0,3),rq);hook();return true};
 
  // ---------------------------------------------------------- EINHAENGEN: drawArena von aussen umwickeln
  const draw2D=drawArena;
