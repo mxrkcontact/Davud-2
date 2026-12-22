@@ -6,7 +6,7 @@
 // Boss und Elite: dieselbe Regel wie bei den Kumpanen (begleiter_spezial.js): festhalten und betaeuben Elite halb, Boss ein Viertel; bremsen Boss 60 statt 150. Schieben nur leichte Monster (wie survival.js beim Rueckstoss).
 const SFAEHIG=(()=>{
  const YS=1.25,{S,UPD,FLUG,alle,tr,stelle,wumm,aus}=AA,evo=AH.evo;
- const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&!!Wv.srv,lebt=m=>!!m&&m.mon&&m.hp>0&&m.act!=='die'&&m.act!=='rise';
+ const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&(!!Wv.srv||Wv.am==='armee'&&!Wv.fnur),lebt=m=>!!m&&m.mon&&m.hp>0&&m.act!=='die'&&m.act!=='rise';
  const dauer=(m,n)=>m.boss?n>>2:m.el?n>>1:n;
  const brems=(m,n)=>{m.slow=Math.max(m.slow|0,m.boss?Math.round(n*.4):n)},halt=(m,n)=>{m.fest=Math.max(m.fest|0,dauer(m,n))},starr=(m,n)=>{m.stun=Math.max(m.stun|0,dauer(m,n))};
  // Heilung durch einen Treffer: hoechstens drei verschiedene Monster je Schritt zaehlen, weil im 3 gegen 3 hoechstens drei Gegner dastehen

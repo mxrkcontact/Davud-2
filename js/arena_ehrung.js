@@ -6,6 +6,7 @@ const EHRUNG=(()=>{
  // Auszeichnung je Spielart: [Titel, Wert eines Helden, Anzeige, Gewicht fuer den besten Spieler]
  const ART={ffa:['MEISTE UPGRADES',p=>p.kw||0,v=>'LEVEL '+(v+1)],kri:['KRONENSAMMLER',p=>p.pkt||0,v=>v+(v===1?' KRONE':' KRONEN')],ctp:['PRINZESSIN GEHOLT',p=>p.pkt||0,v=>v+' MAL'],ball:['TORSCHUETZE',p=>p.pkt||0,v=>v+(v===1?' TOR':' TORE')],aus:['AM LAENGSTEN DABEI',p=>p.pkt||0,sek],
   zone:['HERR DER ZONE',p=>p.pkt||0,sek],tresor:['TRESORKNACKER',p=>p.pkt||0,v=>N(v)+' SCHADEN'],thron:['LAENGSTE THRONZEIT',p=>p.pkt||0,sek]},SCHADEN=['MEISTER SCHADEN',p=>p.dmg||0,v=>N(v)];
+ ART.armee=['MEISTE MONSTER GEHOLT',p=>p.fang||0,v=>v+' MONSTER'];   // WILDE ARMEE (arena_armee.js)
  const art=V=>{const A=ART[V.am]||SCHADEN;return[A[0],p=>Math.round(A[1](p)),A[2]]};   // gerundet wie im Schnappschuss, damit Host und Gaeste dasselbe zeigen
  // Beitrag: K.o. und Vorlagen, dazu der Anteil am Schaden und am Ziel der Spielart. Das Siegerteam hat einen kleinen Vorsprung
  function beitrag(V,p){const L=V.P.filter(Boolean),f=art(V)[1],su=g=>L.reduce((s,q)=>s+g(q),0)||1,sieg=V.win===p.team;return p.kills*2+(p.ast||0)-p.deaths*.5+12*Math.round(p.dmg||0)/su(q=>Math.round(q.dmg||0))+(V.am in ART?14*f(p)/su(f):0)+(sieg?3:0)+(NURTHRON.koenig(V)===p?1e3:0)}   // NUR EIN THRON: der Koenig steht immer vorn

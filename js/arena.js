@@ -55,7 +55,8 @@ const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 30 K.o. ge
  {k:'aus',n:'AUSSCHEIDEN',s:'AUSSCHEIDEN',d:'2 Runden gewinnen. Wer besiegt ist, wartet',goal:2},
  {k:'zone',n:'ZONE',s:'ZONE',d:'Mehr Leute im Kreis bringen Punkte, 60 gewinnen',goal:60},
  {k:'tresor',n:'TRESOR',s:'TRESOR',d:'Zerstoert den Tresor der Gegner',goal:999},
- {k:'thron',n:'NUR EIN THRON',s:'THRON',d:'Gewinnt als Team, dann wird nur einer Koenig',goal:999}];   // Regeln: arena_thron.js. Im zweiten Teil gibt es Teamnummern ab 2
+ {k:'thron',n:'NUR EIN THRON',s:'THRON',d:'Gewinnt als Team, dann wird nur einer Koenig',goal:999},   // Regeln: arena_thron.js. Im zweiten Teil gibt es Teamnummern ab 2
+ {k:'armee',n:'WILDE ARMEE',s:'ARMEE',d:'Besiegte Monster kaempfen fuer euch',goal:999}];   // Regeln: arena_armee.js. Nur 3D, 1 bis 3 Helden je Team
 const AW={w:700,h:460},TCOL=['#4fa8ff','#ff5050'],TNM=['BLAU','ROT'],FFAC=['#ff5a5a','#4fa8ff','#5fe070','#ffd040','#c060ff','#ff9a3a','#ff7ab8','#40d8d0','#b0e040','#8a90ff','#e0a070','#70c8ff','#ff4a90','#a8ffb0','#d890ff','#ffb870','#60a0a8','#e8e070','#c87878','#b8c8d8'];
 const arZahl=am=>am==='ffa'?20:6;   // so viele Helden kaempfen mit
 const ABASE=[{x:96,y:230},{x:604,y:230}],FFASP=[[85,85],[350,65],[615,85],[615,375],[350,395],[85,375]];
