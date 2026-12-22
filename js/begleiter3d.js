@@ -88,5 +88,5 @@ const BEGL3=(()=>{
   BEW[kd]=(a,p)=>{if(a!=='steigt')return NULL;const u=glatt((p.at||0)/18),Z=NULL.slice();Z[W.OFS.s]=.62+.38*u+.16*sin(u*Math.PI);return Z};
   FIG[kd]=C=>{bau(C.n>1);if(C.n>1&&M.kra)kragen(...M.kra)};W.neu(kd);const N=H3D.NEU[kd];if(!N)return;
   N.kn={get k(){return(M.k||1)*(n>1?1.12:1)},C:a=>{n=stufe(a);return farbe(kd,n)},key:a=>farbe(kd,stufe(a)).key,al:a=>a.act!=='die'?1:klemm((30-a.at)/12,0,1),
-   h(a,h){h.at=a.at;h.mv=a.act==='light'?{s:TREFF,a:3,r:ENDE-TREFF-3}:null},vor:V=>V&&V.srv&&V.P.some(p=>p&&p.ci===ci)?[farbe(kd,1),farbe(kd,2)]:[]}}
+   h(a,h){h.at=a.at;h.mv=a.act==='light'?{s:TREFF,a:3,r:ENDE-TREFF-3}:null},vor:V=>V&&V.srv&&V.P.some(p=>p&&p.ci===ci)?[farbe(kd,1)]:[]}}
  return{W,MA,farbe,melde,SEI,TAU,an,K,spitz,blatt,auge,beine4,ring,richt,VORN,leucht,glatt}})();

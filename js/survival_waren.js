@@ -41,10 +41,10 @@ const WAREN=(()=>{
   const wut=hat(p,'kelch')&&p.hp<p.maxhp*.4?1:0;if(wut&&!p.waW)zeig(p,'wkelch',p.x,p.y,34,0,true);p.waW=wut;
   if(!kampf)return;
   // Fackel und Trommel warten, bis ein Monster nah genug ist
-  const nah=R=>Wv.al.filter(m=>SURV.lebt(m)&&m.act!=='rise'&&ab(m,p)<R+(m.r||9));
+  const nah=R=>SURV.alle().filter(m=>m.act!=='rise'&&ab(m,p)<R+(m.r||9));
   const fa=hat(p,'fackel');if(fa&&(p.faT=(p.faT|0)+1)>=420/fa){const L=nah(92);if(L.length){p.faT=0;for(const m of L)m.stun=Math.max(m.stun||0,m.boss?18:55);zeig(p,'wlicht',p.x,p.y,92,0,true);ev({k:'sfx',s:'magic'})}}
   const to=hat(p,'trommel');if(to&&(p.trT=(p.trT|0)+1)>=330/to){const L=nah(70);if(L.length){p.trT=0;for(const m of L){if(!m.boss){const l=ab(m,p)||1,k=m.t==='mon'?6:3;m.kvx=(m.x-p.x)/l*k;m.kvy=(m.y-p.y)/l*k}}zeig(p,'wtrom',p.x,p.y,74,0,true);ev({k:'sfx',s:'heavy'})}}}
- function brand(){let da=false;for(const m of Wv.al)if(m.brT>0){da=true;break}if(!da)return;for(const m of SURV.alle()){if(!(m.brT>0))continue;const p=Wv.P[m.brS];if(--m.brT%30===0&&p&&!p.gone){zeig(p,'wbrand',m.x,m.y,m.r||9,0);nebenbei(p,m,6*(m.brN||1)*kraft(),{dt:true,kb:0,st:0})}}}
+ function brand(){for(const m of SURV.alle()){if(!(m.brT>0))continue;const p=Wv.P[m.brS];if(--m.brT%30===0&&p&&!p.gone){zeig(p,'wbrand',m.x,m.y,m.r||9,0);nebenbei(p,m,6*(m.brN||1)*kraft(),{dt:true,kb:0,st:0})}}}
  function schritt(){const V=Wv,s=S(),pause=s.phase==='pause';haken();if(V.phase!=='fight')return;
   if(pause&&V.waW!==s.welle){V.waW=s.welle;for(const p of V.P)if(p&&p.it&&p.itB)for(const k in p.itB)if(hat(p,k)&&s.welle>=p.itB[k])leer(p,k)}
   if(!pause)brand();
@@ -56,9 +56,8 @@ const WAREN=(()=>{
  // Alle Kumpane rechnen gleich, nur das Bild ist verschieden
  const TIER=Object.fromEntries(CHARS.map((_,ci)=>['kp'+ci,{hp:320,dm:15,sp:1.75,R:15,cd:26,t:10,e:26}])),SICHT=150,LEINE=190,WIEDER=600;
  // H3.world rechnet jeden Eintrag allein (V.al = [a]): Monster und Begleiter darum vorher merken, SURV.alle() waere waehrend des Schritts leer
- // PETS: die Begleiter daraus, meist keine. So kostet die Zielsuche jedes Monsters keine eigene Liste
- let FELD=[],PETS=[];
- {const w0=H3.world;H3.world=function(){FELD=an()?Wv.al.slice():[];PETS=FELD.filter(a=>a.pet);try{return w0.apply(this,arguments)}finally{FELD=[];PETS=[]}}}
+ let FELD=[];const lebend=()=>FELD.filter(m=>m.mon&&m.act!=='die'&&m.hp>0);
+ {const w0=H3.world;H3.world=function(){FELD=an()?Wv.al.slice():[];try{return w0.apply(this,arguments)}finally{FELD=[]}}}
  function tierRuf(p){const V=Wv,n=hat(p,'tier');if(!n||V.al.some(a=>a.pet&&a.o===p.slot)||p.tiT>0&&--p.tiT>0||p.down)return;
   const kind='kp'+p.ci,K=TIER[kind],x=p.x+p.f*4,y=p.y+26,ok=SURV.frei(x,y),hp=Math.round(K.hp*n*(1+S().welle*.1));
   V.al.push({id:++V.mid,kind,o:p.slot,pet:1,knecht:1,t:'knecht',team:p.team,x:ok?x:p.x,y:ok?y:p.y,z:hz(p),f:p.f,vx:0,vy:0,act:'rise',at:0,cd:20,hp,maxhp:hp,sp:K.sp,r:8,life:1e9,flash:0});
@@ -70,7 +69,7 @@ const WAREN=(()=>{
   if(a.act==='rise'){if(a.at>24)wird(a,'idle');return}
   a.z=H3.hz(a);const mx=Math.round(K.hp*n*(1+S().welle*.1));if(mx>a.maxhp){a.hp+=mx-a.maxhp;a.maxhp=mx}
   if((V.frame+a.id)%30===0&&S().phase==='pause')a.hp=Math.min(a.maxhp,a.hp+a.maxhp*.05);
-  let m=a.zl;if(!m||m.act==='die'||!(m.hp>0)||ab(m,o)>LEINE||(V.frame+a.id)%20===0){m=null;let bd=SICHT;for(const q of FELD){if(!q.mon||q.act==='die'||!(q.hp>0)||q.act==='rise'||ab(q,o)>LEINE)continue;const d=ab(a,q)+(Math.abs(hz(q)-a.z)>16?50:0);if(d<bd){bd=d;m=q}}a.zl=m}
+  let m=a.zl;if(!m||m.act==='die'||!(m.hp>0)||ab(m,o)>LEINE||(V.frame+a.id)%20===0){m=null;let bd=SICHT;for(const q of lebend()){if(q.act==='rise'||ab(q,o)>LEINE)continue;const d=ab(a,q)+(Math.abs(hz(q)-a.z)>16?50:0);if(d<bd){bd=d;m=q}}a.zl=m}
   if(a.act==='light'){if(m)a.f=m.x>a.x?1:-1;if(a.at===K.t)beisst(a,o,m,K,n);if(a.at>=K.e)wird(a,'idle');return}
   const act=a.act,at=a.at,lauf=(x,y,s)=>{a.act='walk';SURV.lauf(a,x,y,s);a.at=act==='walk'?at:0};
   if(m){a.hx=undefined;const d=ab(a,m),R=K.R+(m.r||9);if(d<=R&&Math.abs(hz(m)-a.z)<=18){a.f=m.x>a.x?1:-1;if(a.cd<=0){wird(a,'light');a.cd=K.cd+K.e;a.tx=m.x;a.ty=m.y}else wird(a,'idle')}else lauf(m.x,m.y,K.sp);return}
@@ -82,11 +81,11 @@ const WAREN=(()=>{
   else wird(a,'idle')}
  function beisst(a,o,m,K,n){const src={x:a.x,y:a.y,z:a.z,o:a.o,st:{},t:'bau',bau:1},dm=K.dm*n*kraft(),los=(q,x)=>hitArena(src,q,dm,Object.assign({chain:true,sx:a.x,sy:a.y},x));
   if(!m||ab(a,m)>K.R+(m.r||9)+10)return;los(m,{kb:1.5});zeig(o,'wbiss',m.x,m.y,8,Math.round(Math.atan2((m.y-a.y)*YS,m.x-a.x)*100)/100);ev({k:'sfx',s:'hit'})}
- {const u0=updAllies;updAllies=function(){const V=Wv;if(V&&V.srv&&V.al.length===1&&V.al[0].pet){const a=V.al[0];tier(a);if(a.raus)V.al=[];return}return u0()}}
+ {const u0=updAllies;updAllies=function(...r){const V=Wv;if(V&&V.srv&&V.al.length===1&&V.al[0].pet){const a=V.al[0];tier(a);if(a.raus)V.al=[];return}return u0(...r)}}
  // Monster sehen den Begleiter als Ziel, wenn er deutlich naeher ist als Held, Bau oder Truppe (survival_bau.js setzt SURV.ziel beim ersten Rundenstart, danach haengt sich das hier davor)
  const da=a=>a.pet&&!a.down&&a.act!=='die'&&a.act!=='rise'&&a.hp>0;
  function haken(){if(SURV._pet||typeof BAU!=='undefined'&&!SURV._bau)return;SURV._pet=1;const z0=SURV.ziel||SURV.naechster,t0=SURV.treffer;
-  SURV.ziel=m=>{let b=z0(m);const L=FELD.length?PETS:Wv.al;if(!L.length)return b;let bd=b?ab(m,b):1e9;for(const a of L){if(!da(a))continue;const d=ab(m,a)+30+(Math.abs(hz(a)-hz(m))>16?60:0);if(d<bd){bd=d;b=a}}return b};
+  SURV.ziel=m=>{let b=z0(m);const L=(FELD.length?FELD:Wv.al).filter(da);if(!L.length)return b;let bd=b?ab(m,b):1e9;for(const a of L){const d=ab(m,a)+30+(Math.abs(hz(a)-hz(m))>16?60:0);if(d<bd){bd=d;b=a}}return b};
   SURV.treffer=(m,p,dmg,o)=>{if(!p||!p.pet)return t0(m,p,dmg,o);if(Wv.phase!=='fight'||!(dmg>0)||!da(p))return 0;p.hp-=dmg;p.flash=5;if(p.hp<=0){p.hp=0;p.act='die';p.at=0;p.down=true;ev({k:'puff',x:r1(p.x),y:r1(p.y-10),c:'#ffe0b0',n:16});ev({k:'num',x:r1(p.x),y:r1(p.y-40),v:'KOMMT GLEICH WIEDER',c:'#ffd8a0'})}return dmg}}
  {const s0=startArena;startArena=function(cfg){const r=s0(cfg);if(an()){haken();Wv.waW=0}return r}}
  {const d0=drawAlly;drawAlly=function(a){if(a&&TIER[a.kind])return;return d0(a)}}   // keine 2D-Figur: Survival gibt es nur in 3D
