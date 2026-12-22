@@ -3,15 +3,15 @@
 // Aufbau wie RAW in karten3d.js, dazu die Survival-Felder (srv, tore, start, bauplatz, haendler, rand), siehe Kopf von karten3d.js.
 // Geschlossen: der Kartenrand ist fest, karten_tore.js zeichnet darauf eine hohe Arenamauer mit den Toren (nur hinten, Seite Blau, bleibt sie niedrig: dort steht die Kamera).
 // Helden spielen als Team Blau: die Kamera schaut nach +x, die Tore liegen vorn und an den Seiten, hinten (x = 0) steht der Haendler.
-// Runde 4, Welle 3 (KARTE GROSS): 52 x 40 Zellen statt 38 x 32 (1,7-fache Flaeche), drei Ebenen (0, 1, 2), fuenf Tore, drei Stellen zum Verschanzen je Form.
-//  Breiter als 1000 Einheiten = "grosse Karte" (wie SHOWDOWN): arena3d.js zeichnet nur die Kartenstuecke im Bild, arena_hoehen.js sucht Mauern im Raster.
+// Runde 4, Welle 3 (KARTE GROSS): 50 x 40 Zellen statt 38 x 32 (1,6-fache Flaeche), drei Ebenen (0, 1, 2), fuenf Tore, drei Stellen zum Verschanzen je Form.
+//  Nicht breiter als 1000 Einheiten (50 Zellen): darueber gilt eine Karte als "gross" (wie SHOWDOWN), arena3d.js zerlegt sie dann in Stuecke und braucht hier mehr als doppelt so viele Zeichenaufrufe.
 //  Feste niedrige Mauern: rand mit fuenfter Zahl = Hoehe (NIEDRIG). Sie sind zwei Zellen dick, damit niemand hindurchschlaegt. Zerstoerbare mauern stehen nie quer
 //  in einem Durchgang: Monster zerschlagen keine Mauern, sie laufen aussen herum.
 //  Engster Durchgang drei Zellen (60 Einheiten), damit auch der Kraken hindurchpasst.
 // Zwei Formen zur Wahl: Adresse ?k6=a oder ?k6=b, gemerkt unter davud_srvkarte. Ohne Angabe gilt a. Online muessen alle dieselbe Form eingestellt haben (nur zum Ausprobieren).
 // Test: ?karte=8 startet jede 3-gegen-3-Runde (nicht SHOWDOWN) auf Karte 8.
 const SRVK=(()=>{
- const NX=52,NY=40,NIEDRIG=26,WX=NX*20,WY=NY*16,MY=WY/2;
+ const NX=50,NY=40,NIEDRIG=26,WX=NX*20,WY=NY*16,MY=WY/2;
  const c=(x,y)=>[(x+.5)*K3D.CX,(y+.5)*K3D.CY];
  // DY legt zu jedem Rechteck das an der Mittelachse gespiegelte dazu (oben und unten gleich), Richtungen drehen mit. DZ dasselbe fuer einzelne Zellen
  const WEND={n:'s',s:'n'},DY=L=>{const O=[];for(const a of L){O.push(a);const[x,y,b,t,...r]=a,d=[x,NY-y-t,b,t,...r.map(q=>WEND[q]||q)];if(d.join()!==a.join())O.push(d)}return O};
@@ -27,29 +27,29 @@ const SRVK=(()=>{
  // K6a RINGFESTUNG: grosse Terrasse in der Mitte (Ebene 1, vier Treppen), darauf der BERGFRIED (Ebene 2) mit nur einer Treppe. Aussen zwei Galerien (Ebene 1).
  //  Verschanzen: BERGFRIED (eine Treppe), MUSCHELGANG hinten links (Sackgasse, ein Eingang), WACHHOF hinten rechts (Platz hinter einer Engstelle zwischen zwei Mauern)
  a:{...gemein,
-  areas:[[16,12,20,16,1],[22,16,8,8,2],...DY([[24,0,10,5,1]])],
-  ramps:[[13,18,3,4,'e',0,1],[36,18,3,4,'w',0,1],...DY([[24,9,4,3,'s',0,1]]),[19,18,3,4,'e',1,2],...DY([[21,0,3,5,'e',0,1],[34,0,3,5,'w',0,1]])],
-  walls:DY([[16,12,2,2],[34,12,2,2]]),
-  rand:[...NISCHE,...DY([[50,15,2,3]]),...st([[5,0,2,12],[3,10,2,2]]),...st([[0,27,5,2],[8,27,4,2],[10,29,2,11]])],
-  mauern:DY([[42,15,1,3],[12,8,2,1]]),
-  crates:DZ([[8,14],[46,9]]),barrels:DZ([[39,14]]),
-  bush:DY([[44,12,3,2],[18,7,2,2],[8,5,2,3]]),
-  tore:[tO(MY),tN(810,'HOEHLE'),tS(810,'RISS'),tN(330,'HOEHLE'),tS(330,'RISS')],
+  areas:[[15,12,20,16,1],[21,16,8,8,2],...DY([[23,0,10,5,1]])],
+  ramps:[[12,18,3,4,'e',0,1],[35,18,3,4,'w',0,1],...DY([[23,9,4,3,'s',0,1]]),[18,18,3,4,'e',1,2],...DY([[20,0,3,5,'e',0,1],[33,0,3,5,'w',0,1]])],
+  walls:DY([[15,12,2,2],[33,12,2,2]]),
+  rand:[...NISCHE,...DY([[48,15,2,3]]),...st([[5,0,2,12],[3,10,2,2]]),...st([[0,27,5,2],[8,27,4,2],[10,29,2,11]])],
+  mauern:DY([[40,15,1,3],[12,8,2,1]]),
+  crates:DZ([[8,14],[44,9]]),barrels:DZ([[37,14]]),
+  bush:DY([[42,12,3,2],[17,7,2,2],[8,5,2,3]]),
+  tore:[tO(MY),tN(780,'HOEHLE'),tS(780,'RISS'),tN(310,'HOEHLE'),tS(310,'RISS')],
   start:[[170,300],[170,340],[206,300],[206,340]],
-  spots:[{n:'BERGFRIED',x:520,y:MY,ein:[400,MY]},{n:'MUSCHELGANG',x:50,y:70,ein:[30,184]},{n:'WACHHOF',x:100,y:540,ein:[130,448]}]},
+  spots:[{n:'BERGFRIED',x:500,y:MY,ein:[380,MY]},{n:'MUSCHELGANG',x:50,y:70,ein:[30,184]},{n:'WACHHOF',x:100,y:540,ein:[130,448]}]},
  // K6b SCHLUCHTEN: links ein Felsmassiv mit der HOCHWACHT (Ebene 2, eine Treppe), dahinter die lange SCHLUCHT (Sackgasse), rechts eine Galerie und ein Hohlweg.
  //  Hinten der Hof der Helden hinter einer Mauer mit einer Engstelle in der Mitte (LOEWENTOR) und einem schmalen Hintereingang am Hohlweg. Zwei Tore vorn, zwei links und rechts vorn, eins am Hohlweg
  b:{...gemein,
-  areas:[[23,7,12,8,1],[14,7,9,8,2],[21,28,13,6,1]],
-  ramps:[[23,9,3,4,'w',1,2],[35,9,3,4,'w',0,1],[28,15,4,3,'n',0,1],[18,29,3,4,'e',0,1],[34,29,3,4,'w',0,1],[25,25,4,3,'s',0,1]],
-  walls:[[18,22,2,2],[38,19,2,2]],
-  rand:[...NISCHE,...DY([[50,5,2,3],[50,12,2,3]]),...st([[12,0,2,18],[14,5,17,2],[29,3,2,2],[12,22,2,15]])],
-  mauern:[[17,18,1,3],[34,22,1,2],[43,16,1,3],[43,22,1,3]],
-  crates:[[4,8],[4,31],[46,16],[40,35]],barrels:[[33,18],[42,8],[42,31]],
-  bush:[[9,8,2,3],[9,29,2,3],[45,19,3,2],[39,4,3,2],[15,33,2,2],[36,35,3,2]],
-  tore:[tO(160),tO(480),tN(850,'HOEHLE'),tS(850,'RISS'),tS(450,'RISS')],
+  areas:[[22,7,12,8,1],[13,7,9,8,2],[20,28,13,6,1]],
+  ramps:[[22,9,3,4,'w',1,2],[34,9,3,4,'w',0,1],[27,15,4,3,'n',0,1],[17,29,3,4,'e',0,1],[33,29,3,4,'w',0,1],[24,25,4,3,'s',0,1]],
+  walls:[[17,22,2,2],[37,19,2,2]],
+  rand:[...NISCHE,...DY([[48,5,2,3],[48,12,2,3]]),...st([[11,0,2,18],[13,5,17,2],[28,3,2,2],[11,22,2,15]])],
+  mauern:[[16,18,1,3],[33,22,1,2],[41,16,1,3],[41,22,1,3]],
+  crates:[[4,8],[4,31],[44,16],[38,35]],barrels:[[32,18],[40,8],[40,31]],
+  bush:[[8,8,2,3],[8,29,2,3],[43,19,3,2],[38,4,3,2],[14,33,2,2],[34,35,3,2]],
+  tore:[tO(160),tO(480),tN(820,'HOEHLE'),tS(820,'RISS'),tS(430,'RISS')],
   start:[[130,300],[130,340],[166,300],[166,340]],
-  spots:[{n:'HOCHWACHT',x:350,y:170,ein:[500,176]},{n:'SCHLUCHT',x:330,y:40,ein:[610,24]},{n:'LOEWENTOR',x:200,y:MY,ein:[270,MY]}]}};
+  spots:[{n:'HOCHWACHT',x:330,y:170,ein:[480,176]},{n:'SCHLUCHT',x:310,y:40,ein:[590,24]},{n:'LOEWENTOR',x:190,y:MY,ein:[250,MY]}]}};
  // Welche Form? Adresse vor Speicher vor Empfehlung
  const KEY='davud_srvkarte',q6=/[?&]k6=([ab])/.exec(location.search);if(q6)store.set(KEY,q6[1]);
  const g6=store.get(KEY),k6=FORM[g6]?g6:'a';
