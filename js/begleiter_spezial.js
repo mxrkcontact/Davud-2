@@ -42,6 +42,9 @@ const KUMPAN=(()=>{
  SPEZ3[14]={n:'Schattenschere',s:22,e:52,w:66,h:'Schneidet mit der Schere zu.',t:'Schneidet zweimal zu. Schwache Monster sind sofort besiegt.'};
  SPEZ3[15]={n:'Jadekaiser',s:20,e:56,w:96,h:'Beisst kraeftig zu.',t:'Bruellt drei Geisterloewen los. Du und Freunde machen mehr Schaden.'};
  SPEZ3[16]={n:'Obsidiankaiser',s:24,e:60,w:120,stark:1,h:'Schnellt vor und beisst zu.',t:'Schiesst fuenf Splitter auf das staerkste Monster, dann explodieren sie.'};
+ SPEZ3[6]={n:'Gruftfuerst',s:18,e:60,w:90,h:'Beisst mit dem Sargdeckel zu.',t:'Laesst einen Schwarm Fledermaeuse los. Jeder Biss heilt dich.'};
+ SPEZ3[11]={n:'Kriegskeiler',s:24,e:56,w:96,h:'Rammt mit den Hauern.',t:'Springt hoch und stampft dreimal, jede Welle ist groesser.'};
+ SPEZ3[12]={n:'Kuerbiskoenig',s:22,e:62,w:100,h:'Beisst mit dem Kuerbismaul zu.',t:'Wirft vier Kuerbisbomben, die gross explodieren.'};
  const stufe=kd=>kd&&kd.slice(-1)==='c'?3:kd&&kd.slice(-1)==='b'?2:1,spez=(ci,kd)=>stufe(kd)>2?SPEZ3[ci]:SPEZ[ci];
 
  // H = Werkzeug aus survival_waren.js: ab Abstand, hz Hoehe, lebend Monster, kraft Wellenfaktor, zeig Effekt
@@ -112,6 +115,10 @@ const KUMPAN=(()=>{
   ZIEL3[14]=20;TU3[14]=(a,t)=>{if(t>=27&&t<35){if(!da(a.zk)||ab(a,a.zk)>90)a.zk=um(a,90).sort((p,q)=>ab(a,p)-ab(a,q))[0]||null;if(a.zk){blick(a,richt(a,a.zk));if(ab(a,a.zk)>34+(a.zk.r||9))geh(a,4)}}if(t===22||t===36){ton(t===36?'heavy':'swing');for(const m of keil(a,74,.55)){const schwach=!m.boss&&m.hp<m.maxhp*(m.el?.15:.3);hau(a,m,schwach?Math.max(2.2,m.hp/(15*kraft())):2.2);halt(m,14)}}};
   ZIEL3[15]=19;TU3[15]=(a,t,o)=>{if(t===20){ton('roar');for(const p of Wv.P)if(p&&!p.down&&!p.gone&&(p===o||p.team===o.team)&&ab(a,p)<170)p.muT=360;for(const m of um(a,40))halt(m,20)}if(t>=21&&t<=42){const d=12+(t-21)*5;for(const j of[-1,0,1]){const w=a.aim+j*.5;for(const m of um(a,17,a.x+cos(w)*d,a.y+sin(w)*d/YS))if(!a.hs.has(m)){a.hs.set(m,t);hau(a,m,2.4);stoss(m,w,5);halt(m,18)}}}};
   ZIEL3[16]=46;TU3[16]=(a,t)=>{const z=a.zk;if(t>=24&&t<=40&&(t-24)%4===0){ton('swing');if(da(z)){hau(a,z,1);halt(z,10);a.hx=z.x;a.hy=z.y}}if(t===48){ton('heavy');const p=da(z)?[z.x,z.y]:a.hx!==undefined?[a.hx,a.hy]:vorne(a,50);for(const m of um(a,44,...p)){hau(a,m,m===z?2.6:1.9);halt(m,24);if(m!==z)stoss(m,Math.atan2((m.y-p[1])*YS,m.x-p[0]),5)}}};
+  ZIEL3[6]=46;TU3[6]=(a,t,o)=>{if(t===18)ton('roar');if(t>=20&&t<=46&&(t-20)%5===0){let n=0;for(const m of keil(a,34+(t-18)*5,.6)){hau(a,m,.8);halt(m,9);n++}if(n){heil(o,.012*Math.min(4,n));heil(a,.03)}}};
+  ZIEL3[11]=22;TU3[11]=(a,t)=>{if(t===13)ton('swing');if(t>=14&&t<23&&(!da(a.zk)||ab(a,a.zk)>26))geh(a,4.4);if(t===24||t===30||t===36){const i=(t-24)/6;ton('heavy');for(const m of um(a,40+i*24)){hau(a,m,[2.4,1.3,1.1][i]);halt(m,[26,16,22][i]);stoss(m,richt(a,m),[2,3,6][i])}}};
+  // vier Bomben: Abwurf bei 22, 27, 32, 37, Einschlag 13 Bilder spaeter (Orte auch in E[12])
+  ZIEL3[12]=21;TU3[12]=(a,t)=>{const i=(t-35)/5;if((t-22)%5===0&&t<=37)ton('swing');if(i===0||i===1||i===2||i===3){const[d,s]=[[42,-14],[62,16],[80,-12],[98,12]][i],x=a.x+cos(a.aim)*d-sin(a.aim)*s,y=a.y+(sin(a.aim)*d+cos(a.aim)*s)/YS;ton('heavy');for(const m of um(a,38,x,y)){hau(a,m,1.7);halt(m,18);stoss(m,Math.atan2((m.y-y)*YS,m.x-x),4)}}};
   // Beginn: wahr, wenn ein Monster nah genug ist. m = Ziel, das der Kumpan gerade verfolgt
   function start(a,o,m){const ci=o.ci,Z=spez(ci,a.kind);let z=m;if(Z.stark){for(const q of um(a,Z.w))if(!z||ab(a,z)>Z.w||wert(q)>wert(z))z=q}
    if(!z||ab(a,z)>Z.w+(z.r||9)*.5||Math.abs(hz(z)-a.z)>18)return false;
