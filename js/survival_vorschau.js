@@ -25,13 +25,23 @@ const BAUFOTO=(()=>{
    else{G=BAU3D.modell(q);if(!G)return false;S.add(G);G.updateMatrixWorld(true);const B=new T.Box3().setFromObject(G);hh=(B.max.y+B.min.y)/2;rr=Math.hypot(B.max.y-B.min.y,Math.max(B.max.x-B.min.x,B.max.z-B.min.z))*.54;hoch=.36}
    if(!cam)cam=new T.PerspectiveCamera(22,1,5,3000);const d=rr/Math.tan(11*Math.PI/180);cam.position.set(0,hh+Math.sin(hoch)*d,Math.cos(hoch)*d);cam.lookAt(0,hh,0);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
    sun.position.set(130,260,190);sun.target.position.set(0,10,-40);sun.target.updateMatrixWorld();R.shadowMap.autoUpdate=false;if(S.fog){S.fog.near=5e4;S.fog.far=6e4}
-   R.setViewport(0,0,w/pr,h/pr);R.setScissor(0,0,w/pr,h/pr);R.setScissorTest(true);const N=w*h*4,pb=g.createBuffer();g.bindBuffer(g.PIXEL_PACK_BUFFER,pb);g.bufferData(g.PIXEL_PACK_BUFFER,N*2,g.STREAM_READ);g.bindBuffer(g.PIXEL_PACK_BUFFER,null);
-   for(const b of[0,1]){S.background=new T.Color(b?0xffffff:0);R.render(S,cam);g.bindBuffer(g.PIXEL_PACK_BUFFER,pb);g.readPixels(0,0,w,h,g.RGBA,g.UNSIGNED_BYTE,b*N);g.bindBuffer(g.PIXEL_PACK_BUFFER,null)}
+   R.setViewport(0,0,w/pr,h/pr);R.setScissor(0,0,w/pr,h/pr);R.setScissorTest(true);const K=helfer()?new OffscreenCanvas(w*2,h):null,kx=K&&K.getContext('2d'),N=w*h*4,pb=K?null:g.createBuffer();if(!K){g.bindBuffer(g.PIXEL_PACK_BUFFER,pb);g.bufferData(g.PIXEL_PACK_BUFFER,N*2,g.STREAM_READ);g.bindBuffer(g.PIXEL_PACK_BUFFER,null)}
+   for(const b of[0,1]){S.background=new T.Color(b?0xffffff:0);R.render(S,cam);if(K){kx.drawImage(R.domElement,0,R.domElement.height-h,w,h,b*w,0,w,h);continue}g.bindBuffer(g.PIXEL_PACK_BUFFER,pb);g.readPixels(0,0,w,h,g.RGBA,g.UNSIGNED_BYTE,b*N);g.bindBuffer(g.PIXEL_PACK_BUFFER,null)}
+   if(K){const bm=K.transferToImageBitmap();OF={k:q.k,n:0,wk:1};WK.postMessage({bm,w,h,k:q.k},[bm]);return true}
    OF={g,pb,w,h,k:q.k,f:g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0),n:0};g.flush();return true}
   catch(e){fehl++;console.warn('Vorschau uebersprungen',q.k,e);return false}
   finally{if(G)S.remove(G);for(const o of S.children)if(!o.isLight&&o!==sun.target)o.visible=false;for(const o of da)o.visible=true;S.background=bg;if(S.fog){S.fog.near=fn;S.fog.far=ff}sun.position.copy(sp);sun.target.position.copy(sz0);sun.target.updateMatrixWorld();R.shadowMap.autoUpdate=au;R.setScissorTest(false);R.setViewport(0,0,sz.x,sz.y)}}
+ // Auslesen im Hilfsprozess (Worker): auch nach der Fertig-Meldung stand das Spiel beim Abholen noch 40 bis 600 ms, weil Lesen auf alle inzwischen gezeichneten Bilder wartet. WK: null = noch nicht versucht, 0 = geht nicht, dann der alte Weg unten
+ let WK=null;
+ // Hilfsprozess faellt aus (Fehler oder 240 Bilder ohne Antwort): beenden, das Foto kommt danach auf dem alten Weg
+ const wkAus=()=>{if(WK)try{WK.terminate()}catch(e){}WK=0};
+ function helfer(){if(WK!==null)return WK;WK=0;try{if(typeof OffscreenCanvas==='undefined'||typeof Worker==='undefined'||!new OffscreenCanvas(2,2).getContext('2d'))return 0;
+  const lies=()=>{onmessage=e=>{const{bm,w,h,k}=e.data;let r=null;try{const c=new OffscreenCanvas(w*2,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0);bm.close();const P=x.getImageData(0,0,w*2,h).data,I=new ImageData(w,h),s=I.data;let x0=w,y0=h,x1=-1,y1=-1;
+   for(let y=0;y<h;y++)for(let X=0;X<w;X++){const i=(y*w+X)*4,a=(y*w*2+X)*4,b=a+w*4,al=255-Math.max(0,(P[b]-P[a]+P[b+1]-P[a+1]+P[b+2]-P[a+2])/3);if(al<5)continue;const f=255/al;s[i]=P[a]*f;s[i+1]=P[a+1]*f;s[i+2]=P[a+2]*f;s[i+3]=al;if(s[i+3]>24){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}}
+   if(x1>=0){x0=Math.max(0,x0-2);y0=Math.max(0,y0-2);x1=Math.min(w-1,x1+2);y1=Math.min(h-1,y1+2);const o=new OffscreenCanvas(x1-x0+1,y1-y0+1);o.getContext('2d').putImageData(I,-x0,-y0);r=o.transferToImageBitmap()}}catch(q){postMessage({k,fehl:1});return}postMessage({k,r},r?[r]:[])}};
+  const u=URL.createObjectURL(new Blob(['('+lies+')()'],{type:'text/javascript'})),q=new Worker(u);q.onmessage=e=>{const d=e.data;if(!OF||!OF.wk||OF.k!==d.k)return;OF=null;if(d.fehl){wkAus();FO.delete(d.k)}else FO.set(d.k,d.r)};q.onerror=()=>{wkAus();if(OF&&OF.wk){FO.delete(OF.k);OF=null}};WK=q}catch(e){WK=0}return WK}
  // Foto abholen, sobald die Grafikkarte fertig ist: sofort lesen hiesse auf sie warten, das waren 60 bis 200 ms je Foto
- function abholen(){const o=OF,g=o.g,z=g.clientWaitSync(o.f,0,0);if(z===g.TIMEOUT_EXPIRED&&++o.n<240)return;OF=null;g.deleteSync(o.f);
+ function abholen(){const o=OF;if(o.wk){if(++o.n>240){OF=null;wkAus();FO.delete(o.k)}return}const g=o.g,z=g.clientWaitSync(o.f,0,0);if(z===g.TIMEOUT_EXPIRED&&++o.n<240)return;OF=null;g.deleteSync(o.f);
   if(z===g.ALREADY_SIGNALED||z===g.CONDITION_SATISFIED){const{w,h}=o,N=w*h*4,p=new Uint8Array(N*2);g.bindBuffer(g.PIXEL_PACK_BUFFER,o.pb);g.getBufferSubData(g.PIXEL_PACK_BUFFER,0,p);g.bindBuffer(g.PIXEL_PACK_BUFFER,null);
    const I=new ImageData(w,h),s=I.data;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,a=((h-1-y)*w+x)*4,b=a+N,al=255-Math.max(0,(p[b]-p[a]+p[b+1]-p[a+1]+p[b+2]-p[a+2])/3);if(al<5)continue;const f=255/al;s[i]=p[a]*f;s[i+1]=p[a+1]*f;s[i+2]=p[a+2]*f;s[i+3]=al}   // readPixels faengt unten an
    FO.set(o.k,eng(I,w,h))}
