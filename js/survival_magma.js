@@ -42,7 +42,7 @@ const MAGMA=(()=>{
      m.zx=X;m.zy=Y;m.st=clamp(R(g/6.4),9,26);blick(m,t.x,t.y);zeichen(m,X,Y,A.rad,14+m.st,'anlauf sturm')}
     if(m.at>=A.ws){m.ma='sturm';m.act='walk';m.at=0;m.sx=(m.zx-m.x)/m.st;m.sy=(m.zy-m.y)/m.st;ev({k:'sfx',s:'dash'});ev({k:'dust',x:m.x,y:m.y,d:-m.f})}return}
   if(m.ma==='sturm'){m.act='walk';const nx=m.x+m.sx,ny=m.y+m.sy,z=K3D.hAt(nx,ny);if(z-(m.z||0)<=8&&SURV.frei(nx,ny,m.z||0)){m.x=nx;m.y=ny;boden(m)}
-   if(--m.st<=0){kreis(m,m.x,m.y,A.rad,schaden(m)*1.2,{push:A.push,stun:A.stun});ev({k:'ring',x:m.x,y:m.y,r:A.rad,c:'#ffa040'});ev({k:'dust',x:m.x,y:m.y,d:1});ev({k:'dust',x:m.x,y:m.y,d:-1});ev({k:'sfx',s:'heavy'});ev({k:'shake',v:2});frei(m);m.act='idle';m.cd=A.cd;m.ruhe=24}return}
+   if(--m.st<=0){kreis(m,m.x,m.y,A.rad,schaden(m)*1.2,{push:A.push,stun:A.stun});ev({k:'dust',x:m.x,y:m.y,d:1});ev({k:'dust',x:m.x,y:m.y,d:-1});ev({k:'sfx',s:'heavy'});ev({k:'shake',v:2});frei(m);m.act='idle';m.cd=A.cd;m.ruhe=24}return}
   if(m.ruhe>0){m.ruhe--;m.act='idle';return}
   if(m.act!=='attack'&&m.cd<=0&&d<A.ab&&d>A.min&&eben(m,t)&&sicht(m,t)){m.ma='anlauf';m.act='idle';m.at=0;m.rush=1;m.zx=t.x;m.zy=t.y;blick(m,t.x,t.y);ev({k:'sfx',s:'roar'});return}
   if(m.zw>0)m.zw--;const c0=m.cd;m.cd=m.zw|0;nah(m,t,d,K);m.zw=m.cd;m.cd=c0}
@@ -53,13 +53,13 @@ const MAGMA=(()=>{
   fern(m,t,d,K)}
  // ---------------------------------------------------------- MAGMAGOLEM: beide Faeuste in den Boden, der Kreis vor ihm ist 32 Schritte vorher zu sehen
  function stampfer(m,t,d,K){const n=m.r+K.reich+9;
-  if(m.act==='attack'){if(m.at===K.ws&&m.li){kreis(m,m.li.x,m.li.y,K.rad,schaden(m),{push:K.push,stun:12},K.bau);ev({k:'ring',x:m.li.x,y:m.li.y,r:K.rad,c:'#ff9030'});ev({k:'shake',v:5});ev({k:'sfx',s:'heavy'});lege(m,'a_mwelle',m.li.x,m.li.y,K.rad)}
+  if(m.act==='attack'){if(m.at===K.ws&&m.li){kreis(m,m.li.x,m.li.y,K.rad,schaden(m),{push:K.push,stun:12},K.bau);ev({k:'shake',v:5});ev({k:'sfx',s:'heavy'});lege(m,'a_mwelle',m.li.x,m.li.y,K.rad)}
    if(m.at>=K.ws+K.wr){frei(m);m.li=null;m.cd=K.cd}return}
   if(m.cd<=0&&d<n&&eben(m,t)){m.act='attack';m.at=0;m.rush=1;blick(m,t.x,t.y);const l=Math.min(d,m.r+14);m.li={x:m.x+Math.cos(m.aim)*l,y:m.y+Math.sin(m.aim)*l/YS};zeichen(m,m.li.x,m.li.y,K.rad,K.ws,'attack');return}
   if(d>n-6||!eben(m,t)){geh(m,t.x,t.y,tempo(m));m.act='walk';m.rush=0}else{m.act='idle';m.rush=1;blick(m,t.x,t.y)}}
  // ---------------------------------------------------------- LAVABLASE: rennt an, blaeht sich auf (wut), platzt und laesst eine Lavapfuetze liegen. Wer sie vorher erlegt oder betaeubt, verhindert es
  function platzer(m,t,d,K){
-  if(m.ma==='wut'){m.act='idle';if(m.at>=K.zuend){const x=m.x,y=m.y;kreis(m,x,y,K.rad,schaden(m),{push:6,stun:12},K.bau);lege(m,'a_mlava',x,y,26,{dmg:schaden(m)*.2});lege(m,'a_mwelle',x,y,K.rad,{col:1});ev({k:'ring',x,y,r:K.rad,c:'#ffb040'});ev({k:'shake',v:4});ev({k:'sfx',s:'heavy'});m.ma='';m.hp=0;m.act='die';m.at=0}return}
+  if(m.ma==='wut'){m.act='idle';if(m.at>=K.zuend){const x=m.x,y=m.y;kreis(m,x,y,K.rad,schaden(m),{push:6,stun:12},K.bau);lege(m,'a_mlava',x,y,26,{dmg:schaden(m)*.2});lege(m,'a_mwelle',x,y,K.rad,{col:1});ev({k:'shake',v:4});ev({k:'sfx',s:'heavy'});m.ma='';m.hp=0;m.act='die';m.at=0}return}
   if(d<m.r+(t.r||9)+13&&eben(m,t)){m.ma='wut';m.act='idle';m.at=0;m.rush=1;blick(m,t.x,t.y);zeichen(m,m.x,m.y,K.rad,K.zuend,'wut');ev({k:'sfx',s:'heavy'});return}
   geh(m,t.x,t.y,tempo(m));m.act='walk';m.rush=0}
  // ---------------------------------------------------------- LAVAWURM: taucht ab (a1), wuehlt sich unverwundbar zum Ziel (sturm, nur der Huegel ist zu sehen), Kreis am Boden, bricht heraus (a2), bleibt oben und ist verwundbar
@@ -67,7 +67,7 @@ const MAGMA=(()=>{
  function graeber(m,t,d,K){if(m.ob===undefined)m.ob=20;
   if(m.ma==='a1'){m.act='idle';if(m.at>=20){m.ma='sturm';m.act='walk';m.at=0;m.wo=0;m.wpf=0}return}
   if(m.ma==='sturm'){m.act='walk';
-   if(m.wo>0){if(--m.wo<=0){m.ma='a2';m.act='idle';m.at=0;m.rush=1;kreis(m,m.x,m.y,K.rad,schaden(m)*1.3,{push:5,stun:18},1.3);ev({k:'ring',x:m.x,y:m.y,r:K.rad,c:'#ffa040'});ev({k:'shake',v:4});ev({k:'sfx',s:'heavy'});lege(m,'a_mwelle',m.x,m.y,K.rad,{col:1})}return}
+   if(m.wo>0){if(--m.wo<=0){m.ma='a2';m.act='idle';m.at=0;m.rush=1;kreis(m,m.x,m.y,K.rad,schaden(m)*1.3,{push:5,stun:18},1.3);ev({k:'shake',v:4});ev({k:'sfx',s:'heavy'});lege(m,'a_mwelle',m.x,m.y,K.rad,{col:1})}return}
    if(d<10&&eben(m,t)||m.at>=170){m.wo=30;zeichen(m,m.x,m.y,K.rad,30,'sturm');ev({k:'sfx',s:'roar'});return}
    geh(m,t.x,t.y,tempo(m,1.85));if(Wv.frame%5===0)ev({k:'dust',x:m.x,y:m.y,d:m.f>0?-1:1});if(m.blk>12)m.at=170;return}
   if(m.ma==='a2'){m.act='idle';if(m.at>=16){m.ma='';m.at=0;m.ob=K.oben;m.cd=24;blick(m,t.x,t.y)}return}
@@ -96,7 +96,7 @@ const MAGMA=(()=>{
  //  a1 LAVASPALTEN: Faust in den Boden, drei Risse laufen zum Ziel. a2 KOMETEN: der Vulkan auf dem Ruecken bricht aus. a4 STAMPFER: nur nah. a3 FEUERSCHNEISE: Feueratem, erst in der Wut
  const ENDE={a1:64,a2:80,a3:104,a4:58},SPALT=165,ATEM={weit:140,w:.34,ab:44,bis:96};
  W.titan.eigen={weit:235,
-  auftritt(m){ev({k:'sfx',s:'bossauftritt'});ev({k:'shake',v:8});for(const r of[30,52,74])ev({k:'ring',x:m.x,y:m.y,r,c:'#ff9030'});ev({k:'puff',x:m.x,y:m.y-10,c:'#ffb060',n:30})},
+  auftritt(m){ev({k:'sfx',s:'bossauftritt'});ev({k:'shake',v:8});ev({k:'puff',x:m.x,y:m.y-10,c:'#ffb060',n:30})},
   angriff(m,t,K,d){const L=m.wut?['a1','a2','a3','a4']:['a1','a2','a4'],n=L.length,ok=c=>c==='a1'?d<SPALT:c==='a2'||(c==='a3'?d<ATEM.weit:d<m.r+58);let a='a2';
    for(let i=0;i<n;i++){const c=L[(m.zug+i)%n];if(ok(c)){a=c;m.zug+=i;break}}m.zug++;m.ma=a;m.act='attack';m.at=0;m.rush=1;m.ziele=null;blick(m,t.x,t.y);m.zx=t.x;m.zy=t.y;const w=Math.atan2((t.y-m.y)*YS,t.x-m.x);
    if(a==='a1'){m.ziele=[0,-.36,.36].map(v=>[Math.cos(w+v)*SPALT,Math.sin(w+v)*SPALT/YS]);for(const z of m.ziele)Wv.proj.push({t:'a_mlinie',x:m.x+z[0]*.14,y:m.y+z[1]*.14,vx:z[0]*.86,vy:z[1]*.86,r:40,o:slotVon(t),age:0,z:m.z||0,mid:m.id,wa:'a1',col:0});ev({k:'sfx',s:'roar'})}
@@ -109,9 +109,12 @@ const MAGMA=(()=>{
    if(a==='a3'&&m.li){const w=Math.atan2((t.y-m.y)*YS,t.x-m.x),o=m.li;let c=Math.atan2(o.vy,o.vx);const f=Math.atan2(Math.sin(w-c),Math.cos(w-c));c+=clamp(f,-.013,.013)*(k<ATEM.ab-14?3:k<ATEM.ab?0:1);o.vx=Math.cos(c)*100;o.vy=Math.sin(c)*100;m.aim=c;m.f=o.vx>=0?1:-1;   // mal 100, weil der Schnappschuss nur eine Nachkommastelle schickt
    
     if(k===ATEM.ab){ev({k:'shake',v:5});ev({k:'sfx',s:'storm'})}if(k>=ATEM.ab&&k<ATEM.bis&&(k-ATEM.ab)%10===0)for(const p of alleZiele()){const dx=p.x-m.x,dy=(p.y-m.y)*YS,l=Math.hypot(dx,dy);if(l<ATEM.weit+6&&(l<m.r||Math.cos(Math.atan2(dy,dx)-c)>Math.cos(ATEM.w)))SURV.treffer(m,p,dm*.3,{push:1.2})}}
-   if(a==='a4'&&k===36){kreis(m,m.x,m.y,m.r+50,dm*.95,{push:9,stun:24},1.4);lege(m,'a_mwelle',m.x,m.y,m.r+50,{col:2});ev({k:'ring',x:m.x,y:m.y,r:m.r+50,c:'#ff9030'});ev({k:'shake',v:9});ev({k:'sfx',s:'heavy'})}
+   if(a==='a4'&&k===36){kreis(m,m.x,m.y,m.r+50,dm*.95,{push:9,stun:24},1.4);lege(m,'a_mwelle',m.x,m.y,m.r+50,{col:2});ev({k:'shake',v:9});ev({k:'sfx',s:'heavy'})}
    if(k>=(ENDE[a]||60)){m.li=null;return true}return false},
-  ende(m){m.li=null;ev({k:'sfx',s:'waechtertod'});ev({k:'shake',v:11});for(const q of[30,60,90,120])ev({k:'ring',x:m.x,y:m.y,r:q,c:q%60?'#ff9030':'#ffe070'});ev({k:'puff',x:m.x,y:m.y-30,c:'#4a3c50',n:40});ev({k:'puff',x:m.x,y:m.y-10,c:'#ffb060',n:30});lege(m,'a_mwelle',m.x,m.y,m.r+60,{col:2})}};
+  ende(m){m.li=null;ev({k:'sfx',s:'waechtertod'});ev({k:'shake',v:11});ev({k:'puff',x:m.x,y:m.y-30,c:'#4a3c50',n:40});ev({k:'puff',x:m.x,y:m.y-10,c:'#ffb060',n:30});lege(m,'a_mwelle',m.x,m.y,m.r+60,{col:2})}};
+
+ // survival.js raeumt Gefallene nach 30 Schritten weg, der Titan zerfaellt aber 100 Schritte lang
+ let langT=0;const langerTod=()=>{if(langT||typeof updAllies!=='function')return;langT=1;const a0=updAllies;updAllies=function(){const V=Wv;if(V&&V.srv&&V.al.length===1){const m=V.al[0];if(m.mon&&m.act==='die'&&m.art==='titan'&&m.at<W.titan.tot){m.at++;return}}return a0.apply(this,arguments)}};   // erst beim Rundenstart, damit es vor dem Schritt aus survival.js drankommt
 
  // ============================================================ GESCHOSSE UND BODENZEICHEN. UPD rechnet nur der Host. BILD: b am Boden (auch unter der 3D-Karte), h = flache Tafel, wenn 3D nicht zeichnet
  if(typeof AA!=='undefined'&&AA){const{UPD,BILD,oval}=AA,lebt=q=>{const m=Wv.al.find(a=>a.id===q.mid);return m&&m.hp>0&&m.act!=='die'&&!(m.stun>0)&&!(m.frz>0)?m:null};
@@ -123,7 +126,7 @@ const MAGMA=(()=>{
   UPD.a_mheil=(q,o,k)=>{const m=lebt(q);if(k>=LA.a_mheil||!m||m.ma!=='a2')q.dead=true};
   UPD.a_mschneise=(q,o,k)=>{const m=lebt(q);if(k>=LA.a_mschneise||!m||m.ma!=='a3')q.dead=true};
   // Komet: q.r Schritte im Bogen, Aufschlag mit kleiner Lavapfuetze
-  UPD.a_mkomet=(q,o,k)=>{q.x+=q.vx;q.y+=q.vy;if(k<q.r)return;q.dead=true;const m=quelle(q);kreis(m,q.x,q.y,25,q.dmg,{push:4,stun:10},1.3);Wv.proj.push({t:'a_mlava',x:q.x,y:q.y,vx:0,vy:0,r:18,o:q.o,age:0,col:0,dmg:q.dmg*.16,mid:q.mid,hs:[]});Wv.proj.push({t:'a_mwelle',x:q.x,y:q.y,vx:0,vy:0,r:25,o:q.o,age:0,col:1,mid:q.mid,hs:[]});ev({k:'ring',x:q.x,y:q.y,r:25,c:'#ffa040'});ev({k:'shake',v:3});ev({k:'sfx',s:'heavy'})};
+  UPD.a_mkomet=(q,o,k)=>{q.x+=q.vx;q.y+=q.vy;if(k<q.r)return;q.dead=true;const m=quelle(q);kreis(m,q.x,q.y,25,q.dmg,{push:4,stun:10},1.3);Wv.proj.push({t:'a_mlava',x:q.x,y:q.y,vx:0,vy:0,r:18,o:q.o,age:0,col:0,dmg:q.dmg*.16,mid:q.mid,hs:[]});Wv.proj.push({t:'a_mwelle',x:q.x,y:q.y,vx:0,vy:0,r:25,o:q.o,age:0,col:1,mid:q.mid,hs:[]});ev({k:'shake',v:3});ev({k:'sfx',s:'heavy'})};
   // Riss: laeuft in 14 Schritten die Strecke vx,vy entlang (jeder wird einmal voll getroffen, hs teilen sich alle drei), glueht danach nach
   UPD.a_mriss=(q,o,k)=>{if(k>=LA.a_mriss){q.dead=true;return}const l=Math.hypot(q.vx,q.vy*YS)||1,u=Math.min(1,k/14),voll=k<=14,tick=!voll&&k%26===0&&k<LA.a_mriss-16;if(!voll&&!tick)return;const m=quelle(q);
    for(const p of alleZiele()){const X=p.x-q.x,Y=(p.y-q.y)*YS,s=(X*q.vx+Y*q.vy*YS)/l,n=Math.abs(X*q.vy*YS-Y*q.vx)/l;if(s<-8||s>l*u+8||n>q.r+(p.bau?10:6)||!eben({z:K3D.hAt(p.x,p.y)},p))continue;if(voll){if(q.hs.includes(p))continue;q.hs.push(p);SURV.treffer(m,p,q.dmg,{push:4,stun:18})}else SURV.treffer(m,p,q.dmg*.14,{})}};
@@ -142,5 +145,5 @@ const MAGMA=(()=>{
   BILD.a_mschneise={B:q=>q.r+10,H:null,b:(q,k)=>{const c=Math.atan2(q.vy,q.vx),w=ATEM.w,warn=k<ATEM.ab,u=warn?k/ATEM.ab:1,f=r=>{ctx.beginPath();ctx.moveTo(q.x,q.y);for(let i=0;i<=10;i++){const b=c-w+2*w*i/10;ctx.lineTo(q.x+Math.cos(b)*r,q.y+Math.sin(b)*r/YS)}ctx.closePath()};ctx.save();
     if(warn){ctx.globalAlpha=.24;ctx.fillStyle='#ff3040';f(q.r);ctx.fill();ctx.globalAlpha=.42;ctx.fillStyle='#ff6040';f(q.r*u);ctx.fill();ctx.globalAlpha=.95;ctx.strokeStyle='#e01020';ctx.lineWidth=3;f(q.r);ctx.stroke()}else{const a=Math.min(1,(ATEM.bis-k)/12);ctx.globalAlpha=.6*a;ctx.fillStyle='#c8401a';f(q.r);ctx.fill();ctx.globalAlpha=.6*a;ctx.fillStyle='#ffa030';f(q.r*(.7+.08*Math.sin(k*.6)));ctx.fill()}ctx.restore()}}}
  // ---------------------------------------------------------- KLANG je Art (STON, survival_ton.js, wird spaeter geladen)
- if(typeof startArena==='function'){const s0=startArena;startArena=function(...a){if(typeof STON!=='undefined'&&STON.ART&&!STON.ART.glutling)Object.assign(STON.ART,{glutling:{auf:'s_knochen',hol:null,tot:'s_knochen'},schlacker:{auf:'s_grollen',hol:'s_zweit',tot:'s_knochen'},kettenhund:{auf:'s_grollen',hol:'s_zweit',tot:'s_twucht'},schamane:{auf:'s_ruf',hol:null,tot:'s_tblitz'},golem:{auf:'s_grollen',hol:'s_zweit',tot:'s_twucht'},blaeher:{auf:'s_blasen',hol:null,tot:'s_twucht'},lavawurm:{auf:'s_grollen',hol:'s_zweit',tot:'s_twucht'},glutpriester:{auf:'s_ruf',hol:null,tot:'s_tblitz'},obsidian:{auf:'s_ruf',hol:'s_zweit',tot:'s_twucht'},henker:{auf:'s_ruf',hol:'s_zweit',tot:'s_twucht'}});return s0(...a)}}
+ if(typeof startArena==='function'){const s0=startArena;startArena=function(...a){langerTod();if(typeof STON!=='undefined'&&STON.ART&&!STON.ART.glutling)Object.assign(STON.ART,{glutling:{auf:'s_knochen',hol:null,tot:'s_knochen'},schlacker:{auf:'s_grollen',hol:'s_zweit',tot:'s_knochen'},kettenhund:{auf:'s_grollen',hol:'s_zweit',tot:'s_twucht'},schamane:{auf:'s_ruf',hol:null,tot:'s_tblitz'},golem:{auf:'s_grollen',hol:'s_zweit',tot:'s_twucht'},blaeher:{auf:'s_blasen',hol:null,tot:'s_twucht'},lavawurm:{auf:'s_grollen',hol:'s_zweit',tot:'s_twucht'},glutpriester:{auf:'s_ruf',hol:null,tot:'s_tblitz'},obsidian:{auf:'s_ruf',hol:'s_zweit',tot:'s_twucht'},henker:{auf:'s_ruf',hol:'s_zweit',tot:'s_twucht'}});return s0(...a)}}
  return{W,ATEM,LA,SPALT}})();
