@@ -19,7 +19,7 @@ const TRUPPEN=(()=>{
  const ab=(a,b)=>Math.hypot(b.x-a.x,(b.y-a.y)*YS);
  const lebtT=a=>a&&a.trp&&!a.down&&a.act!=='die'&&a.hp>0,lebtM=m=>m&&m.mon&&m.act!=='die'&&m.act!=='rise'&&m.hp>0;
  let MO=[],TL=[],drin=false;
- const monster=()=>drin?MO.filter(lebtM):Wv.al.filter(lebtM),alle=()=>drin?TL.filter(lebtT):Wv.al.filter(lebtT);
+ const alle=()=>drin?TL.filter(lebtT):Wv.al.filter(lebtT),alleM=()=>drin?MO:Wv.al,alleT=()=>drin?TL:Wv.al;   // alleM, alleT: ohne neue Liste, dann lebtM oder lebtT selbst pruefen
  const da=a=>a.act!=='rise';
 
  // ---------------------------------------------------------- KREIS
@@ -57,7 +57,7 @@ const TRUPPEN=(()=>{
  // Monster treffen eine Truppe (SURV.treffer -> BAU.trifft -> hier). Kurzer Halt, der TANK steht fest
  function trifft(m,a,dmg){if(!lebtT(a)||!(dmg>0))return 0;a.hp-=dmg;a.flash=5;if(a.hp<=0)stirb(a);else if(a.art!=='tank'&&a.act!=='attack'&&a.act!=='rise'&&!(a.hc>0)){a.act='hit';a.at=0;a.hc=45}return dmg}
  // Zielwahl der Monster: die Truppe, die wirkungsvoll naeher ist als bd, oder null. Der TANK zieht Monster in der Naehe auf sich
- function ziel(m,bd){const hz=H3.hz(m);let b=null;for(const a of alle()){if(!da(a))continue;const d=ab(m,a),K=ZA[a.art],w=d+(Math.abs((a.z||0)-hz)>16?60:0)-(K.spott&&d<110?K.spott:0);if(w<bd){bd=w;b=a}}return b}
+ function ziel(m,bd){const hz=H3.hz(m);let b=null;for(const a of alleT()){if(!lebtT(a)||!da(a))continue;const d=ab(m,a),K=ZA[a.art],w=d+(Math.abs((a.z||0)-hz)>16?60:0)-(K.spott&&d<110?K.spott:0);if(w<bd){bd=w;b=a}}return b}
 
  // ---------------------------------------------------------- VERHALTEN (Host, je Truppe ein Schritt)
  const quelle=(a,x,y)=>({x,y,o:a.bes,st:{},t:'bau',bau:1});   // wie die Bauten: Kill und Geld gehen an den Besitzer
@@ -72,17 +72,18 @@ const TRUPPEN=(()=>{
   if(a.gx==null||Math.hypot(a.gx-x,a.gy-y)>24)a.wpf=0;a.gx=x;a.gy=y;a.rush=0;if(a.act!=='walk'){a.act='walk';a.at=0}const ok=typeof MON!=='undefined'&&MON.geh?MON.geh(a,x,y,sp):SURV.lauf(a,x,y,sp);if(a.blk===5&&a.wp)umgehe(a,a.wp[0],a.wp[1],sp);if(a.blk>40){a.blk=0;a.wp=null;a.wpf=0;a.fest=(a.fest|0)+1}return ok}
  const steh=a=>{if(a.act!=='idle'){a.act='idle';a.at=0}a.rush=1};
  // Truppen weichen einander leicht aus. Helden und Monster schieben sie nicht und werden nicht geschoben
- function weiche(a){for(const b of TL){if(b===a||!lebtT(b)||!da(b))continue;let dx=a.x-b.x,dy=(a.y-b.y)*YS,d=Math.hypot(dx,dy);const R=(a.r+b.r)*.95;if(d>=R)continue;if(d<.05){const w=a.id*2.4;dx=Math.cos(w);dy=Math.sin(w);d=1}
+ function weiche(a){for(const b of TL){const R=(a.r+b.r)*.95;let dx=a.x-b.x;if(dx>=R||dx<=-R)continue;let dy=(a.y-b.y)*YS;if(dy>=R||dy<=-R||b===a||!lebtT(b)||!da(b))continue;let d=Math.hypot(dx,dy);if(d>=R)continue;if(d<.05){const w=a.id*2.4;dx=Math.cos(w);dy=Math.sin(w);d=1}
    const k=Math.min(.7,(R-Math.min(d,R))*.25),x=a.x+dx/d*k,y=a.y+dy/d*k/YS;if(SURV.frei(x,y,a.z)&&Math.abs(K3D.hAt(x,y)-a.z)<=8){a.x=x;a.y=y}}}
  const sicht=(a,m)=>H3.los(a.x,a.y,a.z+8,m.x,m.y);
  // Monster, um die sich die Truppe kuemmert: im Kreis oder bis VOR davor, der SCHUETZE dazu alles in Schussweite. Mehrere Truppen verteilen sich auf mehrere Monster
  const gilt=(a,m,C,K,mehr=0)=>ab(C,m)<=C.r+VOR+mehr||!!K.weit&&ab(a,m)<=K.weit+mehr;
- function waehle(a,C,K){const L=[];for(const m of MO){if(!lebtM(m)||!gilt(a,m,C,K))continue;const d=ab(a,m),h=!eben(a,m);if(h&&!K.weit&&ab(C,m)>C.r)continue;let w=d+(h&&!K.weit?60:0);for(const b of TL)if(b!==a&&b.zl===m)w+=12;if(K.spott&&m.ziel&&m.ziel!==a)w-=20;L.push([w,m])}
-  L.sort((p,q)=>p[0]-q[0]);if(K.weit){for(const[,m]of L.slice(0,5))if(ab(a,m)<=K.weit&&sicht(a,m))return m;for(const[,m]of L)if(ab(C,m)<=C.r+VOR)return m;return null}return L.length?L[0][1]:null}
+ function waehle(a,C,K){if(!MO.length)return null;const L=K.weit?[]:null;let n=null,nw=0;   // Nahkampf: der erste mit dem kleinsten Wert, Schuetze: Liste nach Wert
+  for(const m of MO){if(Math.abs(m.x-C.x)>C.r+VOR&&!(K.weit&&Math.abs(m.x-a.x)<=K.weit)||!lebtM(m)||!gilt(a,m,C,K))continue;const d=ab(a,m),h=!eben(a,m);if(h&&!K.weit&&ab(C,m)>C.r)continue;let w=d+(h&&!K.weit?60:0);for(const b of TL)if(b!==a&&b.zl===m)w+=12;if(K.spott&&m.ziel&&m.ziel!==a)w-=20;if(L)L.push([w,m]);else if(!n||w<nw){n=m;nw=w}}
+  if(!L)return n;L.sort((p,q)=>p[0]-q[0]);for(const[,m]of L.slice(0,5))if(ab(a,m)<=K.weit&&sicht(a,m))return m;for(const[,m]of L)if(ab(C,m)<=C.r+VOR)return m;return null}
  // Heimplatz im Kreis. Bei MITTEL und GROSS geht die Truppe ab und zu ein paar Schritte (nur wenn nichts los ist)
  function heim(a,C,K){if(a.pv!==C.v){a.pv=C.v;const L=C.pl&&C.pl.v===C.v?C.pl.L:(C.pl={v:C.v,L:plaetze(C.x,C.y,C.r,C.n)}).L;[a.hx,a.hy]=L[a.sl]||[C.x,C.y];a.px=a.hx;a.py=a.hy;a.pt=240+a.id%5*60;a.ruht=0;a.fest=0}
   if(C.r>=GR[1]&&a.ruht&&--a.pt<=0){a.pt=260+(a.id*37+Wv.frame)%240;const w=Math.random()*6.2832,d=C.r*.24*Math.random(),x=a.hx+Math.cos(w)*d,y=a.hy+Math.sin(w)*d/YS;if(ab(C,{x,y})<C.r*.92&&boden(x,y)&&H3.walk(a.x,a.y,a.z,x,y,10)){a.px=x;a.py=y;a.ruht=0;a.bum=1}}
-  const p={x:a.px,y:a.py},d=ab(a,p);
+  const d=Math.hypot(a.px-a.x,(a.py-a.y)*YS);
   if(a.ruht?d<13:d<3){if(!a.ruht){a.ruht=1;a.bum=0}steh(a);if(C.bl===undefined||C.bv!==C.v){C.bv=C.v;let t=null,td=1e9;for(let i=0;i<SURV.torZahl();i++){const q=SURV.tor(i),e=ab(C,q);if(e<td){td=e;t=q}}C.bl=t?Math.atan2((t.y-C.y)*YS,t.x-C.x):0}a.aim=C.bl;a.f=Math.cos(a.aim)>=0?1:-1;return}   // Blick zum naechsten Tor
   a.ruht=0;if(a.fest>3){a.fest=0;a.hx=a.px=C.x;a.hy=a.py=C.y}   // Platz nicht erreichbar: in die Mitte
   geh(a,a.px,a.py,K.sp*(a.bum?.55:1))}
@@ -114,14 +115,14 @@ const TRUPPEN=(()=>{
   let t=a.zl;if(t&&(!lebtM(t)||!gilt(a,t,C,K,14)))t=null;if(!t||(V.frame+a.id)%15===0)t=waehle(a,C,K);if(a.weg_)t=null;a.zl=t;
   if(!t)heim(a,C,K);else{a.ruht=0;a.bum=0;if(K.weit)fernkampf(a,t,C,K);else nahkampf(a,t,C,K)}
   weiche(a)}
- {const u0=updAllies;updAllies=function(...r){const V=Wv;if(V&&V.srv&&V.al.length===1&&V.al[0].trp){const a=V.al[0];try{schritt(a)}catch(e){console.error('TRUPPEN',e)}if(a.raus)V.al=[];return}return u0(...r)}}
+ {const u0=updAllies;updAllies=function(){const V=Wv;if(V&&V.srv&&V.al.length===1&&V.al[0].trp){const a=V.al[0];try{schritt(a)}catch(e){console.error('TRUPPEN',e)}if(a.raus)V.al=[];return}return u0()}}
  // Vor dem Weltschritt die ganzen Listen merken (siehe Kopf)
  {const w0=H3.world;H3.world=function(){if(!an()||gast())return w0();const L=Wv.al;MO=L.filter(lebtM);TL=L.filter(lebtT);drin=true;try{return w0()}finally{drin=false}}}
 
  // ---------------------------------------------------------- PFEIL a_tpfeil: r = Flugbilder bis zum Ziel, col = Starthoehe ueber dem Ziel. Fliegt danach noch kurz weiter
  if(typeof AA!=='undefined'&&AA){const{UPD,BILD,drehe}=AA,ph=(q,k)=>q.col+(13-q.col)*Math.min(1,k/Math.max(1,q.r))+Math.sin(Math.min(1,k/Math.max(1,q.r))*3.1416)*q.r*.35;
   UPD.a_tpfeil=(q,o,k)=>{q.x+=q.vx;q.y+=q.vy;if(k>=q.r+5||K3D.solid(q.x,q.y)||K3D.hAt(q.x,q.y)>q.z+q.col+8){q.dead=true;return}
-   for(const m of monster())if(Math.hypot(m.x-q.x,(m.y-q.y)*YS)<(m.r||9)+5){hau(quelle(q,q.x-q.vx*3,q.y-q.vy*3),m,q.d);ev({k:'spark',x:r1(q.x),y:r1(q.y-14),c:'#d8ffb0'});q.dead=true;return}};
+   for(const m of alleM())if(lebtM(m)&&Math.hypot(m.x-q.x,(m.y-q.y)*YS)<(m.r||9)+5){hau(quelle(q,q.x-q.vx*3,q.y-q.vy*3),m,q.d);ev({k:'spark',x:r1(q.x),y:r1(q.y-14),c:'#d8ffb0'});q.dead=true;return}};
   const li=(c,w,f,x0,x1)=>{c.strokeStyle=f;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,0);c.lineTo(x1,0);c.stroke()};
   BILD.a_tpfeil={B:0,H:q=>[20,20,Math.max(30,(q.col|0)+q.r*.35+14),8],h:(q,k)=>drehe(q,ph(q,k),c=>{li(c,3,OUT,-8,7);li(c,1.4,'#e0c890',-8,7);poly(c,[{x:11,y:0},{x:5,y:-2.8},{x:5,y:2.8}],OUT);poly(c,[{x:10,y:0},{x:6,y:-1.6},{x:6,y:1.6}],'#e8f0f8');poly(c,[{x:-7,y:0},{x:-11,y:-3},{x:-9,y:0},{x:-11,y:3}],'#7dff9a')})}}
  // 2D-Zeichner kennt die Truppen nicht (Survival gibt es nur in 3D)

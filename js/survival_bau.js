@@ -95,8 +95,8 @@ const BAU=(()=>{
  const schmied=b=>{const p=Wv.P[b.o];return p&&p.it?p.it.schmied|0:0};
  const kraft=b=>SUPG.werte(b).f*(1+.5*schmied(b)),weg=b=>b.w2||b.w1;   // Zahlen je Weg: SUPG.Z (survival_upgrade.js)
  // Wohin laeuft ein Monster gerade? Fuer den Vorhalt der Granaten
- function vorhalt(){for(const m of SURV.alle()){m.bvx=m.blx==null?0:m.x-m.blx;m.bvy=m.bly==null?0:m.y-m.bly;m.blx=m.x;m.bly=m.y}}
- function ziel1(b,R,min,extra){let n=null,nd=1e9;for(const m of SURV.alle()){if(m.act==='rise')continue;const d=ab(b,m);if(d>=R||min&&d<=min)continue;const w=d+(extra?extra(m):0);if(w<nd){nd=w;n=m}}return n}
+ function vorhalt(){for(const m of Wv.al){if(!SURV.lebt(m))continue;m.bvx=m.blx==null?0:m.x-m.blx;m.bvy=m.bly==null?0:m.y-m.bly;m.blx=m.x;m.bly=m.y}}
+ function ziel1(b,R,min,extra){let n=null,nd=1e9;for(const m of Wv.al){if(!SURV.lebt(m)||m.act==='rise')continue;const d=ab(b,m);if(d>=R||min&&d<=min)continue;const w=d+(extra?extra(m):0);if(w<nd){nd=w;n=m}}return n}
  const SCHON={eis:m=>m.slow>20?45:0,gift:m=>m.gfT>60?45:0};   // EIS und GIFT nehmen lieber ein Monster, das noch nichts abbekommen hat
  const kopf=b=>b.z+[34,40,46][(b.lv||1)-1];   // Hoehe der Schussluke
  // Ein Pfeil. zu = Winkel neben dem Ziel (Faecher). durch = so viele Monster trifft er, la = Lebensdauer (fliegt nach dem Ziel weiter)
@@ -120,12 +120,12 @@ const BAU=(()=>{
  // GIFT: m.gfT Restbilder, m.gfD Schaden je halbe Sekunde, m.gfO Besitzer. Ein neuer Treffer verlaengert, der staerkere Wert gilt
  const TAKT=30,ohneBau=(x,y,o)=>({x,y,o,st:{},t:'bau',bau:1});
  function vergifte(m,d,t,o){if(m.act==='die'||!(m.hp>0))return;m.gfD=m.gfT>0?Math.max(m.gfD,d):d;m.gfT=t;m.gfO=o}
- function gift(){for(const m of SURV.alle())if(m.gfT>0&&--m.gfT%TAKT===0){ev({k:'puff',x:r1(m.x),y:r1(m.y-14),c:'#8ae04a',n:4});treffe(ohneBau(m.x,m.y,m.gfO),m,m.gfD,{dt:true})}}
+ function gift(){let da=false;for(const m of Wv.al)if(m.gfT>0){da=true;break}if(!da)return;for(const m of SURV.alle())if(m.gfT>0&&--m.gfT%TAKT===0){ev({k:'puff',x:r1(m.x),y:r1(m.y-14),c:'#8ae04a',n:4});treffe(ohneBau(m.x,m.y,m.gfO),m,m.gfD,{dt:true})}}
  // BODENFLAECHEN: Schaden alle TAKT Bilder, Eis bremst, solange ein Monster darin steht. Zwei Flaechen desselben Moersers zaehlen nicht doppelt. Nie gegen Helden oder Truppen
  let fid=0;const FA=['flamme','frost','inferno'],FMAX=3;
  function flaeche(q,Z){const V=Wv,F=Z.fl;V.bfl=V.bfl||[];const M=V.bfl.filter(f=>f.bid===q.bid);if(M.length>=FMAX)V.bfl.splice(V.bfl.indexOf(M[0]),1);V.bfl.push({id:++fid,x:r1(q.x),y:r1(q.y),r:F.r,art:F.art,t:F.t,o:q.o,bid:q.bid,d:q.d*(F.d||0)*TAKT/60,z:K3D.hAt(q.x,q.y)})}
- function flaechen(){const V=Wv;if(!V.bfl||!V.bfl.length)return;const takt=V.frame%TAKT===0,G=new Set();
-  for(const f of V.bfl){f.t--;for(const m of SURV.alle()){if(m.act==='rise'||Math.hypot(m.x-f.x,(m.y-f.y)*YS)>=f.r+(m.r||9)*.5||Math.abs(H3.hz(m)-f.z)>16)continue;
+ function flaechen(){const V=Wv;if(!V.bfl||!V.bfl.length)return;const takt=V.frame%TAKT===0,G=takt?new Set():null;   // ohne neue Liste je Flaeche: SURV.lebt prueft jede Flaeche neu
+  for(const f of V.bfl){f.t--;const A=V.al,n=A.length;for(let i=0;i<n;i++){const m=A[i];if(!SURV.lebt(m)||m.act==='rise'||Math.hypot(m.x-f.x,(m.y-f.y)*YS)>=f.r+(m.r||9)*.5||Math.abs(H3.hz(m)-f.z)>16)continue;
     if(f.art==='frost')m.slow=Math.max(m.slow||0,10);else if(takt){const k=f.bid+':'+m.id;if(G.has(k))continue;G.add(k);treffe(ohneBau(m.x,m.y,f.o),m,f.d,{dt:true})}}}
   V.bfl=V.bfl.filter(f=>f.t>0)}
  {const w0=H3.world;H3.world=function(){w0();const V=Wv;if(an()&&V.phase==='fight'&&V.bau&&!gast())schritt()}}
@@ -134,7 +134,9 @@ const BAU=(()=>{
  const farbe=(w,c='#ffe8a0')=>SUPG.W[w]?SUPG.W[w].c:c,rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join();
  if(typeof AA!=='undefined'&&AA){const{UPD,BILD,oval,drehe}=AA;
   const wand=(q,h)=>K3D.solid(q.x,q.y)||K3D.hAt(q.x,q.y)>(q.z||0)+h;
-  UPD.a_bpfeil=(q,o,k)=>{q.x+=q.vx;q.y+=q.vy;if(k>=q.la||k>q.r&&wand(q,14)){q.dead=true;return}const b=L().find(x=>x.id===q.bid),Z=SUPG.Z[q.w]||{};
+  // Beruehrt das Geschoss gerade ein Monster, das es noch nicht getroffen hat? Meist nicht, dann braucht es weder Liste noch Bau
+  const naht=(q,r)=>{for(const m of Wv.al)if(SURV.lebt(m)&&m.act!=='rise'&&!q.hs.includes(m.id)&&Math.hypot(m.x-q.x,(m.y-q.y)*YS)<(m.r||9)+r)return true;return false};
+  UPD.a_bpfeil=(q,o,k)=>{q.x+=q.vx;q.y+=q.vy;if(k>=q.la||k>q.r&&wand(q,14)){q.dead=true;return}if(!naht(q,q.gross?13:6))return;const b=L().find(x=>x.id===q.bid),Z=SUPG.Z[q.w]||{};
    for(const m of SURV.alle()){if(m.act==='rise'||q.hs.includes(m.id))continue;if(Math.hypot(m.x-q.x,(m.y-q.y)*YS)>=(m.r||9)+(q.gross?13:6))continue;q.hs.push(m.id);
     const n=treffe(quelle(b,q.x-q.vx*3,q.y-q.vy*3),m,q.d,{kb:Z.kb||0,brems:Z.brems||0});if(n>0&&Z.gift)vergifte(m,q.d*Z.gift/2,Z.gt,q.o);
     ev({k:'spark',x:r1(q.x),y:r1(q.y-14),c:farbe(q.w,'#ffe8a0')});if(q.w==='eis')ev({k:'puff',x:r1(m.x),y:r1(m.y-12),c:'#bfefff',n:5});if(q.gross)ev({k:'ring',x:r1(q.x),y:r1(q.y),r:20,c:farbe(q.w)});
@@ -144,7 +146,7 @@ const BAU=(()=>{
    if(Z.fl)flaeche(q,Z);
    if(Z.split){const hs=[];for(let i=0;i<6;i++){const a=i/6*6.2832+.3,v=5.5;Wv.proj.push({t:'a_bsplit',ty:'mortar',w:q.w,x:q.x+Math.cos(a)*12,y:q.y+Math.sin(a)*12/YS,vx:Math.cos(a)*v,vy:Math.sin(a)*v/YS,age:0,r:12,col:0,o:q.o,z:K3D.hAt(q.x,q.y),k3:0,hs,d:q.d*Z.split,bid:q.bid})}}   // gemeinsame Liste hs: je Einschlag trifft ein Splitter jedes Monster nur einmal
    ev({k:'ring',x:r1(q.x),y:r1(q.y),r:R,c});ev({k:'ring',x:r1(q.x),y:r1(q.y),r:R*.6,c:'#ffe080'});ev({k:'puff',x:r1(q.x),y:r1(q.y-8),c,n:18});ev({k:'puff',x:r1(q.x),y:r1(q.y-12),c:'#3a3030',n:8});ev({k:'shake',v:2});ev({k:'sfx',s:q.w==='frost'?'freeze':'heavy',x:r1(q.x),y:r1(q.y)});q.dead=true};
-  UPD.a_bsplit=(q,o,k)=>{q.x+=q.vx;q.y+=q.vy;if(k>=q.r||wand(q,8)){q.dead=true;return}const b=L().find(x=>x.id===q.bid);
+  UPD.a_bsplit=(q,o,k)=>{q.x+=q.vx;q.y+=q.vy;if(k>=q.r||wand(q,8)){q.dead=true;return}if(!naht(q,5))return;const b=L().find(x=>x.id===q.bid);
    for(const m of SURV.alle()){if(m.act==='rise'||q.hs.includes(m.id)||Math.hypot(m.x-q.x,(m.y-q.y)*YS)>=(m.r||9)+5)continue;q.hs.push(m.id);treffe(quelle(b,q.x-q.vx*2,q.y-q.vy*2),m,q.d,{kb:1.5});ev({k:'spark',x:r1(q.x),y:r1(q.y-10),c:farbe(q.w)});q.dead=true;return}};
   // Tafelbilder, je Weg gefaerbt. effekte3d_bau.js kann sie durch 3D-Formen ersetzen
   const ph=(q,k)=>q.col+(14-q.col)*Math.min(1,k/Math.max(1,q.r));

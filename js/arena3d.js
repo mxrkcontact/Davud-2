@@ -599,8 +599,10 @@ const A3D=(()=>{
  // yield -1 = auf die Grafikkarte warten (in diesem Bild nichts weiter tun), yield 0..1 = Fortschritt
  const BUD=12,GEDULD=15000,   // GEDULD: so viele ms Ladebild, dann 2D. Im SHOWDOWN dreimal so lang: doppelt so viele Figuren und die grosse Karte
   sig=(V,q)=>[V.map3d|0,V.world|0,q,V.am].join();
- // Wie R.compileAsync, aber Material, das inzwischen geloescht wurde (Laden abgebrochen), gilt als fertig. Three.js bricht dort mit 'isReady' ab, und die Zusage kommt nie
- A.uebersetze=(R,o,cam,sc)=>new Promise(ok=>{const M=R.compile(o,cam,sc),P=R.properties,schau=()=>{for(const m of[...M]){const p=P.get(m).currentProgram;if(!p||p.isReady())M.delete(m)}if(M.size)setTimeout(schau,10);else ok()};setTimeout(schau,0)});
+ // Wie R.compileAsync, aber Material, das inzwischen geloescht wurde (Laden abgebrochen), gilt als fertig. Three.js bricht dort mit 'isReady' ab, und die Zusage kommt nie.
+ // Meldet der Browser einen Shader nach 3 s immer noch nicht als fertig (Safari-Motor unter Last), wird er einzeln abgefragt: das wartet hoechstens auf diesen einen, statt fuer immer bei LAEDT zu stehen
+ A.uebersetze=(R,o,cam,sc)=>new Promise(ok=>{const M=R.compile(o,cam,sc),P=R.properties,G=R.getContext(),t0=performance.now();let zw=false;const schau=()=>{for(const m of M){const p=P.get(m).currentProgram;if(!p||p.isReady()){M.delete(m);continue}
+   if(performance.now()-t0>3000&&!zw){zw=true;G.getProgramParameter(p.program,G.LINK_STATUS);M.delete(m)}}zw=false;if(M.size)setTimeout(schau,10);else ok()};G.flush();setTimeout(schau,0)});
  // sh = Shader-Vorrat {offen, weg}: die Stellvertreter bleiben bis kill() liegen, damit fertige Shader auch fuers naechste Match da sind
  function* shader(q,pr){const Z=sh={offen:0,weg:[],nach:90},dep=Z.weg,seen=new Set(),B0=mkB(),D0=mkB(1),ab=()=>{Z.offen--},vor=o=>{Z.offen++;A.uebersetze(R,o,cam3,scene3).then(ab,ab)},all=[];
   if(!scene3.fog)scene3.fog=new T.Fog(0,DIST+260,DIST+1150);   // gehoert zu den Shader-Einstellungen; die Farbe setzt buildWorld

@@ -66,8 +66,9 @@ const AU=(()=>{
  function feuer(p){const u=U[p.ci];AA.nach(p,'ulti');p.uc=0;p.uS=[];ev({k:'puff',x:p.x,y:p.y-24,c:GOLD,n:18});ev({k:'sfx',s:'ult'});ev({k:'kam',x:r1(p.x),y:r1(p.y),z:1.16,t:42,wer:[p.slot],kl:1});u.f(p)}
  function ende(p){p.br=0}
  // Bots: nur mit passendem Ziel, freiem Weg und nicht auf fast Besiegte oder gerade Geschuetzte
- function botWill(p){const u=U[p.ci],L=ziele(p,u.R),t=L[0];if(!t||t.inv>15)return false;if(L.length<2&&t.hp<t.maxhp*.2)return false;
-  if(u.weg&&Wv.v3&&!H3.los(p.x,p.y,hz(p),t.x,t.y))return false;if(p.ci===2&&p.hp<p.maxhp*.25)return false;return Math.random()<[.02,.035,.05][Wv.df??1]*(L.length>1?2:1)}
+ // t = naechstes Ziel, n = Zahl der Ziele in Reichweite (wie ziele(), aber ohne Liste: fragt jeder Bot mit voller Ladung jeden Schritt)
+ function botWill(p){const u=U[p.ci];let t=null,td=0,n=0;for(const q of Wv.P)if(q&&!arFriend(p,q)&&ok(p,q)){const d=dist(p,q);if(d<u.R){n++;if(!t||d<td){td=d;t=q}}}if(!t||t.inv>15)return false;if(n<2&&t.hp<t.maxhp*.2)return false;
+  if(u.weg&&Wv.v3&&!H3.los(p.x,p.y,hz(p),t.x,t.y))return false;if(p.ci===2&&p.hp<p.maxhp*.25)return false;return Math.random()<[.02,.035,.05][Wv.df??1]*(n>1?2:1)}
 
  // ---------------------------------------------------------- HELD: ausloesen, Sprung, Blutrausch
  const w0=updWP;updWP=function(p,inp){const V=Wv;if(!V||!V.arena||p.down||p.gone)return w0(p,inp);
@@ -101,7 +102,7 @@ const AU=(()=>{
  const aus=(q,c)=>{q.dead=true;ev({k:'puff',x:q.x,y:q.y-14,c,n:12})};
  // Weiterfliegen; an Mauer, Felswand oder Rand zerplatzen (oder stopp() entscheidet). false = diesen Schritt nicht bewegt
  function flug(q,stopp){const L=Math.hypot(q.vx,q.vy)||1;if(frei(q.x,q.y,q.vx/L,q.vy/L,17)){q.x+=q.vx;q.y+=q.vy;return true}if(!stopp||stopp())aus(q,'#d0d8e0');return false}
- const p0=updWProj;updWProj=function(){const V=Wv;if(!V||!V.arena)return p0();const L=V.proj.filter(q=>q.t.startsWith('u_'));p0();if(!L.length)return;
+ const p0=updWProj;updWProj=function(){const V=Wv;if(!V||!V.arena)return p0();let da=false;for(const q of V.proj)if(q.t.startsWith('u_')){da=true;break}if(!da)return p0();const L=V.proj.filter(q=>q.t.startsWith('u_'));p0();
   const M=V.M;for(const q of L){V.M=V.en[q.o]||[];PJ=q;upd(q)}PJ=null;V.M=M;V.proj=V.proj.filter(q=>!q.dead)};
 
  // ---------------------------------------------------------- AUFLADUNG, SERIEN, KOPFGELD, ASSISTS

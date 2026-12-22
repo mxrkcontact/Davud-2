@@ -11,6 +11,8 @@ const SHOWDOWN=(()=>{
   // dabei = steht oder kommt gleich wieder. teams = Nummern der Teams, von denen noch jemand steht
   dabei=p=>lebt(p)||!!p&&!p.gone&&lebt(partner(p)),menschen=()=>Wv.P.filter(p=>!p.bot&&dabei(p)),teams=()=>[...new Set(leben().map(p=>p.team))],
   anzahl=V=>V.duo?V.np/2:V.np,sieger=V=>V.P.filter(p=>p&&p.team===V.win).sort((a,b)=>b.kills-a.kills||b.dmg-a.dmg)[0];
+ // Ohne neue Listen, laeuft jeden Schritt: hoechstens ein Team steht noch (wie teams().length<=1), noch ein Mensch dabei (wie menschen().length>0)
+ const einTeam=()=>{let t,n=0;for(const p of Wv.P)if(lebt(p)){if(!n++)t=p.team;else if(p.team!==t)return false}return true},mensch=()=>{for(const p of Wv.P)if(!p.bot&&dabei(p))return true;return false};
  // ---------------------------------------------------------- AUFBAU
  // Startplaetze auslosen, bevor startArena die Helden aufstellt
  // ZU ZWEIT: zehn Plaetze, die weit auseinander liegen, die Partner stehen nebeneinander. Nach einem K.o. geht es neben dem Partner weiter
@@ -44,8 +46,8 @@ const SHOWDOWN=(()=>{
    if(!RUNDEN.imGift(p))p.gz=Math.max(0,(p.gz|0)-3);else if(++p.gz>=90&&p.gz%30===0)RUNDEN.gift(p,p.base*(.06+.12*RUNDEN.frei().f))}
   for(const k of V.pk){if(k.k!=='kraft'||k.dead||++k.a<18)continue;let b=null,bd=NIMM;for(const p of V.P)if(lebt(p)&&H3.lvl(p,k.x,k.y)){const d=dist(p,k);if(d<bd){bd=d;b=p}}if(b)nimm(b,k)}
   for(const p of V.P)if(p&&p.down&&!p.bot)zusehen(V,p);
-  if(V.phase!=='fight')return;if(teams().length<=1)return arCheckWin();
-  if(menschen().length)V.mz=0;else if(++V.mz>=(NET.role==='host'?300:900))beenden(V)}
+  if(V.phase!=='fight')return;if(einTeam())return arCheckWin();
+  if(mensch())V.mz=0;else if(++V.mz>=(NET.role==='host'?300:900))beenden(V)}
  const sieg=V=>{const T=teams();if(T.length>1)return-1;const w=T.length?T[0]:V.P.find(p=>p&&p.pl===1)?.team;if(w===undefined)return-2;for(const p of V.P)if(p.team===w)p.pl=1;return w};
  // Abbrechen: nur, wenn kein anderer Mensch mehr spielt
  const darf=()=>an()&&NET.role!=='guest'&&Wv.phase==='fight'&&Wv.mz>0,   // mz zaehlt takt. Nicht selbst zaehlen: beim Zeichnen gilt als gone, wer im Busch steckt
@@ -71,7 +73,7 @@ const SHOWDOWN=(()=>{
  // ---------------------------------------------------------- NUR WAS NAH IST: Klang, Wackeln und Funken von weit weg stoeren nicht
  // wo = wer gerade handelt. Ereignisse ohne Ort bekommen seinen Ort mit
  let wo=null;const mit=(p,fn)=>{const a=wo;wo=p;try{return fn()}finally{wo=a}};
- {const h=H3.hero;H3.hero=function(p,i){return an()?mit(p,()=>h(p,i)):h(p,i)};
+ {const h=H3.hero;H3.hero=function(p,i){if(!an())return h(p,i);const a=wo;wo=p;try{return h(p,i)}finally{wo=a}};
   const u=updWProj;updWProj=function(){return an()&&Wv.proj.length===1?mit(Wv.proj[0],u):u()};
   const k=arKO;arKO=function(v,q){return an()?mit(v,()=>k(v,q)):k(v,q)};const a=arBreak;arBreak=function(c){return an()?mit(c,()=>a(c)):a(c)};
   const e0=ev;ev=function(e){if(an()&&wo&&e.x===undefined&&(e.k==='sfx'||e.k==='shake')){e.x=r1(wo.x);e.y=r1(wo.y)}return e0(e)};

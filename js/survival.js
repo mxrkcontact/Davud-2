@@ -31,7 +31,7 @@ const SURV=(()=>{
  const mon=()=>typeof MON!=='undefined'&&MON&&MON.W?MON:null;
  const W_=art=>{const M=mon();return M&&M.W[art]||T[art]||T.skel};
  const lebt=m=>m&&m.mon&&m.act!=='die'&&m.hp>0;
- const alle=()=>Wv.al.filter(lebt);
+ const alle=()=>Wv.al.filter(lebt),zahl=()=>{let n=0;for(const m of Wv.al)if(lebt(m))n++;return n};   // zahl() = alle().length ohne neue Liste. Wer nur durchgeht und nichts veraendert, nimmt Wv.al mit SURV.lebt
  // ---------------------------------------------------------- TORE: aus K3D.M.tore, sonst vier erreichbare Punkte weit weg vom Start der Helden
  let TC=null;
  function tor(i){const M=K3D.M;if(M.tore&&M.tore.length){const t=M.tore[((i%M.tore.length)+M.tore.length)%M.tore.length];return{x:t.x,y:t.y,dx:t.dx||0,dy:t.dy||0,n:t.n||'TOR'}}
@@ -44,7 +44,7 @@ const SURV=(()=>{
  function start(){const M=K3D.M;if(M.start&&M.start.length)return M.start;const B=M.base[0];return[[B.x,B.y-20],[B.x,B.y+20],[B.x+24,B.y-10],[B.x+24,B.y+10]]}
  // ---------------------------------------------------------- MONSTER ANLEGEN
  let nid=0;
- function spawn(art,t,el){const V=Wv,S=V.srv;if(!S)return null;t=t|0;if(alle().length>=MAX()){S.warte.push([art,t,el?1:0]);return null}
+ function spawn(art,t,el){const V=Wv,S=V.srv;if(!S)return null;t=t|0;if(zahl()>=MAX()){S.warte.push([art,t,el?1:0]);return null}
   const K=W_(art),q=tor(t),F=SWEL.faktor(S.welle,!!K.boss),E=el?1:0,hp=Math.max(1,Math.round(K.hp*F.hp*(E?2.5:1))),fig=K.fig||art;
   const m={id:5000+(++nid%4000),t:K.boss?'monb':K.schwer?'mons':'mon',art,kind:fig,o:-1,team:-1,mon:true,x:q.x+(Math.random()-.5)*10,y:q.y+(Math.random()-.5)*8,vx:0,vy:0,f:q.dx<0?-1:1,
    hp,maxhp:hp,dm:K.dm*F.dm*(E?1.35:1),   /* Elite-Schaden nur hier, fuer alle Arten (MON rechnet im Survival keinen, ELD nur ohne survival.js) */sp:K.sp*F.sp,r:K.r||9,act:'rise',at:0,cd:30+Math.random()*30|0,flash:0,frz:0,stun:0,slow:0,el:E,boss:!!K.boss,tor:t,ziel:null,weg:null,life:1e9,knecht:true,kvx:0,kvy:0};
@@ -94,7 +94,8 @@ const SURV=(()=>{
  let FELD=[];
  {const w0=H3.world;H3.world=function(){FELD=an()?Wv.al.filter(lebt):[];try{return w0.apply(this,arguments)}finally{FELD=[]}}}
  function abstand(m){if(m.boss||m.ma==='sturm')return;let sx=0,sy=0;
-  for(const a of FELD){if(a===m||!lebt(a)||Math.abs((a.z||0)-(m.z||0))>16)continue;let dx=m.x-a.x,dy=(m.y-a.y)*YS,d=Math.hypot(dx,dy);const R=(m.r+a.r)*.95;if(d>=R)continue;
+  for(const a of FELD){const R=(m.r+a.r)*.95;let dx=m.x-a.x;if(dx>=R||dx<=-R)continue;let dy=(m.y-a.y)*YS;if(dy>=R||dy<=-R)continue;   // fast alle Paare sind weit auseinander: erst der billige Vergleich
+   if(a===m||!lebt(a)||Math.abs((a.z||0)-(m.z||0))>16)continue;let d=Math.hypot(dx,dy);if(d>=R)continue;
    if(d<.5){const w=m.id*2.4;dx=Math.cos(w);dy=Math.sin(w);d=1}   // genau aufeinander: jeder in seine eigene Richtung
    const k=(R-d)/R*2.2*a.r/(m.r+a.r);sx+=dx/d*k;sy+=dy/d*k}
   const L=Math.hypot(sx,sy);if(L<.06)return;const f=Math.min(1,1.1/L);m.x+=sx*f;m.y+=sy*f/YS}
@@ -106,7 +107,7 @@ const SURV=(()=>{
   if(m.frz>0){m.frz--;return}if(m.stun>0){m.stun--;m.act='hit';return}   // betaeubt: nicht auf der Stelle laufen
   try{if(m.boss&&typeof BOSSE!=='undefined'&&BOSSE.step)BOSSE.step(m,V);else{const M=mon();if(M&&M.step&&M.W[m.art])M.step(m,V);else platz(m)}}catch(e){console.error('Monster-Schritt',m.art,e);platz(m)}
   abstand(m)}
- {const a0=updAllies;updAllies=function(...r){const V=Wv;if(V&&V.srv&&V.al.length===1&&V.al[0].mon){const m=V.al[0];schritt(m);if(m.act==='die'&&m.at>30)V.al=[];return}return a0(...r)}}
+ {const a0=updAllies;updAllies=function(){const V=Wv;if(V&&V.srv&&V.al.length===1&&V.al[0].mon){const m=V.al[0];schritt(m);if(m.act==='die'&&m.at>30)V.al=[];return}return a0()}}
  // Monster sind Gegner jedes Helden (alle Attacken treffen sie ueber hitArena)
  {const e0=arEnemies;arEnemies=function(){e0();const V=Wv;if(!V.srv||!V.en)return;const L=alle();if(L.length)V.en.forEach((E,i)=>{if(E&&V.P[i])for(const m of L)E.push(m)})}}
  // Treffer auf ein Monster: Schaden zaehlen, Einfrieren und Rueckstoss, Ultimate laden, Kill mit Geld
@@ -139,7 +140,7 @@ const SURV=(()=>{
  // bricht H3D.vor beim Shader-Vorwaermen ab (sh ist null) und die ganze Runde faellt auf 2D. Hier nur im Survival: ohne Vorwaermen weiterbauen, die Shader kommen dann im Kampf
  const v0=H3D.vor;if(v0)H3D.vor=function*(T,sc,q,V){if(!V||!V.srv)return yield* v0.call(this,T,sc,q,V);try{yield* v0.call(this,T,sc,q,V)}catch(e){if(!(e instanceof TypeError))throw e;H3D.proben=[]}}};
  {const s1=startArena;startArena=function(cfg){const r=s1(cfg);if(Wv&&Wv.srv)haken();return r}}
- return{an,spawn,helden,naechster,treffer,weg,lauf,frei,tor,torZahl,start,geld,ev:evS,hoer:f=>HOER.push(f),schuss,platz,schritt,alle,W:W_,T,MAX,karte,deckel:null,pause:{knoepfe:[]}}})();
+ return{an,spawn,helden,naechster,treffer,weg,lauf,frei,tor,torZahl,start,geld,ev:evS,hoer:f=>HOER.push(f),schuss,platz,schritt,alle,lebt,zahl,W:W_,T,MAX,karte,deckel:null,pause:{knoepfe:[]}}})();
 // Solange die 3D-Karte baut, malt arena3d.js die Runde noch mit dem 2D-Zeichner. Monsterarten (fisch, kraken ...) haben keine 2D-Figur:
 // die werden dann einfach nicht gemalt (Survival gibt es nur in 3D, die Tafel KARTE WIRD GEBAUT liegt darueber). Knechte und Begleiter wie bisher.
 {const d0=drawAlly;drawAlly=function(a){if(a&&a.mon&&!ALLY[a.kind])return;return d0(a)}}

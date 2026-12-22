@@ -29,7 +29,7 @@ const SUPG=(()=>{
   feuer:{f:1.2,cd:62,kreis:38},flamme:{f:1.5,cd:105,kreis:40,fl:{art:'flamme',r:36,t:240,d:.3}},
   doppel:{f:1.6,cd:64,kreis:42,zwei:1},splitter:{f:1.8,cd:62,kreis:42,split:.5},frost:{f:2.3,cd:100,kreis:46,fl:{art:'frost',r:50,t:300}},inferno:{f:2.1,cd:100,kreis:46,fl:{art:'inferno',r:54,t:420,d:.35}},
   ritter:{},schuetze:{},tank:{},elite:{hp:1.6,dm:1.45},mehr:{schub:3}};
- const cache=new Map(),werte=b=>{const k=b.ty+'/'+(b.w1||'')+'/'+(b.w2||'');let v=cache.get(k);if(!v){v=Object.assign({},GRUND[b.ty],Z[b.w1],Z[b.w2]);cache.set(k,v)}return v};
+ const cache={},werte=b=>{const A=cache[b.ty]||(cache[b.ty]={}),B=A[b.w1||'']||(A[b.w1||'']={});return B[b.w2||'']||(B[b.w2||'']=Object.assign({},GRUND[b.ty],Z[b.w1],Z[b.w2]))};   // laeuft je Bau und Schritt: kein zusammengesetzter Schluessel
  // Was steht an diesem Bau zur Wahl? Leer, wenn er voll ausgebaut ist
  const wege=b=>{const B=b&&BAUM[b.ty],lv=b&&b.lv||1;return!B||lv>2?[]:lv===1?B[0]:B[1][b.w1]||[]};
 

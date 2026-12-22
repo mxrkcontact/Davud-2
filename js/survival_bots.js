@@ -40,9 +40,9 @@ const SBOT=(()=>{
  // Die Bots zielen nur auf Gegner mit isHero genau und nehmen nur gegen sie Spezial und Dash. Sie bekommen das Monster darum durch diese Huelle zu sehen (alle Werte kommen vom Monster selbst)
  const HU=new WeakMap(),huelle=m=>{let h=HU.get(m);if(!h)HU.set(m,h=Object.create(m,{isHero:{value:true}}));return h};
  // Ziel: das naechste Monster, das bisherige lieber, eine andere Hoehe kostet, Schuetzen zaehlen fuer Fernkaempfer etwas mehr
- function ziel(p,A){let b=null,bs=1e9;for(const m of SURV.alle()){if(m.act==='rise'&&!m.boss)continue;const d=ab(p,m)-(m.boss?24:0),s=d+(Math.abs(H3.hz(m)-H3.hz(p))>16?70:0)-(A.mz===m.id?35:0)+(m.hp<m.maxhp*.3?-15:0);if(s<bs){bs=s;b=m}}
+ function ziel(p,A){let b=null,bs=1e9;for(const m of Wv.al){if(!SURV.lebt(m)||m.act==='rise'&&!m.boss)continue;const d=ab(p,m)-(m.boss?24:0),s=d+(Math.abs(H3.hz(m)-H3.hz(p))>16?70:0)-(A.mz===m.id?35:0)+(m.hp<m.maxhp*.3?-15:0);if(s<bs){bs=s;b=m}}
   A.mz=b?b.id:-1;return b?huelle(b):null}
- function naechster(p){let b=null,bd=1e9;for(const q of menschen())if(lebt(q)){const d=ab(p,q);if(d<bd){bd=d;b=q}}return b}
+ function naechster(p){let b=null,bd=1e9;for(const q of Wv.P)if(lebt(q)&&!q.bot){const d=ab(p,q);if(d<bd){bd=d;b=q}}return b}
  // Pause (oder kein Monster zu sehen): lose beim Menschen stehen, nie direkt neben ihm, nicht beim Haendler, nicht auf einem anderen Mitspieler
  function warte(p,A,h){if(!h)return[p.x,p.y];const d=ab(p,h),eng=d<34;
   if(A.wo&&!eng&&ab({x:A.wo[0],y:A.wo[1]},h)<130&&Wv.frame-A.wf0<900)return A.wo;
@@ -77,7 +77,7 @@ const SBOT=(()=>{
    else if(m.ma==='sturm'&&m.akl&&m.akl[p.slot]&&bahn(m.x,m.y,m.sx,m.sy,m.r+16,120))break}
   const a=A.aw;if(!a)return;if(a.t--<=0||!geht(p,p.x+a.x*12,p.y+a.y*10)){A.aw=null;return}o.ax=a.x;o.ay=a.y}
  // Ultimate: gegen drei Monster, gegen den Boss oder in Not. arena_ulti.js fragt sonst nur nach Helden
- function ulti(p,o){if(!(p.uc>=100)||p.act==='ult'||p.stun>0||pause())return;const R=AU.U[p.ci].R,hz=H3.hz(p);let n=0,b=false;for(const m of SURV.alle())if(m.act!=='rise'&&ab(p,m)-(m.boss?20:0)<R*.85&&Math.abs(H3.hz(m)-hz)<=16){n++;if(m.boss)b=true}
+ function ulti(p,o){if(!(p.uc>=100)||p.act==='ult'||p.stun>0||pause())return;const R=AU.U[p.ci].R,hz=H3.hz(p);let n=0,b=false;for(const m of Wv.al)if(SURV.lebt(m)&&m.act!=='rise'&&ab(p,m)-(m.boss?20:0)<R*.85&&Math.abs(H3.hz(m)-hz)<=16){n++;if(m.boss)b=true}
   if((b||n>=3||n&&p.hp<p.maxhp*.35)&&Z()<.08)o.ulti=true}
  // ---- Einhaengen: nur fuer Mitspieler im Survival, sonst laeuft alles wie im 3 gegen 3
  {const z0=SPIEL.ziel;SPIEL.ziel=(p,A,tg,bd)=>mit(p)?ziel(p,A):z0(p,A,tg,bd)}

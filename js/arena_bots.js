@@ -52,6 +52,7 @@
  // Nells Riese schlaegt alle 30 Bilder um sich (erster Schlag bei 15): vor jedem Schlag neu entscheiden. [Abstand der Schlaege, erster Schlag]
  const PULS={a_riese:[30,15]};
  TB.weich=(p,o,A)=>{const V=Wv;if(p.luft||p.stun>0||p.fest>0||p.rush||p.dash>0){A.aw=null;return}
+  if(!A.aw&&!V.proj.length){let g=false;for(const e of V.P)if(e&&(e.rush||e.luft)){g=true;break}if(!g)return}   // nichts fliegt, stuermt oder springt: nichts auszuweichen
   const neu=(q,a,t,eil)=>{q.bw|=1<<p.slot;if(Z()>=S(B.aus))return;let x=Math.cos(a),y=Math.sin(a);if(!geht(p,p.x+x*18,p.y+y*15)){x=-x;y=-y;if(!geht(p,p.x+x*18,p.y+y*15))return}A.aw={x,y,t:Math.ceil(t)};
    if(!(p.dcd>0)&&eil&&Z()<S(B.dash)&&!o.light&&!o.special){o.dash=true;o.zx=x;o.zy=y}};
   const bahnen=(q,x,y,vx,vy,r)=>{const X=p.x-x,Y=(p.y-y)*YS,v=vx*vx+vy*vy;if(v<1)return;const t=(X*vx+Y*vy)/v;if(t<S(B.spaet)||t>36)return;const k=(Y*vx-X*vy)/Math.sqrt(v);if(Math.abs(k)>r+12)return;neu(q,Math.atan2(vy,vx)+(k>=0?1:-1)*Math.PI/2,Math.min(26,t+4),t<17)};
@@ -71,7 +72,8 @@
  // Einer reicht bei wenig eigenem Leben oder wenn nur noch ein Gegner steht. Die Entscheidung selbst faellt in arena_ulti.js (botWill):
  // passt es nicht, gilt die Ladung dort fuer diesen Schritt als nicht ganz voll
  const ZAEHL={11:'kreis',14:'kreis',13:'kegel',15:'kegel'};
- function trifft(p){const F=AH.W[p.ci].u,L=Wv.P.filter(q=>q&&q!==p&&!arFriend(p,q)&&AU.ok(p,q));if(L.length<=1)return true;
+ const TF=[];   // Arbeitsliste, nur innerhalb von trifft
+ function trifft(p){const F=AH.W[p.ci].u,L=TF;L.length=0;for(const q of Wv.P)if(q&&q!==p&&!arFriend(p,q)&&AU.ok(p,q))L.push(q);if(L.length<=1)return true;
   const R=ZAEHL[p.ci]==='kreis'?F.k+12:F.r+9;let t=null,td=AU.U[p.ci].R;for(const q of L){const d=dist(p,q);if(d<td){td=d;t=q}}if(!t)return true;   // ohne Ziel entscheidet botWill ohnehin nein
   const a=Math.atan2((t.y-p.y)*YS,t.x-p.x);let n=0;
   for(const q of L){const dx=q.x-p.x,dy=(q.y-p.y)*YS,d=Math.hypot(dx,dy);if(d>R)continue;if(ZAEHL[p.ci]==='kegel'&&d>12){let w=Math.atan2(dy,dx)-a;w=Math.atan2(Math.sin(w),Math.cos(w));if(Math.abs(w)>F.w)continue}n++}

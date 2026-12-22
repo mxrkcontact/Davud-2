@@ -61,8 +61,9 @@ function doStrike(p,kind){
  const g0=applyWaveSnap;applyWaveSnap=function(d){g0(d);kfLies(d)}}
 function kfLies(d){if(d.kf&&Wv)d.kf.forEach((a,i)=>{const p=Wv.P[i];if(!p||!a)return;if(a[0]&&p.act==='light')p.mv=zug(p.ci,'light',a[0]);p.lad=a[1]/100;if(p.lad>0&&p.act==='heavy'&&p.mv)p.mv.lw=1;p.kt=a[2]})}
 // Tasten merken: letzter Angriff/Dash eines Helden (p.buf); Doppeltippen zaehlt als Dash mit fester Richtung
-function bufW(p,inp){if(!inp)return;const k=bufKey(inp);if(k)p.buf={k,t:BUFN};
- for(const[kk,aa]of[['rp',0],['lp',Math.PI],['up',-Math.PI/2],['dp',Math.PI/2]])if(inp[kk]){if(p.tapK===kk&&Wv.frame-p.tapT<15){const back=(kk==='rp'&&p.f<0)||(kk==='lp'&&p.f>0);
+const BUFTIPP=[['rp',0],['lp',Math.PI],['up',-Math.PI/2],['dp',Math.PI/2]];   // laeuft je Held und Schritt: Tabelle nur einmal anlegen
+function bufW(p,inp){if(!inp)return;const k=bufKey(inp);if(k)p.buf={k,t:BUFN};if(!(inp.rp||inp.lp||inp.up||inp.dp))return;
+ for(const[kk,aa]of BUFTIPP)if(inp[kk]){if(p.tapK===kk&&Wv.frame-p.tapT<15){const back=(kk==='rp'&&p.f<0)||(kk==='lp'&&p.f>0);
   p.buf={k:'dash',t:BUFN,a:aa,s:back?3.9:kk==='rp'||kk==='lp'?5.8:4.8,d:back?-1:1};p.tapK=''}else{p.tapK=kk;p.tapT=Wv.frame}}}
 // Wucht: haelt nur diese eine Figur n Bilder an. Danach Pause (gap), damit Dauertreffer niemanden festhalten; ein staerkerer Treffer geht vor
 function wucht(e,n,gap){const t=Wv.frame;if(!e||!n||(t<(e.stN||0)&&n<=(e.stV||0)))return;e.stp=Math.max(e.stp||0,n);e.stV=n;e.stN=t+n+gap}

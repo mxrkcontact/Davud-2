@@ -20,8 +20,10 @@ const H3=(()=>{
  const LEER=[[],[],[]];let RV=null,RC=null,RF=null,RB=0;
  function raster(V){RV=V.bar;RC=V.cr;RB=Math.ceil(K3D.M.w/80)+2;RF=new Map();[V.wl,V.cr,V.bar].forEach((L,n)=>{for(const q of L){const a=(n?18:q.w/2+20),b=(n?18:q.h/2+20);for(let j=Math.floor((q.y-b)/80);j<=Math.floor((q.y+b)/80);j++)for(let i=Math.floor((q.x-a)/80);i<=Math.floor((q.x+a)/80);i++){const k=(j+1)*RB+i+1;let f=RF.get(k);if(!f)RF.set(k,f=[[],[],[]]);f[n].push(q)}}})}
  const im=(x,y)=>{const V=Wv;if(K3D.M.w<=1000)return null;if(RV!==V.bar||RC!==V.cr)raster(V);return RF.get((Math.floor(y/80)+1)*RB+Math.floor(x/80)+1)||LEER};
- const wallAt=(x,y,px,py)=>{const f=im(x,y);for(const w of f?f[0]:Wv.wl)if(w.hp>0&&!LEBEN.weg(w)&&Math.abs(x-w.x)<w.w/2+px&&Math.abs(y-w.y)<w.h/2+py)return w;return null};
- const sol=(x,y)=>K3D.solid(x-BR,y)||K3D.solid(x+BR,y)||K3D.solid(x,y-4)||K3D.solid(x,y+4);
+ const wallAt=(x,y,px,py)=>{const f=im(x,y);for(const w of f?f[0]:Wv.wl)if(Math.abs(x-w.x)<w.w/2+px&&Math.abs(y-w.y)<w.h/2+py&&w.hp>0&&!LEBEN.weg(w))return w;return null};
+ // Fester Fels an einem der vier Punkte (x-BR,y) (x+BR,y) (x,y-4) (x,y+4), wie viermal K3D.solid, aber Karte und Zellen nur einmal nachgesehen (haeufigste Frage im ganzen Schritt)
+ function sol(x,y){const M=K3D.M;if(!(x>=BR&&y>=4&&x+BR<M.w&&y+4<M.h))return true;const S=M.sol,nx=M.nx,my=M.ny-1,X=K3D.CX,Y=K3D.CY,z=Math.min(my,Math.floor(y/Y))*nx,s=Math.min(nx-1,Math.floor(x/X));
+  return S[z+Math.min(nx-1,Math.floor((x-BR)/X))]===1||S[z+Math.min(nx-1,Math.floor((x+BR)/X))]===1||S[Math.min(my,Math.floor((y-4)/Y))*nx+s]===1||S[Math.min(my,Math.floor((y+4)/Y))*nx+s]===1}
  const bl=(x,y,z)=>sol(x,y)||K3D.hAt(x,y)>z+SU||!!wallAt(x,y,BR,4);
  // Grosse Karten (SHOWDOWN) haben dafuer schon das Raster (im), dort bleibt es bei bl, objAt, wallAt.
  // Kandidaten einer Strecke von (x0,y0) nach (x1,y1): S.w Mauern (wie wallAt mit px,py), S.c Kisten, S.b Faesser. LEBEN.hind (Laternen, Tresor) wird immer voll gefragt, andere Dateien haengen sich dort an.
@@ -29,13 +31,13 @@ const H3=(()=>{
  const SW={w:[],c:[],b:[]},SL={w:[],c:[],b:[]},SS={w:[],c:[],b:[]};
  // fuer slide: im Rahmen die Kandidaten, ausserhalb die volle Suche (bl, objAt)
  const inS=(x,y)=>x>=SS.ax&&x<=SS.bx&&y>=SS.ay&&y<=SS.by,blS=(x,y,z)=>inS(x,y)?sol(x,y)||K3D.hAt(x,y)>z+SU||!!wIn(SS,x,y,BR,4):bl(x,y,z);
- const objS=(x,y)=>{if(!inS(x,y))return objAt(x,y);for(const c of SS.c)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<17)return{c,R:17};for(const c of SS.b)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<14)return{c,R:14};return LEBEN.hind(x,y)};
+ const objS=(x,y)=>{if(!inS(x,y))return objAt(x,y);for(const c of SS.c)if(Math.abs(x-c.x)<17&&c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<17)return{c,R:17};for(const c of SS.b)if(Math.abs(x-c.x)<14&&c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<14)return{c,R:14};return LEBEN.hind(x,y)};
  function nahe(S,x0,y0,x1,y1,px,py,nurW){const V=Wv,ax=S.ax=Math.min(x0,x1)-2,bx=S.bx=Math.max(x0,x1)+2,ay=S.ay=Math.min(y0,y1)-2,by=S.by=Math.max(y0,y1)+2,W=S.w;W.length=0;
   for(const w of V.wl){const a=w.w/2+px,b=w.h/2+py;if(w.x+a>ax&&w.x-a<bx&&w.y+b>ay&&w.y-b<by)W.push(w)}if(nurW)return false;
   const C=S.c,B=S.b;C.length=B.length=0;for(const c of V.cr)if(c.x+18>ax&&c.x-18<bx&&c.y+15>ay&&c.y-15<by)C.push(c);for(const c of V.bar)if(c.x+15>ax&&c.x-15<bx&&c.y+12>ay&&c.y-12<by)B.push(c);}
- const wIn=(S,x,y,px,py)=>{for(const w of S.w)if(w.hp>0&&!LEBEN.weg(w)&&Math.abs(x-w.x)<w.w/2+px&&Math.abs(y-w.y)<w.h/2+py)return w;return null};
- const oIn=(S,x,y)=>{for(const c of S.c)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<17)return true;for(const c of S.b)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<14)return true;return!!LEBEN.hind(x,y)};
- const objAt=(x,y)=>{const f=im(x,y);for(const c of f?f[1]:Wv.cr)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<17)return{c,R:17};for(const c of f?f[2]:Wv.bar)if(c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<14)return{c,R:14};return LEBEN.hind(x,y)};
+ const wIn=(S,x,y,px,py)=>{for(const w of S.w)if(Math.abs(x-w.x)<w.w/2+px&&Math.abs(y-w.y)<w.h/2+py&&w.hp>0&&!LEBEN.weg(w))return w;return null};
+ const oIn=(S,x,y)=>{for(const c of S.c)if(Math.abs(x-c.x)<17&&c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<17)return true;for(const c of S.b)if(Math.abs(x-c.x)<14&&c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<14)return true;return!!LEBEN.hind(x,y)};
+ const objAt=(x,y)=>{const f=im(x,y);for(const c of f?f[1]:Wv.cr)if(Math.abs(x-c.x)<17&&c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<17)return{c,R:17};for(const c of f?f[2]:Wv.bar)if(Math.abs(x-c.x)<14&&c.hp>0&&Math.hypot(x-c.x,(y-c.y)*YS)<14)return{c,R:14};return LEBEN.hind(x,y)};
  // naechster freier Punkt um (x,y)
  function near(x,y,zm=1e9){for(let r=0;r<200;r+=10)for(let i=0;i<(r?12:1);i++){const a=i*Math.PI/6,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r*.8;if(!bl(X,Y,zm)&&!objAt(X,Y))return[X,Y]}return[x,y]}
  // Schiebt e von (x0,y0) zu seiner Wunschposition (e.x,e.y): an Hindernissen entlang, nie eine Kante hoch. Liefert den geschafften Anteil 0..1
@@ -61,7 +63,7 @@ const H3=(()=>{
   const{rp,lp,up,dp,r,l,uh,block}=i;if(v===1)Object.assign(i,{rp:up,dp:rp,lp:dp,up:lp,r:uh,block:r,l:block,uh:l});else Object.assign(i,{rp:dp,up:rp,lp:up,dp:lp,r:block,uh:r,l:uh,block:l})}
  // ---------------------------------------------------------- KAMPF
  const lvl=(p,x,y)=>Math.abs(hz(p)-K3D.hAt(x,y))<=HZ;
- function targets(L){const V=Wv;for(const w of V.wl)if(w.hp>0&&!LEBEN.weg(w))for(const s of w.sg)L.push(s);for(const b of V.bar)if(b.hp>0)L.push(b);L.push(...V.lat)}
+ function targets(L){const V=Wv;for(const w of V.wl)if(w.hp>0&&!LEBEN.weg(w))for(const s of w.sg)L.push(s);for(const b of V.bar)if(b.hp>0)L.push(b);for(const l of V.lat)L.push(l)}
  // Darf der Schlag von p (oder von der Stelle o.sx/o.sy) das Ziel m treffen?
  function canHit(p,m,o){if(ctxv.pc)return true;const d=hz(m)-(o.sx!=null?K3D.hAt(o.sx,o.sy):hz(p));return d<=HZ&&(d>=-HZ||ctxv.down||!!(p.drain&&p.drain.tg===m))}
  function hitWall(w,p){const V=Wv;if(w.hp<=0||w.hf===V.frame&&w.hb===p.slot)return false;w.hf=V.frame;w.hb=p.slot;return true}
@@ -88,17 +90,19 @@ const H3=(()=>{
   if(g>p.z||p.t==='rock'||p.t==='tornado')p.z=g;
   // von oben nach unten: +15% Reichweite (einmal je Geschoss)
   if(!p.hb&&p.z-g>=16){p.hb=1;if(p.t==='hook')p.lim=Math.round((p.lim||24)*1.15)}const lim=FLY[p.t];if(p.hb===1&&lim&&p.age>=lim-1){p.hb=2;p.age-=Math.round(lim*.15)}}
+ const ZI=[],LEERL=[],EIN=[];   // EIN: Wv.al mit nur einem Eintrag waehrend updAllies. ZI: Zielliste des laufenden Geschosses (wiederverwendet), LEERL: nie beschreiben
  function projs(){const V=Wv,src=V.proj,out=[],E=V.en,F=[];
   for(const p of src){if(p.dead)continue;if(p.k3===undefined)pin(p);const z=p.k3===1?p.z:K3D.hAt(p.x,p.y),dn=p.k3===1?p.t!=='tornado':p.t==='coil';
-   F.length=0;if(p.o>=0)F[p.o]=p.k3===2&&p.age<p.r-1?[]:(E[p.o]||[]).filter(m=>fit(m,z,dn));V.en=F;V.proj=[p];ctxv.pc=p;
+   F.length=0;if(p.o>=0){ZI.length=0;F[p.o]=ZI;if(!(p.k3===2&&p.age<p.r-1))for(const m of E[p.o]||LEERL)if(fit(m,z,dn))ZI.push(m)}V.en=F;V.proj=[p];ctxv.pc=p;
    try{updWProj()}finally{ctxv.pc=null;V.en=E}
    if(p.t==='hook'&&p.tg&&p.tg.isHero){const t=p.tg;t.lx=t.x;t.ly=t.y;t.z=Math.max(hz(t),K3D.hAt(t.x,t.y))}
    for(const q of V.proj)if(q!==p)out.push(q);if(!p.dead){flight(p);if(!p.dead)out.push(p)}}
   V.proj=out}
  // ---------------------------------------------------------- TUERME, BEGLEITER, FAESSER
- function world(){const V=Wv,E=V.en,liv=E.map(L=>L.filter(m=>!m.isCrate)),tw=[],al=[];
-  for(const t of V.tw){const z=K3D.hAt(t.x,t.y);V.en=liv.map((L,s)=>s===t.o?t.ty==='mortar'?L:L.filter(m=>fit(m,z,true)):[]);V.tw=[t];updTowers();if(V.tw.length)tw.push(t)}V.tw=tw;
-  for(const a of V.al){const z=K3D.hAt(a.x,a.y),x0=a.x,y0=a.y,o=V.P[a.o],fly=a.ct==='fee'||a.ct==='drache';V.en=liv.map((L,s)=>s===a.o?L.filter(m=>fit(m,z,fly)):[]);V.al=[a];updAllies();if(V.al.length)al.push(a);
+ // liv (Ziele ohne Kisten) erst, wenn ein Turm oder Begleiter eines Helden sie braucht. Monster und Truppen (o -1) bekommen lauter leere Listen, immer dieselben
+ function world(){const V=Wv,E=V.en,tw=[],al=[],leer=E.map(()=>LEERL);let L0=null;const liv=()=>L0||(L0=E.map(L=>L.filter(m=>!m.isCrate)));
+  for(const t of V.tw){const z=K3D.hAt(t.x,t.y);V.en=liv().map((L,s)=>s===t.o?t.ty==='mortar'?L:L.filter(m=>fit(m,z,true)):LEERL);V.tw=[t];updTowers();if(V.tw.length)tw.push(t)}V.tw=tw;
+  for(const a of V.al){const z=K3D.hAt(a.x,a.y),x0=a.x,y0=a.y,o=V.P[a.o],fly=a.ct==='fee'||a.ct==='drache';V.en=a.o>=0?liv().map((L,s)=>s===a.o?L.filter(m=>fit(m,z,fly)):LEERL):leer;EIN.length=1;EIN[0]=a;V.al=EIN;updAllies();if(V.al.length)al.push(a);
    if(a.act==='die')continue;const L=Math.hypot(a.x-x0,(a.y-y0)*YS),q=slide(a,x0,y0,z);a.bk=L>.3&&q<.4?(a.bk||0)+1:Math.max(0,(a.bk||0)-.5);
    if(o&&!o.down&&!o.gone){const d=dist(a,o);if(d>230||a.bk>50&&d>30){[a.x,a.y]=near(o.x-o.f*16,o.y);if(Math.abs(K3D.hAt(a.x,a.y)-hz(o))>HZ){a.x=o.x;a.y=o.y}a.bk=0;ev({k:'puff',x:a.x,y:a.y-10,c:'#ffffff',n:10})}}}
   V.al=al;V.en=E;projs();
@@ -119,15 +123,17 @@ const H3=(()=>{
   const free=[];for(let a=0;a<n;a++){const x=ccx(a),y=ccy(a);if(!reach[a]||M.rp[a]>=0||M.sol[a]||x<M.w*.2||x>M.w*.8||y<M.h*.12||y>M.h*.88||fw[a].length<4)continue;if(fw[a].some(b=>M.rp[b]>=0||M.lv[b]!==M.lv[a]))continue;free.push(a)}
   return{n,rev,fw,reach,free}}
  // Hindernisse: Kiste/Fass gesperrt, neben Faessern teuer, intakte Mauer sehr teuer (muss zerschlagen werden)
- function obst(G){const V=Wv;let s=0;for(const c of V.cr)s+=c.hp>0;for(const c of V.wl)s+=c.hp>0;for(const c of V.bar)s+=c.hp>0;s+=LEBEN.sig();if(s===G.st)return;G.st=s;G.F.clear();const o=G.ob=new Int16Array(G.n),nx=K3D.M.nx;
+ function obst(G){const V=Wv;let s=0;for(const c of V.cr)s+=c.hp>0;for(const c of V.wl)s+=c.hp>0;for(const c of V.bar)s+=c.hp>0;s+=LEBEN.sig();if(s===G.st)return;G.st=s;for(const f of G.F.values())weg(f);G.F.clear();const o=G.ob?G.ob.fill(0):G.ob=new Int16Array(G.n),nx=K3D.M.nx;
   for(const b of V.bar)if(b.hp>0){const k=K3D.idx(b.x,b.y);for(const d of[-nx-1,-nx,-nx+1,-1,1,nx-1,nx,nx+1])if(o[k+d]>=0)o[k+d]+=15;o[k]=-1}
   for(const c of V.cr)if(c.hp>0)o[K3D.idx(c.x,c.y)]=-1;for(const w of V.wl)if(w.hp>0&&!LEBEN.weg(w))for(const g of w.sg)o[K3D.idx(g.x,g.y)]=250;LEBEN.kosten(o)}
+ // Verworfene Felder leihen ihre Zahlenreihen dem naechsten neuen Feld (nur way() fragt Felder ab und behaelt keines)
+ let VR=[];const weg=f=>{if(VR.length&&VR[0].D.length!==f.D.length)VR=[];if(VR.length<42)VR.push(f)};
  // Flussfeld zum Ziel: nx[k] = naechste Zelle. Eimer-Dijkstra rueckwaerts, gemerkt je Zielzelle, hoechstens 2 neue je Runde
  function field(goal,von=-1){const G=nav(),V=Wv;obst(G);let f=G.F.get(goal);if(f)return bis(G,f,von);if(G.fr!==V.frame){G.fr=V.frame;G.bud=2}if(G.bud<=0)return null;G.bud--;
-  const D=new Int32Array(G.n).fill(1e9),X=new Int16Array(G.n).fill(-1),B=[[goal]];D[goal]=0;
-  f={D,X,B,c:0,goal};if(G.F.size>40)G.F.delete(G.F.keys().next().value);G.F.set(goal,f);return bis(G,f,von)}
+  if(G.F.size>40){const k=G.F.keys().next().value;weg(G.F.get(k));G.F.delete(k)}const v=VR.length&&VR[0].D.length===G.n?VR.pop():null,D=(v?v.D:new Int32Array(G.n)).fill(1e9),X=(v?v.X:new Int16Array(G.n)).fill(-1),B=[[goal]];D[goal]=0;
+  f={D,X,B,c:0,goal};G.F.set(goal,f);return bis(G,f,von)}
  // Rechnet nur so weit, bis der Weg von der Zelle von feststeht, und beim naechsten Frager dort weiter (grosse Karten). von -1 = ganz
- function bis(G,f,von){const{D,X,B,goal}=f,o=G.ob;for(;f.c<B.length&&(von<0||D[von]>f.c);f.c++){const c=f.c,L=B[c];if(!L)continue;for(const b of L){if(D[b]!==c)continue;const add=b===goal?0:o[b];for(const[a,w,s,t]of G.rev[b]){if(o[a]<0&&a!==goal)continue;if(s>=0&&(o[s]<0||o[t]<0||o[s]>=250||o[t]>=250))continue;const d=c+w+add;if(d<D[a]){D[a]=d;X[a]=b;(B[d]||(B[d]=[])).push(a)}}}B[c]=null}
+ function bis(G,f,von){const{D,X,B,goal}=f,o=G.ob;for(;f.c<B.length&&(von<0||D[von]>f.c);f.c++){const c=f.c,L=B[c];if(!L)continue;for(const b of L){if(D[b]!==c)continue;const add=b===goal?0:o[b];const R=G.rev[b];for(let i=0;i<R.length;i++){const e=R[i],a=e[0],w=e[1],s=e[2],t=e[3];if(o[a]<0&&a!==goal)continue;if(s>=0&&(o[s]<0||o[t]<0||o[s]>=250||o[t]>=250))continue;const d=c+w+add;if(d<D[a]){D[a]=d;X[a]=b;(B[d]||(B[d]=[])).push(a)}}}B[c]=null}
   return f}
  // Gerade Strecke begehbar?
  // Pruefpunkte nur gegen Mauern, Kisten, Faesser und Laternen, die der Strecke ueberhaupt nahe kommen (gleiche Reihenfolge, gleiches Ergebnis wie bl und objAt)

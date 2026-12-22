@@ -13,11 +13,12 @@ const AA=(()=>{
  // ---------------------------------------------------------- TREFFER
  // d in Prozent. Nach einem Treffer schuetzt das Spiel fuenf Bilder lang; mehrere Splitter oder Federn eines Angriffs sollen aber alle zaehlen
  function tr(p,m,d,o){const t=m.wl||m;if(m.isHero&&m.inv>0&&m.inv<=5&&Wv.frame-(m.trF??-9)<6)m.inv=0;const n=hitArena(p,m,ba(d)*(t.isWall?AH.MAUER:1),Object.assign({st:2,ur:'l',kb:1.4},o));if(n>0&&m.isHero)m.trF=Wv.frame;return n>0||t.isWall?1:0}
- function alle(q,R,fn){let n=0;for(const m of Wv.M.slice())if(lebt(m)&&dist(q,m)<R+MT[m.t].r){fn(m);n++}return n}
+ // M festhalten: tr() kann Wv.M austauschen. Die Liste selbst aendert waehrend eines Treffers niemand, eine Kopie braucht es darum nicht
+ function alle(q,R,fn){let n=0;const M=Wv.M,l=M.length;for(let i=0;i<l;i++){const m=M[i];if(lebt(m)&&dist(q,m)<R+MT[m.t].r){fn(m);n++}}return n}
  // Konter nach perfektem Ausweichen: die naechste Attacke ist staerker. Einmal je Attacke holen
  function konter(p){if(!(p.kt>0))return 1;p.kt=0;ev({k:'num',x:p.x,y:p.y-60,v:'KONTER!',c:'#7df4ff'});return KF.KON}
  // Nahkampf: Faecher vor dem Helden. Helden hinter einer Mauer sind sicher
- function hieb(p,F,d,o,farbe){const R=F.r*p.st.range,k=konter(p);let n=0;for(const m of Wv.M.slice()){if(!lebt(m))continue;const r=MT[m.t].r,dx=m.x-p.x,dy=(m.y-p.y)*YS,D=Math.hypot(dx,dy);if(D>R+r)continue;const w=Math.atan2(dy,dx)-p.aim;
+ function hieb(p,F,d,o,farbe){const R=F.r*p.st.range,k=konter(p),M=Wv.M,l=M.length;let n=0;for(let i=0;i<l;i++){const m=M[i];if(!lebt(m))continue;const r=MT[m.t].r,dx=m.x-p.x,dy=(m.y-p.y)*YS,D=Math.hypot(dx,dy);if(D>R+r)continue;const w=Math.atan2(dy,dx)-p.aim;
     if(Math.abs(Math.atan2(Math.sin(w),Math.cos(w)))>F.w&&D>r+8||m.isHero&&D>24&&!STEUER.bahn(p,m))continue;n+=tr(p,m,d,Object.assign({mul:k},o))}
   ev({k:'arc',x:p.x,y:p.y-14,a:p.aim,r:R,w:Math.min(F.w,3.1),c:k>1?'#7df4ff':farbe||'#cfefff'});if(n){p.hitC=true;ev({k:'sfx',s:d>85?'heavy':'hit',w:p.ci,x:r1(p.x+Math.cos(p.aim)*20),y:r1(p.y)})}return n}
 
@@ -35,7 +36,7 @@ const AA=(()=>{
  const wumm=(q,r,c,s)=>{ev({k:'ring',x:r1(q.x),y:r1(q.y),r,c});ev({k:'puff',x:r1(q.x),y:r1(q.y-8),c,n:16});if(s)ev({k:'shake',v:s});ev({k:'sfx',s:'heavy',x:r1(q.x),y:r1(q.y)})};
  // Weiterfliegen und treffen. f(m) = Schaden in Prozent fuer dieses Ziel (sonst q.d)
  function flieg(q,o,c,f){q.x+=q.vx;q.y+=q.vy;const raus=!Wv.v3&&fest2(q.x,q.y);
-  if(!raus)for(const m of Wv.M.slice()){if(!lebt(m))continue;const id=m.wl||m;if(q.hs.includes(id)||dist(q,m)>=q.r+MT[m.t].r||zu(q,m))continue;q.hs.push(id);const n=tr(o,m,f?f(m):q.d,Object.assign({sx:q.x-q.vx*4,sy:q.y-q.vy*4},q.o1));
+  if(!raus)for(let i=0,M=Wv.M,l=M.length;i<l;i++){const m=M[i];if(!lebt(m))continue;const id=m.wl||m;if(q.hs.includes(id)||dist(q,m)>=q.r+MT[m.t].r||zu(q,m))continue;q.hs.push(id);const n=tr(o,m,f?f(m):q.d,Object.assign({sx:q.x-q.vx*4,sy:q.y-q.vy*4},q.o1));
     if(n&&q.aid===o.aid)o.hitC=true;if(n)ev({k:'spark',x:r1(m.x),y:r1(m.y-18),c});if(q.nach)q.nach(m,n);if(!q.durch){q.dead=true;return false}}
   if(raus||q.age>=q.n){if(q.ende&&q.ende(raus))return true;aus(q,c);return false}return true}
  const UPD={                                                          // je Geschoss ein Schritt: (q, Besitzer, Alter)
@@ -61,7 +62,7 @@ const AA=(()=>{
  // Breite Attacken reichen nicht durch Mauern: Helden dahinter sind sicher
  const zu=(q,m)=>m.isHero&&!STEUER.bahn(q,m);
  const eis=(x,y,r)=>{if(Wv.v3)LEBEN.brich(x,y,r)};                    // Eis auf dem Spiegelsee
- const p0=updWProj;updWProj=function(){const V=Wv;if(!V||!V.arena)return p0();const L=V.proj.filter(q=>q.t.startsWith('a_'));p0();if(!L.length)return;const M=V.M;
+ const p0=updWProj;updWProj=function(){const V=Wv;if(!V||!V.arena)return p0();let da=false;for(const q of V.proj)if(q.t.startsWith('a_')){da=true;break}if(!da)return p0();const L=V.proj.filter(q=>q.t.startsWith('a_'));p0();const M=V.M;
   for(const q of L){if(q.dead)continue;const o=V.P[q.o];V.M=V.en[q.o]||[];PJ=q;try{if(!o||!UPD[q.t])q.dead=true;else UPD[q.t](q,o,q.age)}finally{PJ=null}}V.M=M;V.proj=V.proj.filter(q=>!q.dead)};
 
  // ---------------------------------------------------------- SPRUNG UEBER MAUERN
@@ -74,7 +75,7 @@ const AA=(()=>{
   if(!p.bot){bufW(p,inp);if(p.buf)p.buf.t=Math.max(p.buf.t,4)}p.act='dash';p.at++;p.kvx=p.kvy=0;p.stun=0;p.lh=l.h*4*t*(1-t);p.x=l.x0+(l.x-l.x0)*t;p.y=l.y0+(l.y-l.y0)*t;p.lx=p.x;p.ly=p.y;if(Wv.v3)p.z=l.z0+(l.z-l.z0)*t+p.lh;
   if(t>=1){p.luft=false;p.lu=null;p.lh=0;p.vz=0;p.act='idle';p.at=0;if(Wv.v3)p.z=K3D.hAt(p.x,p.y);if(p.ai)p.ai.way=null;ev({k:'dust',x:r1(p.x),y:r1(p.y),d:1});ev({k:'dust',x:r1(p.x),y:r1(p.y),d:-1});l.f&&l.f(p)}}
  const h0=H3.hero;H3.hero=function(p,inp){if(p.luft&&p.lu)return unterwegs(p,inp);return h0(p,inp)};
- const e0=arEnemies;arEnemies=function(){e0();if(Wv.P.some(p=>p&&p.luft))Wv.en=Wv.en.map(L=>L.filter(m=>!m.luft))};
+ const e0=arEnemies;arEnemies=function(){e0();if(Wv.P.some(p=>p&&p.luft))for(const L of Wv.en){let n=0;for(let i=0;i<L.length;i++)if(!L[i].luft)L[n++]=L[i];L.length=n}};   // die Listen sind in diesem Schritt neu gebaut, darum gleich darin streichen
  const a0=hitArena;hitArena=function(p,m,b,o){return m&&m.luft?0:a0(p,m,b,o)};const u0=hurtP;hurtP=function(p,d,s){if(!an()||!p)return u0(p,d,s);if(p.luft)return;const h=p.hp;u0(p,d,s);if(p.hp<h-.5)p.flash=10};   // Getroffene blitzen laenger auf
  // Brakk und Ogruk (Passiv): nichts bringt sie waehrend einer Attacke ins Taumeln
  const t0=taumel;taumel=function(m,n){return an()&&m&&(m.ci===1||m.ci===11)&&isAtk(m)?false:t0(m,n)};

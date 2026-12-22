@@ -33,7 +33,7 @@ const MON=(()=>{
  const abst=(a,b)=>Math.hypot(b.x-a.x,(b.y-a.y)*YS);
  // Hoehe: Monster gehen nur auf Boden, der hoechstens 8 hoeher oder tiefer liegt (Rampen ja, Kanten nein), m.z folgt dem Boden
 // Hauptchat 21.12.: geht() liess nur 8 Einheiten Hoehenunterschied zu, also auch kein Hinunterspringen; die Wegfindung (H3.way) plant aber wie bei Helden mit Absprung. Jetzt: hoch hoechstens 8, runter immer.
- const geht=(x,y,z)=>SURV.frei(x,y,z)&&K3D.hAt(x,y)-z<=8,boden=m=>{m.z=K3D.hAt(m.x,m.y)},eben=(m,t)=>Math.abs((t.z||0)-(m.z||0))<17;
+ const geht=(x,y,z)=>K3D.hAt(x,y)-z<=8&&SURV.frei(x,y,z),boden=m=>{m.z=K3D.hAt(m.x,m.y)},eben=(m,t)=>Math.abs((t.z||0)-(m.z||0))<17;
  const sicht=(m,p)=>typeof H3==='undefined'||!H3.los||H3.los(m.x,m.y,(m.z||0)+8,p.x,p.y);   // freie Schussbahn (Hoehen und Mauern aus arena_hoehen.js)
  const blick=(m,x,y)=>{m.aim=Math.atan2((y-m.y)*YS,x-m.x);m.f=Math.cos(m.aim)>=0?1:-1};
  // Laufen zum Punkt: Wegpunkte von SURV.weg (Hoehen und Rampen), jeder Schritt mit SURV.frei geprueft, an Kanten entlang rutschen
@@ -61,11 +61,11 @@ const MON=(()=>{
   if(d>R-4||!eben(m,t)){geh(m,t.x,t.y,tempo(m));m.act='walk';m.rush=0;return}   // andere Hoehe: weiter ueber die Rampe
   if(m.cd<=0){m.act='attack';m.at=0;m.rush=1;blick(m,t.x,t.y);if(K.schwer)SURV.ev({k:'sfx',s:'heavy'})}else{m.act='idle';m.rush=1;blick(m,t.x,t.y)}}
  // ---------------------------------------------------------- SCHUETZE: Abstand halten, vorhalten, Blitz ueber SURV.schuss
- function fern(m,t,d,K){const S=sicht(m,t);
+ function fern(m,t,d,K){
   if(m.act==='attack'){blick(m,m.zx??t.x,m.zy??t.y);if(m.at===K.ws&&K.art==='hexe')blase(m,t);else if(m.at===K.ws){const vx=t.x-(m.px??t.x),vy=t.y-(m.py??t.y),T=Math.min(30,d/K.sv),zx=t.x+vx*T,zy=t.y+vy*T,dx=zx-m.x,dy=(zy-m.y)*YS,L=Math.hypot(dx,dy)||1;
     schuss(m,{t:'a_mblitz',x:m.x+dx/L*8,y:m.y+dy/L*8/YS,z:(m.z||0)+10,vx:dx/L*K.sv,vy:dy/L*K.sv/YS,dmg:schaden(m),r:7,o:slotVon(t),mon:m.id,age:0,hs:[]})}
    if(m.at>=K.ws+K.wr){m.act='walk';m.at=0;m.cd=K.cd;m.rush=0}m.px=t.x;m.py=t.y;return}
-  m.px=t.x;m.py=t.y;
+  m.px=t.x;m.py=t.y;const S=sicht(m,t);   // erst hier: beim Ausholen braucht er die Sichtlinie nicht
   if(d<K.abst-30){const dx=m.x-t.x,dy=(m.y-t.y)*YS,L=Math.hypot(dx,dy)||1;geh(m,m.x+dx/L*40,m.y+dy/L*40/YS,tempo(m,.9));m.act='walk';m.rush=0;return}   // zu nah: zurueck
   if(d>K.abst+24||!S){geh(m,t.x,t.y,tempo(m));m.act='walk';m.rush=0;return}
   if(m.cd<=0&&S){m.act='attack';m.at=0;m.rush=1;m.zx=t.x;m.zy=t.y;blick(m,t.x,t.y);SURV.ev({k:'spark',x:m.x,y:m.y-14,c:K.art==='hexe'?'#8ae85a':'#e8ff60'})}
@@ -104,8 +104,8 @@ const MON=(()=>{
   if(m.rz<=0&&m.act!=='attack'&&d<K.abst+90){if(ANZ<SURV.MAX()-1&&(m.kd||[]).filter(k=>k.hp>0&&k.act!=='die').length<4){m.ma='a2';m.act='idle';m.at=0;m.rush=1;m.rz=K.ruf;blick(m,t.x,t.y);SURV.ev({k:'sfx',s:'magic'});return}m.rz=60}
   fern(m,t,d,K)}
  // Gerufene erst nach dem Weltschritt anlegen: H3.world stellt waehrend updAllies nur den einen Eintrag in Wv.al, Neues ginge verloren
- function rufe(){for(const m of RUF.splice(0)){if(!(m.hp>0)||m.act==='die')continue;m.kd=(m.kd||[]).filter(k=>k.hp>0&&k.act!=='die');for(const s of[-1,1]){if(SURV.alle().length>=SURV.MAX())break;const a=(m.aim||0)+s*1.2,q=[[22],[16],[10],[0]].map(([l])=>[m.x+Math.cos(a)*l,m.y+Math.sin(a)*l/YS]).find(([x,y])=>SURV.frei(x,y,m.z||0)),k=q&&SURV.spawn('graete',m.tor|0,0);if(!k)continue;k.x=q[0];k.y=q[1];k.z=K3D.hAt(k.x,k.y);m.kd.push(k);SURV.ev({k:'puff',x:k.x,y:k.y-6,c:'#8af0f0',n:12})}}}
- if(typeof H3!=='undefined'&&H3.world){const w0=H3.world;H3.world=function(){const S=typeof Wv!=='undefined'&&Wv&&Wv.srv;if(!S||!an())return w0.apply(this,arguments);ANZ=SURV.alle().length;const r=w0.apply(this,arguments);if(RUF.length)rufe();return r}}
+ function rufe(){for(const m of RUF.splice(0)){if(!(m.hp>0)||m.act==='die')continue;m.kd=(m.kd||[]).filter(k=>k.hp>0&&k.act!=='die');for(const s of[-1,1]){if(SURV.zahl()>=SURV.MAX())break;const a=(m.aim||0)+s*1.2,q=[[22],[16],[10],[0]].map(([l])=>[m.x+Math.cos(a)*l,m.y+Math.sin(a)*l/YS]).find(([x,y])=>SURV.frei(x,y,m.z||0)),k=q&&SURV.spawn('graete',m.tor|0,0);if(!k)continue;k.x=q[0];k.y=q[1];k.z=K3D.hAt(k.x,k.y);m.kd.push(k);SURV.ev({k:'puff',x:k.x,y:k.y-6,c:'#8af0f0',n:12})}}}
+ if(typeof H3!=='undefined'&&H3.world){const w0=H3.world;H3.world=function(){const S=typeof Wv!=='undefined'&&Wv&&Wv.srv;if(!S||!an())return w0.apply(this,arguments);ANZ=SURV.zahl();const r=w0.apply(this,arguments);if(RUF.length)rufe();return r}}
  // ---------------------------------------------------------- ROLLER (Einsiedler): krabbelt an, macht zu (a1), rollt schnell und unverwundbar (sturm), geht am Ziel auf und zuendet (wut). Wer ihn vorher erlegt oder betaeubt, verhindert die Explosion
  const ZUEND=40;
  function roller(m,t,d,K){const R=m.r+(t.r||9)+9;if(m.rz>0)m.rz--;
