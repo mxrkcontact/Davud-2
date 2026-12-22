@@ -17,7 +17,7 @@ const WARTE=(()=>{
  // ---------------------------------------------------------- MASSE
  const GY=133,SY=137,SH=33,platz=i=>{const e=E();if(srv()){const w=(468+2*e-20-36)/4;return[6-e+i*(w+12),SY,w,SH]}const D=duoAn(),l=D?24:ffa()?0:16,w=(468+2*e-l-20)/6;return[6-e+i*(w+4)+(D?(i>>1)*12:i>2?l:0),SY,w,SH]};
  const KY=175,KH=68,MOD=()=>[6-E(),KY,118,ffa()?KH-25:KH],DUO=i=>[6-E()+i*60,KY+KH-23,58,23],KAR=()=>[128-E(),KY,256+2*E(),KH],SCH=i=>{const s=sel.v3&&ar3Rows()?17:23;return[388+E(),KY+i*s,86,s-1.5]};   // mit 3D vier Schalter: KAMERA kommt dazu (kamera_nah.js)
- const feld=i=>{const[x,y,w]=KAR(),b=(w-12)/5;return[x+6+i*b,y+20,b-3,44]},START=()=>[378+E(),247,96,21],ZUR=()=>[6-E(),250,112,18],SPIEL=()=>[122-E(),250,112,18],TEIL=()=>[408+E(),2,66,15];
+ const feld=i=>{const[x,y,w]=KAR(),b=(w-12)/5;return[x+6+i*b,y+20,b-3,44]},START=()=>[378+E(),247,96,21],ZUR=()=>[6-E(),250,112,18],SPIEL=()=>[122-E(),250,112,18],LEX=()=>[(NET.role==='host'?238:182)-E(),250,110,18],TEIL=()=>[408+E(),2,66,15];
  const kann=()=>arCan(),netz=()=>sel.ctrl==='online',bereit=()=>canStart();
  // ---------------------------------------------------------- EINGABE
  function dreh(i){if(i===wIx())return;sel.rnd=i===4;if(i<4)sel.world=i;sfx('tick');broadcastLobby()}
@@ -27,6 +27,7 @@ const WARTE=(()=>{
  function schritt(){stepDJ();if(toast&&toast.l>0)toast.l--;if(sel.mine>0)sel.mine--;sel.st=0;sel.pv.forEach(stepPrev);const me=mySlot(),can=kann(),host=NET.role==='host',neu=tick-(sel.lt[me]||0)<14&&tick>=(sel.lt[me]||0);
   if(sel.v3&&!sel.pre3&&A3D.preload){sel.pre3=1;A3D.preload()}
   if(neu)return;   // der Fingertipp auf BEREIT darf nicht gleich START druecken
+  if(srv()&&typeof SMENUE!=='undefined'&&(clickR(...LEX())||anyP(['KeyL']))&&SMENUE.auf('lex',{lex:1,w:sel.world|0,ci:sel.c[me]}))return;   // LEXIKON: nur nachschlagen, auch fuer Gaeste
   if(clickR(...ZUR())||anyP(['Escape'])){sfx('tick');if(!netz()){ZULETZT.merk();scene='menu';return}return lockCur(me,false)}   // allein zurueck aufs Startbild, alles bleibt eingestellt
   if(netz()&&clickR(...TEIL()))return shareRoom();
   const b=besetzung(),R=reihenfolge(b);
@@ -87,11 +88,12 @@ const WARTE=(()=>{
   {const[x,y,w,h]=KAR();ST.tafel(x,y,w,h-1,{c:'#3f7088',bg:'rgba(6,18,28,.9)'});txt('KARTE',x+7,y+5,6,'#a3c0cc','left',null);ANZ.zeile(name(ix),x+w/2+14,y+4,w-76,'#f0d080');
    for(let i=0;i<5;i++){const[a,c,d,e]=feld(i),jetzt=i===ix;bildK(i,a,c,d,e);if(!jetzt){ctx.fillStyle='rgba(2,8,16,.4)';ST.rund(a,c,d,e,3);ctx.fill()}ctx.strokeStyle=jetzt?'#ffe070':can?'#3f7088':'#26424f';ctx.lineWidth=jetzt?2:1;ST.rund(a,c,d,e,3);ctx.stroke();if(jetzt)ST.rahmen(a,c,d,e,3)}}}
   schalter(0,srv()?'STUFE':'BOTS','E',DIFF[sel.diff].n,DIFF[sel.diff].c,can);if(ar3Rows()){schalter(1,'ANSICHT','V',srv()?'NUR 3D':sel.v3?'3D':'2D',sel.v3?'#7dff9a':'#ffffff',can&&!srv());if(sel.v3){schalter(2,'GRAFIK','G',K3D.grafikName?K3D.grafikName():K3D.quality()?'HOCH':'NIEDRIG','#9fe8ff',true);schalter(3,'KAMERA','K',KAMN.name(),'#ffd27a',NET.role!=='guest')}}
-  btn(...ZUR(),netz()?'HELD WECHSELN':'ZURUECK',false);if(NET.role==='host')btn(...SPIEL(),srv()?'SPIEL: SURVIVAL':'SPIEL: 3 GEGEN 3',false);else if(!netz())ANZ.zeile(srv()?'BOSS ALLE 5 WELLEN':satz(ix),(ZUR()[0]+112+START()[0])/2,255,START()[0]-ZUR()[0]-124,'#a8c4d0');
+  btn(...ZUR(),netz()?'HELD WECHSELN':'ZURUECK',false);if(NET.role==='host')btn(...SPIEL(),srv()?'SPIEL: SURVIVAL':'SPIEL: 3 GEGEN 3',false);else if(!netz()&&!srv())ANZ.zeile(satz(ix),(ZUR()[0]+112+START()[0])/2,255,START()[0]-ZUR()[0]-124,'#a8c4d0');
+  if(srv()&&typeof SMENUE!=='undefined')btn(...LEX(),'LEXIKON',false);
   if(can)ST.knopf(...START(),'START',{art:bereit()?'gold':'aus',g:8,hi:bereit()&&!TOUCH.on});else txt(tick%60<40?'WARTE AUF DEN HOST':'',START()[0]+96,255,8,GOLDF,'right');
   ctx.restore();meldung(150)}
  const s0=stepSelect;stepSelect=function(){return an()?schritt():s0()};
  const d0=drawSelect;drawSelect=function(){return an()?bild():d0()};
  // Nach jeder Runde wuerfeln neue Bots
  const o0=openLobby;openLobby=function(c,k){o0(c,k);if(sel&&NET.role!=='guest')sel.bc=null};
- return{an,besetzung,helden,platz,wo:s=>platz(reihenfolge(besetzung()).indexOf(s)),START,MOD,KAR:feld,ZUR,SPIEL}})();
+ return{LEX,an,besetzung,helden,platz,wo:s=>platz(reihenfolge(besetzung()).indexOf(s)),START,MOD,KAR:feld,ZUR,SPIEL}})();

@@ -120,7 +120,7 @@ const B3D=(()=>{
   handy=K3D.handy();   // Am Handy reicht im Menue die halbe Schattenkarte (1024), der Kampf regelt seine Karte danach selbst wieder (schatten in arena3d.js)
   if(c){if(handy&&s.castShadow){const m=s.shadow;if(m.mapSize.x!==1024||m.mapSize.y!==1024){m.mapSize.set(1024,1024);if(m.map){m.map.dispose();m.map=null}}}else if(A3D.schattenVoll)A3D.schattenVoll();c.left=-190;c.right=190;c.top=230;c.bottom=-130;c.near=10;c.far=900;c.updateProjectionMatrix()}an=true;frisch=true;kNeu=true;A.da=0}
  // Alles zurueck an den Kampf. Laeuft auch, wenn der Renderer inzwischen weg ist
- function aus(mit){if(!an)return;an=A.an=false;A.da=0;const n=A3D.leihe&&A3D.leihe(true),S=gS;HM.clear();FO.n=0;spotWeg();szeneWeg();if(SZ0){try{SZ0.weg()}catch(e){}SZ0=null}
+ function aus(mit){if(!an)return;an=A.an=false;A.da=0;const n=A3D.leihe&&A3D.leihe(true),S=gS;HM.clear();FO.n=0;spotWeg();szeneWeg();if(SZ0){try{SZ0.weg()}catch(e){}SZ0=null}for(const Z of ALT)try{Z.weg()}catch(e){}ALT.clear();
   if(mit!==true)try{H3D.release()}catch(e){}wegGrp();for(const o of versteckt)o.visible=true;versteckt=[];
   if(S&&alt&&L){S.background=alt.bg;if(S.fog&&alt.fog){S.fog.color.copy(alt.fog[0]);S.fog.near=alt.fog[1];S.fog.far=alt.fog[2]}const c=L.sun.shadow&&L.sun.shadow.camera;if(c&&alt.c){[c.left,c.right,c.top,c.bottom,c.near,c.far]=alt.c;c.updateProjectionMatrix()}L.R.renderLists.dispose()}
   if(L&&prA&&prA!==prS&&L.R.getPixelRatio()===prS)L.R.setPixelRatio(prA);prA=prS=0;
@@ -129,6 +129,8 @@ const B3D=(()=>{
  function takt(){const t=performance.now(),d=Math.min(40,Math.max(0,t-tT));tT=t;if(d>6&&typeof mD==='number'&&mD>14){tB=0;return true}tB=Math.min(34,tB+d);if(tB<14.2)return false;tB=Math.max(0,tB-16.67);return true}
  // Pixeldichte der Menues am Handy 1,5 statt 2 (rund 45 % weniger Pixel). Den Wert des Kampfs (layout in arena3d.js) merken und beim Verlassen zurueckgeben
  function prMenue(R){if(!handy)return;const p=R.getPixelRatio();if(p===prS)return;prA=p;prS=Math.min(1.5,p);if(prS!==p)R.setPixelRatio(prS)}
+ // Eine Seite deckt die Buehne ganz zu (Survival-Menue, survival_menue.js): nichts wird gemalt, aber alles bleibt gebaut, damit es danach ohne Laden weitergeht
+ A.halt=()=>{if(an)letzte=bild};
  A.ende=()=>{if(an&&letzte!==bild)aus();else if(!an&&grp&&tick-vT>900){wegGrp();gS=L=null}bild++};let bild=0,vT=0;
  // Welt im Voraus bauen, waehrend noch gekaempft wird, damit das Schlussbild sofort steht. true = fertig
  A.vor=w=>{if(!dreiD()||fehler>2||typeof A3D==='undefined'||!A3D.leihe||typeof H3D==='undefined'||!H3D.on||!cv.style||A3D.state()!==2)return false;vT=tick;if(an)return gw!==w||fertig;try{const l=A3D.leihe(true);if(!l)return false;if(grp&&gw===w&&gS===l.scene)return fertig;wegGrp();L=l;T=l.T;gS=l.scene;if(!cam)cam=new T.PerspectiveCamera(FOV,1,12,4200);welt(w);grp.visible=false;return false}catch(e){fehler++;console.error('Buehne vorab',e);return false}};
@@ -217,10 +219,11 @@ const B3D=(()=>{
  A.roh=(ci,art,x,gy,h,f=1,al=1)=>{const v=FO.M.get(art+ci),c=v&&v.c;if(!c)return false;const H0=h*1.32,B=H0*c.width/c.height;ctx.save();ctx.translate(x,gy);ctx.scale(f,1);ctx.globalAlpha*=al;ctx.drawImage(c,-B/2,-H0*.885,B,H0);ctx.restore();return true};
 
  // ---------------------------------------------------------- LEBENDE SZENE statt des Thronsaals (Startbild SURVIVAL, menue_srv.js): o.szene mit bau, bild, nach, sicht, weg
+ // ALT = weitere gebaute Szenen, die gerade nicht laufen (der Film, waehrend das Lexikon offen ist).
  // Der Thronsaal bleibt fertig gebaut und nur versteckt: beim Wechsel zu einem anderen Modus steht er im selben Bild wieder da. SZ = laeuft gerade, SZ0 = gebaut
- let SZ=null,SZ0=null;const SX={L:null,cam:null,tausch,punkt:null,ci:0,dreh:0};
+ let SZ=null,SZ0=null;const ALT=new Set(),SX={L:null,cam:null,tausch,punkt:null,ci:0,dreh:0};
  function szeneWeg(){if(!SZ)return;SZ.sicht(false);SZ=null;if(grp)grp.visible=true;if(cam)cam.fov=FOV;kNeu=true;A.da=1}
- function szene(o,w,S){const Z=o.szene;SX.L=L;SX.cam=cam;SX.punkt=A.punkt;SX.ci=o.helden&&o.helden[0]?o.helden[0].ci:0;SX.dreh=o.dreh||0;if(SZ!==Z){SZ=SZ0=Z;A.da=0}grp.visible=false;
+ function szene(o,w,S){const Z=o.szene;SX.L=L;SX.cam=cam;SX.punkt=A.punkt;SX.ci=o.helden&&o.helden[0]?o.helden[0].ci:0;SX.dreh=o.dreh||0;if(SZ!==Z){if(SZ0&&SZ0!==Z)ALT.add(SZ0);ALT.delete(Z);SZ=SZ0=Z;A.da=0}grp.visible=false;
   if(!Z.bau(SX)){A.da=0;return false}
   if(ruhig()){Z.sicht(false);spotWeg();A3D.LOOK.beleuchte(w,L.q);const s=L.sun;s.position.set(130,260,190);s.target.position.set(0,10,-40);s.target.updateMatrixWorld();knips()}
   Z.bild(SX);if(frisch){frisch=false;L.gl.style.display='block';cv.style.zIndex='1'}
