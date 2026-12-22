@@ -15,8 +15,12 @@
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<!-- Schrift und PeerJS laden nebenher: vorher wartete das erste Bild auf beide fremden Server. three.js (zwei Dateien) wird schon mitgeholt, damit das Menue schneller in 3D da ist -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js" crossorigin fetchpriority="low">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js" crossorigin fetchpriority="low">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" async></script>
 <style>
 html,body{margin:0;height:100%;background:#020c16;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{display:flex;align-items:center;justify-content:center;height:100vh;height:100dvh}
@@ -141,6 +145,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;touch
 <script src="js/arena_nochmal.js?v=54"></script>
 <script src="js/klang_echt.js?v=54"></script>
 <script src="js/pause.js?v=54"></script>
+<script src="js/online_weich.js?v=54"></script>
 <script src="js/main.js?v=54"></script>
 <script src="js/schluss.js?v=54"></script>
 <script src="js/uebergang.js?v=54"></script>
