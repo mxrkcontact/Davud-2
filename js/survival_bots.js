@@ -7,13 +7,13 @@
 // cfg.srv.bt = je Platz 1, wenn dort ein Mitspieler steht (sein Held in cfg.c). Online schickt der Host die Liste in der Lobby mit (mt).
 // =====================================================================================
 const SBOT=(()=>{
- const YS=1.25,KEY='davud_mit',MAXN=3,TEAM=[0,8,4,10,1,3,6,2,5,7,9,11];
+ const YS=1.25,KEY='davud_mit',MAXN=3,TEAM=[0,8,4,10,1,3,2,5,7,9];
  const an=()=>typeof SURV!=='undefined'&&SURV.an();
  // ---------------------------------------------------------- TEIL 1: WER
  let D=null;
  function da(){if(D)return D;let o=null;try{o=JSON.parse(store.get(KEY))}catch(e){}o=o&&typeof o==='object'?o:{};const c=Array.isArray(o.c)?o.c:[];
   const n=Number.isInteger(o.n)?clamp(o.n,0,MAXN):2,s=Array.isArray(o.an)&&o.an.length===MAXN?o.an.map(v=>v?1:0):[0,1,2].map(i=>i<n?1:0);
-  return D={n:s.filter(Boolean).length,an:s,c:[0,1,2].map(i=>Number.isInteger(c[i])&&CHARS[c[i]]?c[i]:null)}}
+  return D={n:s.filter(Boolean).length,an:s,c:[0,1,2].map(i=>HWAHL.da(c[i])?c[i]:null)}}
  const sichern=()=>store.set(KEY,JSON.stringify(da()));
  // Drei verschiedene Helden, keiner davon in weg (die Helden der Menschen). Selbst gewaehlte zuerst, der Rest aus TEAM
  function helden(weg){const W0=new Set(Array.isArray(weg)?weg:[weg]),o=[null,null,null],A=da();
@@ -121,8 +121,8 @@ const SBOT=(()=>{
  let W1=null;   // {j, t}
  function auf(j){W1={j,t:tick,sc:scene};sfx('select')}
  const offen=()=>{if(W1&&W1.sc!==scene)W1=null;return !!W1};
- const HN=()=>NCH0(),NCH0=()=>typeof NEU5!=='undefined'?CHARS.length:12;
- const felder=()=>{const n=HN(),z=Math.ceil(n/2),g=40,w=z*g+16,x=W/2-w/2,y=62,F=[];for(let i=0;i<n;i++)F.push([i,x+8+(i%z)*g+(i>=z&&n%2?g/2:0),y+24+(i/z|0)*50,g-3,46]);return{x,y,w,h:158,F,weg:[x+8,y+130,96,20],zu:[x+w-104,y+130,96,20]}};
+ const HL=()=>typeof NEU5!=='undefined'?HWAHL.alle():HWAHL.grund(),HN=()=>HL().length;
+ const felder=()=>{const L=HL(),n=L.length,z=Math.ceil(n/2),g=40,w=z*g+16,x=W/2-w/2,y=62,F=[];for(let i=0;i<n;i++)F.push([L[i],x+8+(i%z)*g+(i>=z&&n%2?g/2:0),y+24+(i/z|0)*50,g-3,46]);return{x,y,w,h:158,F,weg:[x+8,y+130,96,20],zu:[x+w-104,y+130,96,20]}};
  function stepWahl(){const f=felder();stepDJ();if(tick-W1.t<4){mouse.click=false;return}
   if(anyP(['Escape'])||clickR(...f.zu)){W1=null;sfx('tick');mouse.click=false;return}
   if(clickR(...f.weg)){const j=W1.j;W1=null;weg(j);sfx('tick');mouse.click=false;return}
@@ -141,7 +141,7 @@ const SBOT=(()=>{
  function lobby(R,b,platz){if(!kann())return false;const D1=dran();let k=-1;for(let i=0;i<4;i++){const s=R[i];if(s==null||b.hum[s])continue;const r=platz(i);
    if(!b.bt[s]){if(clickR(...r)){setzZahl(zahl()+1);sfx('select');mouse.click=false;return true}continue}const j=D1[++k];if(j==null)continue;
    if(clickR(...xf(r))){weg(j);sfx('tick');mouse.click=false;return true}
-   if(clickR(r[0],r[1]-96,r[2],r[3]+96)){mouse.click=false;if(art==='b'){auf(j);return true}const B=belegt(),L=helden(B),N=HN();let c=L[j];do c=(c+1)%N;while(B.includes(c)||dran().some(q=>L[q]===c));setzHeld(j,c);sfx('tick');return true}}
+   if(clickR(r[0],r[1]-96,r[2],r[3]+96)){mouse.click=false;if(art==='b'){auf(j);return true}const B=belegt(),L=helden(B),A=HL();let c=L[j];do c=HWAHL.weiter(c,1,A);while(B.includes(c)||dran().some(q=>L[q]===c));setzHeld(j,c);sfx('tick');return true}}
   return false}
  function malX(r){if(!kann())return;const[x,y,w,h]=xf(r),cx=x+w/2,cy=y+h/2;circ(ctx,cx,cy,7,'#02101c');circ(ctx,cx,cy,6,'#7a2a2a');ctx.strokeStyle='#ffd8d0';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(cx-2.4,cy-2.4);ctx.lineTo(cx+2.4,cy+2.4);ctx.moveTo(cx+2.4,cy-2.4);ctx.lineTo(cx-2.4,cy+2.4);ctx.stroke()}
 
@@ -157,9 +157,9 @@ const SBOT=(()=>{
   if(i&&!an1(i))setzAn(i-1,1);zeig(i);sfx('select')}
  function stepLeiste(s0){for(const i of reihe())if(clickR(...cf(i))){tippe(i);mouse.click=false;break}
   if(sel.mS&&!an1(sel.mS))zeig(0);
-  const m=sel.mS|0;if(!m)return s0();const N=NCH(),c=wer(m),nimm=i=>{setzHeld(m-1,i,sel.c[0]);sel.desc=i;sel.ct=tick;sel.tt=0;sfx('tick')};
-  for(const[K,d]of[[['KeyA','ArrowLeft'],N-1],[['KeyD','ArrowRight'],1]])if(anyP(K)){let i=c;do i=(i+d)%N;while(i===sel.c[0]);nimm(i);for(const k of K)pressed.delete(k)}
-  if(mouse.click)for(let i=0;i<N;i++)if(inR(PX(i),16,37*KS(),42*KS())){mouse.click=false;if(i===sel.c[0]){sfx('block');say('Das ist schon dein Held')}else if(i===c){zeig(0);sfx('select')}else nimm(i);break}
+  const m=sel.mS|0;if(!m)return s0();const c=wer(m),nimm=i=>{setzHeld(m-1,i,sel.c[0]);sel.desc=i;sel.ct=tick;sel.tt=0;sfx('tick')};
+  for(const[K,d]of[[['KeyA','ArrowLeft'],-1],[['KeyD','ArrowRight'],1]])if(anyP(K)){let i=c;do i=HWAHL.weiter(i,d);while(i===sel.c[0]);nimm(i);for(const k of K)pressed.delete(k)}
+  if(mouse.click)for(const i of HWAHL.liste())if(inR(PX(i),16,37*KS(),42*KS())){mouse.click=false;if(i===sel.c[0]){sfx('block');say('Das ist schon dein Held')}else if(i===c){zeig(0);sfx('select')}else nimm(i);break}
   const a=AEVO.step;AEVO.step=()=>{};try{s0()}finally{AEVO.step=a}}   // Entwicklungen waehlt man nur fuer sich selbst
  function malLeiste(){const R=reihe(),eng=R.length>3;for(const i of R)if(i&&an1(i)){const x=PX(wer(i))+31*KS(),y=22;circ(ctx,x,y,5.4,HUDK.DUN);circ(ctx,x,y,4.5,'#2a8a50');txt(String(i),x+.3,y-3,6,'#ffffff','center',null)}
   for(const i of R){const[x,y,w,h]=cf(i),c=wer(i),j=(sel.mS|0)===i,an=an1(i),cy=y+h/2-.5,n=(eng?'MITSTR. ':'MITSTREITER ')+i;ST.form(x,y,w,h,{art:!an?'aus':j?'an':'norm',r:5});

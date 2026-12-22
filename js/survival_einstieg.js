@@ -133,7 +133,7 @@ const EIN=(()=>{
  function beginn(){if(NAME.mein()||NAME.offen())return;if(raum||!srv3()||typeof MENUE_SRV==='undefined'||A3D.state()===-1)return NAME.start(true);erst=1;ZULETZT.setz({m:'srv',sw:0})}
  function erstEnde(){erst=0;ab();NAME.start(true)}
  const MK=()=>[W+OX-70,6,62,20];let fok='';
- function wechsle(d){sfx('tick');ZULETZT.setz({h:(ZULETZT.da().h+d+CHARS.length)%CHARS.length});if(wunsch)ab()}
+ function wechsle(d){sfx('tick');ZULETZT.setz({h:HWAHL.weiter(ZULETZT.da().h,d,HWAHL.alle())});if(wunsch)ab()}
  // true = das gewohnte Menue ruht
  function stepErst(){if(!erst)return false;if(erst===2||NAME.mein()||A3D.state()===-1||MENUE_SRV.tot||menuModus()!=='srv'){erstEnde();return false}
   if(clickR(...MK())){MDREH.tipp();sfx('select');erstEnde();return true}
