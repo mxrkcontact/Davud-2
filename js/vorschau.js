@@ -46,6 +46,7 @@ const VORSCHAU=(()=>{
    const falle=k==='s2'&&ci===4,L=falle?[[86,0]]:[[ci===1&&k==='s1'||k==='s1'&&ci===2||k==='s2'&&[3,7].includes(ci)?38:k==='s2'&&[0,9,11].includes(ci)?52:74,0],[104,-26],[98,30]];
    V.M=L.map(([x,y],i)=>({id:1001+i,t:'fisch',x:WX+x,y:WY+y,vx:0,vy:0,hp:600,maxhp:600,f:-1,act:'walk',at:i*9,cd:1e9,frz:0,flash:0,dm:1,sp:1,sumT:0,ps:null,el:0,bm:0}));s.puppen=V.M.slice();return}
   const V=s.V=feld({arena:true,am:'tdm',ami:0,world:s.welt,timer:9e5,score:[0,0],feed:[],pk:[],pkT:1e9,egT:1e9,win:-1,en:[],cr:[],prin:[]}),p=held(0,ci,0,X0,Y0);p.aim=BLICK;p.evo=s.evo?s.evo.slice():[-1,-1,-1,-1];p.evoQ=[];p.ka=V.frame;if(k==='a_u')p.uc=100;if([2,5,6,7].includes(ci)&&k!=='a_a')p.hp=Math.round(p.maxhp*.6);   // wer sich heilt, startet verletzt
+  if(typeof HWERT!=='undefined'&&HWERT.modus()==='srv')p.st.dmg/=REGEL.schaden;   // im SURVIVAL zaehlt der Schaden gegen Monster, wie in der Zahl daneben (helden_werte.js)
   V.P=[p];s.held=p;s.puppen=stellung(ci,k,s.evo).map(([a,d],i)=>{const q=held(i+1,8,1,X0+Math.cos(BLICK+a)*d,Y0+Math.sin(BLICK+a)*d*.8);q.f=-1;q.aim=BLICK+Math.PI;q.maxhp=q.hp=200;V.P.push(q);return q});V.np=V.P.length}
 
  // Kumpan (Survival): der Held schaut zu, der Kumpan kaempft. Es rechnet die echte Regel (WAREN.probe), dafuer steht Wv.kp statt Wv.srv
