@@ -9,9 +9,9 @@ const SWEL=(()=>{
  // Werte je Welle (Startwerte, kein Balance-Test). Teamgroesse 1 bis 4: mehr Leben je Monster und mehr Monster
  const TL=[1,1.45,1.85,2.2],TM=[1,1.25,1.45,1.65],TB=[1,1.8,2.5,3.1];
  for(const L of[TL,TM,TB])for(const i of[0,1,2])L[i+.5]=(L[i]+L[i+1])/2;   // halbe Plaetze fuer MITSPIELER
- const team=()=>clamp(Wv.P.reduce((n,p)=>n+(p&&!p.gone?p.bot?.5:1:0),0),1,4);   // MITSPIELER (survival_bots.js) zaehlen halb
+ const team=()=>Wv.du?Wv.du.n:clamp(Wv.P.reduce((n,p)=>n+(p&&!p.gone?p.bot?.5:1:0),0),1,4);   // MITSPIELER (survival_bots.js) zaehlen halb
  function faktor(n,boss){const D=DIFF[(Wv.srv&&Wv.srv.df)??1],t=team()-1,k=Math.max(0,n-1);
-  return{hp:(typeof SDAUER!=='undefined'?SDAUER.hp(boss):1)*(1+k*.2+Math.max(0,n-6)*.08+Math.max(0,n-12)*.12)*D.hp*(boss?TB[t]*(1+Math.floor(n/BOSSALLE-1)*.6):TL[t]),dm:(1+k*.09)*D.dmg,sp:Math.min(1.4,1+k*.018)*D.spd}}
+  return{hp:(typeof SDAUER!=='undefined'?SDAUER.hp(boss):1)*(1+k*.2+Math.max(0,n-6)*.08+Math.max(0,n-12)*.12)*D.hp*(Wv.du?SDUELL.haerte(n,.16):1)*(boss?TB[t]*(1+Math.floor(n/BOSSALLE-1)*.6):TL[t]),dm:(1+k*.09)*D.dmg*(Wv.du?SDUELL.haerte(n,.1):1),sp:Math.min(1.4,1+k*.018)*D.spd}}
  const menge=n=>{const D=DIFF[Wv.srv.df];return Math.max(3,Math.round((typeof STARK!=='undefined'?STARK.menge(n):6+n*1.6)*(1+Math.min(.25,(n-1)*.025))*D.cnt*TM[team()-1]*(typeof SDAUER!=='undefined'?SDAUER.ME:1)))};
  const liste=w=>{if(typeof MON!=='undefined'&&MON.wellen)try{const L=MON.wellen(w);if(L&&L.length)return L}catch(e){console.error('MON.wellen',e)}return PLATZ};
  const bossArt=w=>{if(typeof MON!=='undefined'&&MON.boss)try{const b=MON.boss(w);if(b)return b}catch(e){console.error('MON.boss',e)}return'boss'};
@@ -53,7 +53,7 @@ const SWEL=(()=>{
  {const h0=onHostData;onHostData=function(slot,d){if(d&&d.t==='srd'){if(Wv&&Wv.srv)bereit(slot);return}h0(slot,d)}}
  {const s0=stepArena;stepArena=function(){s0();const V=Wv;if(!V||!V.srv||scene!=='arena')return;
    if(V.phase==='over'&&V.pt>=ARENDE-3)V.pt=ARENDE-4;   // das Ergebnis bleibt, bis jemand NOCHMAL oder MENUE drueckt
-   if(NET.role!=='guest')step()}}
+   if(NET.role!=='guest')V.du?SDUELL.step():step()}}   // GEGENEINANDER (survival_duell.js) hat seinen eigenen Ablauf: zwei Seiten, gleiche Welle
  // Waehrend der Welle laeuft keine Uhr ab, und die Punkte eines Teams zaehlen nicht
  {const c0=arCheckWin;arCheckWin=function(){if(Wv&&Wv.srv)return;return c0()}}
- return{ERST,PAUSE,BOSSALLE,REST,RESTZEIT,faktor,plan,istBoss,istMini,weiter,bereit,alleBereit,menge,ende,team}})();
+ return{ERST,PAUSE,BOSSALLE,REST,RESTZEIT,faktor,plan,istBoss,istMini,weiter,bereit,alleBereit,botsBereit,menge,ende,team}})();

@@ -7,7 +7,7 @@ const SERG=(()=>{
  // Einmal je Runde und Geraet: Rekord pruefen und merken
  // Niederlage-Ansage (Chat SCHLIFF): erst NL Bilder GEFALLEN gross ueber der Runde, dann blendet das Ergebnis ein (t = Beginn des Ergebnisses, t0 = Beginn der Ansage)
  const NL=80;
- function stand(V){const s=V.srv;if(!s.erg){const n=Math.max(1,s.welle),z=Math.max(1,n-(s.ein|0));s.erg={n,z,alt:SREK.wert(s.w,s.df),neu:SREK.neu(s.w,s.df,z),t:tick+NL,t0:tick};V.weiter=1}return s.erg}
+ function stand(V){const s=V.srv;if(!s.erg){const n=Math.max(1,s.welle),z=Math.max(1,n-(s.ein|0));s.erg={n,z,alt:SREK.wert(s.w,s.df),neu:!V.du&&SREK.neu(s.w,s.df,z),t:tick+NL,t0:tick};V.weiter=1}return s.erg}
  function gefallen(V,E){const d=tick-E.t0,e=ease(clamp(d/10,0,1)),o=ease(clamp((NL-d)/12,0,1));ctx.save();ctx.fillStyle=`rgba(30,2,6,${.55*e})`;ctx.fillRect(-OX,0,CW,H);ST.schleier('o',90,.6*e);ST.schleier('u',90,.6*e);
   ctx.globalAlpha*=o;const k=1+(1-ease(clamp(d/16,0,1)))*1.8;ctx.translate(W/2,H/2-24);ctx.scale(k,k);ST.gross('GEFALLEN',0,-16,30,'#ff6a5a');ctx.restore();
   ctx.save();ctx.globalAlpha*=ease(clamp((d-12)/10,0,1))*o;ANZ.zeile('IN WELLE '+E.n+(V.srv.ein?' - '+E.z+' AB DEM EINSTIEG':'')+(E.neu?' - NEUER REKORD!':''),W/2,H/2+18,300,E.neu?GOLD:'#ffd0c8');ctx.restore()}

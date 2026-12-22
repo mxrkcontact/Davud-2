@@ -5,18 +5,18 @@
 // =====================================================================================
 const SNETZ=(()=>{
  const PH=['pause','kampf','boss','aus'];
- // ---------------------------------------------------------- MONSTERFELDER KURZ (Chat SCHLIFF): je Monster [c, id, aim, r]. c = Art-Nummer | Typ<<5 | Schalter<<7 | Haltung<<13,
+ // ---------------------------------------------------------- MONSTERFELDER KURZ (Chat SCHLIFF): je Monster [c, id, aim, r]. c = Art-Nummer | Typ<<5 | Schalter<<7 | Haltung<<13 | geschickt<<16 (GEGENEINANDER),
  // Schalter: el, boss, stun, frz, wut, rush. aim als ganze Zahl (x40), r nur, wenn es vom Grundwert der Art abweicht. Unbekannte Art oder Typ: lange Form wie bisher (Liste mit Namen)
  // Mit 20 Monstern rund 25 statt 45 Zeichen je Monster, dazu faellt kind in al weg (der Gast rechnet es aus der Art)
  const TY=['mon','mons','monb','mboss'],MA=['','anlauf','sturm','wut','a1','a2','a3','a4'];let ARTEN=null;
  const arten=()=>ARTEN||(ARTEN=[...new Set([...(typeof MON!=='undefined'&&MON.W?Object.keys(MON.W):[]),...Object.keys(SURV.T)])]);
  const kind=art=>{const K=SURV.W(art);return K&&K.fig||art};
  function pack(a){const ai=arten().indexOf(a.art),ti=TY.indexOf(a.t),mi=MA.indexOf(a.ma||'');
-  if(ai<0||ai>31||ti<0||mi<0)return[a.art,a.el|0,a.boss?1:0,a.t,a.stun>0?1:0,a.frz>0?1:0,a.r,a.id,typeof a.aim==='number'?Math.round(a.aim*100)/100:null,a.rush||0,a.ma||0,a.wut?1:0];
-  const b=(a.el?1:0)|(a.boss?2:0)|(a.stun>0?4:0)|(a.frz>0?8:0)|(a.wut?16:0)|(a.rush?32:0),e=[ai|ti<<5|b<<7|mi<<13,a.id],r0=(SURV.W(a.art)||{}).r;
+  if(ai<0||ai>31||ti<0||mi<0)return[a.art,a.el|0,a.boss?1:0,a.t,a.stun>0?1:0,a.frz>0?1:0,a.r,a.id,typeof a.aim==='number'?Math.round(a.aim*100)/100:null,a.rush||0,a.ma||0,a.wut?1:0,a.ge?1:0];
+  const b=(a.el?1:0)|(a.boss?2:0)|(a.stun>0?4:0)|(a.frz>0?8:0)|(a.wut?16:0)|(a.rush?32:0),e=[ai|ti<<5|b<<7|mi<<13|(a.ge?1<<16:0),a.id],r0=(SURV.W(a.art)||{}).r;
   if(typeof a.aim==='number'&&isFinite(a.aim))e.push(Math.round(a.aim*40));if(a.r!==r0){if(e.length<3)e.push(null);e.push(a.r)}return e}
- function unpack(m){if(typeof m[0]==='string')return{art:m[0],el:m[1],boss:!!m[2],t:m[3],stun:m[4],frz:m[5],r:m[6],id:m[7],aim:m[8],rush:m[9],ma:m[10]||null,wut:!!m[11]};
-  const c=m[0],art=arten()[c&31],b=c>>7&63;return{art,t:TY[c>>5&3],el:b&1,boss:!!(b&2),stun:b&4?1:0,frz:b&8?1:0,wut:!!(b&16),rush:b&32?1:0,ma:MA[c>>13]||null,id:m[1],aim:m[2]==null?null:m[2]/40,r:m[3]??(SURV.W(art)||{}).r}}
+ function unpack(m){if(typeof m[0]==='string')return{art:m[0],el:m[1],boss:!!m[2],t:m[3],stun:m[4],frz:m[5],r:m[6],id:m[7],aim:m[8],rush:m[9],ma:m[10]||null,wut:!!m[11],ge:m[12]?1:0};
+  const c=m[0],art=arten()[c&31],b=c>>7&63;return{art,t:TY[c>>5&3],el:b&1,boss:!!(b&2),stun:b&4?1:0,frz:b&8?1:0,wut:!!(b&16),rush:b&32?1:0,ma:MA[c>>13&7]||null,ge:c>>16&1,id:m[1],aim:m[2]==null?null:m[2]/40,r:m[3]??(SURV.W(art)||{}).r}}
  // Auch die al-Zeile eines Monsters wird kurz: [x, y, f, act, at, hp, maxhp, flash, o, tx, ty, kind, ct], x/y ganzzahlig, hinten faellt weg, was dem Grundwert entspricht
  // (maxhp = hp, flash 0, o -1, tx/ty/ct 0, kind = aus der Art). Volle al-Zeilen haben 13 Felder, kurze weniger: daran erkennt der Gast sie
  const kurz=(e,a)=>{const k=kind(a.art)===e[5]?0:e[5],z=[Math.round(e[0]),Math.round(e[1]),e[2],e[3],e[4],e[10],e[11],e[12],e[6],e[7],e[8],k,e[9]],D=[e[10],0,-1,0,0,0,0];
