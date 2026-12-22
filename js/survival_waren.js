@@ -6,7 +6,7 @@
 // Begleiter: jeder Held hat seinen eigenen Kumpan. Eintrag in Wv.al mit pet:1, kind kp + Heldennummer (kp0 bis kp16), nach dem zweiten Kauf die zweite Form mit eigener Spezialattacke (kp0b bis kp16b), o = Platz des Besitzers. Monster greifen ihn an (SURV.ziel, SURV.treffer), besiegt kommt er nach 10 s wieder.
 // =====================================================================================
 const WAREN=(()=>{
- const YS=K3D.YS,KAT=HAENDLER.KAT,hat=HAENDLER.hat;
+ const YS=K3D.YS,KAT=HAENDLER.KAT,hat=(p,k)=>Math.min(2,HAENDLER.hat(p,k));   // Besonderheiten kennen hoechstens Stufe 2, darueber waechst nur der Grundwert (WERT in survival_handel.js)
  const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.srv&&!!Wv.arena,gast=()=>NET.role==='guest',S=()=>Wv.srv||Wv.kp;   // Wv.kp: kleine Welt der Vorschau in der Heldenwahl (probe)
  const ab=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*YS),hz=o=>typeof o.z==='number'?o.z:K3D.hAt(o.x,o.y),kraft=()=>1+S().welle*.08;
  // ---------------------------------------------------------- AUSLOESE-EFFEKTE: a_w-Geschosse stehen still, LA = Bilder. Hoechstens VIEL zugleich, sonst waechst das Paket

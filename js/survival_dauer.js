@@ -8,10 +8,11 @@
 const SDAUER=(()=>{
  const ANTEIL=.12,LP=1.55,LPB=2.1,ME=1.08,WART=30,HALT=7,ZIEL=12;   // HALT, ZIEL: so viele Schritte gedrueckt (nur gehalten / gezogen), dann greift er dauernd an
  const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&!!Wv.srv&&scene==='arena';
- const LEN=[];const laenge=ci=>{if(LEN[ci])return LEN[ci];const m=zug(ci,'light',1);return LEN[ci]=m.s+m.a+m.r};
- const takt=p=>Math.round(laenge(p.ci)+AH.lade(p)*ANTEIL),eile=p=>(p.br>0?1.35:1)*(p.pw>0?1.2:1);
+ const laenge=ci=>{const z=AA.ZEIT(ci);return z.s+z.a+z.r};   // haengt nicht davon ab, ob gerade gekaempft wird: die Heldenwahl fragt auch
+ // Donnerhammer (Grundwert takt, survival_handel.js): kuerzere Pause zwischen den Schlaegen. MINR = so viel Nachschwung bleibt immer, Ausholen und Treffer aendern sich nie
+ const MINR=9,takt=p=>{const m=laenge(p.ci),h=typeof HAENDLER!=='undefined'&&p.it?HAENDLER.plus(p,'takt'):0,n=Math.round((m+AH.lade(p)*ANTEIL)/(1+h));return h?Math.max(m-AA.ZEIT(p.ci).r+MINR,n):n},eile=p=>(p.br>0?1.35:1)*(p.pw>0?1.2:1);
  // Nachschwung etwas laenger, damit Schlag und naechstes Ausholen ineinander fliessen
- const zieh=(m,T)=>{if(m&&m.kind==='light'&&!m.dz){m.dz=m.r;m.r=Math.max(m.r,Math.min(Math.round(m.r*1.5),T-m.s-m.a))}};
+ const zieh=(m,T)=>{if(m&&m.kind==='light'&&!m.dz){m.dz=m.r;const l=T-m.s-m.a;m.r=l<m.r?Math.max(MINR,l):Math.min(Math.round(m.r*1.5),l)}};
  // ---------------------------------------------------------- HELD (Host): Takt statt Ladungen
  {const w0=updWP;updWP=function(p,inp){if(!an()||p.down||p.gone){if(p)p.tkb=0;return w0(p,inp)}
    p.amo=STEUER.N;if(p.tkw>0&&!(p.stp>0))p.tkw-=eile(p);if(p.tkb>0)p.tkb--;

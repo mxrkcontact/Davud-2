@@ -8,7 +8,7 @@
 (()=>{
  if(typeof FX3==='undefined'||!FX3.an||typeof H3N==='undefined'||!H3N||typeof WAREN==='undefined')return;
  const{decke,modell,bt,ball,spane,brocken,bogen,stern,rn,kn,hg,ERDE,STEIN,YS}=FX3.W,{PROJ,WEG}=FX3,H=H3N.W,{HIP,CH,HD,FAL,FTR,FTL,WPN}=H,TAU=6.28318,PI=3.1416,sin=Math.sin,cos=Math.cos,klemm=H.klemm;
- const hat=HAENDLER.hat,glatt=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+ const hat=(p,k)=>Math.min(2,HAENDLER.hat(p,k)),glatt=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
  // ---------------------------------------------------------- KLEINE DINGE (je ein Netz, Farbe je Kopie)
  const glut=(f,n,o)=>modell(()=>{H.GL=2;f()},n,Object.assign({rand:.2,schatten:false},o)),W='#ffffff';
  const funke=glut(()=>H.kug(0,0,0,1,1,1,W,{n:8,m:5}),110,{rand:.16}),

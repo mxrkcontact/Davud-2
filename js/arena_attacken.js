@@ -104,7 +104,9 @@ const AA=(()=>{
  function nach(p,k){if(p.zH)return;const m=p.zM;if(!lebt(m)||!STEUER.sieht(p,m))return;p.aim=Math.atan2((m.y-p.y)*YS,m.x-p.x);p.zL=Math.min(dist(p,m),AH.form(p,k).r||0)}
  const d0=doStrike;doStrike=function(p,kind){const f=an()&&(kind==='special'?S:kind==='ult'?null:A);if(!f||!f[p.ci])return d0(p,kind);nach(p,kind==='special'?'special':'light');f[p.ci](p,AH.form(p,kind==='special'?'special':'light'),wa(p))};
  // Jeder Angriff dauert rund eine halbe Sekunde und ist einzeln zu sehen: grosse Helden holen laenger aus, Kael kuerzer. Spezialattacken holen kuerzer aus als in den Wellen
- const g0=getMove;getMove=function(ci,k){const m=g0(ci,k);if(scene==='arena'&&an())if(k==='special'&&S[ci]){m.s=Math.min(m.s,10);m.a=Math.min(m.a,5);m.r=Math.min(m.r,14)}else if(k==='light'){m.s=ci===1||ci===11?8:ci===3?5:6;m.a=5;m.r=ci===3?15:18}return m};
+ // Hauptangriff in Bildern: Ausholen, Treffer, Nachschwung. Auch ausserhalb des Kampfs gleich (Heldenwahl, survival_dauer.js)
+ const ZEIT=ci=>({s:ci===1||ci===11?8:ci===3?5:6,a:5,r:ci===3?15:18});
+ const g0=getMove;getMove=function(ci,k){const m=g0(ci,k);if(scene==='arena'&&an())if(k==='special'&&S[ci]){m.s=Math.min(m.s,10);m.a=Math.min(m.a,5);m.r=Math.min(m.r,14)}else if(k==='light')Object.assign(m,ZEIT(ci));return m};
 
  // ---------------------------------------------------------- DIE HELDEN
  A[8]=(p,F,w)=>{schuss(p,'blitz',p.aim,F.r,F.v,F.b,w.d,{o1:{mul:konter(p)}});ev({k:'sfx',s:'zap'})};
@@ -190,4 +192,4 @@ const AA=(()=>{
  function amBoden(p){if(p.langs>0)oval(p.x,p.y+1,17,'#3a6a9a','#a8e0ff',.45+.1*Math.sin(tick*.2),2)}
  function amHeld(p){if(p.fest>0)drawRoots(p.x,p.y+3,Math.min(1,p.fest/8));if(p.langs>0)for(let i=0;i<3;i++){const u=(tick*.03+i/3)%1;ctx.globalAlpha=1-u;circ(ctx,p.x+(i-1)*9,p.y-4-u*10,1.8,'#c8f0ff')}ctx.globalAlpha=1}
  const v0=drawWPlayer;drawWPlayer=function(p){if(A3D.on||!an())return v0(p);if(p.luft&&p.lh>0){oval(p.x,p.y,11,'#000',null,.3);ctx.save();ctx.translate(0,-p.lh);try{v0(p)}finally{ctx.restore()}return}const j=zeichen(p);if(j)amBoden(p);v0(p);if(j)amHeld(p)};
- return{A,S,nach,UPD,BILD,WURF,FLUG,ZUND,ba,tr,alle,hieb,schuss,stelle,punkt,wurf,flieg,aus,wumm,eis,sprung,landung,frei,sturm,konter,boden,hoch,box,ist,einschlag,zeichen,amBoden,amHeld,oval,warn,drehe,bogen,feind}})();
+ return{A,S,nach,UPD,BILD,WURF,FLUG,ZUND,ba,tr,alle,hieb,schuss,stelle,punkt,wurf,flieg,aus,wumm,eis,sprung,landung,frei,sturm,konter,boden,hoch,box,ist,einschlag,zeichen,amBoden,amHeld,oval,warn,drehe,bogen,feind,ZEIT}})();
