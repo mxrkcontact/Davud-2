@@ -1,10 +1,10 @@
 // Fallen Thrones - SURVIVAL: Ablauf der Wellen (Chat GERUEST). Nur der Host rechnet, Gaeste lesen Wv.srv aus dem Schnappschuss.
-// Wv.srv.phase: 'pause' (Zaehler pt laeuft rueckwaerts, WEITER wenn alle bereit), 'kampf' (Welle laeuft), 'boss' (Bosswelle laeuft). Wv.phase bleibt 'fight' bis zum Ende.
+// Wv.srv.phase: 'pause' (Zaehler pt laeuft rueckwaerts, sind alle BEREIT, geht es nach 1 s los), 'kampf' (Welle laeuft), 'boss' (Bosswelle laeuft). Wv.phase bleibt 'fight' bis zum Ende.
 // Runde 4: dichtere Schuebe, haertere Kurve, Schwaerme, Mini-Boss in den Wellen 3, 8, 13 ... Bleiben hoechstens 2 Nachzuegler uebrig, beginnt nach 8 s die Pause, sie laufen weiter mit.
 // Anzahl und Mischung: MON.wellen(welt) und MON.boss(welt), ohne MON die Platzhalter-Tabelle unten. Wachstum nach dem Vorbild STARK (wellen_gegner.js), weicher, weil es noch keine Upgrades gibt.
 // =====================================================================================
 const SWEL=(()=>{
- const T2=typeof MON!=='undefined'&&MON.T2||{p:15,t:1},ERST=300,PAUSE=T2.p*60,BOSSALLE=5,REST=2,RESTZEIT=8*60;   // erste Pause 5 s, sonst 15 s (T2a) oder 12 s (T2b), siehe MON.T2
+ const ERST=300,PAUSE=20*60,BOSSALLE=5,REST=2,RESTZEIT=8*60;   // vor der ersten Welle 5 s, sonst 20 s (Wunsch des Nutzers 22.12.2026)
  const PLATZ=[{art:'skel',ab:1,anteil:.62},{art:'knight',ab:3,anteil:.28},{art:'giant',ab:5,anteil:.1}];
  // Werte je Welle (Startwerte, kein Balance-Test). Teamgroesse 1 bis 4: mehr Leben je Monster und mehr Monster
  const TL=[1,1.45,1.85,2.2],TM=[1,1.25,1.45,1.65],TB=[1,1.8,2.5,3.1];
@@ -26,23 +26,26 @@ const SWEL=(()=>{
   if(b)G.splice(Math.min(3,G.length),0,[[bossArt(w),t0,0]]);if(mb)G.splice(Math.min(2,G.length),0,[[MON.mini(w,n),t0,2]]);return G.flat()}
  // ---------------------------------------------------------- HOST: ein Schritt
  let spT=0,schub=0,rz=0;   // schub = Rest des laufenden Schubs, rz = Schritte mit hoechstens REST Nachzueglern
- function welleLos(){const V=Wv,S=V.srv;S.welle++;const alt=SURV.alle().length;S.warte=plan(S.welle);S.tot=S.warte.length+alt;schub=0;rz=0;S.phase=istBoss(S.welle)?'boss':'kampf';S.pt=0;S.n=0;S.rd=[];spT=30;for(const p of V.P)if(p)p.rd=0;
+ function welleLos(){const V=Wv,S=V.srv;S.welle++;const alt=SURV.alle().length;S.warte=plan(S.welle);S.tot=S.warte.length+alt;schub=0;rz=0;S.phase=istBoss(S.welle)?'boss':'kampf';S.pt=0;S.n=0;S.rd=[];S.bb=null;S.pz=0;spT=30;for(const p of V.P)if(p)p.rd=0;
   const T=new Set(S.warte.map(e=>e[1]));for(const i of T){SURV.ev({a:'tor',i});tor(i)}SURV.ev({a:S.phase==='boss'?'boss':'welle',n:S.welle});ev({k:'sfx',s:'wave'})}
  // Tore (KARTE, karten_tore.js): nur der Host ruft TORE.auf/zu, TORE schickt selbst das Ereignis an die Gaeste. i undefiniert = alle zu
  const tor=i=>{if(typeof TORE==='undefined')return;try{if(i===undefined)TORE.zu&&TORE.zu();else TORE.auf&&TORE.auf(i)}catch(f){console.error('TORE',f)}};
- function welleAus(){const V=Wv,S=V.srv;SURV.ev({a:'zu'});tor();SURV.ev({a:'pause',n:S.welle});S.phase='pause';S.pt=PAUSE;S.boss=null;ev({k:'sfx',s:'ult'});
+ function welleAus(){const V=Wv,S=V.srv;SURV.ev({a:'zu'});tor();SURV.ev({a:'pause',n:S.welle});S.phase='pause';S.pt=PAUSE;S.bb=null;S.pz=0;S.boss=null;ev({k:'sfx',s:'ult'});
   for(const p of V.P){if(!p||p.gone)continue;if(p.down){const x=p.x,y=p.y;arRespawn(p);if(!K3D.solid(x,y)){p.x=x;p.y=y;H3.place(p)}}p.rd=0}   // K.o.-Helden stehen auf, wo sie lagen
   const g=Math.round((10+S.welle*4)*DIFF[S.df].coin);V.P.forEach((p,s)=>{if(p&&!p.gone)SURV.geld(s,g)})}   // Lohn fuer die geschaffte Welle
  function ende(){const V=Wv;V.phase='over';V.win=-1;V.pt=0;V.srv.phase='aus';SURV.ev({a:'zu'});tor();SURV.ev({a:'ende',n:V.srv.welle});ev({k:'sfx',s:'ko'});ev({k:'shake',v:8})}
  function step(){const V=Wv,S=V.srv;if(!S||V.phase!=='fight')return;const P=V.P.filter(p=>p&&!p.gone);
   if(P.length&&P.every(p=>p.down)){ende();return}
   const lebend=SURV.alle().length;S.uebrig=lebend+S.warte.length;
-  if(S.phase==='pause'){if(alleBereit())S.pt=Math.min(S.pt,60);if(--S.pt<=0)welleLos();return}
+  if(S.phase==='pause'){botsBereit();if(alleBereit())S.pt=Math.min(S.pt,60);if(--S.pt<=0)welleLos();return}
   if(S.warte.length&&lebend<SURV.MAX()&&--spT<=0){const e=S.warte.shift(),m=SURV.spawn(e[0],e[1],e[2]),w=S.welle,f=S.warte[0];if(m&&e[2]===2&&typeof BOSSE!=='undefined'&&BOSSE.mini)BOSSE.mini(m);
    if(f&&f[3])spT=4;else{if(schub<=0)schub=3+Math.floor(Math.random()*2+w/6);spT=--schub>0?7+Math.random()*6:Math.max(24,62-w*2)*(.8+Math.random()*.4)/DIFF[S.df].spd}}   // Schuebe zu 3 bis 4 (spaeter mehr) dicht hintereinander, dann Luft
   S.uebrig=SURV.alle().length+S.warte.length;if(S.uebrig===0&&S.n>0){welleAus();return}
   if(S.n>0&&!S.warte.length&&S.uebrig<=REST&&!SURV.alle().some(m=>m.boss||m.mini)){if(++rz>=RESTZEIT){rz=0;welleAus()}}else rz=0}   // Nachzuegler halten die naechste Welle nicht auf
- // ---------------------------------------------------------- BEREIT (WEITER in der Pause). Online schickt der Gast {t:'srd'}
+ // ---------------------------------------------------------- BEREIT in der Pause: Knopf mit Zaehler (survival_hud.js). Online schickt der Gast {t:'srd'}
+ // Mitspieler vom Computer (p.bot) druecken selbst BEREIT: nacheinander und erst, wenn sie eine halbe Sekunde an ihrem Platz stehen, spaetestens nach 6 s. S.pz = Schritte seit Pausenbeginn, S.bb = Stand je Platz
+ function botsBereit(){const V=Wv,S=V.srv;let i=0;S.pz=(S.pz|0)+1;S.bb=S.bb||{};V.P.forEach((p,s)=>{if(!p||!p.bot||p.gone)return;const b=S.bb[s]||(S.bb[s]={x:p.x,y:p.y,st:0,ok:0}),n=i++;b.st=Math.hypot(p.x-b.x,p.y-b.y)<.3?b.st+1:0;b.x=p.x;b.y=p.y;
+   if(!b.ok&&S.pz>=90+n*40&&(b.st>=30||S.pz>=360)){b.ok=1;ev({k:'sfx',s:'select'})}p.rd=b.ok})}
  const alleBereit=()=>{const P=Wv.P.filter(p=>p&&!p.gone);return P.length>0&&P.every(p=>p.rd)};
  function bereit(s){const V=Wv,p=V&&V.P[s];if(!p||!V.srv||V.srv.phase!=='pause'||p.rd)return;p.rd=1;ev({k:'sfx',s:'select'})}
  function weiter(){const s=mySlot();if(NET.role==='guest'){const p=Wv.P[s];if(p&&!p.rd){p.rd=1;sendHost({t:'srd'});sfx('select')}}else bereit(s)}

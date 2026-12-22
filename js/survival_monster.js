@@ -26,8 +26,8 @@ const MON=(()=>{
  const boss=welt=>'kraken';
  // Mini-Boss in den Wellen 3, 8, 13 ...: abwechselnd Muschelritter und Haikrieger (Auftritt: BOSSE.mini)
  const mini=(welt,n)=>Math.floor(n/5)%2?'hai':'mritter';
- // ---------------------------------------------------------- TEMPO der Wellen: p = Pause in Sekunden, t = Lauftempo aller Monster (der Held bleibt gleich). T2a oder T2b: ?t2=a, ?t2=b, gemerkt in davud_srvtempo2
- const T2=(()=>{const S={a:{p:15,t:1.15},b:{p:12,t:1.25}},EMPF='a';let k=EMPF;try{const u=new URLSearchParams(location.search).get('t2');if(S[u])store.set('davud_srvtempo2',u);k=store.get('davud_srvtempo2')}catch(e){}return Object.assign({k:S[k]?k:EMPF},S[k]||S[EMPF])})();
+ // ---------------------------------------------------------- TEMPO: Lauftempo aller Monster (der Held bleibt gleich). Die Pause zwischen den Wellen steht in survival_wellen.js
+ const TEMPO=1.15;
  // ---------------------------------------------------------- HELFER
  const an=()=>typeof SURV!=='undefined'&&!!SURV;
  const abst=(a,b)=>Math.hypot(b.x-a.x,(b.y-a.y)*YS);
@@ -51,7 +51,7 @@ const MON=(()=>{
  // Zeiten zaehlt survival.js (SURV.schritt) schon herunter, dann hier nicht noch einmal
  const fremd=()=>!!SURV.schritt;
  function zustand(m){const z=fremd()?0:1;if(m.slow>0)m.slow-=z;if(m.frz>0){m.frz-=z;m.rush=0;return true}if(m.stun>0){m.stun-=z;m.rush=0;if(m.act!=='die'){m.act='hit';m.at=0}return true}if(m.act==='hit'){m.act='walk';m.at=0}return false}
- const tempo=(m,f=1)=>m.sp*f*T2.t*(m.slow>0?.5:1);
+ const tempo=(m,f=1)=>m.sp*f*TEMPO*(m.slow>0?.5:1);
  // Elite schlaegt haerter (ELD). Hat survival.js dm beim Anlegen schon erhoeht (dm deutlich ueber Grundwert x Wellenfaktor), nicht noch einmal: einmal je Monster geprueft
  const elk=m=>{if(m.elk==null){let k=ELD;try{if(fremd()&&typeof SWEL!=='undefined'&&SWEL.faktor&&Wv.srv&&W[m.art]){const b=W[m.art].dm*SWEL.faktor(Wv.srv.welle,!!m.boss).dm;if(b>0&&m.dm>b*1.17)k=1}}catch(e){}m.elk=k}return m.elk};
  const schaden=m=>m.dm*(m.el?elk(m):1);
@@ -173,4 +173,4 @@ const MON=(()=>{
  if(typeof MT!=='undefined'&&!MT.mon)MT.mon={n:'Monster',r:9,h:30,k:'mon'};   // survival.js legt mon, mons, monb selbst an
  // Klaenge der neuen Monster (STON, survival_ton.js, wird spaeter geladen)
  if(typeof startArena==='function'){const s0=startArena;startArena=function(...a){if(typeof STON!=='undefined'&&STON.ART&&!STON.ART.mritter)Object.assign(STON.ART,{mritter:{auf:'s_ruf',hol:'s_zweit',tot:'s_twucht'},hai:{auf:'s_ruf',hol:'s_zweit',tot:'s_twucht'},qualle:{auf:'s_blasen',hol:null,tot:'s_tgift'},graete:{auf:'s_knochen',hol:null,tot:'s_knochen'},krebs:{auf:'s_knochen',hol:null,tot:'s_twucht'}});return s0(...a)}}
- return{W,WEL,wellen,boss,mini,T2,step,schuss,ELD,LA,abst,geh,blick,ziel,zustand,fremd}})();
+ return{W,WEL,wellen,boss,mini,TEMPO,step,schuss,ELD,LA,abst,geh,blick,ziel,zustand,fremd}})();
