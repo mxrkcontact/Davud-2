@@ -56,7 +56,18 @@ const A3D=(()=>{
  // ---------------------------------------------------------- LADEN
  A.preload=function(){if(st!==0)return;hook();if(!K3D.webgl()){st=-1;return}st=1;let pr;
   try{pr=new Function('u','return import(u)')(SRC)}catch(e){st=-1;return}
-  pr.then(m=>{T=m;farbSpeicher(m);if(st===-1)spaet=true;else{st=2;A.ok=true}},e=>{console.warn('3D: Three.js konnte nicht geladen werden',e);st=-1})};
+  pr.then(m=>{T=m;farbSpeicher(m);schattenKurz(m);if(st===-1)spaet=true;else{st=2;A.ok=true}},e=>{console.warn('3D: Three.js konnte nicht geladen werden',e);st=-1})};
+  // SCHATTEN BILLIGER, GLEICHES BILD: Three.js liest je Bildpunkt 17-mal in der Schattenkarte, trifft dabei aber nur 9 verschiedene Punkte. Hier jeder Punkt hoechstens einmal, mit denselben Gewichten (Summe 17).
+ // Erst die Mitte und die vier Ecken: sind sie gleich (ganz im Licht oder ganz im Schatten, fast ueberall), ist das Ergebnis schon klar. Flaechen, die von der Sonne weg zeigen, bekommen im Comic-Stoff ohnehin kein Sonnenlicht (LOOK.stufen: erst ab .16): dort gar nicht lesen
+ function schattenKurz(T){const C=T.ShaderChunk,a=C.shadowmap_pars_fragment,b=C.lights_fragment_begin,i=a.indexOf('vec2 texelSize',a.indexOf('SHADOWMAP_TYPE_PCF )',a.indexOf('float getShadow'))),k='* ( 1.0 / 17.0 );',j=a.indexOf(k,i),z='directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap';if(i<0||j<0||!b.includes(z)){console.warn('3D: Schatten-Kurzweg passt nicht zu dieser Three.js-Fassung');return}
+  C.shadowmap_pars_fragment=a.slice(0,i)+`vec2 tz=1./shadowMapSize,sp=shadowCoord.xy*shadowMapSize,sc=floor(sp),sf=sp-sc;vec2 sx=vec2(sf.x<.5?-tz.x:tz.x,0.),sy=vec2(0.,sf.y<.5?-tz.y:tz.y),su=(sc+.5)*tz;float cz=shadowCoord.z;
+			float s0=texture2DCompare(shadowMap,su,cz),s1=texture2DCompare(shadowMap,su+sx+sy,cz),s2=texture2DCompare(shadowMap,su-sx-sy,cz)+texture2DCompare(shadowMap,su+sx-sy,cz)+texture2DCompare(shadowMap,su-sx+sy,cz),s5=s0+s1+s2;
+			if(s5<.5)shadow=0.;else if(s5>4.5)shadow=1.;
+			else shadow=(4.*s0+2.*s1+s2+3.*(texture2DCompare(shadowMap,su+sx,cz)+texture2DCompare(shadowMap,su+sy,cz))+texture2DCompare(shadowMap,su-sx,cz)+texture2DCompare(shadowMap,su-sy,cz))/17.;`+a.slice(j+k.length);
+  C.lights_fragment_begin=b.replace(z,`#ifdef TOON
+		if(dot(geometryNormal,directLight.direction)>.12)
+		#endif
+		`+z)}
  // Farbtexte ('#ff8a30') liest Three.js jedes Mal neu mit Suchmustern aus. Effekte, Ringe und Figuren setzen sie in jedem Bild: Ergebnis merken
  function farbSpeicher(T){const P=T.Color.prototype,s0=P.setStyle,M=new Map();P.setStyle=function(s,r){if(r!==undefined||typeof s!=='string')return s0.apply(this,arguments);let c=M.get(s);if(!c){s0.call(this,s);if(M.size>500)M.clear();M.set(s,[this.r,this.g,this.b]);return this}this.r=c[0];this.g=c[1];this.b=c[2];return this}}
  Object.defineProperty(A,'lost',{get:()=>verl||not2});   // true: gerade laeuft das 2D-Bild, auch die Steuerung ist dann nicht gedreht (K3D.view)
