@@ -267,7 +267,7 @@ function menuSzene(w){const m=menuModus();if(m==='solo')szeneWellen(w);else if(m
 
 // ---------------------------------------------------------- KACHELN: jede zeigt ihren Modus in seinem Look, einmal gemalt und gemerkt. Kommen die 3D-Helden dazu, wird neu gemalt
 const KACHEL=(()=>{
- const M=new Map(),TON={solo:['#0b3a52','#1f9fc0'],bots:['#3a1f6a','#8a5ad8'],duell:['#4a1c14','#c85a2a'],online:['#12483a','#2fae7a'],srv:['#3a0c16','#b8402a']},HE=[[7,18,52,36,1],[0,42,56,44,1],[11,134,53,40,-1],[6,110,56,42,-1]];
+ const M=new Map(),TON={solo:['#0b3a52','#1f9fc0'],bots:['#3a1f6a','#8a5ad8'],duell:['#4a1c14','#c85a2a'],online:['#12483a','#2fae7a'],srv:['#3a0c16','#b8402a']},HE=[[7,18,52,36,1],[0,42,56,44,1],[2,134,53,42,-1],[8,109,56,40,-1]];
  const flach=(ci,x,y,h,f,act='idle')=>drawFighter(ctx,CHARS[ci],x,y,f,poseOf({act,at:act==='walk'?9:ci*7,ground:true,ci,vx:1,f:1}),h/(54*CHARS[ci].scale),{shadow:true,gy:y,alpha:1});
  const foto=()=>HE.every(([c])=>B3D.fertig(c,'ganz')),karte=w=>KFOTO.da(K3D.karte(w,false)),drei=()=>K3D.webgl()&&ZULETZT.drei();
  // SURVIVAL (Atlantis): ein Bild aus der lebenden Szene (menue_srv.js, Film 4, Schritt 112, eigene Kamera, 900 x 348): der Kraken bruellt, davor das Team. Solange es laedt und in den anderen Welten das gemalte Tor
