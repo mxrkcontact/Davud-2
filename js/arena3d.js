@@ -650,7 +650,7 @@ const A3D=(()=>{
   A.halte();if(!vor){frame3(V,true);ld.w=.98;yield -1}camInit=false;cT=-1}
  // Fertige Shader behalten: Three.js wirft ein Programm weg, sobald sein letztes Material geloescht ist, und uebersetzt es beim naechsten Wechsel Menue <-> Kampf neu. usedTimes ist ein inneres Feld von r180 (bei neuer Three.js-Version pruefen).
  // ShaderMaterial nicht: dessen Schluessel aendert sich nach dem Loeschen, das wuerde sich nur anhaeufen
- A.halte=()=>{if(R)for(const p of R.info.programs)if(!p.fest&&p.type!=='ShaderMaterial'){p.fest=1;p.usedTimes++}};
+ A.halte=()=>{const L=R&&R.info.programs;if(Array.isArray(L))for(const p of L)if(!p.fest&&p.type!=='ShaderMaterial'){p.fest=1;p.usedTimes++}};
  function kill0(){const l=ld;kill();ld=l}   // Grafik-Stufe gewechselt: Renderer neu, der Aufbau laeuft weiter
  // Einen Schritt weiterbauen. true = fertig, das naechste Bild darf gezeigt werden
  let gV=null,gQ=0;const guete=V=>{if(V!==gV||!K3D.auto()){gV=V;gQ=K3D.quality()}return gQ};   // die Automatik stellt nie mitten in der Runde um
