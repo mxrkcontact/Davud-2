@@ -5,7 +5,7 @@
 // Grundwerte aller Waren: Tabelle WERT, die einzige Stelle. Laden (Text), Tafel im Kampf (survival_werte.js), Takt (survival_dauer.js) und die Wirkung am Helden (rechne) lesen alle daraus.
 // Katalog KAT = WARE (wellen_handel.js) mit Survival-Texten (AEND) plus neue Waren (NEU).
 // WARE selbst bleibt unveraendert: ihre Laenge steht im Spielstand der Wellen (pause.js). Die Stelle in KAT geht ueber das Netz, neue Waren darum nur hinten anhaengen.
-// Preise wie im Wellenmodus: PREIS.ware(Welle) * Teamfaktor * Ware.p, jede schon gekaufte Stufe +50 %, ab der dritten bleibt es beim Doppelten; NEU WUERFELN wie neuPreis. Bezahlt wird mit Wv.srv.geld[Platz].
+// Preise wie im Wellenmodus: PREIS.ware(Welle) * Teamfaktor * Ware.p, ab Stufe 2 +50 %, danach steigt der Aufschlag nicht weiter, weil MEISTER-Stufen nur noch den Grundwert geben; NEU WUERFELN wie neuPreis. Bezahlt wird mit Wv.srv.geld[Platz].
 // Wirkungen, Begleiter und Dauer: survival_waren.js (haengt sich mit HK.gekauft ein), Bilder der Waren: waren_bilder.js (HK.karte, HK.ikon), am Helden: effekte3d_srv.js, begleiter3d.js, begleiter_figuren.js. Feldschmiede in survival_bau.js.
 // Oeffnen: Tipp auf den Haendler, Knopf HAENDLER (Pause) oder Taste T. Gekaufte Waren stehen in der Tafel rechts oben (survival_werte.js).
 // Online: der Gast schickt {t:'skf',j} (0..2 kaufen, 3 neu wuerfeln), der Host entscheidet; Angebot und Waren kommen mit dem Schnappschuss (shd, sit).
@@ -43,7 +43,7 @@ const HAENDLER=(()=>{
  const pause=()=>an()&&Wv.phase==='fight'&&S().phase==='pause';
  const da=()=>pause()&&Wv.hdl?Wv.hdl:null;
  const team=()=>[1,1,.75,.6,.5][Math.min(4,Wv.P.filter(p=>p&&!p.gone&&!p.bot).length)];   // MITSPIELER kaufen nichts und zaehlen nicht mit
- const preis=(p,i)=>{const D=KAT[i];const A=p&&Wv.hdl&&Wv.hdl.A[p.slot];return rund(PREIS.ware(S().welle)*team()*D.p*(1+.5*Math.min(2,hat(p,D.k)))*(A&&A.g&2?BILLIG:1))};
+ const preis=(p,i)=>{const D=KAT[i];const A=p&&Wv.hdl&&Wv.hdl.A[p.slot];return rund(PREIS.ware(S().welle)*team()*D.p*(1+.5*Math.min(1,hat(p,D.k)))*(A&&A.g&2?BILLIG:1))};
  const neuPreis=s=>{const A=Wv.hdl&&Wv.hdl.A[s];return A&&A.g&2&&!A.r?0:rund(PREIS.neu(S().welle)*team()*(1+(A?A.r:0)))};
  const ziehe=(p,g)=>{const L=LISTE.filter(i=>hat(p,KAT[i].k)<stufen(KAT[i].k)).sort(()=>Math.random()-.5);
   if(g&1){const j=L.findIndex(i=>goldig(p,KAT[i].k));if(j>0)L.unshift(...L.splice(j,1))}return L.slice(0,3)};
