@@ -3,7 +3,7 @@
 // Jeder Spieler bekommt eigene 3 Waren aus LISTE (12 Stueck), je Ware hoechstens 2x. Katalog KAT = WARE (wellen_handel.js) mit Survival-Texten (AEND) plus neue Waren (NEU).
 // WARE selbst bleibt unveraendert: ihre Laenge steht im Spielstand der Wellen (pause.js). Die Stelle in KAT geht ueber das Netz, neue Waren darum nur hinten anhaengen.
 // Preise wie im Wellenmodus: PREIS.ware(Welle) * Teamfaktor * Ware.p, jede schon gekaufte Ware +50%; NEU WUERFELN wie neuPreis. Bezahlt wird mit Wv.srv.geld[Platz].
-// Wirkungen, Begleiter und Dauer: survival_waren.js (haengt sich mit HK.gekauft ein), Bilder der Waren: waren_bilder.js (HK.karte, HK.ikon), am Helden: effekte3d_srv.js, begleiter3d.js. Feldschmiede in survival_bau.js.
+// Wirkungen, Begleiter und Dauer: survival_waren.js (haengt sich mit HK.gekauft ein), Bilder der Waren: waren_bilder.js (HK.karte, HK.ikon), am Helden: effekte3d_srv.js, begleiter3d.js, begleiter_figuren.js. Feldschmiede in survival_bau.js.
 // Oeffnen: Tipp auf den Haendler, Knopf HAENDLER (Pause) oder Taste T. Gekaufte Waren als kleine Zeichen neben dem eigenen Lebensbalken (nur beim eigenen Helden).
 // Online: der Gast schickt {t:'skf',j} (0..2 kaufen, 3 neu wuerfeln), der Host entscheidet; Angebot und Waren kommen mit dem Schnappschuss (shd, sit).
 // Fenster: Leiste rechts (B5b, vom Nutzer gewaehlt), der Haendler und das Spiel bleiben sichtbar. Ein Tipp aufs Bild schliesst sie.
@@ -14,7 +14,7 @@ const HAENDLER=(()=>{
   fackel:{n:'SONNENFACKEL',d:'Blendet alle 7s Monster um dich',c:'#ffe070'},trommel:{d:'Team +15% Schaden, Schlag stoesst weg'}};
  const NEU=[{k:'flamme',n:'FLAMMENKLINGE',d:'Treffer setzen Monster 3s in Brand',c:'#ff7a20',p:1.2},{k:'frost',n:'FROSTHERZ',d:'Treffer bremsen, jeder 5. friert ein',c:'#8fe4ff',p:1.1},
   {k:'trank',n:'LEBENSTRANK',d:'Voll geheilt, 3 Wellen 1% je Sekunde',c:'#6aff8a',p:.8,w:3},{k:'gold',n:'GOLDNASE',d:'4 Wellen +50% Geld je Kill',c:'#ffd040',p:.8,w:4},
-  {k:'tier',n:'BEGLEITER',d:'Ein Tier kaempft an deiner Seite',c:'#ffb070',p:1.4}];
+  {k:'tier',n:'BEGLEITER',d:'Der Kumpan deines Helden kaempft mit',c:'#ffb070',p:1.4}];
  const KAT=[...WARE.map(D=>Object.assign({},D,AEND[D.k])),...NEU],I=k=>KAT.findIndex(D=>D.k===k);
  const LISTE=['stiefel','flamme','frost','hammer','spiegel','trank','gold','tier','fackel','trommel','feder','kelch'].map(I);
  const EXTRA=600,YS=K3D.YS,HK={gekauft:null,ikon:null,karte:null};   // HK: Haken fuer survival_waren.js und waren_bilder.js
@@ -56,8 +56,8 @@ const HAENDLER=(()=>{
  function tu(j){const s=mySlot(),p=me(),H=da();if(!H||!p)return;const A=H.A[s];if(!A)return;
   if(gast()){const c=j===3?neuPreis(s):A.a[j]!=null?preis(p,A.a[j]):1e9,ok=(S().geld[s]|0)>=c&&!(j<3&&A.b[j]);sfx(ok?'select':'block');sendHost({t:'skf',j})}else if(!kauf(s,j))sfx('block')}
  {const h0=onHostData;onHostData=function(slot,d){if(d&&d.t==='skf'){if(an())kauf(slot,d.j|0);return}h0(slot,d)}}
- // Wo was liegt: Leiste rechts (B5b)
- function felder(){const F=[],w=188,x=W+OX-w-6,y0=30;for(let j=0;j<3;j++)F.push({j,r:[x,y0+18+j*52,w,48]});F.push({j:3,r:[x,y0+18+3*52+2,w-50,24]});F.push({j:9,r:[x+w-46,y0+18+3*52+2,46,24]});return{x,y0,w,F}}
+ // Wo was liegt: Leiste links (Wunsch vom 22.12.: rechts lagen die Kampfknoepfe darueber)
+ function felder(){const F=[],w=188,x=-OX+12+Math.min(6,OX*.2),y0=30;for(let j=0;j<3;j++)F.push({j,r:[x,y0+18+j*52,w,48]});F.push({j:3,r:[x,y0+18+3*52+2,w-50,24]});F.push({j:9,r:[x+w-46,y0+18+3*52+2,46,24]});return{x,y0,w,F}}
  function stepUI(){if(!an()||scene!=='arena')return;const H=da();if(!H){UI.auf=0;return}const p=me();if(!p||p.gone)return;
   if(pressed.has('KeyT')){if(UI.auf)zu();else auf();return}
   if(!UI.auf){if(mouse.click&&typeof A3D!=='undefined'&&A3D.on&&!BAU.offen()&&!(typeof SHUD!=='undefined'&&SHUD.knopfDa&&SHUD.knopfDa())){const s=A3D.toScreen(H.x,H.y,K3D.hAt(H.x,H.y)+20);if(s&&s.s>0&&Math.hypot(mouse.x-s.x,(mouse.y-s.y)*.8)<Math.max(20,34*s.s)){mouse.click=false;auf()}}return}
@@ -69,6 +69,8 @@ const HAENDLER=(()=>{
  {const s0=stepArena;stepArena=function(){try{stepUI()}catch(e){console.error('HAENDLER UI',e)}s0()}}
  if(typeof SURV!=='undefined')SURV.pause.knoepfe.push({n:'HAENDLER',c:'#ffd040',da:()=>!!da(),kann:()=>true,los:()=>offen()?zu():auf()});
  {const o0=overlayUp;overlayUp=function(){return!!(scene==='arena'&&offen())||o0()}}
+ // Solange die Leiste offen ist, ruhen die Handy-Knoepfe sowieso: dann werden sie auch nicht darueber gemalt
+ {const t0=drawTouch;drawTouch=function(...a){if(scene==='arena'&&an()&&offen())return;return t0(...a)}}
 
  // ---------------------------------------------------------- ZEICHNEN
  const knopfF=(r,t,hv,aus,c)=>{const[x,y,w,h]=r;ctx.fillStyle=hv?'#f0d080':aus?'#4a4040':c||'#7ab0c0';HUDK.pfad(x-1.5,y-1.5,w+3,h+3,6);ctx.fill();ctx.fillStyle=hv?'#2a2110':'#121a22';HUDK.pfad(x,y,w,h,5);ctx.fill();ANZ.zeile(t,x+w/2,y+h/2-4,w-8,aus?'#8a7a70':'#ffffff')};

@@ -1,4 +1,6 @@
 // Fallen Thrones - Grundlagen: Canvas, Hilfsfunktionen, Posen, Zeichen-Helfer
+// Abstaende (Math.hypot, hunderte Male je Spielschritt) ueber die Wurzel: das Original ist in Safari rund 15-mal langsamer. Gleiches Ergebnis bis auf die letzte Kommastelle
+{const h=Math.hypot;Math.hypot=function(a,b,c){const n=arguments.length;return n===2?Math.sqrt(a*a+b*b):n===3?Math.sqrt(a*a+b*b+c*c):h.apply(null,arguments)}}
 // =====================================================================
 //  FALLEN THRONES - Vier Reiche. Ein Thron.
 //  Duell (1v1) + Wellen-Koop (1-3 Spieler, online / Handy)
