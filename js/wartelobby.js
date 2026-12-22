@@ -42,7 +42,8 @@ const WARTE=(()=>{
   if(clickR(...SCH(0))||anyP(['KeyE'])){sel.diff=(sel.diff+1)%3;sfx('tick');return broadcastLobby()}
   if(!srv()){if(ar3Rows()&&(clickR(...SCH(1))||anyP(['KeyV'])))return ansicht();
   for(let i=0;i<5;i++)if(clickR(...feld(i)))return dreh(i);
-  if(anyP(['KeyD','ArrowRight','KeyK']))return dreh((wIx()+1)%5);if(anyP(['KeyA','ArrowLeft']))return dreh((wIx()+4)%5)}   // im Survival ist die Karte fest
+  if(anyP(['KeyD','ArrowRight','KeyK']))return dreh((wIx()+1)%5);if(anyP(['KeyA','ArrowLeft']))return dreh((wIx()+4)%5)}
+  else if(clickR(...KAR())||anyP(['KeyD','ArrowRight']))return dreh(SRVK.weiter(sel.world));else if(anyP(['KeyA','ArrowLeft']))return dreh(SRVK.weiter(sel.world,-1));   // Survival: Tipp auf die Karte wechselt zur naechsten
   if(clickR(...START())||anyP(['Enter','Space','KeyF'])){if(bereit())doStart();else{sfx('block');say(srv()&&PLAETZE.filter(s=>sel.present[s]).length>4?'Hoechstens 4 Spieler im Survival':zuVoll()>=0?voll(zuVoll()):'Alle muessen BEREIT sein')}}}
  // ---------------------------------------------------------- BILD
  // Kartenbild: Foto aus dem Spiel (KFOTO in warten.js)
@@ -64,9 +65,9 @@ const WARTE=(()=>{
   if(srv()){if(NET.raus)return[RAUS_T,0];if(n>4)return['HOECHSTENS 4 SPIELER IM SURVIVAL',0];if(off.length)return['WARTE AUF '+NAME.reihe(off),0];if(!kann())return['ALLE BEREIT: DER HOST STARTET',1];return[n>1?n+' SPIELER IN EINEM TEAM: TIPPE START':'ALLEIN GEGEN DIE WELLEN: TIPPE START',1]}
   if(NET.raus)return[RAUS_T,0];if(v>=0)return[voll(v).toUpperCase(),0];if(off.length)return['WARTE AUF '+NAME.reihe(off),0];
   if(!kann())return['ALLE BEREIT: DER HOST WAEHLT UND STARTET',1];return[F?(duoAn()?'10 TEAMS ZU ZWEIT: ':'20 KAEMPFER: ')+(n>1?n+' SPIELER UND ':'DU UND ')+bots+' BOTS':bots?'WAEHLE MODUS UND KARTE, DANN START':'ALLE BEREIT: TIPPE START',1]}
- // Survival: links der Modus, in der Mitte die feste Karte der Welt mit Rekord
+ // Survival: links der Modus, in der Mitte die Karte der Welt mit Rekord, ein Tipp darauf wechselt sie
  function unten(){const[x,y,w,h]=MOD(),wd=clamp(sel.world|0,0,3),mp=SURV.karte(wd),r=SREK.wert(wd,sel.diff);ST.form(x,y,w,h,{art:'norm',r:5});ST.rund(x+1,y+1,w-2,h-3,5);ctx.strokeStyle='#ff8a6a';ctx.lineWidth=1.2;ctx.stroke();txt('MODUS',x+w/2,y+5,6,'#a3c0cc','center',null);SHUD.schaedel(x+w/2,y+24,1.6);ANZ.zeile('SURVIVAL',x+w/2,y+37,w-8,'#ffe9a0');ANZ.zeile('WELLE UM WELLE',x+w/2,y+53,w-10,'#9fd0e4');
-  const[a,b,c,d]=KAR();ST.tafel(a,b,c,d-1,{c:'#3f7088',bg:'rgba(6,18,28,.9)'});txt('KARTE',a+7,b+5,6,'#a3c0cc','left',null);ANZ.zeile(K3D.MAPS[mp]?K3D.MAPS[mp].n:WORLDS[wd].n,a+c/2+14,b+4,c-76,'#f0d080');
+  const[a,b,c,d]=KAR();ST.tafel(a,b,c,d-1,{c:'#3f7088',bg:'rgba(6,18,28,.9)'});txt(kann()?'KARTE <>':'KARTE',a+7,b+5,6,'#a3c0cc','left',null);ANZ.zeile(K3D.MAPS[mp]?K3D.MAPS[mp].n:WORLDS[wd].n,a+c/2+14,b+4,c-76,'#f0d080');
   const fx=a+6,fy=b+20,fw=c*.46,fh=44;ctx.save();ST.rund(fx,fy,fw,fh,3);ctx.clip();ctx.fillStyle='#0a1722';ctx.fillRect(fx,fy,fw,fh);KFOTO.mal(mp,fx,fy,fw,fh,1.5);ctx.restore();ST.rahmen(fx,fy,fw,fh,3);
   const tx=fx+fw+8,tw=a+c-tx-6;ANZ.zeile('BOSS ALLE 5 WELLEN',tx+tw/2,fy+4,tw,'#ff9a8a');ANZ.zeile(r?'REKORD: WELLE '+r:'NOCH KEIN REKORD',tx+tw/2,fy+18,tw,r?'#ffd040':'#8aa4b0');ANZ.zeile(DIFF[sel.diff].n,tx+tw/2,fy+32,tw,DIFF[sel.diff].c)}
  // Weich herein: beim Oeffnen gleiten die Schilder versetzt hoch und federn nach, das untere Feld blendet auf. Nach Zeit (mTF), damit es bei 120 Hz nicht ruckelt
