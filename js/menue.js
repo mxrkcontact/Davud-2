@@ -189,7 +189,7 @@ const MKB=150,MLX=()=>-OX+8+Math.min(10,OX*.2),MRX=()=>W+OX-8-Math.min(10,OX*.2)
 // Einstellungen je Modus: [Schluessel, Aufschrift, Wert, Farbe, oeffnet ein Fenster statt weiterzuschalten]
 function menuEinst(){const A=ZULETZT.da(),d=dreiD(),ffa=AMODES[A.a].k==='ffa',w=A.w<0?'ZUFALL':menuModus()==='bots'&&(d||ffa)?K3D.MAPS[K3D.karte(A.w,ffa)].n:WORLDS[A.w].n,wc=A.w<0?GOLDF:WORLDS[A.w].c,m=menuModus();
  if(m==='solo'){const r=REC[A.df];return[['welt','WELT',w,wc],['stufe','STUFE'+(r?' - REKORD WELLE '+r.wave:''),DIFF[A.df].n,DIFF[A.df].c]]}
- if(m==='srv'){const r=(typeof SREK!=='undefined'?SREK.wert(A.sw,A.df):0),ok=A.sw===0;return[['welt','WELT',WORLDS[A.sw].n+(ok?'':' - BALD'),ok?WORLDS[A.sw].c:'#6a7a84'],['stufe','STUFE'+(r?' - REKORD WELLE '+r:''),DIFF[A.df].n,DIFF[A.df].c]]}   // SURVIVAL: erst Atlantis spielbar
+ if(m==='srv'){const r=(typeof SREK!=='undefined'?SREK.wert(A.sw,A.df):0),ok=A.sw===0;return[['welt','WELT',WORLDS[A.sw].n+(ok?'':' - BALD'),ok?WORLDS[A.sw].c:'#6a7a84'],['stufe','STUFE'+(r?' - REKORD WELLE '+r:''),DIFF[A.df].n,DIFF[A.df].c],...(typeof SBOT!=='undefined'?[SBOT.zeile()]:[])]}   // SURVIVAL: erst Atlantis spielbar. Dritte Zeile: MITSPIELER (survival_bots.js)
  if(m==='bots')return[['art','SPIELART',AMODES[A.a].n,SPIELART.FA[AMODES[A.a].k]||GOLDF,1],['welt','KARTE',w,wc],['mehr','TEAM, BOTS, ANSICHT','MEHR','#9fe8ff',1]];
  return[['gegen','GEGNER',A.m==='local'?'ZU ZWEIT':'CPU','#ffb08a'],['welt','ARENA',w,wc],['evo','ENTWICKLUNGEN',A.ev?'AN':'AUS',A.ev?'#c080ff':'#a8c4d0']]}
 // 3 GEGEN 3 und SURVIVAL sind die grossen Kacheln untereinander in voller Breite (S1b), WELLEN und DUELL klein darunter, ONLINE unten
@@ -205,7 +205,7 @@ let mFok='',mfS=false,mMT=-99;   // mMT: wann zuletzt Modus oder Welt wechselte
 // Erster Tipp auf eine Kachel waehlt den Modus (das Bild dahinter wechselt), der zweite Tipp auf dieselbe Kachel geht wie in einer Online-Party gleich zur Heldenwahl,
 // danach weiter zur Karte und zum Modus (3 GEGEN 3: Wartelobby, WELLEN: Weltauswahl). Kurz nach dem Wechsel zaehlt ein zweiter Tipp noch nicht (Doppeltipp aus Versehen)
 function menuWahl(k){const A=ZULETZT.da();if(k==='srv'&&k===menuModus()&&!srv3()){sfx('block');return say('Survival gibt es nur in 3D')}if(k===menuModus()&&(k==='bots'||k==='solo'||k==='srv')&&tick-mMT>12){sfx('select');openLobby(ctrlVon(k));ZULETZT.fuelle();return}sfx(k===menuModus()?'tick':'select');if(k===menuModus())return;ZULETZT.setz({m:k==='duell'?A.d:k});mMT=tick}
-function menuStell(k){const A=ZULETZT.da();if(k==='art')return SPIELART.auf();
+function menuStell(k){const A=ZULETZT.da();if(k==='mit')return SBOT.stell(menuPunkte().find(q=>q.k==='e_mit'));if(k==='art')return SPIELART.auf();
  if(k==='mehr'){sfx('select');openLobby('bots');ZULETZT.fuelle();sel.lock[0]=true;sel.lt[0]=-99;return}
  sfx('tick');if(k==='welt'&&A.m==='srv'){ZULETZT.setz({sw:(A.sw+1)%4});mMT=tick}else if(k==='welt'){MW0=null;ZULETZT.setz({w:A.w>=3?-1:A.w+1});mMT=tick}else if(k==='stufe')ZULETZT.setz({df:(A.df+1)%3});else if(k==='gegen'){ZULETZT.setz({m:A.m==='cpu'?'local':'cpu'});mMT=tick}else if(k==='evo')ZULETZT.setz({ev:A.ev?0:1,es:A.es||2})}
 // HELD WECHSELN: Heldenwahl im Look des Modus. Nach BEREIT geht es zurueck aufs Startbild (sel.zum)
@@ -278,7 +278,7 @@ const KACHEL=(()=>{
  return{vor,mal:mal1}})();
 
 // Zeile mit einer Einstellung: oben klein, was es ist, darunter der Wert. Antippen schaltet weiter
-function menuZeile(q,an){const{x,y,w,h,e}=q,[,l,v,c,fenster]=e;ST.tafel(x,y,w,h,{c:an?'#ffe48a':'#3f7088',bg:an?'rgba(26,52,70,.94)':'rgba(5,15,25,.84)',r:6});ANZ.zeile(l,x+8,y+6,w-26,'#8fb0c0','left',6);ANZ.zeile(v,x+8,y+17,w-28,c,'left');
+function menuZeile(q,an){const{x,y,w,h,e}=q,[k,l,v,c,fenster]=e;ST.tafel(x,y,w,h,{c:an?'#ffe48a':'#3f7088',bg:an?'rgba(26,52,70,.94)':'rgba(5,15,25,.84)',r:6});if(k==='mit'&&SBOT.malZeile(q))return;ANZ.zeile(l,x+8,y+6,w-26,'#8fb0c0','left',6);ANZ.zeile(v,x+8,y+17,w-28,c,'left');
  const u=x+w-12,m=y+h/2;ctx.fillStyle=an?'#ffe48a':'#8fb4c4';if(fenster){for(const i of[-5,0,5]){ctx.beginPath();ctx.arc(u,m+i,1.5,0,7);ctx.fill()}}else poly(ctx,[{x:u-3,y:m-5},{x:u+4,y:m},{x:u-3,y:m+5}],ctx.fillStyle)}
 // Startbildschirm: den Helden mit Maus oder Finger drehen. Laeuft nach, dreht sich nach einer Weile sanft zurueck
 const MDREH=(()=>{const D={w:0,z:0,v:0,an:null,t:-999,lt:performance.now()};   // z Ziel, w gezeigte Drehung (klebt am Finger, laeuft nach dem Loslassen weich nach)

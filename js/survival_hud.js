@@ -62,7 +62,7 @@ const SHUD=(()=>{
  const KW=()=>[W/2-50,21,100,20];   // oben in der Mitte (die Leiste steht links)
  // BAUEN, HAENDLER usw. stehen in einer Reihe direkt unter der Leiste links oben, so breit wie sie (links daneben liegt der Zoom-Knopf, rechts WEITER)
  const knoepfe=()=>{const L=SURV.pause.knoepfe.filter(k=>!k.da||k.da()),n=L.length,g=4,bw=(128-(n-1)*g)/Math.max(1,n),x=LX();return L.map((k,i)=>({k,r:[x+i*(bw+g),66,bw,18]}))};
- function pause(V,s){if(s.phase!=='pause'||V.phase!=='fight')return;const me=V.P[mySlot()];if(!me)return;const[x,y,w,h]=KW(),P=V.P.filter(p=>p&&!p.gone),n=P.filter(p=>p.rd).length;
+ function pause(V,s){if(s.phase!=='pause'||V.phase!=='fight')return;const me=V.P[mySlot()];if(!me)return;const[x,y,w,h]=KW(),P=V.P.filter(p=>p&&!p.gone&&!p.bot),n=P.filter(p=>p.rd).length;
   ST.knopf(x,y,w,h,me.rd?(P.length>1?'BEREIT '+n+'/'+P.length:'BEREIT'):TOUCH.on?'WEITER':'WEITER [ENTER]',{art:me.rd?'aus':'gruen',g:7});
   for(const{k,r}of knoepfe())ST.knopf(...r,k.n,{art:k.kann&&!k.kann()?'aus':'norm',g:6})}
  function klick(){const V=Wv,s=S();if(!s||V.phase!=='fight'||s.phase!=='pause'||s.welle<0)return;const me=V.P[mySlot()];if(!me||me.gone)return;

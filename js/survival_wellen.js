@@ -7,7 +7,8 @@ const SWEL=(()=>{
  const PLATZ=[{art:'skel',ab:1,anteil:.62},{art:'knight',ab:3,anteil:.28},{art:'giant',ab:5,anteil:.1}];
  // Werte je Welle (Startwerte, kein Balance-Test). Teamgroesse 1 bis 4: mehr Leben je Monster und mehr Monster
  const TL=[1,1.45,1.85,2.2],TM=[1,1.25,1.45,1.65],TB=[1,1.8,2.5,3.1];
- const team=()=>{const V=Wv;return clamp(V.P.filter(p=>p&&!p.gone).length,1,4)};
+ for(const L of[TL,TM,TB])for(const i of[0,1,2])L[i+.5]=(L[i]+L[i+1])/2;   // halbe Plaetze fuer MITSPIELER
+ const team=()=>clamp(Wv.P.reduce((n,p)=>n+(p&&!p.gone?p.bot?.5:1:0),0),1,4);   // MITSPIELER (survival_bots.js) zaehlen halb
  function faktor(n,boss){const D=DIFF[(Wv.srv&&Wv.srv.df)??1],t=team()-1,k=Math.max(0,n-1);
   return{hp:(1+k*.17+Math.max(0,n-10)*.12)*D.hp*(boss?TB[t]*(1+Math.floor(n/BOSSALLE-1)*.6):TL[t]),dm:(1+k*.07)*D.dmg,sp:Math.min(1.35,1+k*.015)*D.spd}}
  const menge=n=>{const D=DIFF[Wv.srv.df];return Math.max(3,Math.round((typeof STARK!=='undefined'?STARK.menge(n):6+n*1.6)*D.cnt*TM[team()-1]))};
