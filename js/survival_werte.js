@@ -22,7 +22,7 @@ const SWERT=(()=>{
   else if(g==='regen'){P(x,y,k,c,[[-1.1,-3.3],[1.1,-3.3],[1.1,3.3],[-1.1,3.3]]);P(x,y,k,c,[[-3.3,-1.1],[3.3,-1.1],[3.3,1.1],[-3.3,1.1]])}}
  // ---------------------------------------------------------- STAND: nur neu gerechnet, wenn sich Waren oder Leben aendern
  let A=null;
- const waren=p=>p.it?H.LISTE.map(i=>H.KAT[i]).filter(D=>H.hat(p,D.k)>0).map(D=>{const n=H.hat(p,D.k),w=H.WERT[D.k],v=H.anteil(D.k,n);return{D,n,g:w[0],t:'+'+(w[0]==='regen'?String(Math.round(v*1000)/10).replace('.',','):Math.round(v*100))+'%'}}):[];
+ const waren=p=>p.it?H.ALLE.map(i=>H.KAT[i]).filter(D=>H.hat(p,D.k)>0).map(D=>{const n=H.hat(p,D.k),w=H.WERT[D.k],v=H.anteil(D.k,n);return{D,n,g:w[0],t:H.proz(w[0],v)}}):[];
  function stand(p){let k=p.ci+'|'+p.maxhp+'|';if(p.it)for(const w in H.WERT)k+=p.it[w]|0;if(A&&A.V===Wv&&A.k===k)return A;
   const r=HWERT.roh(p.ci,'srv',p),n=H.summe(p),alt=A&&A.V===Wv?A:null,N={V:Wv,k,r,n,w:waren(p),neu:alt&&alt.neu||[],nt:alt?alt.nt:-1e9};
   // mehr Stufen als eben: Kauf. Leben kann beim Gast ein Paket spaeter kommen als die Ware
@@ -31,20 +31,22 @@ const SWERT=(()=>{
  // ---------------------------------------------------------- MASSE: rechte Kante wie die Leiste links, Hoehe endet ueber dem Knopf ULTIMATE
  let auf=false;const breit=()=>W1==='c'&&!auf?78:B,X=()=>W+OX-6-Math.min(6,OX*.2)-breit(),Y=4;
  const sp=n=>n>6?3:2;   // Spalten der Waren in der offenen Liste
+ const zh=n=>n>12?7.6:8.4,rh=n=>n>12?8.6:10.5;   // sehr viele Waren: Zeilen enger, sonst reicht die Tafel bis zum Knopf ULTIMATE
  const lang=()=>auf||W1==='b';
- function mass(S){const n=S.w.length;if(lang()){const z=zeilen(S).length;return 6+z*8.4+(n?3+Math.ceil(n/sp(n))*10.5:0)}if(W1==='c')return n?5+Math.ceil(n/2)*10.5:14;return 14+(n?Math.ceil(n/7)*12:0)}
+ function mass(S){const n=S.w.length;if(lang()){const z=zeilen(S).length;return 6+z*zh(n)+(n?3+Math.ceil(n/sp(n))*rh(n):0)}if(W1==='c')return n?5+Math.ceil(n/2)*10.5:14;return 14+(n?Math.ceil(n/7)*12:0)}
  const zeilen=S=>['leben','schaden','takt','tempo','reich','ruest','krit','regen'].filter(g=>g in FARBE?!(g==='ruest'||g==='regen')||S.r[g]>0:false).filter(g=>g!=='krit'||S.r.krit>.051);
  const feld=()=>{const p=me();if(!p)return null;return[X(),Y,breit(),mass(stand(p))]};
  const triff=q=>{if(!da()||W1==='b')return false;const f=feld();return!!f&&q.x>=f[0]-4&&q.x<=f[0]+f[2]+6&&q.y>=0&&q.y<=f[1]+Math.max(f[3],18)+3};
- function ware(o,x,y,eng){circ(ctx,x+4.5,y+4.5,5,'rgba(0,0,0,.45)');H.ikon(o.D.k,x+4.5,y+4.5,o.D.c,.26);txt(o.t,x+11.5,y+2.2,5,FARBE[o.g],'left',null);if(o.n>2&&!eng)for(let i=0;i<o.n-2;i++){ctx.fillStyle='#ffd040';ctx.fillRect(x+34+i*2.6,y+3.4,1.8,1.8)}}
+ const reif=(o,x,y,r)=>{if(!o.D.boss)return;circ(ctx,x,y,r+.9,'#ffd040');circ(ctx,x,y,r,'#3a1a5c')};   // Boss-Ware: goldener Ring
+ function ware(o,x,y,eng){circ(ctx,x+4.5,y+4.5,5,'rgba(0,0,0,.45)');reif(o,x+4.5,y+4.5,4.4);H.ikon(o.D.k,x+4.5,y+4.5,o.D.c,.26);txt(o.t,x+11.5,y+2.2,5,FARBE[o.g],'left',null);if(o.n>2&&!eng)for(let i=0;i<o.n-2;i++){ctx.fillStyle='#ffd040';ctx.fillRect(x+34+i*2.6,y+3.4,1.8,1.8)}}
  function malen(){if(!da()||typeof overlayUp==='function'&&overlayUp()&&!H.offen())return;const p=me(),S=stand(p),x=X(),y=Y,b=breit(),h=mass(S),r=S.r,F=HWERT.ART;let u=y+h;ctx.save();
   // als fertiges Bild (hd.js), neu gemalt nur nach einem Kauf oder Tipp
   SPR.mal('swert|'+S.k+'|'+W1+(auf?1:0),x-3,y-3,b+6,h+6,()=>{ctx.save();ctx.globalAlpha*=.94;HUDK.platte(x,y,b,h,{f:'#10202e',r:6,a:.8});ctx.globalAlpha=1;
-  if(lang()){let v=y+3.5;for(const g of zeilen(S)){sym(g,x+7,v+3,.8);txt(F[g][0],x+14,v,5,MATT,'left',null);txt(F[g][2](r[g]),x+b-6,v-.4,6,HELL,'right',null);v+=8.4}
-   if(S.w.length){ctx.fillStyle='rgba(160,200,220,.22)';ctx.fillRect(x+5,v,b-10,.8);v+=2.6;const s=sp(S.w.length);S.w.forEach((o,i)=>ware(o,x+(s>2?3:5)+(i%s)*(s>2?33.5:50),v+Math.floor(i/s)*10.5,s>2))}}
+  if(lang()){let v=y+3.5;for(const g of zeilen(S)){sym(g,x+7,v+3,.8);txt(F[g][0],x+14,v,5,MATT,'left',null);txt(F[g][2](r[g]),x+b-6,v-.4,6,HELL,'right',null);v+=zh(S.w.length)}
+   if(S.w.length){ctx.fillStyle='rgba(160,200,220,.22)';ctx.fillRect(x+5,v,b-10,.8);v+=2.6;const s=sp(S.w.length);S.w.forEach((o,i)=>ware(o,x+(s>2?3:5)+(i%s)*(s>2?33.5:50),v+Math.floor(i/s)*rh(S.w.length),s>2))}}
   else if(W1==='c'){if(S.w.length)S.w.forEach((o,i)=>ware(o,x+4+(i%2)*37,y+3+(i>>1)*10.5));else{sym('schaden',x+9,y+7,.8);txt('WERTE',x+17,y+4.5,5,HELL,'left',null)}}
   else{[['leben',4],['schaden',29],['takt',51],['tempo',76]].forEach(([g,o])=>{sym(g,x+o+3,y+7,.72);txt(F[g][2](r[g]),x+o+8.5,y+4.5,5,HELL,'left',null)});
-   S.w.forEach((o,i)=>{const cx=x+9.5+(i%7)*14,cy=y+18.5+Math.floor(i/7)*12;circ(ctx,cx,cy,5.2,'rgba(0,0,0,.45)');H.ikon(o.D.k,cx,cy,o.D.c,.27);if(o.n>1)txt(String(o.n),cx+2.6,cy+.6,5,'#ffffff','left')})}
+   S.w.forEach((o,i)=>{const cx=x+9.5+(i%7)*14,cy=y+18.5+Math.floor(i/7)*12;circ(ctx,cx,cy,5.2,'rgba(0,0,0,.45)');reif(o,cx,cy,5);H.ikon(o.D.k,cx,cy,o.D.c,.27);if(o.n>1)txt(String(o.n),cx+2.6,cy+.6,5,'#ffffff','left')})}
   ctx.restore()});
   // Gerade gekauft: alter Wert, neuer Wert
   const d=tick-S.nt;if(S.neu.length&&d>=0&&d<SEK){const a=Math.min(1,d/8,(SEK-d)/30),n=S.neu.length;let q=X()+breit()-B;if(u+8+n*10>120){q=x-B-4;u=y-3}ctx.globalAlpha=a;HUDK.platte(q,u+3,B,5+n*10,{f:'#0f3020',r:6,rand:GRUEN});S.neu.forEach(([g,alt,neu],i)=>{const v=u+6.5+i*10;sym(g,q+8,v+3,.8);txt(F[g][0],q+15,v+.6,5,'#c8f0d4','left',null);txt(neu,q+B-6,v,6,GRUEN,'right',null);txt(alt+' >',q+B-9-neu.length*6,v+.6,5,MATT,'right',null)})}

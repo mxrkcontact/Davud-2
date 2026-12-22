@@ -1,6 +1,7 @@
 // Fallen Thrones - SURVIVAL: WIRKUNG DER WAREN (Chat WAREN). Kaufen und Fenster: survival_handel.js. Bilder: effekte3d_srv.js, Figuren der Begleiter: begleiter3d.js, begleiter_figuren.js, zweite Form: begleiter2.js, begleiter_figuren2.js, begleiter_spezial.js
 // =====================================================================================
 // Gerechnet wird nur beim Host. Gaeste bekommen: p.it (sit, survival_handel.js), p.wk (swk, hier), Ausloese-Effekte als Geschosse a_w... (stehen im Schnappschuss), Begleiter als Zeile in al.
+// BOSS-WAREN (KAT.boss): seele, sog, panzer, komet, quell, zeit. Bilder dazu in boss_waren3d.js, weil effekte3d_srv.js nur die ersten zwoelf kennt.
 // p.wk = eine Zahl je Held: 1 Schutzgeist bereit, 2 Phoenixfeder bereit, 4 Blutkelch tobt, ab Bit 3 je 3 Bits Restwellen (Trank, Gold), 512 vom Bannerloewen gestaerkt.
 // Waren mit Dauer (KAT.w) laufen am Ende der letzten Welle ab: p.itB[k] = diese Welle. Nachkaufen verlaengert.
 // Begleiter: jeder Held hat seinen eigenen Kumpan. Eintrag in Wv.al mit pet:1, kind kp + Heldennummer (kp0 bis kp16), nach dem zweiten Kauf die zweite Form mit eigener Spezialattacke (kp0b bis kp16b), o = Platz des Besitzers. Monster greifen ihn an (SURV.ziel, SURV.treffer), besiegt kommt er nach 10 s wieder.
@@ -10,16 +11,21 @@ const WAREN=(()=>{
  const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.srv&&!!Wv.arena,gast=()=>NET.role==='guest',S=()=>Wv.srv||Wv.kp;   // Wv.kp: kleine Welt der Vorschau in der Heldenwahl (probe)
  const ab=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*YS),hz=o=>typeof o.z==='number'?o.z:K3D.hAt(o.x,o.y),kraft=()=>1+S().welle*.08;
  // ---------------------------------------------------------- AUSLOESE-EFFEKTE: a_w-Geschosse stehen still, LA = Bilder. Hoechstens VIEL zugleich, sonst waechst das Paket
- const LA={wbrand:31,wfrost:24,wblitz:26,wgeist:26,wtrank:34,wgold:44,wlicht:34,wtrom:26,wfeder:60,wkelch:30,wstaub:22,wbiss:16,wevo:50},VIEL=18;KUMPAN.SPEZ.forEach((Z,i)=>{LA['wk'+i]=Z.e+6});
+ const LA={wbrand:31,wfrost:24,wblitz:26,wgeist:26,wtrank:34,wgold:44,wlicht:34,wtrom:26,wfeder:60,wkelch:30,wstaub:22,wbiss:16,wevo:50,wseele:30,wsog:44,wpanzer:24,wkomet:56,wquell:36},VIEL=18;KUMPAN.SPEZ.forEach((Z,i)=>{LA['wk'+i]=Z.e+6});
  for(const t in LA){AA.UPD['a_'+t]=(q,o,k)=>{if(k>LA[t])q.dead=true};AA.BILD['a_'+t]={B:0,H:0}}
  function zeig(p,t,x,y,r,col,immer){let n=0;for(const q of Wv.proj)if(q.t.startsWith('a_w')&&LA[q.t.slice(2)])n++;if(n>=VIEL&&!immer)return;AA.stelle(p,t,r1(x),r1(y),Math.round(r),{col:col||0})}
  // ---------------------------------------------------------- TREFFER DER HELDEN: Schaden, Brand, Frost, Blitz, Geld
+ const feind=()=>FELD.length?lebend().filter(m=>m.mon):SURV.alle();   // auch waehrend H3.world, da steht in Wv.al nur das eine Monster, das gerade dran ist
  const nebenbei=(p,m,d,o)=>hitArena(p,m,d,Object.assign({chain:true,ware:1},o));
  {const h0=hitArena;hitArena=function(p,m,base,o={}){if(!an()||!m||!m.mon||!p)return h0(p,m,base,o);
    const held=p.isHero?p:Wv.P[p.o];if(!held)return h0(p,m,base,o);
    let f=1;if(p.isHero){if(p.muT>0)f=1.2;let t=0;for(const q of Wv.P)if(q&&!q.gone)t+=hat(q,'trommel');f*=1+.15*t;const k=hat(p,'kelch');if(k&&p.hp<p.maxhp*.4)f*=1+.6*k;const j=hat(p,'jaeger');if(j&&(m.el||m.boss))f*=1+.4*j}
    const hp0=m.hp,G=S().geld,g0=G[held.slot]|0,d=h0(p,m,base*f,o);if(!(d>0))return d;
-   if(hp0>0&&m.hp<=0){const n=hat(held,'gold'),g=(G[held.slot]|0)-g0;if(n&&g>0){SURV.geld(held.slot,Math.ceil(g*.5*n));zeig(held,'wgold',m.x,m.y,m.r||9,0,true)}}
+   if(hp0>0&&m.hp<=0){
+    // Boss-Waren: LEBENSQUELL heilt den Helden, SEELENBOMBE sprengt (was die Explosion besiegt, sprengt nicht weiter)
+    const qu=hat(held,'quell');if(qu&&!held.down&&!held.gone&&held.hp<held.maxhp){held.hp=Math.min(held.maxhp,held.hp+held.maxhp*.02*qu);zeig(held,'wquell',m.x,m.y,m.r||9)}
+    const se=p.isHero&&!(o&&o.seele)?hat(p,'seele'):0;if(se){const R=44+6*se;zeig(p,'wseele',m.x,m.y,R,0,true);ev({k:'sfx',s:'heavy'});for(const q of feind())if(q!==m&&q.hp>0&&q.act!=='die'&&ab(q,m)<R+(q.r||9)*.5)nebenbei(p,q,13*se*kraft(),{seele:1,kb:2,sx:m.x,sy:m.y})}
+    const n=hat(held,'gold'),g=(G[held.slot]|0)-g0;if(n&&g>0){SURV.geld(held.slot,Math.ceil(g*.5*n));zeig(held,'wgold',m.x,m.y,m.r||9,0,true)}}
    if(!p.isHero||o&&(o.ware||o.dt))return d;const lebt=m.act!=='die'&&m.hp>0;
    const b=hat(p,'flamme');if(b&&lebt){if(!(m.brT>0))zeig(p,'wbrand',m.x,m.y,m.r||9,1);m.brT=180;m.brS=p.slot;m.brN=b}
    const e=hat(p,'frost');if(e&&lebt){if(!(m.slow>0))zeig(p,'wfrost',m.x,m.y,m.r||9,0);m.slow=Math.max(m.slow||0,(m.boss?45:90)*e);if(!m.boss&&(m.frN=(m.frN|0)+1)>=(e>1?4:5)){m.frN=0;m.frz=Math.max(m.frz||0,45);zeig(p,'wfrost',m.x,m.y,(m.r||9)+8,1,true);ev({k:'sfx',s:'freeze'})}}
@@ -27,24 +33,35 @@ const WAREN=(()=>{
    return d}}
  // Schutzgeist: ein Monstertreffer prallt ab
  {const u0=hurtP;hurtP=function(p,dmg,src){if(an()&&p&&p.isHero&&p.spR&&src&&src.mon&&!(p.inv>0)&&!p.down&&!p.gone){p.spR=0;p.spT=0;p.inv=20;zeig(p,'wgeist',p.x,p.y,30,Math.round(Math.atan2((src.y-p.y)*YS,src.x-p.x)*100)/100,true);ev({k:'num',x:r1(p.x),y:r1(p.y-50),v:'ABGEWEHRT',c:'#9fd8ff'});ev({k:'sfx',s:'block'});return}return u0(p,dmg,src)}}
+ // TITANENPANZER: wer den Helden wirklich trifft, bekommt es zurueck
+ {const u0=hurtP;hurtP=function(p,dmg,src){const n=an()&&p&&p.isHero&&src&&src.mon&&!p.down?hat(p,'panzer'):0,h=p&&p.hp,r=u0(p,dmg,src);if(n&&p.hp<h&&Wv.frame>=(p.tpT|0)){p.tpT=Wv.frame+20;zeig(p,'wpanzer',p.x,p.y,46,0,true);ev({k:'sfx',s:'block'});
+   for(const m of feind())if(SURV.lebt(m)&&(m===src||ab(m,p)<46+(m.r||9)*.5))nebenbei(p,m,14*n*kraft(),{kb:m.boss?0:5,sx:p.x,sy:p.y})}return r}}
  // ---------------------------------------------------------- KAUF UND DAUER
  const bis=(p,k)=>p.itB&&p.itB[k]|0,rest=(p,k)=>hat(p,k)?Math.max(0,Math.min(7,bis(p,k)-S().welle)):0;
  HAENDLER.HK.gekauft=(p,D)=>{if(D.w){p.itB=p.itB||{};p.itB[D.k]=Math.max(bis(p,D.k),S().welle)+D.w}
   if(D.k==='trank'){p.hp=p.maxhp;zeig(p,'wtrank',p.x,p.y,26,1,true)}else if(D.k==='spiegel')p.spT=1e4;else if(D.k==='tier')p.tiT=0};
  const leer=(p,k)=>{const D=KAT.find(D=>D.k===k);p.it[k]=0;ev({k:'num',x:r1(p.x),y:r1(p.y-60),v:D.n+' IST LEER',c:'#c8c0b0'})};
  // ---------------------------------------------------------- JEDES BILD (Host)
+ const KOM=26;
  function held(p,kampf){const V=Wv;
+  // ZEITGLAS: Spezial laedt um die Haelfte oder doppelt so schnell, Ultimate von selbst mit
+  const ze=hat(p,'zeit');if(ze){if(p.cd>0&&(ze>1||V.frame%2===0))p.cd--;if(kampf&&V.frame%60===0&&typeof AU!=='undefined')AU.laden(p,1.2*ze)}
   const sg=hat(p,'spiegel');if(sg&&!p.spR&&++p.spT>=420/sg){p.spT=0;p.spR=1}
   const st=hat(p,'stiefel');if(st){if(p.dcd>0&&V.frame%2===0)p.dcd--;const d=p.act==='dash';if(d&&!p.waD)zeig(p,'wstaub',p.x,p.y,24,Math.round((p.aim||0)*100)/100);p.waD=d}
   const tr=hat(p,'trank');if(tr&&V.frame%30===0&&p.hp<p.maxhp){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.005*tr);if(V.frame%120===0)zeig(p,'wtrank',p.x,p.y,20,0)}
   const fe=hat(p,'feder');if(fe>(p.st.phoenix|0)){p.it.feder=p.st.phoenix|0;zeig(p,'wfeder',p.x,p.y,60,0,true)}
   const wut=hat(p,'kelch')&&p.hp<p.maxhp*.4?1:0;if(wut&&!p.waW)zeig(p,'wkelch',p.x,p.y,34,0,true);p.waW=wut;
   if(p.muT>0)p.muT--;
-  if(!kampf)return;
+  if(!kampf){p.kmZ=null;return}
   // Fackel und Trommel warten, bis ein Monster nah genug ist
   const nah=R=>Wv.al.filter(m=>SURV.lebt(m)&&m.act!=='rise'&&ab(m,p)<R+(m.r||9));
   const fa=hat(p,'fackel');if(fa&&(p.faT=(p.faT|0)+1)>=420/fa){const L=nah(92);if(L.length){p.faT=0;for(const m of L)m.stun=Math.max(m.stun||0,m.boss?18:55);zeig(p,'wlicht',p.x,p.y,92,0,true);ev({k:'sfx',s:'magic'})}}
-  const to=hat(p,'trommel');if(to&&(p.trT=(p.trT|0)+1)>=330/to){const L=nah(70);if(L.length){p.trT=0;for(const m of L){if(!m.boss){const l=ab(m,p)||1,k=m.t==='mon'?6:3;m.kvx=(m.x-p.x)/l*k;m.kvy=(m.y-p.y)/l*k}}zeig(p,'wtrom',p.x,p.y,74,0,true);ev({k:'sfx',s:'heavy'})}}}
+  const to=hat(p,'trommel');if(to&&(p.trT=(p.trT|0)+1)>=330/to){const L=nah(70);if(L.length){p.trT=0;for(const m of L){if(!m.boss){const l=ab(m,p)||1,k=m.t==='mon'?6:3;m.kvx=(m.x-p.x)/l*k;m.kvy=(m.y-p.y)/l*k}}zeig(p,'wtrom',p.x,p.y,74,0,true);ev({k:'sfx',s:'heavy'})}}
+  // MAHLSTROM: zieht bis vor die Fuesse und friert ein, Bosse werden nur langsam
+  const so=hat(p,'sog');if(so&&(p.mhT=(p.mhT|0)+1)>=480/(so>1?1.5:1)){const L=nah(110);if(L.length){p.mhT=0;for(const m of L){if(m.boss){m.slow=Math.max(m.slow||0,90);continue}const d=ab(m,p)||1,k=Math.max(0,Math.min(11,(d-26-(m.r||9))/4));m.kvx=(p.x-m.x)/d*k;m.kvy=(p.y-m.y)/d*k;m.frz=Math.max(m.frz||0,40+20*so)}zeig(p,'wsog',p.x,p.y,110,0,true);ev({k:'sfx',s:'freeze'})}}
+  // HIMMELSKOMET: faellt auf das Monster mit dem meisten Leben, Einschlag nach KOM Bildern dort, wo es dann steht
+  const ko=hat(p,'komet');if(ko){if(p.kmZ&&--p.kmZ.t<=0){const z=p.kmZ;p.kmZ=null;const w=kraft();for(const m of SURV.alle())if(SURV.lebt(m)&&Math.hypot(m.x-z.x,(m.y-z.y)*YS)<48+(m.r||9)*.5)nebenbei(p,m,46*ko*w,{kb:4,sx:z.x,sy:z.y});ev({k:'sfx',s:'heavy'});ev({k:'shake',v:2})}
+   else if(!p.kmZ&&(p.kmT=(p.kmT|0)+1)>=360){let b=null;for(const m of nah(170))if(!b||m.hp>b.hp)b=m;if(b){p.kmT=0;p.kmZ={x:b.x,y:b.y,t:KOM};b.stun=Math.max(b.stun||0,b.boss?0:KOM);zeig(p,'wkomet',b.x,b.y,48,0,true)}}}}
  function brand(){let da=false;for(const m of Wv.al)if(m.brT>0){da=true;break}if(!da)return;for(const m of SURV.alle()){if(!(m.brT>0))continue;const p=Wv.P[m.brS];if(--m.brT%30===0&&p&&!p.gone){zeig(p,'wbrand',m.x,m.y,m.r||9,0);nebenbei(p,m,6*(m.brN||1)*kraft(),{dt:true,kb:0,st:0})}}}
  function schritt(){const V=Wv,s=S(),pause=s.phase==='pause';haken();if(V.phase!=='fight')return;
   if(pause&&V.waW!==s.welle){V.waW=s.welle;for(const p of V.P)if(p&&p.it&&p.itB)for(const k in p.itB)if(hat(p,k)&&s.welle>=p.itB[k])leer(p,k)}
