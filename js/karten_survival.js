@@ -41,16 +41,16 @@ const SRVK=(()=>{
  // MAGMA (Welt Aschenreich), die SCHLUCHTEN: links ein Felsmassiv mit der HOCHWACHT (Ebene 2, eine Treppe), dahinter die lange SCHLUCHT (Sackgasse), rechts eine Galerie und ein Hohlweg.
  //  Hinten der Hof der Helden hinter einer Mauer mit einer Engstelle in der Mitte (LOEWENTOR) und einem schmalen Hintereingang am Hohlweg. Zwei Tore vorn, zwei links und rechts vorn, eins am Hohlweg
  {...gemein,id:'srv_magma',n:'SURVIVAL MAGMA',d:'Zwischen Lava und Fels: halte die Schlucht',
-  areas:[[22,7,12,8,1],[13,7,9,8,2],[20,28,13,6,1]],
-  ramps:[[22,9,3,4,'w',1,2],[34,9,3,4,'w',0,1],[27,15,4,3,'n',0,1],[17,29,3,4,'e',0,1],[33,29,3,4,'w',0,1],[24,25,4,3,'s',0,1]],
+  areas:[[22,9,12,8,1],[13,9,9,8,2],[20,28,13,6,1]],
+  ramps:[[22,11,3,4,'w',1,2],[34,11,3,4,'w',0,1],[27,17,4,3,'n',0,1],[17,29,3,4,'e',0,1],[33,29,3,4,'w',0,1],[24,25,4,3,'s',0,1]],
   walls:[[17,22,2,2],[37,19,2,2]],
-  rand:[...NISCHE,...DY([[48,5,2,3],[48,12,2,3]]),...st([[11,0,2,18],[13,5,17,2],[28,3,2,2],[11,22,2,15]])],
-  mauern:[[16,18,1,3],[33,22,1,2],[41,16,1,3],[41,22,1,3]],
+  rand:[...NISCHE,...DY([[48,5,2,3],[48,12,2,3]]),...st([[11,0,2,18],[13,7,17,2],[28,5,2,2],[11,22,2,15]])],
+  mauern:[[16,20,1,3],[33,22,1,2],[41,16,1,3],[41,22,1,3]],
   crates:[[4,8],[4,31],[44,16],[38,35]],barrels:[[32,18],[40,8],[40,31]],
   bush:[[8,8,2,3],[8,29,2,3],[43,19,3,2],[38,4,3,2],[14,33,2,2],[34,35,3,2]],
   tore:[tO(160),tO(480),tN(820,'HOEHLE'),tS(820,'RISS'),tS(430,'RISS')],
   start:[[130,300],[130,340],[166,300],[166,340]],
-  spots:[{n:'HOCHWACHT',x:330,y:170,ein:[480,176]},{n:'SCHLUCHT',x:310,y:40,ein:[590,24]},{n:'LOEWENTOR',x:190,y:MY,ein:[250,MY]}]}];
+  spots:[{n:'HOCHWACHT',x:330,y:202,ein:[480,208]},{n:'SCHLUCHT',x:310,y:56,ein:[590,40]},{n:'LOEWENTOR',x:190,y:MY,ein:[250,MY]}]}];
  K3D.dazu(KARTEN);
  const hat=welt=>!!KARTEN[welt|0],spots=()=>(KARTEN.find(k=>K3D.M&&k.id===K3D.M.id)||KARTEN[0]).spots;
  // Naechste Welt mit eigener Karte (Wartelobby)
