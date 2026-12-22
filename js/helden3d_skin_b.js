@@ -22,7 +22,7 @@
  const schaedel=(b,C,r,o)=>{const[x,y,z]=C,E={x,y,z,rx:r,ry:r*1.05,rz:r*.95};an(b,o.gl||0);kug(x,y,z,E.rx,E.ry,E.rz,o.c,{n:16,m:10,sh:[.86,1.06]});kug(x+r*.62,y-r*.72,z,r*.52,r*.42,r*.56,o.c,{n:10,m:5});for(const s of S2){an(b);kug(x+r*.76,y+r*.02,z+s*r*.4,r*.24,r*.27,r*.27,'#120c12',{n:8,m:5});an(b,2);kug(x+r*.9,y,z+s*r*.4,r*.12,r*.14,r*.14,o.auge,{n:6,m:4});an(b,o.gl||0);rohr([[x+r*.92,y+r*.28,z+s*r*.12],[x+r*.86,y+r*.46,z+s*r*.45],[x+r*.55,y+r*.36,z+s*r*.8]],[r*.1,r*.13,r*.05],o.c,5)}an(b);WB.fleck({x,y,z,rx:r*1.02,ry:r*1.06,rz:r},[[z-.12*r,y-.2*r],[z+.12*r,y-.2*r],[z,y-.42*r]],.1,'#120c12');for(let i=-2;i<=2;i++)zacke([x+r*1.04-Math.abs(i)*r*.05,y-r*.78,z+i*r*.17],[x+r*1.08-Math.abs(i)*r*.05,y-r*.9,z+i*r*.17],[x+r*1.02-Math.abs(i)*r*.05,y-r*1.08,z+i*r*.17],r*.1,o.zahn||'#fff4d8',4);if(o.kiefer!==false){an(b,o.gl||0);kug(x+r*.5,y-r*1.16,z,r*.5,r*.2,r*.5,o.c,{n:9,m:4})}return E};
  // Zackenkrone: Mitte, Radius
  const krone=(b,x,y,z,r,h,c,ju,n=8,rz)=>{an(b,1);dreh([[y,r,rz||r,x,z],[y+h*.4,r*1.03,(rz||r)*1.03,x,z]],{c,n:16,auf:1});for(let i=0;i<n;i++){const a=i/n*TAU;an(b,1);rohr([[x+cos(a)*r,y+h*.3,z+sin(a)*(rz||r)],[x+cos(a)*r*1.12,y+h*(i%2?.8:1.2),z+sin(a)*(rz||r)*1.12]],[r*.22,.05],c,4);if(ju&&!(i%2)){an(b,2);kug(x+cos(a)*r*1.05,y+h*.2,z+sin(a)*(rz||r)*1.05,.4,.5,.4,ju,{n:5,m:3})}}};
- Object.assign(B,{XV,flamme,faust,kralle,stiefel,kette,zahnrad,schaedel,krone});
+ Object.assign(B,{XV,lohe:flamme,faust,kralle,stiefel,kette,zahnrad,schaedel,krone});
 
  // =====================================================================================
  // 13 RIMOR: kopflose Gestalt, der Kopf haengt an der Kette in der rechten Faust (Knochen RK, Mitte HK)
