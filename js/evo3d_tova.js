@@ -59,35 +59,35 @@ EVO3.neu(15,(()=>{
  // Drachenkopf, y nach vorn, oben = -x
  const dkopf=(b,g1,g2,li,s=1)=>orte([0,0,0],D3(s),()=>{an(b,.9);kug(-.3,1.6,0,1.9,2.2,1.8,g1,{n:10,m:6});kug(-.8,4.4,0,1,2.6,1.3,g1,{n:9,m:5});rohr([[1.1,1.4,0],[2.3,3.4,0],[2.2,6,0]],[1.1,.95,.3],g1,6);for(const s of S2){an(b,1);rohr([[-1.6,1,s*.9],[-3.2,-1.2,s*1.9],[-3,-4.2,s*2.2]],[.6,.5,.05],g2,5);an(b,.4);rohr([[.6,.6,s*1.6],[.2,-1.6,s*3],[1.2,-3.4,s*3.4]],[.95,.7,.05],g2,4);an(b,2);kug(-1.4,2.7,s*1.25,.45,.55,.4,li,{n:6,m:3})}an(b,.6);rohr([[-1.8,.6,0],[-3,-1.6,0],[-2.2,-3.6,0]],[.9,.8,.05],g2,4)});
  // Schulterstueck auf Arm a (Seite s): n Schuppenreihen uebereinander wie Dachziegel, r Groesse
- const schulter=(a,s,r,n,c,c2,ra)=>{for(let i=0;i<n;i++)orte([.1,-1.6+i*2.6,s*(1.6+i*.5)],mm(rot(0,0,s*.5),EIN),()=>{an(a,.25);dreh([[-1.6,r*(i?.98:.8)],[1.6,r]],{c:i%2?c2:c,n:12,auf:1,a0:s>0?-.5:-.5-PI*.0+PI-.2,a1:s>0?PI+.5:TAU+.3,sh:[.86,1.1]});an(a,1);dreh([[1.3,r*1.03],[2,r*1.03]],{c:ra,n:12,auf:1,a0:s>0?-.5:PI-.7,a1:s>0?PI+.5:TAU+.3})})};
- // ---------------------------------------------------------- 1A LANGE LANZE: dieselbe Bambuslanze, doppelt so lang und dick, mit Faustschutz, Wimpel und Stahlspitze; dazu ein Schild
+ const schulter=(a,s,r,n,c,c2,ra)=>{for(let i=0;i<n;i++)orte([.1,-1.4+i*2.2,s*(.4+i*.3)],mm(rot(0,0,s*.4),EIN),()=>{an(a,.25);dreh([[-1.6,r*(i?.98:.8)],[1.6,r]],{c:i%2?c2:c,n:12,auf:1,a0:s>0?-.5:-.5-PI*.0+PI-.2,a1:s>0?PI+.5:TAU+.3,sh:[.86,1.1]});an(a,1);dreh([[1.3,r*1.03],[2,r*1.03]],{c:ra,n:12,auf:1,a0:s>0?-.5:PI-.7,a1:s>0?PI+.5:TAU+.3})})};
+ // ---------------------------------------------------------- 1A LANGE LANZE: dieselbe Bambuslanze, etwas laenger und viel dicker, mit Faustschutz, Wimpel und Stahlspitze; dazu ein Schild
  function*f1a(q){B.SP=q?1:.8;yield*pandaB();
-  an(CH,1);orte([-9.4,19.6,0],rot(0,-.2,0),()=>{an(CH,.3);kug(0,0,0,1.1,3.6,5,ROT,{n:11,m:5,e:.75});an(CH,1);kreis(.1,0,0,4.7,.5,GO,-.3,PI+.3,11,4)});yield;
-  tovaB({waffe(){schaft(-9,15,.86);an(RR,1);dreh([[1.8,2],[2.5,1.9],[4.8,.95]],{c:GO,n:10,auf:1});for(const y of[7,11])dreh([[y,1.15],[y+1,1.15]],{c:ROT,n:8,auf:1});dreh([[14.4,1.1],[15.4,1.4],[16,1]],{c:GO,n:8});orte([0,0,0],EIN,()=>WB.klinge([[15.6,-1,1,.55],[18.4,-2,2,.6],[27,-.05,.05,.05]],ST_,'#ffffff',{m:.5}));blaetter(13.6)},
-   links(){orte([.4,.2,-1.2],mm(rot(.95,0,0),XA),()=>{an(RL,.4);dreh([[-.2,3.7],[.35,3.6],[.9,2.2],[1.1,.1]],{c:ROT,n:13});an(RL,1);dreh([[-.5,3.8],[-.2,4.2],[.5,4],[.6,3.5]],{c:GO,n:13,auf:1});an(RL);kug(.2,.95,0,2,.4,2.3,FE[0],{n:10,m:4});for(const s of S2){kug(-1.7,.8,s*1.8,.9,.5,.9,FE[1],{n:7,m:4});kug(-.2,1.25,s*.95,.5,.25,.58,FE[1],{n:6,m:3})}kug(.75,1.3,0,.35,.2,.5,FE[1],{n:5,m:3})})}});yield;
-  orte([0,0,0],D3(RS),()=>{an(FA,.1);tuch((u,v)=>[-1-7.4*u,-.3-(v-.5)*3.6*(1-u*.72),sin(u*5)*.7*u],4,2,(i,j)=>i%2?GO:ROT)})}
+  an(CH,1);orte([-9.4,19.6,0],rot(0,-.2,0),()=>{an(CH,.3);kug(0,0,0,1.1,3,4.2,ROT,{n:11,m:5,e:.75});an(CH,1);kreis(.1,0,0,3.9,.45,GO,-.3,PI+.3,11,4)});yield;
+  tovaB({waffe(){schaft(-9,10.8,.8);an(RR,1);dreh([[1.8,2],[2.5,1.9],[4.8,.95]],{c:GO,n:10,auf:1});for(const y of[6,9])dreh([[y,1.15],[y+1,1.15]],{c:ROT,n:8,auf:1});dreh([[10.2,1.1],[11.2,1.4],[11.8,1]],{c:GO,n:8});orte([0,0,0],EIN,()=>WB.klinge([[11.4,-1,1,.55],[13.6,-1.8,1.8,.6],[19.6,-.05,.05,.05]],ST_,'#ffffff',{m:.5}));blaetter(9.6)},
+   links(){orte([.3,.2,-.8],gross(mm(rot(.95,0,0),XA),.8),()=>{an(RL,.4);dreh([[-.2,3.7],[.35,3.6],[.9,2.2],[1.1,.1]],{c:ROT,n:13});an(RL,1);dreh([[-.5,3.8],[-.2,4.2],[.5,4],[.6,3.5]],{c:GO,n:13,auf:1});an(RL);kug(.2,.95,0,2,.4,2.3,FE[0],{n:10,m:4});for(const s of S2){kug(-1.7,.8,s*1.8,.9,.5,.9,FE[1],{n:7,m:4});kug(-.2,1.25,s*.95,.5,.25,.58,FE[1],{n:6,m:3})}kug(.75,1.3,0,.35,.2,.5,FE[1],{n:5,m:3})})}});yield;
+  orte([0,0,0],D3(RS),()=>{an(FA,.1);tuch((u,v)=>[-.8-5*u,-.2-(v-.5)*3*(1-u*.72),sin(u*5)*.6*u],4,2,(i,j)=>i%2?GO:ROT)})}
 
  // ---------------------------------------------------------- 1B PANDAWUT: derselbe Panda in Wut. Fell steht an Hals, Schultern und Armen ab, Krallen aus Eisen, Bemalung, eine Trommel an jeder Seite
  const stachel=(b,P,d,l,r,c,c2)=>{an(b);const D=nrm(d),e=add(P,mul(D,l));rohr([P,add(P,add(mul(D,l*.5),[0,-l*.05,0])),e],[r,r*.66,.05],c,5);if(c2&&W.fein>=1){an(b,.2);rohr([add(P,mul(D,l*.62)),add(e,mul(D,l*.12))],[r*.56,.04],c2,4)}};
- const eisen=(c,c2,g=.8)=>(h,s)=>{an(h,g);for(let i=0;i<4;i++){const z=(i-1.5)*2;kug(2.6,2.8,z,1.1,1,.95,c,{n:6,m:3});orte([2.8,3,z],rot(-z*.05,-.6,0),()=>WB.klinge([[0,-.7,.7,.5],[3.4,-.5,1.1,.45],[8,-2.2,-1.9,.05]],c,c2,{m:.4}))}};
- const fellkranz=(n,l,c2,f=1)=>{for(let i=0;i<n;i++){const a=.8+i*(TAU-1.6)/(n-1);stachel(CH,[cos(a)*7.8*f,13,sin(a)*7.4*f],[cos(a),.35,sin(a)],l+(i%2)*1.8,2.3,i%2?FE[0]:FE[1],i%2?c2:0)}};
- function*f1b(q){B.SP=q?.95:.72;const or='#ff7a18',li=ton('#ff8a1e',1.3);const E=yield*pandaB({f:1.08,krallen:eisen('#8c93a0','#ffffff'),kopf:{iris:li,leucht:1,boes:-.36,oz:1.08}});
-  fellkranz(q?13:9,6.4,or);yield;for(const[a,f,,s]of ARM){for(let i=0;i<(q?5:3);i++){const w=(i-2)*.7;stachel(a,[sin(w)*4,-1.2,s*cos(w)*4],[sin(w),-.65,s*cos(w)],6.4,2.1,FE[1],or)}for(let i=0;i<(q?3:2);i++)stachel(f,[-3.2,1.4+i*2.4,(i-1)*1.6],[-1,.1,(i-1)*.4],4.8,1.6,FE[1],or)}yield;
-  for(const s of S2){for(let i=0;i<(q?3:2);i++)stachel(HD,[-.6,2.6+i*2.2,s*5.4],[-.35,-.3+i*.3,s],4.6,1.6,FE[0],or);an(HD);WB.fleck(E,[[s*2.2,3],[s*4.4,3.9],[s*5.2,3.2],[s*2.7,2.1]],.42,or);an(HD,.5);rohr([[8,2,s*1.7],[8.5,.5,s*1.9]],[.6,.05],'#fff8ea',4)}WB.fleck(E,[[0,6.8],[.9,8.4],[0,9.8],[-.9,8.4]],.4,or);yield;
+ const eisen=(c,c2,g=.8)=>(h,s)=>{an(h,g);for(let i=0;i<4;i++){const z=(i-1.5)*2;kug(2.6,2.8,z,1.1,1,.95,c,{n:6,m:3});orte([2.8,3,z],rot(-z*.05,-.6,0),()=>WB.klinge([[0,-.7,.7,.5],[2.6,-.5,1,.45],[5.6,-1.6,-1.3,.05]],c,c2,{m:.4}))}};
+ const fellkranz=(n,l,c2,f=1)=>{for(let i=0;i<n;i++){const a=.8+i*(TAU-1.6)/(n-1);stachel(CH,[cos(a)*7.8*f,13,sin(a)*7.4*f],[cos(a),.35,sin(a)],l+(i%2)*1.2,2.1,i%2?FE[0]:FE[1],i%2?c2:0)}};
+ function*f1b(q){B.SP=q?.95:.72;const or='#ff7a18',li=ton('#ff8a1e',1.3);const E=yield*pandaB({f:1.02,krallen:eisen('#8c93a0','#ffffff'),kopf:{iris:li,leucht:1,boes:-.36,oz:1.08}});
+  fellkranz(q?13:9,3.8,or);yield;for(const[a,f,,s]of ARM){for(let i=0;i<(q?5:3);i++){const w=(i-2)*.7;stachel(a,[sin(w)*4,-1.2,s*cos(w)*4],[sin(w),-.65,s*cos(w)],4.1,1.9,FE[1],or)}for(let i=0;i<(q?3:2);i++)stachel(f,[-3.2,1.4+i*2.4,(i-1)*1.6],[-1,.1,(i-1)*.4],3.4,1.5,FE[1],or)}yield;
+  for(const s of S2){for(let i=0;i<(q?3:2);i++)stachel(HD,[-.6,2.6+i*2.2,s*5.4],[-.35,-.3+i*.3,s],3,1.5,FE[0],or);an(HD);WB.fleck(E,[[s*2.2,3],[s*4.4,3.9],[s*5.2,3.2],[s*2.7,2.1]],.42,or);an(HD,.5);rohr([[8,2,s*1.7],[8.5,.5,s*1.9]],[.6,.05],'#fff8ea',4)}WB.fleck(E,[[0,6.8],[.9,8.4],[0,9.8],[-.9,8.4]],.4,or);yield;
   for(const s of S2)trommel(FA,s,or,'#ffffff');yield;
   tovaB({waffe(){lanzeB(or)},links(){schlegel(or)}})}
  // Kesselpauke an der Seite des Sattels, Mitte bei FA; Schlegel fuer die linke Hand
  function trommel(b,s,c,fell){orte([0,0,s*12.8],rot(0,.1,s*.32),()=>{an(b,.2);dreh([[-6.4,1.4],[-5.4,3.4],[-2.6,5.2],[1.2,5.7]],{c:ROT,n:12,sh:[.8,1.15]});an(b,1);for(const[y,r]of[[-2.8,5.5],[.8,6]])dreh([[y-.5,r],[y+.5,r+.1]],{c:GO,n:12,auf:1});an(b,.1);dreh([[1.3,5.6],[1.8,.1]],{c:'#fff0d8',n:12});an(b);dreh([[1.75,2.4],[2.1,.1]],{c,n:8})})}
- function schlegel(c){orte([0,0,0],XA,()=>{an(RL,.2);rohr([[0,-1.4,0],[0,5.6,0]],[.4,.34],'#7a4a2c',5);an(RL,.4);kug(0,6.2,0,1.2,1.3,1.2,c,{n:8,m:5})})}
+ function schlegel(c){orte([0,0,0],XA,()=>{an(RL,.2);rohr([[0,-1.4,0],[0,3.8,0]],[.4,.34],'#7a4a2c',5);an(RL,.4);kug(0,4.3,0,1.1,1.2,1.1,c,{n:8,m:5})})}
 
  // ---------------------------------------------------------- 2A DRACHENLANZE: die lange Lanze traegt jetzt einen goldenen Drachenkopf mit Jadeflamme. Der Panda bekommt Jadeplatten auf Schultern, Armen und Stirn, dazu zwei Banner
  const JA='#1f9c70',JA2='#0f5a48',JH='#6fe0ae';
- function jadeteile(q,E,s3){for(const[a,f,,s]of ARM){schulter(a,s,s3?6.3:5.9,s3?3:2,JA,JA2,GO);an(f,.25);dreh([[1.6,4.8],[4.2,5.1],[7,4.6]],{c:JA,n:11,auf:1});an(f,1);for(const y of[1.6,7])dreh([[y-.45,5.1],[y+.45,5.1]],{c:GO,n:11,auf:1})}
-  for(const[,s]of BEIN){an(s,.5);dreh([[.6,5],[3,5.1],[5,4.7]],{c:JA,n:10,auf:1});an(s,1);dreh([[.3,5.2],[1.1,5.2]],{c:GO,n:10,auf:1})}
+ function jadeteile(q,E,s3){for(const[a,f,,s]of ARM){schulter(a,s,s3?5.6:5.45,s3?3:2,JA,JA2,GO);an(f,.25);dreh([[1.6,4.5],[4.2,4.8],[7,4.45]],{c:JA,n:11,auf:1});an(f,1);for(const y of[1.6,7])dreh([[y-.45,4.8],[y+.45,4.8]],{c:GO,n:11,auf:1})}
+  for(const[,s]of BEIN){an(s,.5);dreh([[.6,4.75],[3,4.85],[5,4.55]],{c:JA,n:10,auf:1});an(s,1);dreh([[.3,4.95],[1.1,4.95]],{c:GO,n:10,auf:1})}
   an(HD,.7);WB.fleck({...E,rx:E.rx+.5,ry:E.ry+.4},[[0,6.2],[1.5,7.8],[1.9,9.6],[-1.9,9.6],[-1.5,7.8]],.5,JA);an(HD,1);WB.fleck({...E,rx:E.rx+.9,ry:E.ry+.7},[[0,7],[.8,8.2],[0,9.4],[-.8,8.2]],.5,GO)}
- const dlanze=(li,l,s,klinge)=>{schaft(-9,l,.9);an(RR,1);dreh([[1.8,2],[2.5,1.9],[4.6,1]],{c:GO,n:10,auf:1});for(const y of[7,11])dreh([[y,1.2],[y+.9,1.2]],{c:JA,n:8,auf:1});orte([0,l-.4,0],EIN,()=>{dkopf(RR,GO,JH,li,s);an(RR,2);orte([.4*s,4.6*s,0],EIN,()=>WB.klinge(klinge,li,ton('#e8fff2',1.3),{m:.5}))})};
- function*f2a(q){B.SP=q?.9:.7;const li=ton('#4affb0',1.3),E=yield*pandaB({f:1.04,kopf:{}});jadeteile(q,E,0);yield;
-  tovaB({j2:JA2,saum:GO,waffe(){dlanze(li,14.4,1.15,[[0,-.6,.6,.4],[3,-1.4,1.5,.45],[9.6,-.05,.05,.05]])},leib(y){an(RB,.7);dreh([[y+3,2.5,2.75],[y+4.8,2.85,3.1],[y+6,2,2.2]],{c:JA2,n:11,auf:1});an(RB,1);dreh([[y+4.5,2.95,3.2],[y+5.1,2.85,3.1]],{c:GO,n:11,auf:1})},kopf(E){an(RK,1);rohr([[E.x+1.6,E.y+1.9,-2.1],[E.x+2.8,E.y+1.8,0],[E.x+1.6,E.y+1.9,2.1]],.32,GO,4)}});yield;
+ const dlanze=(li,l,s,klinge)=>{schaft(-9,l,.9);an(RR,1);dreh([[1.8,2],[2.5,1.9],[4.6,1]],{c:GO,n:10,auf:1});for(const y of[5.2,7])dreh([[y,1.2],[y+.9,1.2]],{c:JA,n:8,auf:1});orte([0,l-.4,0],EIN,()=>{dkopf(RR,GO,JH,li,s);an(RR,2);orte([.4*s,4.6*s,0],EIN,()=>WB.klinge(klinge,li,ton('#e8fff2',1.3),{m:.5}))})};
+ function*f2a(q){B.SP=q?.9:.7;const li=ton('#4affb0',1.3),E=yield*pandaB({kopf:{}});jadeteile(q,E,0);yield;
+  tovaB({j2:JA2,saum:GO,waffe(){dlanze(li,8.7,.86,[[0,-.6,.6,.4],[2.4,-1.2,1.3,.45],[6.2,-.05,.05,.05]])},leib(y){an(RB,.7);dreh([[y+3,2.5,2.75],[y+4.8,2.85,3.1],[y+6,2,2.2]],{c:JA2,n:11,auf:1});an(RB,1);dreh([[y+4.5,2.95,3.2],[y+5.1,2.85,3.1]],{c:GO,n:11,auf:1})},kopf(E){an(RK,1);rohr([[E.x+1.6,E.y+1.9,-2.1],[E.x+2.8,E.y+1.8,0],[E.x+1.6,E.y+1.9,2.1]],.32,GO,4)}});yield;
   for(const[b,s]of[[FA,1],[FB,-1]]){an(b,.2);rohr([[0,-4,0],[0,31,0]],.75,'#7a4a2c',6);an(b,1);dreh([[30.6,1.1],[31.8,1.4],[34.6,.05]],{c:GO,n:7});rohr([[1,29.4,0],[-8.6,29.4,0]],.45,GO,4);an(b,.05);tuch((u,v)=>[-.6-u*7.6,29-v*17+(v>.99&&u===.5?-3:0),sin(v*5+s)*.9*v],2,q?4:3,(i,j)=>j===0?GO:JA)}}
 
  // ---------------------------------------------------------- 2B DONNERTATZE: derselbe Panda mit riesigen Runenfaeusten und Felsschultern. Die Krallen schauen vorn heraus, Runen leuchten blau-lila
@@ -95,19 +95,19 @@ EVO3.neu(15,(()=>{
  // Steinfaust um Unterarm und Tatze. g Groesse, c hell, c2 dunkel, li Leuchtfarbe
  function faust(f,h,s,g,c,c2,li,q){an(f,.4);dreh([[1.6,5.4*g],[3.4,6.6*g],[8.2,7*g]],{c:c2,n:8,e:.88,sh:[.8,1.15]});an(f,2);dreh([[5.2,7.05*g],[6,7.1*g]],{c:li,n:8,e:.88,auf:1});an(h,.4);dreh([[-1.6,6.8*g],[.4,7.8*g],[5,7.6*g],[7,5.6*g],[7.4,.1]],{c,n:8,e:.88,sh:[.76,1.14]});for(let i=0;i<4;i++)orte([2.4,5.6*g,(i-1.5)*3.4*g],rot(0,-.3,0),()=>{an(h,.4);dreh([[-2,1.9*g],[1.4,2.1*g],[3.6,1.1*g]],{c:i%2?c2:c,n:5});an(h,.5);dreh([[2.6,1.15],[5.8,.05]],{c:'#efe4cc',n:5})});
   for(const w of q?[.2,1.75,3.3,4.9]:[.2,3.3]){const o=(r,y,t)=>[cos(w)*r-sin(w)*t,y,(sin(w)*r+cos(w)*t)*.92];an(h,2);rohr([o(7.7*g,.4,-1.7),o(8*g,2.8,-1.7),o(8*g,1.6,0),o(8*g,2.8,1.7),o(7.7*g,.2,1.7)],.5,li,4)}}
- function*f2b(q){B.SP=q?.9:.68;const li=ton('#8a7cff',1.35),E=yield*pandaB({f:1.12,krallen(){},kopf:{iris:li,leucht:1,boes:-.26}});fellkranz(q?11:7,5,'#8a6cff',1.06);yield;
-  for(const[a,f,h,s]of ARM){fels(a,-.2,-2.6,s*2.6,6.8,8.4,SN,[s*.4,0,s*.5],7);fels(a,-2.8,-4.8,s*3.6,3.2,8,SN2,[1,.2,s*.7]);if(q)fels(a,3,-4.6,s*4,2.8,7,SN3,[2,-.3,s*.8]);an(a,2);rohr([[5.6,-1.2,s*3.6],[6,-3.6,s*5],[4.2,-4.6,s*6.4],[4.8,-1.8,s*7]],.5,li,4);faust(f,h,s,.84,SN,SN2,li,q);yield}
-  for(const[,s]of BEIN){an(s,.4);dreh([[1.4,5.2],[5.4,5.4]],{c:SN2,n:8,e:.9,auf:1});fels(s,3.6,1.4,0,2.8,5,SN,[0,.2,0])}an(HD,.5);for(const[z,h]of[[-3,2.6],[0,4],[3,2.6]])fels(HD,4.4-Math.abs(z)*.2,10.2+h*.2,z,1.7,h*1.4,z?SN:SN3,[0,.1,z*.05]);yield;
+ function*f2b(q){B.SP=q?.9:.68;const li=ton('#8a7cff',1.35),E=yield*pandaB({f:1.03,krallen(){},kopf:{iris:li,leucht:1,boes:-.26}});fellkranz(q?11:7,3.4,'#8a6cff');yield;
+  for(const[a,f,h,s]of ARM){fels(a,-.2,-2.8,s*1,5.8,7.4,SN,[s*.4,0,s*.45],7);fels(a,-2.6,-3.6,s*1.8,2.6,5.6,SN2,[1,.2,s*.5]);if(q)fels(a,2.6,-3.4,s*2.2,2.3,5,SN3,[2,-.3,s*.55]);an(a,2);rohr([[4.9,-.6,s*1.6],[5,-2.6,s*2.8],[3.6,-3.4,s*4],[4,-1,s*4.7]],.45,li,4);faust(f,h,s,.69,SN,SN2,li,q);yield}
+  for(const[,s]of BEIN){an(s,.4);dreh([[1.4,4.9],[5.4,5]],{c:SN2,n:8,e:.9,auf:1});fels(s,3.2,1.4,0,2.4,4.4,SN,[0,.2,0])}an(HD,.5);for(const[z,h]of[[-3,2.6],[0,4],[3,2.6]])fels(HD,4.4-Math.abs(z)*.2,10.2+h*.2,z,1.7,h*1.4,z?SN:SN3,[0,.1,z*.05]);yield;
   for(const s of S2)trommel(FC,s,'#8a6cff');yield;
   tovaB({waffe(){lanzeB('#8a6cff',li)},links(){schlegel('#8a6cff')},leib(y){an(RB);rohr([[-1.6,y+6.2,-1.6],[.6,y+6.7,-2.2],[2.2,y+6,0],[.6,y+6.7,2.2],[-1.6,y+6.2,1.6]],1,FE[0],5)}});yield;
-  for(const b of[FA,FB])for(let i=0;i<3;i++){const a=i*2.094,c=cos(a)*12.6,d=sin(a)*12.6;fels(b,c,0,d,1.9,5.4,SN3,[a,0,.1]);an(b,2);rohr([[c*1.13,-1.2,d*1.13],[c*1.15,1.4,d*1.15]],.4,li,4)}}
+  for(const b of[FA,FB])for(let i=0;i<3;i++){const a=i*2.094,c=cos(a)*6.4,d=sin(a)*6.4;fels(b,c,0,d,1.3,3.6,SN3,[a,0,.1]);an(b,2);rohr([[c*1.13,-.8,d*1.13],[c*1.15,.9,d*1.15]],.32,li,4)}}
 
- // ---------------------------------------------------------- 3A HIMMELSDRACHE: Panda und Tova in voller Jade, Lanze aus Licht, kleines Goldgeweih. Im Ruecken schwebt der Jadedrache als Kranz, sein Kopf schaut ueber die Schulter
+ // ---------------------------------------------------------- 3A HIMMELSDRACHE: Panda und Tova in voller Jade, Lanze aus Licht, kleines Goldgeweih. Der kleine Jadedrache liegt eng um Tova, sein Kopf schaut ueber die linke Schulter
  const SG=[CAP+8,CAP+9,CAP+10,CAP+11,CAP+12,CAP+13,CAP+14,ZUS,ZUS+1,ZUS+2,ZUS+3,ZUS+4,ZUS+5],DK=ZUS+6,DR=[3.4,3.7,3.9,4,4,3.9,3.7,3.4,3,2.6,2.2,1.8,1.3];
- function*f3a(q){B.SP=q?.84:.62;const li=ton('#5cffbe',1.3),gl=ton('#fff0a8',1.35),E=yield*pandaB({f:1.08,kopf:{}});jadeteile(q,E,1);yield;
-  an(HD,1);for(const s of S2){const g=[[1.4,9.8,s*2],[.2,13.4,s*3.6],[-2.4,17.4,s*4.4]];rohr(g,[1.05,.9,.05],GO,5);rohr([g[1],[2.6,16.4,s*5.4]],[.75,.05],GO,4)}
-  an(CH,.5);orte([10.4,6.6,0],EIN,()=>{kug(0,0,0,1.2,3.4,3.6,JA,{n:11,m:5});an(CH,1);kreis(.6,0,0,3.3,.5,GO,0,TAU,12,4);an(CH,2);kug(1.1,0,0,.6,1.5,1.5,li,{n:8,m:4})});yield;
-  tovaB({j2:GO,saum:GO,waffe(){dlanze(gl,13.6,1.3,[[0,-.8,.8,.5],[4,-1.9,2,.55],[16,-.05,.05,.05]])},leib(y){an(RB,.7);dreh([[y+3,2.5,2.75],[y+4.8,2.85,3.1],[y+6,2,2.2]],{c:JA2,n:11,auf:1});an(RB,1);dreh([[y+4.5,2.95,3.2],[y+5.1,2.85,3.1]],{c:GO,n:11,auf:1});an(RB,2);for(const s of S2)rohr([[-1.6,y+5,s*1.6],[-5,y+3,s*3.6],[-9,y+4,s*5]],[.4,.65,.05],li,4)},
+ function*f3a(q){B.SP=q?.84:.62;const li=ton('#5cffbe',1.3),gl=ton('#fff0a8',1.35),E=yield*pandaB({kopf:{}});jadeteile(q,E,1);yield;
+  an(HD,1);for(const s of S2){const g=[[1.4,9.8,s*2],[.4,12.6,s*3.2],[-1.6,15.4,s*3.8]];rohr(g,[1.05,.9,.05],GO,5);rohr([g[1],[2.2,14.8,s*4.6]],[.75,.05],GO,4)}
+  an(CH,.5);orte([9.6,6.6,0],D3(.9),()=>{kug(0,0,0,1.2,3.4,3.6,JA,{n:11,m:5});an(CH,1);kreis(.6,0,0,3.3,.5,GO,0,TAU,12,4);an(CH,2);kug(1.1,0,0,.6,1.5,1.5,li,{n:8,m:4})});yield;
+  tovaB({j2:GO,saum:GO,waffe(){dlanze(gl,8.7,.94,[[0,-.8,.8,.5],[2.8,-1.6,1.7,.55],[7.4,-.05,.05,.05]])},leib(y){an(RB,.7);dreh([[y+3,2.5,2.75],[y+4.8,2.85,3.1],[y+6,2,2.2]],{c:JA2,n:11,auf:1});an(RB,1);dreh([[y+4.5,2.95,3.2],[y+5.1,2.85,3.1]],{c:GO,n:11,auf:1});an(RB,2);for(const s of S2)rohr([[-1.6,y+5,s*1.6],[-3.4,y+3.4,s*2.8],[-5.4,y+4.4,s*3.4]],[.35,.5,.05],li,4)},
    kopf(E){an(RK,1);rohr([[E.x+1.6,E.y+1.9,-2.1],[E.x+2.8,E.y+1.8,0],[E.x+1.6,E.y+1.9,2.1]],.32,GO,4);for(const s of S2)rohr([[E.x+1.8,E.y+2.3,s*1],[E.x+1.6,E.y+4.4,s*1.8],[E.x+.2,E.y+6,s*2]],[.45,.38,.05],GO,4);an(RK,2);kug(E.x+2.9,E.y+2.1,0,.35,.6,.5,li,{n:6,m:3})}});yield;
   // Glieder des Drachen: Jade mit heller Bauchseite und Goldkamm, y zeigt zum Kopf, x nach aussen
   for(let i=0;i<13;i++){const b=SG[i],r=DR[i],l=5.4;an(b,.7);dreh([[-l,r*.74],[-l*.2,r],[l*.5,r*.98],[l,r*.76]],{c:i%2?'#2fb887':'#27a87a',n:q?8:9,auf:1,sh:[.92,1.08]});an(b,.4);dreh([[-l*.9,r*.82],[0,r*1.07],[l*.8,r*.92]],{c:'#f3e6b8',n:4,auf:1,a0:PI-.7,a1:PI+.7});an(b,1);zacke([r*.7,l*.5,0],[r*1.5,-l*.1,0],[r*1.7+1,-l*.9,0],r*.42,GO,4);if(i%5===4)yield}
@@ -116,12 +116,12 @@ EVO3.neu(15,(()=>{
   orte([0,0,0],[[-1,0,0],[0,1,0],[0,0,-1]],()=>dkopf(DK,'#2fb887',GO,li,2.3));an(DK,2);for(const s of S2)rohr([[1,12,s*2],[2,11,s*7],[0,4,s*11],[1,-2,s*13]],[.6,.6,.5,.05],gl,4)}
 
  // ---------------------------------------------------------- 3B BERGGOTT: derselbe Panda, mit Fels gewachsen. Steinfaeuste mit Goldadern, Bergspitzen auf den Schultern, hinter Tova das Tor mit dem grossen Gong
- function*f3b(q){B.SP=q?.84:.62;const li=ton('#ffc84a',1.35),gr='#8f8a80',gr2='#5f5b58',gr3='#c4beb0',E=yield*pandaB({f:1.16,krallen(){},kopf:{iris:li,leucht:1,boes:-.22}});fellkranz(q?11:7,5.4,'#ffb93a',1.1);yield;
-  for(const[a,f,h,s]of ARM){for(const[x,y,z,r,l,c,R]of[[-.4,-4,3,7.4,13,gr,[s*.4,0,s*.42]],[-4,-5,4,3.6,12,gr2,[1,.2,s*.6]],[3.8,-4.4,4.4,3.4,10,gr3,[2,-.25,s*.7]],[0,-2,8,3.4,8,gr2,[.4,0,s*1]]].slice(0,q?4:2))fels(a,x,y,s*z,r,l,c,R,6);an(a,0);kug(-.8,-10.6,s*5.6,1.8,1,1.8,'#f6f8fb',{n:6,m:3});an(a,2);rohr([[6,-1,s*3.4],[6.4,-4,s*4.4],[4.6,-5.4,s*6],[5,-2.4,s*7.4]],.6,li,4);faust(f,h,s,.94,gr,gr2,li,q);yield}
-  for(const[,s]of BEIN){an(s,.4);dreh([[1.2,5.6],[5.6,6]],{c:gr2,n:8,e:.9,auf:1});if(q)fels(s,4,1.2,0,3.2,6,gr,[0,.2,0]);an(s,2);rohr([[5.6,2.6,-1.4],[6.1,4.4,0],[5.6,2.6,1.4]],.4,li,4)}
+ function*f3b(q){B.SP=q?.84:.62;const li=ton('#ffc84a',1.35),gr='#8f8a80',gr2='#5f5b58',gr3='#c4beb0',E=yield*pandaB({f:1.04,krallen(){},kopf:{iris:li,leucht:1,boes:-.22}});fellkranz(q?11:7,3.4,'#ffb93a');yield;
+  for(const[a,f,h,s]of ARM){for(const[x,y,z,r,l,c,R]of[[-.3,-3.2,1,6.1,9.6,gr,[s*.4,0,s*.36]],[-3,-3.4,1.8,2.8,8,gr2,[1,.2,s*.45]],[2.9,-3.2,2,2.6,7,gr3,[2,-.25,s*.5]],[0,-1,4,2.6,5.4,gr2,[.4,0,s*.8]]].slice(0,q?4:2))fels(a,x,y,s*z,r,l,c,R,6);an(a,0);kug(-.4,-7.9,s*3,1.5,.9,1.5,'#f6f8fb',{n:6,m:3});an(a,2);rohr([[5,-.6,s*1.6],[5.2,-2.8,s*2.6],[3.8,-3.8,s*3.8],[4.2,-1.2,s*4.8]],.5,li,4);faust(f,h,s,.75,gr,gr2,li,q);yield}
+  for(const[,s]of BEIN){an(s,.4);dreh([[1.2,5],[5.6,5.2]],{c:gr2,n:8,e:.9,auf:1});if(q)fels(s,3.4,1.2,0,2.6,4.8,gr,[0,.2,0]);an(s,2);rohr([[5,2.6,-1.4],[5.5,4.4,0],[5,2.6,1.4]],.4,li,4)}
   // Krone aus Fels mit Goldkante, Brustplatte
   an(HD,1);dreh([[8.6,5.6,5.8,1],[9.8,5,5.2,1]],{c:GO,n:12,auf:1});for(const[z,h]of[[-3.6,2.8],[0,4.6],[3.6,2.8]])fels(HD,4.6-Math.abs(z)*.24,10.6+h*.24,z,2,h*1.5,z?gr:gr3,[0,.1,z*.05]);an(HD,2);kug(6.7,9.8,0,.7,1.2,.9,li,{n:7,m:4});
-  orte([11.4,6.4,0],EIN,()=>{an(CH,.4);kug(0,0,0,1.4,4,4.6,gr,{n:7,m:4});an(CH,2);kreis(1,0,0,2.4,.45,li,0,TAU,9,4);an(CH,1);kreis(.2,0,0,4.4,.6,GO,0,TAU,12,4)});yield;
+  orte([10,6.4,0],D3(.85),()=>{an(CH,.4);kug(0,0,0,1.4,4,4.6,gr,{n:7,m:4});an(CH,2);kreis(1,0,0,2.4,.45,li,0,TAU,9,4);an(CH,1);kreis(.2,0,0,4.4,.6,GO,0,TAU,12,4)});yield;
   for(const s of S2)trommel(FA,s,'#ffb93a');yield;
   // Tor auf FB (Fuss bei 0), Gong auf FC (haengt an der Achse)
   an(FB,.2);for(const s of S2)rohr([[0,-6,s*12.6],[0,34,s*11.6]],[1.3,1.05],ROT,7);rohr([[0,29,-14.4],[0,29,14.4]],.9,ROT,6);orte([0,33.6,0],EIN,()=>{an(FB,.3);rohr([[0,1.6,-18],[0,0,-11],[0,-.4,0],[0,0,11],[0,1.6,18]],[1.5,1.7,1.8,1.7,1.5],'#2f6a5a',6);an(FB,1);rohr([[0,3.6,-19],[0,1.8,-11],[0,1.4,0],[0,1.8,11],[0,3.6,19]],[.5,.8,.8,.8,.5],GO,5);for(const s of S2)rohr([[0,2.4,s*17.6],[0,5.6,s*20.6]],[.9,.05],GO,4)});
@@ -130,7 +130,7 @@ EVO3.neu(15,(()=>{
   tovaB({j2:GO,saum:GO,waffe(){lanzeB('#ffb93a',li)},links(){schlegel(ROT)},leib(y){an(RB);rohr([[-1.6,y+6.2,-1.6],[.6,y+6.7,-2.2],[2.2,y+6,0],[.6,y+6.7,2.2],[-1.6,y+6.2,1.6]],1.05,FE[0],5)},kopf(E){an(RK,1);rohr([[E.x+1.6,E.y+1.9,-2.1],[E.x+2.8,E.y+1.8,0],[E.x+1.6,E.y+1.9,2.1]],.34,GO,4);kug(E.x+2.9,E.y+2.2,0,.4,.8,.6,li,{n:6,m:3})}})}
 
  // ---------------------------------------------------------- MASSE UND EIGENE KNOCHEN
- const mass=(s,w)=>Object.assign({zier:false},s===1?(w?{sh:[9.6,11.2]}:{}):s===2?(w?{hh:12.6,ha:13.2,sh:[10,12],oa:8.4,ua:8.8,hw:4.6}:{sh:[9.6,11]}):w?{hh:13.2,ta:3.8,ha:13.8,sh:[10.4,12.6],oa:8.8,ua:9,hw:5,os:5.8,us:6.2}:{hh:12.6,ha:13.2,sh:[9.8,11.4],oa:8.2,ua:8.6,hw:4.4});
+ const mass=(s,w)=>Object.assign({zier:false},w&&s>1?{sh:[9.5,10.9]}:{});   // Panda so gross wie in der Grundfigur, nur die Steinschultern sitzen eine Spur weiter aussen
  // Wie weit ein Schlag ist: a Ausholen, h Treffer (klingt aus)
  function takte(x){const p=x.p,art=x.art,m=p.mv,k=p.at;if(!m||art!=='light'&&art!=='special'&&art!=='ult')return{a:0,h:0,k:0,s:8};const s=m.s;return{a:ST(k,0,s-1.2)*(1-ST(k,s-1.2,s+.4)),h:ST(k,s-1.2,s+.4)*(1-ST(k,s+3.5,s+12)),k,s}}
  // Tova auf ihre Knochen: o Sattelpunkt, M Rahmen, ar/al [drehen, senken, kippen] der Arme, vor = Arm schiebt vor, kn = Kopf
@@ -141,29 +141,29 @@ EVO3.neu(15,(()=>{
  // Lidschlag auf der Augenhoehe des Pandas (der geerbte sitzt fuer Ogruk)
  const lid=x=>{const t=(x.tk+77)%210,a=x.art;let f=t<3?.5:t<6?.1:t<9?.6:1;if(a==='ko')f=.12;else if(a==='hit')f=.7;else if(a==='verloren')f=.4;else if(a==='ult'||a==='light'||a==='sturm')f=1;x.setz(AUG,[x.Mk[0],mul(x.Mk[1],f),x.Mk[2]],add(x.ko,ap(x.Mk,[0,6*(1-f),0])))};
  const glatt=(S,n,z,v,dt)=>S[n]=(S[n]??z)+(z-(S[n]??z))*(1-Math.pow(1-v,dt||0));
- const LT=[0,25,0,22.4,0,28];   // Lanzenspitze je Form (Weg A)
+ const LT=[0,19,0,17.7,0,19.6];   // Lanzenspitze je Form (Weg A)
 
  function zusatz(x,s,w,alt){alt();if(!x.s.bones)return;lid(x);const S=x.S,t=x.tk,T=takte(x),art=x.art,an_=v=>add(x.cb,ap(x.Mc,v)),st=art==='sturm'?1:0,sieg=art==='sieg'?1:0,ult=art==='ult'?1:0,lie=x.lieg?1:0,sm=glatt(S,'evSt',st,.2,x.dt),wa=sin(t*.05),hop=sin(t*.44);S.evDa=1;
   const M=steil(x.Mc,lie||.5),O=an_([-4.6,18.2,0]);let V;
   if(!w){ // Weg A: die Lanze ragt schraeg hoch, senkt sich beim Ausholen, sticht mit jedem Schlag und zeigt im Ultimate in den Himmel
-   const l=ult?T.h:Math.max(T.h,sm,.66*T.a),n=mix(-1.04,.04,l)-.36*T.a*ult-.2*sieg+.03*wa+.05*hop*sm;V=reiter(x,O,M,{ar:[-.85*(1-l)*(1-.6*T.a*ult),n,0],vor:-1.6*T.a*(1-ult)+1.9*T.h+.7*sm,al:[.2,-.1-.2*sm-.5*T.a*ult,0],kn:[0,.06*wa+.1*sm-.3*T.a*ult,.05*wa]});S.tv=x.we(V(add(HR,[LT[s*2-1],0,0])));
-   if(s===1)x.setz(FA,mm(M,rot(.5*(1-l)+.16*sin(t*.13),.1*sin(t*.17),0)),V(add(HR,[14.4,-.8,0])));
-   if(s===2)for(const[b,z]of[[FA,1],[FB,-1]])x.setz(b,mm(x.Mc,rot(z*(.1+.05*sin(t*.06+z)),-.2-.2*sm+.03*sin(t*.07+z),z*.2)),an_([-9,10,z*6]));
+   const l=ult?T.h:Math.max(T.h,sm,.66*T.a),n=mix(s===1?-1.12:-1.27,.04,l)-.36*T.a*ult-.2*sieg+.03*wa+.05*hop*sm;V=reiter(x,O,M,{ar:[-.6*(1-l)*(1-.6*T.a*ult),n,0],vor:-1.6*T.a*(1-ult)+1.9*T.h+.7*sm,al:[.2,-.1-.2*sm-.5*T.a*ult,0],kn:[0,.06*wa+.1*sm-.3*T.a*ult,.05*wa]});S.tv=x.we(V(add(HR,[LT[s*2-1],0,0])));
+   if(s===1)x.setz(FA,mm(M,rot(.5*(1-l)+.16*sin(t*.13),.1*sin(t*.17),0)),V(add(HR,[10.2,-.8,0])));
+   if(s===2)for(const[b,z]of[[FA,1],[FB,-1]])x.setz(b,gross(mm(x.Mc,rot(z*(.1+.05*sin(t*.06+z)),-.1-.2*sm+.03*sin(t*.07+z),z*.14)),.64),an_([-9,10.4,z*6]));
    if(s===3)drache_(x,T,sm,ult);return}
   // Weg B: Lanze aufrecht wie im Hauptskin, die linke Hand trommelt
   const wild=ult||st||sieg?1:0,q=t*(wild?.62:.105),r=Math.max(0,sin(q)),b=Math.exp(-(((q/TAU+.75)%1)*6)),A=wild?1.2:.35+.5*(T.a+T.h);
   V=reiter(x,O,M,{ar:[0,-1.16-.24*T.a+.5*T.h+.3*sm-.2*sieg+.03*wa,0],al:[1.05,.62-r*A,0],kn:[-.12*r*wild,.05*wa+.1*cos(q*2)*wild,.05*wa]});S.tv=x.we(V(add(HR,[18,0,0])));
-  x.setz(s===2?FC:FA,gross(mm(x.Mc,rot(0,-.05,.03*sin(q))),1+.05*b),an_([-3,17.4,0]));
-  if(s===2){const sp=S.evSp=(S.evSp||0)+(x.dt||0)*(.035+.2*(T.a+T.h));for(const[f,h]of[[FA,FAR],[FB,FAL]]){const e=x.s.bones[h].matrixWorld.elements,k=x.k,c=cos(sp),u=sin(sp);x.welt(f,[0,1,2].map(i=>(e[i]*c+e[8+i]*u)/k),[0,1,2].map(i=>e[4+i]/k),[0,1,2].map(i=>(e[8+i]*c-e[i]*u)/k),[0,1,2].map(i=>e[12+i]+e[4+i]*(9+1.2*sin(t*.06))))}}
-  if(s===3){const Mt=steil(x.Mc,lie||.5),o=an_([-13.4,13.4,0]);x.setz(FB,Mt,o);if(ult&&x.p.at>=T.s&&S.evGo!==S.t0){S.evGo=S.t0;S.evGt=t}const g=t-(S.evGt??-999),sw=g<90?.5*Math.exp(-g*.035)*sin(g*.42):.03*wa+.08*sm*hop,a=add(o,ap(Mt,[0,28.6,0]));x.setz(FC,mm(Mt,rot(0,sw,0)),a);S.tvG=x.we(add(o,ap(Mt,[1,17.6,0])))}}
+  x.setz(s===2?FC:FA,gross(mm(x.Mc,rot(0,-.05,.03*sin(q))),.76+.04*b),an_([-3,17.4,0]));
+  if(s===2){const sp=S.evSp=(S.evSp||0)+(x.dt||0)*(.035+.2*(T.a+T.h));for(const[f,h]of[[FA,FAR],[FB,FAL]]){const e=x.s.bones[h].matrixWorld.elements,k=x.k,c=cos(sp),u=sin(sp);x.welt(f,[0,1,2].map(i=>(e[i]*c+e[8+i]*u)/k),[0,1,2].map(i=>e[4+i]/k),[0,1,2].map(i=>(e[8+i]*c-e[i]*u)/k),[0,1,2].map(i=>e[12+i]+e[4+i]*(3+sin(t*.06))))}}
+  if(s===3){const Mt=steil(x.Mc,lie||.5),o=an_([-12.4,7.8,0]),TG=.55;x.setz(FB,gross(Mt,TG),o);if(ult&&x.p.at>=T.s&&S.evGo!==S.t0){S.evGo=S.t0;S.evGt=t}const g=t-(S.evGt??-999),sw=g<90?.5*Math.exp(-g*.035)*sin(g*.42):.03*wa+.08*sm*hop,a=add(o,ap(Mt,[0,28.6*TG,0]));x.setz(FC,gross(mm(Mt,rot(0,sw,0)),TG),a);S.tvG=x.we(add(o,ap(Mt,[1,17.6*TG,0])))}}
 
- // Der Jadedrache: im Stand ein Kranz hinter Tova, im Ansturm eine Spirale um die Lanze, im Ultimate steigt er in den Himmel
- function drache_(x,T,sm,ult){const S=x.S,t=x.tk,dt=x.dt||0,ho=glatt(S,'evHo',ult&&T.k<T.s+26?1:0,.14,dt),vo=glatt(S,'evVo',T.h&&!ult?1:0,.35,dt),ph=S.evPh=(S.evPh||0)+dt*(.03+.3*sm),c=add(x.cb,ap(x.Mc,[-14,21,0])),Mt=steil(x.Mc,x.lieg?1:.5),P=[];
-  for(let i=0;i<=14;i++){let p;const w=1.95-(i-2)*.44,R=20.6+1.3*sin(i*.9-ph*2);   // w: Winkel im Kranz, 0 = rechts, PI/2 = oben
-   if(i<3)p=[[27+7*vo,20-2*vo,-13+3*vo],[18+3*vo,24,-15],[7,24,-13]][i];else p=[1.6*sin(i*.8-ph*3),sin(w)*R,cos(w)*R];if(i<3)p=[p[0],p[1]+1.2*sin(ph*2+i*.7),p[2]+.8*sin(ph*1.4+i*.6)];p=add(c,ap(Mt,p));
-   if(sm>.01){const q=ph*1.5-i*.5,r=15+i*.1,z=[36-i*6.6,34+sin(q)*r,cos(q)*r];p=mi_(p,z,sm)}if(ho>.01){const q=t*.16-i*.6,z=[-6+cos(q)*(10+i*.6),(36+(13-i)*9.4)+ho*46,sin(q)*(10+i*.6)];p=mi_(p,z,ho)}P.push(p)}
-  let up=nrm(sub(P[1],c));for(let i=0;i<13;i++){const Y=nrm(sub(P[i],P[i+2])),o=P[i+1];up=quer(add(nrm(sub(o,sm+ho>.5?[o[0],34,0]:c)),mul(up,.6)),Y);const F=[up,Y,crs(up,Y)];x.setz(SG[i],F,o)}
-  const Y=nrm(add(nrm(sub(P[0],P[1])),[.7*(1-ho),0,0])),X=quer([0,1,0],Math.abs(Y[1])>.95?[.3,.95,0]:Y);x.setz(DK,[X,Y,crs(X,Y)],P[0]);S.tvK=x.we(add(P[0],mul(Y,16)));S.tvO=P.map(q=>x.we(q))}
+ // Der Jadedrache, klein und eng an Tova: Kopf ueber ihrer linken Schulter, Leib hinter dem Sattel durch, Schweif rechts hoch (Kopf und Ruecken bleiben von hinten frei). Im Ansturm eine Spirale um die Lanze, im Ultimate steigt er in den Himmel und waechst dabei etwas
+ function drache_(x,T,sm,ult){const S=x.S,t=x.tk,dt=x.dt||0,ho=glatt(S,'evHo',ult&&T.k<T.s+26?1:0,.14,dt),vo=glatt(S,'evVo',T.h&&!ult?1:0,.35,dt),ph=S.evPh=(S.evPh||0)+dt*(.03+.3*sm),c=add(x.cb,ap(x.Mc,[-10.6,25,0])),Mt=steil(x.Mc,x.lieg?1:.5),P=[],gd=mix(.6,.86,ho);
+  for(let i=0;i<=14;i++){let p;const w=PI+.1+(i-3)*.36,R=11+.5*sin(i*.9-ph*2);   // w: Winkel im Bogen, PI = links, 1.5 PI = unten, 2 PI = rechts
+   if(i<3)p=[[15+5*vo,4-vo,-10.4+2*vo],[10+2*vo,6.4,-11.2],[4.6,4.6,-11.4]][i];else p=[.7*sin(i*.8-ph*3),sin(w)*R,cos(w)*R];if(i<3)p=[p[0],p[1]+.7*sin(ph*2+i*.7),p[2]+.5*sin(ph*1.4+i*.6)];p=add(c,ap(Mt,p));
+   if(sm>.01){const q=ph*1.5-i*.5,r=10.5+i*.1,z=[32-i*3.6,34+sin(q)*r,cos(q)*r];p=mi_(p,z,sm)}if(ho>.01){const q=t*.16-i*.6,r=7.5+i*.4,z=[-6+cos(q)*r,(34+(13-i)*6.4)+ho*46,sin(q)*r];p=mi_(p,z,ho)}P.push(p)}
+  let up=nrm(sub(P[1],c));for(let i=0;i<13;i++){const v=sub(P[i],P[i+2]),Y=nrm(v),l=Math.hypot(...v)/18,o=P[i+1];up=quer(add(nrm(sub(o,sm+ho>.5?[o[0],34,0]:c)),mul(up,.6)),Y);x.setz(SG[i],[mul(up,gd),mul(Y,l),mul(crs(up,Y),gd)],o)}
+  const Y=nrm(add(nrm(sub(P[0],P[1])),[.7*(1-ho),0,0])),X=quer([0,1,0],Math.abs(Y[1])>.95?[.3,.95,0]:Y);x.setz(DK,gross([X,Y,crs(X,Y)],gd),P[0]);S.tvK=x.we(add(P[0],mul(Y,16*gd)));S.tvO=P.map(q=>x.we(q))}
  const mi_=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];
 
  // ---------------------------------------------------------- BEWEGUNGEN: die des Hauptskins, kraeftiger ausgespielt. m = Wucht der Stufe (1, 1.2, 1.4)
@@ -252,11 +252,11 @@ EVO3.neu(15,(()=>{
   if(e.s>1&&e.f[2]==='1'&&(art==='lauf'||art==='sturm')){const q=Math.floor(S.ph*2);if(q!==S.evTr){S.evTr=q;const w=q%2?8:-8;FX3.staub(o.x-vz*w,g,o.z+vx*w,3,E.ERDE(),e.s*.6)}}
   if(e.f==='1.0'&&tv){if(hau)funken(tv[0],tv[1],tv[2],2,2.6,[c,h,WS]);else if(t%26===0)E.stern(tv[0],tv[1],tv[2],5,'#fff4d8',7);if(art==='sturm')F.zeig('kristall',tv[0],tv[1],tv[2],[vx,0,vz],[0,1,0],8,32,8,'#ffb060')}
   if(e.f==='1.1'){if(t%5===0)E.spane(o.x+rn(-12,12),g+rn(20,44),o.z+rn(-12,12),1,[c,h],1.2,{h:1.2});if(t%9===0)E.ball(o.x+vx*16,g+31,o.z+vz*16,2.2,'#f4e6d8',{l:16,vx:vx*.8,vz:vz*.8});if((ult||art==='sturm')&&t%10===0)for(const q of S2)E.bogen(1,o.x-vz*q*14,g+36,o.z+vx*q*14,{w:3.1416,r0:3,r1:18,l:10,c,c2:h})}
-  if(e.f==='2.0'&&tv){if(t%6===0)E.spane(tv[0],tv[1],tv[2],1,[c,h],1.2,{h:1.3});if(t%70<12)F.zeig('kristall',tv[0]+vx*5,tv[1]+2,tv[2]+vz*5,[vx,.4,vz],[0,1,0],4,12+3*sin(t),4,c);if(hau)flamme(tv[0],tv[1],tv[2],[vx,0,vz],30,c,h,t)}
+  if(e.f==='2.0'&&tv){if(t%6===0)E.spane(tv[0],tv[1],tv[2],1,[c,h],1.2,{h:1.3});if(t%70<12)F.zeig('kristall',tv[0]+vx*3,tv[1]-2,tv[2]+vz*3,[vx,.3,vz],[0,1,0],3,8+2*sin(t),3,c);if(hau)flamme(tv[0],tv[1],tv[2],[vx,0,vz],30,c,h,t)}
   if(e.f==='2.1'){if(t%7===0)E.spane(o.x+rn(-16,16),g+rn(4,24),o.z+rn(-16,16),1,[c,h],.9,{h:1.2});if(ult&&p.at>m.s&&p.at%4===0){const w=p.at%8?10:-10,x=o.x+vx*22-vz*w,z=o.z+vz*22+vx*w;E.stern(x,g+6,z,16,c,7);E.brocken(x,g+3,z,2,E.STEIN(),1.5)}}
-  if(e.f==='3.0'){const O=S.tvO;if(O&&t%4===0){const q=O[(t>>2)*5%13];E.spane(q[0]+rn(-4,4),q[1]+rn(-4,5),q[2]+rn(-4,4),1,[c,h,WS],.8,{h:.6})}if(tv&&hau){F.zeig('kristall',tv[0],tv[1],tv[2],[vx,-.1,vz],[0,1,0],8,46,8,'#fff6c8');funken(tv[0],tv[1],tv[2],3,3,[c,h,WS])}else if(tv&&t%16===0)E.stern(tv[0],tv[1],tv[2],8,'#fff0a8',8)}
+  if(e.f==='3.0'){const O=S.tvO;if(O&&t%4===0){const q=O[(t>>2)*5%13];E.spane(q[0]+rn(-4,4),q[1]+rn(-4,5),q[2]+rn(-4,4),1,[c,h,WS],.8,{h:.6})}if(tv&&hau){F.zeig('kristall',tv[0],tv[1],tv[2],[vx,-.1,vz],[0,1,0],8,46,8,'#fff6c8');funken(tv[0],tv[1],tv[2],3,3,[c,h,WS])}else if(tv&&t%16===0)E.stern(tv[0],tv[1]-5,tv[2],4,'#fff0a8',8)}
   if(e.f==='3.1'){if(t%7===0)E.spane(o.x+rn(-18,18),g+rn(4,30),o.z+rn(-18,18),1,[c,h],.9,{h:1.2});const G1=S.tvG;if(G1&&ult&&F.einmal(S,'gong',p.at>=m.s)){for(const r of[26,44])E.bogen(1,G1[0],G1[1],G1[2],{w:3.1416,r0:6,r1:r,l:12+r*.2,c:WS,c2:c});E.stern(G1[0],G1[1],G1[2],30,'#ffe28a',10)}}});
 
- return{bau(C,q,s,w){return[[f1a,f1b],[f2a,f2b],[f3a,f3b]][s-1][w](q)},mass,zusatz,bew,proj,ende,fx,k:[1.04,1.1,1.16],
+ return{bau(C,q,s,w){return[[f1a,f1b],[f2a,f2b],[f3a,f3b]][s-1][w](q)},mass,zusatz,bew,proj,ende,fx,k:[1,1.02,1.04],
   proj2d:{a_etstich:'#ff5a34',a_etbohr:'#ff5a34',a_etlanze:'#ff5a34',a_etkralle:'#ff8a1e',a_etspur:'#ff8a1e',a_etring:'#ff8a1e',a_etflamme:'#27d391',a_etdrache:'#27d391',a_etsaeule:'#27d391',a_etriss:'#8a6cff',a_etkugel:'#8a6cff',a_etbeben:'#8a6cff',a_etlicht:'#5fe6b4',a_etspirale:'#5fe6b4',a_etsturz:'#5fe6b4',a_etfels:'#ffb93a',a_etlawine:'#ffb93a',a_etgipfel:'#ffb93a'}}
 })());
