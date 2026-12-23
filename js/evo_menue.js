@@ -16,7 +16,7 @@ const EVOM=(()=>{
  const BLICK=.32;
  function stellung(ci,k){const W0=AH.W[ci],F=k==='a'?W0.a:k==='s'?W0.s:W0.u,nah=k==='a'&&(F.f==='faecher'||F.f==='hieb')||ci===15&&k==='a',L=[];
   if(k==='a')return nah?[[0,32,'fisch'],[.75,38,'fisch'],[-.75,40,'fisch'],[.1,66,'krabbe']]:[[0,84,'fisch'],[.3,104,'fisch'],[-.3,100,'fisch'],[.04,126,'krabbe']];
-  if(k==='s')return[[0,72,'fisch'],[.38,98,'krabbe'],[-.36,92,'fisch'],[.12,124,'fisch'],[-.2,130,'krabbe']];
+  if(k==='s')return[[0,72,'fisch'],[.38,98,'krabbe'],[-.36,92,'fisch'],[.12,124,'fisch'],[-.2,130,'krabbe']].map(q=>ci===16?[q[0],q[1]+30,q[2]]:q);   // Eskaron: Platz fuer die Kanone
   const n=ci===16||ci===13||ci===15?.62:1;for(const q of[[0,86,'krabbe'],[.42,98,'fisch'],[-.42,96,'fisch'],[.2,128,'fisch'],[-.22,126,'krabbe'],[.62,132,'fisch'],[-.62,130,'fisch']])L.push([q[0],q[1]*n,q[2]]);return L}
  const leer=ci=>({ax:0,ay:0});
  // Neuer Durchlauf. evo = [Weg,Weg,Weg,-1], k = 'a' 's' 'u' oder '' (nur stehen)
@@ -38,7 +38,7 @@ const EVOM=(()=>{
     const ruht=frei(p)&&!V.proj.some(q=>!q.dead)&&!(p.br>0)&&!(p.spin>0)&&s.druck>=(k==='a'?s.o.mal||4:1);if(ruht&&t>VOR+26||t>(k==='u'?330:250))if(++s.ruh>24||s.ruh!==s.ruh)s.ende=t;if(!ruht&&t<=250)s.ruh=0;s.ruh=s.ruh||0}
    if(k==='s'&&t<VOR)p.cd=0;
    arEnemies();if(p.stun>0){p.stun--}if((p.kvx||p.kvy)&&!(p.stp>0)){p.x+=p.kvx;p.y+=p.kvy;p.kvx*=.8;p.kvy*=.8;if(Math.abs(p.kvx)+Math.abs(p.kvy)<.1)p.kvx=p.kvy=0}
-   V.M=V.en[0]||[];H3.hero(p,i);if(p.invis>0)p.invis--;H3.world();const Q=p.evq;if(Q)for(let j=Q.length-1;j>=0;j--)if(--Q[j][0]<=0){const f=Q.splice(j,1)[0][1];SEVO.sicht(p,f)}V.M=[];outEv.length=0});return s}
+   V.M=V.en[0]||[];H3.hero(p,i);VORSCHAU.thronVor(V,p);if(p.invis>0)p.invis--;H3.world();const Q=p.evq;if(Q)for(let j=Q.length-1;j>=0;j--)if(--Q[j][0]<=0){const f=Q.splice(j,1)[0][1];SEVO.sicht(p,f)}V.M=[];outEv.length=0});return s}
  const puls=()=>{for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.l--;if(p.g>0&&p.y>=p.gy){p.y=p.gy;p.vx=0;p.vy=0}}halt(parts);for(const t of texts){t.y-=.45;t.l--}halt(texts);for(const f of fxs)f.l--;halt(fxs)},halt=L=>{let j=0;for(const o of L)if(o.l>0)L[j++]=o;L.length=j};
  // Blickrichtung wie head() in arena3d.js: im Angriff die Zielrichtung, sonst die Laufrichtung
  function blick(s,a,x,y){let h=s.W.get(a);if(!h){h={x,y,a:typeof a.aim==='number'?a.aim:a.f>0?0:Math.PI,tk:tick};s.W.set(a,h)}if(h.tk===tick)return h.a;h.tk=tick;const dx=x-h.x,dy=(y-h.y)*YS,d=Math.hypot(dx,dy);h.x=x;h.y=y;let z=h.a;const atk=!!a.rush||!!a.mv&&isAtk(a);if((atk||a.act==='attack'||a.act==='light'||a.act==='special')&&typeof a.aim==='number')z=a.aim;else if(d>.12&&d<14&&a.act!=='hit'&&!a.down)z=Math.atan2(dy,dx);
@@ -46,7 +46,7 @@ const EVOM=(()=>{
  // Figuren und Effekte in die Szene sc malen (fuer dieses eine Bild ist es eine Runde). sf = Bruchteil zwischen zwei Schritten
  function male(s,T,sc,q,sf=1){const V=s.V,sz=scene,M0=K3D.M,W0=Wv;let top=0;scene='arena';K3D.M=F0();Wv=V;
   try{H3D.begin(T,sc,q);const p=s.held,g=(a,b)=>a+(b-a)*sf,fl=p.flash;p.flash=0;try{top=H3D.hero(p,g(s.hx,p.x),g(s.hz||0,p.z||0),g(s.hy,p.y)*YS,blick(s,p,p.x,p.y)+(s.dreh||0),1,null,AH.BILD)}finally{p.flash=fl}
-   const N=V.al.length?H3D.knechte(V.al):[];V.al.forEach((a,i)=>{const o=s.X.get(a)||[a.x,a.y,a.z||0];if(N[i])H3D.ally(a,N[i].n,g(o[0],a.x),g(o[2],a.z||0),g(o[1],a.y)*YS,blick(s,a,a.x,a.y),null,AH.BILD/.82)});H3D.end()}
+   const N=V.al.length?H3D.knechte(V.al):[],d3=s.k3||(s.k3=new Set());d3.clear();V.al.forEach((a,i)=>{if(N[i])d3.add(a);const o=s.X.get(a)||[a.x,a.y,a.z||0];if(N[i])H3D.ally(a,N[i].n,g(o[0],a.x),g(o[2],a.z||0),g(o[1],a.y)*YS,blick(s,a,a.x,a.y),null,AH.BILD/.82)});H3D.end()}
   finally{Wv=W0;scene=sz;K3D.M=M0}return top}
  return{neu,schritt,male,drin,mitte,BLICK,VOR,info:()=>({fehler})}})();
 
