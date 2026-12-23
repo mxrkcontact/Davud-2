@@ -140,7 +140,7 @@ const SHELD=(()=>{
   S.welle=w;S.ein=w;S.probe=1;S.phase='pause';S.pt=Math.max(S.pt|0,8*60);S.hw=null;stand();if(PR.h){S.hw=n;S.hz=PR.h}else{S.hk=Math.max(0,Math.floor((n-7)/7.5)+(n>7?1:0));if(S.hw<n)naechste(S,n-1-W.von>0?n-1:n)}
   let g=0;for(let i=1;i<=w;i++)g+=(10+i*4)+SWEL.menge(i)*7*(1+i*.04);g=Math.round(g*DIFF[S.df].coin*.6);
   for(let s=0;s<V.P.length;s++){const p=V.P[s];if(!p||p.bot)continue;S.geld[s]=g}
-  const st=w>=12?3:w>=7?2:w>=3?1:0;if(typeof EVOS!=='undefined')for(const p of V.P)if(p&&EVOS.da(p.ci)){p.evo=[0,1,2,3].map(i=>i<st?p.evo[0]===1?1:Z()*2|0:-1);p.evoQ=[]}
+  const G=typeof SEVO==='undefined'?[99,99,99]:V.du?SEVO.ABD:SEVO.AB,st=G.filter(x=>w>=x).length;if(typeof EVOS!=='undefined')for(const p of V.P)if(p&&EVOS.da(p.ci)){p.evo=[0,1,2,3].map(i=>i<st?p.evo[0]===1?1:Z()*2|0:-1);p.evoQ=[]}
   V.ex=[w,w]}
  {const n0=SREK.neu;SREK.neu=function(...a){return Wv&&Wv.srv&&Wv.srv.probe?false:n0.apply(this,a)}}
  // Erst beim ersten Schritt: dann stehen Seiten (GEGENEINANDER) und Plaetze schon fest
