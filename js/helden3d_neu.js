@@ -270,6 +270,8 @@ if(B.tuch){const V=B.tuch,N3=CR*CC*3,hin=wd([-1,0,0]),seit=wd(Mc[2]),L=V.l*k,A3=
   get K(){return K},set K(v){K=v},get GL(){return GL},set GL(v){GL=v},get fein(){return fein},get T(){return T},neuesTeil(){teil++},
   Q,add,sub,mul,dot,crs,len,nrm,quer,mix,klemm,ap,mm,rot,EINS,orte,tx,ecke,dr,farb,dreh,kug,rohr,umhang,busch,
   flach,hol,mi,auf,ab,weich,gerade,spur,OFS,ik,federn,schritt,D,BEW,FIG,
+  // Bauen in Stuecken (evo3d.js): stand(o) setzt den Bauzustand o ein und gibt den alten zurueck, so kann zwischendurch etwas anderes gebaut werden
+  stand(o){const a={M,K,GL,X0,teil,fein,GREC:W.GREC};if(o){T=Q.T;({M,K,GL,X0,teil,fein}=o);W.GREC=o.GREC}return a},leer(q){return{M:{p:[],n:[],c:[],gn:[],gl:[],i:[],w:[],fest:[],teil:[]},K:0,GL:0,X0:null,teil:0,fein:q?1:.46,GREC:{au:[],br:0}}},fertig,zier,
   form(f,q,T3){if(T3)T=Q.T=T3;if(!T)T=Q.T;const a=fein;fein=q?1:.46;neuM();try{f();return fertig()}finally{fein=a}},   // festes Ding ohne Knochen (Geschoss, Fels ...) mit denselben Werkzeugen bauen
   neu(ci){if(!/[?&]fig=alt/.test(location.search))neu(ci)}};
  return{D,BEW,FIG,W}})();

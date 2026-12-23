@@ -18,10 +18,13 @@ const SKINS=(()=>{
  function setz(ci,n){n=gut(ci,n);if(!da(ci)||MEIN[ci]===n)return false;MEIN[ci]=n;zahl++;N.setze(ci,n);return true}
 
  // ---------------------------------------------------------- DINGE DER HELDEN (Nells Schattenriese, Eskarons Thronkanone): je Skin eine eigene Form, gebaut fuer die Skins in der Runde, sonst beim ersten Zeigen
+ // Eine Form der Entwicklung (evo3d.js) zaehlt wie ein Skin: '^Stufe.Weg'
+ const art=p=>{const f=typeof EVO3!=='undefined'&&EVO3.traegt?EVO3.traegt(p):null;return f&&EVO3.H[EVO3.held(p.ci)].teile?'^'+f.s+'.'+f.w:von(p)},DV={},dingVor=(ci,n)=>{for(const f of DV[ci]||[])f(n)};
  let wem=null;const wer=o=>{wem=Wv&&Wv.P&&Wv.P[o]||null};
  function ding(ci,bau,max,o){const M=new Map(),TL=FX3.TEIL;let A0=null;
-  const teil=n=>{let m=M.get(n);if(!m){const z=FX3.W.modell(()=>{stell({ci,skin:n});bau()},max,o);m={z,t:TL.pop(),an:false};M.set(n,m)}if(!m.an&&A0){m.an=true;m.t.netze(...A0)}return m};
-  TL.push({netze(T,sc,q){A0=[T,sc,q];const S=new Set((Wv&&Wv.P||[]).filter(p=>p&&(p.ci===ci||ci===16&&p.ci==='ek')).map(von));for(const n of S)teil(n)},
+  const teil=n=>{let m=M.get(n);if(!m){const z=FX3.W.modell(()=>{if(typeof n==='string')EVO3.anwenden(ci,+n[1],+n[3]);else if(typeof EVO3!=='undefined'&&EVO3.stell&&EVO3.da(ci)){EVO3.zurueck(ci);stell({ci,skin:n})}else stell({ci,skin:n});bau()},max,o);m={z,t:TL.pop(),an:false};M.set(n,m)}if(!m.an&&A0){m.an=true;m.t.netze(...A0)}return m};
+  (DV[ci]=DV[ci]||[]).push(n=>{if(A0)teil(n)});
+  TL.push({netze(T,sc,q){A0=[T,sc,q];const S=new Set((Wv&&Wv.P||[]).filter(p=>p&&(p.ci===ci||ci===16&&p.ci==='ek')).map(art));for(const n of S)teil(n)},
    je(k){for(const m of M.values())if(m.an)m.t.je(k)},weg(sc){for(const m of M.values())if(m.an){m.t.weg(sc);m.an=false}A0=null}});
-  return{zeig(x,y,z,w){teil(wem&&(wem.ci===ci||ci===16&&wem.ci==='ek')?von(wem):mein(ci)).z.zeig(x,y,z,w)}}}
- return{da,std,rar,gut,mein,liste,von,stell,marke,setz,wer,ding,n:()=>zahl,name:(ci,n)=>n===std(ci)?'NORMAL':N.NAME[ci][n]}})();
+  return{zeig(x,y,z,w){teil(wem&&(wem.ci===ci||ci===16&&wem.ci==='ek')?art(wem):mein(ci)).z.zeig(x,y,z,w)}}}
+ return{da,std,rar,gut,mein,liste,von,stell,marke,setz,wer,ding,dingVor,n:()=>zahl,name:(ci,n)=>n===std(ci)?'NORMAL':N.NAME[ci][n]}})();

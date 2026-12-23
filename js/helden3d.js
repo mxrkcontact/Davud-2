@@ -232,9 +232,12 @@ const H3D=(()=>{
   s.uK=o.key;s.uT=tF;s.uAct=act;s.uAt=at}
  // Vorbauen waehrend des Ladebilds (Generator, eine Figur je Stueck). proben = Netze, deren Shader erst im Kampf gebraucht werden
  A.proben=[];
+ // Schluessel einer Heldenfigur: Skin oder Form der Entwicklung (evo3d.js). Stellt zugleich ein, was gebaut und bewegt wird. Im SURVIVAL steckt die Entwicklung nur in der Form, sonst entstuende dieselbe Figur mehrmals
+ const evo3=()=>typeof EVO3!=='undefined'&&EVO3.stell?EVO3:null,schl=p=>{const E=evo3(),z=E?E.stell(p):SKINS.stell(p);return p.ci+':'+(p.evo&&!(E&&EVOS.an())?p.evo.join():'')+z};
+ A.form={hat:k=>geos.has(k),setz(k,g){frisch(k,g)},weg(k){const g=geos.get(k);if(g){g.dispose();geos.delete(k)}},alle:()=>[...geos.keys()],get q(){return qual},get da(){return!!T}};
  A.vor=function*(T3,scene3,q,V){T=T3;sc=scene3;qual=q;guete();A.proben=[];let s=null;
   const eine=(id,key,C,b)=>{if(bad.has(b))return;try{const N=A.NEU[b];let g=geos.get(key);if(!g){g=N?N.bau(C,q):build(C);}frisch(key,g);s=slot(id);s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=key;s.mesh.castShadow=q>0}catch(e){bad.add(b);console.error('3D-Figur '+b+' faellt auf die Bildtafel zurueck',e)}};
-  for(const p of V.P)if(p&&!p.gone){eine('h'+p.slot,p.ci+':'+(p.evo?p.evo.join():'')+SKINS.stell(p),lookC(p.ci,p.evo),p.ci);yield;if(p.ci===16&&A.NEU.ek&&!bad.has('ek')){const k='ek:'+(p.evo?p.evo.join():'')+SKINS.stell(p);if(!geos.has(k)){try{geos.set(k,A.NEU.ek.bau(lookC(16,p.evo),q))}catch(e){bad.add('ek')}yield}}}   // Eskaron zu Fuss: sonst entstuende seine Form erst mitten im Kampf
+  for(const p of V.P)if(p&&!p.gone){eine('h'+p.slot,schl(p),lookC(p.ci,p.evo),p.ci);yield;if(evo3())yield*EVO3.laden(p);if(p.ci===16&&A.NEU.ek&&!bad.has('ek')){const k=schl({ci:'ek',evo:p.evo,skin:p.skin});if(!geos.has(k)){try{geos.set(k,A.NEU.ek.bau(lookC(16,p.evo),q))}catch(e){bad.add('ek')}yield}}}   // Eskaron zu Fuss: sonst entstuende seine Form erst mitten im Kampf
   if(V.P.some(p=>p&&p.ci===5))for(const kd of['skel','knight','giant'])if(A.NEU[kd]&&!bad.has(kd)&&!geos.has(kd)){try{geos.set(kd,A.NEU[kd].bau(ALLY[kd].C,q))}catch(e){bad.add(kd);console.error('3D-Knecht '+kd+' faellt auf die Bildtafel zurueck',e)}yield}
   for(const kd in A.NEU){const M=A.NEU[kd].kn;if(!M||!M.vor||bad.has(kd)||!(V.srv||V.al&&V.al.some(a=>a.kind===kd)))continue;for(const C of M.vor(V))if(!geos.has(C.key)){try{geos.set(C.key,A.NEU[kd].bau(C,q))}catch(e){bad.add(kd);console.error('3D-Monster '+kd+' faellt auf die Bildtafel zurueck',e)}yield}}   // Monster (Survival): Formen vorbauen
   for(const p of V.prin){eine('q'+p.t,'pr'+p.t,PRC[p.t],'pr');yield}
@@ -246,14 +249,14 @@ const H3D=(()=>{
  function uhr(){const V=typeof Wv!=='undefined'?Wv:null,d=tick-uT;uT=tick;if(!V||!V.arena){uL=uR=0;uV=null;return}if(V!==uV){uV=V;uL=uR=0}
   const gz=V.phase==='fight'&&typeof GLZ!=='undefined'?GLZ.uhr():1,f=V.phase==='over'?(MB.lupe()&&NET.role!=='host'&&NET.role!=='guest'?1/3:1):gz;
   if(d>0&&d<30&&f<1){uR+=d*f;const g=Math.floor(uR+1e-6);uR-=g;uL+=d-g}}
- A.begin=function(T3,scene3,q){T=T3;sc=scene3;qual=q;guete();fr++;uhr();if(typeof FX3!=='undefined')FX3.begin(T3,scene3,q)};
+ A.begin=function(T3,scene3,q){T=T3;sc=scene3;qual=q;guete();fr++;uhr();if(evo3())EVO3.arbeite();if(typeof FX3!=='undefined')FX3.begin(T3,scene3,q)};
  A.end=function(){for(const s of pool.values()){const v=s.fr===fr;if(!v)s.mesh.visible=s.sil.visible=s.rnd3.visible=s.kon.visible=s.ring.visible=false;for(const k in s.ex)if(s.ex[k].userData.fr!==fr)s.ex[k].visible=false}if(typeof FX3!=='undefined')FX3.end()};
  // Held, gr = Groesse (3 gegen 3: AH.BILD). Rueckgabe: Hoehe ueber dem Fusspunkt (fuer Name und Balken) oder 0 = bitte Bildtafel
  A.hero=function(p,x,y,z,a,al,tc,gr=.82){if(OFF||bad.has(p.ci))return 0;
   if(p.down){const f=TOD.flug(p);if(f){x+=f.x;z+=f.y*1.25;y+=f.h;const S=A.zustand(p.slot),b=f.w+(S&&S.vorn?0:Math.PI);a+=Math.atan2(Math.sin(b-a),Math.cos(b-a))*f.dr}}
   try{const C=lookC(p.ci,p.evo),pf={act:p.down?'ko':p.act,at:p.at,mv:p.mv,ground:true,stunMax:12,dashD:p.dashD||1,ci:p.ci},ps=A.NEU[p.ci]?null:poseOf(pf),hell=p.inv>0&&!p.down&&al>=1?.2+.15*Math.sin(tick*.55):0;   // Schutz: hell pulsieren statt durchsichtig werden, sonst scheint der farbige Rand durch den Koerper
    const c0=p.down||al<1?null:KLAR3.rand(p),b0=(KLAR3.ich(p)?2.9:2.1)*KLAR3.duenn(p),SM=typeof SCHIM!=='undefined'?SCHIM.held(p,tc,c0,b0):{rand:c0,rb:b0,ring:KLAR3.ich(p)?'#ffffff':tc,sil:tc};   // Schimmer in Teamfarbe: glanz_licht.js
-   const r=fig('h'+p.slot,{h:p,key:p.ci+':'+(p.evo?p.evo.join():'')+SKINS.stell(p),C,p:ps,x,y,z,a,k:gr,al,hell,flash:p.flash>0?Math.min(1,p.flash/7):0,...SM,sil:al<.3||p.down?null:SM.sil,du:KLAR3.duenn(p)}),s=r.s,h=r.top;
+   const r=fig('h'+p.slot,{h:p,key:schl(p),C,p:ps,x,y,z,a,k:gr,al,hell,flash:p.flash>0?Math.min(1,p.flash/7):0,...SM,sil:al<.3||p.down?null:SM.sil,du:KLAR3.duenn(p)}),s=r.s,h=r.top;
    if(p.down&&typeof GEF!=='undefined'&&GEF.geist)GEF.geist(p,s,x,y,z,h,extra,T);   // Geist steigt auf (helden3d_gefuehl.js)
    if(p.stun>0&&!p.down){const e=extra(s,'st',sh.star,sh.bas);e.position.set(x,y+h+3,z);e.rotation.y=tick*.12}
    if(p.shield>0&&!p.down){const e=extra(s,'bub',sh.bub,sh.bubM);e.position.set(x,y+h*.5,z);const f=1+.04*Math.sin(tick*.3);e.scale.set(h*.42*f,h*.6*f,h*.42*f)}
