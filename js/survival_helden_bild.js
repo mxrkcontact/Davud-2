@@ -1,4 +1,4 @@
-// Fallen Thrones - SURVIVAL: HELDEN-WELLEN, Anzeige. Nur Bild. Koepfe als Zeichen, Ansage FEINDLICHE HELDEN, Warnung in der Pause davor. Regeln: survival_helden.js
+// Fallen Thrones - SURVIVAL: HELDEN-WELLEN, Anzeige. Nur Bild. Koepfe als Zeichen, Ansage DAZU KOMMEN FEINDLICHE HELDEN (die Monster der Welle kommen auch), Warnung in der Pause davor. Regeln: survival_helden.js
 // =====================================================================================
 const SHELDB=(()=>{
  const ROT='#ff5a4a',D=()=>HUDK.DUN;
@@ -10,13 +10,13 @@ const SHELDB=(()=>{
  function ansage(d,A){const S=Wv.srv,L=(A.L||(A.L=[...new Set(SHELD.L.map(p=>p.ci).concat(MZL(A.w)))])),e=ease(clamp(d/8,0,1)),o=ease(clamp((A.D-d)/14,0,1)),y=88;if(e*o<=0)return;
   ctx.save();ctx.globalAlpha*=Math.min(e,o);const z=d<30?Math.sin(d*1.7)*(30-d)/30*2:0,g=ctx.createLinearGradient(0,y-38,0,y+38);g.addColorStop(0,'rgba(60,4,12,0)');g.addColorStop(.25,'rgba(70,6,14,.88)');g.addColorStop(.75,'rgba(70,6,14,.88)');g.addColorStop(1,'rgba(60,4,12,0)');ctx.fillStyle=g;ctx.fillRect(-OX,y-38,CW,76);
   ctx.fillStyle=ROT;ctx.fillRect(-OX,y-30,CW,1.5);ctx.fillRect(-OX,y+29,CW,1.5);
-  const k=1+(1-ease(clamp(d/14,0,1)))*1.2;ctx.translate(W/2+z,y);ctx.scale(k,k);txt('WELLE '+A.w,0,-26,6,'#ffb0a0','center',D());ST.gross(L.length>1?'FEINDLICHE HELDEN':'FEINDLICHER HELD',0,-17,17,'#ffe0d8');
+  const k=1+(1-ease(clamp(d/14,0,1)))*1.2;ctx.translate(W/2+z,y);ctx.scale(k,k);txt('WELLE '+A.w+(L.length>1?' - DAZU KOMMEN':' - DAZU KOMMT'),0,-26,6,'#ffb0a0','center',D());ST.gross(L.length>1?'FEINDLICHE HELDEN':'FEINDLICHER HELD',0,-17,17,'#ffe0d8');
   const n=L.length,b=n>3?84:104;L.forEach((c,i)=>{const x=(i-(n-1)/2)*b;kopf(c,x-26,15,18);ANZ.zeile(CHARS[c].short,x-13,12,b-36,'#ffffff','left',7)});ctx.restore()}
  let ML=null;const MZL=n=>ML&&ML.n===n?ML.L:[];
  if(SURV.hoer)SURV.hoer(e=>{if(e&&e.a==='helden')ML={n:e.n,L:e.L||[]}});
  // Kleine Warnung unter BEREIT, solange die Pause davor laeuft
  let seit=0,zu=-1;
- function warnung(x,y){const L=SHELD.kommen();if(!L.length){seit=0;return}if(!seit||tick-seit>1e4||tick<seit)seit=tick;const e=ease(clamp((tick-seit-140)/14,0,1));if(e<=0)return;const n=L.length,w=92+n*17,X=x-w/2,p=.75+.25*Math.sin(tick*.09);
-  ctx.save();ctx.globalAlpha*=e;HUDK.platte(X,y,w,19,{f:'#4a0e18',r:8,rand:'rgba(255,106,90,'+p.toFixed(2)+')'});txt('ACHTUNG',X+8,y+3.5,5,'#ffb0a0','left',null);txt(n>1?'HELDEN KOMMEN':'EIN HELD KOMMT',X+8,y+10.5,5.5,'#ffffff','left',null);L.forEach((c,i)=>kopf(c,X+w-11-(n-1-i)*17,y+9.5,13));ctx.restore()}
+ function warnung(x,y){const L=SHELD.kommen();if(!L.length){seit=0;return}if(!seit||tick-seit>1e4||tick<seit)seit=tick;const e=ease(clamp((tick-seit-140)/14,0,1));if(e<=0)return;const n=L.length,w=120+n*17,X=x-w/2,p=.75+.25*Math.sin(tick*.09);
+  ctx.save();ctx.globalAlpha*=e;HUDK.platte(X,y,w,19,{f:'#4a0e18',r:8,rand:'rgba(255,106,90,'+p.toFixed(2)+')'});txt('ACHTUNG',X+8,y+3.5,5,'#ffb0a0','left',null);txt(n>1?'HELDEN KOMMEN DAZU':'EIN HELD KOMMT DAZU',X+8,y+10.5,5.5,'#ffffff','left',null);L.forEach((c,i)=>kopf(c,X+w-11-(n-1-i)*17,y+9.5,13));ctx.restore()}
  const ist=n=>!!Wv&&!!Wv.srv&&Wv.srv.hd===n;
  return{kopf,ansage,warnung,ist}})();
