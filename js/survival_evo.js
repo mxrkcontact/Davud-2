@@ -1,6 +1,7 @@
 // Fallen Thrones - ENTWICKLUNGEN im SURVIVAL: Erfahrung, Auswahl, Verwandlung, Grundwerte, Online (rechnet der Host). Verzeichnis: evo.js
 // =====================================================================================
 // ERFAHRUNG: Wv.ex = [Seite 0, Seite 1], gezaehlt in WELLEN: jedes besiegte Monster gibt 1/Monster der Welle (Elite und Boss mehr), am Ende einer Welle steht der Zaehler mindestens auf ihrer Nummer. Ohne GEGENEINANDER zaehlt nur Seite 0.
+// Wer im Team mehr besiegt als der Durchschnitt, ist bis zu VORN Wellen frueher dran (p.evB, ex(p) = Zaehler der Seite + evB). Spaeter als AB ist niemand dran.
 // So gilt AB unabhaengig von Stufe und Zahl der Helden. gainXP und REGEL.level bleiben unberuehrt.
 // AUSWAHL: ist eine Stufe reif, leuchtet ENTWICKELN (Taste 1 oder 2). Zwei Karten, das Spiel laeuft weiter. In der Pause geht die Auswahl einmal von selbst auf. Der Gast schickt nur {t:'sev',w}, der Host prueft.
 // VERWANDLUNG: Geschoss a_ewandel am Helden (steht im Schnappschuss, Gaeste sehen es), nach WM Bildern steht die neue Figur (p.evo).
@@ -8,13 +9,18 @@
 // e = {s:Stufe, w:[Weg1,Weg2,Weg3]} (-1 = nicht da). alt() = die bisherige Attacke, alt(F2) = dieselbe mit anderer Form (Reichweite, Breite, Schaden d).
 // =====================================================================================
 const SEVO=(()=>{
- const AB=[2,5,9],ABD=[1,3,5];                                       // so viele Wellen bis Stufe 1, 2, 3 (ABD: GEGENEINANDER)
+ const AB=[11,20,30],ABD=[1,3,5],VORN=1.3;                           // so viele Wellen bis Stufe 1, 2, 3 (Wunsch des Nutzers 23.12.2026: nach Welle 11, nach dem Boss von Welle 20). ABD: GEGENEINANDER
  // Grundwerte je Stufe, gerechnet und nicht gemessen: Leben wie im Auftrag, Schaden nur der Grundanteil, den Rest der Staerke bringen die neuen Wirkungen. form.fx ueberschreibt einzelne Werte
  const FX=[{hp:1.15,dmg:1.12,spd:1},{hp:1.35,dmg:1.35,spd:1.03},{hp:1.7,dmg:1.75,spd:1.06}];
+ // SPEZIAL UND ULTIMATE (Wunsch des Nutzers 23.12.2026: mehr Wucht, seltener, der Bildschirm bleibt frei). Index = Stufe 0 bis 3
+ // LT Sekunden, die zwischen zwei Ultimates mindestens vergehen. RT Ladezeit der Spezialattacke mal. WU, WS Schaden mal je Held: [Grundform, 1A,1B, 2A,2B, 3A,3B], gegen die Monster der Wellen 12, 21 und 31 gemessen
+ const LT=[6,18,22,26],RT=[1,1.12,1.25,1.4],
+  WU={0:[1.7,3.4,3.6,5.6,5.7,7.2,6.2],1:[1.9,3.7,3.8,5.7,5.7,6.5,5.3],2:[4.4,4.6,6.3,5.5,10.6,6.8,5.9],3:[7.7,12,8.7,12,12,12,12],4:[1.9,3.9,3.8,6.1,6.1,7.1,7.4],5:[1.4,2.4,2.9,3.9,4.8,5.2,5.9],7:[1.3,2.4,2.5,4,3.8,4.7,4.5],8:[2,2.8,3.3,5,3.6,4,4.9],9:[1.8,3.9,3.5,4.5,5.1,3.9,4.8],10:[1.6,3.1,3.4,5,4.6,5.1,5.8],13:[5.9,9.8,7.5,12,6.3,8.6,5.7],14:[1,1.1,1.1,1.6,1.6,1.9,2.2],15:[3.7,4.7,6.4,6.7,8.2,6.6,8.3],16:[2.3,4.7,4.7,7,7.3,7.9,8.7]},
+  WS={0:[1,5.7,6,6,6,6,6],1:[1,2.3,2.3,3.4,4.7,4.2,5.8],2:[1,1.1,1.4,1.8,2,2.4,2.3],3:[1,2.6,1.9,4,2.7,4,3],4:[1,3.9,2.1,6,3.5,6,4.4],5:[1,2.1,1.7,2.4,1,2.7,1],7:[1,2.4,2.4,4.4,3.5,4.9,4.3],8:[1,3,1.5,4,2.9,2.4,2.4],9:[1,2.6,2.2,3.3,3.2,3.2,3.7],10:[1,3.5,4.7,4.9,3.8,4.6,4.2],13:[1,3,1.8,3.4,3.3,3.9,3.4],14:[1,6,4.3,5.3,4.6,2.8,3.3],15:[1,3.1,2.6,4.7,4.9,4.6,6],16:[1,5,2.3,3.3,2.8,2.9,2.8]};
  const GEW={norm:1,schwer:1.5,elite:2.5,boss:5};
  const WT=92,WM=46,YS=1.25;                                          // Verwandlung: Dauer, ab wann die neue Figur steht
  const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.srv&&!!Wv.arena,gast=()=>NET.role==='guest',me=()=>Wv.P[mySlot()];
- const seite=p=>Wv.du&&p?p.side===1?1:0:0,ex=p=>Wv.ex?Wv.ex[seite(p)]||0:0,grenze=()=>Wv.du?ABD:AB;
+ const seite=p=>Wv.du&&p?p.side===1?1:0:0,ex=p=>Wv.ex?(Wv.ex[seite(p)]||0)+(p&&p.evB||0):0,grenze=()=>Wv.du?ABD:AB;
  const reif=p=>{const g=grenze(),x=ex(p)+.001;return x>=g[2]?3:x>=g[1]?2:x>=g[0]?1:0};
  const kann=p=>!!p&&!p.gone&&!p.down&&!p.ew&&EVOS.da(p.ci)&&EVOS.stufe(p.evo)<Math.min(3,reif(p));   // eine Stufe wartet
  const fxVon=p=>{const s=EVOS.stufe(p.evo),f=EVOS.form(p.ci,p.evo);return s?Object.assign({},FX[s-1],f&&f.fx):null};
@@ -22,6 +28,8 @@ const SEVO=(()=>{
  // ---------------------------------------------------------- ERFAHRUNG (Haken in survival.js tot)
  function kill(m){const V=Wv;if(!V||!V.srv||!V.ex)return;const z=V.du?SDUELL.halb(m):0,w=m.boss?GEW.boss:m.el?GEW.elite:m.t==='mons'?GEW.schwer:GEW.norm;
   V.ex[z]=Math.max(V.ex[z],Math.min(V.srv.welle+.2,V.ex[z]+w/Math.max(6,V.srv.tot|0)))}
+ // Vorsprung je Held aus seinen Kills (p.kills), verglichen mit dem Durchschnitt seiner Seite. Allein gibt es keinen
+ function vorsprung(){const V=Wv;for(const z of V.du?[0,1]:[0]){const L=V.P.filter(p=>p&&!p.gone&&seite(p)===z),n=L.reduce((a,p)=>a+(p.kills|0),0)/(L.length||1);for(const p of L)p.evB=V.du||L.length<2||n<8?0:Math.round(clamp(((p.kills|0)/n-1)*2,0,1)*VORN*100)/100}}
  // ---------------------------------------------------------- WERTE: p.ef merkt, was schon eingerechnet ist (wie p.wf beim Haendler), so vertraegt es sich mit Waren, Bots und K.o.
  function werte(p){const k=EVOS.stufe(p.evo)*2+EVOS.weg(p.evo,EVOS.stufe(p.evo)||1),o=p.ef||(p.ef={hp:1,dmg:1,spd:1,k:-1});if(o.k===k)return;o.k=k;const n=fxVon(p)||{hp:1,dmg:1,spd:1},s=p.st;
   if(n.hp!==o.hp){const h=p.hp;s.hp*=n.hp/o.hp;recalcHP(p);if(p.down)p.hp=h}s.dmg*=n.dmg/o.dmg;s.spd*=n.spd/o.spd;if(n.crit)s.crit+=n.crit-(o.crit||0);if(n.armor)s.armor=1-(1-s.armor)*(1-n.armor)/(1-(o.armor||0));Object.assign(o,{hp:n.hp,dmg:n.dmg,spd:n.spd,crit:n.crit||o.crit||0,armor:n.armor||o.armor||0})}
@@ -42,6 +50,7 @@ const SEVO=(()=>{
  // ---------------------------------------------------------- SCHRITT DES HOSTS
  function rechne(){const V=Wv,S=V.srv;if(V.phase!=='fight'||!V.ex)return;
   if(S.phase==='pause'&&S.welle>0)for(const z of V.du?[0,1]:[0])if(V.ex[z]<S.welle)V.ex[z]=S.welle;
+  if(V.frame%30===0)vorsprung();
   for(const p of V.P){if(!p||p.gone)continue;werte(p);if(p.ew){if(p.down){p.evo=p.evo.slice();p.evo[p.ew.s-1]=p.ew.w;p.ew=null}else wandelt(p)}
    else if(p.bot&&kann(p)){p.evW=(p.evW??Math.round(40+Math.random()*160))-1;if(p.evW<=0){p.evW=undefined;wandle(p,Math.random()*2|0)}}
    nachher(p)}}
@@ -55,7 +64,14 @@ const SEVO=(()=>{
  const sicher=(n,alt,f)=>{let lief=false;const a=(...x)=>{lief=true;return alt(...x)};try{return f(a)}catch(e){if(!sicher[n]){sicher[n]=1;console.error('ENTWICKLUNG',n,e)}if(!lief)return alt()}};
  for(const ci of Object.keys(AA.A)){const f0=AA.A[ci];AA.A[ci]=function(p,F,w){const H=da(p);return H&&H.a?sicher('a'+ci,F2=>f0(p,F2||F,w),a=>H.a(p,F,a,E(p))):f0(p,F,w)}}
  for(const ci of Object.keys(AA.S)){const f0=AA.S[ci];AA.S[ci]=function(p,F,w){const H=da(p);return H&&H.s?sicher('s'+ci,F2=>f0(p,F2||F,w),a=>H.s(p,F,a,E(p))):f0(p,F,w)}}
- for(const ci of Object.keys(AU.U)){const U=AU.U[ci],f0=U.f;U.f=function(p){const H=da(p);return H&&H.u?sicher('u'+ci,()=>f0(p),a=>H.u(p,a,E(p))):f0(p)}}
+ for(const ci of Object.keys(AU.U)){const U=AU.U[ci],f0=U.f;U.f=function(p){p.uF=Wv.frame;const H=da(p);return H&&H.u?sicher('u'+ci,()=>f0(p),a=>H.u(p,a,E(p))):f0(p)}}
+ // SELTENER: die Ultimate laedt hoechstens so schnell, dass LT Sekunden seit der letzten vergehen. ZEITGLAS verkuerzt das. Die Spezialattacke ruht je Stufe laenger
+ const ruhe=p=>LT[EVOS.stufe(p.evo)]*60*(1-.12*Math.min(3,p.it&&p.it.zeit|0));
+ {const l0=AU.laden;AU.laden=function(p,v){if(!an()||!p||!p.isHero)return l0(p,v);const u=p.uc||0,T=ruhe(p),M=T>0?(Wv.frame-(p.uF||0))/T*100:100;if(u<M)l0(p,Math.min(v,M-u))}}
+ {const s0=startWAtk;startWAtk=function(p,k){const c=p&&p.aid,r=s0(p,k);if(k==='special'&&an()&&p&&p.isHero&&p.aid!==c&&p.cdm){const f=RT[EVOS.stufe(p.evo)];if(f!==1){p.cdm=Math.round(p.cdm*f);p.cd=p.cdm}}return r}}
+ // MEHR WUCHT: WU und WS. Ultimate = AU.hau (critx 1e-9), Zugaben mit ur 'u' und Nells Riese
+ const wucht=(p,o)=>{const u=o&&(o.ur==='u'||o.critx===1e-9)||PJ&&PJ.t==='a_riese',L=u?WU[p.ci]:o&&o.ur==='s1'?WS[p.ci]:null;if(!L||o&&o.ware)return 1;const s=EVOS.stufe(p.evo);return s?L[s*2-1+EVOS.weg(p.evo,s)]:L[0]};
+ {const h0=hitArena;hitArena=function(p,m,b,o){return m&&m.mon&&p&&p.isHero&&an()?h0(p,m,b*wucht(p,o),o):h0(p,m,b,o)}}
  // Nach jedem Treffer auf ein Monster. Treffer aus dem Baukasten (o.evo) loesen den Haken nicht noch einmal aus. q = Geschoss oder null
  {const h0=hitArena;hitArena=function(p,m,base,o){const H=m&&m.mon&&!(o&&o.evo)?da(p):null;if(!H||!H.treffer)return h0(p,m,base,o);const q=PJ,d=h0(p,m,base,o);if(d>0)sicher('t'+p.ci,()=>{},()=>H.treffer(p,m,d,o||{},E(p),q));return d}}
  {const h0=H3.hero;H3.hero=function(p,i){const r=h0(p,i),H=da(p);if(H&&H.schritt&&!p.down&&!p.gone&&Wv.phase==='fight')sicher('r'+p.ci,()=>{},()=>H.schritt(p,E(p)));return r}}
@@ -63,10 +79,10 @@ const SEVO=(()=>{
  // ---------------------------------------------------------- START: alle beginnen in der Grundform. Der Einstieg aus dem Film bringt die Stufe mit, die nach so vielen Wellen passt
  const VOR={lauf:0,kampf:2,tuerme:3,boss:4};
  {const s0=startArena;startArena=function(c){const r=s0(c),V=Wv;zu();ANS=null;autoK='';if(V&&V.srv){const v=c&&c.srv&&VOR[c.srv.sz]||0;V.ex=[v,v];
-   for(const p of V.P)if(p){const w=p.evo&&p.evo[0]===1?1:0;p.evo=[v>=AB[0]&&EVOS.da(p.ci)?w:-1,-1,-1,-1];p.evoQ=[];p.ef=null;p.ew=null;p.evq=null;if(!gast())werte(p),p.hp=p.maxhp}}return r}}
- // ---------------------------------------------------------- ONLINE: se = Erfahrung je Seite (mal 100) und wer sich gerade verwandelt
- {const a0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&an()&&Wv.ex)o.se=[Math.round(Wv.ex[0]*100),Math.round(Wv.ex[1]*100),Wv.P.reduce((n,p,i)=>p&&p.ew?n|1<<i:n,0)];return a0(o)}}
- {const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);if(d&&d.se&&Wv){Wv.ex=[d.se[0]/100,d.se[1]/100];Wv.P.forEach((p,i)=>{if(p)p.ew=d.se[2]>>i&1?{t:0}:null})}}}
+   for(const p of V.P)if(p){const w=p.evo&&p.evo[0]===1?1:0;p.evo=[v>=AB[0]&&EVOS.da(p.ci)?w:-1,-1,-1,-1];p.evoQ=[];p.ef=null;p.ew=null;p.evq=null;p.evB=0;p.uF=0;if(!gast())werte(p),p.hp=p.maxhp}}return r}}
+ // ---------------------------------------------------------- ONLINE: se = Erfahrung je Seite (mal 100), wer sich gerade verwandelt, Vorsprung je Platz
+ {const a0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&an()&&Wv.ex)o.se=[Math.round(Wv.ex[0]*100),Math.round(Wv.ex[1]*100),Wv.P.reduce((n,p,i)=>p&&p.ew?n|1<<i:n,0),Wv.P.map(p=>p&&p.evB?Math.round(p.evB*100):0)];return a0(o)}}
+ {const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);if(d&&d.se&&Wv){Wv.ex=[d.se[0]/100,d.se[1]/100];Wv.P.forEach((p,i)=>{if(p){p.ew=d.se[2]>>i&1?{t:0}:null;p.evB=d.se[3]&&d.se[3][i]/100||0}})}}}
  {const h0=onHostData;onHostData=function(slot,d){if(d&&d.t==='sev'){if(an()&&Wv.phase==='fight'){const p=Wv.P[slot];if(p&&!p.bot&&kann(p))wandle(p,d.w===1?1:0)}return}h0(slot,d)}}
 
  // ---------------------------------------------------------- AUSWAHL
@@ -119,7 +135,7 @@ const SEVO=(()=>{
  if(typeof SURV!=='undefined'&&SURV.hoer)SURV.hoer(hoer);
  {const d0=drawArena;drawArena=function(){balkenHaken();const r=d0();try{malen()}catch(e){if(!malen.f){malen.f=1;console.error('ENTWICKELN-BILD',e)}}return r}}
 
- return{AB,ABD,FX,WT,WM,kill,werte,roh,wandle,kann,reif,ex,fxVon,karte,KN,auf,zu,sicht,E,get offen(){return offen},hoer}})();
+ return{AB,ABD,LT,RT,WU,WS,FX,WT,WM,kill,werte,roh,wandle,kann,reif,ex,fxVon,karte,KN,auf,zu,sicht,E,get offen(){return offen},hoer}})();
 
 // =====================================================================================
 // EK: BAUKASTEN fuer neue Wirkungen. Alles sind Geschosse a_e..., stehen also im Schnappschuss (Gaeste sehen sie) und treffen ueber AA.tr. Farbe = col als Zahl. Schaden d in Prozent wie in AH.W.
