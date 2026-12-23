@@ -106,6 +106,42 @@ const BOSS2=(()=>{
   a5(m,t,k){const n=ph(m)>1?10:7;if(k>=26&&(k-26)%6===0&&(k-26)/6<n){const i=(k-26)/6,h=naechste(m,i),w=i*2.4,l=i%3===0?0:30+(i%4)*13,x=h.x+cos(w)*l,y=h.y+sin(w)*l/YS,F=48;neu(m,'a_mkomet',m.x,m.y,{r:F,vx:(x-m.x)/F,vy:(y-m.y)/F,z:(m.z||0)+60,dmg:m.dm*.75});kreis(m,x,y,25,F);if(!i)los(0,'heavy',6)}return k>=104},
   a6(m,t,k){[[2,0,54,48],[24,54,102,56],[52,102,152,60]].forEach(([a,i,r,la],n)=>{if(k===a)kreis(m,m.x,m.y,r,la,q=>{rund(m,q,1,{push:3,stun:10});wucht(m,q.x,q.y,r,4);los(0,'heavy',7)},i)});return k>=132}};
 
+ // ============================================================ TIEFENKOENIGIN: haelt Abstand, zwingt zum Laufen
+ const speere=(m,D,la)=>{const w=m.wa;for(const d of D)Object.assign(bahn(m,m.x,m.y,w+d,232,12,la,q=>{alle(p=>inBahn(q,p,12),p=>trifft(m,p,1,{push:6,stun:12}),m.hs);neu(m,'a_mbs',q.x,q.y,{vx:q.vx,vy:q.vy,r:11,col:12,hz:q.hz,aus:1});if(d===D[0])los(0,'heavy',4)}),{hz:m.z||0})};
+ const QU={zahl:[4,6],la:320,v:.62,r:28,nah:17,scharf:34},SO={r:54,la:156,zug:.85,kern:17};
+ A.koenigin={
+  a1:{da:(m,t,d)=>d<225&&eben(m,t),los(m,t){ma(m,ph(m)?'a1b':'a1');m.wa=wz(m,t);m.hs=[];speere(m,[-.36,0,.36],42);ev({k:'sfx',s:'storm'})}},
+  a2:{da:()=>1,los(m,t){ma(m,'a2');const x=t.x,y=t.y;kreis(m,x,y,SO.r,44,()=>{neu(m,'a_mbq',x,y,{r:SO.r,col:SO.la});los(0,'storm',5)});ev({k:'sfx',s:'storm'})}},
+  a3:{da:()=>1,los(m){ma(m,'a3');ev({k:'sfx',s:'waechter'})}},
+  a4:{da:()=>Wv.proj.filter(q=>q.t==='a_mbo').length<6,los(m){ma(m,'a4');ev({k:'sfx',s:'ult'})}},
+  a5:{da:(m,t,d)=>d<190,los(m){ma(m,'a5');kreis(m,m.x,m.y,140,66,q=>{rund(m,q,1.35,{push:4,stun:22});wucht(m,q.x,q.y,140,1);los(0,'heavy',9)},50);ev({k:'sfx',s:'waechter'})}}};
+ LAUF.koenigin={
+  a1:(m,t,k)=>k>=70,
+  a1b(m,t,k){if(k===46){m.wa=wz(m,t);m.hs=[];blick(m,t.x,t.y);speere(m,[-.54,-.18,.18,.54],36)}return k>=108},
+  a2:(m,t,k)=>k>=74,
+  a3(m,t,k){const n=ph(m)?4:3;for(let i=0;i<n;i++)if(k===10+i*20)for(const h of SURV.helden())if(abst(m,h)<330){const g=(x,y)=>kreis(m,x,y,24,36,q=>{rund(m,q,.85,{stun:14});wucht(m,q.x,q.y,24,2);los(0,'shock',3)});g(h.x,h.y);if(ph(m)){const w=i*2.1+h.slot;g(h.x+cos(w)*46,h.y+sin(w)*46/YS)}}return k>=44+n*20},
+  a4(m,t,k){if(k===34){const n=QU.zahl[ph(m)];for(let i=0;i<n;i++){const w=i*TAU/n+.4;neu(m,'a_mbo',m.x+cos(w)*40,m.y+sin(w)*40/YS,{r:QU.r,vx:cos(w)*.8,vy:sin(w)*.8/YS,col:i})}los(0,'ult',4)}return k>=66},
+  a5(m,t,k){if(k===70)kreis(m,m.x,m.y,58,48,q=>{rund(m,q,1.1,{push:9,stun:16});wucht(m,q.x,q.y,58,2);los(0,'heavy',7)});return k>=136}};
+
+ // ============================================================ SCHMIEDEKOLOSS: schwer und langsam, jeder Schlag raeumt eine Flaeche
+ const WL={v:6.4,b:23,max:250};
+ const frontal=(m,w)=>{let x=m.x,y=m.y,l=0,z=m.z||0;while(l<WL.max){const a=x+cos(w)*6,b=y+sin(w)*6/YS;if(a<26||b<22||a>K3D.M.w-26||b>K3D.M.h-22||!SURV.frei(a,b,z))break;x=a;y=b;l+=6;z=K3D.hAt(a,b)}return l};
+ const walze=(m,t)=>{ma(m,'a3');m.wa=wz(m,t);m.aim=m.wa;m.f=cos(m.wa)>=0?1:-1;m.len=Math.max(48,frontal(m,m.wa));m.hs=[];m.fer=0;bahn(m,m.x,m.y,m.wa,m.len+24,WL.b,46,()=>{m.fer=1});ev({k:'sfx',s:'roar'})};
+ A.koloss={
+  a1:{da:(m,t,d)=>d<112&&eben(m,t),los(m,t){ma(m,'a1');blick(m,t.x,t.y);const w=wz(m,t),l=clamp(abst(m,t),44,66),x=m.x+cos(w)*l,y=m.y+sin(w)*l/YS;m.wa=w;kreis(m,x,y,40,38,q=>{rund(m,q,1.2,{push:6,stun:22});wucht(m,q.x,q.y,40,5);los(0,'heavy',8);const L=ph(m)?[-.42,.42,0]:[0];for(const d of L)Object.assign(bahn(m,x,y,w+d,158,13,30,e=>{alle(p=>inBahn(e,p,13),p=>trifft(m,p,.85,{push:3,stun:12}));for(let i=1;i<5;i++)wucht(m,x+cos(w+d)*i*34,y+sin(w+d)*i*34/YS,17,5);los(0,'heavy',5)}),{hz:m.z||0})});ev({k:'sfx',s:'heavy'})}},
+  a2:{da:()=>1,los(m){ma(m,'a2');ev({k:'sfx',s:'heavy'})}},
+  a3:{da:(m,t,d)=>d<250&&eben(m,t),los(m,t){m.nz=ph(m)+1;walze(m,t)}},
+  a4:{da:(m,t,d)=>d<112&&eben(m,t),los(m){ma(m,'a4');m.hs=[];kreis(m,m.x,m.y,104,46,q=>{rund(m,q,1,{push:8,stun:16});wucht(m,q.x,q.y,104,5);los(0,'heavy',6)},46);ev({k:'sfx',s:'dash'})}},
+  a5:{da:(m,t,d)=>d<190,los(m,t){ma(m,'a5');m.wa=wz(m,t)+.6;m.sg=m.zug%2?1:-1;m.aim=m.wa;for(let i=0;i<3;i++)faecher(m,m.wa+i*TAU/3,142,.24,46);ev({k:'sfx',s:'waechter'})}}};
+ LAUF.koloss={
+  a1:(m,t,k)=>k>=86,
+  a2(m,t,k){const n=ph(m)?9:6;if(k>=20&&(k-20)%8===0&&(k-20)/8<n){const i=(k-20)/8,h=naechste(m,i),w=i*2.4+1,l=i%3===0?0:28+(i%4)*14,[x,y]=[h.x+cos(w)*l,h.y+sin(w)*l/YS];neu(m,'a_mba',x,y,{r:46});kreis(m,x,y,27,46,q=>{rund(m,q,.9,{push:3,stun:16});wucht(m,q.x,q.y,27,5);los(0,'heavy',4)})}return k>=78+n*6},
+  a3(m,t,k){if(m.fer||k>60){m.fer=0;ma(m,'rollt');m.wg=0;los(0,'dash',5)}},
+  rollt(m,t,k){const v=Math.min(WL.v,2+k*.5);m.wg+=v;hin(m,m.x+cos(m.wa)*v,m.y+sin(m.wa)*v/YS);alle(p=>Math.hypot(p.x-m.x,(p.y-m.y)*YS)<WL.b+9,p=>trifft(m,p,1.1,{push:9,stun:20}),m.hs);if(k%6===0)ev({k:'shake',v:3});if(m.wg<m.len&&k<70)return;wucht(m,m.x,m.y,46,5);los(0,'heavy',9);if(--m.nz>0){const[x,y]=platz(m.x,m.y);hin(m,x,y);walze(m,t);return}const[x,y]=platz(m.x,m.y);hin(m,x,y);ma(m,'matt','idle')},
+  matt:(m,t,k)=>k>=80,
+  a4(m,t,k){if(ph(m)&&k===50)kreis(m,m.x,m.y,104,38,q=>{rund(m,q,1,{push:8,stun:16});wucht(m,q.x,q.y,104,5);los(0,'heavy',6)},46);return k>=(ph(m)?108:70)},
+  a5(m,t,k){const E=176,w=m.wa+(k<46?0:(k-46)*.0135*m.sg);m.aim=w;m.f=cos(w)>=0?1:-1;if(k===46){m.h=[0,1,2].map(i=>neu(m,'a_mbh',m.x,m.y,{r:142,col:24,vx:cos(w+i*TAU/3)*100,vy:sin(w+i*TAU/3)*100}));los(0,'storm',6)}if(m.h&&k<=E){m.h.forEach((q,i)=>{const a=w+i*TAU/3;q.vx=cos(a)*100;q.vy=sin(a)*100;if(k%8===0)alle(p=>eben(m,p)&&inFach(m.x,m.y,a,142,.27,p),p=>trifft(m,p,.42,{push:1}))})}if(k===E+1&&m.h){for(const q of m.h)q.dead=true;m.h=null}return k>=E+18}};
+
  // =====================================================================================
  // ABLAUF. BOSSE.step reicht die neuen Bosse hierher
  // =====================================================================================
@@ -123,7 +159,8 @@ const BOSS2=(()=>{
   if(p>ph(m)){m.wut=p;m.zug=0;ma(m,'wut');m.rush=1;los(0,'roar',9);ev({k:'num',x:R(m.x),y:R(m.y-90),v:p>1?'RASEREI!':'WUT!',c:'#ff4050',b:true});wucht(m,m.x,m.y,m.r+40,Z.welt?4:1);return}
   const d=abst(m,t);if(m.cd<=0&&d<420&&wahl(m,t,d))return;
   const v=m.sp*(1+.22*ph(m))*(m.slow>0?.6:1);
-  if(Z.abst){m.act='walk';m.rush=0;if(d<Z.abst-34){const dx=m.x-t.x,dy=(m.y-t.y)*YS,L=Math.hypot(dx,dy)||1;geh(m,m.x+dx/L*40,m.y+dy/L*40/YS,v)}else if(d>Z.abst+26||!eben(m,t))geh(m,t.x,t.y,v);else{const s=sin((m.id*37+V.frame)*.012)>0?1:-1,w=wz(m,t)+s*1.57;geh(m,m.x+cos(w)*30,m.y+sin(w)*30/YS,v*.6)}blick(m,t.x,t.y);return}
+  // Abstandhalterin: weicht zurueck, aber nicht in den Rand der Karte
+  if(Z.abst){m.act='walk';m.rush=0;if(d<Z.abst-34){const M=K3D.M,dx=m.x-t.x,dy=(m.y-t.y)*YS,L=Math.hypot(dx,dy)||1,rx=1-m.x/M.w*2,ry=1-m.y/M.h*2,X=dx/L+rx**5*3,Y=dy/L+ry**5*3,l=Math.hypot(X,Y)||1;geh(m,m.x+X/l*40,m.y+Y/l*40/YS,v)}else if(d>Z.abst+26||!eben(m,t))geh(m,t.x,t.y,v);else{const s=sin((m.id*37+V.frame)*.012)>0?1:-1,w=wz(m,t)+s*1.57;geh(m,m.x+cos(w)*30,m.y+sin(w)*30/YS,v*.6)}blick(m,t.x,t.y);return}
   if(d>m.r+34||!eben(m,t)){geh(m,t.x,t.y,v);m.act='walk';m.rush=0}else{m.act='idle';m.rush=1;blick(m,t.x,t.y)}}
  {const s0=BOSSE.step,a0=BOSSE.auftritt;BOSSE.step=function(m,V){return ist(m)?step(m,V):s0.apply(this,arguments)};
   BOSSE.auftritt=function(m){if(!ist(m))return a0.apply(this,arguments);Object.assign(m,{t:'mboss',act:'rise',at:0,ma:'',wut:0,cd:60,zug:0,boss:true,da_:0});const[x,y]=platz(m.x,m.y);m.x=x;m.y=y;m.z=K3D.hAt(x,y);los(0,'bossauftritt',9);wucht(m,m.x,m.y,60,ZAHL[m.art].welt?4:1)}}
@@ -136,14 +173,19 @@ const BOSS2=(()=>{
  // =====================================================================================
  // ZEICHEN UND FLAECHEN. UPD nur beim Host. BILD: b am Boden, h flache Tafel ohne 3D
  // =====================================================================================
- Object.assign(LA,{a_mbw:26,a_mbh:90});
+ Object.assign(LA,{a_mbw:26,a_mbh:140,a_mbo:QU.la});
  if(typeof AA!=='undefined'&&AA){const{UPD,BILD,oval}=AA,wer=q=>{const m=Wv.al.find(a=>a.id===q.mid);return m&&m.hp>0&&m.act!=='die'?m:null};
   const ab=(q,la,k)=>{if(k<la&&wer(q))return;q.dead=true;if(k>=la&&q.fn&&wer(q))q.fn(q)};
   UPD.a_mbk=(q,o,k)=>ab(q,q.vx,k);UPD.a_mbl=(q,o,k)=>ab(q,q.r,k);UPD.a_mbf=(q,o,k)=>ab(q,Math.floor(q.col/1000),k);
   UPD.a_mbw=(q,o,k)=>{if(k>=LA.a_mbw)q.dead=true};
-  UPD.a_mbh=(q,o,k)=>{const m=wer(q);if(k>=LA.a_mbh||!m||m.ma!=='a1')q.dead=true};
+  UPD.a_mbh=(q,o,k)=>{const m=wer(q);if(k>=LA.a_mbh||!m||m.ma!=='a1'&&m.ma!=='a5')q.dead=true};
   // Wasserstrahl: col Schritte lang, trifft alle 8 Schritte. aus = nur Bild (Sternflut hat schon getroffen)
   UPD.a_mbs=(q,o,k)=>{const m=wer(q);if(k>=q.col||!m){q.dead=true;return}if(!q.aus&&k%8===0)alle(p=>inBahn(q,p,q.r),p=>trifft(m,p,.42,{push:2}))};
+  // Strudel: zieht zur Mitte, schwaecher als ein Schritt. Nur der Kern tut weh
+  UPD.a_mbq=(q,o,k)=>{const m=wer(q);if(k>=q.col||!m){q.dead=true;return}const z=Math.min(1,k/20);for(const p of SURV.helden()){if(p.luft||p.dash>0||!eben({z:K3D.hAt(q.x,q.y)},p))continue;const X=q.x-p.x,Y=(q.y-p.y)*YS,d=Math.hypot(X,Y);if(d>q.r||d<3)continue;const v=SO.zug*z,x=p.x+(X/d-Y/d*.35)*v,y=p.y+(Y/d+X/d*.35)*v/YS;if(SURV.frei(x,y,p.z||0)){p.x=x;p.y=y}}if(k%20===10)alle(p=>Math.hypot(p.x-q.x,(p.y-q.y)*YS)<SO.kern+4,p=>trifft(m,p,.4,{}))};
+  // Quallen-Mine: treibt zum naechsten Helden, platzt bei Beruehrung
+  UPD.a_mbo=(q,o,k)=>{const m=wer(q);if(k>=QU.la||!m){q.dead=true;return}let b=null,bd=1e9;for(const p of SURV.helden()){const d=Math.hypot(p.x-q.x,(p.y-q.y)*YS);if(d<bd){bd=d;b=p}}if(b&&k>QU.scharf){const w=Math.atan2((b.y-q.y)*YS,b.x-q.x),f=QU.v;q.vx+=(cos(w)*f-q.vx)*.05;q.vy+=(sin(w)*f/YS-q.vy)*.05;if(bd<QU.nah){q.dead=true;const e={t:'x',x:q.x,y:q.y,r:QU.r};rund(m,e,.9,{push:5,stun:20});wucht(m,q.x,q.y,QU.r,2);los(0,'shock',4);return}}else{q.vx*=.97;q.vy*=.97}q.x+=q.vx;q.y+=q.vy};
+  UPD.a_mba=(q,o,k)=>{if(k>=q.r||!wer(q))q.dead=true};
   // ---- Bilder
   const fl=()=>typeof A3D!=='undefined'&&A3D.on?.55:.8,RT='#ff3040',HE='#ff6040',RD='#e01020';
   const ring=(x,y,r,i,c,a)=>{ctx.save();ctx.globalAlpha*=a;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,r,r*.55,0,0,TAU);if(i>0)ctx.ellipse(x,y,i,i*.55,0,0,TAU,true);ctx.fill();ctx.restore()};
@@ -153,8 +195,11 @@ const BOSS2=(()=>{
   BILD.a_mbl={B:q=>Math.hypot(q.vx,q.vy*YS)+q.col+4,H:null,b:(q,k)=>{const u=Math.min(1,k/Math.max(1,q.r)),f=streif(q,q.col);ctx.save();ctx.globalAlpha=.24+.12*u;ctx.fillStyle=RT;f(-1,1);ctx.fill();ctx.globalAlpha=.45;ctx.fillStyle=HE;f(-1,-1+2*u);ctx.fill();ctx.globalAlpha=.95;ctx.strokeStyle=RD;ctx.lineWidth=3;ctx.lineJoin='round';f(-1,1);ctx.stroke();ctx.restore()}};
   const fach=(q,h,r)=>{const c=Math.atan2(q.vy,q.vx);ctx.beginPath();ctx.moveTo(q.x,q.y);for(let i=0;i<=12;i++){const b=c-h+2*h*i/12;ctx.lineTo(q.x+cos(b)*r,q.y+sin(b)*r*fl())}ctx.closePath()};
   BILD.a_mbf={B:q=>q.r+5,H:null,b:(q,k)=>{const la=Math.floor(q.col/1000),h=(q.col%1000)/100,u=Math.min(1,k/46);ctx.save();ctx.globalAlpha=.26;ctx.fillStyle=RT;fach(q,h,q.r);ctx.fill();if(k<46){ctx.globalAlpha=.4;ctx.fillStyle=HE;fach(q,h,q.r*u);ctx.fill()}ctx.globalAlpha=.95;ctx.strokeStyle=RD;ctx.lineWidth=3;fach(q,h,q.r);ctx.stroke();ctx.restore()}};
-  BILD.a_mbh={B:q=>q.r+5,H:null,b:(q,k)=>{const h=q.col/100;ctx.save();ctx.globalAlpha=.7;ctx.fillStyle='#d8481a';fach(q,h+.05,q.r);ctx.fill();ctx.globalAlpha=.7;ctx.fillStyle='#ffb038';fach(q,h*.7,q.r*(.8+.06*sin(k*.7)));ctx.fill();ctx.restore()}};
+  BILD.a_mbh={B:q=>q.r+5,H:null,b:(q,k)=>{const h=q.col/100;ctx.save();ctx.globalAlpha=.5;ctx.fillStyle='#e8301a';fach(q,h+.05,q.r);ctx.fill();ctx.globalAlpha=.5;ctx.fillStyle='#ffa030';fach(q,h*.7,q.r*(.8+.06*sin(k*.7)));ctx.fill();ctx.restore()}};
   BILD.a_mbs={B:q=>Math.hypot(q.vx,q.vy*YS)+q.r+6,H:null,b:(q,k)=>{const a=Math.min(1,k/3,(q.col-k)/8),f=streif(q,q.r*(1+.08*sin(k*.9))),g=streif(q,q.r*.5);ctx.save();ctx.globalAlpha=.75*a;ctx.fillStyle='#2a8ad8';f(-1,1);ctx.fill();ctx.fillStyle='#c8f8ff';g(-1,1);ctx.fill();ctx.restore()}};
+  BILD.a_mbq={B:q=>q.r+4,H:null,b:(q,k)=>{const a=Math.min(1,k/10,(q.col-k)/16),t=k*.09;oval(q.x,q.y,q.r,'#1a5a9a',null,.4*a);ctx.save();ctx.globalAlpha=.8*a;ctx.lineCap='round';for(let i=0;i<5;i++){ctx.strokeStyle=i%2?'#c8f8ff':'#6ad0ff';ctx.lineWidth=2.6;ctx.beginPath();for(let j=0;j<=10;j++){const u=j/10,w=i*TAU/5+t+u*2.6,r=q.r*(1-u*.86);ctx[j?'lineTo':'moveTo'](q.x+cos(w)*r,q.y+sin(w)*r*.55)}ctx.stroke()}ctx.restore();oval(q.x,q.y,SO.kern,'#081c3a','#ff3040',.8*a,2);oval(q.x,q.y,q.r,null,'#ff4050',.8*a,2.4)}};
+  BILD.a_mbo={B:q=>q.r+3,H:q=>[13,13,30,2],b:(q,k)=>{const a=Math.min(1,k/12,(QU.la-k)/16);oval(q.x,q.y,k<QU.scharf?q.r*k/QU.scharf:q.r,'#ff3040','#e01020',.3*a+.06*sin(k*.3),2)},h:(q,k)=>{const y=q.y-16+2*sin(k*.12);ctx.fillStyle='#c89aff';ctx.beginPath();ctx.ellipse(q.x,y,9,8,0,Math.PI,0);ctx.fill();ctx.fillStyle='#6affea';for(let i=-2;i<=2;i++)ctx.fillRect(q.x+i*3.4-.7,y,1.4,8+2*sin(k*.2+i))}};
+  BILD.a_mba={B:0,H:q=>[16,16,170,4],h:(q,k)=>{const u=k/q.r,y=q.y-150*(1-u*u);ctx.fillStyle='#5a6276';ctx.fillRect(q.x-12,y-14,24,7);ctx.fillRect(q.x-5,y-7,10,5);ctx.fillRect(q.x-9,y-2,18,4)}};
   const WF=[['#8fe8ff','#2a8ad8'],['#c8f8ff','#2a8ad8'],['#fff8c0','#8ad8ff'],['#ffb040','#ff6a1a'],['#ffe070','#ff6a1a'],['#e8ecf4','#8a90a0']];
   BILD.a_mbw={B:q=>q.r*1.2+6,H:null,b:(q,k)=>{const u=Math.min(1,k/LA.a_mbw),e=1-(1-u)*(1-u),[c,d]=WF[q.col]||WF[0];oval(q.x,q.y,q.r*(.35+.75*e),null,c,.8*(1-u),5*(1-u)+1);oval(q.x,q.y,q.r*(.2+.6*e),d,null,.28*(1-u))}}}
 
@@ -171,4 +216,4 @@ const BOSS2=(()=>{
    for(const q of Wv.proj){if(q.dead||!q.t.startsWith('a_mb')||q.t==='a_mbw'||q.t==='a_mbh')continue;if(q.age<(SPAET[Wv.srv.df|0]??10)||!klug(q,p))continue;const g=weg(q,p);if(!g)continue;
     for(const w of[0,.5,-.5,1,-1,1.6,-1.6]){const x=cos(g[0]+w),y=sin(g[0]+w);if(!SURV.frei(p.x+x*18,p.y+y*15,p.z||0))continue;G.aw={x,y,t:Math.min(44,Math.ceil(g[1]/1.5+4))};const rest=(q.t==='a_mbl'?q.r:q.t==='a_mbk'?q.vx:99)-q.age;if(rest<16&&!(p.dcd>0)&&!o.special&&Math.random()<.4){o.dash=true;o.light=false;o.zx=x;o.zy=y}break}
     if(G.aw){o.ax=G.aw.x;o.ay=G.aw.y;return}}}}
- return{ZAHL,NAMEN,A,LAUF,AT,FL,TOT,BRUELL,ist,platz,kreis,bahn,faecher,neu,wucht,los,rund,alle,trifft,inBahn,inFach,ma,hin,zieh,naechste,ph,wz,dreh,eben,zug:(k,a)=>{const m=Wv.al.find(ist);if(m)m.zug=ZAHL[m.art].zug[ph(m)].indexOf(a)}}})();
+ return{ZAHL,NAMEN,A,LAUF,AT,FL,TOT,BRUELL,ist,platz,kreis,bahn,faecher,neu,wucht,los,rund,alle,trifft,QU,SO,inBahn,inFach,ma,hin,zieh,naechste,ph,wz,dreh,eben,zug:(k,a)=>{const m=Wv.al.find(ist);if(m)m.zug=ZAHL[m.art].zug[ph(m)].indexOf(a)}}})();
