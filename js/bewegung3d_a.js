@@ -64,7 +64,7 @@
  // ---------- Spezial: Schildsturm. special = Ausholen (kurz), sturm = der Ansturm, halt = Abbremsen
  {const rein=(X,Q)=>bahn([[0,X.I,'h'],[X.s-.5,Q],[X.s+6,Q,'h']],X.k+.6),st=(X,f)=>{const a=X.k*f*TAU,x=2*a;return{c:cos(a),d:sin(a),hp:cos(x-.25+.35*sin(x)),ph:X.k*f}},vor={v:1,vf:1,vs:0};
   // Abbremsen: Haltung Q bis Bild a halten, bis b weich zurueck
-  const brems=(Q,a,b,wo=1)=>X=>{const t=X.t,u=stufe(t,-1,3)*(1-stufe(t,a,b)),r=1-stufe(t,a,b);let Z=mi(X.Z,Q(X.I),u);Z[O.y+1]-=.14*wo*wipp(t-2,.32,.12)*r;Z[O.c+1]-=.12*wo*wipp(t-4,.32,.12)*r;Z[O.L+1]+=1.6*wo*wipp(t-3,.3,.11)*r;tritt(Z,'A',t,a,b-2,1.6);return tritt(Z,'B',t,a+5,b,1.4)};
+  const brems=(Q,a,b,wo=1)=>X=>{const t=X.t,u=stufe(t,-1,3)*(1-stufe(t,a,b)),r=1-stufe(t,a,b);let Z=mi(X.Z,Q(X),u);Z[O.y+1]-=.14*wo*wipp(t-2,.32,.12)*r;Z[O.c+1]-=.12*wo*wipp(t-4,.32,.12)*r;Z[O.L+1]+=1.6*wo*wipp(t-3,.3,.11)*r;tritt(Z,'A',t,a,b-2,1.6);return tritt(Z,'B',t,a+5,b,1.4)};
   const C1=einmal(I=>P(I,{H:[-3.8,-5.4,-.4],y:[-.62,.4,0],c:[-.3,.3,0],n:[.3,-.3,0],R:[-8,-5,9],L:[9,1.4,-.6],W:[-.86,-.3,.4],E:[0,-1,0],N:[.96,.25,0],A:[-8.4,0,5.4,.35],B:[4.4,0,-5,0],s:[.84,0,0]})),
    S1=einmal(I=>P(I,{H:[4.6,-3.4,0],y:[-.5,.56,0],c:[-.24,.22,0],n:[.3,-.46,0],R:[-9,-4,9],L:[11,5.6,1.4],W:[-.8,-.48,.36],E:[0,-1,0],N:[.72,.68,.06],s:[1.02,0,0]})),
    H1=einmal(I=>P(I,{H:[-2.4,-4,.4],y:[-.5,-.16,.04],c:[-.24,-.04,0],n:[.3,.06,0],R:[-6,-4,11],L:[11,3.4,-.6],W:[-.72,.1,.62],N:[.96,.24,-.05],A:[-7.4,0,6,.1],B:[7.6,0,-5,-.3],s:[.94,0,0]}));
