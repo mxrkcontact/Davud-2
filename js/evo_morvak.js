@@ -8,39 +8,41 @@ EVOS.neu(0,(()=>{
  const GO='#ffb52e',BL='#6fb4e8',WE='#ffe9a0',RO='#e8304a',HI='#fff0b0',TI='#4fa8ff',YS=1.25,cos=Math.cos,sin=Math.sin;
  const vorn=(p,r,w=0)=>[p.x+cos(p.aim+w)*r,p.y+sin(p.aim+w)*r/YS];
  return{
- st:[[{n:'STURMBRECHER',d:'Jeder Hieb schickt eine Klinge aus Licht los',c:GO,sk:{a:'Jeder zweite Hieb wirft eine Klinge nach vorn',s:'Der Ansturm bebt und endet in einer Welle',u:'Vier kleine Schwerter schlagen mit ein'}},
-   {n:'BOLLWERK',d:'Eine Mauer aus Stahl, die zurueckschlaegt',c:BL,sk:{a:'Der Schild stoesst nach und schuetzt dich',s:'Stahlplatten brechen aus dem Weg hervor',u:'Betaeubt alle und gibt dem Team Schilde'},fx:{hp:1.25,dmg:1.06}}],
-  [{n:'ORDENSANSTURM',d:'Heilige Schwingen, Licht auf jedem Schritt',c:WE,sk:{a:'Zwei Lichtklingen kreuzen sich vor dir',s:'Lichtsaeulen brennen auf deinem Weg',u:'Ein zweites Schwert faellt gleich hinterher'}},
-   {n:'UNZERBRECHLICH',d:'Stacheln und Zorn, wer dich trifft blutet',c:RO,sk:{a:'Jeder dritte Hieb laesst Dornen wachsen',s:'Beim Aufprall platzt ein Kranz aus Dornen',u:'Zwei Ringe aus Dornen brechen hervor'},fx:{hp:1.5,dmg:1.25,armor:.08}}],
-  [{n:'HIMMELSRICHTER',d:'Sechs Schwingen, ein Kreis aus Schwertern',c:HI,sk:{a:'Drei Himmelsschwerter jagen deine Gegner',s:'Du stuermst zweimal, Licht regnet nieder',u:'Das Juengste Gericht: zwoelf Schwerter'}},
-   {n:'ORDENSTITAN',d:'Ein Berg aus Stahl, die Erde gehorcht dir',c:TI,sk:{a:'Jeder Hieb spaltet die Erde bis zum Rand',s:'Nichts haelt dich auf, Kristalle ragen auf',u:'Drei Titanenbeben, dann stuerzt der Himmel'},fx:{hp:1.95,dmg:1.6,armor:.12}}]],
+ st:[[{n:'STURMBRECHER',d:'Flammenklinge, Federbusch und voller Ansturm',c:GO,sk:{a:'Jeder zweite Hieb wirft eine Klinge nach vorn',s:'Der Ansturm bebt und endet in einer Welle',u:'Vier kleine Schwerter schlagen mit ein'}},
+   {n:'BOLLWERK',d:'Sein Kreuzschild waechst zur Burgmauer',c:BL,sk:{a:'Der Schild stoesst nach und schuetzt dich',s:'Stahlplatten brechen aus dem Weg hervor',u:'Betaeubt alle und gibt dem Team Schilde'},fx:{hp:1.25,dmg:1.06}}],
+  [{n:'ORDENSANSTURM',d:'Goldene Schultern, Ordensring, Lichtklinge',c:WE,sk:{a:'Zwei Lichtklingen kreuzen sich vor dir',s:'Lichtsaeulen brennen auf deinem Weg',u:'Ein zweites Schwert faellt gleich hinterher'}},
+   {n:'UNZERBRECHLICH',d:'Dornen und Glut ueber der alten Ruestung',c:RO,sk:{a:'Jeder dritte Hieb laesst Dornen wachsen',s:'Beim Aufprall platzt ein Kranz aus Dornen',u:'Zwei Dornenringe wachsen um das Schwert'},fx:{hp:1.5,dmg:1.25,armor:.08}}],
+  [{n:'HIMMELSRICHTER',d:'Krone, Richtschwert, Schwingen aus Klingen',c:HI,sk:{a:'Drei Himmelsschwerter jagen deine Gegner',s:'Du stuermst zweimal und endest im Licht',u:'Das Juengste Gericht: acht Schwerter'}},
+   {n:'ORDENSTITAN',d:'Zwei Feuertuerme und ein Schild wie ein Tor',c:TI,sk:{a:'Jeder Hieb schickt drei Beben nach vorn',s:'Kristalle ragen auf, wo du gestuermt bist',u:'Drei Titanenbeben, jedes groesser'},fx:{hp:1.95,dmg:1.6,armor:.12}}]],
 
  a(p,F,alt,e){const n=p.evA=(p.evA|0)+1,a=p.aim,[w1,w2,w3]=e.w;
   alt(e.s>=2?Object.assign({},F,{r:F.r*(e.s===3?1.28:1.12)}):F);
-  if(w1===0&&n%2===0)EK.sichel(p,a,150,5.2,17,32,GO,{ur:'l'});
+  if(w1===0&&n%2===0)EK.sichel(p,a,150,5.2,17,28,GO,{ur:'l'});
   if(w1===1){const[x,y]=vorn(p,26);EK.welle(p,x,y,34,17,BL,{ur:'l',kb:4});p.shield=Math.max(p.shield|0,40)}
-  if(w2===0)for(const s of[-1,1])EK.sichel(p,a+s*.3,130,4.8,13,15,WE,{ur:'l'});
-  if(w2===1&&n%3===0)EK.reihe(p,a,3,30,(x,y,i)=>EK.zacken(p,x,y,20+i*4,46,RO,{ur:'l',kb:3}),4);
-  if(w3===0){const L=EK.nah(p,p.x,p.y,190,3);for(let i=0;i<3;i++){const m=L[i%Math.max(1,L.length)],b=m?Math.atan2((m.y-p.y)*YS,m.x-p.x):a+(i-1)*.35;EK.flug(p,'emschwert',b+(L.length<2?(i-1)*.2:0),200,6.4,12,24,HI,{ur:'l',such:1,durch:1})}}
-  if(w3===1)EK.reihe(p,a,4,34,(x,y,i)=>EK.welle(p,x,y,30+i*7,24,TI,{ur:'l',kb:5}),3)},
+  if(w2===0)for(const s of[-1,1])EK.sichel(p,a+s*.3,130,4.8,13,14,WE,{ur:'l'});
+  if(w2===1&&n%3===0)EK.reihe(p,a,2,36,(x,y,i)=>EK.zacken(p,x,y,24+i*5,46,RO,{ur:'l',kb:3}),4);
+  if(w3===0){const L=EK.nah(p,p.x,p.y,190,3);for(let i=0;i<3;i++){const m=L[i%Math.max(1,L.length)],b=m?Math.atan2((m.y-p.y)*YS,m.x-p.x):a+(i-1)*.35;EK.flug(p,'emschwert',b+(L.length<2?(i-1)*.2:0),200,6.4,12,9,HI,{ur:'l',such:1,durch:1})}}
+  if(w3===1)EK.reihe(p,a,3,40,(x,y,i)=>EK.welle(p,x,y,32+i*8,12,TI,{ur:'l',kb:5}),4)},
 
  s(p,F,alt,e){const[w1,w2,w3]=e.w;let k=0;alt();
+  // Der zweite Ansturm (3A) traegt nur sein Licht am Ende, damit es uebersichtlich bleibt
   const los=zweit=>EK.sturm(p,{
-   schritt(){if(++k%6)return;if(w1===0&&k%12===0)EK.welle(p,p.x,p.y,34,12,GO);if(w1===1){for(const s of[-1,1]){const[x,y]=vorn(p,18,s*1.57);EK.zacken(p,x,y,15,12,BL,{kb:3})}}
-    if(w2===0&&k%12===0)EK.saeule(p,p.x,p.y,27,26,WE);if(w3===1){const[x,y]=vorn(p,14);EK.zacken(p,x,y,30,26,TI,{kb:4,st:20})}},
-   ende(){if(w1===0)EK.welle(p,p.x,p.y,62,24,GO,{kb:6});if(w1===1)p.shield=Math.max(p.shield|0,170);
-    if(w2===1)EK.kranz(p,p.x,p.y,7,42,(x,y)=>EK.zacken(p,x,y,22,38,RO,{kb:4}));
-    if(w3===0){const x=p.x,y=p.y;EK.kranz(p,x,y,6,52,(X,Y)=>EK.saeule(p,X,Y,30,34,HI),3);if(!zweit&&!p.down){p.aim+=0;AA.sturm(p,F.r*.8,F.v*1.15,{w:F.b,d:F.d*.6,o1:{kb:7},schild:1});los(true)}}
-    if(w3===1)EK.welle(p,p.x,p.y,105,48,TI,{kb:8,st:30})}});
+   schritt(){k++;if(zweit)return;if(w1===0&&k%12===0)EK.welle(p,p.x,p.y,34,8,GO);if(w1===1&&k%14===0){const[x,y]=vorn(p,19,k%28?1.57:-1.57);EK.zacken(p,x,y,19,14,BL,{kb:3})}
+    if(w2===0&&k%12===0)EK.saeule(p,p.x,p.y,27,18,WE);if(w3===1&&k%12===6){const[x,y]=vorn(p,14);EK.zacken(p,x,y,22,18,TI,{kb:4,st:20})}},
+   ende(){if(zweit){EK.saeule(p,p.x,p.y,60,14,HI,{kb:5});return}if(w1===0)EK.welle(p,p.x,p.y,62,14,GO,{kb:6});if(w1===1)p.shield=Math.max(p.shield|0,170);
+    if(w2===1)EK.kranz(p,p.x,p.y,4,40,(x,y)=>EK.zacken(p,x,y,24,22,RO,{kb:4}));
+    if(w3===0&&!p.down){AA.sturm(p,F.r*.8,F.v*1.15,{w:F.b,d:F.d*.22,o1:{kb:7},schild:1});los(true)}
+    if(w3===1){const[x,y]=vorn(p,26);EK.zacken(p,x,y,34,20,TI,{kb:8,st:30})}}});
   los(false)},
 
  u(p,alt,e){const[w1,w2,w3]=e.w,q=EK.frisch(alt,'u_schwert')[0],x=q?q.x:p.x,y=q?q.y:p.y;
-  if(w1===0)EK.kranz(p,x,y,4,58,(X,Y)=>EK.spaeter(p,26,()=>EK.flugschwert(p,X,Y,26,42,GO)),4);
-  if(w1===1)EK.spaeter(p,43,()=>{EK.welle(p,x,y,88,24,BL,{ur:'u',st:50,kb:2});for(const f of Wv.P)if(f&&!f.down&&!f.gone&&dist(p,f)<220)f.shield=Math.max(f.shield|0,240)});
-  if(w2===0){const a=p.aim;EK.spaeter(p,34,()=>EK.flugschwert(p,x+cos(a)*46,y+sin(a)*46/YS,46,62,WE))}
-  if(w2===1)for(const[r,n,t]of[[40,7,44],[78,12,54]])EK.spaeter(p,t,()=>EK.kranz(p,x,y,n,r,(X,Y)=>EK.zacken(p,X,Y,22,38,RO,{ur:'u',kb:3})));
-  if(w3===0){EK.spaeter(p,46,()=>EK.kranz(p,x,y,5,46,(X,Y)=>EK.flugschwert(p,X,Y,34,58,HI),3));EK.spaeter(p,68,()=>EK.kranz(p,x,y,7,96,(X,Y)=>EK.flugschwert(p,X,Y,34,58,HI),3,.3));EK.spaeter(p,104,()=>{EK.saeule(p,x,y,96,60,HI,{ur:'u'});ev({k:'shake',v:9})})}
-  if(w3===1){for(let i=0;i<3;i++)EK.spaeter(p,44+i*18,()=>{EK.welle(p,x,y,80+i*36,40,TI,{ur:'u',kb:5,st:24});ev({k:'shake',v:8})});EK.spaeter(p,84,()=>{const L=EK.nah(p,x,y,170,6);for(let i=0;i<6;i++){const m=L[i],a=i*1.05;EK.spaeter(p,i*5,()=>EK.komet(p,m?m.x:x+cos(a)*70,m?m.y:y+sin(a)*56,38,46,TI,{ur:'u'}))}})}},
+  if(w1===0)EK.kranz(p,x,y,4,58,(X,Y)=>EK.spaeter(p,26,()=>EK.flugschwert(p,X,Y,26,22,GO)),4);
+  if(w1===1)EK.spaeter(p,43,()=>{EK.welle(p,x,y,88,20,BL,{ur:'u',st:50,kb:2});for(const f of Wv.P)if(f&&!f.down&&!f.gone&&dist(p,f)<220)f.shield=Math.max(f.shield|0,240)});
+  if(w2===0){const a=p.aim;EK.spaeter(p,34,()=>EK.flugschwert(p,x+cos(a)*46,y+sin(a)*46/YS,46,22,WE))}
+  if(w2===1)for(const[r,n,t]of[[40,4,44],[76,5,58]])EK.spaeter(p,t,()=>EK.kranz(p,x,y,n,r,(X,Y)=>EK.zacken(p,X,Y,21,20,RO,{ur:'u',kb:3})));
+  // Nach den Dornen (2B) faellt das Gericht spaeter, sonst waere zu viel zugleich zu sehen
+  if(w3===0)EK.spaeter(p,w2===1?90:54,()=>{EK.kranz(p,x,y,8,78,(X,Y)=>EK.flugschwert(p,X,Y,32,30,HI),3,.3);ev({k:'shake',v:7})});
+  if(w3===1)for(let i=0;i<3;i++)EK.spaeter(p,44+i*18,()=>{EK.welle(p,x,y,80+i*36,10,TI,{ur:'u',kb:5,st:24});ev({k:'shake',v:8})})},
 
  // Stufe 2B: wer dich trifft, laeuft in Dornen. Stufe 3B: alle vier Sekunden eine Druckwelle, solange Monster nah sind
  schritt(p,e){if(e.w[1]===1){if(p.evH>p.hp&&EK.takt(p,'dorn',1)){const L=EK.nah(p,p.x,p.y,52,1);if(L.length&&!(p.evD>Wv.frame)){p.evD=Wv.frame+45;EK.zacken(p,p.x,p.y,46,30,RO,{kb:4})}}p.evH=p.hp}
