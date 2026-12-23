@@ -15,12 +15,12 @@ EVOS.neu(4,(()=>{
  // Faecher aus Splittern: gemeinsame Trefferliste, jedes Monster spuert ihn nur einmal
  const faecher=(p,a,n,sp,w,v,b,d,c,o,hs=[])=>{for(let i=0;i<n;i++)EK.flug(p,'eulsplit',a+(i-(n-1)/2)*sp,w,v,b,d,c,Object.assign({durch:1},o)).hs=hs};
  return{
- st:[[{n:'DREIZACK',d:'Drei Zinken aus Eis, er wirft zu dritt',c:ME,sk:{a:'Zwei Eisspeere fliegen neben deinem her',s:'Drei Frostspeere im Faecher',u:'Zwei Reihen Speere neben den drei Woelfen'}},
-   {n:'PERMAFROST',d:'Schultern und Bart im Eis, zaeh und kalt',c:PF,sk:{a:'Jeder dritte Speer laesst ein Eisfeld zurueck',s:'Friert laenger ein und trifft im Umkreis',u:'Der Boden vor dir gefriert'},fx:{hp:1.22,dmg:1.06}}],
-  [{n:'SPEERHAGEL',d:'Sechs Speere im Ruecken, keiner bleibt dort',c:SH,sk:{a:'Zwei Speere fallen dazu vom Himmel',s:'Eine Reihe Speere folgt dem Frost',u:'Speere hageln auf deine Gegner'}},
-   {n:'EISSTURM',d:'Eisringe um ihn, der Schneesturm folgt ihm',c:ES,sk:{a:'Beim Einschlag spritzen Eissplitter weiter',s:'Ein Schneewirbel zieht weiter nach vorn',u:'Ein Sturm um dich bremst alle Gegner'},fx:{hp:1.42,dmg:1.26,armor:.04}}],
-  [{n:'WINTERKOENIG',d:'Eiskrone, Gletschermantel und Riesenspeer',c:WK,sk:{a:'Dein Speer durchbohrt, Eissaeulen wachsen',s:'Eine Eislinie bis zum Rand, die zerspringt',u:'EISZEIT: Eissaeulen, dann der Riesenspeer'}},
-   {n:'BLIZZARD',d:'Drachenhelm und Fluegel aus Eis',c:BZ,sk:{a:'Ein Faecher aus Eissplittern fliegt mit',s:'Ein Drachenkopf aus Schnee friert alles ein',u:'BLIZZARD: Hagel, Frost und ein letzter Knall'},fx:{hp:1.8,dmg:1.62,armor:.08}}]],
+ st:[[{n:'DREIZACK',d:'Jaeger der Tiefe, er wirft immer zu dritt',c:ME,sk:{a:'Zwei Eisspeere fliegen neben deinem her',s:'Drei Frostspeere im Faecher',u:'Zwei Reihen Speere neben den drei Woelfen'}},
+   {n:'PERMAFROST',d:'Ein Koenig im ewigen Eis, zaeh und kalt',c:PF,sk:{a:'Jeder dritte Speer laesst ein Eisfeld zurueck',s:'Friert laenger ein und trifft im Umkreis',u:'Der Boden vor dir gefriert'},fx:{hp:1.22,dmg:1.06}}],
+  [{n:'SPEERHAGEL',d:'Sieben Speere im Ruecken, keiner bleibt dort',c:SH,sk:{a:'Zwei Speere fallen dazu vom Himmel',s:'Eine Reihe Speere folgt dem Frost',u:'Speere hageln auf deine Gegner'}},
+   {n:'EISSTURM',d:'Ein Greis aus Schnee, der Sturm gehorcht ihm',c:ES,sk:{a:'Beim Einschlag spritzen Eissplitter weiter',s:'Ein Schneewirbel zieht weiter nach vorn',u:'Ein Sturm um dich bremst alle Gegner'},fx:{hp:1.42,dmg:1.26,armor:.04}}],
+  [{n:'WINTERKOENIG',d:'Koenig aus Gletschereis mit schwebendem Thron',c:WK,sk:{a:'Dein Speer durchbohrt, Eissaeulen wachsen',s:'Eine Eislinie bis zum Rand, die zerspringt',u:'EISZEIT: Eissaeulen, dann der Riesenspeer'}},
+   {n:'BLIZZARD',d:'Ein Eisdrache auf zwei Beinen',c:BZ,sk:{a:'Eisatem: ein Faecher aus Splittern',s:'Ein Drachenkopf aus Schnee friert alles ein',u:'BLIZZARD: Hagel, Frost und ein letzter Knall'},fx:{hp:1.8,dmg:1.62,armor:.08}}]],
 
  a(p,F,alt,e){const n=p.evA=(p.evA|0)+1,a=p.aim,[w1,w2,w3]=e.w,q=EK.frisch(()=>alt(e.s>=2?Object.assign({},F,{r:F.r*(e.s===3?1.2:1.08)}):F),'a_speer')[0];
   if(q){q.evN=n;if(w3===0){q.durch=1;q.evK=0}}
