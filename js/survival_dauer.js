@@ -14,7 +14,7 @@ const SDAUER=(()=>{
  // Nachschwung etwas laenger, damit Schlag und naechstes Ausholen ineinander fliessen
  const zieh=(m,T)=>{if(m&&m.kind==='light'&&!m.dz){m.dz=m.r;const l=T-m.s-m.a;m.r=l<m.r?Math.max(MINR,l):Math.min(Math.round(m.r*1.5),l)}};
  // ---------------------------------------------------------- HELD (Host): Takt statt Ladungen
- {const w0=updWP;updWP=function(p,inp){if(!an()||p.down||p.gone){if(p)p.tkb=0;return w0(p,inp)}
+ {const w0=updWP;updWP=function(p,inp){if(!an()||p.down||p.gone||p.feind){if(p)p.tkb=0;return w0(p,inp)}
    p.amo=STEUER.N;if(p.tkw>0&&!(p.stp>0))p.tkw-=eile(p);if(p.tkb>0)p.tkb--;
    if(inp){if(inp.heavy||inp.hh){inp.light=inp.light||!!inp.heavy;inp.heavy=inp.hh=false}
     const lang=p.tkl;p.tkl=!!inp.light;   // gehalten: nur kurz merken, sonst kaeme nach dem Loslassen noch ein Schlag

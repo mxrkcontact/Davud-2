@@ -234,7 +234,7 @@ const H3D=(()=>{
  A.proben=[];
  // Schluessel einer Heldenfigur: Skin oder Form der Entwicklung (evo3d.js). Stellt zugleich ein, was gebaut und bewegt wird. Im SURVIVAL steckt die Entwicklung nur in der Form, sonst entstuende dieselbe Figur mehrmals
  const evo3=()=>typeof EVO3!=='undefined'&&EVO3.stell?EVO3:null,schl=p=>{const E=evo3(),z=E?E.stell(p):SKINS.stell(p);return p.ci+':'+(p.evo&&!(E&&EVOS.an())?p.evo.join():'')+z};
- A.form={hat:k=>geos.has(k),setz(k,g){frisch(k,g)},weg(k){const g=geos.get(k);if(g){g.dispose();geos.delete(k)}},alle:()=>[...geos.keys()],get q(){return qual},get da(){return!!T}};
+ A.form={schl:p=>schl(p),hat:k=>geos.has(k),setz(k,g){frisch(k,g)},weg(k){const g=geos.get(k);if(g){g.dispose();geos.delete(k)}},alle:()=>[...geos.keys()],get q(){return qual},get da(){return!!T}};
  A.vor=function*(T3,scene3,q,V){T=T3;sc=scene3;qual=q;guete();A.proben=[];let s=null;
   const eine=(id,key,C,b)=>{if(bad.has(b))return;try{const N=A.NEU[b];let g=geos.get(key);if(!g){g=N?N.bau(C,q):build(C);}frisch(key,g);s=slot(id);s.mesh.geometry=s.sil.geometry=s.rnd3.geometry=s.kon.geometry=g;s.key=key;s.mesh.castShadow=q>0}catch(e){bad.add(b);console.error('3D-Figur '+b+' faellt auf die Bildtafel zurueck',e)}};
   for(const p of V.P)if(p&&!p.gone){eine('h'+p.slot,schl(p),lookC(p.ci,p.evo),p.ci);yield;if(evo3())yield*EVO3.laden(p);if(p.ci===16&&A.NEU.ek&&!bad.has('ek')){const k=schl({ci:'ek',evo:p.evo,skin:p.skin});if(!geos.has(k)){try{geos.set(k,A.NEU.ek.bau(lookC(16,p.evo),q))}catch(e){bad.add('ek')}yield}}}   // Eskaron zu Fuss: sonst entstuende seine Form erst mitten im Kampf

@@ -10,7 +10,8 @@ const SKINS=(()=>{
  const gut=(ci,n)=>da(ci)&&Number.isInteger(n)&&rar(ci,n)>-2?n:std(ci);
  for(const c in N.NAME)if(c!=='k')MEIN[c]=gut(+c,N.WAHL[c]);
  const mein=ci=>gut(ci,MEIN[ci]),liste=ci=>da(ci)?[std(ci),...Object.keys(N.NAME[ci]).map(Number).filter(n=>rar(ci,n)>=0).sort((a,b)=>rar(ci,a)-rar(ci,b)||a-b)]:[0];
- const von=p=>{const ci=p.ci==='ek'?16:p.ci;return gut(ci,p.skin??MEIN[ci])};
+ const von=p=>{const ci=p.ci==='ek'?16:p.ci;if(p.feind)return(N.NAME[ci]||{})[p.skin]?p.skin:std(ci);   // Gegnerhelden im SURVIVAL (helden3d_feind.js): eigene Ruestung, nie waehlbar
+  return gut(ci,p.skin??MEIN[ci])};
  function stell(p){const ci=p.ci==='ek'?16:p.ci;if(!da(ci))return'';const n=von(p);if(N.WAHL[ci]!==n)N.setze(ci,n,false);return n===std(ci)?'':'~'+n}
  // Fotos (buehne3d.js): Zusatz zum Schluessel. Ohne Angabe gilt die eigene Wahl, Thronlinge haben keine Skins
  const marke=(ci,art,n)=>{if(art[0]==='k'&&art!=='kopf'||!da(ci))return'';n=gut(ci,n??MEIN[ci]);return n===std(ci)?'':'~'+n};
