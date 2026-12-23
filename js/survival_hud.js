@@ -20,9 +20,10 @@ const SHUD=(()=>{
  if(typeof SURV!=='undefined'&&SURV.hoer)SURV.hoer(hoer);
  // Deckel fuer die Monsterzahl aus der Grafik-Automatik (arena3d.js A3D.deckel): MAX() in survival.js nimmt ihn, sobald der Chat BAUTEN die Zeile dort einbaut
  if(typeof SURV!=='undefined')SURV.deckel=()=>typeof A3D!=='undefined'&&A3D.deckel?A3D.deckel():99;
+ const vor=()=>!!Wv.du&&SDUELL.frueh();   // GEGENEINANDER: eigene Welle geschafft, der Gegner kaempft noch
  function ansagen(){const s=S();if(aW!==Wv){aW=Wv;aK='';A=null;MZ=null}const k=s.welle+':'+s.phase;if(k===aK)return;const alt=aK;aK=k;if(!alt&&s.ein)return;   // mitten hinein aus dem Film (survival_einstieg.js): keine Ansage ueber dem Kampf
   if(!alt&&s.phase==='pause'){A={s:(Wv.du?'GEGENEINANDER - ':'SURVIVAL - ')+DIFF[s.df].n,c:GOLD,t:tick,D:150};return}
-  if(s.phase==='kampf')A={s:'WELLE '+s.welle,c:'#9fe8ff',t:tick,D:130,w:s.welle};else if(s.phase==='boss')A={s:'WELLE '+s.welle,c:ROT,t:tick,D:170,w:s.welle,boss:1};else if(s.phase==='pause'&&s.welle>0)A={s:'WELLE '+s.welle+' GESCHAFFT - PAUSE',c:GR,t:tick,D:130}}
+  if(s.phase==='kampf')A={s:'WELLE '+s.welle,c:'#9fe8ff',t:tick,D:130,w:s.welle};else if(s.phase==='boss')A={s:'WELLE '+s.welle,c:ROT,t:tick,D:170,w:s.welle,boss:1};else if(s.phase==='pause'&&s.welle>0)A={s:'WELLE '+s.welle+' GESCHAFFT - '+(vor()?'EINKAUFEN':'PAUSE'),c:GR,t:tick,D:130}}
  const bossArt=()=>{const b=boss();if(b)return b.art;try{return SWEL&&typeof MON!=='undefined'&&MON.boss?MON.boss(Wv.srv.w):'boss'}catch(e){return'boss'}};
  // ---------------------------------------------------------- MONSTER-ZEICHEN: klein von Hand gemalt, s = Massstab (1 = rund 14 Punkte hoch), el = Goldrand
  const MF={fisch:['#2f8a7a','#9fe0c8'],krabbe:['#c8502c','#ffb080'],aal:['#3a78b0','#e8ff60'],ritter:['#3c6a80','#8ae0f0'],kraken:['#6a2a8a','#e080ff'],skel:['#d8d0c0','#5a5040'],knight:['#6a7080','#d8d0c0'],giant:['#a89878','#4a4030'],boss:['#a89878','#ff4040']};
@@ -53,8 +54,8 @@ const SHUD=(()=>{
  const laden=()=>typeof HAENDLER!=='undefined'&&HAENDLER.offen()||typeof SUPG!=='undefined'&&SUPG.offen();   // die Leiste des Haendlers und das Ausbau-Fenster liegen links darueber: Leiste und Pause-Knoepfe so lange weg
  function tafel(V,s){const x=LX(),y=19,w=128,ph=s.phase,pz=ph==='pause';
   HUDK.platte(x,y,w,26,{f:ph==='boss'?'#5a1424':'#132a3c',r:8,rand:ph==='boss'?'#ff6a5a':null});
-  ST.gross(pz?'PAUSE':'WELLE '+s.welle,x+8,y+3,10,pz?'#a8ffc0':'#ffffff','left');
-  if(pz)txt('NAECHSTE: WELLE '+(s.welle+1)+' IN '+Math.ceil(s.pt/60),x+8,y+16,5,'#c8e4f0','left',null);
+  ST.gross(pz?vor()?'GESCHAFFT':'PAUSE':'WELLE '+s.welle,x+8,y+3,10,pz?'#a8ffc0':'#ffffff','left');
+  if(pz)txt(vor()?'JETZT EINKAUFEN':'NAECHSTE: WELLE '+(s.welle+1)+' IN '+Math.ceil(s.pt/60),x+8,y+16,5,'#c8e4f0','left',null);
   else{const fr=clamp(1-(s.uebrig|0)/Math.max(s.tot|0,s.uebrig|0,1),0,1),bx=x+8,bw=w-40,by=y+17;ctx.fillStyle=HUDK.DUN;HUDK.pfad(bx-1,by-1,bw+2,6,3);ctx.fill();ctx.fillStyle='#24384a';HUDK.pfad(bx,by,bw,4,2);ctx.fill();ctx.fillStyle=ph==='boss'?ROT:'#5fd0ff';HUDK.pfad(bx,by,Math.max(4,bw*fr),4,2);ctx.fill();schaedel(x+w-24,y+18,.7);txt(String(s.uebrig|0),x+w-17,y+15,6,'#ffffff','left',null)}
   HUDK.platte(x,y+29,w,14,{f:'#3a2a08',r:7});muenze(x+10,y+36,3.6);txt(String(geld()),x+18,y+32,6,GOLD,'left',null);if(s.rekord>0)txt('REKORD '+s.rekord,x+w-8,y+33,5,'#c8b080','right',null);if(V.du)SDBILD.leiste(x,y,w)}   // GEGENEINANDER (survival_duell_bild.js): Seelen neben dem Gold, darunter die Gegnerseite
  // ---------------------------------------------------------- BOSS-BALKEN mit Namen
@@ -66,11 +67,11 @@ const SHUD=(()=>{
  // BAUEN, HAENDLER usw. stehen in einer Reihe direkt unter der Leiste links oben, so breit wie sie (links daneben liegt der Zoom-Knopf, rechts WEITER)
  const knoepfe=()=>{const L=SURV.pause.knoepfe.filter(k=>!k.da||k.da()),n=L.length,g=4,bw=(128-(n-1)*g)/Math.max(1,n),x=LX();return L.map((k,i)=>({k,r:[x+i*(bw+g),66+(Wv.du?SDBILD.hoehe():0),bw,18]}))};
  function pause(V,s){if(s.phase!=='pause'||V.phase!=='fight')return;const me=V.P[mySlot()];if(!me)return;const[x,y,w,h]=KW(),P=(V.du?SDUELL.alleP():V.P).filter(p=>p&&!p.gone),n=P.filter(p=>p.rd).length;
-  ST.knopf(x,y,w,h,'BEREIT ('+n+'/'+P.length+')',{art:me.rd?'aus':'gruen',g:7});
+  if(!vor())ST.knopf(x,y,w,h,'BEREIT ('+n+'/'+P.length+')',{art:me.rd?'aus':'gruen',g:7});
   if(!laden())for(const{k,r}of knoepfe())ST.knopf(...r,k.n,{art:k.kann&&!k.kann()?'aus':'norm',g:6});if(V.du&&!laden())SDBILD.knopf(LX())}
  function klick(){const V=Wv,s=S();if(!s||V.phase!=='fight'||s.phase!=='pause'||s.welle<0)return;const me=V.P[mySlot()];if(!me||me.gone)return;
-  if(clickR(...ANZ.obR(...KW()))||anyP(['Enter'])){mouse.click=false;SWEL.weiter();return}if(!laden())for(const{k,r}of knoepfe())if(clickR(...ANZ.obR(...r))){mouse.click=false;if(!k.kann||k.kann())k.los()}}   // obR: die Knoepfe werden in ANZ.oben gemalt (kleiner, weiter oben), der Klick kommt in Bildmassen (Hauptchat 21.12.)
- {const s0=stepArena;stepArena=function(){s0();if(scene==='arena'&&S())klick()}}
+  if(!vor()&&(clickR(...ANZ.obR(...KW()))||anyP(['Enter']))){mouse.click=false;SWEL.weiter();return}if(!laden())for(const{k,r}of knoepfe())if(clickR(...ANZ.obR(...r))){mouse.click=false;if(!k.kann||k.kann())k.los()}}   // obR: die Knoepfe werden in ANZ.oben gemalt (kleiner, weiter oben), der Klick kommt in Bildmassen (Hauptchat 21.12.)
+ {const s0=stepArena;stepArena=function(){s0();if(scene==='arena'&&S())Wv.du?SDUELL.eigen(klick):klick()}}
  // ---------------------------------------------------------- EINHAENGEN (HUDK und drawKO kommen nach dieser Datei, also erst beim Rundenstart)
  let ok=false;
  function haken(){if(ok||typeof HUDK==='undefined')return;ok=true;
@@ -81,6 +82,6 @@ const SHUD=(()=>{
   const k0=drawKO;drawKO=function(V,me){if(!S())return k0(V,me);const t=me.at|0;
    HUDKO.ko({titel:'K.O.',name:'WARTE AUF DAS WELLENENDE',nf:'#ffb0b8',q:null,unten:'DEIN TEAM KAEMPFT WEITER',t:Math.max(1,t),bild:(x,y,w,h)=>schaedel(x+w/2,y+h*.5,w/12,'#e8d8d0')})}}
  // Liegt die Maus (mouse.x, mouse.y) auf WEITER oder einem Pause-Knopf? (Hauptchat 21.12.: BAU und HAENDLER fragen das, bevor sie einen Klick auf der Karte nehmen, sonst schnappen die Bauplatz-Ringe hinter den Knoepfen den Klick weg)
- const triff=(x,y)=>{const s=S();if(!s||s.phase!=='pause'||!Wv||Wv.phase!=='fight')return false;const in_=r=>{const[a,b,w,h]=ANZ.obR(...r);return x>=a&&x<=a+w&&y>=b&&y<=b+h};if(in_(KW()))return true;if(!laden())for(const{r}of knoepfe())if(in_(r))return true;return false};
+ const triff=(x,y)=>{const s=S();if(!s||s.phase!=='pause'||!Wv||Wv.phase!=='fight')return false;const in_=r=>{const[a,b,w,h]=ANZ.obR(...r);return x>=a&&x<=a+w&&y>=b&&y<=b+h};if(!vor()&&in_(KW()))return true;if(!laden())for(const{r}of knoepfe())if(in_(r))return true;return false};
  const knopfDa=()=>triff(mouse.x,mouse.y);
  return{haken,muenze,schaedel,KW,zeichen,reihe,knopfDa}})();
