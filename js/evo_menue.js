@@ -6,6 +6,7 @@
 // Im SURVIVAL traegt die Form ihre eigenen Farben: die alten Farbzusaetze der Entwicklungen (lookC in wellen.js) gelten dort nicht, dafuer waechst die Figur je Stufe (EVO3.gross)
 {const l0=lookC,C=new Map();lookC=function(ci,e){if(!e||typeof EVOS==='undefined'||!EVOS.an())return l0(ci,e);const s=EVOS.stufe(e),b=l0(ci,null);if(!s)return b;const k=ci+':'+s;let c=C.get(k);if(!c)C.set(k,c=Object.assign({},b,{scale:b.scale*EVO3.gross(ci,s)}));return c}}
 
+{const v0=K3D.view;K3D.view=function(V){return V&&V.evoV?0:v0.apply(this,arguments)}}   // Vorschau: Kamera immer von vorn (Wolken von Voltars Ultimate stehen dann hinten)
 const EVOM=(()=>{
  const YS=1.25,VOR=22,F0=()=>SLEX.feld();let fehler=0;
  const mitte=()=>F0().mitte,lebt=m=>m.mon&&m.act!=='die'&&m.hp>0;
@@ -23,7 +24,7 @@ const EVOM=(()=>{
    srv:{welle:1,phase:'kampf',pt:0,geld:[0],uebrig:0,rekord:0,warte:[],kills:0,n:0,df:1,w:o.welt|0,boss:null,rd:[]}};
   const s={V,G:null,id:'evo'+ci,art:'arena',parts:[],texts:[],fxs:[],d3:true,t:0,ci,evo,k,held:null,puppen:[],W:new Map(),X:new Map(),druck:0,ende:0,o};
   drin(s,()=>{const V=Wv,[cx,cy]=mitte(),p=mkWP(0,ci);Object.assign(p,{team:0,bot:false,t:'hero',isHero:true,id:900,deaths:0,cd2:0,cd2m:1,rsp:0,item:null,stun:0,kvx:0,kvy:0,invis:0,x:cx,y:cy,spT:0,haN:0,faT:0,trT:0});
-   p.base=Math.round(CHARS[ci].hp*1.4*AT.hpf(ci));p.maxhp=p.hp=p.base;p.st.crit=-1;p.evo=evo.slice();p.evoQ=[];p.ka=V.frame;p.uc=0;p.it={};if(o.sk!==undefined)p.skin=o.sk;V.P=[p];s.held=p;LEBEN.init(V);SPRUNG.init(V);
+   p.base=Math.round(CHARS[ci].hp*1.4*AT.hpf(ci));p.maxhp=p.hp=p.base;p.st.crit=-1;p.evo=evo.slice();p.evoQ=[];p.ka=V.frame;p.uc=0;p.it={};if(o.sk!==undefined)p.skin=o.sk;V.P=[p];s.held=p;LEBEN.init(V);SPRUNG.init(V);p.ef=null;p.evq=null;p.evt=null;if(typeof SEVO!=='undefined'){SEVO.werte(p);p.hp=p.maxhp}
    if(k)for(const[a,d,art]of stellung(ci,k)){const m=SURV.spawn(art,0,0);if(!m)continue;m.x=cx+Math.cos(BLICK+a)*d;m.y=cy+Math.sin(BLICK+a)*d/YS;m.z=0;m.f=-1;m.aim=BLICK+a+Math.PI;m.maxhp=Math.round(m.maxhp*(o.zaeh||4));m.hp=m.maxhp;m.cd=1e9;m.sp*=.18}
    H3.place(p);p.aim=p.la=BLICK;p.f=1;p.sx=p.x;p.sy=p.y});
   s.hx=s.held.x;s.hy=s.held.y;s.hz=s.held.z||0;return s}
@@ -37,7 +38,7 @@ const EVOM=(()=>{
     const ruht=frei(p)&&!V.proj.some(q=>!q.dead)&&!(p.br>0)&&!(p.spin>0)&&s.druck>=(k==='a'?s.o.mal||4:1);if(ruht&&t>VOR+26||t>(k==='u'?330:250))if(++s.ruh>24||s.ruh!==s.ruh)s.ende=t;if(!ruht&&t<=250)s.ruh=0;s.ruh=s.ruh||0}
    if(k==='s'&&t<VOR)p.cd=0;
    arEnemies();if(p.stun>0){p.stun--}if((p.kvx||p.kvy)&&!(p.stp>0)){p.x+=p.kvx;p.y+=p.kvy;p.kvx*=.8;p.kvy*=.8;if(Math.abs(p.kvx)+Math.abs(p.kvy)<.1)p.kvx=p.kvy=0}
-   V.M=V.en[0]||[];H3.hero(p,i);if(p.invis>0)p.invis--;H3.world();V.M=[];outEv.length=0});return s}
+   V.M=V.en[0]||[];H3.hero(p,i);if(p.invis>0)p.invis--;H3.world();const Q=p.evq;if(Q)for(let j=Q.length-1;j>=0;j--)if(--Q[j][0]<=0){const f=Q.splice(j,1)[0][1];SEVO.sicht(p,f)}V.M=[];outEv.length=0});return s}
  const puls=()=>{for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.l--;if(p.g>0&&p.y>=p.gy){p.y=p.gy;p.vx=0;p.vy=0}}halt(parts);for(const t of texts){t.y-=.45;t.l--}halt(texts);for(const f of fxs)f.l--;halt(fxs)},halt=L=>{let j=0;for(const o of L)if(o.l>0)L[j++]=o;L.length=j};
  // Blickrichtung wie head() in arena3d.js: im Angriff die Zielrichtung, sonst die Laufrichtung
  function blick(s,a,x,y){let h=s.W.get(a);if(!h){h={x,y,a:typeof a.aim==='number'?a.aim:a.f>0?0:Math.PI,tk:tick};s.W.set(a,h)}if(h.tk===tick)return h.a;h.tk=tick;const dx=x-h.x,dy=(y-h.y)*YS,d=Math.hypot(dx,dy);h.x=x;h.y=y;let z=h.a;const atk=!!a.rush||!!a.mv&&isAtk(a);if((atk||a.act==='attack'||a.act==='light'||a.act==='special')&&typeof a.aim==='number')z=a.aim;else if(d>.12&&d<14&&a.act!=='hit'&&!a.down)z=Math.atan2(dy,dx);
