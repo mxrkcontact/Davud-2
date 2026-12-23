@@ -30,10 +30,10 @@ const SDBILD=(()=>{
  let VT=false;function warten(){const f=D.frueh();if(VT&&!f&&pause())AN={s:'GEGNER FERTIG - PAUSE LAEUFT',t:tick,c:F};VT=f;if(!f||HAENDLER.offen())return;const n=Q().s[1-D.ich()].uebrig|0,b=150,x=W/2-b/2,p=.5+.5*Math.sin(tick*.1);HUDK.platte(x,22,b,25,{f:'#123a22',r:8,rand:GR});txt('GEGNER KAEMPFT NOCH: '+n,W/2,26,6,'#ffd0c8','center',null);ctx.save();ctx.globalAlpha*=.7+.3*p;txt('JETZT EINKAUFEN',W/2,36,7,'#a8ffc0','center',null);ctx.restore()}
  // ---------------------------------------------------------- ANSAGEN: der Gegner hat etwas geschickt
  let AN=null;
- SURV.hoer(e=>{if(!D.da()||!e)return;if(e.a==='schick'){AN={s:'DER GEGNER SCHICKT DIR '+e.n+' MONSTER',t:tick+(e.l?0:60),c:F}}});
+ SURV.hoer(e=>{if(!D.da()||!e)return;if(e.a==='schick'){const alt=AN&&AN.n&&tick-AN.t<110?AN:null,n=e.n+(alt?alt.n:0),st=Math.max(e.st|0,alt?alt.st:0);AN={n,st,s:st===3?'DER GEGNER SCHICKT DIR EINEN BOSS':st===2?'DER GEGNER SCHICKT DIR EINEN MINI-BOSS':'DER GEGNER SCHICKT DIR '+n+' MONSTER',t:tick+(e.l?0:60),c:F}}});
  function ansage(){if(!AN)return;const d=tick-AN.t;if(d<0)return;if(d>150){AN=null;return}const a=ease(clamp(d/10,0,1))*ease(clamp((150-d)/14,0,1)),w=AN.s.length*7+40;ctx.save();ctx.globalAlpha*=a;HUDK.platte(W/2-w/2,80,w,20,{f:'#3a1668',r:10,rand:F});seele(W/2-w/2+13,91,5);txt(AN.s,W/2+8,86.5,7,HELL,'center',null);ctx.restore()}
  // ---------------------------------------------------------- SCHICKEN: Kamera
- const RAND=()=>-OX+6+Math.min(6,OX*.2),LB=132,mitteX=()=>(RAND()+LB+W+OX)/2,breit=()=>W+OX-RAND()-LB-10;
+ const RAND=()=>-OX+6+Math.min(6,OX*.2),LB=162,mitteX=()=>(RAND()+LB+W+OX)/2,breit=()=>W+OX-RAND()-LB-10;
  // Bildschirm-Einheiten je Welt-Einheit: die Haelfte (800 breit, 352*1,25 tief) passt neben die Leiste
  const mass=()=>Math.min(breit()/830,(H-6)/(M_().h*.4*1.25*.98+36)),M_=()=>K3D.M;
  const NEIG=74*Math.PI/180,ZOOM=1.03;                            // ZOOM wie arena3d.js: Einheiten je Welt-Einheit bei Abstand 1
@@ -44,7 +44,7 @@ const SDBILD=(()=>{
  // ---------------------------------------------------------- SCHICKEN: Bedienung
  function auf(){if(!pause()||!me()||me().gone)return;UI.an=true;UI.t0=tick;UI.nein=null;UI.dreh=-Math.PI/2;if(BAU.offen())BAU.zu();if(D.darf(mySlot(),UI.i)){const j=D.sorten().findIndex((k,i)=>!D.darf(mySlot(),i));if(j>=0)UI.i=j}sfx('select')}
  function zu(){if(!UI.an)return;UI.an=false;K3D.dreh=KAMN.ziel()||0;mouse.click=false;sfx('tick')}
- const felder=()=>{const x=RAND(),L=[],w=(LB-6)/2;for(let i=0;i<6;i++)L.push({i,r:[x+(i%2)*(w+4),34+Math.floor(i/2)*57,w,53]});return{x,L,zu:[x,208,LB-2,30]}};
+ const felder=()=>{const x=RAND(),L=[],w=(LB-10)/3;for(let i=0;i<D.sorten().length;i++)L.push({i,r:[x+(i%3)*(w+4),34+Math.floor(i/3)*57,w,53]});return{x,L,zu:[x,208,LB-2,30]}};
  const zeichenBei=(X,Y)=>{let b=null,bd=15;for(const q of D.meine(mySlot())){const s=A3D.toScreen(q.x,q.y,K3D.hAt(q.x,q.y));if(!s)continue;const d=Math.hypot(s.x-X,s.y-6-Y);if(d<bd){bd=d;b=q}}return b};
  function tipp(X,Y){const f=felder();for(const{i,r}of f.L)if(inR(...r)){UI.i=i;sfx(D.sorten()[i].ab>S().welle+1?'block':'tick');return}if(inR(...f.zu))return zu();if(X<f.x+LB)return;
   const q=zeichenBei(X,Y);if(q){D.weg(q.id);sfx('tick');return}
@@ -53,7 +53,7 @@ const SDBILD=(()=>{
  const platz=(x,y)=>{return D.stelle(x,y,1-D.ich())};
  function stepUI(){if(!D.da()||scene!=='arena'){UI.an=false;return}if(UI.an&&!pause()){zu();return}
   if(!UI.an){if(pause()&&!sperre()&&(pressed.has('KeyG')||mouse.click&&imKnopf(mouse))){mouse.click=false;auf()}return}
-  if(pressed.has('Escape')||pressed.has('KeyG'))return void(pressed.clear(),zu());['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6'].forEach((k,i)=>{if(pressed.has(k))UI.i=i});
+  if(pressed.has('Escape')||pressed.has('KeyG'))return void(pressed.clear(),zu());D.sorten().forEach((k,i)=>{if(pressed.has('Digit'+(i+1)))UI.i=i});
   if(mouse.click){mouse.click=false;if(tick-UI.t0>8)tipp(mouse.x,mouse.y)}pressed.clear()}
  // Nach aussen: die Bedienung laeuft vor allem anderen, mit dem ganzen Wv
  {const s0=stepArena;stepArena=function(){try{stepUI()}catch(e){console.error('SCHICKEN',e)}s0()}}
@@ -62,16 +62,16 @@ const SDBILD=(()=>{
  {const t0=touchOverlay;touchOverlay=function(){if(!offen())t0()}}
  // ---------------------------------------------------------- SCHICKEN: Bild
  function karte(k,i,r){const[x,y,w,h]=r,g=D.darf(mySlot(),i),zuFrueh=S().welle+1<k.ab,an=UI.i===i,arm=!!g&&!zuFrueh;ctx.save();if(an){ctx.fillStyle='#ffffff';HUDK.pfad(x-2,y-2,w+4,h+4,8);ctx.fill()}
-  HUDK.platte(x,y,w,h,{f:zuFrueh?'#1a1a26':arm?'#2a1c40':'#4a2488',r:7,rand:an?null:zuFrueh?'#3a3a4c':F});if(zuFrueh)ctx.globalAlpha*=.45;SHUD.zeichen(k.a,x+w/2,y+15,1.25);if(k.z>1)txt('x'+k.z,x+w-6,y+5,6,'#ffffff','right',HUDK.DUN);ctx.globalAlpha=1;
+  HUDK.platte(x,y,w,h,{f:zuFrueh?'#1a1a26':arm?'#2a1c40':'#4a2488',r:7,rand:an?null:zuFrueh?'#3a3a4c':k.st===3?ROT:k.st?'#ffd040':F});if(zuFrueh)ctx.globalAlpha*=.45;SHUD.zeichen(k.a,x+w/2,y+15,k.st>1?1.4:1.25,k.st);if(k.z>1)txt('x'+k.z,x+w-6,y+5,6,'#ffffff','right',HUDK.DUN);ctx.globalAlpha=1;
   ANZ.zeile(k.n,x+w/2,y+29,w-4,zuFrueh?'#8a8aa0':'#ffffff','center');if(zuFrueh)txt('AB WELLE '+k.ab,x+w/2,y+41,5,'#b0b0c8','center',null);else{seele(x+w/2-9,y+44,4);txt(String(k.p),x+w/2-1,y+39.5,7,D.seelen(mySlot())>=k.p?HELL:'#ff9090','left',null)}ctx.restore()}
- function punkt(q,mein){const z=K3D.hAt(q.x,q.y),s=A3D.toScreen(q.x,q.y,z),k=D.sorten()[q.i];if(!s||!k)return;const r=20*s.s,fest=q.f;mein=mein&&!fest;ctx.save();ctx.strokeStyle=mein||fest&&q.o===mySlot()?F:'#9fe8ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(s.x,s.y,r,r*.95,0,0,7);ctx.globalAlpha=.28;ctx.fillStyle=mein?'#8a3cff':'#2a7aa0';ctx.fill();ctx.globalAlpha=1;ctx.stroke();SHUD.zeichen(k.a,s.x,s.y-6,1.1);if(mein){circ(ctx,s.x+9,s.y-14,4.6,HUDK.DUN);circ(ctx,s.x+9,s.y-14,3.8,'#c03040');Lp(ctx,{x:s.x+7.4,y:s.y-15.6},{x:s.x+10.6,y:s.y-12.4},1.2,'#ffffff');Lp(ctx,{x:s.x+10.6,y:s.y-15.6},{x:s.x+7.4,y:s.y-12.4},1.2,'#ffffff')}ctx.restore()}
+ function punkt(q,mein){const z=K3D.hAt(q.x,q.y),s=A3D.toScreen(q.x,q.y,z),k=D.sorten()[q.i];if(!s||!k)return;const r=20*s.s,fest=q.f;mein=mein&&!fest;ctx.save();ctx.strokeStyle=mein||fest&&q.o===mySlot()?F:'#9fe8ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(s.x,s.y,r,r*.95,0,0,7);ctx.globalAlpha=.28;ctx.fillStyle=mein?'#8a3cff':'#2a7aa0';ctx.fill();ctx.globalAlpha=1;ctx.stroke();SHUD.zeichen(k.a,s.x,s.y-6,1.1,k.st);if(mein){circ(ctx,s.x+9,s.y-14,4.6,HUDK.DUN);circ(ctx,s.x+9,s.y-14,3.8,'#c03040');Lp(ctx,{x:s.x+7.4,y:s.y-15.6},{x:s.x+10.6,y:s.y-12.4},1.2,'#ffffff');Lp(ctx,{x:s.x+10.6,y:s.y-15.6},{x:s.x+7.4,y:s.y-12.4},1.2,'#ffffff')}ctx.restore()}
  function bild(){const f=felder(),K=D.sorten(),n=D.seelen(mySlot()),u=ease(clamp((tick-UI.t0)/10,0,1)),m=D.meine(mySlot());
   for(const q of Q().q)if(q.z===1-D.ich())punkt(q,q.o===mySlot());
   if(!TOUCH.on&&mouse.x>f.x+LB){const b=BAU.boden(mouse.x,mouse.y),o=b&&platz(b[0],b[1]),s=o&&A3D.toScreen(o[0],o[1],K3D.hAt(o[0],o[1]));if(s){ctx.save();ctx.globalAlpha=.7;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.4;ctx.setLineDash([4,3]);ctx.beginPath();ctx.ellipse(s.x,s.y,20*s.s,19*s.s,0,0,7);ctx.stroke();ctx.restore()}}
   ctx.save();ctx.translate(-(1-u)*150,0);HUDK.platte(f.x-4,3,LB+6,H-26,{f:'#160c26',r:9,a:.93,rand:'#5a3a90'});
   ST.gross('SCHICKEN',f.x+3,8,9,'#e8d4ff','left');txt('NOCH '+Math.ceil(S().pt/60)+' S',f.x+3,21,6,S().pt<360?ROT:'#c8b8dc','left',null);seele(f.x+LB-36,22,5);txt(String(n),f.x+LB-27,17,8,HELL,'left',null);
   K.forEach((k,i)=>karte(k,i,f.L[i].r));ST.knopf(...f.zu,'FERTIG',{art:'gruen',g:9});ctx.restore();
-  const k=K[UI.i],g=D.darf(mySlot(),UI.i),t=g?(g.startsWith('BRAUCHE')?g+' SEELEN':g):m.length?'TIPP AUF DEN BODEN ODER ZURUECKNEHMEN  '+m.length+'/'+D.MAXS:'TIPPE AUF DEN BODEN: '+k.n+' KOMMT DORT HERAUS',w=t.length*6+22;HUDK.platte(mitteX()-w/2,H-21,w,16,{f:g?'#3a1414':'#2c1450',r:8,rand:g?ROT:F});txt(t,mitteX(),H-16,6,g?'#ffd0c8':HELL,'center',null);
+  const k=K[UI.i],g=D.darf(mySlot(),UI.i),t=g?(g.startsWith('BRAUCHE')?g+' SEELEN':g):m.length?'TIPP AUF DEN BODEN ODER ZURUECKNEHMEN  '+m.length:'TIPPE AUF DEN BODEN: '+k.n+' KOMMT DORT HERAUS',w=t.length*6+22;HUDK.platte(mitteX()-w/2,H-21,w,16,{f:g?'#3a1414':'#2c1450',r:8,rand:g?ROT:F});txt(t,mitteX(),H-16,6,g?'#ffd0c8':HELL,'center',null);
   {const s='SEITE DES GEGNERS',w=s.length*6+18;HUDK.platte(mitteX()-w/2,5,w,14,{f:'#401420',r:7,rand:'#ff8a7a'});txt(s,mitteX(),9,6,'#ffe0d8','center',null)}
   const z=UI.nein;if(z&&tick-z.t<50){ctx.save();ctx.globalAlpha=clamp((50-(tick-z.t))/15,0,1);const w=z.s.length*6+14,x=clamp(z.x,f.x+LB+w/2,W+OX-w/2-4);HUDK.platte(x-w/2,z.y-24,w,14,{f:'#3a1414',r:7,rand:ROT});txt(z.s,x,z.y-20,6,'#ffd0c8','center',null);ctx.restore()}}
  {const h0=arenaHUD;arenaHUD=function(){if(offen())return bild();h0();if(D.da()&&Wv.phase==='fight')try{warten();ansage()}catch(e){console.error('DUELL Anzeige',e)}}}

@@ -12,20 +12,21 @@ const SDKARTE=(()=>{
  // Haendler, Ausbau, Bauauswahl und die grosse Ansicht der Pause gehen vor
  const sperre=()=>HAENDLER.offen()||SUPG.offen()||SDBILD.offen()||BAU.offen();
  const kann=()=>D.da()&&scene==='arena'&&Wv.phase==='fight'&&!!me()&&!me().gone&&S().phase!=='aus',offen=()=>UI.an&&kann()&&!sperre();
- // ---------------------------------------------------------- LAGE: Rahmen, Karte, sechs Sorten (Bildmasse)
+ // ---------------------------------------------------------- LAGE: Rahmen, Karte, neun Sorten (Bildmasse)
  const LX=()=>-OX+6+Math.min(6,OX*.2),halbH=()=>K3D.M.nischen[0][1]*2;
  // UNTEN: hier beginnt der gemalte Laufkreis (duell.js drawTouch), so weit darf die Karte reichen
  const UNTEN=181;
  function lage(){const v=K3D.M.w/(halbH()*1.25),L=[];
-  if(UI.art==='a'){const kw=170,kh=Math.round(kw/v),x=115,y=4,sh=28,g=2,sw=(kw-5*g)/6;for(let i=0;i<6;i++)L.push({i,r:[x+4+i*(sw+g),y+16+kh+3,sw,sh]});return{R:[x,y,kw+8,16+kh+3+sh+4],K:[x+4,y+16,kw,kh],L}}
-  const x=LX(),y=ANZ.obR(0,66+SDBILD.hoehe()+42,1,1)[1]+2,kh=Math.min(70,UNTEN-y-19),kw=Math.round(kh*v),g=2,sw=26,sh=(kh-2*g)/3;for(let i=0;i<6;i++)L.push({i,r:[x+4+kw+3+(i%2)*(sw+g),y+15+(i>>1)*(sh+g),sw,sh]});return{R:[x,y,4+kw+3+2*sw+g+4,15+kh+4],K:[x+4,y+15,kw,kh],L}}
+  // neun Sorten, drei mal drei, rechts neben der Karte
+  const a=UI.art==='a',x=a?115:LX(),y=a?4:ANZ.obR(0,66+SDBILD.hoehe()+42,1,1)[1]+2,kh=a?94:Math.min(70,UNTEN-y-19),kw=Math.round(kh*v),g=2,sw=a?28:23,sh=(kh-2*g)/3;
+  for(let i=0;i<9;i++)L.push({i,r:[x+4+kw+3+(i%3)*(sw+g),y+15+Math.floor(i/3)*(sh+g),sw,sh]});return{R:[x,y,4+kw+3+3*sw+2*g+4,15+kh+4],K:[x+4,y+15,kw,kh],L}}
  const drin=(q,[x,y,w,h],r=0)=>q.x>=x-r&&q.x<=x+w+r&&q.y>=y-r&&q.y<=y+h+r;
  const hin=(K,o)=>[K[0]+o.x/K3D.M.w*K[2],K[1]+(o.y-(z()?K3D.M.h-halbH():0))/halbH()*K[3]],her=(K,X,Y)=>[(X-K[0])/K[2]*K3D.M.w,(Y-K[1])/K[3]*halbH()+(z()?K3D.M.h-halbH():0)];
  // ---------------------------------------------------------- KNOPF links (Masse von ANZ.oben). In der gemeinsamen Pause steht dort SCHICKEN, dann oeffnet die Leiste
  let KN=null,ST_=null,kt=-9,lt=-9;
  const streif=(x,y,w,h)=>{ST_=ANZ.obR(x,y,w,h);lt=tick;if(UI.an){ctx.save();ctx.strokeStyle=F;ctx.lineWidth=1.4;HUDK.pfad(x-.5,y-.5,w+1,h+1,6);ctx.stroke();ctx.restore()}};
  function auge(x,y,k){ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(-6,0);ctx.quadraticCurveTo(0,-6.4,6,0);ctx.quadraticCurveTo(0,6.4,-6,0);ctx.fill();circ(ctx,0,0,2.7,'#7a3cd0');circ(ctx,0,0,1.2,'#14062a');ctx.restore()}
- function knopf(x,y){if(!kann())return;const r=[x,y,128,20];KN=ANZ.obR(...r);kt=tick;const n=mySlot(),i=D.schon(n)<D.MAXS&&D.sorten().some(k=>k.ab<=D.zielW(n)&&k.p<=D.seelen(n)),a=i&&!UI.an?.5+.5*Math.sin(tick*.1):0;
+ function knopf(x,y){if(!kann())return;const r=[x,y,128,20];KN=ANZ.obR(...r);kt=tick;const n=mySlot(),i=D.sorten().some(k=>k.ab<=D.zielW(n)&&k.p<=D.seelen(n)),a=i&&!UI.an?.5+.5*Math.sin(tick*.1):0;
   if(a>0){ctx.save();ctx.globalAlpha*=a*.5;ctx.fillStyle=F;HUDK.pfad(r[0]-2,r[1]-2,r[2]+4,r[3]+4,8);ctx.fill();ctx.restore()}
   HUDK.platte(...r,{f:UI.an?'#2c1450':'#5a2a9a',r:7,rand:F,o:.2});auge(x+13,y+10,1);txt(UI.an?'KARTE ZU':'GEGNER LIVE',x+24,y+(UI.an?6.5:3.5),7,'#ffffff','left',null);txt(UI.an?'':i?'MONSTER SCHICKEN':'ZUSEHEN',x+24,y+12,5,HELL,'left',null);if(!TOUCH.on)txt('G',x+118,y+6.5,7,F,'center',null)}
  const amKnopf=q=>kann()&&!sperre()&&(KN&&tick-kt<3&&drin(q,KN,2)||ST_&&tick-lt<3&&drin(q,ST_,1));
@@ -35,10 +36,12 @@ const SDKARTE=(()=>{
  function tipp(q){const{K,L}=lage();for(const{i,r}of L)if(drin(q,r,1)){UI.i=i;return sfx('tick')}if(!drin(q,K,2))return;
   const[x,y]=her(K,clamp(q.x,K[0]+2,K[0]+K[2]-2),clamp(q.y,K[1]+2,K[1]+K[3]-2)),g=D.darf(mySlot(),UI.i),o=D.stelle(x,y,z());if(g||!o){UI.nein={s:g||'HIER NICHT',t:tick};return sfx('block')}
   if(D.wunsch(UI.i,o[0],o[1])){UI.ok={x:o[0],y:o[1],t:tick};UI.nein=null;sfx('kauf')}}
- function step(){if(!kann()){UI.an=false;return}if(sperre())return;
+ // Der Tipp auf die Karte wird beim Aufsetzen gemerkt: drueckt ein anderer Finger im selben Bild ANGRIFF, steht mouse schon woanders
+ let TP=null;cv.addEventListener('pointerdown',e=>{if(!D.da()||scene!=='arena')return;const q=cpos(e);if(trifft(q))TP={x:q.x,y:q.y}});
+ function step(){const q=TP||(mouse.click?mouse:null);TP=null;if(!kann()){UI.an=false;return}if(sperre())return;
   if(pressed.has('KeyG')&&D.echt()!=='pause'){pressed.delete('KeyG');um();return}
-  if(offen()&&D.laeuft()&&!D.frueh())for(let i=0;i<6;i++)if(pressed.has('Digit'+(i+1)))UI.i=i;
-  if(!mouse.click)return;if(amKnopf(mouse)){mouse.click=false;um()}else if(offen()&&drin(mouse,lage().R,2)){mouse.click=false;tipp(mouse)}}
+  if(offen()&&D.laeuft()&&!D.frueh())for(let i=0;i<9;i++)if(pressed.has('Digit'+(i+1)))UI.i=i;
+  if(!q)return;if(amKnopf(q)){mouse.click=false;um()}else if(offen()&&drin(q,lage().R,2)){mouse.click=false;tipp({x:q.x,y:q.y})}}
  {const s0=stepArena;stepArena=function(){try{if(D.da())step()}catch(e){console.error('LIVE-KARTE',e)}s0()}}   // vor allen anderen, mit dem ganzen Wv
  {const e0=arEvoHit;arEvoHit=function(q){return D.da()&&scene==='arena'&&trifft(q)||e0(q)}}
  // ---------------------------------------------------------- BILD
@@ -53,18 +56,18 @@ const SDKARTE=(()=>{
   for(const q of V.proj)if(q.t==='a_dseele'&&!q.dead){const[x,y]=P(q),u=(tick%20)/20;ctx.strokeStyle=F;ctx.lineWidth=1.6;ctx.globalAlpha=1-u*.6;ctx.beginPath();ctx.arc(x,y,3+u*6,0,7);ctx.stroke();ctx.globalAlpha=1;circ(ctx,x,y,2,F)}
   for(const a of V.al){if(a.act==='die'||a.hd)continue;const[x,y]=P(a);if(a.trp||!a.mon&&a.o>=0&&!a.boss)fleck(x,y,1.7,'#ffb0a0');else fleck(x,y,a.boss?4.6:a.mini?3.6:2.1,a.ge?'#b45cff':a.boss?'#ff3a3a':'#9fe0c8')}
   for(const p of V.P){if(!p||p.gone)continue;const[x,y]=P(p),r=4.6;if(p.down){fleck(x,y,r,'#4a3038');txt('X',x,y-3,6,'#ff9a90','center',null);continue}fleck(x,y,r+.8,'#ffffff');circ(ctx,x,y,r,'#e03a3a');const h=clamp(p.hp/p.maxhp,0,1);ctx.fillStyle=HUDK.DUN;ctx.fillRect(x-7,y-10,14,3);ctx.fillStyle=h<.35?'#ff9a40':'#ff5a5a';ctx.fillRect(x-6.4,y-9.4,12.8*h,1.8)}}
- function sorte(k,i,r){const[x,y,w,h]=r,n=mySlot(),g=D.darf(n,i),an=UI.i===i,frueh=D.zielW(n)<k.ab,arm=D.seelen(n)<k.p,kl=h<26;ctx.save();if(an){ctx.fillStyle='#ffffff';HUDK.pfad(x-1.2,y-1.2,w+2.4,h+2.4,6);ctx.fill()}
-  HUDK.platte(x,y,w,h,{f:frueh?'#1a1a26':g?'#2a1c40':'#4a2488',r:5,rand:an?null:frueh?'#3a3a4c':F});if(frueh)ctx.globalAlpha*=.4;SHUD.zeichen(k.a,x+w/2,y+(kl?8:10.5),kl?.7:.95);ctx.globalAlpha=1;if(k.z>1)txt('x'+k.z,x+w-2,y+1.5,5,'#ffffff','right',HUDK.DUN);
+ function sorte(k,i,r){const[x,y,w,h]=r,n=mySlot(),g=D.darf(n,i),an=UI.i===i,frueh=D.zielW(n)<k.ab,arm=D.seelen(n)<k.p;ctx.save();if(an){ctx.fillStyle='#ffffff';HUDK.pfad(x-1.2,y-1.2,w+2.4,h+2.4,6);ctx.fill()}
+  HUDK.platte(x,y,w,h,{f:frueh?'#1a1a26':g?'#2a1c40':'#4a2488',r:5,rand:an?null:frueh?'#3a3a4c':k.st===3?ROT:k.st?'#ffd040':F});if(frueh)ctx.globalAlpha*=.4;SHUD.zeichen(k.a,x+w/2,y+h*.36,h/30,k.st);ctx.globalAlpha=1;if(k.z>1)txt('x'+k.z,x+w-2,y+1.5,5,'#ffffff','right',HUDK.DUN);
   if(frueh)txt('W'+k.ab,x+w/2,y+h-8,5,'#b0b0c8','center',null);else txt(String(k.p),x+w/2,y+h-8,6,arm?'#ff9090':HELL,'center',null);
-  const t=D.laeuft()?(Wv.du.sp[n]|0)/D.SPERRE:0;if(t>0&&!frueh){ctx.fillStyle='rgba(10,4,20,.6)';ctx.fillRect(x+1,y+1+(h-2)*(1-t),w-2,(h-2)*t)}ctx.restore()}
+  ctx.restore()}
  function malen(){const{R,K,L}=lage(),n=mySlot(),u=ease(clamp((tick-UI.t0)/8,0,1)),so=D.sofort(n),pz=D.echt()==='pause';ctx.save();ctx.globalAlpha*=u;HUDK.platte(...R,{f:'#160c26',r:8,a:.9,rand:F});
-  const a=UI.nein&&tick-UI.nein.t<70?UI.nein.s+(UI.nein.s.startsWith('BRAUCHE')?' SEELEN':''):'',t=a||(so?'KOMMT SOFORT':'KOMMT IN WELLE '+D.zielW(n)),m=D.schon(n)+'/'+D.MAXS;
-  // links was gilt, rechts Seelen und wie oft noch
-  ANZ.zeile(t,R[0]+6,R[1]+4.5,R[2]-74,a?'#ff9a90':so?GR:'#ffd070','left',6);SDBILD.seele(R[0]+R[2]-52,R[1]+9,3.4);txt(String(D.seelen(n)),R[0]+R[2]-46,R[1]+5.5,6,HELL,'left',null);txt(m,R[0]+R[2]-5,R[1]+5.5,6,D.schon(n)>=D.MAXS?ROT:'#b8a0d8','right',null);
+  const a=UI.nein&&tick-UI.nein.t<70?UI.nein.s+(UI.nein.s.startsWith('BRAUCHE')?' SEELEN':''):'',t=a||(so?'KOMMT SOFORT':'KOMMT IN WELLE '+D.zielW(n)),wa=D.wartend(z());
+  // links was gilt, rechts die Seelen, unten auf der Karte, wie viele Geschickte noch auf Platz warten
+  ANZ.zeile(t,R[0]+6,R[1]+4.5,R[2]-48,a?'#ff9a90':so?GR:'#ffd070','left',6);SDBILD.seele(R[0]+R[2]-36,R[1]+9,3.4);txt(String(D.seelen(n)),R[0]+R[2]-30,R[1]+5.5,6,HELL,'left',null);
   ctx.save();ctx.beginPath();ctx.rect(...K);ctx.clip();boden(K);D.mit(z(),()=>inhalt(K));
   if(UI.ok&&tick-UI.ok.t<24){const[x,y]=hin(K,UI.ok),q=(tick-UI.ok.t)/24;ctx.strokeStyle='#ffffff';ctx.globalAlpha=1-q;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,3+q*12,0,7);ctx.stroke();ctx.globalAlpha=1}
   if(!TOUCH.on&&drin(mouse,K)){const k=D.darf(n,UI.i);ctx.strokeStyle=k?ROT:'#ffffff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(mouse.x,mouse.y,5,0,7);ctx.stroke()}
-  if(!so&&!pz){const s='GEGNER IST SCHON FERTIG';HUDK.platte(K[0]+K[2]/2-s.length*2.5-6,K[1]+K[3]-13,s.length*5+12,11,{f:'#123a22',r:5});txt(s,K[0]+K[2]/2,K[1]+K[3]-10,5,GR,'center',null)}
+  if(so&&wa>0||!so&&!pz){const s=so?wa+' RUECKEN NACH':'GEGNER IST SCHON FERTIG';HUDK.platte(K[0]+K[2]/2-s.length*2.5-6,K[1]+K[3]-13,s.length*5+12,11,{f:so?'#2c1450':'#123a22',r:5});txt(s,K[0]+K[2]/2,K[1]+K[3]-10,5,so?HELL:GR,'center',null)}
   ctx.restore();D.sorten().forEach((k,i)=>sorte(k,i,L[i].r));ctx.restore()}
  {const h0=arenaHUD;arenaHUD=function(){h0();if(D.da()&&offen())try{malen()}catch(e){if(!malen.f){malen.f=1;console.error('LIVE-KARTE Bild',e)}}}}
  {const s0=startArena;startArena=function(c){UI.an=false;UI.nein=UI.ok=null;KN=ST_=null;return s0(c)}}
