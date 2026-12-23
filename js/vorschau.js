@@ -47,7 +47,7 @@ const VORSCHAU=(()=>{
    V.M=L.map(([x,y],i)=>({id:1001+i,t:'fisch',x:WX+x,y:WY+y,vx:0,vy:0,hp:600,maxhp:600,f:-1,act:'walk',at:i*9,cd:1e9,frz:0,flash:0,dm:1,sp:1,sumT:0,ps:null,el:0,bm:0}));s.puppen=V.M.slice();return}
   const V=s.V=feld({arena:true,am:'tdm',ami:0,world:s.welt,timer:9e5,score:[0,0],feed:[],pk:[],pkT:1e9,egT:1e9,win:-1,en:[],cr:[],prin:[]}),p=held(0,ci,0,X0,Y0);p.aim=BLICK;p.evo=s.evo?s.evo.slice():[-1,-1,-1,-1];p.evoQ=[];p.ka=V.frame;if(k==='a_u')p.uc=100;if([2,5,6,7].includes(ci)&&k!=='a_a')p.hp=Math.round(p.maxhp*.6);   // wer sich heilt, startet verletzt
   if(typeof HWERT!=='undefined'&&HWERT.modus()==='srv')p.st.dmg/=REGEL.schaden;   // im SURVIVAL zaehlt der Schaden gegen Monster, wie in der Zahl daneben (helden_werte.js)
-  V.P=[p];s.held=p;s.puppen=stellung(ci,k,s.evo).map(([a,d],i)=>{const q=held(i+1,8,1,X0+Math.cos(BLICK+a)*d,Y0+Math.sin(BLICK+a)*d*.8);q.f=-1;q.aim=BLICK+Math.PI;q.maxhp=q.hp=200;V.P.push(q);return q});V.np=V.P.length}
+  V.P=[p];s.held=p;s.puppen=stellung(ci,k,s.evo).map(([a,d],i)=>{if(ci===16&&k==='a_s')d+=26;const q=held(i+1,8,1,X0+Math.cos(BLICK+a)*d,Y0+Math.sin(BLICK+a)*d*.8);q.f=-1;q.aim=BLICK+Math.PI;q.maxhp=q.hp=200;V.P.push(q);return q});V.np=V.P.length}
 
  const SPZ=s=>s.k==='ks'||s.k==='kt';
  // Kumpan (Survival): der Held schaut zu, der Kumpan kaempft. Es rechnet die echte Regel (WAREN.probe), dafuer steht Wv.kp statt Wv.srv
@@ -76,6 +76,8 @@ const VORSCHAU=(()=>{
   if(k==='a_a'&&s.druck<2&&t>VOR+12&&frei&&AH.W[s.ci].a.f!=='wurf'){s.druck=2;return'light'}
   if(k==='a_u'&&s.ci===2&&p.br>20&&frei&&p.amo>=1)return'light';
   if(k==='a_s'&&s.ci===3&&AH.evo(p,0)&&s.druck<2&&t>VOR+12&&frei&&p.cd<=0){s.druck=2;return'special'}return''}
+ // Eskarons Thron bleibt im Kampf als Kanone stehen, waehrend er weggeht. In der Vorschau geht er nicht weg: hier steht die Kanone ein Stueck vor ihm, sonst steckt er darin
+ function thronVor(V,p,d=46){if(p.ci===16)for(const q of V.proj)if(q.t==='a_thron'&&!q.vorn&&q.col!==2){q.vorn=1;q.x+=Math.cos(p.aim)*d;q.y+=Math.sin(p.aim)*d/YS}}
  function kampf3(s){const V=Wv,p=s.held,i=LEER(),ta=taste(s);if(ta)i[ta]=true;V.frame++;p.st.spd=s.weg?1.6:1;   // der Rueckweg gehoert nicht zur Faehigkeit
   if(s.weg){const dx=X0-p.x,dy=Y0-p.y,L=Math.hypot(dx,dy*YS);if(L>5){i.ax=dx/L;i.ay=dy*YS/L}}
   else if(p.br>0&&!s.ende){const q=s.puppen[0],dx=q.x-p.x,dy=(q.y-p.y)*YS,L=Math.hypot(dx,dy);if(L>42){i.ax=dx/L;i.ay=dy/L}}   // im Blutrausch setzt er nach
@@ -83,7 +85,7 @@ const VORSCHAU=(()=>{
   // dieselbe Reihenfolge wie stepArena
   for(const q of V.P){let inp=q===p?i:LEER();if(q.stun>0){q.stun--;inp=LEER();if(q.stun%12===0)ev({k:'spark',x:q.x,y:q.y-48,c:'#ffe080'})}
    if((q.kvx||q.kvy)&&!(q.stp>0)){q.x+=q.kvx;q.y+=q.kvy;q.kvx*=.8;q.kvy*=.8;if(Math.abs(q.kvx)+Math.abs(q.kvy)<.1)q.kvx=q.kvy=0}
-   V.M=V.en[q.slot];updWP(q,inp);arCollide(q);if(q.invis>0)q.invis--}
+   V.M=V.en[q.slot];updWP(q,inp);if(q===p)thronVor(V,p);arCollide(q);if(q.invis>0)q.invis--}
   updTowers();updAllies();updWProj();V.M=[]}
  function wellen(s){const V=Wv,p=s.held,i=LEER(),ta=taste(s);if(ta)i[ta]=true;V.frame++;
   if(s.weg){const dx=WX-p.x,dy=WY-p.y,L=Math.hypot(dx,dy);if(L>5){i.ax=dx/L;i.ay=dy/L}}
@@ -154,4 +156,4 @@ const VORSCHAU=(()=>{
  // Bilder, die ein Reiter beim Durchlaufen von selbst bekommt
  const dauer=(ci,k)=>k==='a_s'&&ci===5||k==='s1'&&ci===5||k==='d1'&&ci===5||ci===2&&(k==='a_u'||k==='du')?330:k==='a_u'&&ci!==3?250:210;
  const bild3=(s,P)=>{ctx.save();try{ueber(s,P)}catch(e){aus++;console.error('Vorschau 3D '+s.id,e)}ctx.restore()};
- return{lauf,drin,innen:()=>IN>0,bild3,fenster,blick,dauer,kamera,X0,Y0,BLICK,geht:()=>aus<=2,stand:()=>S}})();
+ return{lauf,drin,thronVor,innen:()=>IN>0,bild3,fenster,blick,dauer,kamera,X0,Y0,BLICK,geht:()=>aus<=2,stand:()=>S}})();
