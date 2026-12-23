@@ -8,7 +8,7 @@
 const BWG=(()=>{
  if(typeof H3N==='undefined'||!H3N)return null;
  const W=H3N.W,{BEW,OFS:O,klemm,weich,auf,ab,mi,schritt}=W,N=O.s+3,TAU=6.28318530718,sin=Math.sin,cos=Math.cos,exp=Math.exp;
- const FEST='A1 A4 A8 A11 A14 A17 A20 A22 A25 A28 A32 A36 A37 A41 A44 A47 A49 A52 A57 A58 A62 A64 A67 A70 A74 A76 A79 A84 A86 A89 A92 A94 A97 A100 A104 A108 A110 A112 A116 A118 A122 A125 A127 A132 A133 A136 A139 A144 A146 A148 A153 A154 A157 A160 A165 A167 A169 A173 A175 A179 A181 A185 A188 A190 A193 A196 A200 A202 A205 A208 A211 A215 A217 A220 A223 A227 A230 A232 A235 A238 A241 A244 A247 A251 A253 A256 A259 A262 A265 A268 A271 A274 A277 A280 A283 A286 A289 A292 A295 A298 A301 A302 A303 A304 A305 A306 A307 A308 A309 A310 A311 A312 A313 A314 A315 A316 A317 A318 A319 A320 A321 A322 A323 A324 A325 A326 A327 A328 A329 A330 A331 A332 A333 A334 A335 A336 A337 A338 A339 A340 A341 A342'.split(' '),wink=a=>Math.atan2(sin(a),cos(a));
+ const FEST='A1 A4 A8 A11 A14 A17 A20 A22 A25 A28 A32 A36 A37 A41 A44 A47 A49 A52 A57 A58 A62 A64 A67 A70 A74 A76 A79 A84 A86 A89 A92 A94 A97 A100 A104 A108 A110 A112 A116 A118 A122 A125 A127 A132 A133 A136 A139 A144 A146 A148 A153 A154 A157 A160 A165 A167 A169 A173 A175 A179 A181 A185 A188 A190 A193 A196 A200 A202 A205 A208 A211 A215 A217 A220 A223 A227 A230 A232 A235 A238 A241 A244 A247 A251 A253 A256 A259 A262 A265 A268 A271 A274 A277 A280 A283 A286 A289 A292 A295 A298 A301 A302 A303 A304 A305 A306 A307 A308 A309 A310 A311 A312 A313 A314 A315 A316 A317 A318 A319 A320 A321 A322 A323 A324 A325 A326 A327 A328 A329 A330 A331 A332 A333 A334 A335 A336 A337 A338 A339 A340 A341 A342 A343 A344 A345 A346 A347 A348 A349 A350 A351 A352 A353 A354 A355 A356 A357 A358 A359 A360 A361 A362 A363 A364 A365 A366 A367 A368 A369 A370 A371'.split(' '),wink=a=>Math.atan2(sin(a),cos(a));
  const V={};let AK={},WAHL=[],ZW=null;                                // V: alle Vorschlaege | AK[Held:Bewegung] = Nummer | ZW: {Platz:Nummern} nur fuer Filme
  // ---------------------------------------------------------- AUSWAHL
  const teile=t=>String(t||'').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
@@ -19,7 +19,10 @@ const BWG=(()=>{
  // ---------------------------------------------------------- WERKZEUG
  // Gruppen: 0 Huefte, Becken, Stauchung | 1 Brust | 2 Kopf | 3 Haende | 4 Waffe | 5 Fuesse
  const GR=new Uint8Array(N);{const g=(k,n,v)=>{for(let i=0;i<n;i++)GR[O[k]+i]=v};g('H',3,0);g('y',3,0);g('s',3,0);g('c',3,1);g('n',3,2);g('R',3,3);g('L',3,3);g('N',3,3);g('W',3,4);g('E',3,4);g('A',4,5);g('B',4,5)}
- const P=(Z,o)=>{Z=Z.slice();for(const k in o)for(let i=0;i<o[k].length;i++)Z[O[k]+i]=o[k][i];return Z},                     // Teile ersetzen
+ // Stich: vorn:[Neigung, Armlaenge, Schulterbreite] richtet die Klinge genau aufs Ziel, egal wie weit Huefte und Brust gedreht sind (Haende und Klinge zaehlen sonst von der Brust aus). Ohne Armlaenge bleibt die Hand, wo sie ist
+ const drehM=(g,n,s)=>{const c=Math.cos(g),d=sin(g),e=Math.cos(n),f=sin(n),h=Math.cos(s),i=sin(s);return[[c*e,-f,-d*e],[h*c*f+i*d,h*e,i*c-h*d*f],[h*d-i*c*f,-i*e,i*d*f+h*c]]},zur=(M,v)=>M.map(q=>q[0]*v[0]+q[1]*v[1]+q[2]*v[2]);
+ const ziel=(Z,[p,l,b=7])=>{const y=O.y,c=O.c,d=zur(drehM(Z[c],Z[c+1],Z[c+2]),zur(drehM(Z[y],Z[y+1],Z[y+2]),[Math.cos(p),sin(p),0]));for(let i=0;i<3;i++){Z[O.W+i]=d[i];if(l)Z[O.R+i]=[0,2.4,b][i]+l*d[i]}return Z};
+ const P=(Z,o)=>{Z=Z.slice();for(const k in o)if(k!=='vorn')for(let i=0;i<o[k].length;i++)Z[O[k]+i]=o[k][i];return o.vorn?ziel(Z,o.vorn):Z},                     // Teile ersetzen
   plus=(Z,o,f=1)=>{Z=Z.slice();for(const k in o)for(let i=0;i<o[k].length;i++)Z[O[k]+i]+=o[k][i]*f;return Z};                // Teile dazuzaehlen
  const wipp=(t,f,d)=>t<=0?0:sin(t*f)*exp(-t*d),huegel=(t,a,b)=>t<=a||t>=b?0:sin(Math.PI*(t-a)/(b-a)),stufe=(t,a,b)=>weich(klemm((t-a)/(b-a),0,1));
  // Weiche Bahn durch Schluesselposen: [Zeit, Pose, Art]. Anders als spur() bleibt sie an den Posen nicht stehen, sondern laeuft im Bogen hindurch.
@@ -59,7 +62,8 @@ const BWG=(()=>{
  const platz=(art,S)=>{if(art==='dash'&&S.bwUD)return'ult:dash';if(art==='special'||art==='ult')S.bwQ=art;return art==='sprung'||art==='landung'||art==='wirbel'?(S.bwQ||'special')+':'+art:art};
  // Zweihandwaffen der Helden 6 bis 16: N[0] = wie fest die linke Hand am Schaft liegt (0 frei, 1 fest), d = Abstand von der rechten Hand
  const DM=W.D,griff=(Z,d)=>{const g=klemm(Z[O.N],0,1);if(g<.01)return Z;Z=Z.slice();const l=Math.hypot(Z[O.W],Z[O.W+1],Z[O.W+2])||1;for(let i=0;i<3;i++)Z[O.L+i]+=(Z[O.R+i]+Z[O.W+i]/l*d-Z[O.L+i])*g;return Z};
- function haken(c){const b0=BEW[c];if(!b0||b0.bwg)return;ALT[c]=b0;
+ function haken(c){const b0=BEW[c];if(!b0||b0.bwg||ALT[c])return;ALT[c]=b0;   // nur einmal je Figur, auch wenn ein anderes Modul (arena_auftritt.js) inzwischen seine Huelle darum gelegt hat
+ 
   const f=(art,p,S,w)=>{if(c===16&&art==='dash'&&S.bwArt!=='dash')S.bwUD=S.bwArt==='ult';   // Eskarons Sprung laeuft im Spiel als Dash gleich nach dem Ultimate
    const m=ZW?ZW[p.slot]:AK,nr=m&&m[c+':'+platz(art,S)],v=nr&&V[nr],tk=w.tk;
    const hv=m&&V[m[c+':hit']];S.bwTr=hv?1:0;if(hv&&!v&&!S.bwA)S.bwA=1;
