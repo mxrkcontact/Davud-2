@@ -21,11 +21,11 @@
 
  EVOS.neu(3,{
  st:[[{n:'DOPPELSCHATTEN',d:'Dein Schatten steht auf und kaempft mit',c:VI,sk:{a:'Der Schatten sticht gleich hinterher',s:'Dein Schatten bleibt zurueck und platzt',u:'Der Schatten zieht zu jedem Hieb eine Linie'}},
-   {n:'GIFTKLINGE',d:'Gift in beiden Klingen, jeder Stich brennt',c:GR,sk:{a:'Jeder dritte Stich legt eine Giftpfuetze',s:'Am Ziel bleibt eine Wolke aus Gift',u:'Dein ganzer Weg wird zur Giftspur'}}],
-  [{n:'SCHATTENKETTE',d:'Vier Ketten am Ruecken, keiner entkommt',c:KE,sk:{a:'Eine Kette springt auf zwei weitere Gegner',s:'Ketten ziehen alle im Umkreis zu dir',u:'Wer getroffen ist, haengt am Naechsten fest'}},
-   {n:'TODESMARKE',d:'Grosse Sense. Wer das Mal traegt, faellt',c:RO,sk:{a:'Der dritte Treffer sprengt die Marke',s:'Markiert alle am Ziel, dann platzen sie',u:'Ein Kreuz aus zwei riesigen Sensenhieben'}}],
-  [{n:'SCHATTENFUERST',d:'Schwingen aus Schatten, Krone aus Klingen',c:NA,sk:{a:'Drei Dolche fliegen los und jagen Gegner',s:'Am Ziel schlaegt ein Kranz aus Klingen ein',u:'NACHT: es wird dunkel und regnet Klingen'}},
-   {n:'SEELENJAEGER',d:'Vier Klingenarme jagen jede Seele',c:TU,sk:{a:'Jeder Treffer loest eine jagende Seele',s:'Ein Netz aus Seelenfaeden haelt alle fest',u:'Seelen steigen auf und stuerzen herab'}}]],
+   {n:'GIFTKLINGE',d:'Zwei Spritzen voll Gift, alles wird gruen',c:GR,sk:{a:'Jeder dritte Stich legt eine Giftpfuetze',s:'Am Ziel bleibt eine Wolke aus Gift',u:'Dein ganzer Weg wird zur Giftspur'}}],
+  [{n:'SCHATTENKETTE',d:'Vier Ketten mit Sicheln, keiner entkommt',c:KE,sk:{a:'Eine Kette springt auf zwei weitere Gegner',s:'Ketten ziehen alle im Umkreis zu dir',u:'Wer getroffen ist, haengt am Naechsten fest'}},
+   {n:'TODESMARKE',d:'Wer das Siegel traegt, ist schon verloren',c:RO,sk:{a:'Der dritte Treffer sprengt die Marke',s:'Markiert alle am Ziel, dann platzen sie',u:'Ein Kreuz aus zwei riesigen Sensenhieben'}}],
+  [{n:'SCHATTENFUERST',d:'Koenig der Nacht mit acht fliegenden Dolchen',c:NA,sk:{a:'Drei Dolche fliegen los und jagen Gegner',s:'Am Ziel schlaegt ein Kranz aus Klingen ein',u:'NACHT: es wird dunkel und regnet Klingen'}},
+   {n:'SEELENJAEGER',d:'Ein Spinnengeist, der Seelen frisst',c:TU,sk:{a:'Jeder Treffer loest eine jagende Seele',s:'Ein Netz aus Seelenfaeden haelt alle fest',u:'Seelen steigen auf und stuerzen herab'}}]],
 
  a(p,F,alt,e){const k=K(p),n=++k.n,a=p.aim,[w1,w2,w3]=e.w;k.l.length=0;alt();
   if(w1===0)EK.spaeter(p,11,()=>{const[x,y]=vorn(p,27),q=EK.leg(p,'ekaelstich',x,y,25,16,VI,{ur:'l'});q.vx=cos(p.aim);q.vy=sin(p.aim)/YS});
