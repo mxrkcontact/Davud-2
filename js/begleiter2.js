@@ -17,7 +17,8 @@ const BEGL2=(()=>{
  let RB=null,FK=null,ST=[],zahl=1,saat=1,f0=1;const rnd=()=>(saat=(saat*16807)%2147483647)/2147483647;
  const hex=c=>{const v=parseInt(c.slice(1),16);return[v>>16&255,v>>8&255,v&255]},mix=(a,b,t)=>{const x=hex(a),y=hex(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')},dk=(c,t=.35)=>mix(c,'#0a0a18',t),hl=(c,t=.3)=>mix(c,'#fff4dc',t);
  const GLANZ={},metall=(g,...L)=>{for(const c of L)GLANZ[c]=g};      // Farben, die wie Metall glaenzen
- const kn=b=>{const F=RB[b];if(!F)throw Error('Knochen '+b+' fehlt im Geruest');W.K=b;FK=F};
+ let UK=null;const kn=b=>{if(UK&&UK[b]!==undefined)b=UK[b];const F=RB[b];if(!F)throw Error('Knochen '+b+' fehlt im Geruest');W.K=b;FK=F};
+ const knum=(m,f)=>{const v=UK;UK=m;f();UK=v};   // knum: ein Bauteil auf andere Knochen setzen (zweiter Kopf), m = {alt: neu}
  const mat=()=>ST[ST.length-1],tf=p=>{const m=mat();return add(m.o,ap(m.R,p))};
  const euler=r=>{const[a,b,c]=r,ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b),cc=cos(c),sc=sin(c);return mm(mm([[cb,0,-sb],[0,1,0],[sb,0,cb]],[[1,0,0],[0,ca,sa],[0,-sa,ca]]),[[cc,sc,0],[-sc,cc,0],[0,0,1]])};
  const g=(p,r,s,f)=>{const m=mat(),S=Array.isArray(s)?s:[s||1,s||1,s||1];let R=r?euler(r):EINS;R=R.map((v,i)=>mul(v,S[i]));ST.push({o:add(m.o,ap(m.R,p)),R:mm(m.R,R),s:m.s*Math.max(...S.map(Math.abs))});f();ST.pop()};
@@ -128,4 +129,4 @@ const BEGL2=(()=>{
  function glieder(M,o){const{c,c2=dk(o.c,.3)}=o,ar=M.ar,br=M.br,zu=v=>[-v[2],v[1],v[0]],Z={H:[],E:[],S:[]};for(const i of[0,1]){const C=i?mix(c,c2,.4):c,S=zu(RB[i?UAL:UAR].o),E=zu(RB[i?FAL:FAR].o),H=zu(RB[i?HAL:HAR].o);Z.S.push(S);Z.E.push(E);Z.H.push(H);if(o.arm&&o.arm[i]===0)continue;kn(i?UAL:UAR);ku(S,ar[0]*1.25,C,{n:7,m:4});ro([S,E],[ar[0],ar[1]],o.ac||C,{n:6,g:1,offen:1});kn(i?FAL:FAR);ku(E,ar[1],o.ac||C,{n:6,m:3});ro([E,H],[ar[1],ar[2]],o.ac||C,{n:6,g:1,offen:1})}
   if(!M.schweb)for(const i of[0,1]){const s=i?1:-1,C=i?mix(c,c2,.4):c,A=zu(RB[i?THL:THR].o),K=zu(RB[i?SHL:SHR].o),F=zu(RB[i?FTL:FTR].o);kn(i?THL:THR);ro([A,K],[br[0],br[1]],o.bc||C,{n:7,g:1});kn(i?SHL:SHR);ku(K,br[1]*1.02,o.bc||C,{n:6,m:3});ro([K,F],[br[1],br[2]],o.bc||C,{n:7,g:1,offen:1});kn(i?FTL:FTR);(o.fuss||(p=>tatze(p,M.pf,o.fc||C,{kc:o.kc})))([F[0],0,F[2]],s,C)}
   kn(CH);return Z}
- return{W,MB,K:{},melde,leib,glieder,kn,metall,g,mir,ku,auf,fleck,strich,ro,dorn,ka,la,pl,klinge,ring,glut,kristall,flamme,auge,narbe,niet,kette,tatze,huf,faust,lerp,reif,verband,pfeil,lappen,kris,blitz,zottel,prisma,mix,dk,hl,rot,mm,glatt,EX:i=>17+i,EY:i=>32+i,get rb(){return RB}}})();
+ return{W,MB,K:{},knum,punkt:(P,r,k,p)=>add(P,ap(euler(r),mul(p,k))),melde,leib,glieder,kn,metall,g,mir,ku,auf,fleck,strich,ro,dorn,ka,la,pl,klinge,ring,glut,kristall,flamme,auge,narbe,niet,kette,tatze,huf,faust,lerp,reif,verband,pfeil,lappen,kris,blitz,zottel,prisma,mix,dk,hl,rot,mm,glatt,EX:i=>17+i,EY:i=>32+i,get rb(){return RB}}})();
