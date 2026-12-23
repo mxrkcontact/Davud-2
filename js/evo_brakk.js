@@ -13,11 +13,11 @@
 
  EVOS.neu(1,{
  st:[[{n:'NACHBEBEN',d:'Jeder Schlag bebt ein zweites Mal nach',c:KU,sk:{a:'Kurz darauf bebt dieselbe Stelle noch einmal',s:'Links und rechts brechen Seitenrisse auf',u:'Nach der Landung laeuft ein Zackenring aus'}},
-   {n:'WEITES BEBEN',d:'Sein Trommelhammer hallt weit rundherum',c:TK,sk:{a:'Eine Schallwelle rollt rund um dich',s:'Am Ende des Risses platzt eine grosse Welle',u:'Drei Schallwellen, jede reicht weiter'},fx:{hp:1.25,dmg:1.06}}],
-  [{n:'ERDSPALTE',d:'Lava im Hammer reisst den Boden auf',c:LA,sk:{a:'Jeder Schlag reisst drei Risse nach vorn',s:'Drei Risse im Faecher brennen lange nach',u:'Aus dem Krater schiesst ein Kreuz aus Rissen'}},
-   {n:'TITAN',d:'In Marmor und Gold, schwer wie ein Tempel',c:GO,sk:{a:'Schleudert Monster und wirft Marmorsplitter',s:'Eine Reihe Saeulen bricht aus dem Boden',u:'Du springst zweimal, das zweite Mal groesser'},fx:{hp:1.5,dmg:1.25,armor:.08}}],
-  [{n:'VULKANKOENIG',d:'Auf seiner Schulter bricht ein Vulkan aus',c:VU,sk:{a:'Spuckt drei Lavakugeln, sie suchen ihr Ziel',s:'Ein Lavastrom brennt, Kometen fallen darauf',u:'Vulkanausbruch: Lavasaeule und acht Kometen'}},
-   {n:'BERGRIESE',d:'Er traegt die Berge auf den Schultern',c:EI,sk:{a:'Faust und Hammer, jeder Schlag eine Lawine',s:'Eine Bergkette waechst hoch und betaeubt',u:'Bergsturz: drei Riesenwellen, dann Felsen'},fx:{hp:1.95,dmg:1.6,armor:.12}}]],
+   {n:'WEITES BEBEN',d:'Der Gong traegt jeden Schlag rundherum',c:TK,sk:{a:'Eine Schallwelle rollt rund um dich',s:'Am Ende des Risses platzt eine grosse Welle',u:'Drei Schallwellen, jede reicht weiter'},fx:{hp:1.25,dmg:1.06}}],
+  [{n:'ERDSPALTE',d:'Faeuste aus Lava reissen den Boden auf',c:LA,sk:{a:'Jeder Schlag reisst drei Risse nach vorn',s:'Drei Risse im Faecher brennen lange nach',u:'Aus dem Krater schiesst ein Kreuz aus Rissen'}},
+   {n:'TITAN',d:'Lebender Marmor, schwer wie ein Tempel',c:GO,sk:{a:'Schleudert Monster und wirft Marmorsplitter',s:'Eine Reihe Saeulen bricht aus dem Boden',u:'Du springst zweimal, das zweite Mal groesser'},fx:{hp:1.5,dmg:1.25,armor:.08}}],
+  [{n:'VULKANKOENIG',d:'Ein lebender Vulkan mit vier Armen',c:VU,sk:{a:'Spuckt drei Lavakugeln, sie suchen ihr Ziel',s:'Ein Lavastrom brennt, Kometen fallen darauf',u:'Vulkanausbruch: Lavasaeule und acht Kometen'}},
+   {n:'BERGRIESE',d:'Ein wandernder Berg, der alles begraebt',c:EI,sk:{a:'Faust und Hammer, jeder Schlag eine Lawine',s:'Eine Bergkette waechst hoch und betaeubt',u:'Bergsturz: drei Riesenwellen, dann Felsen'},fx:{hp:1.95,dmg:1.6,armor:.12}}]],
 
  a(p,F,alt,e){const[w1,w2,w3]=e.w,a=p.aim,[x,y]=vorn(p,36);
   alt(e.s>=2?Object.assign({},F,{r:F.r*(e.s===3?1.26:1.12)}):F);
