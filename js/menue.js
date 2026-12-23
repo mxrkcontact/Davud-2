@@ -190,7 +190,7 @@ const MKB=150,MLX=()=>-OX+8+Math.min(10,OX*.2),MRX=()=>W+OX-8-Math.min(10,OX*.2)
 // Einstellungen je Modus: [Schluessel, Aufschrift, Wert, Farbe, oeffnet ein Fenster statt weiterzuschalten]
 function menuEinst(){const A=ZULETZT.da(),d=dreiD(),ffa=AMODES[A.a].k==='ffa',w=A.w<0?'ZUFALL':menuModus()==='bots'&&(d||ffa)?K3D.MAPS[K3D.karte(A.w,ffa)].n:WORLDS[A.w].n,wc=A.w<0?GOLDF:WORLDS[A.w].c,m=menuModus();
  if(m==='solo'){const r=REC[A.df];return[['welt','WELT',w,wc],['stufe','STUFE'+(r?' - REKORD WELLE '+r.wave:''),DIFF[A.df].n,DIFF[A.df].c]]}
- if(m==='srv'){const r=(typeof SREK!=='undefined'?SREK.wert(A.sw,A.df):0);return[['stufe','STUFE'+(r?' - REKORD WELLE '+r:''),DIFF[A.df].n,DIFF[A.df].c],...(typeof SBOT!=='undefined'?[SBOT.zeile()]:[])]}   // SURVIVAL: die Welt waehlt man am Bild (SDOCK). Zweite Zeile: MITSPIELER (survival_bots.js)
+ if(m==='srv'){const r=(typeof SREK!=='undefined'?SREK.wert(A.sw,A.df):0);return[...(typeof EMENUE!=='undefined'?[['evos','ALLE FORMEN','ENTWICKLUNGEN','#d8a8ff',1]]:[]),['stufe','STUFE'+(r?' - REKORD WELLE '+r:''),DIFF[A.df].n,DIFF[A.df].c],...(typeof SBOT!=='undefined'?[SBOT.zeile()]:[])]}   // SURVIVAL: die Welt waehlt man am Bild (SDOCK). Zweite Zeile: MITSPIELER (survival_bots.js)
  if(m==='bots')return[['art','SPIELART',AMODES[A.a].n,SPIELART.FA[AMODES[A.a].k]||GOLDF,1],['welt','KARTE',w,wc],['mehr','TEAM, BOTS, ANSICHT','MEHR','#9fe8ff',1]];
  return[['gegen','GEGNER',A.m==='local'?'ZU ZWEIT':'CPU','#ffb08a'],['welt','ARENA',w,wc],['evo','ENTWICKLUNGEN',A.ev?'AN':'AUS',A.ev?'#c080ff':'#a8c4d0']]}
 // 3 GEGEN 3 und SURVIVAL sind die grossen Kacheln untereinander in voller Breite (S1b), WELLEN und DUELL klein darunter, ONLINE unten
@@ -200,7 +200,7 @@ function menuKacheln(l,A,S){const h2=MKB/2-2,r=(typeof SREK!=='undefined'?SREK.w
   {k:'solo',x:l,y:G[2],w:h2,h:G[3],n:'WELLEN',d:S?'WELLE '+S.wave:'MONSTER'},{k:'duell',x:l+MKB/2+2,y:G[2],w:h2,h:G[3],n:'DUELL',d:'1 GEGEN 1'},{k:'online',x:l,y:G[4],w:MKB,h:G[5],n:'ONLINE',d:'MIT BIS ZU 5 FREUNDEN'}]}
 function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),m=menuModus(),A=ZULETZT.da(),L=[...menuKacheln(l,A,S),
   {k:'name',x:W/2-60,y:6,w:120,h:20},...(m==='srv'?SDOCK.punkte():[{k:'held',x:W/2-56,y:240,w:112,h:20}]),{k:'spiel',x:r,y:206,w:MKB,h:56}];
- menuEinst().forEach((e,i,E)=>L.push({k:'e_'+e[0],x:r,y:88+(i+(m==='srv'?3-E.length:0))*37,w:MKB,h:33,e}));   // SURVIVAL hat zwei Zeilen: sie stehen unten beim grossen Knopf
+ menuEinst().forEach((e,i,E)=>L.push(E.length>3?{k:'e_'+e[0],x:r,y:86+i*29.5,w:MKB,h:27,e}:{k:'e_'+e[0],x:r,y:88+(i+(m==='srv'?3-E.length:0))*37,w:MKB,h:33,e}));   // SURVIVAL: die Zeilen stehen unten beim grossen Knopf; sind es vier, werden sie flacher, damit die Karte HEUTE frei bleibt
  if(S&&m==='solo')L.push({k:'weiter',x:r,y:163,w:MKB,h:36,S});const e=W+OX-8;L.push({k:'mus',x:e-24,y:6,w:24,h:22});L.push({k:'tasten',x:e-52,y:6,w:24,h:22});if(vollDa())L.push({k:'voll',x:e-80,y:6,w:24,h:22});return L}   // VOLLBILD kommt erst mit dem ersten Fingertipp dazu und darf dabei keinen Knopf verschieben
 // SURVIVAL: Leiste unter dem Film. In der Mitte der runde Knopf HELD mit seinem Bild, links und rechts die Welten als Bilder, darueber gross TIPPE INS BILD. Gleiche Form beim allerersten Start (survival_einstieg.js)
 const SDOCK=(()=>{const Y=212,erst=()=>typeof EIN!=='undefined'&&!!EIN.erst(),wahl=()=>WORLDS.map((w,i)=>i).filter(srvHat),NAMEN=['ATLANTIS','MAGMA'],name=w=>NAMEN[w]||WORLDS[w].n,da=()=>{const A=ZULETZT.da();if(!srvHat(A.sw))ZULETZT.setz({sw:0});return ZULETZT.da()};
@@ -229,7 +229,7 @@ let mFok='',mfS=false,mMT=-99;   // mMT: wann zuletzt Modus oder Welt wechselte
 // Erster Tipp auf eine Kachel waehlt den Modus (das Bild dahinter wechselt), der zweite Tipp auf dieselbe Kachel geht wie in einer Online-Party gleich zur Heldenwahl,
 // danach weiter zur Karte und zum Modus (3 GEGEN 3: Wartelobby, WELLEN: Weltauswahl). Kurz nach dem Wechsel zaehlt ein zweiter Tipp noch nicht (Doppeltipp aus Versehen)
 function menuWahl(k){const A=ZULETZT.da();if(k==='srv'&&k===menuModus()&&!srv3()){sfx('block');return say('Survival gibt es nur in 3D')}if(k==='srv'&&k===menuModus()&&tick-mMT>12&&typeof SMENUE!=='undefined'&&SMENUE.auf())return;if(k===menuModus()&&(k==='bots'||k==='solo'||k==='srv')&&tick-mMT>12){sfx('select');openLobby(ctrlVon(k));ZULETZT.fuelle();return}sfx(k===menuModus()?'tick':'select');if(k===menuModus())return;ZULETZT.setz({m:k==='duell'?A.d:k});mMT=tick}
-function menuStell(k){const A=ZULETZT.da();if(k==='mit')return SBOT.stell(menuPunkte().find(q=>q.k==='e_mit'));if(k==='art')return SPIELART.auf();
+function menuStell(k){const A=ZULETZT.da();if(k==='mit')return SBOT.stell(menuPunkte().find(q=>q.k==='e_mit'));if(k==='art')return SPIELART.auf();if(k==='evos')return EMENUE.auf(A.h);
  if(k==='mehr'){sfx('select');openLobby('bots');ZULETZT.fuelle();sel.lock[0]=true;sel.lt[0]=-99;return}
  sfx('tick');if(k==='welt'){MW0=null;ZULETZT.setz({w:A.w>=3?-1:A.w+1});mMT=tick}else if(k==='stufe')ZULETZT.setz({df:(A.df+1)%3});else if(k==='gegen'){ZULETZT.setz({m:A.m==='cpu'?'local':'cpu'});mMT=tick}else if(k==='evo')ZULETZT.setz({ev:A.ev?0:1,es:A.es||2})}
 // HELD WECHSELN: Heldenwahl im Look des Modus. Nach BEREIT geht es zurueck aufs Startbild (sel.zum)
@@ -306,7 +306,7 @@ const KACHEL=(()=>{
  return{vor,mal:mal1,srvBild}})();
 
 // Zeile mit einer Einstellung: oben klein, was es ist, darunter der Wert. Antippen schaltet weiter
-function menuZeile(q,an){const{x,y,w,h,e}=q,[k,l,v,c,fenster]=e;ST.tafel(x,y,w,h,{c:an?'#ffe48a':'#3f7088',bg:an?'rgba(26,52,70,.94)':'rgba(5,15,25,.84)',r:6});if(k==='mit'&&SBOT.malZeile(q))return;ANZ.zeile(l,x+8,y+6,w-26,'#8fb0c0','left',6);ANZ.zeile(v,x+8,y+17,w-28,c,'left');
+function menuZeile(q,an){const{x,y,w,h,e}=q,[k,l,v,c,fenster]=e;ST.tafel(x,y,w,h,{c:an?'#ffe48a':'#3f7088',bg:an?'rgba(26,52,70,.94)':'rgba(5,15,25,.84)',r:6});const n=h<30?2:0;if(k==='mit'&&SBOT.malZeile(n?{...q,y:y-n,h:h+2*n}:q))return;ANZ.zeile(l,x+8,y+6-n,w-26,'#8fb0c0','left',6);ANZ.zeile(v,x+8,y+17-n*1.5,w-28,c,'left');
  const u=x+w-12,m=y+h/2;ctx.fillStyle=an?'#ffe48a':'#8fb4c4';if(fenster){for(const i of[-5,0,5]){ctx.beginPath();ctx.arc(u,m+i,1.5,0,7);ctx.fill()}}else poly(ctx,[{x:u-3,y:m-5},{x:u+4,y:m},{x:u-3,y:m+5}],ctx.fillStyle)}
 // Startbildschirm: den Helden mit Maus oder Finger drehen. Laeuft nach, dreht sich nach einer Weile sanft zurueck
 const MDREH=(()=>{const D={w:0,z:0,v:0,an:null,t:-999,lt:performance.now()};   // z Ziel, w gezeigte Drehung (klebt am Finger, laeuft nach dem Loslassen weich nach)
