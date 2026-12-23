@@ -44,7 +44,9 @@ const SEVO=(()=>{
   if(S.phase==='pause'&&S.welle>0)for(const z of V.du?[0,1]:[0])if(V.ex[z]<S.welle)V.ex[z]=S.welle;
   for(const p of V.P){if(!p||p.gone)continue;werte(p);if(p.ew){if(p.down){p.evo=p.evo.slice();p.evo[p.ew.s-1]=p.ew.w;p.ew=null}else wandelt(p)}
    else if(p.bot&&kann(p)){p.evW=(p.evW??Math.round(40+Math.random()*160))-1;if(p.evW<=0){p.evW=undefined;wandle(p,Math.random()*2|0)}}
-   const Q=p.evq;if(Q&&Q.length)for(let i=Q.length-1;i>=0;i--)if(--Q[i][0]<=0){const f=Q.splice(i,1)[0][1];if(!p.down)sicht(p,f)}}}
+   nachher(p)}}
+ // Verzoegerte Wirkungen (EK.spaeter). In der Runde ruft rechne(), im Uebungskampf der Vorschau (Wv.evoV) der Held selbst
+ function nachher(p){const Q=p.evq;if(Q&&Q.length)for(let i=Q.length-1;i>=0;i--)if(--Q[i][0]<=0){const f=Q.splice(i,1)[0][1];if(!p.down)sicht(p,f)}}
  // Spaetere Schlaege (EK.spaeter) brauchen dieselbe Sicht wie der Held selbst: V.M = seine Gegner
  function sicht(p,f){const V=Wv,M=V.M,los=()=>{V.M=V.en&&V.en[p.slot]||SURV.alle();try{f()}finally{V.M=M}};V.du&&typeof SDUELL!=='undefined'?SDUELL.mit(p.side,los):los()}
 
@@ -56,7 +58,7 @@ const SEVO=(()=>{
  for(const ci of Object.keys(AU.U)){const U=AU.U[ci],f0=U.f;U.f=function(p){const H=da(p);return H&&H.u?sicher('u'+ci,()=>f0(p),a=>H.u(p,a,E(p))):f0(p)}}
  // Nach jedem Treffer auf ein Monster. Treffer aus dem Baukasten (o.evo) loesen den Haken nicht noch einmal aus. q = Geschoss oder null
  {const h0=hitArena;hitArena=function(p,m,base,o){const H=m&&m.mon&&!(o&&o.evo)?da(p):null;if(!H||!H.treffer)return h0(p,m,base,o);const q=PJ,d=h0(p,m,base,o);if(d>0)sicher('t'+p.ci,()=>{},()=>H.treffer(p,m,d,o||{},E(p),q));return d}}
- {const h0=H3.hero;H3.hero=function(p,i){const r=h0(p,i),H=da(p);if(H&&H.schritt&&!p.down&&!p.gone&&Wv.phase==='fight')sicher('r'+p.ci,()=>{},()=>H.schritt(p,E(p)));return r}}
+ {const h0=H3.hero;H3.hero=function(p,i){const r=h0(p,i),H=da(p);if(Wv.evoV)nachher(p);if(H&&H.schritt&&!p.down&&!p.gone&&Wv.phase==='fight')sicher('r'+p.ci,()=>{},()=>H.schritt(p,E(p)));return r}}
 
  // ---------------------------------------------------------- START: alle beginnen in der Grundform. Der Einstieg aus dem Film bringt die Stufe mit, die nach so vielen Wellen passt
  const VOR={lauf:0,kampf:2,tuerme:3,boss:4};
@@ -172,7 +174,7 @@ const EK=(()=>{
    if(q.zi){const v=Math.hypot(q.vx,q.vy*YS)||3,dx=q.zi.x-q.x,dy=(q.zi.y-q.y)*YS,L=Math.hypot(dx,dy)||1,w=.22;let vx=q.vx+(dx/L*v-q.vx)*w,vy=q.vy*YS+(dy/L*v-q.vy*YS)*w;const l=Math.hypot(vx,vy)||1;q.vx=vx/l*v;q.vy=vy/l*v/YS;q.z=K3D.hAt(q.x,q.y)}}
   flieg(q,o,hex(q.col));if(q.dead&&q.knall)welle(o,q.x,q.y,q.knall.r,q.knall.d,q.col,q.knall.o)};
  // ---------------------------------------------------------- FLACHES ERSATZBILD (SURVIVAL laeuft nur in 3D, das hier sieht man hoechstens beim Laden)
- for(const t of['ewandel','ewelle','esaeule','ekomet','eblitz','ezack','efeld','ekette','esichel','ekugel'])BILD['a_'+t]={B:q=>q.r+4,H:null,b:(q,k)=>{ctx.strokeStyle=hex(q.col);ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,q.r,q.r*.6,0,0,7);ctx.stroke()}};
+ for(const t of['ewandel','ewelle','esaeule','ekomet','eblitz','ezack','efeld','ekette','esichel','ekugel'])BILD['a_'+t]={B:q=>q.r+4,H:null,b:(q,k)=>{ctx.strokeStyle=hex(q.col);ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(q.x,q.y,q.r,q.r*.6,0,0,7);ctx.stroke()}};
 
  // ---------------------------------------------------------- 3D
  const B3={};                                                         // Netze, auch fuer die Heldendateien: EK.B3.klinge.zeig(x,y,z,{a,n,r,s,c})
