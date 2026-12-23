@@ -142,7 +142,7 @@ const GEF=(()=>{
  // mit der Hand auf der Wunde, Schleichen im Busch (BUSCH.platz, aus dem Ort; versteckte Gegner werden gar nicht gemalt, also verraet das nichts)
  const G5={a:{an:30,lean:.22,st:12,stk:.7,staub:0,hp:0,duck:0},b:{an:36,lean:.32,st:16,stk:1,staub:1,hp:.25,duck:2.2},c:{an:44,lean:.45,st:20,stk:1.4,staub:1,hp:.35,duck:3}};
  function gang(Z,art,p,S,w){const o=G5[v(5)]||G5.b,tk=w.tk;if(!S.g5)S.g5={a:art,t0:tk,v:0,stp:-99};const g=S.g5;
-  if(art!==g.a){if(art==='lauf'&&g.a!=='lauf'&&tk-g.t0>20)g.t0=tk;if(g.a==='lauf'&&art==='steh'&&g.v>.45){g.stp=tk;S.gStaub=o.staub}g.a=art}
+  if(art!==g.a){if(art==='lauf'&&g.a!=='lauf'&&tk-g.t0>20)g.t0=tk;if(g.a==='lauf'&&art==='steh'&&g.v>.45){g.stp=tk;S.gStaub=tk-(S.bwLeicht??-99)<4?0:o.staub}g.a=art}
   // eig: ein Vorschlag aus bewegung3d_*.js regelt Anlaufen und Anhalten selbst
   g.v=Math.max(g.v*.94,Math.hypot(S.vx||0,S.vz||0));   // Tempo aus pose (S.vx, S.vz), faellt langsam ab: beim Stopp zaehlt das Tempo kurz davor
   const eig=S.bwG,ua=art==='lauf'&&!eig?(tk-g.t0)/o.an:1,ts=tk-g.stp,stp=art==='steh'&&ts<o.st&&!eig,leb=p.maxhp?p.hp/p.maxhp:1,hum=!p.down&&leb<o.hp&&(art==='lauf'||art==='steh'),
