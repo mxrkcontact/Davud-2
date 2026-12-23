@@ -23,7 +23,7 @@
 //  k               Groesse je Stufe, Standard [1.05,1.12,1.22]
 // EVO3.modell(ci,bau(s,w),max,{rand,je}) = eigenes 3D-Ding (Geschoss, Beschwoerung) mit denselben Werkzeugen, wird nur gebaut, wenn der Held mitspielt. je:true = je Form ein eigenes. Zeigen: m.zeig(x,y,z,{a,n,r,s,c},e)
 // Fuer den Spielablauf: EVO3.vor(ci,e) baut die zwei naechsten Formen in Stuecken vor (laeuft fuer alle Spieler der Runde auch von selbst), EVO3.fertig(ci,e) = beide da, EVO3.weg() raeumt Formen weg, die niemand traegt oder als naechste bekommt.
-// EVO3.bild(ci,s,w) = kleines Bild der Form (Canvas) oder null, solange es entsteht (evo_menue.js). Grenze je Figur: 7410 Dreiecke HOCH, 4548 NIEDRIG
+// EVO3.bild(ci,s,w) = kleines Bild der Form (Canvas) oder null, solange es laedt (karten/evo_<ci>.webp; s = 0: Grundform). Grenze je Figur: 7410 Dreiecke HOCH, 4548 NIEDRIG
 // =====================================================================================
 const EVO3=(()=>{
  const H={},K0=[1.05,1.12,1.22],geht=typeof H3N!=='undefined'&&!!H3N&&typeof NEULOOK!=='undefined'&&!!NEULOOK&&typeof BWG!=='undefined'&&!!BWG;
@@ -101,12 +101,19 @@ const EVO3=(()=>{
  // Je Bild (H3D.begin): hoechstens etwa zwei Millisekunden. Sorgt auch dafuer, dass fuer jeden Spieler der Runde die naechsten zwei Formen bereitliegen
  let letzte='';
  function arbeite(){if(!FO().da)return;const V=typeof Wv!=='undefined'?Wv:null;
-  if(V&&V.srv&&V.arena&&V.P&&++uhrV%20===0){const k=V.P.map(p=>p&&!p.gone&&da(p.ci)?p.slot+':'+p.ci+':'+(p.evo||[]).join():'').join('|');if(k!==letzte){letzte=k;for(const p of V.P)if(p&&!p.gone&&da(p.ci)&&(nackt(p)||DINGE[p.ci]))vor(p.ci,p.evo);if(uhrV>200)weg()}}
+  if(V&&V.srv&&!V.evoV&&V.arena&&V.P&&++uhrV%20===0){const k=V.P.map(p=>p&&!p.gone&&da(p.ci)?p.slot+':'+p.ci+':'+(p.evo||[]).join():'').join('|');if(k!==letzte){letzte=k;for(const p of V.P)if(p&&!p.gone&&da(p.ci)&&(nackt(p)||DINGE[p.ci]))vor(p.ci,p.evo);if(uhrV>200)weg()}}
   if(!JOB&&!Q.length)return;const t=performance.now();do if(!stueck())break;while(performance.now()-t<1.6)}
  // Ladebild: die ersten zwei Formen des Spielers
  function* laden(p){if(!Wv||!Wv.srv||!da(p.ci)||!nackt(p))return;vor(p.ci,p.evo);letzte='';for(let n=0;n<400&&stueck();n++)if(n%6===5)yield}
+ // Fuer die Seite ENTWICKLUNGEN: eine Form zuerst bauen (samt ihren 3D-Dingen). true = sie ist da. leer(L) raeumt alle Formen weg, deren Held nicht in L steht
+ function bereit(ci,s,w,eilig){const c=held(ci);if(!s||!da(c)||!FO().da)return true;const L=plaetze(c).filter(x=>x!=='ek'||H[c].ek),da1=L.every(x=>FO().hat(schluessel(x,s,w)));if(da1)return true;for(const x of L)auf(x,s,w);
+  if(eilig){const v=[],r=[];for(const j of Q)(j.c===c&&j.s===s&&j.w===w?v:r).push(j);Q=v.concat(r)}return false}
+ function leer(L=[]){Q=Q.filter(j=>!j.f&&L.includes(j.c));if(JOB&&!L.includes(JOB.c))JOB=null;if(FO().da)for(const k of FO().alle())if(k.includes(':^')&&!L.includes(held(k.startsWith('ek')?'ek':parseInt(k))))FO().weg(k)}
+ // Kleine Bilder der Formen: karten/evo_<ci>.webp, aus dem Spiel fotografiert (.claude/werkzeug/evo.mjs karten), sieben nebeneinander: Grundform, 1A, 1B, 2A, 2B, 3A, 3B. Erst beim ersten Gebrauch geladen
+ const BI={};function bild(ci,s,w){const c=held(ci);let b=BI[c];if(b===undefined){if(typeof Image==='undefined')return null;b=BI[c]={L:[]};const I=b.I=new Image();I.src='karten/evo_'+c+'.webp'}const I=b.I;if(!I.complete||!I.naturalWidth)return null;
+  const i=s?s*2-1+(w>0?1:0):0;if(!b.L[i]){const n=I.naturalWidth/7,C=document.createElement('canvas');C.width=n;C.height=I.naturalHeight;C.getContext('2d').drawImage(I,i*n,0,n,C.height,0,0,n,C.height);b.L[i]=C}return b.L[i]}
  function weg(){const N1=new Set();for(const p of(Wv&&Wv.P)||[]){if(!p||p.gone||!da(p.ci))continue;const s=EVOS.stufe(p.evo);if(s)for(const x of plaetze(held(p.ci)))N1.add(schluessel(x,s,EVOS.weg(p.evo,s)));for(const l of next(p.ci,p.evo))N1.add(schluessel(...l))}
   Q=Q.filter(j=>j.f||N1.has(j.k));for(const k of FO().alle())if(k.includes(':^')&&!N1.has(k))FO().weg(k)}
 
  function neu(ci,o){H[ci]=Object.assign(H[ci]||{},o);for(const x of plaetze(ci))haken(x);if(an)fxAn(ci)}
- return{H,neu,da,held,gross,stell,traegt,stand,anwenden,zurueck,modell,vor,fertig,weg,laden,arbeite,stueck,schluessel,spaet,info:()=>({warten:Q.length+(JOB?1:0),laut:Object.keys(laut)})}})();
+ return{H,neu,da,held,gross,stell,traegt,stand,anwenden,zurueck,modell,vor,fertig,weg,bereit,leer,bild,laden,arbeite,stueck,schluessel,spaet,info:()=>({warten:Q.length+(JOB?1:0),laut:Object.keys(laut)})}})();
