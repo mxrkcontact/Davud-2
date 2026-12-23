@@ -57,6 +57,8 @@ const BWG=(()=>{
   const Q=Z.slice();v.o.schlag(Q,t,h.px,h.pz,h.f,h.a);if(!h.O)h.O=new Float64Array(N);const r=h.R?Math.max(0,1-t/8):0;if(h.R===h.O)h.R=h.O.slice();for(let i=0;i<N;i++){let d=Q[i]-Z[i];if(r>0)d+=h.R[i]*r*r;h.O[i]=d;Q[i]=Z[i]+d}return Q}
  // Sprung, Landung und Wirbel gehoeren zu Spezial ODER Ultimate: eigener Platz je Ausloeser ('ult:sprung')
  const platz=(art,S)=>{if(art==='special'||art==='ult')S.bwQ=art;return art==='sprung'||art==='landung'||art==='wirbel'?(S.bwQ||'special')+':'+art:art};
+ // Zweihandwaffen der Helden 6 bis 16: N[0] = wie fest die linke Hand am Schaft liegt (0 frei, 1 fest), d = Abstand von der rechten Hand
+ const DM=W.D,griff=(Z,d)=>{const g=klemm(Z[O.N],0,1);if(g<.01)return Z;Z=Z.slice();const l=Math.hypot(Z[O.W],Z[O.W+1],Z[O.W+2])||1;for(let i=0;i<3;i++)Z[O.L+i]+=(Z[O.R+i]+Z[O.W+i]/l*d-Z[O.L+i])*g;return Z};
  function haken(c){const b0=BEW[c];if(!b0||b0.bwg)return;ALT[c]=b0;
   const f=(art,p,S,w)=>{const m=ZW?ZW[p.slot]:AK,nr=m&&m[c+':'+platz(art,S)],v=nr&&V[nr],tk=w.tk;
    const hv=m&&V[m[c+':hit']];S.bwTr=hv?1:0;if(hv&&!v&&!S.bwA)S.bwA=1;
@@ -66,10 +68,10 @@ const BWG=(()=>{
    if(wechsel){S.bwVor=S.bwArt;S.bwArt=art;S.bwT=S.t0;S.bwN=S.nr}
    const hq=art==='steh'&&m&&S.bwVor!=='steh'&&V[m[c+':'+platz(S.bwVor,S)]],halt=hq&&hq.o.halt&&tk-(S.t0||0)<(hq.o.haltT||24)?hq:null;   // Anhalten gehoert zur Bewegung davor
    const xx=()=>{const q=p.mv||{s:5,a:4,r:9};return{Z0,Z:Z0,I:grund(c),art,p,S,w,k:p.at,t:tk-(S.t0||0),tk,dt:Math.max(0,Math.min(5,tk-(S.bwK??tk))),s:q.s,e:q.s+(q.a||0)+(q.r||0),nr:S.nr,vor:S.bwVor,ci:c,alt:b0}};S.bwG=0;
-   if(v){const X=xx();Z=v.f(X)||Z0;S.bwG=v.o.gang?1:0}
+   if(v){const X=xx();Z=v.f(X)||Z0;S.bwG=v.o.gang?1:0;if(DM[c]&&DM[c].griff)Z=griff(Z,DM[c].griff)}
    if(halt){const X=xx();X.Z=X.Z0=Z;Z=halt.o.halt(X)||Z;S.bwG=1}
    // Uebergang mit Schwung: beim Wechsel wird der Abstand zur zuletzt gezeigten Haltung samt Tempo gemerkt und laeuft weich aus (statt aus dem Stand zu ueberblenden)
-   if(wechsel&&S.von){const a=S.von,b=S.bwL,D=S.bwD||(S.bwD=new Float64Array(N)),G=S.bwV||(S.bwV=new Float64Array(N)),st=S.bwH&&S.bwH.O,tr=!st&&!!b&&b!==a&&art!=='ko';for(let i=0;i<N;i++){D[i]=a[i]-Z[i]-(st?st[i]:0);if(i===O.y)D[i]=wink(D[i]);if(i===O.s+1&&Math.abs(D[i])>3.2)D[i]=wink(D[i]);G[i]=tr?klemm((a[i]-b[i])*.8,-2,2):0}
+   if(wechsel&&S.von){const a=S.von,b=S.bwL,D=S.bwD||(S.bwD=new Float64Array(N)),G=S.bwV||(S.bwV=new Float64Array(N)),st=S.bwH&&S.bwH.O,tr=!st&&!!b&&b!==a&&art!=='ko';for(let i=0;i<N;i++){D[i]=a[i]-Z[i]-(st?st[i]:0);if(i===O.y||i===O.y+2)D[i]=wink(D[i]);if(i===O.s+1&&Math.abs(D[i])>3.2)D[i]=wink(D[i]);G[i]=tr?klemm((a[i]-b[i])*.8,-2,2):0}
     let u=v&&v.o.ueb||(S.bwA&&S.bwU)||6;if(typeof u==='function')u=u(p);S.bwW=2.6/u;S.von=null;S.bwE=tk+u*2.4;S.bwK=tk}
    if(S.bwE>tk&&S.bwD){const D=S.bwD,G=S.bwV,o=S.bwW,dt=Math.max(0,Math.min(5,tk-(S.bwK??tk)));
     for(let q=0;q<dt;q++)for(let i=0;i<N;i++){G[i]=(G[i]-o*o*D[i])/(1+2*o+o*o);D[i]+=G[i]}
@@ -94,6 +96,8 @@ const BWG=(()=>{
  // Ganze Figur um den Bauch drehen: a>0 = Rolle oder Salto vorwaerts, h = Hoehe der Mitte, hoch = zusaetzlich vom Boden
  const rolle=(X,Z,a,h,hoch=0)=>{Z[O.s+1]-=a;Z[O.s+2]+=h*(1-cos(a))+hoch;X.S.bwX=-h*sin(a);return Z};
  const rueck=Z=>{Z=Z.slice();for(const i of[O.A,O.B]){Z[i]=-Z[i];Z[i+3]*=-.6}Z[O.H]*=-.7;Z[O.y+1]=-.22;Z[O.c+1]*=.4;Z[O.n+1]=.2;return Z};   // aus einer Dash-Haltung nach vorn wird eine nach hinten
+ // Schwebende Figuren: baumelnde Beine ruhen in der Haltung (Fuss rechts, links) und schwingen nach. a Takt, g Staerke
+ const bau=(Z,A,B,a,g=1)=>{for(let i=0;i<4;i++){Z[O.A+i]=A[i];Z[O.B+i]=B[i]}Z[O.A]+=1.6*g*sin(a);Z[O.A+1]+=.8*g*sin(a*2+1);Z[O.B]+=1.6*g*sin(a+2.4);Z[O.B+1]+=.8*g*sin(a*2+2.6);Z[O.A+3]+=.12*g*sin(a+.6);Z[O.B+3]+=.12*g*sin(a+3);return Z};
  const atme=(Z,t)=>{if(t<=26)return Z;const b=stufe(t,26,50),a=(t-26)*.055;return plus(Z,{H:[0,.35*b*sin(a),0],c:[0,-.03*b*sin(a-.4),0],R:[0,.5*b*sin(a-.8),0],L:[0,.45*b*sin(a-1),0],W:[0,0,.03*b*sin(a-1.4)],n:[0,.02*b*sin(a-.8),0]})};
  const held=ci=>({
   // Stehen: o Haltung, l wie leben(), ex(X,Z,t) Extras, geste [Takt, Beginn, Dauer] = alte Warte-Geste bleibt
@@ -109,4 +113,4 @@ const BWG=(()=>{
   dash(nr,text,L,z,q={}){const K=einmal(I=>posen(I,L));neu(nr,ci,'dash',X=>{const Q=K(X),k=X.k+1,r=X.p.dashD<0;let Z=bahn(z.map(([a,i,b])=>[a,Q[i],b]),k,q.vor||[.6,.3,.2,0,-.7,0]);if(q.bein){const b=q.bein;Z=beine(Z,(b[4]||0)+k*b[0],b[1],b[2],b[3],{v:1,vf:r?-1:1,vs:0})}if(r&&q.r!==false)Z=rueck(Z);if(q.ex)Z=q.ex(X,Z,k,r)||Z;return Z},text,{ueb:q.ueb||3,aus:q.aus||8,halt:X=>{const l=q.land||[L.length-1,13],u=1-stufe(X.t,2,l[1]);return tritt(mi(X.Z,K(X)[l[0]],u*.85),'A',X.t,2,l[1],1.4)},haltT:(q.land||[0,13])[1]})},
   // Jubel: Posen mit Zeiten, spaetestens Bild 28 steht die letzte Pose
   sieg(nr,text,L,z,q={}){const K=einmal(I=>posen(I,L));neu(nr,ci,'sieg',X=>{const Q=K(X),t=X.t;let Z=bahn([[0,X.I,'h'],...z.map(([a,i,b])=>[a,Array.isArray(i)?mi(Q[i[0]],X.I,i[1]):Q[i],b]),[30,Q[z[z.length-1][1]],'h']],t,q.vor||[.8,.4,.3,0,-.3,0]);if(q.ex)Z=q.ex(X,Z,t)||Z;return atme(Z,t)},text,{ueb:5})}});
- return{V,FEST,O,N,GR,P,plus,wipp,huegel,stufe,bahn,feder,beine,fuesse,tritt,leben,grund,VOR,OHNE,TAU,W,neu,setze,ordne,get wahl(){return WAHL.slice()},get aktiv(){return AK},held,einmal,posen,takt,stopp,rolle,rueck,atme,zwang(m){if(!m){ZW=null;return}ZW={};for(const s in m)ZW[s]=plan(teile(m[s]))}}})();
+ return{V,FEST,O,N,GR,P,plus,wipp,huegel,stufe,bahn,feder,beine,fuesse,tritt,leben,grund,VOR,OHNE,TAU,W,neu,setze,ordne,get wahl(){return WAHL.slice()},get aktiv(){return AK},held,einmal,posen,takt,stopp,rolle,rueck,atme,bau,griff,zwang(m){if(!m){ZW=null;return}ZW={};for(const s in m)ZW[s]=plan(teile(m[s]))}}})();
