@@ -26,7 +26,7 @@
    {n:'BLUTKLINGE',d:'Eine riesige Hackaxt, jeder Treffer heilt',c:RO,sk:{a:'Treffer heilen, der dritte wirft Blut',s:'Die Landung laesst ein Blutfeld zurueck',u:'Eine Blutwelle bricht los und heilt dich'},fx:{hp:1.22,dmg:1.08}}],
   [{n:'TORNADO',d:'Windringe um Arme und Beine, Aexte im Ruecken',c:WI,sk:{a:'Ein Tornado zieht los und trifft mehrmals',s:'Die Landung laesst drei Tornados los',u:'Ein grosser Tornado tobt um dich herum'}},
    {n:'BERSERKER',d:'Glut in den Adern, die Ketten gesprengt',c:BE,sk:{a:'Zwei Krallenhiebe, erst links, dann rechts',s:'Sein Heulen laesst Monster erstarren',u:'Er schlaegt schneller und wirft Krallen'},fx:{hp:1.42,dmg:1.3,spd:1.06}}],
-  [{n:'KRIEGSGOTT',d:'Sechs Arme, sechs Waffen, ein Gott',c:KR,sk:{a:'Vier Arme werfen vier Feuersicheln',s:'Acht Riesenaexte schlagen rundum ein',u:'KRIEG: Aexte kreisen, am Ende die Feuerwelle'}},
+  [{n:'KRIEGSGOTT',d:'Vier Arme, vier Waffen, ein Gott',c:KR,sk:{a:'Vier Arme werfen vier Feuersicheln',s:'Acht Riesenaexte schlagen rundum ein',u:'KRIEG: Aexte kreisen, am Ende die Feuerwelle'}},
    {n:'GEWITTERFUERST',d:'Ein Blitzgeweih waechst aus seinen Hoernern',c:GE,sk:{a:'Ein Kettenblitz springt auf drei Monster',s:'Du schlaegst wie ein Blitz ein, auch rundum',u:'Ein Gewitter folgt dir und trifft alles nah'}}]],
 
  // Im Blutrausch faellt der Takt ohnehin um ein Drittel kuerzer aus und der Begleiter schlaegt mit: rs = Stufe 3 im Rausch, dann kommen die Zugaben seltener und schwaecher
