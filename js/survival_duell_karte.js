@@ -3,28 +3,31 @@
 //  sie gehoert NICHT zu overlayUp, nur ein Tipp auf sie selbst ist fuer Steuerkreis und Angriff gesperrt (arEvoHit). Laufen und Knoepfe gehen mit den anderen Fingern weiter.
 // Gemalt in 2D aus Wv (al, bau, P, proj beider Seiten stehen auch beim Gast im Schnappschuss), kein zweites 3D-Bild. Der Boden ist ein fertiges Bild (hd.js SPR).
 // Sorte waehlen, auf die Karte tippen: kommt sofort in die laufende Welle, oder in die naechste, wenn der Gegner schon fertig ist. Was davon gilt, steht oben auf der Karte.
-// LAGE: zwei Fassungen. 'a' gross neben der Mitte oben (gewaehlt), 'b' klein links unter der Leiste.
+// LAGE: zwei Fassungen. 'b' links unter der Leiste, Sorten daneben (gewaehlt: verdeckt weder Helden noch Laufkreis noch Knoepfe). 'a' groesser oben in der Mitte, verdeckt dort den Blick nach vorn.
 // =====================================================================================
 const SDKARTE=(()=>{
  const D=SDUELL,F=D.FARB,HELL='#ecdcff',ROT='#ff6a5a',GR='#7dff9a',S=()=>Wv.srv;
- const UI={an:false,i:0,nein:null,t0:0,art:'a',ok:null};
+ const UI={an:false,i:0,nein:null,t0:0,art:'b',ok:null};
  const me=()=>D.da()?D.alleP()[mySlot()]:null,z=()=>1-D.ich();
  // Haendler, Ausbau, Bauauswahl und die grosse Ansicht der Pause gehen vor
  const sperre=()=>HAENDLER.offen()||SUPG.offen()||SDBILD.offen()||BAU.offen();
  const kann=()=>D.da()&&scene==='arena'&&Wv.phase==='fight'&&!!me()&&!me().gone&&S().phase!=='aus',offen=()=>UI.an&&kann()&&!sperre();
  // ---------------------------------------------------------- LAGE: Rahmen, Karte, sechs Sorten (Bildmasse)
  const LX=()=>-OX+6+Math.min(6,OX*.2),halbH=()=>K3D.M.nischen[0][1]*2;
- function lage(){const v=K3D.M.w/(halbH()*1.25),a=UI.art==='a',kw=a?190:124,kh=Math.round(kw/v),x=a?84:LX(),y=a?4:92,sh=a?30:21,g=2,sw=(kw-5*g)/6,R=[x,y,kw+8,16+kh+3+sh+4],K=[x+4,y+16,kw,kh],L=[];
-  for(let i=0;i<6;i++)L.push({i,r:[x+4+i*(sw+g),y+16+kh+3,sw,sh]});return{R,K,L}}
+ // UNTEN: hier beginnt der gemalte Laufkreis (duell.js drawTouch), so weit darf die Karte reichen
+ const UNTEN=181;
+ function lage(){const v=K3D.M.w/(halbH()*1.25),L=[];
+  if(UI.art==='a'){const kw=170,kh=Math.round(kw/v),x=115,y=4,sh=28,g=2,sw=(kw-5*g)/6;for(let i=0;i<6;i++)L.push({i,r:[x+4+i*(sw+g),y+16+kh+3,sw,sh]});return{R:[x,y,kw+8,16+kh+3+sh+4],K:[x+4,y+16,kw,kh],L}}
+  const x=LX(),y=ANZ.obR(0,66+SDBILD.hoehe()+42,1,1)[1]+2,kh=Math.min(70,UNTEN-y-19),kw=Math.round(kh*v),g=2,sw=26,sh=(kh-2*g)/3;for(let i=0;i<6;i++)L.push({i,r:[x+4+kw+3+(i%2)*(sw+g),y+15+(i>>1)*(sh+g),sw,sh]});return{R:[x,y,4+kw+3+2*sw+g+4,15+kh+4],K:[x+4,y+15,kw,kh],L}}
  const drin=(q,[x,y,w,h],r=0)=>q.x>=x-r&&q.x<=x+w+r&&q.y>=y-r&&q.y<=y+h+r;
  const hin=(K,o)=>[K[0]+o.x/K3D.M.w*K[2],K[1]+(o.y-(z()?K3D.M.h-halbH():0))/halbH()*K[3]],her=(K,X,Y)=>[(X-K[0])/K[2]*K3D.M.w,(Y-K[1])/K[3]*halbH()+(z()?K3D.M.h-halbH():0)];
  // ---------------------------------------------------------- KNOPF links (Masse von ANZ.oben). In der gemeinsamen Pause steht dort SCHICKEN, dann oeffnet die Leiste
  let KN=null,ST_=null,kt=-9,lt=-9;
  const streif=(x,y,w,h)=>{ST_=ANZ.obR(x,y,w,h);lt=tick;if(UI.an){ctx.save();ctx.strokeStyle=F;ctx.lineWidth=1.4;HUDK.pfad(x-.5,y-.5,w+1,h+1,6);ctx.stroke();ctx.restore()}};
  function auge(x,y,k){ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(-6,0);ctx.quadraticCurveTo(0,-6.4,6,0);ctx.quadraticCurveTo(0,6.4,-6,0);ctx.fill();circ(ctx,0,0,2.7,'#7a3cd0');circ(ctx,0,0,1.2,'#14062a');ctx.restore()}
- function knopf(x,y){if(!kann())return;const r=[x,y,128,20];KN=ANZ.obR(...r);kt=tick;const i=D.sorten().some((k,j)=>!D.darf(mySlot(),j)),a=i&&!UI.an?.5+.5*Math.sin(tick*.1):0;
+ function knopf(x,y){if(!kann())return;const r=[x,y,128,20];KN=ANZ.obR(...r);kt=tick;const n=mySlot(),i=D.schon(n)<D.MAXS&&D.sorten().some(k=>k.ab<=D.zielW(n)&&k.p<=D.seelen(n)),a=i&&!UI.an?.5+.5*Math.sin(tick*.1):0;
   if(a>0){ctx.save();ctx.globalAlpha*=a*.5;ctx.fillStyle=F;HUDK.pfad(r[0]-2,r[1]-2,r[2]+4,r[3]+4,8);ctx.fill();ctx.restore()}
-  HUDK.platte(...r,{f:UI.an?'#2c1450':'#5a2a9a',r:7,rand:F,o:.2});auge(x+13,y+10,1);txt(UI.an?'KARTE ZU':'GEGNER LIVE',x+24,y+3.5,7,'#ffffff','left',null);txt(UI.an?'':i?'MONSTER SCHICKEN':'ZUSEHEN',x+24,y+12,5,HELL,'left',null);if(!TOUCH.on)txt('G',x+118,y+6.5,7,F,'center',null)}
+  HUDK.platte(...r,{f:UI.an?'#2c1450':'#5a2a9a',r:7,rand:F,o:.2});auge(x+13,y+10,1);txt(UI.an?'KARTE ZU':'GEGNER LIVE',x+24,y+(UI.an?6.5:3.5),7,'#ffffff','left',null);txt(UI.an?'':i?'MONSTER SCHICKEN':'ZUSEHEN',x+24,y+12,5,HELL,'left',null);if(!TOUCH.on)txt('G',x+118,y+6.5,7,F,'center',null)}
  const amKnopf=q=>kann()&&!sperre()&&(KN&&tick-kt<3&&drin(q,KN,2)||ST_&&tick-lt<3&&drin(q,ST_,1));
  const trifft=q=>!!q&&(amKnopf(q)||offen()&&drin(q,lage().R,2));
  // ---------------------------------------------------------- BEDIENUNG
@@ -39,9 +42,9 @@ const SDKARTE=(()=>{
  {const s0=stepArena;stepArena=function(){try{if(D.da())step()}catch(e){console.error('LIVE-KARTE',e)}s0()}}   // vor allen anderen, mit dem ganzen Wv
  {const e0=arEvoHit;arEvoHit=function(q){return D.da()&&scene==='arena'&&trifft(q)||e0(q)}}
  // ---------------------------------------------------------- BILD
- const BO=[['#1d4a5c','#2c6a7a','#0a1a26'],['#5a2c22','#7a4030','#1c0c0c']];
+ const BO=[['#1f5062','#225669','#0a1a26'],['#5e3026','#66352a','#1c0c0c']];
  function boden(K){const M=K3D.M,C=BO[M.welt|0]||BO[0],s=z(),[x,y,w,h]=K;SPR.mal('sdk|'+M.id+'|'+s+'|'+w,x,y,w,h,()=>{ctx.fillStyle=C[2];ctx.fillRect(x,y,w,h);const G=H3.nav(),n=M.nx,rh=G.n/n,y0=s?rh-Math.round(halbH()/16):0,ny=Math.round(halbH()/16),cw=w/n,ch=h/ny;
-   for(let j=0;j<ny;j++)for(let i=0;i<n;i++){const k=(j+y0)*n+i;if(!G.reach[k])continue;ctx.fillStyle=(i+j)%2?C[0]:C[1];ctx.fillRect(x+i*cw,y+j*ch,cw+.3,ch+.3)}})}
+   for(let j=0;j<ny;j++)for(let i=0;i<n;i++){const k=(j+y0)*n+i;if(!G.reach[k])continue;ctx.fillStyle=(i>>2)+(j>>2)&1?C[0]:C[1];ctx.fillRect(x+i*cw,y+j*ch,cw+.3,ch+.3)}})}
  const fleck=(x,y,r,c)=>{circ(ctx,x,y,r+1,HUDK.DUN);circ(ctx,x,y,r,c)};
  function inhalt(K){const V=Wv,s=z(),P=o=>hin(K,o);
   for(const b of V.bau||[]){if(!(b.hp>0))continue;const[x,y]=P(b);HUDK.platte(x-5,y-5,10,10,{f:'#7a2a34',r:3,rand:'#ffb0a0'});BAU.ikon(b.ty,x,y+1.5,.42)}
@@ -57,11 +60,11 @@ const SDKARTE=(()=>{
  function malen(){const{R,K,L}=lage(),n=mySlot(),u=ease(clamp((tick-UI.t0)/8,0,1)),so=D.sofort(n),pz=D.echt()==='pause';ctx.save();ctx.globalAlpha*=u;HUDK.platte(...R,{f:'#160c26',r:8,a:.9,rand:F});
   const a=UI.nein&&tick-UI.nein.t<70?UI.nein.s+(UI.nein.s.startsWith('BRAUCHE')?' SEELEN':''):'',t=a||(so?'KOMMT SOFORT':'KOMMT IN WELLE '+D.zielW(n)),m=D.schon(n)+'/'+D.MAXS;
   // links was gilt, rechts Seelen und wie oft noch
-  txt(t,R[0]+6,R[1]+5.5,a.length>15||UI.art==='b'?5:6,a?'#ff9a90':so?GR:'#ffd070','left',null);SDBILD.seele(R[0]+R[2]-(UI.art==='b'?36:58),R[1]+9,3.4);txt(String(D.seelen(n)),R[0]+R[2]-(UI.art==='b'?31:52),R[1]+5.5,6,HELL,'left',null);if(UI.art==='a')txt(m,R[0]+R[2]-5,R[1]+5.5,6,D.schon(n)>=D.MAXS?ROT:'#b8a0d8','right',null);
+  ANZ.zeile(t,R[0]+6,R[1]+4.5,R[2]-74,a?'#ff9a90':so?GR:'#ffd070','left',6);SDBILD.seele(R[0]+R[2]-52,R[1]+9,3.4);txt(String(D.seelen(n)),R[0]+R[2]-46,R[1]+5.5,6,HELL,'left',null);txt(m,R[0]+R[2]-5,R[1]+5.5,6,D.schon(n)>=D.MAXS?ROT:'#b8a0d8','right',null);
   ctx.save();ctx.beginPath();ctx.rect(...K);ctx.clip();boden(K);D.mit(z(),()=>inhalt(K));
   if(UI.ok&&tick-UI.ok.t<24){const[x,y]=hin(K,UI.ok),q=(tick-UI.ok.t)/24;ctx.strokeStyle='#ffffff';ctx.globalAlpha=1-q;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,3+q*12,0,7);ctx.stroke();ctx.globalAlpha=1}
   if(!TOUCH.on&&drin(mouse,K)){const k=D.darf(n,UI.i);ctx.strokeStyle=k?ROT:'#ffffff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(mouse.x,mouse.y,5,0,7);ctx.stroke()}
-  if(!so&&!pz){const s='GEGNER HAT DIE WELLE GESCHAFFT';HUDK.platte(K[0]+K[2]/2-s.length*2.5-6,K[1]+K[3]-13,s.length*5+12,11,{f:'#123a22',r:5});txt(s,K[0]+K[2]/2,K[1]+K[3]-10,5,GR,'center',null)}
+  if(!so&&!pz){const s='GEGNER IST SCHON FERTIG';HUDK.platte(K[0]+K[2]/2-s.length*2.5-6,K[1]+K[3]-13,s.length*5+12,11,{f:'#123a22',r:5});txt(s,K[0]+K[2]/2,K[1]+K[3]-10,5,GR,'center',null)}
   ctx.restore();D.sorten().forEach((k,i)=>sorte(k,i,L[i].r));ctx.restore()}
  {const h0=arenaHUD;arenaHUD=function(){h0();if(D.da()&&offen())try{malen()}catch(e){if(!malen.f){malen.f=1;console.error('LIVE-KARTE Bild',e)}}}}
  {const s0=startArena;startArena=function(c){UI.an=false;UI.nein=UI.ok=null;KN=ST_=null;return s0(c)}}
