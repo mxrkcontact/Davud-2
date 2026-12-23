@@ -32,7 +32,10 @@ const SWERT=(()=>{
  let auf=false;const X=()=>W+OX-6-Math.min(6,OX*.2)-B,Y=4;
  const sp=n=>n>6?3:2;   // Spalten der Waren in der offenen Liste
  const zh=n=>n>12?7.6:8.4,rh=n=>n>12?8.6:10.5;   // sehr viele Waren: Zeilen enger, sonst reicht die Tafel bis zum Knopf ULTIMATE
- function mass(S){const n=S.w.length;if(auf){const z=zeilen(S).length;return 6+z*zh(n)+(n?3+Math.ceil(n/sp(n))*rh(n):0)}return 14+(n?Math.ceil(n/7)*12:0)}
+ // Entwicklung (survival_evo.js): eine Zeile mit Namen und Stufe, sobald der Held eine Form traegt
+ const form=()=>{const p=me();return typeof EVOS!=='undefined'&&EVOS.an()&&p&&p.evo&&EVOS.stufe(p.evo)?EVOS.form(p.ci,p.evo):null},EZ=9;
+ function mass(S){return mass0(S)+(form()?EZ:0)}
+ function mass0(S){const n=S.w.length;if(auf){const z=zeilen(S).length;return 6+z*zh(n)+(n?3+Math.ceil(n/sp(n))*rh(n):0)}return 14+(n?Math.ceil(n/7)*12:0)}
  const zeilen=S=>['leben','schaden','takt','tempo','reich','ruest','krit','regen'].filter(g=>g in FARBE?!(g==='ruest'||g==='regen')||S.r[g]>0:false).filter(g=>g!=='krit'||S.r.krit>.051);
  const feld=()=>{const p=me();if(!p)return null;return[X(),Y,B,mass(stand(p))]};
  const triff=q=>{if(!da())return false;const f=feld();return!!f&&q.x>=f[0]-4&&q.x<=f[0]+f[2]+6&&q.y>=0&&q.y<=f[1]+Math.max(f[3],18)+3};
@@ -41,6 +44,7 @@ const SWERT=(()=>{
  function malen(){if(!da()||typeof overlayUp==='function'&&overlayUp()&&!H.offen())return;const p=me(),S=stand(p),x=X(),y=Y,b=B,h=mass(S),r=S.r,F=HWERT.ART;let u=y+h;ctx.save();
   // als fertiges Bild (hd.js), neu gemalt nur nach einem Kauf oder Tipp
   SPR.mal('swert|'+S.k+'|'+(auf?1:0),x-3,y-3,b+6,h+6,()=>{ctx.save();ctx.globalAlpha*=.94;HUDK.platte(x,y,b,h,{f:'#10202e',r:6,a:.8});ctx.globalAlpha=1;
+  const E=form();if(E){const v=y+h-EZ-.5,s=EVOS.stufe(p.evo);ctx.fillStyle='rgba(160,200,220,.22)';ctx.fillRect(x+5,v,b-10,.8);ANZ.zeile(E.n,x+5+(b-28)/2,v+2,b-30,E.c);for(let i=0;i<3;i++)circ(ctx,x+b-19+i*6,v+4.9,2,i<s?E.c:'rgba(160,200,220,.3)')}
   if(auf){let v=y+3.5;for(const g of zeilen(S)){sym(g,x+7,v+3,.8);txt(F[g][0],x+14,v,5,MATT,'left',null);txt(F[g][2](r[g]),x+b-6,v-.4,6,HELL,'right',null);v+=zh(S.w.length)}
    if(S.w.length){ctx.fillStyle='rgba(160,200,220,.22)';ctx.fillRect(x+5,v,b-10,.8);v+=2.6;const s=sp(S.w.length);S.w.forEach((o,i)=>ware(o,x+(s>2?3:5)+(i%s)*(s>2?33.5:50),v+Math.floor(i/s)*rh(S.w.length),s>2))}}
   else{[['leben',4],['schaden',29],['takt',51],['tempo',76]].forEach(([g,o])=>{sym(g,x+o+3,y+7,.72);txt(F[g][2](r[g]),x+o+8.5,y+4.5,5,HELL,'left',null)});

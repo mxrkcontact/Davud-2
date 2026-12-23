@@ -26,7 +26,7 @@ const SEVO=(()=>{
  function werte(p){const k=EVOS.stufe(p.evo)*2+EVOS.weg(p.evo,EVOS.stufe(p.evo)||1),o=p.ef||(p.ef={hp:1,dmg:1,spd:1,k:-1});if(o.k===k)return;o.k=k;const n=fxVon(p)||{hp:1,dmg:1,spd:1},s=p.st;
   if(n.hp!==o.hp){const h=p.hp;s.hp*=n.hp/o.hp;recalcHP(p);if(p.down)p.hp=h}s.dmg*=n.dmg/o.dmg;s.spd*=n.spd/o.spd;if(n.crit)s.crit+=n.crit-(o.crit||0);if(n.armor)s.armor=1-(1-s.armor)*(1-n.armor)/(1-(o.armor||0));Object.assign(o,{hp:n.hp,dmg:n.dmg,spd:n.spd,crit:n.crit||o.crit||0,armor:n.armor||o.armor||0})}
  // Fuer die Werte-Tafel (survival_werte.js), auch beim Gast: Leben steht schon in p.maxhp
- const roh=(p,r)=>{const f=EVOS.an()&&fxVon(p);if(f&&r){r=Object.assign({},r);if(r.leben)r.leben*=f.hp;if(r.schaden)r.schaden*=f.dmg;if(r.tempo)r.tempo*=f.spd}return r};
+ const roh=(p,r)=>{const f=EVOS.an()&&fxVon(p);if(f&&r){r=Object.assign({},r);if(r.schaden)r.schaden*=f.dmg;if(r.tempo)r.tempo*=f.spd}return r};
 
  // ---------------------------------------------------------- VERWANDLUNG (Host)
  function wandle(p,w,still){if(!p||w!==0&&w!==1||p.ew||!EVOS.da(p.ci))return false;const s=EVOS.stufe(p.evo)+1;if(s>3)return false;
@@ -44,7 +44,9 @@ const SEVO=(()=>{
   if(S.phase==='pause'&&S.welle>0)for(const z of V.du?[0,1]:[0])if(V.ex[z]<S.welle)V.ex[z]=S.welle;
   for(const p of V.P){if(!p||p.gone)continue;werte(p);if(p.ew){if(p.down){p.evo=p.evo.slice();p.evo[p.ew.s-1]=p.ew.w;p.ew=null}else wandelt(p)}
    else if(p.bot&&kann(p)){p.evW=(p.evW??Math.round(40+Math.random()*160))-1;if(p.evW<=0){p.evW=undefined;wandle(p,Math.random()*2|0)}}
-   const Q=p.evq;if(Q&&Q.length)for(let i=Q.length-1;i>=0;i--)if(--Q[i][0]<=0){const f=Q.splice(i,1)[0][1];if(!p.down)sicht(p,f)}}}
+   nachher(p)}}
+ // Verzoegerte Wirkungen (EK.spaeter). In der Runde ruft rechne(), im Uebungskampf der Vorschau evo_menue.js
+ function nachher(p){const Q=p.evq;if(Q&&Q.length)for(let i=Q.length-1;i>=0;i--)if(--Q[i][0]<=0){const f=Q.splice(i,1)[0][1];if(!p.down)sicht(p,f)}}
  // Spaetere Schlaege (EK.spaeter) brauchen dieselbe Sicht wie der Held selbst: V.M = seine Gegner
  function sicht(p,f){const V=Wv,M=V.M,los=()=>{V.M=V.en&&V.en[p.slot]||SURV.alle();try{f()}finally{V.M=M}};V.du&&typeof SDUELL!=='undefined'?SDUELL.mit(p.side,los):los()}
 
@@ -172,7 +174,7 @@ const EK=(()=>{
    if(q.zi){const v=Math.hypot(q.vx,q.vy*YS)||3,dx=q.zi.x-q.x,dy=(q.zi.y-q.y)*YS,L=Math.hypot(dx,dy)||1,w=.22;let vx=q.vx+(dx/L*v-q.vx)*w,vy=q.vy*YS+(dy/L*v-q.vy*YS)*w;const l=Math.hypot(vx,vy)||1;q.vx=vx/l*v;q.vy=vy/l*v/YS;q.z=K3D.hAt(q.x,q.y)}}
   flieg(q,o,hex(q.col));if(q.dead&&q.knall)welle(o,q.x,q.y,q.knall.r,q.knall.d,q.col,q.knall.o)};
  // ---------------------------------------------------------- FLACHES ERSATZBILD (SURVIVAL laeuft nur in 3D, das hier sieht man hoechstens beim Laden)
- for(const t of['ewandel','ewelle','esaeule','ekomet','eblitz','ezack','efeld','ekette','esichel','ekugel'])BILD['a_'+t]={B:q=>q.r+4,H:null,b:(q,k)=>{ctx.strokeStyle=hex(q.col);ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,q.r,q.r*.6,0,0,7);ctx.stroke()}};
+ for(const t of['ewandel','ewelle','esaeule','ekomet','eblitz','ezack','efeld','ekette','esichel','ekugel'])BILD['a_'+t]={B:q=>q.r+4,H:null,b:(q,k)=>{ctx.strokeStyle=hex(q.col);ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(q.x,q.y,q.r,q.r*.6,0,0,7);ctx.stroke()}};
 
  // ---------------------------------------------------------- 3D
  const B3={};                                                         // Netze, auch fuer die Heldendateien: EK.B3.klinge.zeig(x,y,z,{a,n,r,s,c})
@@ -214,7 +216,7 @@ const EK=(()=>{
   P('ezack',(p,m,g,z,k,neu,c)=>{const r=p.r,n=Math.min(13,5+(r/6|0)),e=k<5?k/5*.4:k<9?1.12:k<34?1:Math.max(0,1-(k-34)/9);for(let i=0;i<n;i++){const w=i*2.399+p.x,q=i?r*.82*Math.sqrt(i/n):0,h=(i?.75+.5*((i*.618)%1):1.55)*(r*.045+.75);B3.zacke.zeig(p.x+cos(w)*q,g-1,z+sin(w)*q,{a:w,n:i?-.34*q/r:0,s:[h*.95,h*2.1*e+.01,h*.95],c:i%3?c:hell(c)})}
    if(k>=5&&!m.b){m.b=1;decke(0,p.x,g+1,z,{r:r*1.1,l:42,c,c2:dunkel(c)});bogen(1,p.x,g+1.4,z,{w:3.1416,r0:4,r1:r*1.25,l:13,c,c2:hell(c)});spane(p.x,g+6,z,9,['#ffffff',c],3.4);brocken(p.x,g+3,z,5,STEIN(),1.5)}});
   P('efeld',(p,m,g,z,k,neu,c,jung)=>{const r=p.r;kreis(m,'d',1,p.x,g+.8,z,{r,c,c2:dunkel(c)});const n=Math.min(9,3+(r/9|0));for(let i=0;i<n;i++){const w=i*2.399+(k*.012),q=r*.85*Math.sqrt((i+.5)/n),h=.8+.5*sin(k*.2+i*1.7);B3.flamme.zeig(p.x+cos(w)*q,g,z+sin(w)*q,{a:w,s:[1.3,1.1+h,1.3],c:i%3?c:hell(c)})}if(jung&&k%20===4)bogen(1,p.x,g+1.4,z,{w:3.1416,r0:r*.4,r1:r,l:12,c,c2:c,le:.5})});
-  P('ekette',(p,m,g,z,k,neu,c)=>{if(k>9)return;const dx=p.vx,dz=p.vy*YS,L=Math.hypot(dx,dz)||1,y=g+18;B3.zack.zeig(p.x,y,z,{a:Math.atan2(dz,dx),n:-1.5708,r:(k>>1)*1.9,s:[1.9-k*.12,L/10,1.9-k*.12],c:k%4<2?hell(c):c});if(neu){stern(p.x+dx,y,z+dz,16,c,7);spane(p.x+dx,y,z+dz,5,['#ffffff',c],2.8)}});
+  P('ekette',(p,m,g,z,k,neu,c)=>{if(k>9)return;const dx=p.vx,dz=p.vy*YS,L=Math.hypot(dx,dz)||1,y=g+18;B3.zack.zeig(p.x,y,z,{a:Math.atan2(dz,dx),n:-1.5708,s:[1.9-k*.12,L/10,1.9-k*.12],c:k%4<2?hell(c):c});if(neu){stern(p.x+dx,y,z+dz,16,c,7);spane(p.x+dx,y,z+dz,5,['#ffffff',c],2.8)}});
   P('esichel',(p,m,g,z,k,neu,c,jung)=>{const a=Math.atan2(p.vy*YS,p.vx),s=p.r/10*1.25,y=g+11;B3.klinge.zeig(p.x,y,z,{a,r:sin(k*.4)*.12,s:[s,s*1.5,s],c:hell(c)});B3.klinge.zeig(p.x-cos(a)*4*s,y-1,z-sin(a)*4*s,{a,s:[s*.95,s,s*.92],c});if(jung&&k%2===0)spane(p.x,y,z,2,['#ffffff',c],1.8,{a:a+3.14,w:.5})});
   P('ekugel',(p,m,g,z,k,neu,c,jung)=>{const a=Math.atan2(p.vy*YS,p.vx),s=Math.max(.5,p.r/9),y=g+15+sin(k*.25)*1.5;B3.kugel.zeig(p.x,y,z,{s:s*(1+.08*sin(k*.8)),c:hell(c)});for(let i=1;i<5;i++)B3.kugel.zeig(p.x-cos(a)*i*4.6*s,y+sin(k*.5+i)*.8,z-sin(a)*i*4.6*s,{s:s*(.86-i*.17),c});if(jung&&k%3===0)ball(p.x,y,z,2.2*s,c,{l:14})})}
  const F=typeof SFAEHIG!=='undefined'?SFAEHIG:{};
