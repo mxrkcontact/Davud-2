@@ -56,7 +56,7 @@ const SFAEHIG=(()=>{
  const zusatz=(ci,f)=>{const f0=U[ci].f;U[ci].f=p=>{f0(p);if(an())f(p)}},stelleS=p=>({x:p.x,y:p.y,S:p.uS||(p.uS=[])});
  const kegel=(p,m,F)=>{const dx=m.x-p.x,dy=(m.y-p.y)*YS,d=Math.hypot(dx,dy);if(d>F.r+MT[m.t].r)return false;if(d<12)return true;const a=Math.atan2(dy,dx)-p.aim;return Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<F.w&&STEUER.bahn(p,m)};
  // Kael: TAUSEND SCHNITTE springt bis zu fuenfmal von Monster zu Monster. Ohne Monster in Reichweite bleibt es beim alten Satz nach vorn
- {const f0=U[3].f;U[3].f=p=>{if(!an())return f0(p);const S0=p.uS,L=[],C=Math.cos(p.aim),I=Math.sin(p.aim),R=AH.W[3].u.r;let n=0;
+ {const f0=U[3].f;U[3].f=p=>{if(!an()||p.feind)return f0(p);const S0=p.uS,L=[],C=Math.cos(p.aim),I=Math.sin(p.aim),R=AH.W[3].u.r;let n=0;
    const wahl=()=>{let b=null,bs=1e9;for(const m of Wv.al){if(!lebt(m)||hz(m)-hz(p)>16.5)continue;const dx=m.x-p.x,dy=(m.y-p.y)/.8,d=Math.hypot(dx,dy);if(d>(n?130:R+20)||!n&&(dx*C+dy*I<-12||Math.abs(dy*C-dx*I)>34))continue;const s=d+L.filter(h=>h===m).length*200;if(s<bs){bs=s;b=m}}return b};
    const los=()=>{const m=n<5?wahl():null;if(!m){if(!n)f0(p);else p.inv=Math.max(p.inv,10);return}n++;L.push(m);const w=Math.atan2((m.y-p.y)/.8,m.x-p.x),x0=p.x,y0=p.y,ab=15+(m.boss?m.r*.6:0);
     AA.sprung(p,m.x+Math.cos(w)*ab,m.y+Math.sin(w)*ab*.8,10,6,()=>{if(lebt(m)&&dist(p,m)<46+(m.boss?m.r:0)){AU.hau(p,{x:p.x,y:p.y,S:S0},m,24,{frz:40,kb:n===5?5:0,sx:x0,sy:y0,col:'#d0a0ff',ur:'u'});ev({k:'slash',x:m.x,y:m.y-20})}ev({k:'puff',x:r1(p.x),y:r1(p.y-14),c:'#5b2a8c',n:8});p.f=m.x>=p.x?1:-1;p.aim=Math.atan2((m.y-p.y)/.8,m.x-p.x);if(Wv.phase==='fight')los()})};los()}}
@@ -79,7 +79,7 @@ const SFAEHIG=(()=>{
  // Malachar und Seraphine: die Einschlaege suchen sich zuerst Monster im gezielten Kreis
  for(const[ci,t]of[[5,'u_hand'],[7,'u_licht']]){const f0=U[ci].f;U[ci].f=p=>{const n=Wv.proj.length;f0(p);if(!an())return;const F=AA.punkt(p),R=AH.W[ci].u.k,L=monster().filter(m=>hz(m)-hz(p)<=16.5&&dist(F,m)<R+9),Q=Wv.proj.slice(n).filter(q=>q.t===t);if(L.length)Q.forEach((q,i)=>{const z=L[i%L.length];q.z2=z;q.x=z.x;q.y=z.y;q.age=-Math.floor(i/L.length)*24})}}
  // Ulrics Woelfe laufen Monstern nach, Voltars Blitze fallen auf Monster unter der Wolke
- {const WOLKE={},u0=updWProj;updWProj=function(){if(an())for(const q of Wv.proj){if(q.t==='u_wolf'&&!q.dead){let b=null,bd=120;for(const m of Wv.al)if(lebt(m)&&!q.hs.includes(m)){const d=dist(q,m);if(d<bd){bd=d;b=m}}
+ {const WOLKE={},u0=updWProj;updWProj=function(){if(an())for(const q of Wv.proj){const h=Wv.P[q.o];if(h&&h.feind)continue;if(q.t==='u_wolf'&&!q.dead){let b=null,bd=120;for(const m of Wv.al)if(lebt(m)&&!q.hs.includes(m)){const d=dist(q,m);if(d<bd){bd=d;b=m}}
     if(b){let a=Math.atan2(q.vy/.8,q.vx);const d=Math.atan2((b.y-q.y)/.8,b.x-q.x)-a;a+=clamp(Math.atan2(Math.sin(d),Math.cos(d)),-.055,.055);q.vx=Math.cos(a)*3.5;q.vy=Math.sin(a)*2.8}}
    else if(q.t==='u_wolke')WOLKE[q.o]=q;else if(q.t==='u_blitz'&&!q.mz2){q.mz2=1;const w=WOLKE[q.o];if(w&&w.S===q.S){const L=Wv.al.filter(m=>lebt(m)&&dist(w,m)<w.r+6);if(L.length){const m=L[Math.random()*L.length|0];q.x=m.x;q.y=m.y}}}}
    return u0.apply(this,arguments)}}

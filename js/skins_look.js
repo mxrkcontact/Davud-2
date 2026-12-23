@@ -60,6 +60,6 @@ const SKLOOK=(()=>{
  // Statt der Heldentafel: kein Kasten, nur ein weicher Schatten hinter den Karten
  {const d0=drawDetail;drawDetail=function(ci,side){if(!SKWAHL.offen())return d0(ci,side);const g=ctx.createLinearGradient(RX-70,0,RX+30,0);g.addColorStop(0,'rgba(3,7,14,0)');g.addColorStop(1,'rgba(3,7,14,.74)');ctx.fillStyle=g;ctx.fillRect(RX-70,60,W+OX-RX+70,H-60);zauber(ci,tF());mal(ci);KWAHL.knopf(ci)}}
  // Beim Wechsel dreht sich der Held auf der Buehne einmal um sich selbst und huepft
- {const z0=B3D.zeige;B3D.zeige=function(o){const h=o&&o.helden&&o.helden[0];if(h&&h.id==='ich'&&scene==='select'&&SKWAHL.offen()){const t=tF(),u=(t-Z.tw)/26;if(u>=0&&u<1){h.a-=(1-weich(u))*6.2832;h.y=(h.y||0)+Math.sin(Math.min(1,u*1.6)*Math.PI)*9}h.a+=Math.sin(t*.014)*.16}else if(scene!=='select'||!SKWAHL.offen())frei();return z0(o)}}
+ {const z0=B3D.zeige;B3D.zeige=function(o){const h=o&&o.helden&&o.helden[0];if(h&&h.id==='ich'&&scene==='select'&&SKWAHL.offen()){const t=tF(),u=(t-Z.tw)/26;if(u>=0&&u<1&&!(typeof BWL!=='undefined'&&BWL&&BWL.hat({ci:h.ci,skin:h.sk}))){h.a-=(1-weich(u))*6.2832;h.y=(h.y||0)+Math.sin(Math.min(1,u*1.6)*Math.PI)*9}h.a+=Math.sin(t*.014)*.16}else if(scene!=='select'||!SKWAHL.offen())frei();return z0(o)}}
  {const s0=startArena;startArena=function(cfg){frei();return s0(cfg)}}
  return{step,Z}})();

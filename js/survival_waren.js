@@ -19,7 +19,7 @@ const WAREN=(()=>{
  const nebenbei=(p,m,d,o)=>hitArena(p,m,d,Object.assign({chain:true,ware:1},o));
  {const h0=hitArena;hitArena=function(p,m,base,o={}){if(!an()||!m||!m.mon||!p)return h0(p,m,base,o);
    const held=p.isHero?p:Wv.P[p.o];if(!held)return h0(p,m,base,o);
-   let f=1;if(p.isHero){if(p.muT>0)f=1.2;let t=0;for(const q of Wv.P)if(q&&!q.gone)t+=hat(q,'trommel');f*=1+.15*t;const k=hat(p,'kelch');if(k&&p.hp<p.maxhp*.4)f*=1+.6*k;const j=hat(p,'jaeger');if(j&&(m.el||m.boss))f*=1+.4*j}
+   let f=1;if(p.isHero&&!p.feind){if(p.muT>0)f=1.2;let t=0;for(const q of Wv.P)if(q&&!q.gone)t+=hat(q,'trommel');f*=1+.15*t;const k=hat(p,'kelch');if(k&&p.hp<p.maxhp*.4)f*=1+.6*k;const j=hat(p,'jaeger');if(j&&(m.el||m.boss))f*=1+.4*j}
    const hp0=m.hp,G=S().geld,g0=G[held.slot]|0,d=h0(p,m,base*f,o);if(!(d>0))return d;
    if(hp0>0&&m.hp<=0){
     // Boss-Waren: LEBENSQUELL heilt den Helden, SEELENBOMBE sprengt (was die Explosion besiegt, sprengt nicht weiter)

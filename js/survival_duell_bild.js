@@ -1,11 +1,13 @@
 // Fallen Thrones - SURVIVAL GEGENEINANDER: Anzeige und Bedienung (Regeln: survival_duell.js). Nur Bild und Wuensche, nie Spielregel. Liest Wv.du, das auch der Gast hat.
 // Im Kampf: Seelen neben dem Gold, darunter die Gegnerseite (Leben je Held, restliche Monster), Ansagen. survival_hud.js ruft leiste() und pause(), die eigene Haelfte ist die ganze Welt (Zeichnen in SDUELL.nimm).
+// ZUSCHAUEN in der Welle: Tipp auf die kleine Live-Karte oeffnet dieselbe Ansicht mitten im Kampf (UI.live). Der eigene Held kaempft so lange allein (SDUELL.allein), Bild und Ton kommen von drueben (SDUELL.sehe).
+//  Finger auf den Boden: die Truppe schwebt durchsichtig darueber, Loslassen laesst sie fallen (Figuren: survival_duell_geist.js). Schnelle Tipps warten in UI.los und gehen nacheinander raus.
 // SCHICKEN in der Pause: die Kamera schaut von oben auf die Gegnerhaelfte, links die Sorten, ein Tipp auf den Boden schickt die gewaehlte. Tipp auf ein eigenes Zeichen nimmt es zurueck (Seelen kommen zurueck).
 // =====================================================================================
 const SDBILD=(()=>{
  const D=SDUELL,F=D.FARB,HELL='#ecdcff',ROT='#ff6a5a',GR='#7dff9a',Q=()=>Wv.du,S=()=>Wv.srv;
- const UI={an:false,i:0,t0:0,nein:null,dreh:0};
- const pause=()=>D.da()&&Wv.phase==='fight'&&D.echt()==='pause',me=()=>D.da()?D.alleP()[mySlot()]:null,offen=()=>UI.an&&pause()&&scene==='arena';
+ const UI={an:false,i:0,t0:0,nein:null,dreh:0,live:false,los:[],lt:-99};
+ const pause=()=>D.da()&&Wv.phase==='fight'&&D.echt()==='pause',me=()=>D.da()?D.alleP()[mySlot()]:null,kann=()=>D.da()&&Wv.phase==='fight'&&S().phase!=='aus'&&!!me()&&!me().gone,offen=()=>UI.an&&scene==='arena'&&kann()&&(UI.live||pause());
  // ---------------------------------------------------------- ZEICHEN der Seele: Flamme mit zwei Augen
  function seele(x,y,r){ctx.save();ctx.translate(x,y);ctx.scale(r/5,r/5);const f=(k,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-.4*k,-6.4*k);ctx.bezierCurveTo(1.2*k,-3.6*k,4.6*k,-2*k,4.4*k,1.6*k);ctx.bezierCurveTo(4.2*k,5.6*k,-4.2*k,5.6*k,-4.4*k,1.6*k);ctx.bezierCurveTo(-4.5*k,-.6*k,-2.6*k,-1.6*k,-2.4*k,-3.4*k);ctx.bezierCurveTo(-1.6*k,-3*k,-.6*k,-4*k,-.4*k,-6.4*k);ctx.fill()};
   f(1.22,HUDK.DUN);f(1,'#9a5cf0');f(.7,F);for(const s of[-1.5,1.5]){ctx.fillStyle='#2a0c4a';ctx.beginPath();ctx.ellipse(s,1.4,.85,1.25,0,0,7);ctx.fill()}ctx.restore()}
@@ -35,44 +37,60 @@ const SDBILD=(()=>{
  // ---------------------------------------------------------- SCHICKEN: Kamera
  const RAND=()=>-OX+6+Math.min(6,OX*.2),LB=162,mitteX=()=>(RAND()+LB+W+OX)/2,breit=()=>W+OX-RAND()-LB-10;
  // Bildschirm-Einheiten je Welt-Einheit: die Haelfte (800 breit, 352*1,25 tief) passt neben die Leiste
- const mass=()=>Math.min(breit()/830,(H-6)/(M_().h*.4*1.25*.98+36)),M_=()=>K3D.M;
- const NEIG=74*Math.PI/180,ZOOM=1.03;                            // ZOOM wie arena3d.js: Einheiten je Welt-Einheit bei Abstand 1
+ const mass=()=>Math.min(breit()/850,(H-6)/(M_().h*.4*1.25*Math.sin(NEIG)+36)),M_=()=>K3D.M;
+ const NEIG=66*Math.PI/180,ZOOM=1.03;                            // ZOOM wie arena3d.js: Einheiten je Welt-Einheit bei Abstand 1
  {const n0=KAMN.neigung,a0=KAMN.abstand,v0=KAMN.vorn,k0=KAMN.an;
   KAMN.neigung=()=>{if(offen())K3D.dreh=UI.dreh;const r=n0();if(!offen())return r;K3D.dreh=UI.dreh=-Math.PI/2;return NEIG};
   KAMN.abstand=()=>offen()?ZOOM/mass()*KAM.zoom():a0();KAMN.vorn=()=>offen()?0:v0();KAMN.an=()=>offen()||k0()}
  {const b0=STEUER.blick;STEUER.blick=function(p){if(!offen())return b0(p);const m=M_(),z=1-D.ich(),y=m.h*(z?.8:.2);return{x:m.w/2-(mitteX()-W/2)/mass(),y,z:0}}}
  // ---------------------------------------------------------- SCHICKEN: Bedienung
- function auf(){if(!pause()||!me()||me().gone)return;UI.an=true;UI.t0=tick;UI.nein=null;UI.dreh=-Math.PI/2;if(BAU.offen())BAU.zu();if(D.darf(mySlot(),UI.i)){const j=D.sorten().findIndex((k,i)=>!D.darf(mySlot(),i));if(j>=0)UI.i=j}sfx('select')}
- function zu(){if(!UI.an)return;UI.an=false;K3D.dreh=KAMN.ziel()||0;mouse.click=false;sfx('tick')}
+ // i: gleich diese Sorte waehlen (Tipp auf die kleine Karte)
+ function auf(i){if(!kann()||UI.an)return;UI.an=true;UI.live=!pause();UI.los=[];ZG.clear();TOUCH.stick=null;TOUCH.btn={};if(i>=0)UI.i=i;UI.t0=tick;UI.nein=null;UI.dreh=-Math.PI/2;if(BAU.offen())BAU.zu();if(D.darf(mySlot(),UI.i)){const j=D.sorten().findIndex((k,i)=>!D.darf(mySlot(),i));if(j>=0)UI.i=j}sfx('select')}
+ function zu(){if(!UI.an)return;UI.an=UI.live=false;UI.los=[];ZG.clear();K3D.dreh=KAMN.ziel()||0;mouse.click=false;sfx('tick')}
  const felder=()=>{const x=RAND(),L=[],w=(LB-10)/3;for(let i=0;i<D.sorten().length;i++)L.push({i,r:[x+(i%3)*(w+4),34+Math.floor(i/3)*57,w,53]});return{x,L,zu:[x,208,LB-2,30]}};
  const zeichenBei=(X,Y)=>{let b=null,bd=15;for(const q of D.meine(mySlot())){const s=A3D.toScreen(q.x,q.y,K3D.hAt(q.x,q.y));if(!s)continue;const d=Math.hypot(s.x-X,s.y-6-Y);if(d<bd){bd=d;b=q}}return b};
- function tipp(X,Y){const f=felder();for(const{i,r}of f.L)if(inR(...r)){UI.i=i;sfx(D.sorten()[i].ab>S().welle+1?'block':'tick');return}if(inR(...f.zu))return zu();if(X<f.x+LB)return;
-  const q=zeichenBei(X,Y);if(q){D.weg(q.id);sfx('tick');return}
-  const b=BAU.boden(X,Y),o=b&&platz(b[0],b[1]),g=D.darf(mySlot(),UI.i);if(g||!o){UI.nein={s:g||'HIER NICHT',x:X,y:Y,t:tick};sfx('block');return}
-  if(D.wunsch(UI.i,o[0],o[1]))sfx('kauf')}
+ function tipp(X,Y){const f=felder();for(const{i,r}of f.L)if(inR(...r)){UI.i=i;sfx(D.sorten()[i].ab>D.zielW(mySlot())?'block':'tick');return}if(inR(...f.zu))return zu();if(X<f.x+LB)return;
+  const q=pause()&&zeichenBei(X,Y);if(q){D.weg(q.id);sfx('tick');return}
+  const o=ort(X,Y),g=D.darf(mySlot(),UI.i);if(g&&g!=='ZU SCHNELL'||!o){UI.nein={s:g||'HIER NICHT',x:X,y:Y,t:tick};sfx('block');return}
+  if(UI.los.length<6)UI.los.push({i:UI.i,x:o[0],y:o[1]})}
+ const ort=(X,Y)=>{const b=BAU.boden(X,Y);return b&&platz(b[0],b[1])};
+ // Was losgelassen wurde, geht der Reihe nach raus: in der Welle mit kurzem Abstand (SPERRE des Hosts), sonst sofort
+ function raus(){const q=UI.los[0];if(!q)return;const w=D.laeuft()?D.SPERRE+(NET.role==='guest'?8:1):0;if(tick-UI.lt<w)return;const g=D.darf(mySlot(),q.i);if(g==='ZU SCHNELL')return;UI.los.shift();if(g||!D.wunsch(q.i,q.x,q.y)){UI.nein={s:g||'HIER NICHT',x:mitteX(),y:H/2,t:tick};return void sfx('block')}UI.lt=tick;sfx('kauf')}
+ // Finger oder Maustaste auf dem Boden. los: wo losgelassen wurde (dort faellt es), das Bild zeichnet ZG
+ const ZG=new Map(),HOCH=[];
+ cv.addEventListener('pointerdown',e=>{if(!offen()||e.pointerType!=='touch'&&e.button)return;const q=cpos(e);if(q.x>=RAND()+LB)ZG.set(e.pointerId,{x:q.x,y:q.y})});
+ cv.addEventListener('pointermove',e=>{const z=ZG.get(e.pointerId);if(!z)return;const q=cpos(e);z.x=q.x;z.y=q.y});
+ cv.addEventListener('pointerup',e=>{if(ZG.delete(e.pointerId)&&offen())HOCH.push(cpos(e))});cv.addEventListener('pointercancel',e=>ZG.delete(e.pointerId));
  const platz=(x,y)=>{return D.stelle(x,y,1-D.ich())};
- function stepUI(){if(!D.da()||scene!=='arena'){UI.an=false;return}if(UI.an&&!pause()){zu();return}
-  if(!UI.an){if(pause()&&!sperre()&&(pressed.has('KeyG')||mouse.click&&imKnopf(mouse))){mouse.click=false;auf()}return}
+ function stepUI(){HOCH.length>8&&HOCH.splice(0);if(!D.da()||scene!=='arena'){UI.an=UI.live=false;HOCH.length=0;return}if(UI.live&&pause())UI.live=false;if(UI.an&&!offen())zu();   // aus der Welle in die Pause bleibt sie offen, mit dem Start der naechsten Welle geht sie zu
+  D.sehe(offen()&&UI.live?1-D.ich():-1);D.allein(offen()&&UI.live)
+  ;if(!UI.an){HOCH.length=0;if(pause()&&!sperre()&&(pressed.has('KeyG')||mouse.click&&imKnopf(mouse))){mouse.click=false;auf()}return}
   if(pressed.has('Escape')||pressed.has('KeyG'))return void(pressed.clear(),zu());D.sorten().forEach((k,i)=>{if(pressed.has('Digit'+(i+1)))UI.i=i});
-  if(mouse.click){mouse.click=false;if(tick-UI.t0>8)tipp(mouse.x,mouse.y)}pressed.clear()}
+  if(mouse.click){mouse.click=false;if(tick-UI.t0>8&&mouse.x<RAND()+LB)tipp(mouse.x,mouse.y)}for(const q of HOCH.splice(0))if(UI.an&&tick-UI.t0>8)tipp(Math.max(q.x,RAND()+LB),q.y);if(UI.an)raus();pressed.clear()}
  // Nach aussen: die Bedienung laeuft vor allem anderen, mit dem ganzen Wv
  {const s0=stepArena;stepArena=function(){try{stepUI()}catch(e){console.error('SCHICKEN',e)}s0()}}
  {const o0=overlayUp;overlayUp=function(){return offen()||o0()}}
  {const e0=arEvoHit;arEvoHit=function(q){return e0(q)||!!q&&D.da()&&scene==='arena'&&(offen()||imKnopf(q))}}
  {const t0=touchOverlay;touchOverlay=function(){if(!offen())t0()}}
  // ---------------------------------------------------------- SCHICKEN: Bild
- function karte(k,i,r){const[x,y,w,h]=r,g=D.darf(mySlot(),i),zuFrueh=S().welle+1<k.ab,an=UI.i===i,arm=!!g&&!zuFrueh;ctx.save();if(an){ctx.fillStyle='#ffffff';HUDK.pfad(x-2,y-2,w+4,h+4,8);ctx.fill()}
+ function karte(k,i,r){const[x,y,w,h]=r,g=D.darf(mySlot(),i).replace('ZU SCHNELL',''),zuFrueh=D.zielW(mySlot())<k.ab,an=UI.i===i,arm=!!g&&!zuFrueh;ctx.save();if(an){ctx.fillStyle='#ffffff';HUDK.pfad(x-2,y-2,w+4,h+4,8);ctx.fill()}
   HUDK.platte(x,y,w,h,{f:zuFrueh?'#1a1a26':arm?'#2a1c40':'#4a2488',r:7,rand:an?null:zuFrueh?'#3a3a4c':k.st===3?ROT:k.st?'#ffd040':F});if(zuFrueh)ctx.globalAlpha*=.45;SHUD.zeichen(k.a,x+w/2,y+15,k.st>1?1.4:1.25,k.st);if(k.z>1)txt('x'+k.z,x+w-6,y+5,6,'#ffffff','right',HUDK.DUN);ctx.globalAlpha=1;
   ANZ.zeile(k.n,x+w/2,y+29,w-4,zuFrueh?'#8a8aa0':'#ffffff','center');if(zuFrueh)txt('AB WELLE '+k.ab,x+w/2,y+41,5,'#b0b0c8','center',null);else{seele(x+w/2-9,y+44,4);txt(String(k.p),x+w/2-1,y+39.5,7,D.seelen(mySlot())>=k.p?HELL:'#ff9090','left',null)}ctx.restore()}
- function punkt(q,mein){const z=K3D.hAt(q.x,q.y),s=A3D.toScreen(q.x,q.y,z),k=D.sorten()[q.i];if(!s||!k)return;const r=20*s.s,fest=q.f;mein=mein&&!fest;ctx.save();ctx.strokeStyle=mein||fest&&q.o===mySlot()?F:'#9fe8ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(s.x,s.y,r,r*.95,0,0,7);ctx.globalAlpha=.28;ctx.fillStyle=mein?'#8a3cff':'#2a7aa0';ctx.fill();ctx.globalAlpha=1;ctx.stroke();SHUD.zeichen(k.a,s.x,s.y-6,1.1,k.st);if(mein){circ(ctx,s.x+9,s.y-14,4.6,HUDK.DUN);circ(ctx,s.x+9,s.y-14,3.8,'#c03040');Lp(ctx,{x:s.x+7.4,y:s.y-15.6},{x:s.x+10.6,y:s.y-12.4},1.2,'#ffffff');Lp(ctx,{x:s.x+10.6,y:s.y-15.6},{x:s.x+7.4,y:s.y-12.4},1.2,'#ffffff')}ctx.restore()}
- function bild(){const f=felder(),K=D.sorten(),n=D.seelen(mySlot()),u=ease(clamp((tick-UI.t0)/10,0,1)),m=D.meine(mySlot());
-  for(const q of Q().q)if(q.z===1-D.ich())punkt(q,q.o===mySlot());
-  if(!TOUCH.on&&mouse.x>f.x+LB){const b=BAU.boden(mouse.x,mouse.y),o=b&&platz(b[0],b[1]),s=o&&A3D.toScreen(o[0],o[1],K3D.hAt(o[0],o[1]));if(s){ctx.save();ctx.globalAlpha=.7;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.4;ctx.setLineDash([4,3]);ctx.beginPath();ctx.ellipse(s.x,s.y,20*s.s,19*s.s,0,0,7);ctx.stroke();ctx.restore()}}
+ function punkt(q,mein,fig){const z=K3D.hAt(q.x,q.y),s=A3D.toScreen(q.x,q.y,z),k=D.sorten()[q.i];if(!s||!k)return;const r=20*s.s,fest=q.f;mein=mein&&!fest;ctx.save();ctx.strokeStyle=mein||fest&&q.o===mySlot()?F:'#9fe8ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(s.x,s.y,r,r*.95,0,0,7);ctx.globalAlpha=.28;ctx.fillStyle=mein?'#8a3cff':'#2a7aa0';ctx.fill();ctx.globalAlpha=1;ctx.stroke();SHUD.zeichen(k.a,s.x,fig?s.y:s.y-6,fig?.8:1.1,k.st);if(mein){circ(ctx,s.x+9,s.y-14,4.6,HUDK.DUN);circ(ctx,s.x+9,s.y-14,3.8,'#c03040');Lp(ctx,{x:s.x+7.4,y:s.y-15.6},{x:s.x+10.6,y:s.y-12.4},1.2,'#ffffff');Lp(ctx,{x:s.x+10.6,y:s.y-15.6},{x:s.x+7.4,y:s.y-12.4},1.2,'#ffffff')}ctx.restore()}
+ // Zuschauen: der eigene Held in der Leiste, damit man sieht, wann man zurueck muss
+ function held(f){const p=me(),y=21,x=f.x+3,w=74,h=p.down?0:clamp(p.hp/p.maxhp,0,1),eng=h<.35&&tick%24<12;if(D.frueh())return txt('WELLE GESCHAFFT',x,y,6,GR,'left',null);txt('ICH',x,y,6,eng?ROT:'#c8b8dc','left',null);const u=x+21;ctx.fillStyle=HUDK.DUN;HUDK.pfad(u-1,y-1,w+2,8,3);ctx.fill();ctx.fillStyle='#10203a';HUDK.pfad(u,y,w,6,2);ctx.fill();if(h>0){ctx.fillStyle=h<.35?(eng?'#ffffff':ROT):'#4aa8ff';HUDK.pfad(u,y,Math.max(3,w*h),6,2);ctx.fill()}else txt('K.O.',u+w/2,y,5,'#ff9a90','center',null);SHUD.schaedel(f.x+LB-34,12,.55);txt(String(D.seite(D.ich()).length?Q().s[D.ich()].uebrig|0:0),f.x+LB-27,9,6,'#ffffff','left',null)}
+ // Wo gerade etwas schwebt: unter dem Finger (oder der Maus) und was noch in der Reihe wartet. Auch die Figuren kommen daher
+ function ziele(){const L=[],K=D.sorten(),nimm=(x,y)=>{const b=BAU.boden(x,y);if(!b)return;const o=platz(b[0],b[1]),g=D.darf(mySlot(),UI.i);L.push({i:UI.i,x:o?o[0]:b[0],y:o?o[1]:b[1],r:16+((SURV.W(K[UI.i].a)||{}).r||9),ok:!!o&&(!g||g==='ZU SCHNELL'),zieh:1})};
+  if(ZG.size){for(const z of ZG.values()){nimm(z.x,z.y);break}}else if(!TOUCH.on&&mouse.x>RAND()+LB)nimm(mouse.x,mouse.y);for(const q of UI.los)L.push({i:q.i,x:q.x,y:q.y,r:16+((SURV.W(K[q.i].a)||{}).r||9),ok:true});return L}
+ function bild(){const live=UI.live,f=felder(),K=D.sorten(),n=D.seelen(mySlot()),u=ease(clamp((tick-UI.t0)/10,0,1)),m=D.meine(mySlot());
+  for(const q of Q().q)if(q.z===1-D.ich())punkt(q,q.o===mySlot(),SDGEIST.hat(q));
+  for(const z of ziele()){const s=A3D.toScreen(z.x,z.y,K3D.hAt(z.x,z.y));if(!s)continue;const r=(z.r+4)*s.s,c=z.ok?F:ROT;ctx.save();ctx.beginPath();ctx.ellipse(s.x,s.y,r,r*.86,0,0,7);ctx.globalAlpha=.26;ctx.fillStyle=c;ctx.fill();ctx.globalAlpha=.95;ctx.strokeStyle=c;ctx.lineWidth=2;if(z.zieh){ctx.setLineDash([5,3]);ctx.lineDashOffset=-tick*.3}ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.9;SHUD.zeichen(D.sorten()[z.i].a,s.x,s.y,.8,D.sorten()[z.i].st);ctx.restore()}
   ctx.save();ctx.translate(-(1-u)*150,0);HUDK.platte(f.x-4,3,LB+6,H-26,{f:'#160c26',r:9,a:.93,rand:'#5a3a90'});
-  ST.gross('SCHICKEN',f.x+3,8,9,'#e8d4ff','left');txt('NOCH '+Math.ceil(S().pt/60)+' S',f.x+3,21,6,S().pt<360?ROT:'#c8b8dc','left',null);seele(f.x+LB-36,22,5);txt(String(n),f.x+LB-27,17,8,HELL,'left',null);
-  K.forEach((k,i)=>karte(k,i,f.L[i].r));ST.knopf(...f.zu,'FERTIG',{art:'gruen',g:9});ctx.restore();
-  const k=K[UI.i],g=D.darf(mySlot(),UI.i),t=g?(g.startsWith('BRAUCHE')?g+' SEELEN':g):m.length?'TIPP AUF DEN BODEN ODER ZURUECKNEHMEN  '+m.length:'TIPPE AUF DEN BODEN: '+k.n+' KOMMT DORT HERAUS',w=t.length*6+22;HUDK.platte(mitteX()-w/2,H-21,w,16,{f:g?'#3a1414':'#2c1450',r:8,rand:g?ROT:F});txt(t,mitteX(),H-16,6,g?'#ffd0c8':HELL,'center',null);
-  {const s='SEITE DES GEGNERS',w=s.length*6+18;HUDK.platte(mitteX()-w/2,5,w,14,{f:'#401420',r:7,rand:'#ff8a7a'});txt(s,mitteX(),9,6,'#ffe0d8','center',null)}
+  ST.gross('SCHICKEN',f.x+3,8,9,'#e8d4ff','left');if(live)held(f);else txt('NOCH '+Math.ceil(S().pt/60)+' S',f.x+3,21,6,S().pt<360?ROT:'#c8b8dc','left',null);seele(f.x+LB-36,22,5);txt(String(n),f.x+LB-27,17,8,HELL,'left',null);
+  K.forEach((k,i)=>karte(k,i,f.L[i].r));ST.knopf(...f.zu,live?'ZURUECK':'FERTIG',{art:'gruen',g:9});ctx.restore();
+  const k=K[UI.i],g=D.darf(mySlot(),UI.i).replace('ZU SCHNELL',''),wa=D.wartend(1-D.ich()),t=g?(g.startsWith('BRAUCHE')?g+' SEELEN':g):live?(D.sofort(mySlot())?(wa>0?wa+' WARTEN AUF PLATZ':'ZIEHEN UND LOSLASSEN: '+k.n+' FAELLT DORT'):'GEGNER IST FERTIG: KOMMT IN WELLE '+D.zielW(mySlot())):m.length?'TIPP AUF DEN BODEN ODER ZURUECKNEHMEN  '+m.length:'TIPPE AUF DEN BODEN: '+k.n+' FAELLT DORT',w=t.length*6+22;HUDK.platte(mitteX()-w/2,H-21,w,16,{f:g?'#3a1414':'#2c1450',r:8,rand:g?ROT:F});txt(t,mitteX(),H-16,6,g?'#ffd0c8':HELL,'center',null);
+  {const s=live?'LIVE BEIM GEGNER':'SEITE DES GEGNERS',w=s.length*6+18;HUDK.platte(mitteX()-w/2,5,w,14,{f:'#401420',r:7,rand:'#ff8a7a'});txt(s,mitteX(),9,6,'#ffe0d8','center',null);if(live&&tick%50<30)circ(ctx,mitteX()-w/2-6,12,2.6,ROT)}
+  if(live){const p=me();if(!p.down&&p.hp<p.maxhp*.35&&!D.frueh()){const s='DEIN HELD IST IN NOT',w=s.length*6+22;ctx.save();ctx.globalAlpha*=.65+.35*Math.sin(tick*.25);HUDK.platte(mitteX()-w/2,24,w,15,{f:'#7a1420',r:7,rand:'#ffb0a0'});txt(s,mitteX(),28.5,6,'#ffffff','center',null);ctx.restore()}ctx.save();ctx.translate(mitteX()-W/2,-28);ansage();ctx.restore()}
   const z=UI.nein;if(z&&tick-z.t<50){ctx.save();ctx.globalAlpha=clamp((50-(tick-z.t))/15,0,1);const w=z.s.length*6+14,x=clamp(z.x,f.x+LB+w/2,W+OX-w/2-4);HUDK.platte(x-w/2,z.y-24,w,14,{f:'#3a1414',r:7,rand:ROT});txt(z.s,x,z.y-20,6,'#ffd0c8','center',null);ctx.restore()}}
  {const h0=arenaHUD;arenaHUD=function(){if(offen())return bild();h0();if(D.da()&&Wv.phase==='fight')try{warten();ansage()}catch(e){console.error('DUELL Anzeige',e)}}}
  // ---------------------------------------------------------- ZEICHNEN: die Welt der eigenen Seite, beim SCHICKEN die der Gegnerseite (der eigene Held bleibt als Blickpunkt da)
@@ -85,5 +103,5 @@ const SDBILD=(()=>{
   const lebe=X=>{const n=X.n,A=n.instanceMatrix.array;let c=0;for(const m of Wv.al){if(!m.ge||!m.mon||m.act==='die'||c>=MAX)continue;const r=(m.r||9)+3+Math.sin(tick*.1+m.id)*.8,o=c++*16;for(let i=0;i<16;i++)A[o+i]=0;A[o]=A[o+10]=r;A[o+5]=A[o+15]=1;A[o+12]=m.x;A[o+13]=K3D.hAt(m.x,m.y)+1.6;A[o+14]=m.y*K3D.YS}n.count=c;n.visible=c>0;if(c)n.instanceMatrix.needsUpdate=true};
   if(typeof KBILD!=='undefined'){const n0=KBILD.netze,l0=KBILD.lebe;KBILD.netze=function(Kx,V,g){const r=n0(Kx,V,g);try{if(D.da()){K=Kx;const X=r.duell={};netz(X);r.g.add(X.n);r.mats.push(X.m)}}catch(e){console.error('DUELL Ring',e)}return r};
    KBILD.lebe=function(r,V,me){l0(r,V,me);if(r.duell)lebe(r.duell)}}}
- {const s0=startArena;startArena=function(c){UI.an=false;AN=null;return s0(c)}}
- return{leiste,knopf,hoehe,seele,offen,auf,zu,UI,felder}})();
+ {const s0=startArena;startArena=function(c){UI.an=UI.live=false;UI.los=[];ZG.clear();AN=null;return s0(c)}}
+ return{leiste,knopf,hoehe,seele,offen,kann,auf,zu,UI,ZG,felder,ziele}})();

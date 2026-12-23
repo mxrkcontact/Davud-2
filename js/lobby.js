@@ -82,7 +82,7 @@ function stepAtt(){const L=attTabs(sel.desc),w=ATW(L.length),A=ATL();if(sel.tab>
  if(n<0&&clickR(ATX,A.n-2,RW(),A.m*A.z+13))n=sel.tab<0?0:(sel.tab+1)%L.length;if(n<0)return;sel.tab=n;sel.tt=0;sfx('tick')}
 // Was gerade vorgefuehrt wird: der angetippte Reiter, sonst nach kurzer Pause alle der Reihe nach. k leer = der Held steht nur da
 function vorfuehr(ci){const L=attTabs(ci),n=L.filter(l=>l[0]!=='p').length;if(sel.tab>=0){const i=Math.min(sel.tab,L.length-1);return{L,i,t:sel.tt||0,k:L[i][0]==='p'?'':L[i][0]}}
- const D=L.slice(0,n).map(l=>VORSCHAU.dauer(ci,l[0]));let t=(sel.tt||0)%(D.reduce((a,b)=>a+b,0)+110)-110,i=0;if(t<0)return{L,i:0,t:0,k:''};while(t>=D[i])t-=D[i++];return{L,i,t,k:L[i][0]}}
+ const D=L.slice(0,n).map(l=>VORSCHAU.dauer(ci,l[0]));const war=typeof BWL!=='undefined'&&BWL?BWL.warte(ci):0;let t=Math.max(0,(sel.tt||0)-war)%(D.reduce((a,b)=>a+b,0)+110)-110,i=0;if(t<0)return{L,i:0,t:0,k:''};while(t>=D[i])t-=D[i++];return{L,i,t,k:L[i][0]}}
 // Der Uebungskampf zur gezeigten Faehigkeit (vorschau.js), null = gerade keine
 const vorspiel=(ci,side,V=vorfuehr(ci))=>KWAHL.offen()?KWAHL.lauf(ci):V.k?VORSCHAU.lauf(ci,V.k,selLook(ci,side),V.t,SEL3.da&&sel.gm==='arena'):null;
 function drawAtt(ci){const V=vorfuehr(ci),L=V.L,w=ATW(L.length),A=ATL(),ak=V.i;

@@ -16,6 +16,9 @@ const SLEX=(()=>{
   schlacker:'Laeuft auf dich zu. Einfach zuschlagen!',glutling:'Ein schneller Schwarm. Triff viele auf einmal!',kettenhund:'Springt in den roten Kreis. Raus da, dann drauf!',schamane:'Wirft Feuer von weit weg. Lauf schnell hin!',
   golem:'Haut langsam auf den Boden. Raus aus dem Kreis!',blaeher:'Blaeht sich auf und platzt. Halte Abstand!',lavawurm:'Graebt sich zu dir. Schlag zu, wenn er oben ist!',obsidian:'Haelt vorn alles ab, stuermt und wird dann muede.',
   glutpriester:'Heilt die anderen Monster. Besieg ihn zuerst!',henker:'Wirbelt mit der Axt. Danach ist ihm schwindlig!',titan:'Feuer, Risse, Steine: Raus aus allem Roten!',
+  schlange:'Der staerkste Boss hier. Sie taucht ab und kommt unter dir hoch. Lauf, wenn es rot wird!',koenigin:'Sie wirft Blitze und Quallen. Renn vom Strudel weg und bleib nah bei ihr, wenn sie springt!',
+  drache:'Der staerkste Boss hier. Er fliegt hoch und speit Feuer. Bleib nie vor seinem Maul stehen!',koloss:'Rollt los wie eine Kugel. Weich zur Seite aus. Danach ist ihm schwindlig: schlag zu!',
+  held0:'Helden wie du, aber gegen dich! Sie nutzen Spezial und Ultimate. Kaempft zusammen!',
   arrow:'Schiesst Pfeile auf Monster in der Naehe.',mortar:'Wirft Granaten mitten in die Gruppe.',spawn:'Schickt Truppen, die fuer dich kaempfen.',
   stiefel:'Du laeufst schneller und weichst oefter aus.',flamme:'Deine Treffer setzen Monster in Brand.',frost:'Deine Treffer machen Monster langsam.',hammer:'Immer wieder schlaegt ein Blitz mit ein.',
   spiegel:'Haelt ab und zu einen Treffer ganz ab.',trank:'Heilt dich ganz und danach langsam weiter.',gold:'Eine Zeit lang mehr Geld fuer jedes Monster.',tier:'Ein Thronling kaempft mit dir. Kaufst du ihn dreimal, wird er zweimal groesser.',
@@ -25,9 +28,9 @@ const SLEX=(()=>{
  const welten=()=>typeof SDOCK!=='undefined'?SDOCK.wahl():[0];
  // Je Karte ein Eintrag. R = Reihen von hinten nach vorn, darin {id,k,n,d}
  const MITTEL=120;                                                   // ab so viel Leben (MON.W hp) steht ein leichtes Monster in der mittleren Reihe
- function gegner(){return welten().map(w=>{const E=(k,r)=>({id:'m'+w+k,k,r,w,n:MON.W[k].n,d:SATZ[k]||''}),R=[[],[],[],[]],b=MON.boss(w);if(MON.W[b])R[0].push(E(b,0));
+ function gegner(){return welten().map(w=>{const E=(k,r)=>({id:'m'+w+k,k,r,w,n:MON.W[k].n,d:SATZ[k]||''}),R=[[],[],[],[]],b=MON.boss(w);if(MON.W[b])for(const k of[b].concat(typeof BOSS2!=='undefined'?BOSS2.NAMEN[w===1?1:0].filter(k=>k):[]))R[0].push(E(k,0));
    for(const e of MON.wellen(w).slice().sort((a,b)=>a.ab-b.ab)){const M=MON.W[e.art];if(!M)continue;const r=M.schwer?1:M.hp>=MITTEL?2:3;R[r].push(E(e.art,r))}
-   for(const r of R)r.sort((a,b)=>MON.W[b.k].hp-MON.W[a.k].hp).forEach((e,i)=>e.p=i);   // der Staerkste einer Reihe steht in der Mitte
+   for(const r of R)r.sort((a,b)=>MON.W[b.k].hp-MON.W[a.k].hp).forEach((e,i)=>e.p=i);if(typeof SHELD!=='undefined')R[1].push({id:'m'+w+'held0',k:'held0',r:1,w,n:'HELDEN',d:SATZ.held0,ci:0,p:R[1].length});   // der Staerkste einer Reihe steht in der Mitte
    return{id:'g'+w,g:'gegner',w,n:SDOCK.name(w),c:w===1?'#ff9a50':'#5fd8ff',R,alle:R.flat()}})}
  const BF={arrow:'#7fc8ff',mortar:'#ffb060',spawn:'#7dff9a'};
  function bauen(){const L=[];for(const ty of BAU.TK){const T=BAU.TYP[ty],[a,B]=SUPG.BAUM[ty],W=SUPG.W;L.push({id:'b'+ty,g:'bauen',k:ty,ty,lv:1,w1:'',w2:'',n:T.n,u:'STUFE 1',d:SATZ[ty]||T.d,c:BF[ty]||'#ffd040'});
@@ -67,13 +70,13 @@ const SLEX=(()=>{
   const s={V,G:null,id:'lex'+e.id,art:'arena',parts:[],texts:[],fxs:[],d3:true,t:0,ende:0,e,ci,w,held:null,b:null,puppen:[],W:new Map(),X:new Map(),kam:S&&S.e.id===e.id?S.kam:null,zeig:true,welle:0};
   drin(s,()=>{const V=Wv,p=mkWP(0,ci);Object.assign(p,{team:0,bot:false,t:'hero',isHero:true,id:900,deaths:0,cd2:0,cd2m:1,rsp:0,item:null,stun:0,kvx:0,kvy:0,invis:0,x:CXX,y:CYY,spT:0,haN:0,faT:0,trT:0});p.base=Math.round(CHARS[ci].hp*1.4*AT.hpf(ci));p.maxhp=p.hp=p.base;p.st.crit=-1;p.evo=[-1,-1,-1,-1];p.evoQ=[];p.ka=V.frame;p.uc=0;p.it={};V.P=[p];s.held=p;
    LEBEN.init(V);SPRUNG.init(V);
-   if(e.g==='gegner'){s.zeig=false;p.x=60;s.fig=[];for(const q of e.alle){const o=ort(e,q),n=MON.W[q.k].gruppe?3:1;for(let i=0;i<n;i++){const m=setz(q.k,0,0);if(!m)continue;m.act='idle';m.at=9;m.z=0;m.x=CXX+o.x+(n>1?[0,-17,16][i]:0);m.y=(CYY*YS+o.z+(n>1?[7,-4,-6][i]:0))/YS;m.f=1;s.fig.push({m,q,h:o.h})}}V.bau=[]}
+   if(e.g==='gegner'){s.zeig=false;p.x=60;s.fig=[];for(const q of e.alle){const o=ort(e,q);if(q.ci!=null){const h=mkWP(5,q.ci);Object.assign(h,{team:1,bot:true,feind:1,t:'hero',isHero:true,id:905,invis:0,skin:90+(w===1?1:0),evo:[-1,-1,-1,-1],evoQ:[],x:CXX+o.x,y:(CYY*YS+o.z)/YS,z:0,f:1,it:{}});s.fig.push({p:h,q,h:o.h});continue}const n=MON.W[q.k].gruppe?3:1;for(let i=0;i<n;i++){const m=setz(q.k,0,0);if(!m)continue;m.act='idle';m.at=9;m.z=0;m.x=CXX+o.x+(n>1?[0,-17,16][i]:0);m.y=(CYY*YS+o.z+(n>1?[7,-4,-6][i]:0))/YS;m.f=1;s.fig.push({m,q,h:o.h})}}V.bau=[]}
    else if(e.g==='bauen'){p.x-=190;p.y+=20;s.zeig=false;const b=s.b={id:1,ty:e.ty,lv:e.lv,x:CXX-(e.ty==='spawn'?34:44),y:CYY-(e.ty==='spawn'?18:-6),z:0,o:0,hp:900,maxhp:900,cd:30,spT:90,aim:0,sh:0,bl:0,tot:0,bau:1,t:'bau',r:12,slot:0,w1:e.w1,w2:e.w2};V.bau=[b];
      if(e.ty==='spawn'){b.aim=.5;b.voll=1;b.kr={x:CXX+12,y:CYY+12,r:60,v:1,n:TRUPPEN.zahl(b)}}else b.aim=-.3}
    H3.place(p);p.sx=p.x;p.sy=p.y;p.aim=p.la=-.4;p.f=1});
   s.hx=s.held.x;s.hy=s.held.y;s.hz=s.held.z||0;return s}   // hx..hz: Ort vor dem letzten Schritt, muss auch vor dem ersten Schritt eine Zahl sein
  // GRUPPENBILD: Platz eines Monsters. Reihe 0 (Boss) hinten und oben. x von der Mitte, z nach vorn, h Hoehe der Stufe
- const REI=[{z:-176,h:66,s:0,g:.96},{z:-84,h:25,s:192,g:1.15},{z:-12,h:12,s:128,g:1.15},{z:56,h:0,s:122,g:1.2}];
+ const REI=[{z:-176,h:66,s:236,g:.8},{z:-84,h:25,s:192,g:1.15},{z:-12,h:12,s:128,g:1.15},{z:56,h:0,s:122,g:1.2}];
  function ort(e,q){const n=e.R[q.r].length,F=REI[q.r],p=n%2?(q.p+1>>1)*(q.p%2?-1:1):((q.p>>1)+.5)*(q.p%2?-1:1);return{x:p*F.s*(n===2&&q.r<3?2:1),z:F.z,h:F.h}}
  const ZAEH={arrow:[.6,1,1.5],mortar:[.7,1,1.5]};                    // wie zaeh die Ziele vor einem Turm sind, je Stufe: sie sollen nach ein paar Treffern fallen
  // Was in dieser Ware-Vorfuehrung besonders ist. Unbekannte Waren: der Held kaempft einfach damit
@@ -152,7 +155,7 @@ const SLEX=(()=>{
   const sz=scene,M0=K3D.M;tausch(()=>{scene='arena';K3D.M=feld();Wv=V;H3D.begin(T,sc,L.q);H3D.glatt=true;
    try{const p=s.held;if(s.zeig&&!p.gone){const x=s.hx+(p.x-s.hx)*sf,y=s.hy+(p.y-s.hy)*sf,z=(s.hz||0)+((p.z||0)-(s.hz||0))*sf,fl=p.flash,iv=p.inv;p.flash=0;if(iv>0)p.inv=0;try{H3D.hero(p,x,z,y*YS,blick(s,p,x,y),1,null,AH.BILD)}finally{p.flash=fl;p.inv=iv}}
     const N=V.al.length?H3D.knechte(V.al):[];
-    if(grp){s.bis=Math.min(s.fig.length,(s.bis|0)+1);for(let i=0;i<s.bis;i++){const{m,q:g,h}=s.fig[i],j=V.al.indexOf(m);if(j<0||!N[j])continue;const u=g.id===hops.id?tick-hops.t:99,hp=u<26?Math.sin(u/26*Math.PI)*9:0;H3D.ally(m,N[j].n,m.x,h+hp,m.y*YS,Math.PI/2+(m.x-CXX)*.0022,null,AH.BILD/.82*REI[g.r].g)}}   // jedes Bild kommt eine Figur dazu, damit das Handy nicht ruckt
+    if(grp){s.bis=Math.min(s.fig.length,(s.bis|0)+1);for(let i=0;i<s.bis;i++){const{m,p,q:g,h}=s.fig[i],j=V.al.indexOf(m);if(!p&&(j<0||!N[j]))continue;const u=g.id===hops.id?tick-hops.t:99,hp=u<26?Math.sin(u/26*Math.PI)*9:0;if(p){H3D.hero(p,p.x,h+hp,p.y*YS,Math.PI/2+(p.x-CXX)*.0022,1,null,AH.BILD*REI[g.r].g);continue}H3D.ally(m,N[j].n,m.x,h+hp,m.y*YS,Math.PI/2+(m.x-CXX)*.0022,null,AH.BILD/.82*REI[g.r].g)}}   // jedes Bild kommt eine Figur dazu, damit das Handy nicht ruckt
     else V.al.forEach((a,i)=>{const o=s.X.get(a),x=o?o[0]+(a.x-o[0])*sf:a.x,y=o?o[1]+(a.y-o[1])*sf:a.y,z=o?o[2]+((a.z||0)-o[2])*sf:a.z||0;if(N[i])H3D.ally(a,N[i].n,x,z,y*YS,blick(s,a,x,y),null,AH.BILD/.82)})}
    finally{H3D.glatt=false}Wv=V;H3D.end()});scene=sz;K3D.M=M0;
   // Nur den Kreis malen: spart auf dem Handy den groessten Teil der Flaeche

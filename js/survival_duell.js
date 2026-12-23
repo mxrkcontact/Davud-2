@@ -7,6 +7,7 @@
 //  Wo jemand steht, sagt y: obere Haelfte = 0, untere = 1. Der Graben dazwischen ist breiter als jede Reichweite.
 // VORTEILSZEIT: Hat eine Seite ihre Welle geschafft und die andere noch nicht, steht in ihrer Sicht (nimm) Wv.srv.phase auf 'pause'. Dadurch gehen Bauen, Ausbau und Haendler dort schon wie in der Pause, die wahre Phase sagt echt().
 // IN DER WELLE SCHICKEN: Ist die Gegnerseite noch im Kampf, kommen die Monster sofort in ihre laufende Welle (Q.ge mit l:1), sonst in ihre naechste (D.q mit f:1, nicht zuruecknehmbar). Die kleine Karte dazu: survival_duell_karte.js
+// ZUSCHAUEN (survival_duell_bild.js): wer gerade beim Gegner zusieht, dessen Held kaempft allein weiter (Q.au je Platz, allein/selbst). Er laeuft, weicht aus und schlaegt normal zu, ohne SCHWER, SPEZIAL und ULTI. Wunsch des Gasts: {t:'sda',v}.
 // Schnappschuss: o.sd (packe/lies), geschickte Monster tragen ge (survival_netz.js, Bit 16), die Bodenkreise sind Geschosse a_dseele. Wuensche der Gaeste: {t:'sds',i,x,y} schicken, {t:'sdz',id} zuruecknehmen.
 // Alle Zahlen hier oben sind gerechnete Startwerte (kein Balance-Test).
 // =====================================================================================
@@ -53,17 +54,24 @@ const SDUELL=(()=>{
  const host=()=>da()&&!gast();
  {const s0=stepArena;stepArena=function(){if(!da()||Wv.phase!=='fight')return s0();try{nimm(ich());s0()}finally{voll()}if(host())zweiter()}}   // Bedienung (laeuft vor dem Kern) sieht nur die eigene Seite
  {const e0=arEnemies;arEnemies=function(){if(!host())return e0();voll();e0();const V=Wv;V.en=V.en.map((L,i)=>{const p=V.P[i];return p&&L?L.filter(m=>halb(m)===p.side):[]})}}   // ab hier (Kern, Netz, Haendler, Waren) ist alles da
- {const h0=H3.hero;H3.hero=function(p,i){return host()?mit(p.side,()=>h0(p,i)):h0(p,i)}}
+ // Zuschauer: der Computer (botIn) steuert den Helden, aber nur Laufen, Ausweichen und normaler Angriff. Fuer die Dauer der Frage gilt er als Bot, sonst sucht SBOT kein Ziel fuer ihn
+ const zuseher=p=>!!p&&!p.bot&&!!Wv.du.au[p.slot]&&laeuft()&&!Wv.du.s[p.side].done;
+ function selbst(p){const b=p.bot;let o;p.bot=true;try{o=botIn(p)}finally{p.bot=b}return{ax:o.ax||0,ay:o.ay||0,zx:o.zx,zy:o.zy,light:!!(o.light||o.heavy||o.special),dash:!!o.dash}}
+ // Der eigene Spieler schaut zu (v 1) oder ist zurueck (v 0). Der Gast fragt nach, bis der Schnappschuss des Hosts stimmt
+ let auT=-99,auV=0;function allein(v){const D=Wv.du,s=mySlot();v=v?1:0;if(!gast()){D.au[s]=v;return}if((D.au[s]|0)===v&&auV===v||auV===v&&tick-auT<30)return;auV=v;auT=tick;sendHost({t:'sda',v})}
+ {const h0=H3.hero;H3.hero=function(p,i){return host()?mit(p.side,()=>h0(p,zuseher(p)&&!(p.stun>0)?selbst(p):i)):h0(p,i)}}
  {const b0=botIn;botIn=function(p){return host()?mit(p.side,()=>b0(p)):b0(p)}}
  {const h0=hitArena;hitArena=function(p,m,b,o){return host()&&AKT<0&&m?mit(halb(m),()=>h0(p,m,b,o)):h0(p,m,b,o)}}
  // Weltschritt je Seite. Die Wegfindung hat je Bild nur zwei neue Felder frei: jede Seite bekommt ihre eigenen zwei. Zuender der Faesser laufen nur auf ihrer Seite
  {const w0=H3.world;H3.world=function(){if(!host())return w0.apply(this,arguments);for(const s of[0,1]){const Z=[];for(const b of Wv.bar)if(b.fuse>0&&halb(b)!==s){Z.push([b,b.fuse]);b.fuse=0}
    nimm(s);try{H3.nav().fr=-1;w0()}finally{voll();for(const[b,f]of Z)b.fuse=f}}}}
- {const h0=onHostData;onHostData=function(s,d){if(!host()||!alleP()[s])return h0(s,d);if(d&&d.t==='sds')return void schicke(s,d.i|0,+d.x,+d.y);if(d&&d.t==='sdz')return void zurueck(s,d.id|0);
+ {const h0=onHostData;onHostData=function(s,d){if(!host()||!alleP()[s])return h0(s,d);if(d&&d.t==='sds')return void schicke(s,d.i|0,+d.x,+d.y);if(d&&d.t==='sdz')return void zurueck(s,d.id|0);if(d&&d.t==='sda')return void(Wv.du.au[s]=d.v?1:0);
    if(d&&/^s[a-z]{2,3}$/.test(d.t||'')&&d.t!=='srd')return mit(alleP()[s].side,()=>h0(s,d));return h0(s,d)}}   // Survival-Wuensche (bauen, kaufen, Truppen) in der Sicht der Seite
  // Ereignisse tragen die Seite, auf der sie passieren. Bild, Ton und Wackeln der anderen Seite faellt weg
  {const v0=ev;ev=function(e){if(AKT>=0&&e&&e.sd==null&&da())e.sd=AKT;return v0(e)}}
- {const x0=execEvent;execEvent=function(e){if(e&&e.sd!=null&&da()&&e.sd!==ich())return;return x0(e)}}
+ // Wer zuschaut, sieht und hoert die andere Seite. Ansagen (srv) gelten immer der eigenen
+ let SEHE=-1;const sehe=s=>{SEHE=s};
+ {const x0=execEvent;execEvent=function(e){if(e&&e.sd!=null&&da()&&e.sd!==(SEHE>=0&&e.k!=='srv'?SEHE:ich()))return;return x0(e)}}
  // Der Haendler steht auf beiden Seiten: ein zweites Bild derselben Figur (survival_handel.js raeumt beide weg)
  function zweiter(){const V=Wv;if(!V||!V.hdl||!V.al)return;const q=V.al.find(a=>a.hd);if(!q)return;const alle=!laeuft();
   for(const s of[0,1]){const h=V.al.some(a=>a.hd&&halb(a)===s),soll=alle||V.du.s[s].done;if(soll&&!h)V.al.push(Object.assign({},q,{id:++V.mid,y:halb(q)===s?q.y:K3D.M.h-q.y}));else if(h&&!soll)V.al=V.al.filter(a=>!(a.hd&&halb(a)===s))}}
@@ -100,10 +108,11 @@ const SDUELL=(()=>{
  // Zu nah an einem Helden? Dann in die Richtung weg von ihm, bis FERN (in der Sicht der Seite)
  function abseits(x,y,z,FERN){const nah=(u,v)=>SURV.helden().some(p=>Math.hypot(p.x-u,(p.y-v)*YS)<FERN);if(!nah(x,y))return[x,y];const h=SURV.helden().sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0],w0=Math.atan2((y-h.y)*YS,x-h.x);
   for(const r of[FERN+8,FERN+30,FERN+60])for(const w of[0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,3.1]){const q=stelle(h.x+Math.cos(w0+w)*r,h.y+Math.sin(w0+w)*r/YS,z);if(q&&!nah(q[0],q[1]))return q}return[x,y]}
+ // col: Sorte + 1, so weiss auch der Gast, welche Figur dort herunterfaellt (survival_duell_geist.js).
  // Der Bodenkreis laeuft als Geschoss (steht so im Schnappschuss, Mitspieler vom Computer weichen aus), am Ende steigt das Monster heraus
- function warne(g,s){const K=SURV.W(g.a),[x,y]=abseits(g.x,g.y,s,FERN+(K.boss?35:0)),h=Wv.P.find(p=>p);if(!h)return;Wv.proj.push({t:'a_dseele',x,y,vx:0,vy:0,age:0,r:16+(K.r||9),la:VOR,o:h.slot,col:0,z:K3D.hAt(x,y),k3:0,hs:[],art:g.a,st:g.st|0});ev({k:'sfx',s:'s_ruf',x,y})}
+ function warne(g,s){const K=SURV.W(g.a),[x,y]=abseits(g.x,g.y,s,FERN+(K.boss?35:0)),h=Wv.P.find(p=>p);if(!h)return;Wv.proj.push({t:'a_dseele',x,y,vx:0,vy:0,age:0,r:16+(K.r||9),la:VOR,o:h.slot,col:1+sorten().findIndex(k=>k.a===g.a&&(k.st|0)===(g.st|0)),z:K3D.hAt(x,y),k3:0,hs:[],art:g.a,st:g.st|0});ev({k:'sfx',s:'s_ruf',x,y})}
  if(typeof AA!=='undefined'&&AA){const{UPD,BILD,oval}=AA;
-  UPD.a_dseele=(q,o,k)=>{if(k<(q.la||VOR))return;q.dead=true;if(!host()||!q.art)return;{const m=SURV.spawn(q.art,halb(q)*2,q.st===1||q.st===2?1:0,{x:q.x,y:q.y});if(m&&q.st===2&&typeof BOSSE!=='undefined')BOSSE.mini(m)}ev({k:'ring',x:q.x,y:q.y,r:q.r+10,c:FARB});ev({k:'sfx',s:'magic',x:q.x,y:q.y})};
+  UPD.a_dseele=(q,o,k)=>{if(k<(q.la||VOR))return;q.dead=true;if(!host()||!q.art)return;{const m=SURV.spawn(q.art,halb(q)*2,q.st===1||q.st===2?1:0,{x:q.x,y:q.y});if(m&&q.st===2&&typeof BOSSE!=='undefined')BOSSE.mini(m)}ev({k:'ring',x:q.x,y:q.y,r:q.r+10,c:FARB});for(const d of[1,-1])ev({k:'dust',x:r1(q.x),y:r1(q.y),d});ev({k:'shake',v:[1.5,2,3.5,6][q.st|0]});ev({k:'sfx',s:q.st>1?'heavy':'magic',x:q.x,y:q.y})};
   BILD.a_dseele={B:q=>q.r+4,H:null,b:(q,k)=>{const u=Math.min(1,k/(q.la||VOR)),p=.5+.5*Math.sin(k*.35);oval(q.x,q.y,q.r,'#5a1f9a',null,.3+.25*u);oval(q.x,q.y,q.r*u,'#a45cff',null,.5);oval(q.x,q.y,q.r,null,FARB,.7+.3*p,3);oval(q.x,q.y,q.r*.62,null,'#f0e0ff',.35+.4*u,1.4)}}}
  // ---------------------------------------------------------- ABLAUF (Host). Wird von survival_wellen.js statt SWEL.step gerufen
  const toreZu=()=>{SURV.ev({a:'zu'});if(typeof TORE!=='undefined')TORE.zu()};
@@ -157,11 +166,11 @@ const SDUELL=(()=>{
  function netz2(){const G=H3.nav(),M=K3D.M,a=K3D.idx(M.starts[1][0][0],M.starts[1][0][1]);if(G.reach[a])return;G.reach[a]=1;const q=[a];while(q.length)for(const b of G.fw[q.pop()])if(!G.reach[b]){G.reach[b]=1;q.push(b)}}
  // Die Wellen-Anzeige haengt sich erst beim ersten Bild ein (SHUD.haken), darum erst danach
  let hak=false;function haken(){if(hak)return;hak=true;SHUD.haken();{const f=arEvoHit;arEvoHit=function(q){return eigen(()=>f(q))}}{const f=overlayUp;overlayUp=function(){return eigen(f)}}{const f=btnLayout;btnLayout=function(){return eigen(f)}}}
- {const s0=startArena;startArena=function(cfg){voll();const du=cfg&&cfg.srv&&cfg.srv.du;if(!du)return s0(cfg);haken();cfg=Object.assign({},cfg,{srv:Object.assign({},cfg.srv,{bt:du.map((d,s)=>d>=0&&!(cfg.hum||[])[s]?1:0)})});   // wer im Duell steht, aber kein Mensch (mehr) ist, wird vom Computer gespielt (auch bei NOCHMAL)
+ {const s0=startArena;startArena=function(cfg){voll();SEHE=-1;auV=0;const du=cfg&&cfg.srv&&cfg.srv.du;if(!du)return s0(cfg);haken();cfg=Object.assign({},cfg,{srv:Object.assign({},cfg.srv,{bt:du.map((d,s)=>d>=0&&!(cfg.hum||[])[s]?1:0)})});   // wer im Duell steht, aber kein Mensch (mehr) ist, wird vom Computer gespielt (auch bei NOCHMAL)
    const k0=K3D.srv;K3D.srv=SRVK.duellNr;let r;try{r=s0(cfg)}finally{K3D.srv=k0}
-   const V=Wv;V.P.forEach((p,s)=>{if(p)p.side=du[s]===1?1:0});V.du={sl:V.P.map((p,s)=>du[s]===1?1:0),s:[leer(),leer()],see:V.P.map(()=>0),q:[],qid:0,sp:V.P.map(()=>0),cz:[],cs:[],n:clamp(Math.max(seite(0).length,seite(1).length),1,2),sieg:-2,dauer:0};
+   const V=Wv;V.P.forEach((p,s)=>{if(p)p.side=du[s]===1?1:0});V.du={sl:V.P.map((p,s)=>du[s]===1?1:0),s:[leer(),leer()],see:V.P.map(()=>0),q:[],qid:0,sp:V.P.map(()=>0),au:V.P.map(()=>0),cz:[],cs:[],n:clamp(Math.max(seite(0).length,seite(1).length),1,2),sieg:-2,dauer:0};
    V.srv.pt=ERST;V.srv.rekord=0;V.banner='GEGENEINANDER';V.bsub='WER HAELT LAENGER DURCH?';netz2();if(!gast())for(const p of V.P)if(p&&p.bot)staerke(p);for(const s of[0,1])mit(s,()=>V.P.forEach(p=>p&&arSpawnPos(p)));return r}}
- // ---------------------------------------------------------- ONLINE: sd = [[uebrig,tot,done,wartende Geschickte] je Seite, Seelen je Platz, geschickte [id,o,i,x,y,f], Sieger, Dauer, Sperre je Platz]
- {const a0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&da()){const D=Wv.du;o.sd=[D.s.map(q=>[q.uebrig|0,q.tot|0,q.done|0,q.ge.length]),D.see.map(v=>Math.floor(v)),D.q.map(q=>[q.id,q.o,q.i,q.x,q.y,q.f|0]),D.sieg,D.dauer,D.sp]}return a0(o)}}
- {const g0=applyArenaSnap;applyArenaSnap=function(d){voll();g0(d);const V=Wv;if(!V||!V.du)return;V.P.forEach((p,s)=>{if(p)p.side=V.du.sl[s]});if(!d.sd)return;const D=V.du,[S,see,q,sieg,da_,sp]=d.sd;D.sp=sp||[];S.forEach((a,i)=>Object.assign(D.s[i],{uebrig:a[0],tot:a[1],done:a[2],wart:a[3]|0,warte:[]}));D.see=see;D.q=q.map(a=>({id:a[0],o:a[1],i:a[2],x:a[3],y:a[4],f:a[5],z:a[4]<K3D.M.h/2?0:1}));D.sieg=sieg;D.dauer=da_}}
- return{FARB,SORTEN,PAUSE,SPERRE,wartend,echt,laeuft,frueh,markt,eigen,sofort,zielW,SEELE,da,ich,halb,seite,alleP,nimm,voll,mit,haerte,kill,gib,sorten,seelen,meine,darf,stelle,schicke,zurueck,wunsch,weg,step,steht,mensch,akt:()=>AKT}})();
+ // ---------------------------------------------------------- ONLINE: sd = [[uebrig,tot,done,wartende Geschickte] je Seite, Seelen je Platz, geschickte [id,o,i,x,y,f], Sieger, Dauer, Sperre je Platz, Zuschauer je Platz]
+ {const a0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&da()){const D=Wv.du;o.sd=[D.s.map(q=>[q.uebrig|0,q.tot|0,q.done|0,q.ge.length]),D.see.map(v=>Math.floor(v)),D.q.map(q=>[q.id,q.o,q.i,q.x,q.y,q.f|0]),D.sieg,D.dauer,D.sp,D.au]}return a0(o)}}
+ {const g0=applyArenaSnap;applyArenaSnap=function(d){voll();g0(d);const V=Wv;if(!V||!V.du)return;V.P.forEach((p,s)=>{if(p)p.side=V.du.sl[s]});if(!d.sd)return;const D=V.du,[S,see,q,sieg,da_,sp,au]=d.sd;D.sp=sp||[];D.au=au||[];S.forEach((a,i)=>Object.assign(D.s[i],{uebrig:a[0],tot:a[1],done:a[2],wart:a[3]|0,warte:[]}));D.see=see;D.q=q.map(a=>({id:a[0],o:a[1],i:a[2],x:a[3],y:a[4],f:a[5],z:a[4]<K3D.M.h/2?0:1}));D.sieg=sieg;D.dauer=da_}}
+ return{FARB,SORTEN,PAUSE,SPERRE,VOR,sehe,allein,zuseher,wartend,echt,laeuft,frueh,markt,eigen,sofort,zielW,SEELE,da,ich,halb,seite,alleP,nimm,voll,mit,haerte,kill,gib,sorten,seelen,meine,darf,stelle,schicke,zurueck,wunsch,weg,step,steht,mensch,akt:()=>AKT}})();

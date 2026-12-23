@@ -24,7 +24,7 @@ const SHUD=(()=>{
  function ansagen(){const s=S();if(aW!==Wv){aW=Wv;aK='';A=null;MZ=null}const k=s.welle+':'+s.phase;if(k===aK)return;const alt=aK;aK=k;if(!alt&&s.ein)return;   // mitten hinein aus dem Film (survival_einstieg.js): keine Ansage ueber dem Kampf
   if(!alt&&s.phase==='pause'){A={s:(Wv.du?'GEGENEINANDER - ':'SURVIVAL - ')+DIFF[s.df].n,c:GOLD,t:tick,D:150};return}
   if(s.phase==='kampf')A={s:'WELLE '+s.welle,c:'#9fe8ff',t:tick,D:130,w:s.welle};else if(s.phase==='boss')A={s:'WELLE '+s.welle,c:ROT,t:tick,D:170,w:s.welle,boss:1};else if(s.phase==='pause'&&s.welle>0&&!vor())A={s:'WELLE '+s.welle+' GESCHAFFT - PAUSE',c:GR,t:tick,D:130}}
- const bossArt=()=>{const b=boss();if(b)return b.art;try{return SWEL&&typeof MON!=='undefined'&&MON.boss?MON.boss(Wv.srv.w):'boss'}catch(e){return'boss'}};
+ const bossArt=()=>{const b=boss();if(b)return b.art;try{return SWEL&&typeof MON!=='undefined'&&MON.boss?MON.boss(Wv.srv.w,Wv.srv.welle):'boss'}catch(e){return'boss'}};
  // ---------------------------------------------------------- MONSTER-ZEICHEN: klein von Hand gemalt, s = Massstab (1 = rund 14 Punkte hoch), el = Goldrand
  const MF={fisch:['#2f8a7a','#9fe0c8'],krabbe:['#c8502c','#ffb080'],aal:['#3a78b0','#e8ff60'],ritter:['#3c6a80','#8ae0f0'],kraken:['#6a2a8a','#e080ff'],skel:['#d8d0c0','#5a5040'],knight:['#6a7080','#d8d0c0'],giant:['#a89878','#4a4030'],boss:['#a89878','#ff4040']};
  function zeichen(art,x,y,s=1,el=0){const[a,b]=MF[art]||MF.skel,D=HUDK.DUN;ctx.save();ctx.translate(x,y);ctx.scale(s,s);circ(ctx,0,0,8.5,el?'#ffd040':D);circ(ctx,0,0,7.2,'#0c1a26');
@@ -39,7 +39,7 @@ const SHUD=(()=>{
  // Reihe der Zeichen mit Anzahl, Mitte (x,y). g = Groesse der Ziffern
  function reihe(L,x,y,s,g){const n=L.length,bw=(16+g*2.4)*s,b=n*bw;L.forEach(([art,z,el],i)=>{const X=x-b/2+i*bw+9*s;zeichen(art,X,y,s,el>0);txt('x'+z,X+9*s,y-g/2,g,el>0?GOLD:'#ffffff','left',HUDK.DUN)})}
  function ansage(){if(!A)return;const d=tick-A.t;if(d>A.D){A=null;return}const L=MZ&&MZ.n===A.w?MZ.L.filter(z=>!(SURV.W(z[0])||{}).boss):null;
-  if(A.boss)return bossAnsage(d);
+  if(A.boss)return bossAnsage(d);if(A.w&&typeof SHELDB!=='undefined'&&SHELDB.ist(A.w)){A.D=170;return SHELDB.ansage(d,A)}   // Helden-Welle (survival_helden_bild.js)
   HUDA.banner(A.s,A.c,36,d,A.D,A.c===ROT?10:8);
   if(A.w&&L&&L.length){const e=ease(clamp((d-6)/10,0,1))*ease(clamp((A.D-d)/10,0,1));if(e<=0)return;ctx.save();ctx.globalAlpha*=e;const y=36+29,n=L.length,b=n*40+10;HUDK.platte(W/2-b/2,y-13,b,26,{r:13});reihe(L,W/2,y,1.35,7);ctx.restore()}}
  // Boss: rotes Band, BOSS klein, Name gross, kurz zitternd, das Zeichen links
@@ -78,7 +78,7 @@ const SHUD=(()=>{
   // Am Handy nimmt ein Tipp links unterhalb von y 50 sonst den Steuerkreis (system.js): Tipps auf die Pause-Knoepfe gehoeren wie der Zoom-Knopf nicht der Steuerung
   if(typeof arEvoHit==='function'){const e0=arEvoHit;arEvoHit=function(q){return e0(q)||!!q&&triff(q.x,q.y)}}
   const t0=HUDK.tafel;HUDK.tafel=function(V,me){const s=S();if(!s)return t0(V,me);if(s.phase==='aus'||V.phase==='intro')return;   // Ergebnis steht oder Startkarte laeuft: keine Tafel darueber
-  ansagen();if(!laden())tafel(V,s);if(s.phase==='boss'||boss())bossBalken(s);pause(V,s);ansage()};
+  ansagen();if(!laden())tafel(V,s);if(s.phase==='boss'||boss())bossBalken(s);pause(V,s);if(s.phase==='pause'&&!A&&typeof SHELDB!=='undefined')SHELDB.warnung(W/2,45);ansage()};
   const k0=drawKO;drawKO=function(V,me){if(!S())return k0(V,me);const t=me.at|0;
    HUDKO.ko({titel:'K.O.',name:'WARTE AUF DAS WELLENENDE',nf:'#ffb0b8',q:null,unten:'DEIN TEAM KAEMPFT WEITER',t:Math.max(1,t),bild:(x,y,w,h)=>schaedel(x+w/2,y+h*.5,w/12,'#e8d8d0')})}}
  // Liegt die Maus (mouse.x, mouse.y) auf WEITER oder einem Pause-Knopf? (Hauptchat 21.12.: BAU und HAENDLER fragen das, bevor sie einen Klick auf der Karte nehmen, sonst schnappen die Bauplatz-Ringe hinter den Knoepfen den Klick weg)
