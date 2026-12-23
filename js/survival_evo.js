@@ -9,11 +9,11 @@
 // e = {s:Stufe, w:[Weg1,Weg2,Weg3]} (-1 = nicht da). alt() = die bisherige Attacke, alt(F2) = dieselbe mit anderer Form (Reichweite, Breite, Schaden d).
 // =====================================================================================
 const SEVO=(()=>{
- const AB=[11,20,30],ABD=[1,3,5],VORN=1.3;                           // so viele Wellen bis Stufe 1, 2, 3 (Wunsch des Nutzers 23.12.2026: nach Welle 11, nach dem Boss von Welle 20). ABD: GEGENEINANDER
+ const AB=[7,13,19],ABD=[1,3,5],VORN=1.3;                            // so viele Wellen bis Stufe 1, 2, 3 (Wunsch des Nutzers 23.12.2026: nach Welle 7, 13 und 19). ABD: GEGENEINANDER
  // Grundwerte je Stufe, gerechnet und nicht gemessen: Leben wie im Auftrag, Schaden nur der Grundanteil, den Rest der Staerke bringen die neuen Wirkungen. form.fx ueberschreibt einzelne Werte
  const FX=[{hp:1.15,dmg:1.12,spd:1},{hp:1.35,dmg:1.35,spd:1.03},{hp:1.7,dmg:1.75,spd:1.06}];
  // SPEZIAL UND ULTIMATE (Wunsch des Nutzers 23.12.2026: mehr Wucht, seltener, der Bildschirm bleibt frei). Index = Stufe 0 bis 3
- // LT Sekunden, die zwischen zwei Ultimates mindestens vergehen. RT Ladezeit der Spezialattacke mal. WU, WS Schaden mal je Held: [Grundform, 1A,1B, 2A,2B, 3A,3B], gegen die Monster der Wellen 12, 21 und 31 gemessen
+ // LT Sekunden, die zwischen zwei Ultimates mindestens vergehen. RT Ladezeit der Spezialattacke mal. WU, WS Schaden mal je Held: [Grundform, 1A,1B, 2A,2B, 3A,3B], gegen die Monster der Wellen 12, 21 und 31 gemessen (damals kamen die Stufen nach 11, 20, 30). Gilt nicht gegen feindliche Helden (m.fh)
  const LT=[6,18,22,26],RT=[1,1.12,1.25,1.4],
   WU={0:[1.7,3.4,3.6,5.6,5.7,7.2,6.2],1:[1.9,3.7,3.8,5.7,5.7,6.5,5.3],2:[4.4,4.6,6.3,5.5,10.6,6.8,5.9],3:[7.7,12,8.7,12,12,12,12],4:[1.9,3.9,3.8,6.1,6.1,7.1,7.4],5:[1.4,2.4,2.9,3.9,4.8,5.2,5.9],7:[1.3,2.4,2.5,4,3.8,4.7,4.5],8:[2,2.8,3.3,5,3.6,4,4.9],9:[1.8,3.9,3.5,4.5,5.1,3.9,4.8],10:[1.6,3.1,3.4,5,4.6,5.1,5.8],13:[5.9,9.8,7.5,12,6.3,8.6,5.7],14:[1,1.1,1.1,1.6,1.6,1.9,2.2],15:[3.7,4.7,6.4,6.7,8.2,6.6,8.3],16:[2.3,4.7,4.7,7,7.3,7.9,8.7]},
   WS={0:[1,5.7,6,6,6,6,6],1:[1,2.3,2.3,3.4,4.7,4.2,5.8],2:[1,1.1,1.4,1.8,2,2.4,2.3],3:[1,2.6,1.9,4,2.7,4,3],4:[1,3.9,2.1,6,3.5,6,4.4],5:[1,2.1,1.7,2.4,1,2.7,1],7:[1,2.4,2.4,4.4,3.5,4.9,4.3],8:[1,3,1.5,4,2.9,2.4,2.4],9:[1,2.6,2.2,3.3,3.2,3.2,3.7],10:[1,3.5,4.7,4.9,3.8,4.6,4.2],13:[1,3,1.8,3.4,3.3,3.9,3.4],14:[1,6,4.3,5.3,4.6,2.8,3.3],15:[1,3.1,2.6,4.7,4.9,4.6,6],16:[1,5,2.3,3.3,2.8,2.9,2.8]};
@@ -71,7 +71,7 @@ const SEVO=(()=>{
  {const s0=startWAtk;startWAtk=function(p,k){const c=p&&p.aid,r=s0(p,k);if(k==='special'&&an()&&p&&p.isHero&&p.aid!==c&&p.cdm){const f=RT[EVOS.stufe(p.evo)];if(f!==1){p.cdm=Math.round(p.cdm*f);p.cd=p.cdm}}return r}}
  // MEHR WUCHT: WU und WS. Ultimate = AU.hau (critx 1e-9), Zugaben mit ur 'u' und Nells Riese
  const wucht=(p,o)=>{const u=o&&(o.ur==='u'||o.critx===1e-9)||PJ&&PJ.t==='a_riese',L=u?WU[p.ci]:o&&o.ur==='s1'?WS[p.ci]:null;if(!L||o&&o.ware)return 1;const s=EVOS.stufe(p.evo);return s?L[s*2-1+EVOS.weg(p.evo,s)]:L[0]};
- {const h0=hitArena;hitArena=function(p,m,b,o){return m&&m.mon&&p&&p.isHero&&an()&&!Wv.ka?h0(p,m,b*wucht(p,o),o):h0(p,m,b,o)}}
+ {const h0=hitArena;hitArena=function(p,m,b,o){return m&&m.mon&&!m.fh&&p&&p.isHero&&an()&&!Wv.ka?h0(p,m,b*wucht(p,o),o):h0(p,m,b,o)}}
  // Nach jedem Treffer auf ein Monster. Treffer aus dem Baukasten (o.evo) loesen den Haken nicht noch einmal aus. q = Geschoss oder null
  {const h0=hitArena;hitArena=function(p,m,base,o){const H=m&&m.mon&&!(o&&o.evo)?da(p):null;if(!H||!H.treffer)return h0(p,m,base,o);const q=PJ,d=h0(p,m,base,o);if(d>0)sicher('t'+p.ci,()=>{},()=>H.treffer(p,m,d,o||{},E(p),q));return d}}
  {const h0=H3.hero;H3.hero=function(p,i){const r=h0(p,i),H=da(p);if(H&&H.schritt&&!p.down&&!p.gone&&Wv.phase==='fight')sicher('r'+p.ci,()=>{},()=>H.schritt(p,E(p)));return r}}
