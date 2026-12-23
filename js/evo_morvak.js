@@ -8,12 +8,12 @@ EVOS.neu(0,(()=>{
  const GO='#ffb52e',BL='#6fb4e8',WE='#ffe9a0',RO='#e8304a',HI='#fff0b0',TI='#4fa8ff',YS=1.25,cos=Math.cos,sin=Math.sin;
  const vorn=(p,r,w=0)=>[p.x+cos(p.aim+w)*r,p.y+sin(p.aim+w)*r/YS];
  return{
- st:[[{n:'STURMBRECHER',d:'Flammenklinge, Federbusch und voller Ansturm',c:GO,sk:{a:'Jeder zweite Hieb wirft eine Klinge nach vorn',s:'Der Ansturm bebt und endet in einer Welle',u:'Vier kleine Schwerter schlagen mit ein'}},
-   {n:'BOLLWERK',d:'Sein Kreuzschild waechst zur Burgmauer',c:BL,sk:{a:'Der Schild stoesst nach und schuetzt dich',s:'Stahlplatten brechen aus dem Weg hervor',u:'Betaeubt alle und gibt dem Team Schilde'},fx:{hp:1.25,dmg:1.06}}],
-  [{n:'ORDENSANSTURM',d:'Goldene Schultern, Ordensring, Lichtklinge',c:WE,sk:{a:'Zwei Lichtklingen kreuzen sich vor dir',s:'Lichtsaeulen brennen auf deinem Weg',u:'Ein zweites Schwert faellt gleich hinterher'}},
-   {n:'UNZERBRECHLICH',d:'Dornen und Glut ueber der alten Ruestung',c:RO,sk:{a:'Jeder dritte Hieb laesst Dornen wachsen',s:'Beim Aufprall platzt ein Kranz aus Dornen',u:'Zwei Dornenringe wachsen um das Schwert'},fx:{hp:1.5,dmg:1.25,armor:.08}}],
-  [{n:'HIMMELSRICHTER',d:'Krone, Richtschwert, Schwingen aus Klingen',c:HI,sk:{a:'Drei Himmelsschwerter jagen deine Gegner',s:'Du stuermst zweimal und endest im Licht',u:'Das Juengste Gericht: acht Schwerter'}},
-   {n:'ORDENSTITAN',d:'Zwei Feuertuerme und ein Schild wie ein Tor',c:TI,sk:{a:'Jeder Hieb schickt drei Beben nach vorn',s:'Kristalle ragen auf, wo du gestuermt bist',u:'Drei Titanenbeben, jedes groesser'},fx:{hp:1.95,dmg:1.6,armor:.12}}]],
+ st:[[{n:'STURMBRECHER',d:'Ein Rammbock in Stahl mit Klingen aus Licht',c:GO,sk:{a:'Jeder zweite Hieb wirft eine Klinge nach vorn',s:'Der Ansturm bebt und endet in einer Welle',u:'Vier kleine Schwerter schlagen mit ein'}},
+   {n:'BOLLWERK',d:'Eine Mauer aus Stahl, die zurueckschlaegt',c:BL,sk:{a:'Der Schild stoesst nach und schuetzt dich',s:'Stahlplatten brechen aus dem Weg hervor',u:'Betaeubt alle und gibt dem Team Schilde'},fx:{hp:1.25,dmg:1.06}}],
+  [{n:'ORDENSANSTURM',d:'Heilige Schwingen, Licht auf jedem Schritt',c:WE,sk:{a:'Zwei Lichtklingen kreuzen sich vor dir',s:'Lichtsaeulen brennen auf deinem Weg',u:'Ein zweites Schwert faellt gleich hinterher'}},
+   {n:'UNZERBRECHLICH',d:'Stacheln und Zorn, wer dich trifft blutet',c:RO,sk:{a:'Jeder dritte Hieb laesst Dornen wachsen',s:'Beim Aufprall platzt ein Kranz aus Dornen',u:'Zwei Dornenringe wachsen um das Schwert'},fx:{hp:1.5,dmg:1.25,armor:.08}}],
+  [{n:'HIMMELSRICHTER',d:'Sechs Schwingen, ein Kreis aus Schwertern',c:HI,sk:{a:'Drei Himmelsschwerter jagen deine Gegner',s:'Du stuermst zweimal und endest im Licht',u:'Das Juengste Gericht: acht Schwerter'}},
+   {n:'ORDENSTITAN',d:'Ein Berg aus Stahl, die Erde gehorcht dir',c:TI,sk:{a:'Jeder Hieb schickt drei Beben nach vorn',s:'Kristalle ragen auf, wo du gestuermt bist',u:'Drei Titanenbeben, jedes groesser'},fx:{hp:1.95,dmg:1.6,armor:.12}}]],
 
  a(p,F,alt,e){const n=p.evA=(p.evA|0)+1,a=p.aim,[w1,w2,w3]=e.w;
   alt(e.s>=2?Object.assign({},F,{r:F.r*(e.s===3?1.28:1.12)}):F);
