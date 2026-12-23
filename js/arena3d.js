@@ -517,7 +517,7 @@ const A3D=(()=>{
    else{const c=t==='slam'?[82,82,100,22]:t==='zbolt'&&p.r>0?[44,44,50,14]:PC[t]||[24,24,44,8];add('proj',p,c[0],c[1],c[2],c[3],()=>{const vx=p.vx,vy=p.vy,fv=(vw!==0||!!K3D.dreh)&&typeof vy==='number'&&typeof vx==='number',o=p.o;if(fv){const q=K3D.toViewD(vw,vx,vy*YS);p.vx=q[0];p.vy=q[1]*.8}if(t==='hook')p.o=-1;try{drawWProj(p)}finally{if(fv){p.vx=vx;p.vy=vy}if(t==='hook')p.o=o}},{n:'h '+t})}}
   const zm=STEUER.marke();
   for(const p of V.P)if(p&&!p.gone&&!arWeg(p)){const C=lookC(p.ci,p.evo),sc=(C.scale||1)*AH.BILD,hw=34+24*sc+(C.wings?14:0),fr=!!me&&(p===me||p.team===me.team),al=p.invis>0?(fr?.5:.15):BUSCH.halb(p)?.5:1;
-   const it=add('hero',p,hw,hw,26+62*sc,18,faced('h'+p.slot,p,drawWPlayer),{al,fr,sil:al<.3||!fr&&typeof KAMN!=='undefined'&&KAMN.an()?null:hexRGB(V.srv&&typeof SCHIM!=='undefined'?SCHIM.MIT:arCol(p)),hh:50*(C.scale||1)*AH.BILD})
+   const it=add('hero',p,hw,hw,26+62*sc,18,faced('h'+p.slot,p,drawWPlayer),{al,fr,sil:al<.3||!fr&&typeof KAMN!=='undefined'&&KAMN.an()?null:hexRGB(V.srv&&!p.feind&&typeof SCHIM!=='undefined'?SCHIM.MIT:arCol(p)),hh:50*(C.scale||1)*AH.BILD})
    if(h3&&it){const t=h3.hero(p,p.x,it.z-LEBEN.tief(p),p.y*YS,head('h'+p.slot,p).a,al,arCol(p),AH.BILD);if(t){it.fig=true;it.hh=t*CP+2}}
    if(it&&al===1&&MITTE.an(p)){add('proj',p,20,20,12,12,()=>MITTE.ring(p),{flat:true,n:'mitteR'});add('proj',p,22,22,48,4,()=>MITTE.pfeile(p),{n:'mitteP'})}
    if(it&&al===1&&WAECHTER.an(p)){add('proj',p,22,22,14,14,()=>WAECHTER.ring(p),{flat:true,n:'waR'});add('proj',p,26,26,36,6,()=>WAECHTER.schild(p),{n:'waS'})}
@@ -525,7 +525,7 @@ const A3D=(()=>{
    if(it&&al===1&&AA.zeichen(p)){add('proj',p,21,21,13,13,()=>AA.amBoden(p),{flat:true,n:'aaB'});add('proj',p,16,16,24,8,()=>AA.amHeld(p),{n:'aaH'})}
    if(it&&al===1&&KFZ.an(p)){add('proj',p,24,24,15,15,()=>KFZ.boden(p),{flat:true,n:'kfzB'});add('proj',p,44,44,74,12,()=>KFZ.hoch(p),{n:'kfzH'})}
    if(it&&al===1&&PASSIV.an(p)){add('proj',p,26,26,15,15,()=>PASSIV.boden(p),{flat:true,n:'pasB'+p.ci});add('proj',p,60,60,74,12,()=>PASSIV.hoch(p),{n:'pasH'+p.ci})}}
-  let ai=0;const kn=h3&&h3.knechte?h3.knechte(V.al):null;for(let i=0;i<V.al.length;i++){const a=V.al[i],kt=kn&&kn[i],key=kt?'k'+kt.n:'a'+(a.id!=null?a.id:a.kind+(a.o??'')+'_'+ai++);if(kt&&kt.neu)HDG.delete(key);const it=a.kind==='comp'?add('al',a,28,28,46,8,faced(key,a,drawComp)):add('al',a,a.kind==='giant'?44:32,a.kind==='giant'?44:32,a.kind==='giant'?92:66,10,faced(key,a,drawAlly));if(kt&&it&&h3.ally(a,kt.n,a.x,it.z,a.y*YS,head(key,a).a,null,AH.BILD/.82))it.fig=true}   // Malachars Knechte als echte 3D-Figuren
+  let ai=0;const kn=h3&&h3.knechte?h3.knechte(V.al):null;for(let i=0;i<V.al.length;i++){const a=V.al[i];if(a.fh)continue;const kt=kn&&kn[i],key=kt?'k'+kt.n:'a'+(a.id!=null?a.id:a.kind+(a.o??'')+'_'+ai++);if(kt&&kt.neu)HDG.delete(key);const it=a.kind==='comp'?add('al',a,28,28,46,8,faced(key,a,drawComp)):add('al',a,a.kind==='giant'?44:32,a.kind==='giant'?44:32,a.kind==='giant'?92:66,10,faced(key,a,drawAlly));if(kt&&it&&h3.ally(a,kt.n,a.x,it.z,a.y*YS,head(key,a).a,null,AH.BILD/.82))it.fig=true}   // Malachars Knechte als echte 3D-Figuren
   for(const t of V.tw)add('tw',t,28,28,84,10,()=>{drawTowerHL(t);drawTower(t);drawTowerBlink(t)});
   for(const k of V.pk)add('pk',k,26,26,42,8,()=>drawPickup(k),{n:'pk '+k.k});
   if(KRI.an()){const q=KRI.mitte();add('proj',q,30,30,17,17,()=>KRI.boden(q),{flat:true,n:'kriB'});for(const k of V.kl||[])add('pk',{x:k.x,y:k.y},k.a<26?64:14,k.a<26?64:14,k.a<26?90:34,k.a<26?40:6,()=>KRI.liegt(k),{n:'kriL'})}
@@ -621,13 +621,14 @@ const A3D=(()=>{
  function frame3(V,probe){const t0=performance.now(),dt=lastT?Math.min(100,t0-lastT):16.7;lastT=t0;
   const q=rq;if(!probe)wache(V,q,dt);
   layout(q,V.phase==='fight'?1:0);const ms=mySlot(),me=V.P[ms];setView(K3D.view(V,ms));{const n=tick-cT;camUpd(me,cT<0?DT:n>0?Math.min(6,n)*DT:dt);cT=tick}   // Kamera im Takt der Spielschritte (nicht der Uhr): sonst zittert der Held vor dem Hintergrund, wenn die Bilddauer schwankt. Pause: Uhr
+  const FE=typeof SHELD!=='undefined'&&SHELD.ein(V);   // feindliche Helden (survival_helden.js) stehen nur fuer dieses Bild in V.P
   dyn(V,q,me);belebe();if(typeof GLZ!=='undefined')GLZ.bild(V,q,me);
   const t1=performance.now(),L=collect(V,me),t1b=performance.now();let L2=L.filter(i=>!i.fig);let hp=0;L2=vektoren(L2);if(L2.length){pack(L2);atlas(L2);hp=tafeln(L2)}fill(L2);const t2=performance.now();
   if(hp){matBB.uniforms.map.value=matSil.uniforms.map.value=tf.t;matBB.uniforms.px.value.set(1.3/CW,1.3*aKY);tf.t.needsUpdate=true}   // ohne Tafeln: nichts hochladen (die Tafeln werden dann gar nicht gezeichnet)
   if(q>0&&sun.castShadow)schatten();rendere();const t3=performance.now();
   // Atlas ist kopiert: nur seinen Streifen im Spiel-Canvas leeren (der Rest ist seit hdFrame leer), dann Effekte, Anzeige und HUD obenauf
   if(hp){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,hp);ctx.restore()}
-  overlay(V,me,L);
+  overlay(V,me,L);if(FE)SHELD.aus(V);
   if(probe){for(const h of TFS)if(h<=256&&h<cv.height)R.initTexture(tafel(cv.width,h).t);return}   // die kleinen Tafel-Texturen schon hinter dem Ladebild anlegen
   if(!A.on){A.on=true;not2=false;gl.style.display='block';cv.style.zIndex='1'}
   KLOOK.rand(clamp(V.world|0,0,3));arenaHUD();const t4=performance.now(),PR=A.prof;PR[0]+=(t1-t0-PR[0])*.05;PR[1]+=(t2-t1-PR[1])*.05;PR[2]+=(t3-t2-PR[2])*.05;PR[3]+=(t4-t3-PR[3])*.05;PR[4]+=(t1b-t1-PR[4])*.05;A.roh=t3-t2;A.ms+=(t4-t0-A.ms)*.05;A.dt+=(dt-A.dt)*.05}

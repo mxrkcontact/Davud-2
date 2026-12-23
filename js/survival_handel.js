@@ -49,7 +49,7 @@ const HAENDLER=(()=>{
  const S=()=>Wv.srv,gast=()=>NET.role==='guest',me=()=>Wv.P[mySlot()];
  const hat=(p,k)=>p&&p.it&&p.it[k]|0;
  const bossW=w=>w>0&&w%5===0;
- const pause=()=>an()&&Wv.phase==='fight'&&S().phase==='pause';
+ const pause=()=>an()&&Wv.phase==='fight'&&(S().phase==='pause'||!!Wv.du&&SDUELL.markt());   // markt: GEGENEINANDER, eine Seite ist schon fertig (survival_duell.js)
  const da=()=>pause()&&Wv.hdl?Wv.hdl:null;
  const team=()=>[1,1,.75,.6,.5][Math.min(4,Wv.P.filter(p=>p&&!p.gone&&!p.bot).length)];   // MITSPIELER kaufen nichts und zaehlen nicht mit
  const preis=(p,i)=>{const D=KAT[i];const h=hat(p,D.k);return rund(PREIS.ware(S().welle)*team()*D.p*(h===2&&D.p3||1+.5*Math.min(1,h)))};
@@ -119,7 +119,7 @@ const HAENDLER=(()=>{
  function zeichne(){if(!offen())return;const p=me(),H=da(),A=H.A[mySlot()];if(!A)return;const L=felder(),{x,y0,w}=L,g=S().geld[mySlot()]|0,rest=Math.max(0,Math.ceil(S().pt/60)),u=Math.min(1,(tick-UI.t0)/8),nr=neuPreis(mySlot());ctx.save();ctx.globalAlpha=u;
   ST.tafel(x-6,y0,w+12,222,{c:A.g?'#ffd040':'#c8a050'});txt(A.g?'SCHATZ VOM BOSS':'DER HAENDLER',x+4,y0+5,9,A.g?'#ffd040':'#f0d080','left',null);txt(g+'$',x+w-4,y0+6,8,'#ffd040','right',null);
   for(let j=0;j<3;j++)zeile(j,L.F[j].r,p,A);knopfF(L.F[3].r,(TOUCH.on?'':'4 ')+'NEU '+nr+'$',UI.wahl===3&&!TOUCH.on,g<nr);knopfF(L.F[4].r,'ZU',UI.wahl===9&&!TOUCH.on,false,'#a08060');
-  txt((A.a.some(i=>KAT[i]&&KAT[i].boss)?'OBEN: NUR NACH DEM BOSS - ':'')+'NOCH '+rest+'s',x+w/2,y0+212,5,A.g?'#ffd040':'#c8b890','center',null);ctx.restore()}
+  txt((A.a.some(i=>KAT[i]&&KAT[i].boss)?'OBEN: NUR NACH DEM BOSS - ':'')+(Wv.du&&SDUELL.frueh()?'DEIN GEGNER KAEMPFT NOCH':'NOCH '+rest+'s'),x+w/2,y0+212,5,A.g?'#ffd040':'#c8b890','center',null);ctx.restore()}
  // Hinweis ueber dem Haendler, solange das Fenster zu ist
  function schild(){const H=da();if(!H||offen()||typeof A3D==='undefined'||!A3D.on)return;const s=A3D.toScreen(H.x,H.y,K3D.hAt(H.x,H.y)+78);if(!s||!(s.s>0))return;const a=.75+.25*Math.sin(tick*.12);ctx.save();ctx.globalAlpha=a;
   HUDK.platte(s.x-34,s.y-9,68,14,{f:'#3a2a10',r:7,rand:'#ffd040'});txt(TOUCH.on?'HAENDLER':'T HAENDLER',s.x,s.y-6,6,'#ffe9a0','center',null);ctx.restore()}

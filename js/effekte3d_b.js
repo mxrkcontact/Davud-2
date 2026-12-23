@@ -20,11 +20,13 @@ const FX3B=(()=>{
   feder:{n:60,f(){const P=[[-.62,.02],[-.4,.1],[-.1,.2],[.3,.2],[.62,.12],[.86,0]];for(const s of[-1,1])for(let j=0;j<P.length-1;j++)for(const z of[-1,1]){B.m=[s*.05,0,-z];const a=[0,P[j][0],z*.05],b=[0,P[j+1][0],z*.05],c=[s*P[j+1][1],P[j+1][0]-.07,0],d=[s*P[j][1],P[j][0]-.07,0];quad(a,b,c,d,j%2?1.15:.92,j%2?.75:.45)}B.m=null;huelle(.05)}},
   blatt:{n:70,f(){const P=[[-.6,.02],[-.2,.24],[.15,.26],[.5,.14],[.8,0]];for(const s of[-1,1])for(let j=0;j<P.length-1;j++)for(const z of[-1,1]){B.m=[s*.05,0,-z*5];quad([0,P[j][0],z*.03],[0,P[j+1][0],z*.03],[s*P[j+1][1],P[j+1][0],.1],[s*P[j][1],P[j][0],.1],s>0?1.2:.78)}B.m=null;huelle(.045)}},
   dorn:{n:90,f(){spindel([[0,.26,0],[.22,.2,.03],[.45,.15,.1],[.7,.09,.22],[.88,.045,.35],[1,0,.48]],6,{h:(j,i)=>(.62+j*.12)*(i%2?1.12:.9)});huelle(.04)}},
-  stab:{n:150,f(){spindel([[0,.5],[1,.5]],4,{w:()=>1});for(let i=0;i<B.c.length;i++)B.c[i]=1}},
-  stabh:{n:150,f(){spindel([[-.02,1],[1.02,1]],4,{});const n=B.p.length/9;for(let i=0;i<n;i++){const q=B.p.slice(i*9+3,i*9+6);for(let j=0;j<3;j++){B.p[i*9+3+j]=B.p[i*9+6+j];B.p[i*9+6+j]=q[j]}}for(let i=0;i<B.c.length;i++)B.c[i]=1}},
+  stab:{n:210,f(){spindel([[0,.5],[1,.5]],4,{w:()=>1});for(let i=0;i<B.c.length;i++)B.c[i]=1}},
+  stabh:{n:190,f(){spindel([[-.02,1],[1.02,1]],4,{});const n=B.p.length/9;for(let i=0;i<n;i++){const q=B.p.slice(i*9+3,i*9+6);for(let j=0;j<3;j++){B.p[i*9+3+j]=B.p[i*9+6+j];B.p[i*9+6+j]=q[j]}}for(let i=0;i<B.c.length;i++)B.c[i]=1}},
   kugel:{n:110,q:1,f(q){const n=q?12:8,m=q?8:6,R=[];for(let j=0;j<=m;j++){const t=-1.5708+j/m*Math.PI;R.push([Math.sin(t),Math.max(0,Math.cos(t))*(j===0||j===m?0:1)])}spindel(R,n,{h:j=>mix(.7,1.16,j/m)});huelle(.1)}},
   blase:{n:40,f(q){const n=q?12:8,m=q?8:6,R=[];for(let j=0;j<=m;j++){const t=-1.5708+j/m*Math.PI;R.push([Math.sin(t),Math.max(0,Math.cos(t))*(j===0||j===m?0:1)])}spindel(R,n,{w:()=>0});for(let i=0;i<B.c.length;i++)B.c[i]=1}},   // ohne Kontur, gleichmaessig hell: leuchtende Kerne
   mond:{n:26,f(q){const n=q?18:12,P=t=>{const a=t*1.72,w=.5*Math.pow(1-Math.abs(t)**2.4,.8)+.004,o=[Math.sin(a),Math.cos(a)],i=[o[0]*(1-w),o[1]*(1-w)-.02],m=[mix(i[0],o[0],.62),mix(i[1],o[1],.62)];return{o:[o[0],o[1],0],i:[i[0],i[1],0],m:z=>[m[0],m[1],z*.13*w*2]}};for(let j=0;j<n;j++){const a=P(-1+2*j/n),b=P(-1+2*(j+1)/n);for(const z of[-1,1]){B.m=[(a.m(0)[0]+b.m(0)[0])/2,(a.m(0)[1]+b.m(0)[1])/2,-z*3];quad(a.m(z),b.m(z),b.o,a.o,1.2,.82);quad(a.i,b.i,b.m(z),a.m(z),.95)}}B.m=null;huelle(.05)}},
+  // Haufenwolke: mehrere Ballen in einer gemeinsamen Kontur, unten dunkel und flach, oben hell
+  wolke:{n:30,q:1,f(q){const n=q?9:6,m=q?6:4;for(const[x,y,z,r]of q?[[0,.16,0,.62],[-.62,-.02,.08,.44],[.6,0,-.06,.47],[.2,.42,-.1,.42],[-.26,.36,.12,.38],[.08,-.02,.44,.42]]:[[0,.2,0,.66],[-.6,0,.06,.46],[.6,0,-.04,.48],[.1,.1,.4,.44]]){const R=[];for(let j=0;j<=m;j++){const t=-1.5708+j/m*Math.PI,h=Math.sin(t)*r;R.push([y+(h<-r*.45?-r*.45+(h+r*.45)*.3:h),j===0||j===m?0:Math.cos(t)*r,x,z])}spindel(R,n,{h:(j,i)=>{const u=kl((y+Math.sin(-1.5708+(j+.5)/m*Math.PI)*r+.4)/1.2,0,1);return mix(.6,2.5,u*u*u)}})}huelle(.055)}},
   fels:{n:60,f(){spindel([[-.1,.4],[.3,.34,.02],[.62,.2,.06],[1,0,.1]],5,{h:(j,i)=>[.72,1.18,.9,1.05,.8][i]*(.85+j*.14)});huelle(.05)}},
   ring:{n:24,f(q){const n=q?20:12,m=5;for(let i=0;i<n;i++)for(let j=0;j<m;j++){const p=(i,j)=>{const a=i/n*TAU,b=j/m*TAU,r=1+Math.cos(b)*.09;return[Math.cos(a)*r,Math.sin(b)*.09,Math.sin(a)*r]};const a=(i+.5)/n*TAU;B.m=[Math.cos(a),0,Math.sin(a)];quad(p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1),1,j===1||j===2?.7:0)}B.m=null}}};
  const VS='attribute float wei;varying vec3 vC;void main(){vec3 k=vec3(1.);\n#ifdef USE_INSTANCING_COLOR\nk=instanceColor;\n#endif\nvC=wei<0.?color:mix(color*k,vec3(1.),wei);gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
@@ -75,6 +77,9 @@ const FX3B=(()=>{
  const streu=(k,x,y,z,n,v,o={})=>{for(let i=0;i<kn(n);i++){const a=o.a!==undefined?o.a+rn(-1,1)*(o.weit??.6):rn(0,TAU),q=v*rn(.4,1.1);flocke(k,x,y,z,Object.assign({},o,{vx:Math.cos(a)*q,vz:Math.sin(a)*q,vy:(o.vy??1)*rn(.4,1.1),s:(o.s||3)*rn(.7,1.25),l:(o.l||30)*rn(.7,1.2),c:Array.isArray(o.c)?o.c[i%o.c.length]:o.c||'#ffffff',a:rn(0,6)}))}};
  // Blitz zwischen zwei Punkten: gezackt, springt alle zwei Schritte um. b Dicke, w Ausschlag
  const blitz=(A,E,b,w,c,n=6,saat=0)=>{b*=FX3.W.gr;const d=sub(E,A),l=Math.hypot(...d)||1,u=nrm(d),q=nrm(Math.abs(u[1])<.9?crs(u,[0,1,0]):crs(u,[1,0,0])),r=crs(u,q),t0=(uhr()>>1)+saat*13;let v=A;for(let i=1;i<=n;i++){const t=i/n,f=i===n?0:Math.sin(t*3.1416)**.5,a=(zu(t0+i*3.7)-.5)*2*w*f,e=(zu(t0*1.7+i*5.1)-.5)*2*w*f,p=[0,1,2].map(j=>A[j]+d[j]*t+q[j]*a+r[j]*e),D=sub(p,v),L=Math.hypot(...D)||.01;const Y=D.map(x=>x/L);zeig('stabh',v[0],v[1],v[2],Y,q,b,L,b,c);zeig('stab',v[0],v[1],v[2],Y,q,b*.95,L,b*.95,'#ffffff');v=p}};
+ // Wie blitz, aber entlang fester Punkte und nach vorn duenner (d = Rest der Dicke am Ende). weg3 = gezackter Weg von A nach E, saat = welcher
+ const zackig=(L,b,c,d=.35)=>{b*=FX3.W.gr;for(let i=1;i<L.length;i++){const v=L[i-1],D=sub(L[i],v),l=Math.hypot(...D)||.01,Y=D.map(x=>x/l),q=Math.abs(Y[1])<.9?[0,1,0]:[1,0,0],w=b*mix(1,d,(i-1)/(L.length-1));zeig('stabh',v[0],v[1],v[2],Y,q,w,l,w,c);zeig('stab',v[0],v[1],v[2],Y,q,w*.95,l,w*.95,'#ffffff')}};
+ const weg3=(A,E,n,w,saat=0)=>{const d=sub(E,A),u=nrm(d),q=nrm(Math.abs(u[1])<.9?crs(u,[0,1,0]):crs(u,[1,0,0])),r=crs(u,q),L=[A];for(let i=1;i<=n;i++){const t=i/n,f=i===n?0:(i%2?1:-1)*(.45+.55*zu(saat*1.7+i*3.7)),e=i===n?0:(zu(saat*2.3+i*5.1)-.5);L.push([0,1,2].map(j=>A[j]+d[j]*t+q[j]*f*w*.6+r[j]*e*w))}return L};
  // Jedes Geschoss meldet sich je Bild; verschwindet es, laeuft einmal ENDE[t](letzter Stand)
  const hier=(p,f,x,y,z)=>{let e=LEB.get(f);if(!e)LEB.set(f,e={t:p.t,f});e.x=x;e.y=y;e.z=z;e.vx=p.vx;e.vy=p.vy;e.age=p.age;e.o=p.o;e.tk=uhr();e.r=p.r;e.bild=bild};
  let bild=0;
@@ -162,22 +167,40 @@ const FX3B=(()=>{
  // Blitz aus der Faust: zuckender Strang mit hellem Kopf
  WEG.a_blitz=true;PROJ.a_blitz=(p,f,g,z)=>{const v=richt(p),y=hoehe(p,g)+17,l=Math.min(46,10+p.age*6.6);hier(p,f,p.x,y,z);blitz([p.x-v[0]*l,y,z-v[2]*l],[p.x+v[0]*5,y,z+v[2]*5],2.3,5.5,BLI,6,1);blitz([p.x-v[0]*l*.7,y,z-v[2]*l*.7],[p.x+v[0]*3,y,z+v[2]*3],1.1,10,BLIH,5,7);const r=4.4+Math.sin(p.age*2)*.8;zeig('blase',p.x,y,z,[0,1,0],[1,0,0],r,r,r,WEI);zeig('kristall',p.x+v[0]*3,y,z+v[2]*3,v,[0,1,0],12,13,12,BLIH);if(f.m!==uhr()){f.m=uhr();if(uhr()%2===0)funk(p.x-v[0]*8,y,z-v[2]*8,1,1.4)}};
  ENDE.a_blitz=e=>knall(e.x,e.y,e.z,17,e.y-17);
- // Kugelblitz: Kern, zwei schraege Ringe, Blitze tasten zum Boden
- WEG.a_kugel=true;PROJ.a_kugel=(p,f,g,z)=>{const v=richt(p),y=hoehe(p,g)+19+Math.sin(p.age*.35)*1.5,e=kl(p.age/5,.35,1),r=(p.r*.95+Math.sin(p.age*.9))*e,a=p.age*.3;hier(p,f,p.x,y,z);zeig('kugel',p.x,y,z,[Math.sin(a),.8,Math.cos(a)],[1,0,0],r,r,r,BLI);zeig('blase',p.x-v[0]*.5,y+r*.28,z+r*.3,[0,1,0],[1,0,0],r*.78,r*.78,r*.78,BLIH);
-  for(const q of[0,1])zeig('ring',p.x,y,z,nrm([Math.cos(a*1.7+q*2),.9,Math.sin(a*1.7+q*2)]),[1,0,0],r*1.55,r*1.3,r*1.55,q?'#ffe680':BLIH);
-  for(let i=0;i<4;i++){const w=i*1.571+zu((uhr()>>2)+i*9)*1.4,R=r*(1.9+zu((uhr()>>2)+i)*.9);blitz([p.x+Math.cos(w)*r*.7,y,z+Math.sin(w)*r*.7],[p.x+Math.cos(w)*R,i%2?g+1.5:y+(zu((uhr()>>2)+i*3)-.3)*14,z+Math.sin(w)*R],1.05,3.4,BLI,4,i*5)}mal(6,p.x,g+1.4,z,r*2.3,.8,.6,BLI,BLIH);
-  if(f.m!==uhr()){f.m=uhr();if(uhr()%2===0)funk(p.x-v[0]*6,y,z-v[2]*6,1,1.6);if(uhr()%5===0)f8.push({x:p.x-v[0]*10,y:g+2,z:z-v[2]*10,X:p.x-v[0]*24+rn(-6,6),Y:g+2,Z:z-v[2]*24+rn(-6,6),t:uhr(),l:10,b:.9,w:4,n:4,s:uhr()})}};
- ENDE.a_kugel=e=>knall(e.x,e.y,e.z,30,e.y-19);
- // Gewitterzorn: Wolkenbank am hinteren Rand, dunkler Boden, Regen. Vorn bleibt es offen, damit man den Kampf sieht
- WEG.u_wolke=true;PROJ.u_wolke=(p,f,g,z)=>{const k=p.age,a=kl(Math.min(k/12,(176-k)/14),0,1),r=p.r;if(a<=0)return;hier(p,f,p.x,g,z);const c=feind(p)?'#ff4058':'#59c2ff';mal(5,p.x,g+1.3,z,r,k*.012,a,'#142a58',c,0);
-  const vw=K3D.view(Wv,mySlot()),wo=u=>(vw?vw>0?0:Math.PI:-Math.PI/2)+(u-.5)*3.3;   // hinten = weg von der Kamera
-  for(let i=0;i<17;i++){const u=i/16,w=wo(u)+Math.sin(k*.03+i)*.02,q=i%2?1:.93,s=(i%2?9:12.5)*a*(1-Math.abs(u-.5)*.7)*(1+.07*Math.sin(k*.1+i*2)),y=g+62+(i%2?5:0)+Math.sin(k*.05+i)*1.2;zeig('kugel',p.x+Math.cos(w)*r*q,y,z+Math.sin(w)*r*q,[0,1,0],[1,0,0],s*1.5,s*.8,s*1.1,['#40558a','#2f4168','#5d74aa'][i%3])}
-  const bl=(uhr()>>1)%7;if(bl<2)for(let i=0;i<2;i++){const u=zu((uhr()>>3)+i*7)*.8,w=wo(u),e=wo(u+.2);blitz([p.x+Math.cos(w)*r*.92,g+58,z+Math.sin(w)*r*.92],[p.x+Math.cos(e)*r*.92,g+60,z+Math.sin(e)*r*.92],1.5,6,BLI,6,i)}
-  for(let i=0;i<16;i++){const u=(k*.09+zu(i*3.3))%1,w=zu(i*7.1+Math.floor(k*.09+zu(i*3.3)))*TAU,q=Math.sqrt(zu(i*5.7+Math.floor(k*.09+zu(i*3.3))))*r*.92;zeig('stab',p.x+Math.cos(w)*q,g+(1-u)*62,z+Math.sin(w)*q,[.1,1,0],[1,0,0],.42*a,8,.42*a,'#bfeaff')}};
- // Blitzeinschlag: erst der Warnkreis, bei Bild 14 faehrt er herab
- WEG.u_blitz=true;PROJ.u_blitz=(p,f,g,z)=>{const k=p.age,r=p.r;hier(p,f,p.x,g,z);if(k<14){warnt(p,p.x,g+1.5,z,r,k/14);if(k>6)blitz([p.x,g+70,z],[p.x+Math.sin(k)*3,g+70-(k-6)*8,z],.8,5,BLIH,4,3);return}const u=(k-14)/10;mal(2,p.x,g+1.5,z,r*1.15,kl((k-12)/4,0,1),kl(1.3-u,0,1),BLI,WEI);
-  if(u<.75){blitz([p.x+6,g+96,z-4],[p.x,g+2,z],3.4*(1-u),10,BLI,8,1);blitz([p.x+4,g+60,z-2],[p.x+r*.8,g+2,z+r*.5],1.5*(1-u),7,BLI,6,4);blitz([p.x+3,g+46,z],[p.x-r*.8,g+2,z-r*.2],1.5*(1-u),7,BLI,5,9)}
-  if(!f.a){f.a=1;stern(p.x,g+8,z,30,BLI,9);bogen(1,p.x,g+1.6,z,{w:3.1416,r0:4,r1:r*1.2,l:13,c:BLI,c2:WEI});funk(p.x,g+6,z,14,4);brocken(p.x,g+3,z,5,STEIN(),1.8)}};
+ // Kugelblitz: gluehender Kern in drei Stufen, darum laufen echte Blitze ueber die Kugel, dahinter ein Kometenschweif.
+ // o = {c Farbe, h hell, d dunkel, k Groesse, n Blitze ueber die Kugel, b Blitze zum Boden, kern:false = eigener Kern (EVO)}. Auch fuer die Entwicklungen (evo3d_voltar.js)
+ const zurKam=()=>{const v=K3D.view(Wv,mySlot());return v?[v>0?-1:1,0]:[0,1]};
+ function kugelblitz(p,f,g,z,o={}){const c=o.c||BLI,h=o.h||BLIH,d=o.d||'#1450c8',v=richt(p),y=hoehe(p,g)+20+Math.sin(p.age*.35)*1.6,e=kl(p.age/6,.2,1),pu=1+.07*Math.sin(p.age*1.1)+.04*Math.sin(p.age*2.7),r=p.r*(o.k||1)*e*pu,K=zurKam(),a=p.age*.34,x=p.x,U=uhr();hier(p,f,x,y,z);
+  if(o.kern!==false){zeig('kugel',x,y,z,[0,1,0],[1,0,0],r,r,r,d);const q=(w,s,F)=>zeig('blase',x+K[0]*r*w,y+r*w*.62,z+K[1]*r*w,[0,1,0],[1,0,0],r*s,r*s,r*s,F);q(.17,.87,c);q(.42,.62,h);q(.66,.38,WEI)}
+  // Schweif: Funkenballen, die hinter der Kugel kleiner werden
+  for(let i=1;i<5;i++){const w=r*(.75+i*.62)*e,s=r*(.62-i*.125)*(1+.16*Math.sin(p.age*1.7+i*2)),b=Math.sin(p.age*.8-i*1.1)*r*.24;zeig('blase',x-v[0]*w-v[2]*b,y+Math.cos(p.age*.7-i)*r*.16,z-v[2]*w+v[0]*b,[0,1,0],[1,0,0],s,s,s,i<2?h:i<4?c:d)}
+  // Blitze laufen ueber die Kugel: Bogen auf einem Grosskreis, springt alle drei Schritte
+  for(let i=0;i<(o.n??5);i++){const s=((U+i)/3|0)*1.7+i*11.3,n=nrm([zu(s)-.5,zu(s+1)-.5,zu(s+2)-.5]),u=nrm(crs(n,[.3,.9,.2])),t=crs(n,u),w0=zu(s+3)*TAU,L=[];for(let j=0;j<6;j++){const w=w0+j*.42,q=r*(1.1+.34*zu(s+j*3.1));L.push([0,1,2].map(m=>[x,y,z][m]+(u[m]*Math.cos(w)+t[m]*Math.sin(w))*q))}zackig(L,i%2?1.3:2,i%2?h:c)}
+  for(let i=0;i<(o.b??3);i++){const s=(U>>2)*3.3+i*7,w=i*2.094+zu(s)*1.6,R=r*(1.5+zu(s+1)*1.1);if(zu(s+2)<.25)continue;blitz([x+Math.cos(w)*r*.8,y-r*.3,z+Math.sin(w)*r*.8],[x+Math.cos(w)*R,g+1.4,z+Math.sin(w)*R],1.15,4,c,5,i*5)}
+  mal(6,x,g+1.4,z,r*2.4,.55+.4*((p.age%14)/14),.7,c,h);mal(5,x,g+1.1,z,r*1.7,p.age*.05,.55*e,d,c);
+  if(f.m!==U){f.m=U;if(U%2===0)funk(x-v[0]*r*1.6,y,z-v[2]*r*1.6,2,1.9);if(U%5===0)f8.push({x:x-v[0]*10,y:g+2,z:z-v[2]*10,X:x-v[0]*24+rn(-6,6),Y:g+2,Z:z-v[2]*24+rn(-6,6),t:U,l:10,b:.9,w:4,n:4,s:U})}return y}
+ WEG.a_kugel=true;PROJ.a_kugel=(p,f,g,z)=>{kugelblitz(p,f,g,z)};
+ ENDE.a_kugel=e=>{knall(e.x,e.y,e.z,34,e.y-19);for(let i=0;i<5;i++){const w=i*1.257+rn(0,1);f8.push({x:e.x,y:e.y,z:e.z,X:e.x+Math.cos(w)*34,Y:e.y-16,Z:e.z+Math.sin(w)*34,t:uhr(),l:9,b:1.5,w:7,n:6,s:i*13+uhr()})}};
+ // Gewitterzorn: Wolkenbank aus Haufenwolken am hinteren Rand, in der es wetterleuchtet, dunkler Boden, schraeger Regen. Vorn bleibt es offen, damit man den Kampf sieht
+ WEG.u_wolke=true;PROJ.u_wolke=(p,f,g,z)=>{const k=p.age,a=kl(Math.min(k/14,(176-k)/14),0,1),r=p.r,U=uhr();if(a<=0)return;hier(p,f,p.x,g,z);const fe=feind(p),c=fe?'#ff4058':'#59c2ff';mal(5,p.x,g+1.3,z,r,k*.012,a,'#142a58',c,0);
+  const K=zurKam(),w0=Math.atan2(-K[1],-K[0]),wo=u=>w0+(u-.5)*2.9,auf=t=>{const q=kl(t,0,1);return q<=0?0:1+2.1*(q-1)**3+1.1*(q-1)**2};   // auf: springt beim Entstehen kurz ueber
+  // Wetterleuchten: zwei Stellen leuchten abwechselnd von innen
+  const le=(U/5|0),l1=zu(le*1.3)*1.2-.1,l2=zu(le*2.9+4)*1.2-.1,an=(U%5)<3&&zu(le*4.1)<.62;
+  for(let i=0;i<15;i++){const o=i>=9,u=o?(i-9+.5)/6:i/8,w=wo(u)+Math.sin(k*.022+i*1.7)*.05,m=1-Math.abs(u-.5)*.62,e=(k<150?auf((k-i%5*2)/13):a)*(1+.05*Math.sin(k*.09+i*2)),s=(o?19:16.5+(i%3)*2.4)*m*e;if(s<.5)continue;
+   const q=o?.98:.9,y=g+(o?76:62+(i%2)*4)+Math.sin(k*.05+i)*1.4,hell=an&&(Math.abs(u-l1)<.12||Math.abs(u-l2)<.1),dw=w+1.5708+Math.sin(i*5)*.5;
+   zeig('wolke',p.x+Math.cos(w)*r*q,y,z+Math.sin(w)*r*q,[0,1,0],[Math.cos(dw),0,Math.sin(dw)],s*1.3,s,s*1.05,hell?(o?'#d8f0ff':'#a4d8ff'):(o?['#7c92c4','#6b81b4'][i%2]:['#43578c','#374a7a','#4f669e'][i%3]))}
+  // Blitze von Wolke zu Wolke, dazu haengende Faeden
+  if(an)for(const[u,q]of[[l1,.2],[l2,-.22]]){const w=wo(u),e=wo(u+q),R=r*.88,A=[p.x+Math.cos(w)*R,g+60,z+Math.sin(w)*R],E=[p.x+Math.cos(e)*R,g+63,z+Math.sin(e)*R];zackig(weg3(A,E,7,8,le+u),2.2,BLI);zackig(weg3(A,[A[0]*.94+p.x*.06,g+30,A[2]*.94+z*.06],5,6,le+u*3),1.4,BLIH)}
+  for(let i=0;i<20;i++){const n=k*.085+zu(i*3.3),u=n%1,s=Math.floor(n),w=zu(i*7.1+s)*TAU,q=Math.sqrt(zu(i*5.7+s))*r*.94,h=(1-u)*62,X=p.x+Math.cos(w)*q,Z=z+Math.sin(w)*q;zeig('stab',X+h*.16,g+h,Z,[.16,1,0],[1,0,0],.4*a,10,.4*a,i%3?'#9fdcff':'#e2f6ff');if(u>.9&&f.r!==U&&i%3===0)funk(X,g+2,Z,1,.7)}f.r=U};
+ // Blitzeinschlag: erst der Warnkreis mit Vorfunken, bei Bild 14 faehrt ein dicker, verzweigter Blitz herab, danach kriechen Stroeme ueber den Boden
+ WEG.u_blitz=true;PROJ.u_blitz=(p,f,g,z)=>{const k=p.age,r=p.r,x=p.x,U=uhr(),s0=(p.x*7.3+p.y*3.1)|0;hier(p,f,x,g,z);
+  if(k<14){warnt(p,x,g+1.5,z,r,k/14);if(k>5){const t=(k-5)/9;zackig(weg3([x+7,g+92,z-5],[x+7*(1-t),g+92-t*62,z-5*(1-t)],5,5,s0+(U>>1)),.9,BLIH);for(let i=0;i<2;i++){const w=zu((U>>1)+i*5)*TAU;blitz([x+Math.cos(w)*r*.7,g+1.5,z+Math.sin(w)*r*.7],[x+Math.cos(w)*r*.2,g+5+t*9,z+Math.sin(w)*r*.2],.8,3,BLIH,3,i)}}return}
+  const u=(k-14)/10,b=kl(1.12-u,0,1);mal(2,x,g+1.5,z,r*1.25,kl((k-12)/4,0,1),kl(1.4-u,0,1),BLI,WEI);
+  if(u<.85){const S=s0+(k>>1)*3,H=weg3([x+9,g+112,z-6],[x,g+2,z],9,13,S);zackig(H,6.2*b,BLI,.55);if(k%2===0)zackig(weg3([x+5,g+104,z-3],[x,g+2,z],8,17,S+50),2.2*b,BLIH);
+   for(const[i,w,l]of[[3,.6,34],[4,3.4,30],[5,5.2,24],[6,2.1,20]]){const A=H[i],E=[A[0]+Math.cos(w+s0)*l,A[1]-l*.9,A[2]+Math.sin(w+s0)*l*.6];zackig(weg3(A,E,4,6,S+i*9),2.5*b,BLI,.2)}
+   zeig('blase',x,g+5,z,[0,1,0],[1,0,0],9*b,7*b,9*b,WEI)}
+  for(let i=0;i<4;i++){const w=i*1.571+zu(s0+i)*1.2,R=r*(.5+u*.9);zackig(weg3([x+Math.cos(w)*r*.25,g+2,z+Math.sin(w)*r*.25],[x+Math.cos(w)*R,g+2.4,z+Math.sin(w)*R],4,5,s0+i*7+(U>>1)),1.4*b,BLIH,.15)}
+  if(!f.a){f.a=1;stern(x,g+9,z,36,BLI,9);stern(x,g+9,z,19,WEI,6);bogen(1,x,g+1.6,z,{w:3.1416,r0:4,r1:r*1.35,l:13,c:BLI,c2:WEI});bogen(1,x,g+3,z,{w:3.1416,r0:2,r1:r*.8,l:9,c:WEI,c2:BLIH});funk(x,g+6,z,18,4.6);brocken(x,g+3,z,7,STEIN(),2.2)}};
 
  // ============================================================ 9 SYLVA: Holz und Laub. Samen, die zu Dornen aufgehen, Wurzeln aus dem Boden
  const LAUB='#62c23c',LAUBH='#c4f25a',HOLZ='#7a4e2c',HOLZD='#54331c',laub=(x,y,z,n,v,o)=>streu('blatt',x,y,z,n,v,Object.assign({c:[LAUB,LAUBH,'#2f8a3a'],s:4.4,g:.05,vy:1.7,l:56,leicht:1,boden:1},o)),
@@ -264,4 +287,4 @@ const FX3B=(()=>{
    mal(2,p.x,g+1.5+i*.1,z,r,kl(t/5,0,1),kl((34-t)/14,0,1),ERDD,GLUT,i*.7+.2);mal(6,p.x,g+1.7,z,r,.96,kl((16-t)/8,0,1),ERD,GLUT);
    const n=[8,13,17][i],ri=i?RR[i-1]*.9:r*.3;for(let j=0;j<n;j++){const w=j/n*TAU+i*.4+zu(j+i*20)*.2,q=mix(ri,r*.86,zu(j*3.3+i*9)),v=t-(q-ri)/r*7,u=kl(v/3,0,1)*kl((24-v)/9,0,1);zack(p.x+Math.cos(w)*q,g,z+Math.sin(w)*q,w,(20+i*6)*(.75+.6*zu(j*7.7+i)),u,.34,.66)}
    if(f['w'+i]===undefined&&t<10){f['w'+i]=1;bogen(1,p.x,g+1.6,z,{w:3.1416,r0:i?RR[i-1]*.6:6,r1:r,l:14+i*3,c:ERD,c2:GLUT});for(let j=0;j<kn(6+i*3);j++){const w=rn(0,TAU),q=rn(.4,.9)*r;brocken(p.x+Math.cos(w)*q,g+4,z+Math.sin(w)*q,2,STEIN(),2);FX3.staub(p.x+Math.cos(w)*q,g,z+Math.sin(w)*q,2,ERDE(),1.5)}stern(p.x,g+12,z,24+i*6,GLUT,10)}}};
- return{zeig,mal,hose,flocke,streu,blitz,uhr,buehne:()=>N&&RR?{T,sc,R:RR}:null,info:()=>({fl:FL.length,leb:LEB.size,da:!!N})}})();
+ return{zackig,weg3,kugelblitz,zeig,mal,hose,flocke,streu,blitz,uhr,ENDE,hier,einmal,richt,hoehe,warnt,feind,zu,kl,buehne:()=>N&&RR?{T,sc,R:RR}:null,info:()=>({fl:FL.length,leb:LEB.size,da:!!N})}})();

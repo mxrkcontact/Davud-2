@@ -14,7 +14,7 @@ const ANZ=(()=>{
   for(const o of L){let y=o.y,a=1;for(let i=0;i<7;i++){const s=P.find(q=>Math.abs(q.x-o.x)<(q.w+o.w)/2+1&&y-o.h<q.y&&y>q.y-q.h);if(!s)break;y=s.y-s.h-1}
    if(o.y-y>o.h*3.4){y=o.y-o.h*3.4;a=.45}P.push({x:o.x,y,w:o.w,h:o.h});const z=y-o.y,q=N[o.id]||(N[o.id]={d:z,a});q.d=Math.abs(z-q.d)<.4?z:lerp(q.d,z,.22);q.a=a}return N}
  const breit=p=>Math.max(Wv.arena?38:22,nam(p).length*NAME.KG)+(!Wv.arena&&(p.sr>=3||p.mb>0)?18:0),nh=p=>nam(p)?NAME.KH:0,hoch=p=>Wv.arena?(p===Wv.P[mySlot()]?15:p.kr>0?22:8)+nh(p):p===Wv.P[mySlot()]?25:12;   // nh: Platz, den der Username ueber dem Balken braucht
- const kopf=p=>p.down?22:50*lookC(p.ci,p.evo).scale*(Wv.arena?AH.BILD:.82)+8,nam=p=>p.bot||VORSCHAU.innen()?'':NAME.von(p.slot);   // nur der Username, Bots haben keinen. Stufe und Leben stehen unten
+ const kopf=p=>p.down?22:50*lookC(p.ci,p.evo).scale*(Wv.arena?AH.BILD:.82)+8,nam=p=>p.feind?CHARS[p.ci].short:p.bot||VORSCHAU.innen()?'':NAME.von(p.slot);   // nur der Username, Bots haben keinen. Stufe und Leben stehen unten
  let lt=-1,lV=null;
  function lage(){const V=Wv;if(lt===tick&&lV===V)return;lt=tick;lV=V;const ich=V.P[mySlot()],L=[];for(const p of V.P){if(!p||p.gone||p.invis>0&&p!==ich)continue;const q=V.arena?pj(p.x,p.y):{x:p.x,y:p.y,s:1};
    L.push({id:p.slot,x:q.x,y:q.y-(kopf(p)-4)*q.s,w:breit(p)*q.s,h:hoch(p)*q.s,me:p===ich})}ordne(L)}
