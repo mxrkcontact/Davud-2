@@ -13,7 +13,7 @@
  const hieb=(p,x,y,a,l,r,d,c,o)=>{const q=EK.leg(p,'ekaelhieb',x-cos(a)*l/2,y-sin(a)*l/2/YS,r,d,c,o);q.vx=cos(a)*l;q.vy=sin(a)*l/YS;return q};
  const bild=(p,x,y,a,n,r,d,c,o)=>{const q=EK.leg(p,'ekaelbild',x,y,r,d,c,o);q.vx=cos(a);q.vy=sin(a)/YS;q.n=n;return q};
  // Gift: liegt schon eine eigene Pfuetze an der Stelle, haelt sie laenger, statt sich zu stapeln
- const gift=(p,x,y,r,n,d,o,t='ekaelgift')=>{for(const q of Wv.proj)if(q.t==='a_'+t&&q.o===p.slot&&!q.dead&&Math.hypot(q.x-x,(q.y-y)*YS)<r*.7){q.n=Math.max(q.n,q.age+n*.6);return q}const q=EK.leg(p,t,x,y,r,d,GR,o);q.n=n;return q};
+ const gift=(p,x,y,r,n,d,o,t='ekaelgift')=>{for(const q of Wv.proj)if(q.t==='a_'+t&&q.o===p.slot&&!q.dead&&Math.hypot(q.x-x,(q.y-y)*YS)<r*.7){q.n=Math.max(q.n,q.age+n*.6);return q}const L=Wv.proj.filter(q=>q.t==='a_'+t&&q.o===p.slot&&!q.dead);if(L.length>=(K(p).g||6))L[0].dead=true;const q=EK.leg(p,t,x,y,r,d,GR,o);q.n=n;return q};
  const kette=(p,ax,ay,m,d,o)=>{const q=EK.leg(p,'ekaelkette',ax,ay,8,d,KE,o);q.vx=m.x-ax;q.vy=m.y-ay;q.zi=m;return q};
  // Marke: r = Zaehler 1 bis 3. n>0: platzt von selbst nach n Bildern
  const marke=(p,m,r,n,d,ur)=>{let q=Wv.proj.find(k=>k.t==='a_ekaelmarke'&&k.o===p.slot&&k.zi===m&&!k.dead&&!!k.n===!!n);if(q){q.age=Math.min(q.age,8);if(r>q.r)q.r=r;return q}q=EK.leg(p,'ekaelmarke',m.x,m.y,r,d,RO,{ur});q.zi=m;q.n=n;return q};
@@ -21,11 +21,11 @@
 
  EVOS.neu(3,{
  st:[[{n:'DOPPELSCHATTEN',d:'Dein Schatten steht auf und kaempft mit',c:VI,sk:{a:'Der Schatten sticht gleich hinterher',s:'Dein Schatten bleibt zurueck und platzt',u:'Der Schatten zieht zu jedem Hieb eine Linie'}},
-   {n:'GIFTKLINGE',d:'Zwei Spritzen voll Gift, alles wird gruen',c:GR,sk:{a:'Jeder dritte Stich legt eine Giftpfuetze',s:'Am Ziel bleibt eine Wolke aus Gift',u:'Dein ganzer Weg wird zur Giftspur'}}],
-  [{n:'SCHATTENKETTE',d:'Vier Ketten mit Sicheln, keiner entkommt',c:KE,sk:{a:'Eine Kette springt auf zwei weitere Gegner',s:'Ketten ziehen alle im Umkreis zu dir',u:'Wer getroffen ist, haengt am Naechsten fest'}},
-   {n:'TODESMARKE',d:'Wer das Siegel traegt, ist schon verloren',c:RO,sk:{a:'Der dritte Treffer sprengt die Marke',s:'Markiert alle am Ziel, dann platzen sie',u:'Ein Kreuz aus zwei riesigen Sensenhieben'}}],
-  [{n:'SCHATTENFUERST',d:'Koenig der Nacht mit acht fliegenden Dolchen',c:NA,sk:{a:'Drei Dolche fliegen los und jagen Gegner',s:'Drei Schattenbilder und ein Klingenkranz',u:'NACHT: fuenf Linien, dann regnet es Klingen'}},
-   {n:'SEELENJAEGER',d:'Ein Spinnengeist, der Seelen frisst',c:TU,sk:{a:'Jeder Treffer loest eine jagende Seele',s:'Ein Netz aus Seelenfaeden haelt alle fest',u:'Seelen steigen auf und stuerzen herab'}}]],
+   {n:'GIFTKLINGE',d:'Gift in beiden Klingen, jeder Stich brennt',c:GR,sk:{a:'Jeder dritte Stich legt eine Giftpfuetze',s:'Am Ziel bleibt eine Wolke aus Gift',u:'Dein ganzer Weg wird zur Giftspur'}}],
+  [{n:'SCHATTENKETTE',d:'Vier Ketten am Ruecken, keiner entkommt',c:KE,sk:{a:'Eine Kette springt auf zwei weitere Gegner',s:'Ketten ziehen alle im Umkreis zu dir',u:'Wer getroffen ist, haengt am Naechsten fest'}},
+   {n:'TODESMARKE',d:'Grosse Sense. Wer das Mal traegt, faellt',c:RO,sk:{a:'Der dritte Treffer sprengt die Marke',s:'Markiert alle am Ziel, dann platzen sie',u:'Ein Kreuz aus zwei riesigen Sensenhieben'}}],
+  [{n:'SCHATTENFUERST',d:'Schwingen aus Schatten, Krone aus Klingen',c:NA,sk:{a:'Drei Dolche fliegen los und jagen Gegner',s:'Am Ziel schlaegt ein Kranz aus Klingen ein',u:'NACHT: es wird dunkel und regnet Klingen'}},
+   {n:'SEELENJAEGER',d:'Vier Klingenarme jagen jede Seele',c:TU,sk:{a:'Jeder Treffer loest eine jagende Seele',s:'Ein Netz aus Seelenfaeden haelt alle fest',u:'Seelen steigen auf und stuerzen herab'}}]],
 
  a(p,F,alt,e){const k=K(p),n=++k.n,a=p.aim,[w1,w2,w3]=e.w;k.l.length=0;alt();
   if(w1===0)EK.spaeter(p,11,()=>{const[x,y]=vorn(p,27),q=EK.leg(p,'ekaelstich',x,y,25,16,VI,{ur:'l'});q.vx=cos(p.aim);q.vy=sin(p.aim)/YS});
@@ -37,17 +37,15 @@
   landen(p,q=>{const x=q.x,y=q.y;
    if(w1===1)gift(q,x,y,46,96,5,{},'ekaelwolke');
    if(w2===0){const L=EK.nah(q,x,y,118,7);for(const m of L)kette(q,x,y,m,20,{kb:7,st:16})}
-   if(w2===1)for(const m of EK.nah(q,x,y,72,6))marke(q,m,3,40,22);
-   if(w3===0){for(let i=0;i<3;i++){const a=q.aim+.6+i*TAU/3;EK.spaeter(q,3+i*5,()=>bild(q,x+cos(a)*34,y+sin(a)*34/YS,a+Math.PI,9,40,8,NA,{kb:2}))}
-    EK.spaeter(q,20,()=>EK.kranz(q,x,y,w2===1?6:8,58,(X,Y)=>EK.leg(q,'ekaelfall',X,Y,24,16,NA,{kb:3}),1))}
+   if(w2===1)for(const m of EK.nah(q,x,y,72,5))marke(q,m,3,40,22);
+   if(w3===0)EK.spaeter(q,6,()=>EK.kranz(q,x,y,6,46,(X,Y)=>EK.leg(q,'ekaelfall',X,Y,30,24,NA,{kb:3}),1))
    if(w3===1){const n=EK.leg(q,'ekaelnetz',x,y,82,30,TU,{kb:0});n.n=76}})},
 
- u(p,alt,e){const[w1,,w3]=e.w,k=K(p),x=p.x,y=p.y,a=p.aim;k.u=0;k.vor=null;
+ u(p,alt,e){const[w1,,w3]=e.w,k=K(p),x=p.x,y=p.y,a=p.aim;k.u=0;k.vor=null;k.g=w3>=0?3:6;
   if(Wv.evoV)for(const m of Wv.al)if(m.act==='rise'){m.act='walk';m.at=0}   // Vorschau: die Monster tauchen sonst genau in diesem Bild noch auf und zaehlen nicht als Ziel
   if(w1===1)gift(p,x,y,26,100,5,{ur:'u'});alt();
-  if(w3===0){const m=EK.nah(p,x+cos(a)*50,y+sin(a)*50/YS,120,1)[0],cx=m?m.x:x+cos(a)*70,cy=m?m.y:y+sin(a)*70/YS,l=125;EK.leg(p,'ekaelnacht',cx,cy,150,0,NA,{ur:'u'});ev({k:'sfx',s:'magic',x:r1(cx),y:r1(cy)});
-   for(let i=0;i<5;i++)EK.spaeter(p,20+i*8,()=>{const b=a+i*TAU*.4;linie(p,cx-cos(b)*l,cy-sin(b)*l/YS,b,l*2,17,6,NA,{ur:'u'})});
-   EK.spaeter(p,66,()=>{const L=EK.nah(p,cx,cy,150,7);for(let i=0;i<7;i++)EK.spaeter(p,i*7,()=>{const g=L.length?L[i%L.length]:null,b=i*2.4,r=g?(i>=L.length?18:0):30+i*12;EK.leg(p,'ekaelfall',(g?g.x:cx)+cos(b)*r,(g?g.y:cy)+sin(b)*r/YS,32,16,NA,{ur:'u',kb:3})});ev({k:'shake',v:6})})}},
+  if(w3===0){const m=EK.nah(p,x+cos(a)*50,y+sin(a)*50/YS,120,1)[0],cx=m?m.x:x+cos(a)*70,cy=m?m.y:y+sin(a)*70/YS;EK.leg(p,'ekaelnacht',cx,cy,150,0,NA,{ur:'u'});ev({k:'sfx',s:'magic',x:r1(cx),y:r1(cy)});
+   EK.spaeter(p,40,()=>{const L=EK.nah(p,cx,cy,150,8);for(let i=0;i<8;i++)EK.spaeter(p,i*9,()=>{const g=L.length?L[i%L.length]:null,b=i*2.4,r=g?(i>=L.length?18:0):30+i*12;EK.leg(p,'ekaelfall',(g?g.x:cx)+cos(b)*r,(g?g.y:cy)+sin(b)*r/YS,32,20,NA,{ur:'u',kb:3})});ev({k:'shake',v:6})})}},
 
  // Jeder Treffer der eigenen Skills
  treffer(p,m,d,o,e){const k=K(p),[w1,w2,w3]=e.w;
@@ -60,7 +58,7 @@
   const i=++k.u,v=k.vor;k.vor=m;
   if(w1===0){const a=p.aim+(i%2?.9:-.9),l=104;EK.spaeter(p,7,()=>linie(p,m.x-cos(a)*l/2,m.y-sin(a)*l/2/YS,a,l,13,6,VI,{ur:'u'}))}
   if(w1===1){gift(p,m.x,m.y,30,110,5,{ur:'u'});if(v&&v!==m&&e.s<3)gift(p,(v.x+m.x)/2,(v.y+m.y)/2,24,110,5,{ur:'u'})}
-  if(w2===0){const L=EK.nah(p,m.x,m.y,120,2,[m]);kette(p,p.x,p.y,m,5,{ur:'u',kb:0});for(const g of L)kette(p,m.x,m.y,g,9,{ur:'u',kb:0,st:20})}
+  if(w2===0){const L=EK.nah(p,m.x,m.y,120,2,[m]);if(w3!==1)kette(p,p.x,p.y,m,5,{ur:'u',kb:0});for(const g of w3===1?L.slice(0,1):L)kette(p,m.x,m.y,g,9,{ur:'u',kb:0,st:20})}
   if(w2===1&&i%2===1){const a=p.aim+.785;for(const s of[0,1])EK.spaeter(p,4+s*5,()=>hieb(p,m.x,m.y,a+s*1.57,150,20,6,RO,{ur:'u',kb:2}))}
   if(w3===1){const q=EK.leg(p,'ekaelsturz',m.x,m.y,42,9,TU,{ur:'u',kb:3});q.zi=m}}
  });
