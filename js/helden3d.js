@@ -206,7 +206,7 @@ const H3D=(()=>{
   const fj=o.h?o.h.flash|0:0;if(fj>(s.fv|0)){s.fT=A.takt();if(!N&&typeof FX3!=='undefined')FX3.treffer(o.x,o.y,o.z)}s.fv=fj;const fa=A.takt()-(s.fT??-99),bl=o.flash&&fa>=0?fa<2?1:Math.max(0,.45*(1-(fa-2)/6)):0;   // kurz weiss, dann schnell zurueck zur Farbe
   const k=C.scale*o.k*FS*(N?1:1+.09*bl);R.x=o.x;R.y=o.y;R.z=o.z;R.c=Math.cos(o.a);R.s=Math.sin(o.a);R.k=k;const r=N?N.pose(s,C,o,R):pose(s,C,o.p);s.fr=fr;
   const m=N?N.stoff(s,o,qual):o.al<1?s.matT:s.mat;s.mesh.material=m;if(m.stencilRef!==s.nr)stempel(m,s.nr);if(o.al<1)m.opacity=o.al;if(N){const g=s.n3&&s.n3.gT;if(g&&o.h&&o.h.down)m.emissive.setRGB(g[0],g[1],g[2])}else if(bl>0){const f=.1+.95*bl;m.emissive.setRGB(f,f,f)}else if(o.hell)m.emissive.setRGB(o.hell,o.hell,o.hell);else if(C.glow){const g=col(C.glow);m.emissive.setRGB(g[0]*.14,g[1]*.14,g[2]*.14)}else m.emissive.setRGB(0,0,0);
-  s.mesh.visible=true;s.mesh.castShadow=qual>0&&o.al>=1;s.mesh.receiveShadow=false;s.sil.visible=!!o.sil;if(o.sil){s.silM.color.set(o.sil);s.silM.opacity=o.sa??.55}
+  s.mesh.visible=true;s.mesh.castShadow=qual>0&&o.al>=1;s.mesh.receiveShadow=false;s.sil.visible=!!o.sil&&!(s.n3&&s.n3.bwB);if(o.sil){s.silM.color.set(o.sil);s.silM.opacity=o.sa??.55}
   s.rnd3.visible=!!o.rand&&o.al>=.5;if(o.rand){s.randM.color.set(o.rand);s.randM.opacity=o.ra??1;s.uW.value=(o.rb||1.5)+STRICH*.6}s.uK.value=STRICH*(.5+.5*(o.du??1));s.kon.visible=o.al>=.9;
   s.ring.visible=!!o.ring;if(o.ring){s.ringM.color.set(o.ring);s.ringM.opacity=.9*(o.ga??1)*Math.min(1,o.al+.1);s.ring.position.set(o.x,o.y+.8,o.z)}
   if(A.glatt)zwischen(s,o);else s.gT=-9;

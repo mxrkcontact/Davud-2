@@ -103,7 +103,7 @@ const GEF=(()=>{
   if(!S.g3){S.g3={fl:p.flash|0,hp:p.hp,x:[0,0],z:[0,0],kx:[0,0],kz:[0,0],wf:[0,0],st:-99,sx:0,sz:0,k:tk}}const g=S.g3,dt=Math.max(0,Math.min(4,tk-g.k));g.k=tk;
   const fl=p.flash|0;if(fl>g.fl&&!p.down){let px=-1,pz=0;const k=typeof WUCHT!=='undefined'&&WUCHT.von?WUCHT.von(p):null;
    if(k&&k!==p){const a=Math.atan2((p.y-k.y)*1.25,p.x-k.x)-S.a;px=Math.cos(a);pz=Math.sin(a)}   // Stossrichtung im Koerper: x vorn, z Seite
-   const weg=Math.max(0,((g.hp??p.hp)-p.hp)/(p.maxhp||1)),f=Math.min(1.6,.6+weg*8);
+   const weg=Math.max(0,((g.hp??p.hp)-p.hp)/(p.maxhp||1)),f=Math.min(1.6,.6+weg*8)*(S.bwTr?.35:1);   // bwTr: ein Vorschlag aus bewegung3d_*.js spielt den Treffer schon
    g.x[1]+=px*.12*f*o.k;g.z[1]+=pz*.12*f*o.k;g.kx[1]+=px*.3*f*o.kopf;g.kz[1]+=pz*.3*f*o.kopf;g.wf[1]+=.5*f*o.waffe;
    if(weg>=o.stol&&art!=='ko'){g.st=tk;g.sx=px;g.sz=pz}}
   g.fl=fl;g.hp=p.hp;
@@ -143,8 +143,9 @@ const GEF=(()=>{
  const G5={a:{an:30,lean:.22,st:12,stk:.7,staub:0,hp:0,duck:0},b:{an:36,lean:.32,st:16,stk:1,staub:1,hp:.25,duck:2.2},c:{an:44,lean:.45,st:20,stk:1.4,staub:1,hp:.35,duck:3}};
  function gang(Z,art,p,S,w){const o=G5[v(5)]||G5.b,tk=w.tk;if(!S.g5)S.g5={a:art,t0:tk,v:0,stp:-99};const g=S.g5;
   if(art!==g.a){if(art==='lauf'&&g.a!=='lauf'&&tk-g.t0>20)g.t0=tk;if(g.a==='lauf'&&art==='steh'&&g.v>.45){g.stp=tk;S.gStaub=o.staub}g.a=art}
+  // eig: ein Vorschlag aus bewegung3d_*.js regelt Anlaufen und Anhalten selbst
   g.v=Math.max(g.v*.94,Math.hypot(S.vx||0,S.vz||0));   // Tempo aus pose (S.vx, S.vz), faellt langsam ab: beim Stopp zaehlt das Tempo kurz davor
-  const ua=art==='lauf'?(tk-g.t0)/o.an:1,ts=tk-g.stp,stp=art==='steh'&&ts<o.st,leb=p.maxhp?p.hp/p.maxhp:1,hum=!p.down&&leb<o.hp&&(art==='lauf'||art==='steh'),
+  const eig=S.bwG,ua=art==='lauf'&&!eig?(tk-g.t0)/o.an:1,ts=tk-g.stp,stp=art==='steh'&&ts<o.st&&!eig,leb=p.maxhp?p.hp/p.maxhp:1,hum=!p.down&&leb<o.hp&&(art==='lauf'||art==='steh'),
    bu=o.duck&&!p.down&&(art==='lauf'||art==='steh')&&typeof BUSCH!=='undefined'&&BUSCH.platz&&BUSCH.platz(p.x,p.y)>=0;
   S.gDu=(S.gDu||0)+((bu?1:0)-(S.gDu||0))*.15;
   if(ua>=1&&!stp&&!hum&&S.gDu<.01)return Z;Z=Z.slice();
