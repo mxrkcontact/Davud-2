@@ -6,7 +6,7 @@
 // =====================================================================================
 const SDGEIST=(()=>{
  if(typeof H3D==='undefined'||!H3D||!H3D.NEU)return{hat:()=>false,hoehe:()=>0};
- const D=SDUELL,FALL=26,MAX=()=>TOUCH.on?9:14,H0=[52,56,66,92],YS=()=>K3D.YS;
+ const D=SDUELL,FALL=26,MAX=()=>TOUCH.on?6:14,H0=[52,56,66,92],YS=()=>K3D.YS;
  let AN=false,DA=new Set();
  // Hoehe ueber dem Boden beim Alter k eines Bodenkreises
  const hoehe=(k,st)=>{const h=H0[st|0],a=D.VOR-FALL;if(k<a)return h*(1.35-.35*ease(clamp(k/14,0,1)))+Math.sin(k*.11)*2.5;const u=clamp((k-a)/FALL,0,1);return h*(1-u*u)};
