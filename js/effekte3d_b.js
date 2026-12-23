@@ -264,4 +264,4 @@ const FX3B=(()=>{
    mal(2,p.x,g+1.5+i*.1,z,r,kl(t/5,0,1),kl((34-t)/14,0,1),ERDD,GLUT,i*.7+.2);mal(6,p.x,g+1.7,z,r,.96,kl((16-t)/8,0,1),ERD,GLUT);
    const n=[8,13,17][i],ri=i?RR[i-1]*.9:r*.3;for(let j=0;j<n;j++){const w=j/n*TAU+i*.4+zu(j+i*20)*.2,q=mix(ri,r*.86,zu(j*3.3+i*9)),v=t-(q-ri)/r*7,u=kl(v/3,0,1)*kl((24-v)/9,0,1);zack(p.x+Math.cos(w)*q,g,z+Math.sin(w)*q,w,(20+i*6)*(.75+.6*zu(j*7.7+i)),u,.34,.66)}
    if(f['w'+i]===undefined&&t<10){f['w'+i]=1;bogen(1,p.x,g+1.6,z,{w:3.1416,r0:i?RR[i-1]*.6:6,r1:r,l:14+i*3,c:ERD,c2:GLUT});for(let j=0;j<kn(6+i*3);j++){const w=rn(0,TAU),q=rn(.4,.9)*r;brocken(p.x+Math.cos(w)*q,g+4,z+Math.sin(w)*q,2,STEIN(),2);FX3.staub(p.x+Math.cos(w)*q,g,z+Math.sin(w)*q,2,ERDE(),1.5)}stern(p.x,g+12,z,24+i*6,GLUT,10)}}};
- return{zeig,mal,hose,flocke,streu,blitz,uhr,buehne:()=>N&&RR?{T,sc,R:RR}:null,info:()=>({fl:FL.length,leb:LEB.size,da:!!N})}})();
+ return{zeig,mal,hose,flocke,streu,blitz,uhr,ENDE,hier,einmal,richt,hoehe,warnt,feind,zu,kl,buehne:()=>N&&RR?{T,sc,R:RR}:null,info:()=>({fl:FL.length,leb:LEB.size,da:!!N})}})();
