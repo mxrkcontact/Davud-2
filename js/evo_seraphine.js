@@ -12,11 +12,11 @@ EVOS.neu(7,(()=>{
  const heile=(p,x,y,R,h)=>{for(const f of Wv.P)if(f&&!f.down&&!f.gone&&(f===p||arFriend(p,f))&&dist({x,y},f)<R&&f.hp<f.maxhp){f.hp=Math.min(f.maxhp,f.hp+f.maxhp*h);ev({k:'heal',x:r1(f.x),y:r1(f.y-30),c:'#7dff9a'})}};
  return{
  st:[[{n:'LICHTREGEN',d:'Ein Bogen aus Licht, der Himmel schiesst mit',c:'#8fe0ff',sk:{a:'Mehr Federn, jede zweite Salve regnet Licht',s:'Lichtpfeile regnen auf das Siegel',u:'Zwei Lichter mehr fallen vom Himmel'},fx:{hp:1.12,dmg:1.14}},
-   {n:'HEILIGES FEUER',d:'Ihre Schwingen und ihre Lanze brennen',c:'#ff8a3a',sk:{a:'Deine Federn setzen den Boden in Brand',s:'Das Siegel brennt lange weiter',u:'Die Einschlaege lassen Feuer zurueck'}}],
-  [{n:'ENGELSCHOR',d:'Zwei Masken singen und kaempfen mit dir',c:'#ffe08a',sk:{a:'Zwei Engelsmasken schiessen Toene mit',s:'Drei Siegel liegen in einer Reihe',u:'Drei Lichtwellen, die dein Team heilen'},fx:{hp:1.4,dmg:1.3}},
-   {n:'ERZENGEL',d:'Schwerter in den Schwingen, ein Lichtschwert',c:'#7ecbff',sk:{a:'Eine Sichel aus Licht schneidet durch alle',s:'Ein Schwert stoesst ins Siegel und bebt',u:'Schwerter fallen mit den Lichtern'},fx:{hp:1.45,dmg:1.35,armor:.06}}],
-  [{n:'SERAPHIM',d:'Sechs Schwingen, zwei Ringe, ein Goldkranz',c:'#fff0b0',sk:{a:'Drei goldene Federn suchen ihre Ziele selbst',s:'Fuenf Saeulen, dann die grosse Lichtsaeule',u:'HIMMELSTOR: Lichtsaeulen und das Urteil'},fx:{hp:1.65,dmg:1.75}},
-   {n:'GOETTLICHER ZORN',d:'Sonnenkranz, Flammenschwert, Glut im Panzer',c:'#ffb02a',sk:{a:'Zwei Feuersicheln, dazu stuerzt ein Komet',s:'Eine Sonne faellt auf das Siegel',u:'ZORN: sechs Sonnen stuerzen, dann der Blitz'},fx:{hp:1.75,dmg:1.75,armor:.08}}]],
+   {n:'HEILIGES FEUER',d:'Schwingen aus Flammen, das Licht wird Feuer',c:'#ff8a3a',sk:{a:'Deine Federn setzen den Boden in Brand',s:'Das Siegel brennt lange weiter',u:'Die Einschlaege lassen Feuer zurueck'}}],
+  [{n:'ENGELSCHOR',d:'Drei Masken singen und kaempfen mit dir',c:'#ffe08a',sk:{a:'Die Engelsmasken schiessen Toene mit',s:'Drei Siegel liegen in einer Reihe',u:'Drei Lichtwellen, die dein Team heilen'},fx:{hp:1.4,dmg:1.3}},
+   {n:'ERZENGEL',d:'Stahl, vier Schwertfluegel, ein Lichtschwert',c:'#7ecbff',sk:{a:'Eine Sichel aus Licht schneidet durch alle',s:'Ein Schwert stoesst ins Siegel und bebt',u:'Schwerter fallen mit den Lichtern'},fx:{hp:1.45,dmg:1.35,armor:.06}}],
+  [{n:'SERAPHIM',d:'Sechs Schwingen voller Augen, reines Licht',c:'#fff0b0',sk:{a:'Drei goldene Federn suchen ihre Ziele selbst',s:'Fuenf Saeulen, dann die grosse Lichtsaeule',u:'HIMMELSTOR: Lichtsaeulen und das Urteil'},fx:{hp:1.65,dmg:1.75}},
+   {n:'GOETTLICHER ZORN',d:'Eine Sonne in schwarzer Ruestung',c:'#ffb02a',sk:{a:'Zwei Feuersicheln, dazu stuerzt ein Komet',s:'Eine Sonne faellt auf das Siegel',u:'ZORN: sechs Sonnen stuerzen, dann der Blitz'},fx:{hp:1.75,dmg:1.75,armor:.08}}]],
 
  a(p,F,alt,e){const n=p.evA=(p.evA|0)+1,a=p.aim,[w1,w2,w3]=e.w;alt();
   // Hoechstens rund 6 Geschosse je Salve: Regen, Masken und die Zugabe der Stufe 3 wechseln sich ab. pk: 1 Regen, 2 Masken, 3 blaue Pfeile, 0 Zugabe der Stufe 3
