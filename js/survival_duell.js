@@ -9,6 +9,7 @@
 // IN DER WELLE SCHICKEN: Ist die Gegnerseite noch im Kampf, kommen die Monster sofort in ihre laufende Welle (Q.ge mit l:1), sonst in ihre naechste (D.q mit f:1, nicht zuruecknehmbar). Die kleine Karte dazu: survival_duell_karte.js
 // ZUSCHAUEN (survival_duell_bild.js): wer gerade beim Gegner zusieht, dessen Held kaempft allein weiter (Q.au je Platz, allein/selbst). Er laeuft, weicht aus und schlaegt normal zu, ohne SCHWER, SPEZIAL und ULTI. Wunsch des Gasts: {t:'sda',v}.
 // Schnappschuss: o.sd (packe/lies), geschickte Monster tragen ge (survival_netz.js, Bit 16), die Bodenkreise sind Geschosse a_dseele. Wuensche der Gaeste: {t:'sds',i,x,y} schicken, {t:'sdz',id} zuruecknehmen.
+// ARENA-KAMPF (du.ar, zweite Spielart, survival_duell_arena.js): nichts wird geschickt, eine gefallene Seite steht in der Pause wieder auf, nach jeder vierten Welle treffen sich beide Seiten in der 3-gegen-3-Arena (Wv.ka). Dort sagt der Besitzer, wo jemand hingehoert, nicht y.
 // Alle Zahlen hier oben sind gerechnete Startwerte (kein Balance-Test).
 // =====================================================================================
 const SDUELL=(()=>{
@@ -32,15 +33,16 @@ const SDUELL=(()=>{
  const LI=['al','bau','proj','bfl'],FE=['warte','uebrig','tot','kills','n','boss'];
  let AKT=-1,F=null;                     // AKT: gerade sichtbare Seite, -1 = alles. F: was dafuer beiseite liegt
  const da=()=>!!(Wv&&Wv.du&&Wv.srv),gast=()=>NET.role==='guest';
- const halb=o=>o.y<K3D.M.h/2?0:1,alleP=()=>AKT>=0?F.P:Wv.P;
+ const halb=o=>Wv.ka?SDARENA.seite(o):o.y<K3D.M.h/2?0:1,alleP=()=>AKT>=0?F.P:Wv.P;
  const ich=()=>Wv.du.sl[mySlot()]===1?1:0,seite=s=>alleP().filter(p=>p&&p.side===s);
- function nimm(s,mit=-1){if(AKT===s&&F.mit===mit)return;if(AKT>=0)voll();const V=Wv,M=K3D.M,S=V.srv,Q=V.du.s[s];if(!M||!M.nischen)return;
+ function nimm(s,mit=-1){if(AKT===s&&F.mit===mit)return;if(AKT>=0)voll();const V=Wv,M=K3D.M,S=V.srv,Q=V.du.s[s];if(!M||!M.nischen&&!V.ka)return;
   F={V,M,P:V.P,L:{},S:{},hdl:V.hdl,ha:M.haendler,st:M.start,mit};
   V.P=V.P.map((p,i)=>p&&(p.side===s||i===mit)?p:null);for(const k of LI){const L=V[k];if(!L)continue;const a=[],b=[];for(const o of L)(halb(o)===s?a:b).push(o);V[k]=a;F.L[k]=b}
   const kampf=S.phase==='kampf'||S.phase==='boss';if(kampf&&Q.done){F.ph=S.phase;S.phase='pause'}
-  if(V.hdl)V.hdl=kampf&&!Q.done?null:s?Object.assign({},V.hdl,{y:M.h-V.hdl.y}):V.hdl;F.h1=V.hdl;M.haendler=M.nischen[s];M.start=M.starts[s];
+  if(V.ka)V.al=V.al.concat(SDARENA.schein(1-s,F.P,F.L.bau||[],F.L.al));   // Arena-Kampf: die Gegner stehen als Monster da
+  else{if(V.hdl)V.hdl=kampf&&!Q.done?null:s?Object.assign({},V.hdl,{y:M.h-V.hdl.y}):V.hdl;M.haendler=M.nischen[s];M.start=M.starts[s]}F.h1=V.hdl;
   for(const k of FE){F.S[k]=S[k];S[k]=Q[k]}AKT=s}
- function voll(){if(AKT<0)return;const{V,M,L}=F,s=AKT,S=V.srv,Q=V.du.s[s];AKT=-1;V.P=F.P;if(F.ph&&S.phase==='pause')S.phase=F.ph;
+ function voll(){if(AKT<0)return;const{V,M,L}=F,s=AKT,S=V.srv,Q=V.du.s[s];AKT=-1;V.P=F.P;if(F.ph&&S.phase==='pause')S.phase=F.ph;if(V.ka)V.al=V.al.filter(a=>!a.kh);
   for(const k of LI){if(!V[k])continue;const b=L[k]||[];V[k]=s?b.concat(V[k]):V[k].concat(b)}
   if(V.hdl===F.h1)V.hdl=F.hdl;M.haendler=F.ha;M.start=F.st;for(const k of FE){Q[k]=S[k];S[k]=F.S[k]}F=null}
  // fn in der Sicht der Seite s, danach wieder wie vorher
@@ -53,7 +55,7 @@ const SDUELL=(()=>{
  // ---------------------------------------------------------- EINHAENGEN: Held, Bot, Welt, Treffer und Wuensche je Seite, alles andere mit dem ganzen Wv
  const host=()=>da()&&!gast();
  {const s0=stepArena;stepArena=function(){if(!da()||Wv.phase!=='fight')return s0();try{nimm(ich());s0()}finally{voll()}if(host())zweiter()}}   // Bedienung (laeuft vor dem Kern) sieht nur die eigene Seite
- {const e0=arEnemies;arEnemies=function(){if(!host())return e0();voll();e0();const V=Wv;V.en=V.en.map((L,i)=>{const p=V.P[i];return p&&L?L.filter(m=>halb(m)===p.side):[]})}}   // ab hier (Kern, Netz, Haendler, Waren) ist alles da
+ {const e0=arEnemies;arEnemies=function(){if(!host())return e0();voll();e0();const V=Wv;V.en=V.en.map((L,i)=>{const p=V.P[i];return!p||!L?[]:V.ka?L.filter(m=>!m.isHero&&!m.trp).concat(SDARENA.schein(1-p.side,V.P,V.bau||[],V.al)):L.filter(m=>halb(m)===p.side)})}}   // ab hier (Kern, Netz, Haendler, Waren) ist alles da
  // Zuschauer: der Computer (botIn) steuert den Helden, aber nur Laufen, Ausweichen und normaler Angriff. Fuer die Dauer der Frage gilt er als Bot, sonst sucht SBOT kein Ziel fuer ihn
  const zuseher=p=>!!p&&!p.bot&&!!Wv.du.au[p.slot]&&laeuft()&&!Wv.du.s[p.side].done;
  function selbst(p){const b=p.bot;let o;p.bot=true;try{o=botIn(p)}finally{p.bot=b}return{ax:o.ax||0,ay:o.ay||0,zx:o.zx,zy:o.zy,light:!!(o.light||o.heavy||o.special),dash:!!o.dash}}
@@ -63,12 +65,12 @@ const SDUELL=(()=>{
  {const b0=botIn;botIn=function(p){return host()?mit(p.side,()=>b0(p)):b0(p)}}
  {const h0=hitArena;hitArena=function(p,m,b,o){return host()&&AKT<0&&m?mit(halb(m),()=>h0(p,m,b,o)):h0(p,m,b,o)}}
  // Weltschritt je Seite. Die Wegfindung hat je Bild nur zwei neue Felder frei: jede Seite bekommt ihre eigenen zwei. Zuender der Faesser laufen nur auf ihrer Seite
- {const w0=H3.world;H3.world=function(){if(!host())return w0.apply(this,arguments);for(const s of[0,1]){const Z=[];for(const b of Wv.bar)if(b.fuse>0&&halb(b)!==s){Z.push([b,b.fuse]);b.fuse=0}
+ {const w0=H3.world;H3.world=function(){if(!host())return w0.apply(this,arguments);for(const s of[0,1]){const Z=[];for(const b of Wv.bar)if(b.fuse>0&&(Wv.ka||halb(b)!==s)){Z.push([b,b.fuse]);b.fuse=0}
    nimm(s);try{H3.nav().fr=-1;w0()}finally{voll();for(const[b,f]of Z)b.fuse=f}}}}
  {const h0=onHostData;onHostData=function(s,d){if(!host()||!alleP()[s])return h0(s,d);if(d&&d.t==='sds')return void schicke(s,d.i|0,+d.x,+d.y);if(d&&d.t==='sdz')return void zurueck(s,d.id|0);if(d&&d.t==='sda')return void(Wv.du.au[s]=d.v?1:0);
    if(d&&/^s[a-z]{2,3}$/.test(d.t||'')&&d.t!=='srd')return mit(alleP()[s].side,()=>h0(s,d));return h0(s,d)}}   // Survival-Wuensche (bauen, kaufen, Truppen) in der Sicht der Seite
  // Ereignisse tragen die Seite, auf der sie passieren. Bild, Ton und Wackeln der anderen Seite faellt weg
- {const v0=ev;ev=function(e){if(AKT>=0&&e&&e.sd==null&&da())e.sd=AKT;return v0(e)}}
+ {const v0=ev;ev=function(e){if(AKT>=0&&e&&e.sd==null&&da()&&!Wv.ka)e.sd=AKT;return v0(e)}}
  // Wer zuschaut, sieht und hoert die andere Seite. Ansagen (srv) gelten immer der eigenen
  let SEHE=-1;const sehe=s=>{SEHE=s};
  {const x0=execEvent;execEvent=function(e){if(e&&e.sd!=null&&da()&&e.sd!==(SEHE>=0&&e.k!=='srv'?SEHE:ich()))return;return x0(e)}}
@@ -82,9 +84,9 @@ const SDUELL=(()=>{
  const mensch=s=>seite(s).some(p=>!p.bot&&!p.gone);
  {const g0=SBOT.geld;SBOT.geld=(s,n)=>{if(!da())return g0(s,n);const p=alleP()[s];return p&&p.bot&&!mensch(p.side)?false:g0(s,n)}}
  // ---------------------------------------------------------- SEELEN
- function gib(s,n,x,y){const D=Wv.du,p=alleP()[s];if(!p||p.gone||!(n>0))return;let L=[p];if(p.bot){const M=seite(p.side).filter(q=>!q.bot&&!q.gone);if(M.length)L=M}
+ function gib(s,n,x,y){const D=Wv.du,p=alleP()[s];if(!p||p.gone||D.ar||!(n>0))return;let L=[p];if(p.bot){const M=seite(p.side).filter(q=>!q.bot&&!q.gone);if(M.length)L=M}
   for(const q of L){const a=D.see[q.slot],b=D.see[q.slot]=a+n/L.length,g=Math.floor(b)-Math.floor(a);if(g>0)ev({k:'num',x:r1(x??q.x),y:r1((y??q.y)-46),v:'+'+g,c:FARB,sd:q.side})}}
- function kill(m,k){if(!da())return;const K=SURV.W(m.art);let n=m.boss?SEELE.boss:m.mini?SEELE.mini:m.t==='mons'?SEELE.schwer:SEELE.kill;if(K.gruppe)n*=.5;if(m.el&&!m.boss&&!m.mini)n*=SEELE.elite;if(k)gib(k.slot,n,m.x,m.y)}
+ function kill(m,k){if(!da()||Wv.du.ar)return;const K=SURV.W(m.art);let n=m.boss?SEELE.boss:m.mini?SEELE.mini:m.t==='mons'?SEELE.schwer:SEELE.kill;if(K.gruppe)n*=.5;if(m.el&&!m.boss&&!m.mini)n*=SEELE.elite;if(k)gib(k.slot,n,m.x,m.y)}
  // ---------------------------------------------------------- SCHICKEN
  const sorten=()=>SORTEN[Wv.srv.w]||SORTEN[0],seelen=s=>Math.floor(Wv.du.see[s]||0),meine=s=>Wv.du.q.filter(q=>q.o===s);
  // Naechste Stelle auf der Haelfte z, an der ein Monster stehen kann, oder null. bau: Bauten dieser Seite (Mindestabstand zur Mitte)
@@ -94,7 +96,7 @@ const SDUELL=(()=>{
  const sofort=s=>laeuft()&&!Wv.du.s[1-Wv.du.sl[s]].done,zielW=s=>Wv.srv.welle+(sofort(s)?0:1);
  const wartend=z=>{const Q=Wv.du.s[z];return gast()?Q.wart|0:Q.ge.length};   // Geschickte, die auf der Seite z noch auf Platz warten
  // Darf Spieler s Sorte i schicken? '' = ja, sonst der Grund
- function darf(s,i){const V=Wv,S=V.srv,K=sorten()[i];if(!K||V.phase!=='fight'||S.phase==='aus')return'JETZT NICHT';if(zielW(s)<K.ab)return'AB WELLE '+K.ab;if(seelen(s)<K.p)return'BRAUCHE '+K.p;if(laeuft()&&V.du.sp[s]>0)return'ZU SCHNELL';return''}
+ function darf(s,i){const V=Wv,S=V.srv,K=sorten()[i];if(!K||V.du.ar||V.phase!=='fight'||S.phase==='aus')return'JETZT NICHT';if(zielW(s)<K.ab)return'AB WELLE '+K.ab;if(seelen(s)<K.p)return'BRAUCHE '+K.p;if(laeuft()&&V.du.sp[s]>0)return'ZU SCHNELL';return''}
  function schicke(s,i,x,y){const D=Wv.du,p=alleP()[s];if(!p||p.gone||darf(s,i))return false;const z=1-p.side,k=sorten()[i],o=voll2(()=>stelle(x,y,z));if(!o)return false;D.see[s]-=k.p;const f=laeuft()?1:0;if(f)D.sp[s]=SPERRE;
   if(!sofort(s)){D.q.push({id:D.qid=(D.qid+1)%9e4,o:s,z,i,x:o[0],y:o[1],f});return true}
   voll2(()=>{const Q=D.s[z],L=trupp(k,o[0],o[1],z,1,1);Q.ge.push(...L);Q.tot+=L.length;Q.uebrig+=L.length;mit(z,()=>SURV.ev({a:'schick',n:L.length,l:1,st:k.st|0}))});return true}
@@ -134,9 +136,11 @@ const SDUELL=(()=>{
   if(S.uebrig===0)geschafft(s);else if(!S.warte.length&&!Q.ge.length&&!kr&&S.uebrig<=REST&&!V.al.some(m=>SURV.lebt(m)&&(m.boss||m.mini))){if(++Q.rz>=RESTZEIT)geschafft(s)}else Q.rz=0}
  function pause(){const V=Wv,S=V.srv;toreZu();SURV.ev({a:'pause',n:S.welle});S.phase='pause';S.pt=PAUSE+(SWEL.istBoss(S.welle)?HAENDLER.EXTRA:0);S.bb=null;S.pz=0;S.boss=null;ev({k:'sfx',s:'ult'});auf(V.P);for(const p of V.P)if(p)p.rd=0}
  const steht=s=>seite(s).some(p=>!p.gone&&!p.down);
- function step(){voll();const V=Wv,S=V.srv,D=V.du;if(V.phase!=='fight')return;const A=steht(0),B=steht(1);
+ // ARENA-KAMPF: eine Seite faellt in ihrer Welle. Kein Lohn, ihre Monster gehen, die Helden stehen wieder auf. Gewonnen und verloren wird nur in der Arena
+ function gefallen(s){const V=Wv,Q=V.du.s[s];mit(s,()=>{const S=V.srv;for(const m of V.al)if(m.mon)ev({k:'puff',x:r1(m.x),y:r1(m.y-10),c:'#8a7aa0',n:12});V.al=V.al.filter(m=>!m.mon);V.proj=V.proj.filter(q=>!q.mon&&q.mid==null);S.warte=[];S.boss=null;S.uebrig=0;Q.ge=[];Q.done=1;Q.dt=V.frame;auf(V.P);SURV.ev({a:'sdaus',s})});ev({k:'sfx',s:'ko'})}
+ function step(){voll();if(Wv.ka)return SDARENA.step();const V=Wv,S=V.srv,D=V.du;if(V.phase!=='fight')return;if(D.ar)for(const s of[0,1])if(S.phase!=='pause'&&!D.s[s].done&&!steht(s)&&seite(s).some(p=>!p.gone)){gefallen(s);haendler(s)}const A=steht(0),B=steht(1);
   if(!A||!B){D.sieg=A?0:B?1:D.s[0].uebrig===D.s[1].uebrig?-1:D.s[0].uebrig<D.s[1].uebrig?0:1;D.dauer=V.frame;return SWEL.ende()}
-  if(S.phase==='pause'){for(const s of[0,1])mit(s,SZAHL.eichen);SWEL.botsBereit();computer();if(SWEL.alleBereit())S.pt=Math.min(S.pt,60);if(--S.pt<=0)los();return}
+  if(S.phase==='pause'){for(const s of[0,1])mit(s,SZAHL.eichen);SWEL.botsBereit();computer();if(SWEL.alleBereit())S.pt=Math.min(S.pt,60);if(--S.pt<=0){if(D.ar&&SDARENA.dran())SDARENA.start();else los()}return}
   D.sp.forEach((v,i)=>{if(v>0)D.sp[i]=v-1});nebenbei();const vor=D.s.map(q=>q.done);for(const s of[0,1])mit(s,()=>schritt(s));const[a,b]=D.s;
   const ende=a.done&&b.done||(a.done||b.done)&&V.frame-Math.max(a.dt,b.dt)>WARTEN;if(ende)for(const s of[0,1])if(!D.s[s].done)mit(s,()=>geschafft(s));
   for(const s of[0,1])if(D.s[s].done){if(!vor[s])haendler(s);if(!ende)mit(s,SZAHL.eichen)}if(ende)pause()}
@@ -167,10 +171,11 @@ const SDUELL=(()=>{
  // Die Wellen-Anzeige haengt sich erst beim ersten Bild ein (SHUD.haken), darum erst danach
  let hak=false;function haken(){if(hak)return;hak=true;SHUD.haken();{const f=arEvoHit;arEvoHit=function(q){return eigen(()=>f(q))}}{const f=overlayUp;overlayUp=function(){return eigen(f)}}{const f=btnLayout;btnLayout=function(){return eigen(f)}}}
  {const s0=startArena;startArena=function(cfg){voll();SEHE=-1;auV=0;const du=cfg&&cfg.srv&&cfg.srv.du;if(!du)return s0(cfg);haken();cfg=Object.assign({},cfg,{srv:Object.assign({},cfg.srv,{bt:du.map((d,s)=>d>=0&&!(cfg.hum||[])[s]?1:0)})});   // wer im Duell steht, aber kein Mensch (mehr) ist, wird vom Computer gespielt (auch bei NOCHMAL)
-   const k0=K3D.srv;K3D.srv=SRVK.duellNr;let r;try{r=s0(cfg)}finally{K3D.srv=k0}
-   const V=Wv;V.P.forEach((p,s)=>{if(p)p.side=du[s]===1?1:0});V.du={sl:V.P.map((p,s)=>du[s]===1?1:0),s:[leer(),leer()],see:V.P.map(()=>0),q:[],qid:0,sp:V.P.map(()=>0),au:V.P.map(()=>0),cz:[],cs:[],n:clamp(Math.max(seite(0).length,seite(1).length),1,2),sieg:-2,dauer:0};
-   V.srv.pt=ERST;V.srv.rekord=0;V.banner='GEGENEINANDER';V.bsub='WER HAELT LAENGER DURCH?';netz2();if(!gast())for(const p of V.P)if(p&&p.bot)staerke(p);for(const s of[0,1])mit(s,()=>V.P.forEach(p=>p&&arSpawnPos(p)));return r}}
+   const k0=K3D.srv,KA=cfg.srv.ka;K3D.srv=KA?w=>K3D.karte(w,false):SRVK.duellNr;let r;try{r=s0(cfg)}finally{K3D.srv=k0}
+   const V=Wv;V.P.forEach((p,s)=>{if(p)p.side=du[s]===1?1:0});V.du={sl:V.P.map((p,s)=>du[s]===1?1:0),s:[leer(),leer()],see:V.P.map(()=>0),q:[],qid:0,sp:V.P.map(()=>0),au:V.P.map(()=>0),cz:[],cs:[],n:clamp(Math.max(seite(0).length,seite(1).length),1,3),sieg:-2,dauer:0};if(cfg.srv.ar){V.du.ar=1;V.du.kw=0;V.du.siege=[0,0]}
+   if(KA)return r;   // survival_duell_arena.js macht den Rest
+   V.srv.pt=ERST;V.srv.rekord=0;V.banner='GEGENEINANDER';V.bsub=V.du.ar?'WER GEWINNT IN DER ARENA?':'WER HAELT LAENGER DURCH?';netz2();if(!gast())for(const p of V.P)if(p&&p.bot)staerke(p);for(const s of[0,1])mit(s,()=>V.P.forEach(p=>p&&arSpawnPos(p)));return r}}
  // ---------------------------------------------------------- ONLINE: sd = [[uebrig,tot,done,wartende Geschickte] je Seite, Seelen je Platz, geschickte [id,o,i,x,y,f], Sieger, Dauer, Sperre je Platz, Zuschauer je Platz]
- {const a0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&da()){const D=Wv.du;o.sd=[D.s.map(q=>[q.uebrig|0,q.tot|0,q.done|0,q.ge.length]),D.see.map(v=>Math.floor(v)),D.q.map(q=>[q.id,q.o,q.i,q.x,q.y,q.f|0]),D.sieg,D.dauer,D.sp,D.au]}return a0(o)}}
- {const g0=applyArenaSnap;applyArenaSnap=function(d){voll();g0(d);const V=Wv;if(!V||!V.du)return;V.P.forEach((p,s)=>{if(p)p.side=V.du.sl[s]});if(!d.sd)return;const D=V.du,[S,see,q,sieg,da_,sp,au]=d.sd;D.sp=sp||[];D.au=au||[];S.forEach((a,i)=>Object.assign(D.s[i],{uebrig:a[0],tot:a[1],done:a[2],wart:a[3]|0,warte:[]}));D.see=see;D.q=q.map(a=>({id:a[0],o:a[1],i:a[2],x:a[3],y:a[4],f:a[5],z:a[4]<K3D.M.h/2?0:1}));D.sieg=sieg;D.dauer=da_}}
- return{FARB,SORTEN,PAUSE,SPERRE,VOR,sehe,allein,zuseher,wartend,echt,laeuft,frueh,markt,eigen,sofort,zielW,SEELE,da,ich,halb,seite,alleP,nimm,voll,mit,haerte,kill,gib,sorten,seelen,meine,darf,stelle,schicke,zurueck,wunsch,weg,step,steht,mensch,akt:()=>AKT}})();
+ {const a0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&da()){const D=Wv.du;o.sd=[D.s.map(q=>[q.uebrig|0,q.tot|0,q.done|0,q.ge.length]),D.see.map(v=>Math.floor(v)),D.q.map(q=>[q.id,q.o,q.i,q.x,q.y,q.f|0]),D.sieg,D.dauer,D.sp,D.au];if(D.ar)o.sd.push(D.siege,D.kw)}return a0(o)}}
+ {const g0=applyArenaSnap;applyArenaSnap=function(d){voll();g0(d);const V=Wv;if(!V||!V.du)return;V.P.forEach((p,s)=>{if(p)p.side=V.du.sl[s]});if(!d.sd)return;const D=V.du,[S,see,q,sieg,da_,sp,au,siege,kw]=d.sd;D.sp=sp||[];D.au=au||[];if(siege){D.siege=siege;D.kw=kw|0}S.forEach((a,i)=>Object.assign(D.s[i],{uebrig:a[0],tot:a[1],done:a[2],wart:a[3]|0,warte:[]}));D.see=see;D.q=q.map(a=>({id:a[0],o:a[1],i:a[2],x:a[3],y:a[4],f:a[5],z:a[4]<K3D.M.h/2?0:1}));D.sieg=sieg;D.dauer=da_}}
+ return{FARB,SORTEN,PAUSE,SPERRE,VOR,sehe,allein,zuseher,wartend,echt,laeuft,frueh,markt,eigen,sofort,zielW,SEELE,da,ich,halb,seite,alleP,nimm,voll,mit,haerte,kill,gib,sorten,seelen,meine,darf,stelle,schicke,zurueck,wunsch,weg,step,steht,auf,mensch,akt:()=>AKT}})();

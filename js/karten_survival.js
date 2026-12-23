@@ -55,7 +55,7 @@ const SRVK=(()=>{
  // ---------------------------------------------------------- GEGENEINANDER (survival_duell.js): EINE Karte mit zwei gleichen Haelften, dazwischen ein breiter Graben hinter zwei hohen Mauern.
  // Haelfte 0 liegt oben (y klein), Haelfte 1 ist an der Mittelachse gespiegelt. Beide schauen nach +x, hinten der Haendler, vorn und aussen je ein Tor.
  // Der Graben ist breiter (220 Einheiten) als jede Reichweite im Spiel (Moerser 215): darum bleibt jede Wirkung auf ihrer Seite. Niemand springt hinueber.
- // Reihenfolge: tore [0 vorn, 0 seitlich, 1 vorn, 1 seitlich], start zwei Plaetze je Haelfte, nischen je Haelfte. ht 1 = fest, aber ohne Mauer im Bild (Graben)
+ // Reihenfolge: tore [0 vorn, 0 seitlich, 1 vorn, 1 seitlich], start drei Plaetze je Haelfte, nischen je Haelfte. ht 1 = fest, aber ohne Mauer im Bild (Graben)
  const DX=40,DH=22,DG=11,DYN=DH*2+DG,DWX=DX*20,DWY=DYN*16,DM=DH*8,D2=L=>{const O=[];for(const a of L){O.push(a);const[x,y,b,t,...r]=a;O.push([x,DYN-y-t,b,t,...r.map(q=>WEND[q]||q)])}return O},DZ2=L=>L.concat(L.map(([x,y])=>[x,DYN-1-y])),
   WAND=y=>[0,1,2,3,4].map(i=>[i*8,y,8,2,66]);
  const duell={nx:DX,ny:DYN,base:0,srv:1,duell:1,eggs:[[DWX/2,DM]],bases:[[84,DM],[84,DWY-DM]],prin:[[112,DM],[112,DWY-DM]],haendler:[18,DM],nischen:[[18,DM],[18,DWY-DM]],ffa:[],
@@ -65,12 +65,12 @@ const SRVK=(()=>{
   mauern:D2([[34,9,1,4]]),crates:DZ2([[5,2],[35,20]]),barrels:DZ2([[24,19]]),
   bush:D2([[3,17,3,2],[33,14,2,2],[13,2,2,3]]),
   tore:[{x:DWX-30,y:DM,dx:-1,dy:0,n:'GITTER',b:64},{x:540,y:24,dx:0,dy:1,n:'HOEHLE',b:60},{x:DWX-30,y:DWY-DM,dx:-1,dy:0,n:'GITTER',b:64},{x:540,y:DWY-24,dx:0,dy:-1,n:'RISS',b:60}],
-  start:[[185,DM-22],[185,DM+22],[185,DWY-DM-22],[185,DWY-DM+22]],spots:[]};
+  start:[[185,DM-22],[185,DM+22],[150,DM],[185,DWY-DM-22],[185,DWY-DM+22],[150,DWY-DM]],spots:[]};
  const DUELL=KARTEN.map((k,i)=>({...duell,id:'srv_duell'+(i||''),n:k.n,d:'Zwei Seiten, eine Welle: wer haelt laenger durch?',welt:i})),D0=K3D.MAPS.length;
  K3D.dazu(DUELL);DUELL.forEach((k,i)=>{K3D.MAPS[D0+i].id=KARTEN[i].id});   // Kartenfoto: das der Welt
  {const s0=K3D.srv;K3D.srv=w=>s0(KARTEN[w|0]?w:0)}   // Welten ohne eigene Arena bleiben bei der ersten
  // Felder, die build() nicht kennt: M.duell, M.welt (Farben), M.nischen (eine je Haelfte), M.starts (Startplaetze je Haelfte)
- for(const f of['use','daten']){const u0=K3D[f];K3D[f]=function(i){const M=u0.call(K3D,i),R=M&&DUELL[M.i-D0];if(R){M.duell=1;M.welt=R.welt;M.nischen=R.nischen.map(a=>a.slice());M.starts=[M.start.slice(0,2),M.start.slice(2)]}return M}}
+ for(const f of['use','daten']){const u0=K3D[f];K3D[f]=function(i){const M=u0.call(K3D,i),R=M&&DUELL[M.i-D0];if(R){M.duell=1;M.welt=R.welt;M.nischen=R.nischen.map(a=>a.slice());M.starts=[M.start.slice(0,3),M.start.slice(3)]}return M}}
  const duellNr=welt=>D0+(DUELL[welt|0]?welt|0:0);
  const hat=welt=>!!KARTEN[welt|0],spots=()=>([...KARTEN,...DUELL].find(k=>K3D.M&&k.id===K3D.M.id)||KARTEN[0]).spots;
  // Naechste Welt mit eigener Karte (Wartelobby)

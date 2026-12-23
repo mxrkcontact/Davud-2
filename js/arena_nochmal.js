@@ -3,7 +3,7 @@
 // =====================================================================================
 const NOCHMAL=(()=>{
  const KN=()=>[W/2+118,246,104,20],KL=()=>[W/2-222,246,104,20];let letzte=null;
- const s0=startArena;startArena=function(cfg){letzte=cfg;s0(cfg)};
+ const s0=startArena;startArena=function(cfg){if(!(cfg&&cfg.srv&&cfg.srv.ka))letzte=cfg;s0(cfg)};   // ka: Arena-Kampf mitten im SURVIVAL GEGENEINANDER, NOCHMAL meint die ganze Runde
  const da=()=>{const V=Wv;return!!(V&&V.arena&&scene==='arena'&&V.phase==='over'&&V.pt>=0&&NET.role!=='guest'&&letzte)};
  function los(){const c=Object.assign({},letzte,{hum:Wv.P.map(p=>p&&!p.bot&&!p.gone?1:0)});if(NET.role==='host')sendAll({t:'start',gm:'arena',cfg:c});startArena(c)}
  // Erst ab Bild 25, damit ein letzter Druck aus dem Kampf nichts ausloest. ENTER gilt erst in der Tabelle, davor blaettert er weiter

@@ -15,7 +15,7 @@ const WARTE=(()=>{
  // Sechs Plaetze von links nach rechts: im Teamkampf links blau, rechts rot. SHOWDOWN ZU ZWEIT: drei Paare
  function reihenfolge(b){if(srv()){const M=PLAETZE.filter(s=>b.hum[s]),F=PLAETZE.filter(s=>!b.hum[s]);return M.concat(F.filter(s=>b.bt[s]),F.filter(s=>!b.bt[s])).slice(0,Math.max(4,M.length))}const L=PLAETZE.slice(0,6),D=duoAn();if(ffa()&&!D)return L;const t=s=>b.hum[s]?D?sel.du[s]:sel.tm[s]:b.tm[s];return L.sort((x,y)=>t(x)-t(y)||x-y)}
  // ---------------------------------------------------------- MASSE
- const GY=133,SY=137,SH=33,platz=i=>{const e=E();if(srv()){const w=(468+2*e-20-36)/4;return[6-e+i*(w+12),SY,w,SH]}const D=duoAn(),l=D?24:ffa()?0:16,w=(468+2*e-l-20)/6;return[6-e+i*(w+4)+(D?(i>>1)*12:i>2?l:0),SY,w,SH]};
+ const GY=133,SY=137,SH=33,platz=i=>{const e=E();if(srv()){if(typeof SDLOB!=='undefined'&&SDLOB.an()&&SDLOB.je()>2){const w=(468+2*e-44)/6;return[6-e+i*(w+4)+(i>2?24:0),SY,w,SH]}const w=(468+2*e-20-36)/4;return[6-e+i*(w+12),SY,w,SH]}const D=duoAn(),l=D?24:ffa()?0:16,w=(468+2*e-l-20)/6;return[6-e+i*(w+4)+(D?(i>>1)*12:i>2?l:0),SY,w,SH]};
  const KY=175,KH=68,MOD=()=>[6-E(),KY,118,ffa()?KH-25:KH],DUO=i=>[6-E()+i*60,KY+KH-23,58,23],KAR=()=>[128-E(),KY,256+2*E(),KH],SCH=i=>{const s=sel.v3&&ar3Rows()?17:23;return[388+E(),KY+i*s,86,s-1.5]};   // mit 3D vier Schalter: KAMERA kommt dazu (kamera_nah.js)
  const feld=i=>{const[x,y,w]=KAR(),b=(w-12)/5;return[x+6+i*b,y+20,b-3,44]},START=()=>[378+E(),247,96,21],ZUR=()=>[6-E(),250,112,18],SPIEL=()=>[122-E(),250,112,18],LEX=()=>[(NET.role==='host'?238:182)-E(),250,110,18],TEIL=()=>[408+E(),2,66,15];
  const kann=()=>arCan(),netz=()=>sel.ctrl==='online',bereit=()=>canStart();
@@ -46,7 +46,7 @@ const WARTE=(()=>{
   for(let i=0;i<5;i++)if(clickR(...feld(i)))return dreh(i);
   if(anyP(['KeyD','ArrowRight','KeyK']))return dreh((wIx()+1)%5);if(anyP(['KeyA','ArrowLeft']))return dreh((wIx()+4)%5)}
   else if(clickR(...KAR())||anyP(['KeyD','ArrowRight']))return dreh(SRVK.weiter(sel.world));else if(anyP(['KeyA','ArrowLeft']))return dreh(SRVK.weiter(sel.world,-1));   // Survival: Tipp auf die Karte wechselt zur naechsten
-  if(clickR(...START())||anyP(['Enter','Space','KeyF'])){if(bereit())doStart();else{sfx('block');say(srv()&&PLAETZE.filter(s=>sel.present[s]).length>4?'Hoechstens 4 Spieler im Survival':zuVoll()>=0?voll(zuVoll()):'Alle muessen BEREIT sein')}}}
+  if(clickR(...START())||anyP(['Enter','Space','KeyF'])){if(bereit())doStart();else{sfx('block');say(srv()&&PLAETZE.filter(s=>sel.present[s]).length>(SDLOB.an()?SDLOB.je()*2:4)?'Zu viele Spieler fuer diese Spielart':zuVoll()>=0?voll(zuVoll()):'Alle muessen BEREIT sein')}}}
  // ---------------------------------------------------------- BILD
  // Kartenbild: Foto aus dem Spiel (KFOTO in warten.js)
  function bildK(i,x,y,w,h){ctx.save();ST.rund(x,y,w,h,3);ctx.clip();ctx.fillStyle='#0a1722';ctx.fillRect(x,y,w,h);

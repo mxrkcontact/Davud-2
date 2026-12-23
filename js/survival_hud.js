@@ -55,7 +55,7 @@ const SHUD=(()=>{
  function tafel(V,s){const x=LX(),y=19,w=128,ph=s.phase,pz=ph==='pause';
   HUDK.platte(x,y,w,26,{f:ph==='boss'?'#5a1424':'#132a3c',r:8,rand:ph==='boss'?'#ff6a5a':null});
   ST.gross(pz?vor()?'GESCHAFFT':'PAUSE':'WELLE '+s.welle,x+8,y+3,10,pz?'#a8ffc0':'#ffffff','left');
-  if(pz)txt(vor()?'JETZT EINKAUFEN':'NAECHSTE: WELLE '+(s.welle+1)+' IN '+Math.ceil(s.pt/60),x+8,y+16,5,'#c8e4f0','left',null);
+  if(pz)txt(vor()?'JETZT EINKAUFEN':(V.du&&V.du.ar&&SDARENA.dran()?'ARENA-KAMPF':'NAECHSTE: WELLE '+(s.welle+1))+' IN '+Math.ceil(s.pt/60),x+8,y+16,5,'#c8e4f0','left',null);
   else{const fr=clamp(1-(s.uebrig|0)/Math.max(s.tot|0,s.uebrig|0,1),0,1),bx=x+8,bw=w-40,by=y+17;ctx.fillStyle=HUDK.DUN;HUDK.pfad(bx-1,by-1,bw+2,6,3);ctx.fill();ctx.fillStyle='#24384a';HUDK.pfad(bx,by,bw,4,2);ctx.fill();ctx.fillStyle=ph==='boss'?ROT:'#5fd0ff';HUDK.pfad(bx,by,Math.max(4,bw*fr),4,2);ctx.fill();schaedel(x+w-24,y+18,.7);txt(String(s.uebrig|0),x+w-17,y+15,6,'#ffffff','left',null)}
   HUDK.platte(x,y+29,w,14,{f:'#3a2a08',r:7});muenze(x+10,y+36,3.6);txt(String(geld()),x+18,y+32,6,GOLD,'left',null);if(s.rekord>0)txt('REKORD '+s.rekord,x+w-8,y+33,5,'#c8b080','right',null);if(V.du)SDBILD.leiste(x,y,w)}   // GEGENEINANDER (survival_duell_bild.js): Seelen neben dem Gold, darunter die Gegnerseite
  // ---------------------------------------------------------- BOSS-BALKEN mit Namen
@@ -67,7 +67,7 @@ const SHUD=(()=>{
  // BAUEN, HAENDLER usw. stehen in einer Reihe direkt unter der Leiste links oben, so breit wie sie (links daneben liegt der Zoom-Knopf, rechts WEITER)
  const knoepfe=()=>{const L=SURV.pause.knoepfe.filter(k=>!k.da||k.da()),n=L.length,g=4,bw=(128-(n-1)*g)/Math.max(1,n),x=LX();return L.map((k,i)=>({k,r:[x+i*(bw+g),66+(Wv.du?SDBILD.hoehe():0),bw,18]}))};
  function pause(V,s){if(s.phase!=='pause'||V.phase!=='fight')return;const me=V.P[mySlot()];if(!me)return;const[x,y,w,h]=KW(),P=(V.du?SDUELL.alleP():V.P).filter(p=>p&&!p.gone),n=P.filter(p=>p.rd).length;
-  if(!vor())ST.knopf(x,y,w,h,'BEREIT ('+n+'/'+P.length+')',{art:me.rd?'aus':'gruen',g:7});
+  if(!vor())ST.knopf(x,y,w,h,(V.ka?'KAMPF ('+n+'/'+P.length+')':'BEREIT ('+n+'/'+P.length+')'),{art:me.rd?'aus':'gruen',g:7});
   if(!laden())for(const{k,r}of knoepfe())ST.knopf(...r,k.n,{art:k.kann&&!k.kann()?'aus':'norm',g:6});if(V.du&&!laden())SDBILD.knopf(LX())}
  function klick(){const V=Wv,s=S();if(!s||V.phase!=='fight'||s.phase!=='pause'||s.welle<0)return;const me=V.P[mySlot()];if(!me||me.gone)return;
   if(!vor()&&(clickR(...ANZ.obR(...KW()))||anyP(['Enter']))){mouse.click=false;SWEL.weiter();return}if(!laden())for(const{k,r}of knoepfe())if(clickR(...ANZ.obR(...r))){mouse.click=false;if(!k.kann||k.kann())k.los()}}   // obR: die Knoepfe werden in ANZ.oben gemalt (kleiner, weiter oben), der Klick kommt in Bildmassen (Hauptchat 21.12.)
@@ -78,9 +78,10 @@ const SHUD=(()=>{
   // Am Handy nimmt ein Tipp links unterhalb von y 50 sonst den Steuerkreis (system.js): Tipps auf die Pause-Knoepfe gehoeren wie der Zoom-Knopf nicht der Steuerung
   if(typeof arEvoHit==='function'){const e0=arEvoHit;arEvoHit=function(q){return e0(q)||!!q&&triff(q.x,q.y)}}
   const t0=HUDK.tafel;HUDK.tafel=function(V,me){const s=S();if(!s)return t0(V,me);if(s.phase==='aus'||V.phase==='intro')return;   // Ergebnis steht oder Startkarte laeuft: keine Tafel darueber
+  if(V.ka){SDARENA.hud(V,s);return pause(V,s)}   // Arena-Kampf (survival_duell_arena.js): eigene Tafel
   ansagen();if(!laden())tafel(V,s);if(s.phase==='boss'||boss())bossBalken(s);pause(V,s);if(s.phase==='pause'&&!A&&typeof SHELDB!=='undefined')SHELDB.warnung(W/2,45);ansage()};
   const k0=drawKO;drawKO=function(V,me){if(!S())return k0(V,me);const t=me.at|0;
-   HUDKO.ko({titel:'K.O.',name:'WARTE AUF DAS WELLENENDE',nf:'#ffb0b8',q:null,unten:'DEIN TEAM KAEMPFT WEITER',t:Math.max(1,t),bild:(x,y,w,h)=>schaedel(x+w/2,y+h*.5,w/12,'#e8d8d0')})}}
+   HUDKO.ko({titel:'K.O.',name:V.ka?'NAECHSTE RUNDE':'WARTE AUF DAS WELLENENDE',nf:'#ffb0b8',q:null,unten:V.ka?SDARENA.zuschau():'DEIN TEAM KAEMPFT WEITER',t:Math.max(1,t),bild:(x,y,w,h)=>schaedel(x+w/2,y+h*.5,w/12,'#e8d8d0')})}}
  // Liegt die Maus (mouse.x, mouse.y) auf WEITER oder einem Pause-Knopf? (Hauptchat 21.12.: BAU und HAENDLER fragen das, bevor sie einen Klick auf der Karte nehmen, sonst schnappen die Bauplatz-Ringe hinter den Knoepfen den Klick weg)
  const triff=(x,y)=>{const s=S();if(!s||s.phase!=='pause'||!Wv||Wv.phase!=='fight')return false;const in_=r=>{const[a,b,w,h]=ANZ.obR(...r);return x>=a&&x<=a+w&&y>=b&&y<=b+h};if(!vor()&&in_(KW()))return true;if(!laden())for(const{r}of knoepfe())if(in_(r))return true;return false};
  const knopfDa=()=>triff(mouse.x,mouse.y);

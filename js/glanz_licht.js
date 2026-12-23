@@ -13,7 +13,7 @@
 // w = Breite des Leuchtrands, a = Deckkraft, l = Staerke des Randlichts (mal Z2), s = Deckkraft hinter Waenden, r = Deckkraft des Bodenrings, F = Farben des Leuchtrands [Team, Gegner], L = Randlicht [ich, Team, Gegner]
 const SCHIM=(()=>{const PK={2:{v:'abc',d:'b'},3:{v:'ab',d:'a'}},KEY='davud_schimmer';let W={};try{W=JSON.parse(store.get(KEY)||'{}')||{}}catch(e){W={}}
  {const U=new URLSearchParams(location.search);let neu=false;for(const n in PK){const x=U.get('s'+n);if(x&&PK[n].v.includes(x)){W[n]=x;neu=true}}if(neu)store.set(KEY,JSON.stringify(W))}
- const v=n=>W[n]&&PK[n].v.includes(W[n])?W[n]:PK[n].d,srv=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.srv;
+ const v=n=>W[n]&&PK[n].v.includes(W[n])?W[n]:PK[n].d,srv=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.srv&&!Wv.ka;
  const ST={a:{w:.45,a:.4,l:.16,s:.22,r:.6,F:['#5f86c4','#c8605c'],L:[[.86,.9,.95],[.56,.7,.9],[.92,.5,.46]]},
   b:{w:.6,a:.55,l:.28,s:.3,r:.7,F:['#4a7fd0','#d4504e'],L:[[.9,.93,.97],[.48,.68,.94],[.95,.42,.38]]},
   c:{w:.7,a:.7,l:.5,s:.4,r:.8,F:['#3a78de','#e0444a'],L:[[1,1,1],[.3,.62,1],[1,.22,.2]]}};

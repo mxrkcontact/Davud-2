@@ -68,7 +68,7 @@ const WAREN=(()=>{
   if(!pause)brand();
   for(const p of V.P){if(!p||p.gone)continue;if(p.it){if(!p.down)held(p,!pause);tierRuf(p)}
    p.wk=p.it?(p.spR?1:0)|(hat(p,'feder')?2:0)|(p.waW&&!p.down?4:0)|rest(p,'trank')<<3|rest(p,'gold')<<6|(p.muT>0&&!p.down?512:0):p.muT>0?512:0}}
- {const s0=stepArena;stepArena=function(){s0();if(an()&&!gast())try{schritt()}catch(e){console.error('WAREN',e)}}}
+ {const s0=stepArena;stepArena=function(){s0();if(an()&&!gast())try{if(Wv.ka)for(const s of[0,1])SDUELL.mit(s,schritt);else schritt()}catch(e){console.error('WAREN',e)}}}
 
  // ---------------------------------------------------------- BEGLEITER. t = Trefferbild, e = Ende des Angriffs, R = Reichweite, cd = Pause
  // Alle Kumpane rechnen gleich, nur das Bild ist verschieden

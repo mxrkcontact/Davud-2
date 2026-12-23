@@ -43,7 +43,7 @@ const SUPG=(()=>{
  const an=()=>typeof SURV!=='undefined'&&SURV.an(),ich=()=>Wv.P[mySlot()],geld=()=>Wv.srv.geld[mySlot()]|0;
  const bau=()=>UI.id==null||!an()?null:(Wv.bau||[]).find(b=>b.id===UI.id&&b.o===mySlot()&&BAU.lebt(b))||null;
  const laden=()=>typeof HAENDLER!=='undefined'&&HAENDLER.offen();
- const darf=()=>an()&&scene==='arena'&&BAU.pause()&&!!ich()&&!ich().gone&&!laden();
+ const darf=()=>an()&&!Wv.ka&&scene==='arena'&&BAU.pause()&&!!ich()&&!ich().gone&&!laden();
  const offen=()=>UI.id!=null&&darf()&&!!bau();
  function auf(b){if(!b||!darf()||b.o!==mySlot()||!BAU.lebt(b))return false;BAU.zu();if(typeof TRUPPEN!=='undefined')TRUPPEN.zu();UI.id=b.id;UI.t0=tick;UI.neu=1;sfx('select');return true}
  function zu(){UI.id=null}

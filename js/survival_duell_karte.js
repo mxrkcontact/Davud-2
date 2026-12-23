@@ -12,7 +12,7 @@ const SDKARTE=(()=>{
  const me=()=>D.da()?D.alleP()[mySlot()]:null,z=()=>1-D.ich();
  // Haendler, Ausbau, Bauauswahl und die grosse Ansicht der Pause gehen vor
  const sperre=()=>HAENDLER.offen()||SUPG.offen()||SDBILD.offen()||BAU.offen();
- const kann=()=>D.da()&&scene==='arena'&&Wv.phase==='fight'&&!!me()&&!me().gone&&S().phase!=='aus',offen=()=>UI.an&&kann()&&!sperre();
+ const kann=()=>D.da()&&!Wv.du.ar&&scene==='arena'&&Wv.phase==='fight'&&!!me()&&!me().gone&&S().phase!=='aus',offen=()=>UI.an&&kann()&&!sperre();
  // ---------------------------------------------------------- LAGE: Rahmen, Karte, neun Sorten (Bildmasse)
  const LX=()=>-OX+6+Math.min(6,OX*.2),halbH=()=>K3D.M.nischen[0][1]*2;
  // UNTEN: hier beginnt der gemalte Laufkreis (duell.js drawTouch), so weit darf die Karte reichen

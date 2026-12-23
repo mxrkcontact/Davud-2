@@ -27,7 +27,7 @@ function syncPick(side){if(NET.role==='guest'&&side===NET.slot){sel.mine=20;send
 // SHOWDOWN ZU ZWEIT: sel.duo, sel.du = Wunschteam 0 bis 2 je Platz, hoechstens zwei Spieler je Team
 const duoAn=()=>!!sel&&sel.gm==='arena'&&AMODES[sel.am].k==='ffa'&&!!sel.duo;
 function zuVoll(){if(duoAn())return[0,1,2].findIndex(t=>PLAETZE.filter(s=>sel.present[s]&&sel.du[s]===t).length>2);if(sel.gm!=='arena'||AMODES[sel.am].k==='ffa')return-1;return[0,1].findIndex(t=>PLAETZE.filter(s=>sel.present[s]&&sel.tm[s]===t).length>3)}
-function canStart(){const pr=PLAETZE.filter(s=>sel.present[s]);if(sel.gm==='duel'&&pr.length!==2||zuVoll()>=0||sel.srv&&pr.length>4)return false;return pr.every(s=>sel.lock[s])}
+function canStart(){const pr=PLAETZE.filter(s=>sel.present[s]);if(sel.gm==='duel'&&pr.length!==2||zuVoll()>=0||sel.srv&&pr.length>(SDLOB.an()?SDLOB.je()*2:4))return false;return pr.every(s=>sel.lock[s])}
 // Wer im Kampf steht: die Besetzung der Wartelobby (wartelobby.js), genau wie dort gezeigt
 // Entwicklung je Platz: Menschen waehlen, Bots wuerfeln. SHOWDOWN: gleiche Helden sehen gleich aus, sonst baut das Ladebild bis zu 20 statt 12 Figuren
 function arEvo(c,hum){const M={},w=()=>Math.random()*2|0,ev=c.map((ci,s)=>hum[s]?AEVO.wahl(s):null);if(AMODES[sel.am].k!=='ffa')return ev.map(e=>e===null?w():e);

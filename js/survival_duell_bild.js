@@ -13,19 +13,19 @@ const SDBILD=(()=>{
   f(1.22,HUDK.DUN);f(1,'#9a5cf0');f(.7,F);for(const s of[-1.5,1.5]){ctx.fillStyle='#2a0c4a';ctx.beginPath();ctx.ellipse(s,1.4,.85,1.25,0,0,7);ctx.fill()}ctx.restore()}
  // ---------------------------------------------------------- LEISTE links oben (in ANZ.oben, x,y = linke obere Ecke der Wellen-Tafel, w Breite)
  const gegner=()=>D.seite(1-D.ich());
- function leiste(x,y,w){const n=D.seelen(mySlot()),X=x+w/2+2,B=w/2-2;HUDK.platte(X,y+29,B,14,{f:'#2c1450',r:7,rand:'#7a48c0'});seele(X+10,y+37,3.8);txt(String(n),X+18,y+32,6,HELL,'left',null);
+ function leiste(x,y,w){const n=D.seelen(mySlot()),X=x+w/2+2,B=w/2-2,ar=Q().ar;if(!ar)HUDK.platte(X,y+29,B,14,{f:'#2c1450',r:7,rand:'#7a48c0'}),seele(X+10,y+37,3.8),txt(String(n),X+18,y+32,6,HELL,'left',null);
   // Gegnerseite: Leben je Held, dahinter die restlichen Monster (oder FERTIG)
   const G=gegner(),R=Q().s[1-D.ich()],yy=y+46,k=!pause(),h=6+G.length*9;HUDK.platte(x,yy,w,Math.max(15,h),{f:'#401420',r:6,rand:'#8a3a48'});
   G.forEach((p,i)=>{const z=yy+(G.length>1?4:5)+i*9,tot=p.down||p.gone,fr=tot?0:clamp(p.hp/p.maxhp,0,1);ANZ.zeile(arName(p),x+6,z-.5,42,tot?'#a07078':'#ffd0c8','left');const bx=x+50,bw=w-50-(k?28:8);ctx.fillStyle=HUDK.DUN;HUDK.pfad(bx-1,z-1,bw+2,7,3);ctx.fill();ctx.fillStyle='#2a0c10';HUDK.pfad(bx,z,bw,5,2);ctx.fill();if(fr>0){ctx.fillStyle=fr<.35?'#ff9a40':'#ff5a5a';HUDK.pfad(bx,z,Math.max(3,bw*fr),5,2);ctx.fill()}else txt(p.gone?'WEG':'K.O.',bx+bw/2,z-.5,5,'#ff9a90','center',null)});
   if(k){const z=yy+Math.max(15,h)/2;if(R.done)txt('OK',x+w-15,z-3,6,GR,'center',null);else{SHUD.schaedel(x+w-20,z,.6);txt(String(R.uebrig|0),x+w-14,z-3,6,'#ffffff','left',null)}}
-  SDKARTE.streif(x,yy,w,Math.max(15,h));if(k&&!D.frueh())SDKARTE.knopf(x,66+hoehe()+2)}
- const hoehe=()=>gegner().length>1?26:17;                       // so viel rutschen die Pause-Knoepfe nach unten
+  if(ar)return SDARENA.zeile(x,yy+Math.max(15,h)+3,w);SDKARTE.streif(x,yy,w,Math.max(15,h));if(k&&!D.frueh())SDKARTE.knopf(x,66+hoehe()+2)}
+ const hoehe=()=>Q().ar?Wv.ka?0:gegner().length*9+33:gegner().length>1?26:17;                       // so viel rutschen die Pause-Knoepfe nach unten
  // Knopf SCHICKEN unter den Pause-Knoepfen, gross und violett (Rechteck in den Massen von ANZ.oben)
  const KN=x=>[x,66+hoehe()+21,128,24];let kx=0;
- function knopf(x){if(!pause())return SDKARTE.knopf(x,66+hoehe()+21);kx=x;const p=me();if(!p||p.gone)return;const r=KN(x),n=D.seelen(mySlot()),geht=D.sorten().some((k,i)=>!D.darf(mySlot(),i)),m=D.meine(mySlot()).length,a=geht&&!m?.5+.5*Math.sin(tick*.12):0;
+ function knopf(x){if(Q().ar)return;if(!pause())return SDKARTE.knopf(x,66+hoehe()+21);kx=x;const p=me();if(!p||p.gone)return;const r=KN(x),n=D.seelen(mySlot()),geht=D.sorten().some((k,i)=>!D.darf(mySlot(),i)),m=D.meine(mySlot()).length,a=geht&&!m?.5+.5*Math.sin(tick*.12):0;
   if(a>0){ctx.save();ctx.globalAlpha*=a*.6;ctx.fillStyle=F;HUDK.pfad(r[0]-2.5,r[1]-2.5,r[2]+5,r[3]+5,8);ctx.fill();ctx.restore()}
   HUDK.platte(...r,{f:'#5a2a9a',r:7,rand:F,o:.2});seele(r[0]+13,r[1]+13,5);txt('SCHICKEN',r[0]+24,r[1]+5,7,'#ffffff','left',null);txt(m?m+' UNTERWEGS':geht?'MONSTER ZUM GEGNER':'SAMMLE SEELEN',r[0]+24,r[1]+14.5,5,m?GR:HELL,'left',null)}
- const imKnopf=q=>{if(!pause()||UI.an||!me()||me().gone||sperre())return false;const[a,b,w,h]=ANZ.obR(...KN(kx));return q.x>=a-2&&q.x<=a+w+2&&q.y>=b-1&&q.y<=b+h+3};
+ const imKnopf=q=>{if(!pause()||Q().ar||UI.an||!me()||me().gone||sperre())return false;const[a,b,w,h]=ANZ.obR(...KN(kx));return q.x>=a-2&&q.x<=a+w+2&&q.y>=b-1&&q.y<=b+h+3};
  const sperre=()=>HAENDLER.offen()||SUPG.offen();
  // Fertig, aber der Gegner kaempft noch: Zeile in der Mitte oben
  // Er sitzt da, wo in der Pause BEREIT steht. War die eigene Seite frueher fertig, sagt eine Ansage, wenn die gemeinsame Pause beginnt
@@ -45,7 +45,7 @@ const SDBILD=(()=>{
  {const b0=STEUER.blick;STEUER.blick=function(p){if(!offen())return b0(p);const m=M_(),z=1-D.ich(),y=m.h*(z?.8:.2);return{x:m.w/2-(mitteX()-W/2)/mass(),y,z:0}}}
  // ---------------------------------------------------------- SCHICKEN: Bedienung
  // i: gleich diese Sorte waehlen (Tipp auf die kleine Karte)
- function auf(i){if(!kann()||UI.an)return;UI.an=true;UI.live=!pause();UI.los=[];ZG.clear();TOUCH.stick=null;TOUCH.btn={};if(i>=0)UI.i=i;UI.t0=tick;UI.nein=null;UI.dreh=-Math.PI/2;if(BAU.offen())BAU.zu();if(D.darf(mySlot(),UI.i)){const j=D.sorten().findIndex((k,i)=>!D.darf(mySlot(),i));if(j>=0)UI.i=j}sfx('select')}
+ function auf(i){if(!kann()||UI.an||Q().ar)return;UI.an=true;UI.live=!pause();UI.los=[];ZG.clear();TOUCH.stick=null;TOUCH.btn={};if(i>=0)UI.i=i;UI.t0=tick;UI.nein=null;UI.dreh=-Math.PI/2;if(BAU.offen())BAU.zu();if(D.darf(mySlot(),UI.i)){const j=D.sorten().findIndex((k,i)=>!D.darf(mySlot(),i));if(j>=0)UI.i=j}sfx('select')}
  function zu(){if(!UI.an)return;UI.an=UI.live=false;UI.los=[];ZG.clear();K3D.dreh=KAMN.ziel()||0;mouse.click=false;sfx('tick')}
  const felder=()=>{const x=RAND(),L=[],w=(LB-10)/3;for(let i=0;i<D.sorten().length;i++)L.push({i,r:[x+(i%3)*(w+4),34+Math.floor(i/3)*57,w,53]});return{x,L,zu:[x,208,LB-2,30]}};
  const zeichenBei=(X,Y)=>{let b=null,bd=15;for(const q of D.meine(mySlot())){const s=A3D.toScreen(q.x,q.y,K3D.hAt(q.x,q.y));if(!s)continue;const d=Math.hypot(s.x-X,s.y-6-Y);if(d<bd){bd=d;b=q}}return b};
@@ -95,7 +95,7 @@ const SDBILD=(()=>{
  {const h0=arenaHUD;arenaHUD=function(){if(offen())return bild();h0();if(D.da()&&Wv.phase==='fight')try{warten();ansage()}catch(e){console.error('DUELL Anzeige',e)}}}
  // ---------------------------------------------------------- ZEICHNEN: die Welt der eigenen Seite, beim SCHICKEN die der Gegnerseite (der eigene Held bleibt als Blickpunkt da)
  // Beim Laden steht das ganze Wv da: dann baut das 3D-Bild gleich alle Helden
- {const d0=drawArena;drawArena=function(){if(!D.da()||D.akt()>=0||!A3D.on||Wv.phase!=='fight')return d0();const s=D.ich();if(!offen()){D.nimm(s);try{return d0()}finally{D.voll()}}
+ {const d0=drawArena;drawArena=function(){if(!D.da()||Wv.ka||D.akt()>=0||!A3D.on||Wv.phase!=='fight')return d0();const s=D.ich();if(!offen()){D.nimm(s);try{return d0()}finally{D.voll()}}
   D.nimm(1-s,mySlot());const V=Wv,h=V.hdl;V.hdl=null;try{return d0()}finally{V.hdl=h;D.voll()}}}   // ohne hdl: kein Schild ueber dem Haendler
  // Ring am Boden unter Monstern, die der Gegner geschickt hat (m.ge): violett, eine InstancedMesh wie survival_kreise.js
  {const MAX=32,NS=28;let K=null;
