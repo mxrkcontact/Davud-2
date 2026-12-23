@@ -2,12 +2,13 @@
 // Auf und zu: Knopf GEGNER links unter der Gegnerleiste, Tipp auf die Leiste selbst oder Taste G. Jederzeit, auch mitten in der Welle. Das eigene Spiel laeuft weiter:
 //  sie gehoert NICHT zu overlayUp, nur ein Tipp auf sie selbst ist fuer Steuerkreis und Angriff gesperrt (arEvoHit). Laufen und Knoepfe gehen mit den anderen Fingern weiter.
 // Gemalt in 2D aus Wv (al, bau, P, proj beider Seiten stehen auch beim Gast im Schnappschuss), kein zweites 3D-Bild. Der Boden ist ein fertiges Bild (hd.js SPR).
-// Sorte waehlen, auf die Karte tippen: kommt sofort in die laufende Welle, oder in die naechste, wenn der Gegner schon fertig ist. Was davon gilt, steht oben auf der Karte.
+// Tipp auf die Karte: hinueber zum Gegner, zuschauen und von dort schicken (SDBILD.auf). Ist eine Sorte gewaehlt (UI.i >= 0, nochmal tippen nimmt sie zurueck), schickt der Tipp sie von hier aus, ohne das eigene Spiel zu verlassen:
+// sie kommt sofort in die laufende Welle, oder in die naechste, wenn der Gegner schon fertig ist. Was davon gilt, steht oben auf der Karte.
 // LAGE: zwei Fassungen. 'b' links unter der Leiste, Sorten daneben (gewaehlt: verdeckt weder Helden noch Laufkreis noch Knoepfe). 'a' groesser oben in der Mitte, verdeckt dort den Blick nach vorn.
 // =====================================================================================
 const SDKARTE=(()=>{
  const D=SDUELL,F=D.FARB,HELL='#ecdcff',ROT='#ff6a5a',GR='#7dff9a',S=()=>Wv.srv;
- const UI={an:false,i:0,nein:null,t0:0,art:'b',ok:null};
+ const UI={an:false,i:-1,nein:null,t0:0,art:'b',ok:null};
  const me=()=>D.da()?D.alleP()[mySlot()]:null,z=()=>1-D.ich();
  // Haendler, Ausbau, Bauauswahl und die grosse Ansicht der Pause gehen vor
  const sperre=()=>HAENDLER.offen()||SUPG.offen()||SDBILD.offen()||BAU.offen();
@@ -32,15 +33,15 @@ const SDKARTE=(()=>{
  const amKnopf=q=>kann()&&!sperre()&&(KN&&tick-kt<3&&drin(q,KN,2)||ST_&&tick-lt<3&&drin(q,ST_,1));
  const trifft=q=>!!q&&(amKnopf(q)||offen()&&drin(q,lage().R,2));
  // ---------------------------------------------------------- BEDIENUNG
- function um(){UI.an=!UI.an;UI.t0=tick;UI.nein=null;if(UI.an&&D.darf(mySlot(),UI.i)){const j=D.sorten().findIndex((k,i)=>!D.darf(mySlot(),i));if(j>=0)UI.i=j}sfx(UI.an?'select':'tick')}
- function tipp(q){const{K,L}=lage();for(const{i,r}of L)if(drin(q,r,1)){UI.i=i;return sfx('tick')}if(!drin(q,K,2))return;
+ function um(){UI.an=!UI.an;UI.t0=tick;UI.nein=null;UI.i=-1;sfx(UI.an?'select':'tick')}
+ function tipp(q){const{K,L}=lage();for(const{i,r}of L)if(drin(q,r,1)){UI.i=UI.i===i?-1:i;return sfx('tick')}if(!drin(q,K,2))return;if(UI.i<0)return SDBILD.auf();
   const[x,y]=her(K,clamp(q.x,K[0]+2,K[0]+K[2]-2),clamp(q.y,K[1]+2,K[1]+K[3]-2)),g=D.darf(mySlot(),UI.i),o=D.stelle(x,y,z());if(g||!o){UI.nein={s:g||'HIER NICHT',t:tick};return sfx('block')}
   if(D.wunsch(UI.i,o[0],o[1])){UI.ok={x:o[0],y:o[1],t:tick};UI.nein=null;sfx('kauf')}}
  // Der Tipp auf die Karte wird beim Aufsetzen gemerkt: drueckt ein anderer Finger im selben Bild ANGRIFF, steht mouse schon woanders
  let TP=null;cv.addEventListener('pointerdown',e=>{if(!D.da()||scene!=='arena')return;const q=cpos(e);if(trifft(q))TP={x:q.x,y:q.y}});
  function step(){const q=TP||(mouse.click?mouse:null);TP=null;if(!kann()){UI.an=false;return}if(sperre())return;
   if(pressed.has('KeyG')&&D.echt()!=='pause'){pressed.delete('KeyG');um();return}
-  if(offen()&&D.laeuft()&&!D.frueh())for(let i=0;i<9;i++)if(pressed.has('Digit'+(i+1)))UI.i=i;
+  if(offen()&&D.laeuft()&&!D.frueh())for(let i=0;i<9;i++)if(pressed.has('Digit'+(i+1)))UI.i=UI.i===i?-1:i;
   if(!q)return;if(amKnopf(q)){mouse.click=false;um()}else if(offen()&&drin(q,lage().R,2)){mouse.click=false;tipp({x:q.x,y:q.y})}}
  {const s0=stepArena;stepArena=function(){try{if(D.da())step()}catch(e){console.error('LIVE-KARTE',e)}s0()}}   // vor allen anderen, mit dem ganzen Wv
  {const e0=arEvoHit;arEvoHit=function(q){return D.da()&&scene==='arena'&&trifft(q)||e0(q)}}
@@ -81,7 +82,8 @@ const SDKARTE=(()=>{
   ANZ.zeile(t,R[0]+6,R[1]+4.5,R[2]-48,a?'#ff9a90':so?GR:'#ffd070','left',6);SDBILD.seele(R[0]+R[2]-36,R[1]+9,3.4);txt(String(D.seelen(n)),R[0]+R[2]-30,R[1]+5.5,6,HELL,'left',null);
   ctx.save();ctx.beginPath();ctx.rect(...K);ctx.clip();boden(K);D.mit(z(),()=>inhalt(K));
   if(UI.ok&&tick-UI.ok.t<24){const[x,y]=hin(K,UI.ok),q=(tick-UI.ok.t)/24;ctx.strokeStyle='#ffffff';ctx.globalAlpha=1-q;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,3+q*12,0,7);ctx.stroke();ctx.globalAlpha=1}
-  if(!TOUCH.on&&drin(mouse,K)){const k=D.darf(n,UI.i);ctx.strokeStyle=k?ROT:'#ffffff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(mouse.x,mouse.y,5,0,7);ctx.stroke()}
+  if(!TOUCH.on&&UI.i>=0&&drin(mouse,K)){const k=D.darf(n,UI.i);ctx.strokeStyle=k?ROT:'#ffffff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(mouse.x,mouse.y,5,0,7);ctx.stroke()}
+  if(UI.i<0){const s='TIPPEN: HINUEBER',p=.75+.25*Math.sin(tick*.1);ctx.globalAlpha*=p;HUDK.platte(K[0]+K[2]/2-s.length*2.5-6,K[1]+2,s.length*5+12,11,{f:'#3a1668',r:5,rand:F});txt(s,K[0]+K[2]/2,K[1]+5,5,'#ffffff','center',null);ctx.globalAlpha/=p}
   if(!so&&!pz){const s='GEGNER IST SCHON FERTIG';HUDK.platte(K[0]+K[2]/2-s.length*2.5-6,K[1]+K[3]-13,s.length*5+12,11,{f:'#123a22',r:5});txt(s,K[0]+K[2]/2,K[1]+K[3]-10,5,GR,'center',null)}
   ctx.restore();D.sorten().forEach((k,i)=>sorte(k,i,L[i].r));ctx.restore()}
  {const h0=arenaHUD;arenaHUD=function(){h0();if(D.da()&&offen())try{malen()}catch(e){if(!malen.f){malen.f=1;console.error('LIVE-KARTE Bild',e)}}}}
