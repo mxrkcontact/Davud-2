@@ -120,11 +120,11 @@ const SHELD=(()=>{
  {const k0=arKO;arKO=function(v,k){if(v&&v.hb)for(const s in v.hb)if(+s>=NP)delete v.hb[s];return k0(v,k&&k.feind?null:k)}}
  {const g0=gainXP;gainXP=function(p,v){if(p&&p.feind)return;return g0(p,v)}}
 
- // ---------------------------------------------------------- ONLINE: fh = [Platz, Nummer in al, Ruestung], hw = [naechste Helden-Welle, laufende, Helden, Zahl]
+ // ---------------------------------------------------------- ONLINE: gh = [Platz, Nummer in al, Ruestung] (nicht fh: so heisst schon der Ort des letzten Treffers aus arena.js), hw = [naechste Helden-Welle, laufende, Helden, Zahl]
  {const s0=sendArenaSnap;sendArenaSnap=function(){const V=Wv;if(NET.role!=='host'||!an()||!ein(V))return s0();try{return s0()}finally{aus(V)}}}
- {const s0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&an()){const S=Wv.srv;if(S.hw!=null)o.hw=[S.hw,S.hd|0,S.hv,S.phase==='pause'?zahl():0];if(da())o.fh=Wv.fl.map(p=>[p.slot,p.weg?-1:Wv.al.indexOf(p.fm),p.skin])}return s0(o)}}
+ {const s0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&an()){const S=Wv.srv;if(S.hw!=null)o.hw=[S.hw,S.hd|0,S.hv,S.phase==='pause'?zahl():0];if(da())o.gh=Wv.fl.map(p=>[p.slot,p.weg?-1:Wv.al.indexOf(p.fm),p.skin])}return s0(o)}}
  {const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);const V=Wv;if(!V||!V.arena||!V.srv)return;const S=V.srv;if(d.hw){S.hw=d.hw[0];S.hd=d.hw[1];S.hv=d.hw[2]||[];S.hz=d.hw[3]}
-   const L=d.fh;if(!L){if(HV===V&&V.fl.length){for(const p of V.fl)delete PP[p.slot];V.fl=[]}if(V.P.length>NP)V.P=V.P.slice(0,NP);return}
+   const L=d.gh;if(!L){if(HV===V&&V.fl.length){for(const p of V.fl)delete PP[p.slot];V.fl=[]}if(V.P.length>NP)V.P=V.P.slice(0,NP);return}
    haken(V);const alt=V.fl,F=[];for(const[s,i,sk]of L){let p=V.P.length>s&&Object.prototype.hasOwnProperty.call(V.P,s)?V.P[s]:null;if(!p){p=alt.find(q=>q.slot===s);if(!p)continue}
     p.feind=1;p.slot=s;p.skin=sk;p.weg=i<0?1:0;const m=i>=0&&V.al[i];if(m)verb(m,p);else if(i>=0)continue;PP[s]=p;F.push(p)}
    for(const p of alt)if(!F.some(q=>q.slot===p.slot))delete PP[p.slot];V.fl=F;if(V.P.length>NP)V.P=V.P.slice(0,NP)}}
