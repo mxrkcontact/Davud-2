@@ -18,6 +18,20 @@ const H3N=(()=>{
  const ap=(M,v)=>[M[0][0]*v[0]+M[1][0]*v[1]+M[2][0]*v[2],M[0][1]*v[0]+M[1][1]*v[1]+M[2][1]*v[2],M[0][2]*v[0]+M[1][2]*v[1]+M[2][2]*v[2]],mm=(A,B)=>[ap(A,B[0]),ap(A,B[1]),ap(A,B[2])];
  // Drehung: g > 0 = rechte Schulter nach vorn, n > 0 = nach vorn beugen, s > 0 = nach rechts kippen
  const rot=(g,n,s)=>{const c=Math.cos(g),d=Math.sin(g),e=Math.cos(n),f=Math.sin(n),h=Math.cos(s),i=Math.sin(s);return[[c*e,-f,-d*e],[h*c*f+i*d,h*e,i*c-h*d*f],[h*d-i*c*f,-i*e,i*d*f+h*c]]},EINS=[[1,0,0],[0,1,0],[0,0,1]];
+ // VORRAT: Zwischenwerte von pose() liegen in wiederverwendeten Feldern statt in neuen (sonst rund 200 KB Wegwerf-Speicher je Bild, Safari raeumt dann oefter auf).
+ // vi, wi = naechstes freies Feld. pose() merkt sich den Stand und stellt ihn am Ende zurueck, darum duerfen Aufrufe auch ineinander stecken.
+ // Regel: Was mit V endet (addV, apV ...), gilt nur bis zum Ende von pose(). Was laenger lebt oder an zusatz geht, wird mit neu3 kopiert oder mit den normalen Helfern oben gerechnet (immer frisch). V-Helfer nie nach aussen geben.
+ const VV=[],VM=[];let vi=0,wi=0;
+ const vek=(x,y,z)=>{if(vi===VV.length)VV.push([.5,.5,.5]);const o=VV[vi++];o[0]=x;o[1]=y;o[2]=z;return o},mat=()=>{if(wi===VM.length)VM.push([[.5,.5,.5],[.5,.5,.5],[.5,.5,.5]]);return VM[wi++]},in3=(o,x,y,z)=>{o[0]=x;o[1]=y;o[2]=z;return o},
+  addV=(a,b)=>vek(a[0]+b[0],a[1]+b[1],a[2]+b[2]),mulV=(a,f)=>vek(a[0]*f,a[1]*f,a[2]*f),
+  apV=(M,x,y,z)=>{const a=M[0],b=M[1],c=M[2];return vek(a[0]*x+b[0]*y+c[0]*z,a[1]*x+b[1]*y+c[1]*z,a[2]*x+b[2]*y+c[2]*z)},
+  anV=(o,M,x,y,z)=>{const a=M[0],b=M[1],c=M[2];return vek(o[0]+(a[0]*x+b[0]*y+c[0]*z),o[1]+(a[1]*x+b[1]*y+c[1]*z),o[2]+(a[2]*x+b[2]*y+c[2]*z))},   // add(o, ap(M, [x,y,z]))
+  nrmV=(x,y,z)=>{const l=Math.hypot(x,y,z)||1;return vek(x/l,y/l,z/l)},querV=(v,y)=>{const d=v[0]*y[0]+v[1]*y[1]+v[2]*y[2];return nrmV(v[0]-y[0]*d,v[1]-y[1]*d,v[2]-y[2]*d)},
+  crsV=(a,b)=>vek(a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]),
+  achsV=(X,Y,f=1)=>{const m=mat();in3(m[0],X[0],X[1],X[2]);in3(m[1],Y[0]*f,Y[1]*f,Y[2]*f);in3(m[2],X[1]*Y[2]-X[2]*Y[1],X[2]*Y[0]-X[0]*Y[2],X[0]*Y[1]-X[1]*Y[0]);return m},   // [X, Y*f, crs(X,Y)]
+  rotV=(g,n,s)=>{const c=Math.cos(g),d=Math.sin(g),e=Math.cos(n),f=Math.sin(n),h=Math.cos(s),i=Math.sin(s),m=mat();in3(m[0],c*e,-f,-d*e);in3(m[1],h*c*f+i*d,h*e,i*c-h*d*f);in3(m[2],h*d-i*c*f,-i*e,i*d*f+h*c);return m},
+  mmV=(A,B)=>{const m=mat(),a=A[0],b=A[1],c=A[2];for(let i=0;i<3;i++){const v=B[i];in3(m[i],a[0]*v[0]+b[0]*v[1]+c[0]*v[2],a[1]*v[0]+b[1]*v[1]+c[1]*v[2],a[2]*v[0]+b[2]*v[1]+c[2]*v[2])}return m},
+  neu3=v=>[v[0],v[1],v[2]];   // frische Kopie
 
  // ---------------------------------------------------------- FORMEN
  // M sammelt Punkte. Jedes Bauteil ist rund (weiche Normalen) und bekommt harte Kanten nur, wo die Flaeche wirklich knickt.
@@ -79,7 +93,7 @@ const H3N=(()=>{
  // H Huefte [vor, hoch, seit], y Huefte und c Brust [drehen, beugen, kippen], n Kopf (bleibt beim Ziel), R/L Haende (von der Brustmitte aus), W Richtung der Klinge, E Schneide, N Richtung des Schilds,
  // A/B rechter und linker Fuss [vor, hoch, seit, Kippen], s [Stauchung, ganze Figur nach hinten gekippt, angehoben]
  const FE=['H','y','c','n','R','L','W','E','N','A','B','s'],LG={A:4,B:4},flach=P=>{const v=[];for(const k of FE)for(let i=0;i<(LG[k]||3);i++)v.push(P[k][i]);return v},OFS={};{let o=0;for(const k of FE){OFS[k]=o;o+=LG[k]||3}}
- const hol=(v,k)=>v.slice(OFS[k],OFS[k]+(LG[k]||3)),mi=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t),
+ const hol=(v,k)=>v.slice(OFS[k],OFS[k]+(LG[k]||3)),mi=(a,b,t)=>{const r=a.slice();for(let i=0;i<r.length;i++){const x=a[i];r[i]=x+(b[i]-x)*t}return r},
   auf=t=>1-(1-t)*(1-t)*(1-t),ab=t=>t*t*t,weich=t=>t*t*(3-2*t),gerade=t=>t;
  // Spur aus [Zeit, Pose, Kurve zu dieser Pose]
  const spur=(L,k)=>{if(k<=L[0][0])return L[0][1];for(let i=1;i<L.length;i++)if(k<L[i][0]){const a=L[i-1],b=L[i];return mi(a[1],b[1],(b[2]||weich)((k-a[0])/(b[0]-a[0])))}return L[L.length-1][1]};
@@ -87,8 +101,15 @@ const H3N=(()=>{
  // ---------------------------------------------------------- KOERPER ZUSAMMENSETZEN
  const D={};                                                         // Masse je Held. kk = Kopf kleiner, bl = Beine laenger (beides weglassbar): erwachsener Koerperbau statt Puppe
  function ik(a,t,l1,l2,h){let d=sub(t,a),l=len(d);const mx=(l1+l2)*.995;if(l>mx){d=mul(d,mx/l);l=mx}if(l<.5)l=.5;const u=mul(d,1/l),x=(l1*l1-l2*l2+l*l)/(2*l),hh=Math.sqrt(Math.max(0,l1*l1-x*x)),q=quer(h,u);return[add(a,add(mul(u,x),mul(q,hh))),add(a,d)]}
+ // wie ik(), Ergebnis im Vorrat: Gelenk in IE, Ende in IW (gleich danach abholen)
+ let IE=null,IW=null;
+ function ikV(a,t,l1,l2,h){let x=t[0]-a[0],y=t[1]-a[1],z=t[2]-a[2],l=Math.hypot(x,y,z);const mx=(l1+l2)*.995;if(l>mx){const f=mx/l;x*=f;y*=f;z*=f;l=mx}if(l<.5)l=.5;const g=1/l,u=vek(x*g,y*g,z*g),w=(l1*l1-l2*l2+l*l)/(2*l),hh=Math.sqrt(Math.max(0,l1*l1-w*w)),q=querV(h,u);
+  IE=vek(a[0]+(u[0]*w+q[0]*hh),a[1]+(u[1]*w+q[1]*hh),a[2]+(u[2]*w+q[2]*hh));IW=vek(a[0]+x,a[1]+y,a[2]+z)}
+ const HINTEN=[-1,0,0],NULLP=[0,0,0],BST=[1,.3,.2,.14];   // Helmbusch: wie schnell jedes Glied folgt
+ const holV=(v,k)=>{const o=OFS[k];return vek(v[o],v[o+1],v[o+2])};
  const federn=(z,ziel,k,d)=>{z[1]+=(ziel-z[0])*k;z[1]*=d;z[0]+=z[1];return z[0]};
- function pose(ci){const B=D[ci];return function(s,C,o,R){const p=o.h,tk=H3D.takt();T=Q.T;
+ function pose(ci){const f=figur(ci);return function(s,C,o,R){const a=vi,b=wi;try{return f(s,C,o,R)}finally{vi=a;wi=b}}}
+ function figur(ci){const B=D[ci];return function(s,C,o,R){const p=o.h,tk=H3D.takt();T=Q.T;
    if(!s.n3||tk<s.n3.t||tk-s.n3.t>40||s.n3.ci!==ci)s.n3={ci,t:tk-1,x:o.x,z:o.z,a:o.a,vx:0,vz:0,ph:0,le:[0,0],se:[0,0],sq:[0,0],st:[0,0],nk:[0,0],von:null,vt:0,vd:1,v:null,act:'',at:0,nr:0,kette:null,tuch:null,fl:0,flT:-99,wfl:null,ko:0,idle:0};
    const S=s.n3,dt=Math.max(0,Math.min(5,tk-S.t)),k=R.k;
    // Tempo im Figuren-Raum (vorn, rechts)
@@ -107,37 +128,41 @@ const H3N=(()=>{
    for(let i=0;i<dt;i++){federn(S.le,klemm(vf*.1,-.16,.34),.07,.82);federn(S.se,klemm(vs*.09+dre*1.2,-.3,.3),.08,.82);federn(S.sq,0,.2,.76);federn(S.st,0,.12,.78);federn(S.nk,0,.1,.8)}
    let Z=BEW[ci](art,p,S,{v,vf,vs,tk,k,sp:S.gWeg});if(S.bwR){const c=R.c,q=Math.cos(S.bwR),u=Math.sin(S.bwR);R.c=c*q-R.s*u;R.s=R.s*q+c*u}   // bwR: ganze Figur dreht sich (bewegung3d.js)
    if(S.von){const u=(tk-S.vt)/S.vd;if(u<1)Z=mi(S.von,Z,auf(klemm(u,0,1)));else S.von=null}S.v=Z;
-   const[H,y,c,n,Rh,Lh,Wd,Ed,Nd,Fa,Fb,sq]=FE.map(q=>hol(Z,q)),b=s.bones,lieg=Math.abs(sq[1])>.5;
+   const H=holV(Z,'H'),y=holV(Z,'y'),c=holV(Z,'c'),n=holV(Z,'n'),Rh=holV(Z,'R'),Lh=holV(Z,'L'),Wd=holV(Z,'W'),Ed=holV(Z,'E'),Nd=holV(Z,'N'),sq=holV(Z,'s'),b=s.bones,lieg=Math.abs(sq[1])>.5;
    // Grundlage: Stauchen, Kippen (K.o.), dann Ort und Blickrichtung in der Welt
-   const sy=klemm(sq[0]+(lieg?0:S.sq[0]),.6,1.35),sx=1/Math.sqrt(sy),Rk=sq[1]?rot(0,-sq[1],0):null,we=q=>{let a=[q[0]*sx,q[1]*sy,q[2]*sx];if(Rk)a=ap(Rk,a);a[1]+=sq[2];a[0]+=S.dx||0;return[R.x+k*(a[0]*R.c-a[2]*R.s),R.y+k*a[1],R.z+k*(a[0]*R.s+a[2]*R.c)]},wd=q=>{let a=[q[0]*sx,q[1]*sy,q[2]*sx];if(Rk)a=ap(Rk,a);return[a[0]*R.c-a[2]*R.s,a[1],a[0]*R.s+a[2]*R.c]};
+   const sy=klemm(sq[0]+(lieg?0:S.sq[0]),.6,1.35),sx=1/Math.sqrt(sy),Rk=sq[1]?rotV(0,-sq[1],0):null,z0=B.zusatz,
+    weV=q=>{let x=q[0]*sx,y=q[1]*sy,z=q[2]*sx;if(Rk){const a=apV(Rk,x,y,z);x=a[0];y=a[1];z=a[2]}y+=sq[2];x+=S.dx||0;return vek(R.x+k*(x*R.c-z*R.s),R.y+k*y,R.z+k*(x*R.s+z*R.c))},wdV=q=>{let x=q[0]*sx,y=q[1]*sy,z=q[2]*sx;if(Rk){const a=apV(Rk,x,y,z);x=a[0];y=a[1];z=a[2]}return vek(x*R.c-z*R.s,y,x*R.s+z*R.c)};
  const rc=R.c,rs=R.s,setz=(i,F,O)=>{const e=b[i].matrixWorld.elements;for(let q=0;q<4;q++){const v=q<3?F[q]:O;let x=v[0]*sx,y=v[1]*sy,z=v[2]*sx;if(Rk){const X=Rk[0][0]*x+Rk[1][0]*y+Rk[2][0]*z,Y=Rk[0][1]*x+Rk[1][1]*y+Rk[2][1]*z;z=Rk[0][2]*x+Rk[1][2]*y+Rk[2][2]*z;x=X;y=Y}const j=q*4;if(q<3){e[j]=k*(x*rc-z*rs);e[j+1]=k*y;e[j+2]=k*(x*rs+z*rc);e[j+3]=0}else{x+=S.dx||0;y+=sq[2];e[12]=R.x+k*(x*rc-z*rs);e[13]=R.y+k*y;e[14]=R.z+k*(x*rs+z*rc);e[15]=1}}};
    const welt=(i,X,Y,Z,P,f=1)=>{const e=b[i].matrixWorld.elements;for(let j=0;j<3;j++){e[j]=k*f*X[j];e[4+j]=k*f*Y[j];e[8+j]=k*f*Z[j];e[12+j]=P[j]}e[3]=e[7]=e[11]=0;e[15]=1};
-   const kk=B.kk||1,bl=B.bl||1,hp=[H[0],(B.hh+H[1])*bl,H[2]],ste=lieg?0:1,Mh=rot(y[0],y[1]+S.le[0]*.55*ste,y[2]+S.se[0]*.5*ste),Mc=mm(Mh,rot(c[0],c[1]+(S.le[0]*.45+S.st[0])*ste,c[2]+S.se[0]*.6*ste)),cb=add(hp,ap(Mh,[0,B.ta,0])),cm=add(cb,ap(Mc,[0,B.bm,0]));
-   setz(HIP,Mh,hp);setz(CH,Mc,cb);const Mk=(lieg?mm(Mc,rot(n[0],n[1],n[2])):rot(n[0]+(y[0]+c[0])*.18,n[1]+S.le[0]*.3+S.nk[0],n[2]+S.se[0]*.4)).map(v=>mul(v,kk)),ko=add(cb,ap(Mc,[0,B.ha,0]));setz(HD,Mk,ko);for(let i=BRR;i<=KOB;i++)setz(i,Mk,ko);   // Gesicht folgt dem Kopf, Ausdruck setzt GEF (helden3d_gefuehl.js)
+   const kk=B.kk||1,bl=B.bl||1,hp=vek(H[0],(B.hh+H[1])*bl,H[2]),ste=lieg?0:1,Mh=rotV(y[0],y[1]+S.le[0]*.55*ste,y[2]+S.se[0]*.5*ste),Mc=mmV(Mh,rotV(c[0],c[1]+(S.le[0]*.45+S.st[0])*ste,c[2]+S.se[0]*.6*ste)),cb=anV(hp,Mh,0,B.ta,0),cm=anV(cb,Mc,0,B.bm,0);
+   setz(HIP,Mh,hp);setz(CH,Mc,cb);const Mk=lieg?mmV(Mc,rotV(n[0],n[1],n[2])):rotV(n[0]+(y[0]+c[0])*.18,n[1]+S.le[0]*.3+S.nk[0],n[2]+S.se[0]*.4),ko=anV(cb,Mc,0,B.ha,0);for(let i=0;i<3;i++){const v=Mk[i];v[0]*=kk;v[1]*=kk;v[2]*=kk}setz(HD,Mk,ko);for(let i=BRR;i<=KOB;i++)setz(i,Mk,ko);   // Gesicht folgt dem Kopf, Ausdruck setzt GEF (helden3d_gefuehl.js)
    // Arme, Waffe, Schild
-   const glied=(i,a,e,h,f=1)=>{const Y=nrm(sub(e,a)),X=quer(h,Y);setz(i,[X,mul(Y,f),crs(X,Y)],a)};
-   const arm=(i,sg,h,fest)=>{const a=add(cb,ap(Mc,[0,B.sh[0],sg*B.sh[1]])),t=fest||add(cm,ap(Mc,h)),q=ap(Mc,[-.55,-.65,sg*.75]),[e,w]=ik(a,t,B.oa,B.ua,q);glied(i,a,e,q);glied(i+1,e,w,q);return w};
-   const wr=arm(UAR,1,Rh);let Yw=nrm(ap(Mc,Wd));const bo=1.2-(S.bwB||0);if(!lieg&&wr[1]+B.kl*Yw[1]<bo){const u=klemm((bo-wr[1])/B.kl,-1,1),l=Math.hypot(Yw[0],Yw[2])||1,q=Math.sqrt(1-u*u)/l;Yw=[Yw[0]*q,u,Yw[2]*q]}   // keine Klinge im Boden (bwB = so tief darf sie stecken, bewegung3d.js)
-   const Xw=quer(ap(Mc,Ed),Yw),Fw=[Xw,Yw,crs(Xw,Yw)];setz(HAR,Fw,wr);
+   const glied=(i,a,e,h,f)=>{const Y=nrmV(e[0]-a[0],e[1]-a[1],e[2]-a[2]);setz(i,achsV(querV(h,Y),Y,f),a)};
+   const arm=(i,sg,h,fest)=>{const a=anV(cb,Mc,0,B.sh[0],sg*B.sh[1]),t=fest||anV(cm,Mc,h[0],h[1],h[2]),q=apV(Mc,-.55,-.65,sg*.75);ikV(a,t,B.oa,B.ua,q);const e=IE,w=IW;glied(i,a,e,q,1);glied(i+1,e,w,q,1);return w};
+   const wr=arm(UAR,1,Rh);const Y0=apV(Mc,Wd[0],Wd[1],Wd[2]);let Yw=nrmV(Y0[0],Y0[1],Y0[2]);const bo=1.2-(S.bwB||0);if(!lieg&&wr[1]+B.kl*Yw[1]<bo){const u=klemm((bo-wr[1])/B.kl,-1,1),l=Math.hypot(Yw[0],Yw[2])||1,q=Math.sqrt(1-u*u)/l;Yw=vek(Yw[0]*q,u,Yw[2]*q)}   // keine Klinge im Boden (bwB = so tief darf sie stecken, bewegung3d.js)
+   const Xw=querV(apV(Mc,Ed[0],Ed[1],Ed[2]),Yw),Fw=achsV(Xw,Yw);setz(HAR,Fw,wr);
    // Zweihaendig: D.zwei = Griffstelle der linken Hand am Schaft (Abstand von der rechten). S.frei = 1 loest die Hand, dann gilt wieder L
-   let lt=add(cm,ap(Mc,Lh));S.frei=S.frei||0;if(B.zwei!==undefined){S.zf=S.zf===undefined?S.frei:S.zf+(S.frei-S.zf)*Math.min(1,.3*dt);if(lieg)S.zf=1;lt=mi(add(wr,mul(Yw,B.zwei)),lt,S.zf)}const wl=arm(UAL,-1,Lh,lt);
-   const Zs=nrm(ap(Mc,Nd)),Ys=quer(Math.abs(Zs[1])>.96?[1,0,0]:[0,1,0],Zs),Fs=[crs(Ys,Zs),Ys,Zs];setz(HAL,B.zwei!==undefined&&S.zf<.5?Fw:Fs,wl);setz(SHD,Fs,add(wl,mul(Zs,2.6)));
+   let lt=anV(cm,Mc,Lh[0],Lh[1],Lh[2]);S.frei=S.frei||0;if(B.zwei!==undefined){S.zf=S.zf===undefined?S.frei:S.zf+(S.frei-S.zf)*Math.min(1,.3*dt);if(lieg)S.zf=1;const u=addV(wr,mulV(Yw,B.zwei)),f=S.zf;lt=vek(u[0]+(lt[0]-u[0])*f,u[1]+(lt[1]-u[1])*f,u[2]+(lt[2]-u[2])*f)}const wl=arm(UAL,-1,Lh,lt);
+   const Z1=apV(Mc,Nd[0],Nd[1],Nd[2]),Zs=nrmV(Z1[0],Z1[1],Z1[2]),Ys=querV(Math.abs(Zs[1])>.96?EINS[0]:EINS[1],Zs),Fs=mat();in3(Fs[0],Ys[1]*Zs[2]-Ys[2]*Zs[1],Ys[2]*Zs[0]-Ys[0]*Zs[2],Ys[0]*Zs[1]-Ys[1]*Zs[0]);in3(Fs[1],Ys[0],Ys[1],Ys[2]);in3(Fs[2],Zs[0],Zs[1],Zs[2]);setz(HAL,B.zwei!==undefined&&S.zf<.5?Fw:Fs,wl);setz(SHD,Fs,addV(wl,mulV(Zs,2.6)));
    // K.o.: das Schwert fliegt aus der Hand, dreht sich und bleibt im Boden stecken
-   if(art==='ko'&&B.wirf){const u=klemm((tk-S.ko)/24,0,1);if(!S.wfl||S.wfl.t!==S.ko)S.wfl={t:S.ko,o:we(wr),a:o.a};const w=S.wfl,h=R.y+k*(B.wirf+1),q=[w.o[0]-Math.sin(w.a)*26*u,mix(w.o[1],h,u)+Math.sin(u*Math.PI)*34,w.o[2]+Math.cos(w.a)*26*u],d=u<1?Math.PI-(1-u)*9.4:Math.PI+Math.sin((tk-S.ko-24)*.9)*.16*Math.exp(-(tk-S.ko-24)*.12),ca=Math.cos(d+.2),sa=Math.sin(d+.2),Y=[sa*R.c,ca,sa*R.s],Xv=[ca*R.c,-sa,ca*R.s];welt(WPN,Xv,Y,crs(Xv,Y),q);if(u>=1&&!w.da&&typeof FX3!=='undefined'){w.da=1;FX3.staub(q[0],R.y,q[2],5,'#cfc8b8',.8)}}
+   if(art==='ko'&&B.wirf){const u=klemm((tk-S.ko)/24,0,1);if(!S.wfl||S.wfl.t!==S.ko)S.wfl={t:S.ko,o:neu3(weV(wr)),a:o.a};const w=S.wfl,h=R.y+k*(B.wirf+1),q=[w.o[0]-Math.sin(w.a)*26*u,mix(w.o[1],h,u)+Math.sin(u*Math.PI)*34,w.o[2]+Math.cos(w.a)*26*u],d=u<1?Math.PI-(1-u)*9.4:Math.PI+Math.sin((tk-S.ko-24)*.9)*.16*Math.exp(-(tk-S.ko-24)*.12),ca=Math.cos(d+.2),sa=Math.sin(d+.2),Y=[sa*R.c,ca,sa*R.s],Xv=[ca*R.c,-sa,ca*R.s];welt(WPN,Xv,Y,crs(Xv,Y),q);if(u>=1&&!w.da&&typeof FX3!=='undefined'){w.da=1;FX3.staub(q[0],R.y,q[2],5,'#cfc8b8',.8)}}
    else setz(WPN,Fw,wr);
    // Beine
-   const bein=(i,sg,f)=>{const a=add(hp,ap(Mh,[0,-1,sg*B.hw])),t=[f[0],Math.max(0,f[1])+B.kn,f[2]],q=[1,.1,sg*.28+y[0]*-.3],[e,w]=ik(a,t,B.os*bl,B.us*bl,q);glied(i,a,e,q,bl);glied(i+1,e,w,q,bl);setz(i+2,rot(sg*-.12,f[3]||0,0),w);return Math.atan2(e[0]-a[0],a[1]-e[1])};
-   const ba=bein(THR,1,Fa),bb=bein(THL,-1,Fb);
+   const bein=(i,sg,f)=>{const a=anV(hp,Mh,0,-1,sg*B.hw),t=vek(Z[f],Math.max(0,Z[f+1])+B.kn,Z[f+2]),q=vek(1,.1,sg*.28+y[0]*-.3);ikV(a,t,B.os*bl,B.us*bl,q);const e=IE,w=IW;glied(i,a,e,q,bl);glied(i+1,e,w,q,bl);setz(i+2,rotV(sg*-.12,Z[f+3]||0,0),w);return Math.atan2(e[0]-a[0],a[1]-e[1])};
+   const ba=bein(THR,1,OFS.A),bb=bein(THL,-1,OFS.B);
    // Waffenrock vorn: wird von den Knien geschoben und schwingt nach
    if(!S.rock)S.rock=[0,0,0,0];for(let i=0;i<dt;i++){const z0=klemm(-vf*.16-S.le[1]*2,-.5,.6),r=S.rock;r[1]+=(z0-r[0])*.1;r[1]*=.82;r[0]+=r[1];r[3]+=(r[0]*1.5-r[2])*.09;r[3]*=.84;r[2]+=r[3]}
-   {const a0=Math.max(S.rock[0],Math.max(ba,bb)*.85)-y[1]*.6,a1=Math.max(S.rock[2],a0*.6),r0=mm(Mh,rot(0,-a0,0)),r1=mm(Mh,rot(0,-a1,0)),o0=add(hp,ap(Mh,[B.ro||0,-.5,0])),o1=add(o0,ap(r0,[0,-6,0]));setz(TAB,r0,o0);setz(TAB+1,r1,o1)}
+   {const a0=Math.max(S.rock[0],Math.max(ba,bb)*.85)-y[1]*.6,a1=Math.max(S.rock[2],a0*.6),r0=mmV(Mh,rotV(0,-a0,0)),r1=mmV(Mh,rotV(0,-a1,0)),o0=anV(hp,Mh,B.ro||0,-.5,0),o1=anV(o0,r0,0,-6,0);setz(TAB,r0,o0);setz(TAB+1,r1,o1)}
    // Helmbusch: vier Glieder, jedes traeger als das davor
-   if(B.busch){const Z0=B.busch.map(q=>we(add(ko,ap(Mk,q))));if(!S.kette)S.kette=Z0.map(q=>[q.slice(),[0,0,0]]);const St=[1,.3,.2,.14];for(let i=0;i<dt;i++)S.kette.forEach((q,j)=>{if(!j)return;const z=Z0[j];for(let e=0;e<3;e++){q[1][e]+=(z[e]-q[0][e])*St[j];q[1][e]*=.72;q[0][e]+=q[1][e]}});S.kette[0][0]=Z0[0];
-     S.kette.forEach((q,j)=>{const l=Z0[j],d=sub(q[0],l),w=len(d),mx=k*j*2.6;if(w>mx&&w>0)q[0]=add(l,mul(d,mx/w))});const seit=wd(Mk[2]);for(let j=0;j<4;j++){const a=S.kette[Math.max(0,j-1)][0],e=S.kette[Math.min(3,j+1)][0],Y=nrm(sub(e,a)),Z=quer(seit,Y);welt(CRE+j,crs(Y,Z),Y,Z,S.kette[j][0],kk)}}
+   // S.kette lebt ueber viele Bilder: eigene Felder, nur die Werte werden hineingeschrieben
+   if(B.busch){const Z0=[],nb=B.busch.length;for(let j=0;j<nb;j++){const q=B.busch[j];Z0[j]=weV(anV(ko,Mk,q[0],q[1],q[2]))}if(!S.kette)S.kette=B.busch.map((q,j)=>[neu3(Z0[j]),[0,0,0]]);const KE=S.kette;
+     for(let i=0;i<dt;i++)for(let j=1;j<KE.length;j++){const q=KE[j],z=Z0[j];for(let e=0;e<3;e++){q[1][e]+=(z[e]-q[0][e])*BST[j];q[1][e]*=.72;q[0][e]+=q[1][e]}}in3(KE[0][0],Z0[0][0],Z0[0][1],Z0[0][2]);
+     for(let j=0;j<KE.length;j++){const q=KE[j][0],l=Z0[j],x=q[0]-l[0],y=q[1]-l[1],z=q[2]-l[2],w=Math.hypot(x,y,z),mx=k*j*2.6;if(w>mx&&w>0){const f=mx/w;in3(q,l[0]+x*f,l[1]+y*f,l[2]+z*f)}}
+     const seit=wdV(Mk[2]);for(let j=0;j<4;j++){const a=KE[Math.max(0,j-1)][0],e=KE[Math.min(3,j+1)][0],Y=nrmV(e[0]-a[0],e[1]-a[1],e[2]-a[2]),Z=querV(seit,Y);welt(CRE+j,crsV(Y,Z),Y,Z,KE[j][0],kk)}}
    // Umhang: Stoffpunkte in der Welt, Verlet-Schritte, bleibt hinter dem Ruecken und ueber dem Boden
-if(B.tuch){const V=B.tuch,N3=CR*CC*3,hin=wd([-1,0,0]),seit=wd(Mc[2]),L=V.l*k,A3=ANK;for(let i=0;i<CC;i++){const q=we(add(cb,ap(Mc,[V.x-(i===1?.9:0),V.y,(i-1)*V.b])));A3[i*3]=q[0];A3[i*3+1]=q[1];A3[i*3+2]=q[2]}
+if(B.tuch){const V=B.tuch,N3=CR*CC*3,hin=wdV(HINTEN),seit=wdV(Mc[2]),L=V.l*k,A3=ANK;for(let i=0;i<CC;i++){const q=weV(anV(cb,Mc,V.x-(i===1?.9:0),V.y,(i-1)*V.b));A3[i*3]=q[0];A3[i*3+1]=q[1];A3[i*3+2]=q[2]}
  let G=S.tuch;if(!G){G=S.tuch={p:new Float64Array(N3),o:new Float64Array(N3)};for(let j=0;j<CR;j++)for(let i=0;i<CC;i++)for(let e=0;e<3;e++){const a=(j*CC+i)*3+e;G.p[a]=G.o[a]=A3[i*3+e]-(e===1?L*j:0)+hin[e]*j*.8*k}}
- const P=G.p,O=G.o,mid=we(add(hp,[0,4,0])),bo=R.y+k*.8,h0=hin[0],h1=hin[1],h2=hin[2],m0=mid[0],m1=mid[1],m2=mid[2],gw=S.gWi||1;
+ const P=G.p,O=G.o,mid=weV(vek(hp[0]+0,hp[1]+4,hp[2]+0)),bo=R.y+k*.8,h0=hin[0],h1=hin[1],h2=hin[2],m0=mid[0],m1=mid[1],m2=mid[2],gw=S.gWi||1;
  for(let t=0;t<dt;t++){const wi=tk*.06+(s.ph||0);for(let j=0;j<CR;j++)for(let i=0;i<CC;i++){const a=(j*CC+i)*3;if(!j){for(let e=0;e<3;e++){O[a+e]=P[a+e];P[a+e]=A3[a+e]}continue}
    const x=P[a],y=P[a+1],z=P[a+2];P[a]=x+(x-O[a])*.9+Math.sin(wi+j*.9+i)*.05*k*j*gw;P[a+1]=y+(y-O[a+1])*.9-.34*k;P[a+2]=z+(z-O[a+2])*.9+Math.cos(wi*.8+j*.7)*.05*k*j*gw;O[a]=x;O[a+1]=y;O[a+2]=z}
   for(let it=0;it<3;it++){for(let j=1;j<CR;j++)for(let i=0;i<CC;i++){const a=(j*CC+i)*3,u=a-CC*3,x=P[a]-P[u],y=P[a+1]-P[u+1],z=P[a+2]-P[u+2],l=Math.sqrt(x*x+y*y+z*z)||1;if(l>L){const f=(l-L)/l,g=j===1?f:f*.75;P[a]-=x*g;P[a+1]-=y*g;P[a+2]-=z*g;if(j>1){const q=f*.25;P[u]+=x*q;P[u+1]+=y*q;P[u+2]+=z*q}}
@@ -147,12 +172,12 @@ if(B.tuch){const V=B.tuch,N3=CR*CC*3,hin=wd([-1,0,0]),seit=wd(Mc[2]),L=V.l*k,A3=
  for(let j=0;j<CR;j++)for(let i=0;i<CC;i++){const a=(j*CC+i)*3,n=(Math.min(CR-1,j+1)*CC+i)*3,v=(Math.max(0,j-1)*CC+i)*3,r=(j*CC+Math.min(CC-1,i+1))*3,l=(j*CC+Math.max(0,i-1))*3;
   let y0=P[n]-P[v],y1=P[n+1]-P[v+1],y2=P[n+2]-P[v+2],q=k/(Math.sqrt(y0*y0+y1*y1+y2*y2)||1);y0*=q;y1*=q;y2*=q;let x0=P[r]-P[l],x1=P[r+1]-P[l+1],x2=P[r+2]-P[l+2];q=(x0*y0+x1*y1+x2*y2)/(k*k);x0-=y0*q;x1-=y1*q;x2-=y2*q;q=k/(Math.sqrt(x0*x0+x1*x1+x2*x2)||1);x0*=q;x1*=q;x2*=q;
   let z0=(x1*y2-x2*y1)/k,z1=(x2*y0-x0*y2)/k,z2=(x0*y1-x1*y0)/k;if(z0*h0+z1*h1+z2*h2<0){z0=-z0;z1=-z1;z2=-z2}const e=b[CAP+j*CC+i].matrixWorld.elements;e[0]=x0;e[1]=x1;e[2]=x2;e[3]=0;e[4]=y0;e[5]=y1;e[6]=y2;e[7]=0;e[8]=z0;e[9]=z1;e[10]=z2;e[11]=0;e[12]=P[a];e[13]=P[a+1];e[14]=P[a+2];e[15]=1}}
-   setz(GND,EINS,[0,0,0]);const oa=tk*.06;setz(ORB,rot(oa,0,0),[0,24+Math.sin(tk*.08)*2,0]);
+   setz(GND,EINS,NULLP);const oa=tk*.06;setz(ORB,rotV(oa,0,0),vek(0,24+Math.sin(tk*.08)*2,0));
    if(typeof GEF!=='undefined')GEF.gesicht({p,s,S,art,tk,dt,Mk,ko,setz,lieg,ci,B});
-   if(B.zusatz)B.zusatz({p,s,S,art,tk,dt,k,B,C,o,R,v,vf,vs,Mh,Mc,Mk,hp,cb,cm,ko,wr,wl,Yw,Xw,Zs,setz,welt,we,wd,lieg});   // eigene Teile: Fluegel, Schweif, zweite Waffe, Haare
+   if(z0)B.zusatz({p,s,S,art,tk,dt,k,B,C,o,R,v,vf,vs,Mh:Mh.map(neu3),Mc:Mc.map(neu3),Mk:Mk.map(neu3),hp:neu3(hp),cb:neu3(cb),cm:neu3(cm),ko:neu3(ko),wr:neu3(wr),wl:neu3(wl),Yw:neu3(Yw),Xw:neu3(Xw),Zs:neu3(Zs),setz,welt,we:q=>neu3(weV(q)),wd:q=>neu3(wdV(q)),lieg});   // eigene Teile: Fluegel, Schweif, zweite Waffe, Haare
    // Fluegel der Entwicklungen: zwei Knochen, schlagen langsam, im Dash nach hinten angelegt
    if(C.wings&&B.zier!==false){const V=(B.zier||{}).rue||[-B.sh[1]*.55,B.sh[0]*.8,2.4],z=art==='dash'||art==='sturm'?1:0;S.fw=(S.fw||0)+(z-(S.fw||0))*Math.min(1,.2*dt);const w=lieg?-.5:.42+.2*Math.sin(tk*.09+(s.ph||0))+(art==='sieg'?.3:0)-.5*S.fw;
-    for(const[b0,sg]of[[ZUS+6,1],[ZUS+7,-1]]){const Y=nrm(ap(Mc,[-.5-.9*S.fw,Math.sin(w),sg*Math.cos(w)*(1-.5*S.fw)])),X=quer(ap(Mc,[-.2,-1,sg*.25]),Y);setz(b0,[X,Y,crs(X,Y)],add(cb,ap(Mc,[V[0],V[1],sg*V[2]])))}}
+    for(const[b0,sg]of[[ZUS+6,1],[ZUS+7,-1]]){const Y0=apV(Mc,-.5-.9*S.fw,Math.sin(w),sg*Math.cos(w)*(1-.5*S.fw)),Y=nrmV(Y0[0],Y0[1],Y0[2]),X=querV(apV(Mc,-.2,-1,sg*.25),Y);setz(b0,achsV(X,Y),anV(cb,Mc,V[0],V[1],sg*V[2]))}}
    // Leuchten der Waffe und Haken fuer die Effekte
    const lad=art==='ult'?klemm(p.at/10,0,1)*2.2:art==='light'?.5:art==='sturm'?1.2:0;s.uGl&&(s.uGl.value=1+lad+.12*Math.sin(tk*.1));if(typeof GEF!=='undefined')GEF.koerper({p,s,S,art,tk,dt,R,k,lieg,a:S.a,B});S.t=tk;   // Ladung und Ultimate am Koerper (helden3d_gefuehl.js)s.spitze=we(add(wr,mul(Yw,B.kl)));s.griff=we(wr);s.schild=we(add(wl,mul(Zs,4)));
    if(typeof FX3!=='undefined'&&dt>0&&B.fx!==false)FX3.held(p,s,S,art,o);
