@@ -34,7 +34,7 @@ const SDUELL=(()=>{
  let AKT=-1,F=null;                     // AKT: gerade sichtbare Seite, -1 = alles. F: was dafuer beiseite liegt
  const da=()=>!!(Wv&&Wv.du&&Wv.srv),gast=()=>NET.role==='guest';
  const halb=o=>Wv.ka?SDARENA.seite(o):o.y<K3D.M.h/2?0:1,alleP=()=>AKT>=0?F.P:Wv.P;
- const ich=()=>Wv.du.sl[mySlot()]===1?1:0,seite=s=>alleP().filter(p=>p&&p.side===s);
+ const ich=()=>Wv&&Wv.du&&Wv.du.sl[mySlot()]===1?1:0,seite=s=>alleP().filter(p=>p&&p.side===s);
  function nimm(s,mit=-1){if(AKT===s&&F.mit===mit)return;if(AKT>=0)voll();const V=Wv,M=K3D.M,S=V.srv,Q=V.du.s[s];if(!M||!M.nischen&&!V.ka)return;
   F={V,M,P:V.P,L:{},S:{},hdl:V.hdl,ha:M.haendler,st:M.start,mit};
   V.P=V.P.map((p,i)=>p&&(p.side===s||i===mit)?p:null);for(const k of LI){const L=V[k];if(!L)continue;const a=[],b=[];for(const o of L)(halb(o)===s?a:b).push(o);V[k]=a;F.L[k]=b}
