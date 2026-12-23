@@ -36,7 +36,7 @@ const SMENUE=(()=>{
  const welten=()=>SDOCK.wahl(),LX=()=>392-(48-rand())*.55;
  // Gruppenbild: Rahmen und Plaetze der Monster. Ohne 3D stehen gemalte Zeichen in denselben Reihen
  const GB=()=>({x:W/2,y:125,w:CW-16,h:174});
- function orte(){const O=SLEX.orte();if(O.length&&B3D.da>0)return O;const e=LI[nr],L=[];if(!e||!e.R)return L;e.R.forEach((R,r)=>R.forEach((q,i)=>{const y=[76,112,150,190][r];L.push({q,x:W/2+(i-(R.length-1)/2)*(r?96+r*14:0),y,ny:y+5,o:y-(r?30:36)})}));return L}
+ function orte(){const O=SLEX.orte();if(O.length&&B3D.da>0)return O;const e=LI[nr],L=[];if(!e||!e.R)return L;e.R.forEach((R,r)=>R.forEach((q,i)=>{const y=[76,112,150,190][r];L.push({q,x:W/2+(i-(R.length-1)/2)*(r?96+r*14:150),y,ny:y+5,o:y-(r?30:36)})}));return L}
  // Marken unter dem Satz: Punkte (HAENDLER) oder der Ausbau-Baum (BAUEN)
  function marken(){const L=[],cx=LX();
   if(gr==='bauen'){const tys=[...new Set(LI.map(e=>e.ty))],e=LI[nr];if(!e)return L;tys.forEach((ty,i)=>{const j=LI.findIndex(q=>q.ty===ty&&q.lv===1);L.push(kn('n'+j,cx+(i-(tys.length-1)/2)*62-15,116,30,28,{j,art:'baum'}))});
@@ -105,7 +105,7 @@ const SMENUE=(()=>{
  function bande(L){const e=LI[nr],B=GB(),z=SLEX.zeig(e,CI,e.w,B.x,B.y,B);nacht(z>0?B:null);
   if(z<1){ctx.save();ctx.globalAlpha=1-z;ctx.fillStyle=v(0,B.y-B.h/2,0,B.y+B.h/2,[0,'#0c2434'],[1,'#235066']);ST.rund(B.x-B.w/2,B.y-B.h/2,B.w,B.h,7);ctx.fill();if(z<=0)for(const o of orte())SLEX.zeichen(o.q,o.x,o.y-(o.q.r?14:20),o.q.r?13:22);ctx.restore()}
   ctx.strokeStyle='#05080f';ctx.lineWidth=5;ST.rund(B.x-B.w/2,B.y-B.h/2,B.w,B.h,7);ctx.stroke();ctx.strokeStyle=e.c;ctx.lineWidth=2.2;ST.rund(B.x-B.w/2,B.y-B.h/2,B.w,B.h,7);ctx.stroke();
-  for(const o of orte()){const a=o.q.id===wer;if(o.q.r)txt(o.q.n,o.x,o.ny-3,6,a?'#ffd040':'#ffffff','center');else{const x=o.x+(z>0?52:30),y=B.y-B.h/2+16;ST.gross(o.q.n,x+o.q.n.length*5,y,10,a?'#ffd040':'#ff9a80');txt('BOSS',x,y+16,6,'#ffd0c0')}}
+  for(const o of orte()){const a=o.q.id===wer;if(o.q.r||e.R[0].length>1)txt(o.q.n,o.x,o.ny-3,6,a?'#ffd040':o.q.r?'#ffffff':'#ff9a80','center');else{const x=o.x+(z>0?52:30),y=B.y-B.h/2+16;ST.gross(o.q.n,x+o.q.n.length*5,y,10,a?'#ffd040':'#ff9a80');txt('BOSS',x,y+16,6,'#ffd0c0')}}
   const q=wer&&e.alle.find(q=>q.id===wer),bx=CW-180;if(q){ST.gross(q.n,W/2,218,12,q.r?'#ffffff':'#ff9a80');const Z=wrap(q.d,Math.floor(bx/8)).slice(0,2);Z.forEach((t,i)=>txt(t,W/2,(Z.length>1?238:242)+i*12,8,'#d8ecf4','center'))}else{ST.gross(e.n,W/2,222,20,e.c);txt('TIPP EINEN GEGNER AN',W/2,251,6,'#9fc0d0','center')}
   reiter(L);pfeile(L)}
  function lex(L){if(gr==='gegner'&&LI[nr])return bande(L);const e=LI[nr];KREIS.x=KX();const K=KREIS,q=k=>L.find(b=>b.k===k);if(!e){nacht();txt('GERADE LEER',W/2,130,8,'#a8c4d0','center');return}
