@@ -14,7 +14,7 @@ const ARMEE=(()=>{
   VERL=60*SEK,                          // hoechstens so lange geht es bei Gleichstand weiter
   THRON=[0,3500,4000,4500],             // Leben eines Throns bei 1, 2, 3 Helden je Team. Acht Monster machen zusammen rund 80 Schaden je Sekunde, ein Held rund 40
   DECK=[0,5,7,8],                       // so viele Monster darf ein Team haben (lebende und wiederkommende)
-  GES=24,GESH=18,DECKH=6,               // hoechstens so viele Monster leben auf einmal. H: wenn der Host ein Handy ist
+  GES=24,GESH=18,GESE=14,DECKH=6,       // hoechstens so viele Monster leben auf einmal. H: ein Handy spielt mit (Host oder Gast). E: die Grafik eines Geraets kommt nicht mit (A3D.deckel). Es verschwindet nie eins, es kommen nur weniger Wilde nach
   WECHSEL=40,                           // Bilder am Boden, dann steht es im neuen Team auf
   SICHT=95,LEINE=190,                   // Wilde: so nah greifen sie an, so weit laufen sie von ihrem Platz weg
   VOR=60,WEIT=110,                      // Armee: HALTEN kaempft bis so weit vor dem Kreis, ANGRIFF greift alles in dieser Naehe an
@@ -31,7 +31,9 @@ const ARMEE=(()=>{
  // ---------------------------------------------------------- HELFER
  const an=()=>SPIEL.an('armee')&&!!Wv.ar,gast=()=>NET.role==='guest',ab=(a,b)=>Math.hypot(b.x-a.x,(b.y-a.y)*YS),dreh=t=>t?-1:1;
  const lebt=m=>!!m&&!!m.arm&&m.hp>0&&m.act!=='die',da=m=>lebt(m)&&m.act!=='rise',held=p=>!!p&&!p.down&&!p.gone;
- const handy=()=>typeof IOS!=='undefined'&&!!IOS||TOUCH.on,deck=()=>handy()?Math.min(DECKH,DECK[Wv.ar.n]):DECK[Wv.ar.n],ges=()=>handy()?GESH:GES;
+ // Geraete der Runde: 0 Computer, 1 Handy, 2 Grafik am Anschlag. Gaeste melden sich beim Host ({t:'ag',g}), ger[Platz] merkt es sich
+ const geraet=()=>typeof A3D!=='undefined'&&A3D.deckel&&A3D.deckel()<99?2:typeof IOS!=='undefined'&&!!IOS||TOUCH.on?1:0;
+ const engst=()=>Math.max(geraet(),...Wv.P.map((p,s)=>p&&!p.gone&&!p.bot&&Wv.ar.ger?Wv.ar.ger[s]|0:0)),deck=()=>engst()?Math.min(DECKH,DECK[Wv.ar.n]):DECK[Wv.ar.n],ges=()=>[GES,GESH,GESE][engst()];
  const boden=(x,y)=>SURV.frei(x,y)&&!!H3.nav().reach[K3D.idx(x,y)];
  // Naechste begehbare Stelle um (x,y)
  function stelle(x,y,R=90){const M=K3D.M;x=clamp(x,12,M.w-12);y=clamp(y,12,M.h-12);if(boden(x,y))return[x,y];for(let r=8;r<=R;r+=8)for(let i=0,n=Math.max(8,r/4|0);i<n;i++){const a=i/n*TAU,u=x+Math.cos(a)*r,v=y+Math.sin(a)*r/YS;if(u>8&&v>8&&u<M.w-8&&v<M.h-8&&boden(u,v))return[Math.round(u),Math.round(v)]}return[x,y]}
@@ -153,6 +155,10 @@ const ARMEE=(()=>{
  function befehl(s,m,x,y){const V=Wv,p=V.P[s];if(!an()||gast()||!p||p.gone||V.phase==='over')return false;const B=kreis(s);if(m){if(B.m)return true;B.m=1;B.o=p.y<K3D.M.h/2?-1:1;B.v++;return true}
   if(x!=null){x=+x;y=+y;if(!isFinite(x)||!isFinite(y))return false;const q=stelle(x,y,60);B.x=q[0];B.y=q[1]}B.m=0;B.r=radius(Math.max(1,meine(s).length));B.v++;return true}
 
+ // ---------------------------------------------------------- GERAET MELDEN (Gast): sofort bei Aenderung, sonst alle 5 Sekunden (falls eine Meldung vor dem Rundenstart ankam)
+ {let gV=null,gG=-1,gT=0;const s0=stepArena;stepArena=function(){s0();if(!an()||!gast())return;const g=geraet();if(gV===Wv&&g===gG&&tick-gT<300)return;gV=Wv;gG=g;gT=tick;sendHost({t:'ag',g})};
+  const h0=onHostData;onHostData=function(slot,d){if(d&&d.t==='ag'){if(an())(Wv.ar.ger||(Wv.ar.ger=[]))[slot]=clamp(d.g|0,0,2);return}h0(slot,d)}}
+
  // ---------------------------------------------------------- TAKT, NACHSCHUB, SIEG
  function takt(V){const A=V.ar;for(const s of A.th){if(s.flash>0)s.flash--;if(s.hp>0&&s.hp<s.maxhp*.4&&V.frame%24===0)ev({k:'puff',x:s.x,y:s.y-26,c:'#5a5048',n:3})}
   if(A.sch>0&&--A.sch===0){AU.ansage('DER SCHUTZ IST WEG: AUF ZUM THRON!','#ffd040',1);ev({k:'sfx',s:'matchball'});for(const s of A.th)ev({k:'ring',x:s.x,y:s.y,r:70,c:'#9fe8ff'})}
@@ -175,4 +181,4 @@ const ARMEE=(()=>{
  {const g0=applyArenaSnap;applyArenaSnap=function(d){if(d&&d.al&&Wv&&Wv.am==='armee')d.al=d.al.map(z=>z.length<13?[z[0],z[1],z[2],z[3],z[4],0,-1,0,0,0,z[5],z[6]??z[5],z[7]|0]:z);return g0(d)}}
  // Wen kann Held p treffen? Fuer die Zielmarke der Gaeste (arena_steuer.js), beim Host macht das Wv.en
  const ziele=p=>Wv.al.filter(m=>m.arm&&m.team!==p.team&&m.act!=='die').concat(Wv.ar.th.filter(s=>s.team!==p.team&&offen(s)));
- return{an,gast,init,takt,ziele,sieg,snap,lies,befehl,meine,armee,warten,zahl,deck,kraft,kreis,lebt,da,offen,stelle,boden,prozent,ab,KL,LAGER,ARTEN,THRON,ZEIT,SCHUTZ,DECK,radius}})();
+ return{an,gast,init,takt,ziele,sieg,snap,lies,befehl,meine,armee,warten,zahl,deck,kraft,kreis,lebt,da,offen,stelle,boden,prozent,ab,ges,engst,KL,LAGER,ARTEN,THRON,ZEIT,SCHUTZ,DECK,radius}})();
