@@ -55,19 +55,21 @@ const BWG=(()=>{
   h.fl=fl;h.hp=leb;h.k=tk;h.art=art;const t=tk-h.t;h.a+=((art==='steh'||art==='hit'?1:art==='lauf'?.35:0)-h.a)*(1-Math.pow(.75,dt));
   if(t>(v.o.lang||34)||art==='ko'){h.O=null;return Z}
   const Q=Z.slice();v.o.schlag(Q,t,h.px,h.pz,h.f,h.a);if(!h.O)h.O=new Float64Array(N);const r=h.R?Math.max(0,1-t/8):0;if(h.R===h.O)h.R=h.O.slice();for(let i=0;i<N;i++){let d=Q[i]-Z[i];if(r>0)d+=h.R[i]*r*r;h.O[i]=d;Q[i]=Z[i]+d}return Q}
+ // Sprung, Landung und Wirbel gehoeren zu Spezial ODER Ultimate: eigener Platz je Ausloeser ('ult:sprung')
+ const platz=(art,S)=>{if(art==='special'||art==='ult')S.bwQ=art;return art==='sprung'||art==='landung'||art==='wirbel'?(S.bwQ||'special')+':'+art:art};
  function haken(c){const b0=BEW[c];if(!b0||b0.bwg)return;ALT[c]=b0;
-  const f=(art,p,S,w)=>{const m=ZW?ZW[p.slot]:AK,nr=m&&m[c+':'+art],v=nr&&V[nr],tk=w.tk;
+  const f=(art,p,S,w)=>{const m=ZW?ZW[p.slot]:AK,nr=m&&m[c+':'+platz(art,S)],v=nr&&V[nr],tk=w.tk;
    const hv=m&&V[m[c+':hit']];S.bwTr=hv?1:0;if(hv&&!v&&!S.bwA)S.bwA=1;
    if(!v&&!S.bwA){return b0(art,p,S,w)}
-   const Z0=b0(art,p,S,w);if(!Z0){S.bwA=S.bwR=S.bwB=0;return Z0}const r0=S.bwR||0,b1=S.bwB||0;S.bwR=S.bwB=undefined;
+   const Z0=b0(art,p,S,w);if(!Z0){S.bwA=S.bwR=S.bwB=0;return Z0}const r0=S.bwR||0,b1=S.bwB||0,x1=S.bwX||0;S.bwR=S.bwB=undefined;S.bwX=undefined;
    const wechsel=S.bwArt!==art||S.bwT!==S.t0||S.bwN!==S.nr;let Z=Z0;
    if(wechsel){S.bwVor=S.bwArt;S.bwArt=art;S.bwT=S.t0;S.bwN=S.nr}
-   const hq=art==='steh'&&m&&S.bwVor!=='steh'&&V[m[c+':'+S.bwVor]],halt=hq&&hq.o.halt&&tk-(S.t0||0)<(hq.o.haltT||24)?hq:null;   // Anhalten gehoert zur Bewegung davor
+   const hq=art==='steh'&&m&&S.bwVor!=='steh'&&V[m[c+':'+platz(S.bwVor,S)]],halt=hq&&hq.o.halt&&tk-(S.t0||0)<(hq.o.haltT||24)?hq:null;   // Anhalten gehoert zur Bewegung davor
    const xx=()=>{const q=p.mv||{s:5,a:4,r:9};return{Z0,Z:Z0,I:grund(c),art,p,S,w,k:p.at,t:tk-(S.t0||0),tk,dt:Math.max(0,Math.min(5,tk-(S.bwK??tk))),s:q.s,e:q.s+(q.a||0)+(q.r||0),nr:S.nr,vor:S.bwVor,ci:c,alt:b0}};S.bwG=0;
    if(v){const X=xx();Z=v.f(X)||Z0;S.bwG=v.o.gang?1:0}
    if(halt){const X=xx();X.Z=X.Z0=Z;Z=halt.o.halt(X)||Z;S.bwG=1}
    // Uebergang mit Schwung: beim Wechsel wird der Abstand zur zuletzt gezeigten Haltung samt Tempo gemerkt und laeuft weich aus (statt aus dem Stand zu ueberblenden)
-   if(wechsel&&S.von){const a=S.von,b=S.bwL,D=S.bwD||(S.bwD=new Float64Array(N)),G=S.bwV||(S.bwV=new Float64Array(N)),st=S.bwH&&S.bwH.O,tr=!st&&!!b&&b!==a&&art!=='ko';for(let i=0;i<N;i++){D[i]=a[i]-Z[i]-(st?st[i]:0);if(i===O.y)D[i]=wink(D[i]);G[i]=tr?klemm((a[i]-b[i])*.8,-2,2):0}
+   if(wechsel&&S.von){const a=S.von,b=S.bwL,D=S.bwD||(S.bwD=new Float64Array(N)),G=S.bwV||(S.bwV=new Float64Array(N)),st=S.bwH&&S.bwH.O,tr=!st&&!!b&&b!==a&&art!=='ko';for(let i=0;i<N;i++){D[i]=a[i]-Z[i]-(st?st[i]:0);if(i===O.y)D[i]=wink(D[i]);if(i===O.s+1&&Math.abs(D[i])>3.2)D[i]=wink(D[i]);G[i]=tr?klemm((a[i]-b[i])*.8,-2,2):0}
     let u=v&&v.o.ueb||(S.bwA&&S.bwU)||6;if(typeof u==='function')u=u(p);S.bwW=2.6/u;S.von=null;S.bwE=tk+u*2.4;S.bwK=tk}
    if(S.bwE>tk&&S.bwD){const D=S.bwD,G=S.bwV,o=S.bwW,dt=Math.max(0,Math.min(5,tk-(S.bwK??tk)));
     for(let q=0;q<dt;q++)for(let i=0;i<N;i++){G[i]=(G[i]-o*o*D[i])/(1+2*o+o*o);D[i]+=G[i]}
@@ -76,10 +78,35 @@ const BWG=(()=>{
    // Drehung der ganzen Figur (S.bwR) und Klinge im Boden (S.bwB): setzt sie gerade niemand, laufen sie weich aus
    if(S.bwR===undefined){const q=wink(r0)*Math.pow(.72,Math.max(0,Math.min(5,tk-(S.bwK??tk))));S.bwR=Math.abs(q)<.02?0:q;if(S.bwR)S.bwA=1}
    if(S.bwB===undefined){S.bwB=b1>.3?b1*.6:0}
+   if(S.bwX===undefined){if(x1){S.bwX=Math.abs(x1)>.2?x1*.6:0;S.dx=S.bwX}}else S.dx=S.bwX;   // bwX: Figur vor oder zurueck schieben (Rolle, Salto)
    if(v){S.bwA=1;S.bwU=v.o.aus||9}
    if(hv)Z=stoss(hv,Z,art,p,S,tk,c,b0);
    S.bwK=tk;S.bwL=S.v;return Z};
   f.bwg=1;if(b0.schliff)f.schliff=1;BEW[c]=f}
  // o: halt(X) = Anhalten nach dem Laufen (haltT Bilder lang), ueb = Bilder fuer den Uebergang hinein, aus = hinaus, gang = regelt Anlaufen und Anhalten selbst (GEFUEHL 336 haelt sich dann heraus)
  function neu(nr,ci,art,f,text,o={}){V[nr]={nr,ci:[].concat(ci),art:[].concat(art),f,text:text||'',o};for(const c of V[nr].ci)haken(c);if(FEST.includes(nr)||WAHL.includes(nr))ordne()}
- return{V,FEST,O,N,GR,P,plus,wipp,huegel,stufe,bahn,feder,beine,fuesse,tritt,leben,grund,VOR,OHNE,TAU,W,neu,setze,ordne,get wahl(){return WAHL.slice()},get aktiv(){return AK},zwang(m){if(!m){ZW=null;return}ZW={};for(const s in m)ZW[s]=plan(teile(m[s]))}}})();
+ // ---------------------------------------------------------- BAUKASTEN: held(ci) gibt kurze Bauformen fuer alle Helden. Posen = Abweichungen von der Grundhaltung I
+ const einmal=f=>{let K=null;return X=>K||(K=f(X.I))},posen=(I,L)=>L.map(o=>Array.isArray(o)?posen(I,o):P(I,o));
+ // Laufgrund: c, d = Takt des rechten Fusses (c 1 = rechts vorn, d 1 = rechts steht), hp = Auf und Ab mit schnellem Einsinken
+ const takt=(ph,v=0)=>{const f=(ph-v)*TAU,x=2*f;return{c:cos(f),d:sin(f),hp:cos(x-.25+.35*sin(x))}};
+ // Anhalten nach dem Laufen: k Staerke, sw Nachschwingen der Haende
+ const stopp=(k,sw)=>X=>{const t=X.t,z=1-stufe(t,16,26),w=wipp(t+1,.26,.1)*z;let Z=plus(X.Z,{H:[-1.6*k*w,-2.4*k*huegel(t,0,15)*z,0],y:[0,-.3*k*w,0],c:[0,-.22*k*wipp(t-1,.26,.1)*z,0],n:[0,.16*k*wipp(t-2,.26,.1)*z,0],L:[2.2*sw*wipp(t-2,.3,.1)*z,1.4*sw*wipp(t-1,.3,.1)*z,0],R:[2*sw*wipp(t-2,.27,.1)*z,-1.6*sw*wipp(t-2,.27,.1)*z,0],W:[.5*sw*wipp(t-3,.27,.09)*z,0,0],A:[3.4*z*stufe(t,-3,4),0,0,-.3*huegel(t,-2,10)],B:[-1.6*z,0,0,0]});return tritt(Z,'A',t,15,26,1.6)};
+ // Ganze Figur um den Bauch drehen: a>0 = Rolle oder Salto vorwaerts, h = Hoehe der Mitte, hoch = zusaetzlich vom Boden
+ const rolle=(X,Z,a,h,hoch=0)=>{Z[O.s+1]-=a;Z[O.s+2]+=h*(1-cos(a))+hoch;X.S.bwX=-h*sin(a);return Z};
+ const rueck=Z=>{Z=Z.slice();for(const i of[O.A,O.B]){Z[i]=-Z[i];Z[i+3]*=-.6}Z[O.H]*=-.7;Z[O.y+1]=-.22;Z[O.c+1]*=.4;Z[O.n+1]=.2;return Z};   // aus einer Dash-Haltung nach vorn wird eine nach hinten
+ const atme=(Z,t)=>{if(t<=26)return Z;const b=stufe(t,26,50),a=(t-26)*.055;return plus(Z,{H:[0,.35*b*sin(a),0],c:[0,-.03*b*sin(a-.4),0],R:[0,.5*b*sin(a-.8),0],L:[0,.45*b*sin(a-1),0],W:[0,0,.03*b*sin(a-1.4)],n:[0,.02*b*sin(a-.8),0]})};
+ const held=ci=>({
+  // Stehen: o Haltung, l wie leben(), ex(X,Z,t) Extras, geste [Takt, Beginn, Dauer] = alte Warte-Geste bleibt
+  steh(nr,text,o,l,ex,g){const K=einmal(I=>P(I,o));neu(nr,ci,'steh',X=>{let Z=leben(X,K(X),l);if(ex)Z=ex(X,Z,X.tk+(typeof ci==='number'?ci:3)*37)||Z;if(g){const i=X.S.idle%g[0]-g[1],u=i>0&&i<g[2]?weich(klemm(Math.min(i/16,(g[2]-i)/20),0,1)):0;if(u)Z=mi(Z,X.Z0,u)}return Z},text)},
+  // Laufen: q = {g Weite, h Fusshoehe, b Abstand, hy Auf und Ab, sz seitlich, ty Huefte dreht, tc Brust dreht gegen, an Anlauf, R:[vor,hoch], L:[vor,hoch] Armschwung, wf Feder der Waffe, ss Stauchen, hk Anhalten, hs Nachschwingen}
+  lauf(nr,text,o,q,ex){const K=einmal(I=>P(I,o));neu(nr,ci,'lauf',X=>{const{S,w,t}=X,a=takt(S.ph,.03),b=takt(S.ph,q.nach??.11),an=exp(-t/10)*(q.an??1);let Z=beine(K(X),S.ph,q.g,q.h,q.b,w);const tc=q.tc??.25,ty=q.ty??.12,R=q.R||[1,.8],L=q.L||[1,.8];
+   Z=plus(Z,{H:[0,(q.hy??1)*a.hp-1.4*an,(q.sz??.8)*a.d],y:[ty*a.c,.3*an,-(q.kipp??.06)*a.d],c:[-tc*a.c,.03*b.hp,(q.kipp??.06)*1.3*a.d],n:[(tc-ty)*.45*a.c,.03*b.hp-.05*an,-.02*a.d],R:[-R[0]*b.c,R[1]*b.hp,(R[2]||0)*b.d],L:[L[0]*b.c,L[1]*b.hp,(L[2]||0)*b.d],s:[(q.ss??.03)*a.hp,0,0]});if(ex)Z=ex(X,Z,a,b)||Z;X.Z=Z;if(q.wf!==0)feder(X,'w',O.W,3,q.wf||.22,.74);return Z},text,{gang:1,ueb:q.ueb||8,halt:stopp(q.hk??1,q.hs??1),haltT:26})},
+  // Zuschlagen: je Schlag [Ausholen, Durchgang, Treffer, Durchziehen, Setzen]; zwei Schlaege wechseln sich ab. q = {vor, fuss:['B','A'] umsetzen, f:[g,h,b] Beine im Lauf, ex, h Hoehe}
+  light(nr,text,L,q={}){const K=einmal(I=>posen(I,L));neu(nr,ci,'light',X=>{const r=X.nr%2?0:1%L.length,[A,D,T,F,N]=K(X)[r],{k,s,e,I}=X,z=q.z||0;let Z=bahn([[0,I,'h'],[s-1.8-z,A],[s-.6,D],[s+.1,T],[s+2.4,F],[s+7,N,'h'],[e+2,mi(N,I,.94),'h']],k,q.vor||[1.2,.6,.3,0,-.4,.8]);const f=(q.fuss||['B','A'])[r];if(f){tritt(Z,f,k,1.4,s,q.h??2.4);tritt(Z,f,k,e-11,e,1.5)}if(q.ex)Z=q.ex(X,Z,r)||Z;const g=q.f||[7,4,4.8];return fuesse(X,Z,g[0],g[1],g[2])},text,{ueb:4,aus:q.aus||9})},
+  // Freie Folge: L Posen, z(X) -> [[Zeit, Nummer oder 'I', Art]], q = {vor, ex, halt, haltT, ueb, aus, zeit(X)}
+  zug(nr,art,text,L,z,q={}){const K=einmal(I=>posen(I,L));neu(nr,ci,art,X=>{const Q=K(X),t=q.zeit?q.zeit(X):X.k;let Z=bahn(z(X).map(([a,i,b])=>[a,i==='I'?X.I:Array.isArray(i)?mi(Q[i[0]],X.I,i[1]):Q[i],b]),t,q.vor||[1.1,.6,.3,0,-.5,.4]);if(q.ex)Z=q.ex(X,Z,t,Q)||Z;return Z},text,{ueb:q.ueb||4,aus:q.aus||10,halt:q.halt&&(X=>q.halt(X,K(X))),haltT:q.haltT})},
+  // Dash: Posen mit Zeiten (13 Bilder), q = {b0 Beine laufen:[Takt,g,h,b], ex, land:[Pose, bis Bild], r:false = nach hinten gleich}
+  dash(nr,text,L,z,q={}){const K=einmal(I=>posen(I,L));neu(nr,ci,'dash',X=>{const Q=K(X),k=X.k+1,r=X.p.dashD<0;let Z=bahn(z.map(([a,i,b])=>[a,Q[i],b]),k,q.vor||[.6,.3,.2,0,-.7,0]);if(q.bein){const b=q.bein;Z=beine(Z,(b[4]||0)+k*b[0],b[1],b[2],b[3],{v:1,vf:r?-1:1,vs:0})}if(r&&q.r!==false)Z=rueck(Z);if(q.ex)Z=q.ex(X,Z,k,r)||Z;return Z},text,{ueb:q.ueb||3,aus:q.aus||8,halt:X=>{const l=q.land||[L.length-1,13],u=1-stufe(X.t,2,l[1]);return tritt(mi(X.Z,K(X)[l[0]],u*.85),'A',X.t,2,l[1],1.4)},haltT:(q.land||[0,13])[1]})},
+  // Jubel: Posen mit Zeiten, spaetestens Bild 28 steht die letzte Pose
+  sieg(nr,text,L,z,q={}){const K=einmal(I=>posen(I,L));neu(nr,ci,'sieg',X=>{const Q=K(X),t=X.t;let Z=bahn([[0,X.I,'h'],...z.map(([a,i,b])=>[a,Array.isArray(i)?mi(Q[i[0]],X.I,i[1]):Q[i],b]),[30,Q[z[z.length-1][1]],'h']],t,q.vor||[.8,.4,.3,0,-.3,0]);if(q.ex)Z=q.ex(X,Z,t)||Z;return atme(Z,t)},text,{ueb:5})}});
+ return{V,FEST,O,N,GR,P,plus,wipp,huegel,stufe,bahn,feder,beine,fuesse,tritt,leben,grund,VOR,OHNE,TAU,W,neu,setze,ordne,get wahl(){return WAHL.slice()},get aktiv(){return AK},held,einmal,posen,takt,stopp,rolle,rueck,atme,zwang(m){if(!m){ZW=null;return}ZW={};for(const s in m)ZW[s]=plan(teile(m[s]))}}})();
