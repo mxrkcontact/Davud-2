@@ -16,11 +16,11 @@
 
  EVOS.neu(5,{
  st:[[{n:'LEGION',d:'Dein Heer folgt der roten Fahne',c:RO,sk:{a:'Der Knochen teilt sich in drei Schaedel',s:'Du rufst einen Knecht mehr als vorher',u:'Eine vierte Hand greift aus dem Boden'}},
-   {n:'KNOCHENRITTER',d:'Panzer und Schild aus altem Gebein',c:KN,sk:{a:'Wo der Knochen trifft, wachsen Zacken',s:'Ein Knochenritter bricht aus dem Boden',u:'Die Haende halten ihre Opfer fest'},fx:{hp:1.25,dmg:1.06}}],
-  [{n:'TOTENHEER',d:'Krone im Geweih, Schaedel folgen ihm',c:GR,sk:{a:'Zwei Schaedel suchen sich ihre Opfer',s:'Mehr Knechte, eine Gruft haelt alle auf',u:'Kleine Haende brechen rundum aus'}},
-   {n:'KNOCHENGIGANT',d:'Zwei riesige Knochenarme schlagen mit',c:GL,sk:{a:'Ein Knochenarm schlaegt eine Reihe Zacken',s:'Ein Knochenriese stampft fuer dich los',u:'Eine Riesenhand schlaegt von oben zu'},fx:{hp:1.5,dmg:1.25,armor:.08}}],
-  [{n:'LICHGOTT',d:'Goldene Krone, Herr aller Toten',c:LI,sk:{a:'Ein brennender Riesenschaedel faellt herab',s:'Feuerkreis, gefallene Knechte platzen',u:'Juengster Tag: eine Saeule aus Seelen'}},
-   {n:'SEELENSTURM',d:'Geisterfluegel und das Licht der Seelen',c:TU,sk:{a:'Ein Seelenstrahl springt von Feind zu Feind',s:'Ein Geisterwirbel folgt und zieht sie an',u:'Ein weiter Sturm, Geister jagen einzeln'}}]],
+   {n:'KNOCHENRITTER',d:'Ein Ritter aus Gebein, hart wie Stahl',c:KN,sk:{a:'Wo der Knochen trifft, wachsen Zacken',s:'Ein Knochenritter bricht aus dem Boden',u:'Die Haende halten ihre Opfer fest'},fx:{hp:1.25,dmg:1.06}}],
+  [{n:'TOTENHEER',d:'Ein Strom aus Toten traegt den Koenig',c:GR,sk:{a:'Zwei Schaedel suchen sich ihre Opfer',s:'Mehr Knechte, eine Gruft haelt alle auf',u:'Kleine Haende brechen rundum aus'}},
+   {n:'KNOCHENGIGANT',d:'Tausend Knochen und zwei schwere Pranken',c:GL,sk:{a:'Deine Pranke schlaegt eine Reihe Zacken',s:'Ein Knochenriese stampft fuer dich los',u:'Eine Riesenhand schlaegt von oben zu'},fx:{hp:1.5,dmg:1.25,armor:.08}}],
+  [{n:'LICHGOTT',d:'Vier Arme, eine Krone, Herr aller Toten',c:LI,sk:{a:'Ein brennender Riesenschaedel faellt herab',s:'Feuerkreis, gefallene Knechte platzen',u:'Juengster Tag: eine Saeule aus Seelen'}},
+   {n:'SEELENSTURM',d:'Kein Koerper mehr, nur Sturm und Seelen',c:TU,sk:{a:'Ein Seelenstrahl springt von Feind zu Feind',s:'Ein Geisterwirbel folgt und zieht sie an',u:'Ein weiter Sturm, Geister jagen einzeln'}}]],
 
  a(p,F,alt,e){const n=p.evA=(p.evA|0)+1,a=p.aim,[w1,w2,w3]=e.w,T=AA.FLUG,z=AA.punkt(p);
   const q=EK.frisch(alt,'a_knochen')[0],x=q?q.x+q.vx*T:z.x,y=q?q.y+q.vy*T:z.y;
