@@ -60,14 +60,14 @@ const SDKARTE=(()=>{
   HUDK.platte(x,y,w,h,{f:frueh?'#1a1a26':g?'#2a1c40':'#4a2488',r:5,rand:an?null:frueh?'#3a3a4c':k.st===3?ROT:k.st?'#ffd040':F});if(frueh)ctx.globalAlpha*=.4;SHUD.zeichen(k.a,x+w/2,y+h*.36,h/30,k.st);ctx.globalAlpha=1;if(k.z>1)txt('x'+k.z,x+w-2,y+1.5,5,'#ffffff','right',HUDK.DUN);
   if(frueh)txt('W'+k.ab,x+w/2,y+h-8,5,'#b0b0c8','center',null);else txt(String(k.p),x+w/2,y+h-8,6,arm?'#ff9090':HELL,'center',null);
   ctx.restore()}
- function malen(){const{R,K,L}=lage(),n=mySlot(),u=ease(clamp((tick-UI.t0)/8,0,1)),so=D.sofort(n),pz=D.echt()==='pause';ctx.save();ctx.globalAlpha*=u;HUDK.platte(...R,{f:'#160c26',r:8,a:.9,rand:F});
-  const a=UI.nein&&tick-UI.nein.t<70?UI.nein.s+(UI.nein.s.startsWith('BRAUCHE')?' SEELEN':''):'',t=a||(so?'KOMMT SOFORT':'KOMMT IN WELLE '+D.zielW(n)),wa=D.wartend(z());
-  // links was gilt, rechts die Seelen, unten auf der Karte, wie viele Geschickte noch auf Platz warten
+ function malen(){const{R,K,L}=lage(),n=mySlot(),u=ease(clamp((tick-UI.t0)/8,0,1)),so=D.sofort(n),pz=D.echt()==='pause',wa=D.wartend(z());ctx.save();ctx.globalAlpha*=u;HUDK.platte(...R,{f:'#160c26',r:8,a:.9,rand:F});
+  const a=UI.nein&&tick-UI.nein.t<70?UI.nein.s+(UI.nein.s.startsWith('BRAUCHE')?' SEELEN':''):'',t=a||(so?'KOMMT SOFORT'+(wa>0?' - '+wa+' WARTEN':''):'KOMMT IN WELLE '+D.zielW(n));
+  // links was gilt, rechts die Seelen. WARTEN: Geschickte, die noch keinen Platz haben und nachruecken
   ANZ.zeile(t,R[0]+6,R[1]+4.5,R[2]-48,a?'#ff9a90':so?GR:'#ffd070','left',6);SDBILD.seele(R[0]+R[2]-36,R[1]+9,3.4);txt(String(D.seelen(n)),R[0]+R[2]-30,R[1]+5.5,6,HELL,'left',null);
   ctx.save();ctx.beginPath();ctx.rect(...K);ctx.clip();boden(K);D.mit(z(),()=>inhalt(K));
   if(UI.ok&&tick-UI.ok.t<24){const[x,y]=hin(K,UI.ok),q=(tick-UI.ok.t)/24;ctx.strokeStyle='#ffffff';ctx.globalAlpha=1-q;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,3+q*12,0,7);ctx.stroke();ctx.globalAlpha=1}
   if(!TOUCH.on&&drin(mouse,K)){const k=D.darf(n,UI.i);ctx.strokeStyle=k?ROT:'#ffffff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(mouse.x,mouse.y,5,0,7);ctx.stroke()}
-  if(so&&wa>0||!so&&!pz){const s=so?wa+' RUECKEN NACH':'GEGNER IST SCHON FERTIG';HUDK.platte(K[0]+K[2]/2-s.length*2.5-6,K[1]+K[3]-13,s.length*5+12,11,{f:so?'#2c1450':'#123a22',r:5});txt(s,K[0]+K[2]/2,K[1]+K[3]-10,5,so?HELL:GR,'center',null)}
+  if(!so&&!pz){const s='GEGNER IST SCHON FERTIG';HUDK.platte(K[0]+K[2]/2-s.length*2.5-6,K[1]+K[3]-13,s.length*5+12,11,{f:'#123a22',r:5});txt(s,K[0]+K[2]/2,K[1]+K[3]-10,5,GR,'center',null)}
   ctx.restore();D.sorten().forEach((k,i)=>sorte(k,i,L[i].r));ctx.restore()}
  {const h0=arenaHUD;arenaHUD=function(){h0();if(D.da()&&offen())try{malen()}catch(e){if(!malen.f){malen.f=1;console.error('LIVE-KARTE Bild',e)}}}}
  {const s0=startArena;startArena=function(c){UI.an=false;UI.nein=UI.ok=null;KN=ST_=null;return s0(c)}}

@@ -31,7 +31,7 @@ const SDBILD=(()=>{
  // ---------------------------------------------------------- ANSAGEN: der Gegner hat etwas geschickt
  let AN=null;
  SURV.hoer(e=>{if(!D.da()||!e)return;if(e.a==='schick'){const alt=AN&&AN.n&&tick-AN.t<110?AN:null,n=e.n+(alt?alt.n:0),st=Math.max(e.st|0,alt?alt.st:0);AN={n,st,s:st===3?'DER GEGNER SCHICKT DIR EINEN BOSS':st===2?'DER GEGNER SCHICKT DIR EINEN MINI-BOSS':'DER GEGNER SCHICKT DIR '+n+' MONSTER',t:tick+(e.l?0:60),c:F}}});
- function ansage(){if(!AN)return;const d=tick-AN.t;if(d<0)return;if(d>150){AN=null;return}const a=ease(clamp(d/10,0,1))*ease(clamp((150-d)/14,0,1)),w=AN.s.length*7+40;ctx.save();ctx.globalAlpha*=a;HUDK.platte(W/2-w/2,80,w,20,{f:'#3a1668',r:10,rand:F});seele(W/2-w/2+13,91,5);txt(AN.s,W/2+8,86.5,7,HELL,'center',null);ctx.restore()}
+ function ansage(){if(!AN)return;const d=tick-AN.t;if(d<0)return;if(d>150){AN=null;return}const a=ease(clamp(d/10,0,1))*ease(clamp((150-d)/14,0,1)),w=AN.s.length*7+40;ctx.save();ctx.globalAlpha*=a;HUDK.platte(W/2-w/2,73,w,20,{f:'#3a1668',r:10,rand:F});seele(W/2-w/2+13,84,5);txt(AN.s,W/2+8,79.5,7,HELL,'center',null);ctx.restore()}
  // ---------------------------------------------------------- SCHICKEN: Kamera
  const RAND=()=>-OX+6+Math.min(6,OX*.2),LB=162,mitteX=()=>(RAND()+LB+W+OX)/2,breit=()=>W+OX-RAND()-LB-10;
  // Bildschirm-Einheiten je Welt-Einheit: die Haelfte (800 breit, 352*1,25 tief) passt neben die Leiste
