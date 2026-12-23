@@ -105,7 +105,7 @@ const H3N=(()=>{
    // Treffer spueren: kurzer weisser Blitz, dann federt der Koerper nach
    const fl=p.flash|0;if(fl>S.fl){S.flT=tk;S.st[1]-=.13;S.nk[1]-=.12;S.sq[1]-=.05;S.seite=S.seite===1?-1:1;S.se[1]+=.1*S.seite}S.fl=fl;const fa=tk-S.flT;s.bl=(fa<2?.56:fa<7?.3*(1-(fa-2)/5):0)*(H3D.blz??1);
    for(let i=0;i<dt;i++){federn(S.le,klemm(vf*.1,-.16,.34),.07,.82);federn(S.se,klemm(vs*.09+dre*1.2,-.3,.3),.08,.82);federn(S.sq,0,.2,.76);federn(S.st,0,.12,.78);federn(S.nk,0,.1,.8)}
-   let Z=BEW[ci](art,p,S,{v,vf,vs,tk,k,sp:S.gWeg});
+   let Z=BEW[ci](art,p,S,{v,vf,vs,tk,k,sp:S.gWeg});if(S.bwR){const c=R.c,q=Math.cos(S.bwR),u=Math.sin(S.bwR);R.c=c*q-R.s*u;R.s=R.s*q+c*u}   // bwR: ganze Figur dreht sich (bewegung3d.js)
    if(S.von){const u=(tk-S.vt)/S.vd;if(u<1)Z=mi(S.von,Z,auf(klemm(u,0,1)));else S.von=null}S.v=Z;
    const[H,y,c,n,Rh,Lh,Wd,Ed,Nd,Fa,Fb,sq]=FE.map(q=>hol(Z,q)),b=s.bones,lieg=Math.abs(sq[1])>.5;
    // Grundlage: Stauchen, Kippen (K.o.), dann Ort und Blickrichtung in der Welt
@@ -117,7 +117,7 @@ const H3N=(()=>{
    // Arme, Waffe, Schild
    const glied=(i,a,e,h,f=1)=>{const Y=nrm(sub(e,a)),X=quer(h,Y);setz(i,[X,mul(Y,f),crs(X,Y)],a)};
    const arm=(i,sg,h,fest)=>{const a=add(cb,ap(Mc,[0,B.sh[0],sg*B.sh[1]])),t=fest||add(cm,ap(Mc,h)),q=ap(Mc,[-.55,-.65,sg*.75]),[e,w]=ik(a,t,B.oa,B.ua,q);glied(i,a,e,q);glied(i+1,e,w,q);return w};
-   const wr=arm(UAR,1,Rh);let Yw=nrm(ap(Mc,Wd));if(!lieg&&wr[1]+B.kl*Yw[1]<1.2){const u=klemm((1.2-wr[1])/B.kl,-1,1),l=Math.hypot(Yw[0],Yw[2])||1,q=Math.sqrt(1-u*u)/l;Yw=[Yw[0]*q,u,Yw[2]*q]}   // keine Klinge im Boden
+   const wr=arm(UAR,1,Rh);let Yw=nrm(ap(Mc,Wd));const bo=1.2-(S.bwB||0);if(!lieg&&wr[1]+B.kl*Yw[1]<bo){const u=klemm((bo-wr[1])/B.kl,-1,1),l=Math.hypot(Yw[0],Yw[2])||1,q=Math.sqrt(1-u*u)/l;Yw=[Yw[0]*q,u,Yw[2]*q]}   // keine Klinge im Boden (bwB = so tief darf sie stecken, bewegung3d.js)
    const Xw=quer(ap(Mc,Ed),Yw),Fw=[Xw,Yw,crs(Xw,Yw)];setz(HAR,Fw,wr);
    // Zweihaendig: D.zwei = Griffstelle der linken Hand am Schaft (Abstand von der rechten). S.frei = 1 loest die Hand, dann gilt wieder L
    let lt=add(cm,ap(Mc,Lh));S.frei=S.frei||0;if(B.zwei!==undefined){S.zf=S.zf===undefined?S.frei:S.zf+(S.frei-S.zf)*Math.min(1,.3*dt);if(lieg)S.zf=1;lt=mi(add(wr,mul(Yw,B.zwei)),lt,S.zf)}const wl=arm(UAL,-1,Lh,lt);
