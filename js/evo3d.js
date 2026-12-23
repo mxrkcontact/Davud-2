@@ -96,7 +96,7 @@ const EVO3=(()=>{
  const fertig=(ci,e)=>next(ci,e).every(l=>FO().hat(schluessel(...l)));
  // Ein Stueck Arbeit. Zurueck: false = nichts mehr zu tun
  function stueck(){if(!JOB){JOB=Q.shift();if(!JOB)return false;if(JOB.f){const f=JOB.f;JOB=null;try{f()}catch(e){melde('Vorbau',e)}return true}if(FO().hat(JOB.k)){JOB=null;return true}JOB.st=W.leer(FO().q);JOB.q=FO().q;JOB.sp=1;JOB.g=ganz(JOB.x,FO().q?1:0,JOB.s,JOB.w)}
-  const j=JOB;if(j.geo){FO().setz(j.k,j.geo);JOB=null;return true}if(j.q!==FO().q){JOB=null;auf(j.x,j.s,j.w);return true}
+  const j=JOB;if(j.q!==FO().q){JOB=null;auf(j.x,j.s,j.w);return true}if(j.geo){FO().setz(j.k,j.geo);JOB=null;return true}
   const alt=W.stand(j.st);let r=null;try{anwenden(j.c,j.s,j.w);BK.SP=j.sp;r=j.g.next();j.sp=BK.SP}catch(e){melde('Bau '+j.k,e);JOB=null}finally{BK.SP=1;j.st=W.stand(alt)}if(r&&r.done)j.geo=r.value;return true}
  // Je Bild (H3D.begin): hoechstens etwa zwei Millisekunden. Sorgt auch dafuer, dass fuer jeden Spieler der Runde die naechsten zwei Formen bereitliegen
  let letzte='';

@@ -190,12 +190,10 @@ EVO3.neu(8,(()=>{
    const[v,y]=strahl(p,f,g,z,c,h,e.s===2?3:2.4,e.s===2?54:46);
    if(e.w[0]===0){const a=p.age*.7;for(let i=0;i<3;i++){const q=a+i*2.094;F.zeig('blase',p.x-v[2]*cos(q)*9-v[0]*4,y+sin(q)*9,z+v[0]*cos(q)*9-v[2]*4,[0,1,0],[1,0,0],2.8,2.8,2.8,'#9ff0ff')}}
    if(e.w[0]===1){F.zeig('kugel',p.x,y,z,[sin(p.age*.6),1,cos(p.age*.6)],[1,0,0],6.4,6.4,6.4,'#3a2c30');F.zeig('kristall',p.x-v[0]*8,y+3,z-v[2]*8,[-v[0],.5,-v[2]],[0,1,0],9,15,9,'#ffb030');if(F.uhr()%2===0)E.ball(p.x-v[0]*8,y+3,z-v[2]*8,3.4,'#5a4a4c',{l:18})}}),
-  a_kugel:los((p,f,g,z,e,alt)=>{const[c,h]=fa(e),v=F.richt(p),y=F.hoehe(p,g)+19+sin(p.age*.35)*1.5,k=F.kl(p.age/5,.35,1),r=(p.r*.95+sin(p.age*.9))*k,a=p.age*.3;F.hier(p,f,p.x,y,z);
-   if(e.s===3&&e.w[2]===1){M_HERZ.zeig(p.x,y,z,{a:a*.6,s:r*.3*(1+.14*sin(p.age*.8)),c:'#ffffff'})}else{F.zeig('kugel',p.x,y,z,[sin(a),.8,cos(a)],[1,0,0],r,r,r,c);F.zeig('blase',p.x,y+r*.28,z+r*.3,[0,1,0],[1,0,0],r*.78,r*.78,r*.78,h)}
-   for(const q of e.s===3?[0,1,2]:[0,1])F.zeig('ring',p.x,y,z,[sin(a*1.7+q*2.1),.9,cos(a*1.7+q*2.1)],[1,0,0],r*1.6,r*1.3,r*1.6,q===1?'#ffe680':h);
+  a_kugel:los((p,f,g,z,e,alt)=>{const[c,h]=fa(e),v=F.richt(p),k=F.kl(p.age/5,.35,1),r=p.r*k,a=p.age*.3,herz=e.s===3&&e.w[2]===1,y=F.kugelblitz(p,f,g,z,{c,h,d:{'1.0':'#1450c8','1.1':'#a02a10','2.0':'#4a1ea8','2.1':'#a85a08','3.0':'#1450c8','3.1':'#8a1470'}[e.f],n:e.s===3?7:5,b:e.s===3?4:3,kern:!herz});
+   if(herz)M_HERZ.zeig(p.x,y,z,{a:a*.6,s:r*.3*(1+.14*sin(p.age*.8)),c:'#ffffff'});
    if(e.w[0]===0)for(let i=0;i<3;i++){const q=a*1.4+i*2.094;F.zeig('blase',p.x+cos(q)*r*2.1,y+sin(q*2)*4,z+sin(q)*r*2.1,[0,1,0],[1,0,0],r*.36,r*.36,r*.36,'#b8f4ff')}
    if(e.w[0]===1)for(let i=0;i<4;i++){const q=a+i*1.571;F.zeig('kristall',p.x+cos(q)*r*.9-v[0]*4,y+r*.6,z+sin(q)*r*.9-v[2]*4,[-v[0]*.7,.9,-v[2]*.7],[0,1,0],r*.7,r*1.7,r*.7,i%2?'#ff8a1e':'#ffd860')}
-   const n=e.s===3?6:4;for(let i=0;i<n;i++){const w=i*TAU/n+zu((F.uhr()>>2)+i*9)*1.4,R=r*(1.9+zu((F.uhr()>>2)+i)*(e.s===3?1.8:.9));F.blitz([p.x+cos(w)*r*.7,y,z+sin(w)*r*.7],[p.x+cos(w)*R,i%2?g+1.5:y+(zu((F.uhr()>>2)+i*3)-.3)*14,z+sin(w)*R],1.1,3.4,c,4,i*5)}F.mal(6,p.x,g+1.4,z,r*2.3,.8,.6,c,h);
    if(e.w[1]===1)F.mal(3,p.x,g+1.2,z,p.r*3.4,p.age*.16,.55,c,h);
    if(neuB(f)&&F.uhr()%2===0)funken(p.x-v[0]*6,y,z-v[2]*6,2,1.8,[c,h])}),
   u_wolke:los((p,f,g,z,e,alt)=>{alt();const k=p.age,[c,h]=fa(e),a=F.kl(Math.min(k/12,(176-k)/14),0,1);if(a<=0)return;F.mal(6,p.x,g+1.5,z,p.r*(1.02+.02*sin(k*.2)),.6,.7*a,c,h);
@@ -204,8 +202,8 @@ EVO3.neu(8,(()=>{
   // fliegende Riesenfaust
   a_evfaust:los((p,f,g,z,e)=>{const[c,h]=FA['2.1'],v=F.richt(p),y=F.hoehe(p,g)+17,s=.95+Math.min(.45,p.age*.05);F.hier(p,f,p.x,y,z);M_FAUST.zeig(p.x,y,z,{a:Math.atan2(v[2],v[0]),s,c:'#ffffff'});for(const q of[0,1])F.zeig('ring',p.x-v[0]*(10+q*10),y,z-v[2]*(10+q*10),v,[0,1,0],14-q*4,10,14-q*4,q?c:h);for(let i=0;i<3;i++)F.blitz([p.x-v[0]*8,y,z-v[2]*8],[p.x-v[0]*(26+i*6)-v[2]*(i-1)*9,y+(i-1)*5,z-v[2]*(26+i*6)+v[0]*(i-1)*9],1.5,5,c,4,i*9);if(neuB(f)){E.ball(p.x-v[0]*14,y,z-v[2]*14,4,'#8a8f9c',{l:16});funken(p.x,y,z,1,2,[c,h])}}),
   // Gewitterwolke, die liegen bleibt und zuschlaegt
-  a_evwolke:los((p,f,g,z,e)=>{const k=p.age,n=p.n||130,a=F.kl(Math.min(k/8,(n-k)/12),0,1);if(a<=0)return;F.hier(p,f,p.x,g+40,z);const[c,h]=FA['2.0'],y=g+60+sin(k*.08)*1.6;F.mal(5,p.x,g+1.2,z,p.r,k*.02,.8*a,'#2a2458',c,0);for(let i=0;i<8;i++){const w=i*.785+k*.02,q=p.r*.72,s=(i%2?5.2:7)*a;   // Kranz mit offener Mitte: die Monster darunter bleiben zu sehen
-   F.zeig('kugel',p.x+cos(w)*q,y+(i%3)*2.4,z+sin(w)*q*.8,[0,1,0],[1,0,0],s*1.25,s*.82,s,['#4a4486','#322d62','#7a72bc'][i%3])}if(k%9<4)F.blitz([p.x-8,y-4,z],[p.x+10,y-6,z+4],1.2,6,c,5,3)}),
+  a_evwolke:los((p,f,g,z,e)=>{const k=p.age,n=p.n||130,a=F.kl(Math.min(k/8,(n-k)/12),0,1);if(a<=0)return;F.hier(p,f,p.x,g+40,z);const[c,h]=FA['2.0'],y=g+60+sin(k*.08)*1.6;F.mal(5,p.x,g+1.2,z,p.r,k*.02,.8*a,'#2a2458',c,0);for(let i=0;i<6;i++){const w=i*1.047+k*.02,q=p.r*.74,s=(i%2?9:11)*a;   // Kranz mit offener Mitte: die Monster darunter bleiben zu sehen
+   F.zeig('wolke',p.x+cos(w)*q,y+(i%3)*2.4,z+sin(w)*q*.8,[0,1,0],[-sin(w),0,cos(w)],s*1.2,s*.9,s,k%9<3&&i===(k/9|0)%6?'#d8c4ff':['#5a4e9c','#463c80','#7a6cc0'][i%3])}if(k%9<4)F.blitz([p.x-8,y-4,z],[p.x+10,y-6,z+4],1.2,6,c,5,3)}),
   // Sturz vom Himmel: Faust (Stufe 2B) oder Donnerhammer (3A). Trifft bei Bild 22
   a_evfall:los((p,f,g,z,e)=>sturz(p,f,g,z,M_FAUST,FA['2.1'],1)),
   a_evdonner:los((p,f,g,z,e)=>sturz(p,f,g,z,M_HAMMER,['#4fb4ff','#ffe9a0'],0)),
