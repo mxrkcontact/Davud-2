@@ -9,7 +9,7 @@ EVOS.neu(0,(()=>{
  const vorn=(p,r,w=0)=>[p.x+cos(p.aim+w)*r,p.y+sin(p.aim+w)*r/YS];
  return{
  st:[[{n:'STURMBRECHER',d:'Jeder Hieb schickt eine Klinge aus Licht los',c:GO,sk:{a:'Jeder zweite Hieb wirft eine Klinge nach vorn',s:'Der Ansturm bebt und endet in einer Welle',u:'Vier kleine Schwerter schlagen mit ein'}},
-   {n:'BOLLWERK',d:'Eine Mauer aus Stahl, die zurueckschlaegt',c:BL,sk:{a:'Der Schild stoesst hinterher und schuetzt dich',s:'Stahlplatten brechen aus dem Weg hervor',u:'Betaeubt alle und gibt dem Team Schilde'},fx:{hp:1.25,dmg:1.06}}],
+   {n:'BOLLWERK',d:'Eine Mauer aus Stahl, die zurueckschlaegt',c:BL,sk:{a:'Der Schild stoesst nach und schuetzt dich',s:'Stahlplatten brechen aus dem Weg hervor',u:'Betaeubt alle und gibt dem Team Schilde'},fx:{hp:1.25,dmg:1.06}}],
   [{n:'ORDENSANSTURM',d:'Heilige Schwingen, Licht auf jedem Schritt',c:WE,sk:{a:'Zwei Lichtklingen kreuzen sich vor dir',s:'Lichtsaeulen brennen auf deinem Weg',u:'Ein zweites Schwert faellt gleich hinterher'}},
    {n:'UNZERBRECHLICH',d:'Stacheln und Zorn, wer dich trifft blutet',c:RO,sk:{a:'Jeder dritte Hieb laesst Dornen wachsen',s:'Beim Aufprall platzt ein Kranz aus Dornen',u:'Zwei Ringe aus Dornen brechen hervor'},fx:{hp:1.5,dmg:1.25,armor:.08}}],
   [{n:'HIMMELSRICHTER',d:'Sechs Schwingen, ein Kreis aus Schwertern',c:HI,sk:{a:'Drei Himmelsschwerter jagen deine Gegner',s:'Du stuermst zweimal, Licht regnet nieder',u:'Das Juengste Gericht: zwoelf Schwerter'}},

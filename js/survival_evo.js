@@ -26,7 +26,7 @@ const SEVO=(()=>{
  function werte(p){const k=EVOS.stufe(p.evo)*2+EVOS.weg(p.evo,EVOS.stufe(p.evo)||1),o=p.ef||(p.ef={hp:1,dmg:1,spd:1,k:-1});if(o.k===k)return;o.k=k;const n=fxVon(p)||{hp:1,dmg:1,spd:1},s=p.st;
   if(n.hp!==o.hp){const h=p.hp;s.hp*=n.hp/o.hp;recalcHP(p);if(p.down)p.hp=h}s.dmg*=n.dmg/o.dmg;s.spd*=n.spd/o.spd;if(n.crit)s.crit+=n.crit-(o.crit||0);if(n.armor)s.armor=1-(1-s.armor)*(1-n.armor)/(1-(o.armor||0));Object.assign(o,{hp:n.hp,dmg:n.dmg,spd:n.spd,crit:n.crit||o.crit||0,armor:n.armor||o.armor||0})}
  // Fuer die Werte-Tafel (survival_werte.js), auch beim Gast: Leben steht schon in p.maxhp
- const roh=(p,r)=>{const f=EVOS.an()&&fxVon(p);if(f&&r){r=Object.assign({},r);if(r.leben)r.leben*=f.hp;if(r.schaden)r.schaden*=f.dmg;if(r.tempo)r.tempo*=f.spd}return r};
+ const roh=(p,r)=>{const f=EVOS.an()&&fxVon(p);if(f&&r){r=Object.assign({},r);if(r.schaden)r.schaden*=f.dmg;if(r.tempo)r.tempo*=f.spd}return r};
 
  // ---------------------------------------------------------- VERWANDLUNG (Host)
  function wandle(p,w,still){if(!p||w!==0&&w!==1||p.ew||!EVOS.da(p.ci))return false;const s=EVOS.stufe(p.evo)+1;if(s>3)return false;
