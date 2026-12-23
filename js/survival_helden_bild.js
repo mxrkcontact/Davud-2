@@ -2,9 +2,9 @@
 // =====================================================================================
 const SHELDB=(()=>{
  const ROT='#ff5a4a',D=()=>HUDK.DUN;
- // Kopf-Foto im Kreis, Mitte (x,y), Durchmesser g. Ohne 3D der Anfangsbuchstabe
- function kopf(ci,x,y,g,rand=ROT){const F=typeof B3D!=='undefined'&&B3D.foto(ci,'kopf');circ(ctx,x,y,g/2+1.4,D());circ(ctx,x,y,g/2+.7,rand);ctx.save();ctx.beginPath();ctx.arc(x,y,g/2,0,7);ctx.clip();const q=ctx.createLinearGradient(0,y-g/2,0,y+g/2);q.addColorStop(0,'#8a2a34');q.addColorStop(1,'#2a0810');ctx.fillStyle=q;ctx.fillRect(x-g/2,y-g/2,g,g);
-  if(F)ctx.drawImage(F,x-g/2,y-g/2,g,g);else txt((CHARS[ci].short||'H')[0],x,y-g*.25,g*.5,'#ffe0d8','center',null);ctx.restore()}
+ // Kopf-Foto im Kreis, Mitte (x,y), Durchmesser g. Ohne Foto (im Kampf entstehen keine) der gemalte Kopf
+ function kopf(ci,x,y,g,rand=ROT){circ(ctx,x,y,g/2+1.4,D());circ(ctx,x,y,g/2+.7,rand);ctx.save();ctx.beginPath();ctx.arc(x,y,g/2,0,7);ctx.clip();const q=ctx.createLinearGradient(0,y-g/2,0,y+g/2);q.addColorStop(0,'#8a2a34');q.addColorStop(1,'#2a0810');ctx.fillStyle=q;ctx.fillRect(x-g/2,y-g/2,g,g);
+  const B=typeof B3D!=='undefined'&&B3D.roh,n=SKINS.std(ci);if(B)B3D.foto(ci,'kopf',n);if(!B||!B(ci,'kopf',x,y+g*.427,g*.879,1,1,n)){const k=g/46;drawFighter(ctx,CHARS[ci],x,y+g*.62+18*k,1,IDLE,k*1.25)}ctx.restore()}
  for(const c of SHELD.WER)MZEICHEN['held'+c]=()=>kopf(c,0,0,14.4);
  // Band quer ueber das Bild wie beim Boss: erst der Satz, darunter Koepfe mit Namen
  function ansage(d,A){const S=Wv.srv,L=(A.L||(A.L=[...new Set(SHELD.L.map(p=>p.ci).concat(MZL(A.w)))])),e=ease(clamp(d/8,0,1)),o=ease(clamp((A.D-d)/14,0,1)),y=88;if(e*o<=0)return;
