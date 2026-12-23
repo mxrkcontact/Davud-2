@@ -122,7 +122,7 @@ const SURV=(()=>{
    if(o&&o.kb&&!m.boss&&m.t==='mon'){const dx=m.x-(o.sx??p.x),dy=m.y-(o.sy??p.y),L=Math.hypot(dx,dy)||1;m.kvx=dx/L*o.kb*.5;m.kvy=dy/L*o.kb*.4}
    if(hp0>0&&m.hp<=0)tot(m,p);return d}}
  function tot(m,p){const V=Wv,S=V.srv;if(m.act!=='die'){m.act='die';m.at=0}if(!S)return;S.kills++;const K=W_(m.art),g=Math.max(1,Math.round((K.geld||(m.boss?120:m.t==='mons'?15:6))*(1+S.welle*.04)*DIFF[S.df].coin*(m.el?3:1)));
-  const k=p&&p.isHero?p:p&&p.o!=null&&V.P[p.o]?V.P[p.o]:null;if(k){k.kills=(k.kills||0)+1;geld(k.slot,g)}if(V.du)SDUELL.kill(m,k);
+  const k=p&&p.isHero?p:p&&p.o!=null&&V.P[p.o]?V.P[p.o]:null;if(k){k.kills=(k.kills||0)+1;geld(k.slot,g)}if(typeof SEVO!=='undefined')SEVO.kill(m);if(V.du)SDUELL.kill(m,k);
   if(S.boss===m)S.boss=null;evS({a:'kill',x:r1(m.x),y:r1(m.y),el:m.el,b:m.boss?1:0})}
  // Nach dem Weltschritt: Geschosse der Monster, Boss-Bild
  {const w0=H3.world;H3.world=function(){w0();if(an()&&Wv.phase==='fight'){schuesse();if(typeof BOSSE!=='undefined'&&BOSSE.bruch)for(const m of Wv.al)if(m.boss&&m.act!=='die')try{BOSSE.bruch(m)}catch(e){}}}}

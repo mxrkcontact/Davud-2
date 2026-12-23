@@ -23,8 +23,8 @@ const SWERT=(()=>{
  // ---------------------------------------------------------- STAND: nur neu gerechnet, wenn sich Waren oder Leben aendern
  let A=null;
  const waren=p=>p.it?H.ALLE.map(i=>H.KAT[i]).filter(D=>H.hat(p,D.k)>0).map(D=>{const n=H.hat(p,D.k),w=H.WERT[D.k],v=H.anteil(D.k,n);return{D,n,g:w[0],t:H.proz(w[0],v)}}):[];
- function stand(p){let k=p.ci+'|'+p.maxhp+'|';if(p.it)for(const w in H.WERT)k+=p.it[w]|0;if(A&&A.V===Wv&&A.k===k)return A;
-  const r=HWERT.roh(p.ci,'srv',p),n=H.summe(p),alt=A&&A.V===Wv?A:null,N={V:Wv,k,r,n,w:waren(p),neu:alt&&alt.neu||[],nt:alt?alt.nt:-1e9};
+ function stand(p){let k=p.ci+'|'+p.maxhp+'|'+(p.evo?p.evo.join(''):'')+'|';if(p.it)for(const w in H.WERT)k+=p.it[w]|0;if(A&&A.V===Wv&&A.k===k)return A;
+  const r=typeof SEVO!=='undefined'?SEVO.roh(p,HWERT.roh(p.ci,'srv',p)):HWERT.roh(p.ci,'srv',p),n=H.summe(p),alt=A&&A.V===Wv?A:null,N={V:Wv,k,r,n,w:waren(p),neu:alt&&alt.neu||[],nt:alt?alt.nt:-1e9};
   // mehr Stufen als eben: Kauf. Leben kann beim Gast ein Paket spaeter kommen als die Ware
   if(alt&&(n>alt.n||tick-alt.nt<30&&n===alt.n)){const v=n>alt.n?alt.r:alt.vor||alt.r,L=[];for(const g in HWERT.ART)if(HWERT.ART[g][2](r[g])!==HWERT.ART[g][2](v[g]))L.push([g,HWERT.ART[g][2](v[g]),HWERT.ART[g][2](r[g])]);N.vor=v;if(L.length){N.neu=L;N.nt=n>alt.n?tick:alt.nt}else if(n>alt.n)N.neu=[]}
   return A=N}
