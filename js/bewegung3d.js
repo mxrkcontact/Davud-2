@@ -1,14 +1,14 @@
 // Fallen Thrones - NEUE BEWEGUNGEN: Vorschlaege je Bewegung mit Nummern (A1, A2, A3 ...). NUR BILD, nie Spielregel
 // =====================================================================================
 // Legt sich um die Bewegungen in H3N.BEW (nach dem Schliff in helden3d_neu5.js, vor GEFUEHL in helden3d_gefuehl.js).
-// Ohne Auswahl laeuft ueberall die bisherige Bewegung, Bild fuer Bild gleich. Einschalten: ?anim=A5,A8 oder Speicher davud_anim = "A5,A8",
-// im Spiel BWG.setze('A5') und BWG.setze('A5',false). FEST = vom Nutzer gewaehlt, gilt immer.
+// FEST laeuft immer. Andere Vorschlaege ansehen: ?anim=A5,A8 oder Speicher davud_anim = "A5,A8",
+// im Spiel BWG.setze('A5') und BWG.setze('A5',false). FEST = gewaehlt (im Auftrag des Nutzers), gilt immer.
 // Gelesen wird nur, was die Posen schon immer lesen (p.act, p.at, p.mv, Ort): Zeitpunkt des Treffers (mv.s) und Dauer bleiben, Gaeste sehen dasselbe.
 // Vorschlaege stehen in bewegung3d_*.js: BWG.neu('A1',Held,'light',X=>Pose,'Text'). X = {Z0 alte Pose, I Grundhaltung, art, p, S, w, k Bild, t Bilder seit Beginn, dt, s Treffer, e Ende, nr}
 const BWG=(()=>{
  if(typeof H3N==='undefined'||!H3N)return null;
  const W=H3N.W,{BEW,OFS:O,klemm,weich,auf,ab,mi,schritt}=W,N=O.s+3,TAU=6.28318530718,sin=Math.sin,cos=Math.cos,exp=Math.exp;
- const FEST=[],wink=a=>Math.atan2(sin(a),cos(a));
+ const FEST='A1 A4 A8 A11 A14 A17 A20 A22 A25 A28 A32 A36 A37 A41 A44 A47 A49 A52 A57 A58 A62 A64 A67 A70 A74 A76 A79 A84 A86 A89 A92 A94 A97 A100 A104 A108 A110 A112 A116 A118 A122 A125 A127 A132 A133 A136 A139 A144 A146 A148 A153 A154 A157 A160 A165 A167 A169 A173 A175 A179 A181 A185 A188 A190 A193 A196 A200 A202 A205 A208 A211 A215 A217 A220 A223 A227 A230 A232 A235 A238 A241 A244 A247 A251 A253 A256 A259 A262 A265 A268 A271 A274 A277 A280 A283 A286 A289 A292 A295 A298'.split(' '),wink=a=>Math.atan2(sin(a),cos(a));
  const V={};let AK={},WAHL=[],ZW=null;                                // V: alle Vorschlaege | AK[Held:Bewegung] = Nummer | ZW: {Platz:Nummern} nur fuer Filme
  // ---------------------------------------------------------- AUSWAHL
  const teile=t=>String(t||'').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
@@ -56,11 +56,12 @@ const BWG=(()=>{
   if(t>(v.o.lang||34)||art==='ko'){h.O=null;return Z}
   const Q=Z.slice();v.o.schlag(Q,t,h.px,h.pz,h.f,h.a);if(!h.O)h.O=new Float64Array(N);const r=h.R?Math.max(0,1-t/8):0;if(h.R===h.O)h.R=h.O.slice();for(let i=0;i<N;i++){let d=Q[i]-Z[i];if(r>0)d+=h.R[i]*r*r;h.O[i]=d;Q[i]=Z[i]+d}return Q}
  // Sprung, Landung und Wirbel gehoeren zu Spezial ODER Ultimate: eigener Platz je Ausloeser ('ult:sprung')
- const platz=(art,S)=>{if(art==='special'||art==='ult')S.bwQ=art;return art==='sprung'||art==='landung'||art==='wirbel'?(S.bwQ||'special')+':'+art:art};
+ const platz=(art,S)=>{if(art==='dash'&&S.bwUD)return'ult:dash';if(art==='special'||art==='ult')S.bwQ=art;return art==='sprung'||art==='landung'||art==='wirbel'?(S.bwQ||'special')+':'+art:art};
  // Zweihandwaffen der Helden 6 bis 16: N[0] = wie fest die linke Hand am Schaft liegt (0 frei, 1 fest), d = Abstand von der rechten Hand
  const DM=W.D,griff=(Z,d)=>{const g=klemm(Z[O.N],0,1);if(g<.01)return Z;Z=Z.slice();const l=Math.hypot(Z[O.W],Z[O.W+1],Z[O.W+2])||1;for(let i=0;i<3;i++)Z[O.L+i]+=(Z[O.R+i]+Z[O.W+i]/l*d-Z[O.L+i])*g;return Z};
  function haken(c){const b0=BEW[c];if(!b0||b0.bwg)return;ALT[c]=b0;
-  const f=(art,p,S,w)=>{const m=ZW?ZW[p.slot]:AK,nr=m&&m[c+':'+platz(art,S)],v=nr&&V[nr],tk=w.tk;
+  const f=(art,p,S,w)=>{if(c===16&&art==='dash'&&S.bwArt!=='dash')S.bwUD=S.bwArt==='ult';   // Eskarons Sprung laeuft im Spiel als Dash gleich nach dem Ultimate
+   const m=ZW?ZW[p.slot]:AK,nr=m&&m[c+':'+platz(art,S)],v=nr&&V[nr],tk=w.tk;
    const hv=m&&V[m[c+':hit']];S.bwTr=hv?1:0;if(hv&&!v&&!S.bwA)S.bwA=1;
    if(!v&&!S.bwA){return b0(art,p,S,w)}
    const Z0=b0(art,p,S,w);if(!Z0){S.bwA=S.bwR=S.bwB=0;return Z0}const r0=S.bwR||0,b1=S.bwB||0,x1=S.bwX||0;S.bwR=S.bwB=undefined;S.bwX=undefined;
@@ -113,4 +114,4 @@ const BWG=(()=>{
   dash(nr,text,L,z,q={}){const K=einmal(I=>posen(I,L));neu(nr,ci,'dash',X=>{const Q=K(X),k=X.k+1,r=X.p.dashD<0;let Z=bahn(z.map(([a,i,b])=>[a,Q[i],b]),k,q.vor||[.6,.3,.2,0,-.7,0]);if(q.bein){const b=q.bein;Z=beine(Z,(b[4]||0)+k*b[0],b[1],b[2],b[3],{v:1,vf:r?-1:1,vs:0})}if(r&&q.r!==false)Z=rueck(Z);if(q.ex)Z=q.ex(X,Z,k,r)||Z;return Z},text,{ueb:q.ueb||3,aus:q.aus||8,halt:X=>{const l=q.land||[L.length-1,13],u=1-stufe(X.t,2,l[1]);return tritt(mi(X.Z,K(X)[l[0]],u*.85),'A',X.t,2,l[1],1.4)},haltT:(q.land||[0,13])[1]})},
   // Jubel: Posen mit Zeiten, spaetestens Bild 28 steht die letzte Pose
   sieg(nr,text,L,z,q={}){const K=einmal(I=>posen(I,L));neu(nr,ci,'sieg',X=>{const Q=K(X),t=X.t;let Z=bahn([[0,X.I,'h'],...z.map(([a,i,b])=>[a,Array.isArray(i)?mi(Q[i[0]],X.I,i[1]):Q[i],b]),[30,Q[z[z.length-1][1]],'h']],t,q.vor||[.8,.4,.3,0,-.3,0]);if(q.ex)Z=q.ex(X,Z,t)||Z;return atme(Z,t)},text,{ueb:5})}});
- return{V,FEST,O,N,GR,P,plus,wipp,huegel,stufe,bahn,feder,beine,fuesse,tritt,leben,grund,VOR,OHNE,TAU,W,neu,setze,ordne,get wahl(){return WAHL.slice()},get aktiv(){return AK},held,einmal,posen,takt,stopp,rolle,rueck,atme,bau,griff,zwang(m){if(!m){ZW=null;return}ZW={};for(const s in m)ZW[s]=plan(teile(m[s]))}}})();
+ return{V,FEST,O,N,GR,P,plus,wipp,huegel,stufe,bahn,feder,beine,fuesse,tritt,leben,grund,VOR,OHNE,TAU,W,neu,haken,setze,ordne,get wahl(){return WAHL.slice()},get aktiv(){return AK},held,einmal,posen,takt,stopp,rolle,rueck,atme,bau,griff,zwang(m){if(!m){ZW=null;return}ZW={};for(const s in m)ZW[s]=plan(teile(m[s]))}}})();
