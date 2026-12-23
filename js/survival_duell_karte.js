@@ -49,13 +49,28 @@ const SDKARTE=(()=>{
  function boden(K){const M=K3D.M,C=BO[M.welt|0]||BO[0],s=z(),[x,y,w,h]=K;SPR.mal('sdk|'+M.id+'|'+s+'|'+w,x,y,w,h,()=>{ctx.fillStyle=C[2];ctx.fillRect(x,y,w,h);const G=H3.nav(),n=M.nx,rh=G.n/n,y0=s?rh-Math.round(halbH()/16):0,ny=Math.round(halbH()/16),cw=w/n,ch=h/ny;
    for(let j=0;j<ny;j++)for(let i=0;i<n;i++){const k=(j+y0)*n+i;if(!G.reach[k])continue;ctx.fillStyle=(i>>2)+(j>>2)&1?C[0]:C[1];ctx.fillRect(x+i*cw,y+j*ch,cw+.3,ch+.3)}})}
  const fleck=(x,y,r,c)=>{circ(ctx,x,y,r+1,HUDK.DUN);circ(ctx,x,y,r,c)};
+ // ---------------------------------------------------------- BAUTEN: gelbes Schild mit dunklem Zeichen (Held: roter Kreis, Monster: gruener Punkt), darunter je Stufe ein Punkt. BS halbe Breite des Schilds
+ const BGELB='#ffc83a',BD='#2a1606',eck=(x,y,k,L)=>{ctx.fillStyle=BD;ctx.beginPath();L.forEach(([a,b],i)=>i?ctx.lineTo(x+a*k,y+b*k):ctx.moveTo(x+a*k,y+b*k));ctx.closePath();ctx.fill()};
+ function zeichenBau(ty,x,y,k){
+  if(ty==='arrow')eck(x,y,k,[[-3,4],[-2.2,-1],[-3.4,-1],[-3.4,-4],[-1.8,-4],[-1.8,-2.6],[-.8,-2.6],[-.8,-4],[.8,-4],[.8,-2.6],[1.8,-2.6],[1.8,-4],[3.4,-4],[3.4,-1],[2.2,-1],[3,4]]);   // Turm mit Zinnen
+  else if(ty==='mortar'){eck(x,y,k,[[-4,4],[-3.4,1.4],[3.4,1.4],[4,4]]);eck(x,y,k,[[-3,.8],[.2,-3.2],[2.6,-1.4],[0,2.4]]);circ(ctx,x+3*k,y-3.4*k,1.25*k,BD)}   // schraeges Rohr mit Kugel
+  else{eck(x,y,k,[[0,-3.6],[4.2,4],[1.3,4],[0,.6],[-1.3,4],[-4.2,4]]);eck(x,y,k,[[-.4,-5],[2.6,-4.2],[-.4,-3.3]])}}   // Zelt mit Fahne
+ // Plaetze auf der Karte: stehen zwei Bauten zu eng, ruecken die Schilder hoechstens SCHUB auseinander
+ const SCHUB=4;
+ function lageBau(K){const B=(Wv.bau||[]).slice().sort((a,b)=>a.id-b.id),n=UI.art==='a'?6.5:5.5,L=B.map(b=>{const[x,y]=hin(K,b);return{b,x,y,x0:x,y0:y,n}});
+  for(let g=0;g<4;g++)for(let i=0;i<L.length;i++)for(let j=0;j<i;j++){const a=L[i],c=L[j],dx=a.x-c.x||.1,dy=a.y-c.y,ox=2*n+1-Math.abs(dx),oy=2*n+2-Math.abs(dy);if(ox<=0||oy<=0)continue;if(ox<oy){const d=ox/2*Math.sign(dx);a.x+=d;c.x-=d}else{const d=oy/2*(Math.sign(dy)||1);a.y+=d;c.y-=d}}
+  for(const q of L){q.x=clamp(clamp(q.x,q.x0-SCHUB,q.x0+SCHUB),K[0]+n+1,K[0]+K[2]-n-1);q.y=clamp(clamp(q.y,q.y0-SCHUB,q.y0+SCHUB),K[1]+n+1,K[1]+K[3]-n-2.5)}return L}
+ function bauten(K){for(const{b,x,y,n}of lageBau(K)){const tot=b.tot||!(b.hp>0),k=n/5.5;
+   if(tot){ctx.save();ctx.globalAlpha*=.8;HUDK.platte(x-n,y-n,2*n,2*n,{f:'#4a4048',r:2.5});for(const s of[-1,1])Lp(ctx,{x:x-3*k,y:y-3*k*s},{x:x+3*k,y:y+3*k*s},1.6,'#ff7a6a');ctx.restore();continue}   // gerade zerstoert, verschwindet mit dem Bau
+   const eng=b.hp<b.maxhp*.35&&tick%30<15;ctx.fillStyle=HUDK.DUN;HUDK.pfad(x-n-1,y-n-1,2*n+2,2*n+2,3);ctx.fill();ctx.fillStyle=eng?'#ff7a4a':BGELB;HUDK.pfad(x-n,y-n,2*n,2*n,2.5);ctx.fill();zeichenBau(b.ty,x,y,k);
+   const v=clamp(b.lv||1,1,3);for(let i=0;i<v;i++){const u=x+(i-(v-1)/2)*3.4;circ(ctx,u,y+n+.6,1.7,HUDK.DUN);circ(ctx,u,y+n+.6,1.05,'#ffffff')}}}
  function inhalt(K){const V=Wv,s=z(),P=o=>hin(K,o);
-  for(const b of V.bau||[]){if(!(b.hp>0))continue;const[x,y]=P(b);HUDK.platte(x-5,y-5,10,10,{f:'#7a2a34',r:3,rand:'#ffb0a0'});BAU.ikon(b.ty,x,y+1.5,.42)}
   if(V.hdl){const[x,y]=P(V.hdl);fleck(x,y,3,'#ffd040')}
   for(const q of Wv.du.q)if(q.z===s){const[x,y]=P(q);ctx.strokeStyle=F;ctx.lineWidth=1.2;ctx.setLineDash([2,1.5]);ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.stroke();ctx.setLineDash([])}
   for(const q of V.proj)if(q.t==='a_dseele'&&!q.dead){const[x,y]=P(q),u=(tick%20)/20;ctx.strokeStyle=F;ctx.lineWidth=1.6;ctx.globalAlpha=1-u*.6;ctx.beginPath();ctx.arc(x,y,3+u*6,0,7);ctx.stroke();ctx.globalAlpha=1;circ(ctx,x,y,2,F)}
-  for(const a of V.al){if(a.act==='die'||a.hd)continue;const[x,y]=P(a);if(a.trp||!a.mon&&a.o>=0&&!a.boss)fleck(x,y,1.7,'#ffb0a0');else fleck(x,y,a.boss?4.6:a.mini?3.6:2.1,a.ge?'#b45cff':a.boss?'#ff3a3a':'#9fe0c8')}
-  for(const p of V.P){if(!p||p.gone)continue;const[x,y]=P(p),r=4.6;if(p.down){fleck(x,y,r,'#4a3038');txt('X',x,y-3,6,'#ff9a90','center',null);continue}fleck(x,y,r+.8,'#ffffff');circ(ctx,x,y,r,'#e03a3a');const h=clamp(p.hp/p.maxhp,0,1);ctx.fillStyle=HUDK.DUN;ctx.fillRect(x-7,y-10,14,3);ctx.fillStyle=h<.35?'#ff9a40':'#ff5a5a';ctx.fillRect(x-6.4,y-9.4,12.8*h,1.8)}}
+  for(const a of V.al){if(a.act==='die'||a.hd)continue;const[x,y]=P(a);if(a.trp||!a.mon&&a.o>=0&&!a.boss)fleck(x,y,1.7,'#ffb0a0');else fleck(x,y,a.boss?4.6:a.mini?3.6:2.1,a.ge?'#b45cff':a.boss?'#4fe0a8':'#9fe0c8')}
+  bauten(K);   // ueber den Monstern, damit man sie im Gedraenge sieht, unter den Helden
+  for(const p of V.P){if(!p||p.gone)continue;const[x,y]=P(p),r=3.7;if(p.down){fleck(x,y,r,'#4a3038');txt('X',x,y-3,6,'#ff9a90','center',null);continue}fleck(x,y,r+.8,'#ffffff');circ(ctx,x,y,r,'#e03a3a');const h=clamp(p.hp/p.maxhp,0,1);ctx.fillStyle=HUDK.DUN;ctx.fillRect(x-7,y-10,14,3);ctx.fillStyle=h<.35?'#ff9a40':'#ff5a5a';ctx.fillRect(x-6.4,y-9.4,12.8*h,1.8)}}
  function sorte(k,i,r){const[x,y,w,h]=r,n=mySlot(),g=D.darf(n,i),an=UI.i===i,frueh=D.zielW(n)<k.ab,arm=D.seelen(n)<k.p;ctx.save();if(an){ctx.fillStyle='#ffffff';HUDK.pfad(x-1.2,y-1.2,w+2.4,h+2.4,6);ctx.fill()}
   HUDK.platte(x,y,w,h,{f:frueh?'#1a1a26':g?'#2a1c40':'#4a2488',r:5,rand:an?null:frueh?'#3a3a4c':k.st===3?ROT:k.st?'#ffd040':F});if(frueh)ctx.globalAlpha*=.4;SHUD.zeichen(k.a,x+w/2,y+h*.36,h/30,k.st);ctx.globalAlpha=1;if(k.z>1)txt('x'+k.z,x+w-2,y+1.5,5,'#ffffff','right',HUDK.DUN);
   if(frueh)txt('W'+k.ab,x+w/2,y+h-8,5,'#b0b0c8','center',null);else txt(String(k.p),x+w/2,y+h-8,6,arm?'#ff9090':HELL,'center',null);
@@ -71,4 +86,4 @@ const SDKARTE=(()=>{
   ctx.restore();D.sorten().forEach((k,i)=>sorte(k,i,L[i].r));ctx.restore()}
  {const h0=arenaHUD;arenaHUD=function(){h0();if(D.da()&&offen())try{malen()}catch(e){if(!malen.f){malen.f=1;console.error('LIVE-KARTE Bild',e)}}}}
  {const s0=startArena;startArena=function(c){UI.an=false;UI.nein=UI.ok=null;KN=ST_=null;return s0(c)}}
- return{UI,um,offen,lage,knopf,streif,hin,her,trifft}})();
+ return{UI,lageBau,um,offen,lage,knopf,streif,hin,her,trifft}})();
