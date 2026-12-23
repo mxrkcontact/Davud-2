@@ -24,7 +24,7 @@ const BOSS3=(()=>{
  const zahn=(A,E,r,c,n=4)=>rohr([A,E],[r,.05],c,n),horn=(L,R,c,n=6)=>rohr(L,R,c,n),bogenL=(a,b,c,n)=>{const O=[];for(let i=0;i<=n;i++){const t=i/n;O.push([0,1,2].map(k=>(1-t)*(1-t)*a[k]+2*t*(1-t)*b[k]+t*t*c[k]))}return O};
  const riss=(L,c,r=.5)=>rohr(L,L.map((_,i)=>i&&i<L.length-1?r:r*.4),hell(c),3);
  const at0=x=>x.p.at|0,LEER=flach({H:[0,0,0],y:[0,0,0],c:[0,0,0],n:[0,0,0],R:[4,-6,8],L:[4,-6,-8],W:[.3,.9,.2],E:[1,0,0],N:[1,0,0],A:[0,0,4,0],B:[0,0,-4,0],s:[1,0,0]}),art=(p,a)=>p.steigt?'steigt':a==='ko'?'ko':p.ma||a;
- const neu=(kd,m,fig,zus)=>{D[kd]=Object.assign({hh:12,ta:2,ha:15,kh:20,sh:[11,13],bm:7,oa:10,ua:11,hw:6,os:6,us:6,kn:2.6,ro:5,kl:4,takt:1.4,kk:1,zier:false,fx:false,art,zusatz:zus},m);BEW[kd]=()=>LEER;FIG[kd]=fig};
+ const GEN={},neu=(kd,m,fig,zus)=>{D[kd]=Object.assign({hh:12,ta:2,ha:15,kh:20,sh:[11,13],bm:7,oa:10,ua:11,hw:6,os:6,us:6,kn:2.6,ro:5,kl:4,takt:1.4,kk:1,zier:false,fx:false,art,zusatz:zus},m);BEW[kd]=()=>LEER;GEN[kd]=fig;FIG[kd]=C=>{for(const _ of fig(C));}};   // fig ist ein Generator: am Stueck (FIG) oder ueber mehrere Bilder verteilt (arbeite unten)
  // Zeichen des Bosses in der Naehe (Ziel des Bisses): Abstand in Figurmassen
  const fern=(a,t,k)=>{let b=null;for(const q of Wv.proj)if(q.t===t&&q.vy===0&&Math.hypot(q.x-a.x,(q.y-a.y)*1.25)<125&&(!b||q.age<b.age))b=q;return b?Math.hypot(b.x-a.x,(b.y-a.y)*1.25)/k:0};
 
@@ -32,31 +32,31 @@ const BOSS3=(()=>{
  // ABGRUNDSCHLANGE: sechzehn Glieder, die Haelfte steckt im Boden. Nackenschild wie ein Segel, Korallenhoerner, gluehende Flanken
  // =====================================================================================
  const SG=[TAB,TAB+1,FTL,SHL,THL,FTR,SHR,THR,HAL,FAL,UAL,HAR,FAR,UAR,HIP,CH],SL=8.4,SK=1.36,SR=u=>u<.5?mix(1.6,8.4,Math.pow(u*2,.7)):mix(8.4,5.9,(u-.5)*2);
- neu('schlange',{},C=>{const P=C.P,br=C.br,G=hell(P.g);
-  SG.forEach((b,i)=>{const u=i/16,v=(i+1)/16,a=SR(u),c=SR(v),m=(a+c)/2*1.07,w=br>0&&(i===6||i===11||i===14)||br>1&&(i===4||i===9||i===13);
+ neu('schlange',{},function*(C){const P=C.P,br=C.br,G=hell(P.g);
+  for(const[i,b]of SG.entries()){if(i%4===0)yield;const u=i/16,v=(i+1)/16,a=SR(u),c=SR(v),m=(a+c)/2*1.07,w=br>0&&(i===6||i===11||i===14)||br>1&&(i===4||i===9||i===13);
    an(b,.2);rohr([[0,-1.6,0],[0,SL*.45,0],[0,SL+1.4,0]],[a*.96,m,c*.94],i%2?P.haut:P.haut2,8);
    an(b,.1);rohr([[-a*.36,-1,0],[-c*.36,SL+1,0]],[a*.8,c*.8],P.bauch,7);
    if(w){an(b,2);kug(m*.55,SL*.5,m*.5*(i%2?1:-1),m*.52,SL*.42,m*.52,G,{n:7,m:4});an(b,.1);for(const s of[-1,1])zahn([m*.7,SL*.5+s*3,m*.7*(i%2?1:-1)],[m*1.25,SL*.5+s*4.4,m*.9*(i%2?1:-1)],1.3,P.m2,4)}
    else{an(b,.5);dreh([[.4,m*.5,m*.72,m*.5],[SL*.55,m*.62,m*.84,m*.54],[SL*1.02,m*.3,m*.5,m*.66]],{c:P.m,n:5,sh:[.72,1.15]})}
    if(i>1&&i%2){an(b,2);for(const s of SEI)if(!(w&&s===(i%2?1:-1)))kug(m*.1,SL*.5,s*m*.97,1.1+m*.06,1.9+m*.08,.8,G,{n:5,m:3})}
-   const h=(4+7*sin(u*PI))*(w?.35:1);an(b,.3);zahn([m*.9,1,0],[m+h,-3.4,0],1.1,P.a,4);an(b,0);haut([[m*.8,.6,0],[m+h*.92,-3,0]],[[m*.8,SL+1,0],[m+h*.5,SL-2.6,0]],P.f,P.f2)});
+   const h=(4+7*sin(u*PI))*(w?.35:1);an(b,.3);zahn([m*.9,1,0],[m+h,-3.4,0],1.1,P.a,4);an(b,0);haut([[m*.8,.6,0],[m+h*.92,-3,0]],[[m*.8,SL+1,0],[m+h*.5,SL-2.6,0]],P.f,P.f2)}
   // Schwanzflosse
-  an(ZUS+3,.2);for(const s of SEI){haut(bogenL([1,1,0],[5*s,-5,0],[13*s,-12,0],3),[[0,-1,0],[1.6*s,-5,0],[3*s,-7,0],[13*s,-12,0]],P.f,P.f2);zahn([0,1,0],[13.4*s,-12.6,0],1,P.a,4)}
+  yield;an(ZUS+3,.2);for(const s of SEI){haut(bogenL([1,1,0],[5*s,-5,0],[13*s,-12,0],3),[[0,-1,0],[1.6*s,-5,0],[3*s,-7,0],[13*s,-12,0]],P.f,P.f2);zahn([0,1,0],[13.4*s,-12.6,0],1,P.a,4)}
   // Kopf
-  an(HD,.25);dreh([[-5,6,6.6,1],[2,8,9.6,2.6],[9,7,8.6,3],[17,4.6,6.2,2.2],[24,3.2,4.6,1.4],[27.5,1.2,2.2,.8]],{c:P.haut,n:11,e:.86,sh:[.86,1.1]});
-  an(HD,.5);dreh([[-4,3,4.4,6.6],[4,3.2,5,8.6],[12,2.4,3.4,7.8],[21,1.3,2,5],[25.5,.4,.9,3.4]],{c:P.m,n:7,sh:[.8,1.15]});
-  an(HD,2);kug(-1,11,0,2.2,11,5.6,hell(P.tief),{n:8,m:4});
-  for(const s of SEI){an(HD,.4);horn([[6.4,13.4,s*4.4],[7.6,8.6,s*7.6],[6.6,3,s*8.8]],[.9,1.9,.8],P.a,5);an(HD,2);kug(5,10,s*7.3,1.7,2.7,1.5,hell(P.g2),{n:8,m:5});an(HD);kug(5.1,11,s*8.5,1.3,.6,.5,'#10061c',{n:5,m:4});an(HD,2);kug(4.4,23.6,s*2.8,.7,1,.6,G,{n:5,m:3});
-   an(HD,.4);for(let i=0;i<5;i++){const y=9+i*3.7,w=6.8-i*.9;zahn([-1,y,s*w],[-6.4+i*.35,y+1,s*w*.94],1.15-.06*i,P.z,4)}zahn([-.4,25.6,s*1.6],[-6.6,26.4,s*1.4],1.2,P.z,4);
+  yield;an(HD,.25);dreh([[-5,6,6.6,1],[2,8,9.6,2.6],[9,7,8.6,3],[17,4.6,6.2,2.2],[24,3.2,4.6,1.4],[27.5,1.2,2.2,.8]],{c:P.haut,n:11,e:.86,sh:[.86,1.1]});
+  yield;an(HD,.5);dreh([[-4,3,4.4,6.6],[4,3.2,5,8.6],[12,2.4,3.4,7.8],[21,1.3,2,5],[25.5,.4,.9,3.4]],{c:P.m,n:7,sh:[.8,1.15]});
+  yield;an(HD,2);kug(-1,11,0,2.2,11,5.6,hell(P.tief),{n:8,m:4});
+  yield;for(const s of SEI){an(HD,.4);horn([[6.4,13.4,s*4.4],[7.6,8.6,s*7.6],[6.6,3,s*8.8]],[.9,1.9,.8],P.a,5);an(HD,2);kug(5,10,s*7.3,1.7,2.7,1.5,hell(P.g2),{n:8,m:5});an(HD);kug(5.1,11,s*8.5,1.3,.6,.5,'#10061c',{n:5,m:4});an(HD,2);kug(4.4,23.6,s*2.8,.7,1,.6,G,{n:5,m:3});
+   yield;an(HD,.4);for(let i=0;i<5;i++){const y=9+i*3.7,w=6.8-i*.9;zahn([-1,y,s*w],[-6.4+i*.35,y+1,s*w*.94],1.15-.06*i,P.z,4)}zahn([-.4,25.6,s*1.6],[-6.6,26.4,s*1.4],1.2,P.z,4);
    // Korallenhorn: bricht bei wenig Leben ab
-   const kurz=br>1&&s>0||br>0&&s<0&&0;horn(kurz?[[7,1,s*4],[11,-4,s*7]]:[[7,1,s*4],[12,-5,s*8],[15,-14,s*9.6],[21,-23,s*8]],kurz?[2.8,2.2]:[2.8,2.3,1.6,.05],P.a,6);
-   if(kurz){an(HD,2);kug(11.2,-4.3,s*7.2,1.9,1.4,1.9,G,{n:6,m:3})}else{zahn([12.6,-7,s*8.4],[19,-8,s*13],1.4,P.a,4);zahn([15.4,-15,s*9.6],[22,-14.6,s*13],1.1,P.a,4)}}
-  an(HD,.3);for(let i=0;i<3;i++)zahn([9.6-i*.3,8-i*5.4,0],[15.6-i*.6,1.6-i*6.4,0],1.5,P.a,4);
+   yield;const kurz=br>1&&s>0||br>0&&s<0&&0;horn(kurz?[[7,1,s*4],[11,-4,s*7]]:[[7,1,s*4],[12,-5,s*8],[15,-14,s*9.6],[21,-23,s*8]],kurz?[2.8,2.2]:[2.8,2.3,1.6,.05],P.a,6);
+   yield;if(kurz){an(HD,2);kug(11.2,-4.3,s*7.2,1.9,1.4,1.9,G,{n:6,m:3})}else{zahn([12.6,-7,s*8.4],[19,-8,s*13],1.4,P.a,4);zahn([15.4,-15,s*9.6],[22,-14.6,s*13],1.1,P.a,4)}}
+  yield;an(HD,.3);for(let i=0;i<3;i++)zahn([9.6-i*.3,8-i*5.4,0],[15.6-i*.6,1.6-i*6.4,0],1.5,P.a,4);
   // Unterkiefer
-  an(ZUS,.2);dreh([[-2,2.6,6.4,-1.4],[6,2.8,6.8,-1.8],[15,2.2,4.9,-1.4],[22,1.5,3.1,-1],[24.6,.4,1,-.6]],{c:P.haut2,n:9,sh:[.84,1.05]});an(ZUS,.1);dreh([[-1,1.4,4.6,-3.2],[8,1.6,5,-3.8],[18,1,3,-2.6]],{c:P.bauch,n:7});an(ZUS,2);kug(.6,10,0,.7,9,3.4,hell(P.tief),{n:7,m:4});
-  an(ZUS,.4);for(const s of SEI){for(let i=0;i<4;i++){const y=8+i*3.8,w=5.9-i*.9;zahn([.4,y,s*w],[5+i*.2,y+.8,s*w*.95],1.05-.06*i,P.z,4)}zahn([-3,4,s*5],[-9,-1,s*7.4],1.3,P.a,4)}
+  yield;an(ZUS,.2);dreh([[-2,2.6,6.4,-1.4],[6,2.8,6.8,-1.8],[15,2.2,4.9,-1.4],[22,1.5,3.1,-1],[24.6,.4,1,-.6]],{c:P.haut2,n:9,sh:[.84,1.05]});an(ZUS,.1);dreh([[-1,1.4,4.6,-3.2],[8,1.6,5,-3.8],[18,1,3,-2.6]],{c:P.bauch,n:7});an(ZUS,2);kug(.6,10,0,.7,9,3.4,hell(P.tief),{n:7,m:4});
+  yield;an(ZUS,.4);for(const s of SEI){for(let i=0;i<4;i++){const y=8+i*3.8,w=5.9-i*.9;zahn([.4,y,s*w],[5+i*.2,y+.8,s*w*.95],1.05-.06*i,P.z,4)}zahn([-3,4,s*5],[-9,-1,s*7.4],1.3,P.a,4)}
   // Nackensegel: je Seite vier Strahlen mit Haut dazwischen. Seite s liegt auf +Z*s
-  SEI.forEach((s,j)=>{const b=ZUS+1+j,n=br>1?3:4,E=[];for(let i=0;i<5;i++){const w=-1+i*.62,l=(i===2?25:i===1||i===3?22:16)*(br>0&&i===(s>0?1:3)?.55:1);E.push([sin(w)*l,-3-3*cos(w*.8),s*cos(w)*l])}E.forEach((e,i)=>{an(b,.4);horn([[0,0,0],mul(e,.55),e],[1.4,1,.05],P.a,4);if(i<4&&!(br>1&&i===1)){const f=E[i+1],m=mul(add(e,f),.43);an(b,.1);haut([[0,.4,0],mul(e,.5),mul(e,.94)],[[0,.4,0],mul(m,.62),m],P.f,P.f2);haut([[0,.4,0],mul(m,.62),m],[[0,.4,0],mul(f,.5),mul(f,.94)],P.f,P.f2);an(b,2);kug(...mul(m,.6),1.2,.8,1.2,G,{n:5,m:3})}})})},
+  yield;SEI.forEach((s,j)=>{const b=ZUS+1+j,n=br>1?3:4,E=[];for(let i=0;i<5;i++){const w=-1+i*.62,l=(i===2?25:i===1||i===3?22:16)*(br>0&&i===(s>0?1:3)?.55:1);E.push([sin(w)*l,-3-3*cos(w*.8),s*cos(w)*l])}E.forEach((e,i)=>{an(b,.4);horn([[0,0,0],mul(e,.55),e],[1.4,1,.05],P.a,4);if(i<4&&!(br>1&&i===1)){const f=E[i+1],m=mul(add(e,f),.43);an(b,.1);haut([[0,.4,0],mul(e,.5),mul(e,.94)],[[0,.4,0],mul(m,.62),m],P.f,P.f2);haut([[0,.4,0],mul(m,.62),m],[[0,.4,0],mul(f,.5),mul(f,.94)],P.f,P.f2);an(b,2);kug(...mul(m,.6),1.2,.8,1.2,G,{n:5,m:3})}})})},
  x=>{const{p,tk,S}=x,a=x.art,k=at0(x),w=p.wut|0,s1=sin(tk*.045),s2=sin(tk*.031+1);
   // Haltung: Stuetzpunkte Schwanz -> Nacken, h Kopfort, d Blickrichtung, m Maul, s Segel, y Tiefe
   const wo=(h,o={})=>({L:[[-66,-14,14+s2*5],[-52,12+s1*2,10],[-38,-9,2],[-26,-13,-9],[-13,-4,-10+s2*2],[-8,13,-3+s1*2],[-9+h[0]*.12,h[1]*.66,h[2]*.4],h].flat(),d:o.d||[1,-.08,0],m:o.m??.12,s:o.s??.55,y:o.y||0,z:o.z||0});
@@ -87,31 +87,31 @@ const BOSS3=(()=>{
  // LAVADRACHE: vier Beine, zwei Fluegel, langer Hals. Schieferpanzer, zwischen den Platten Glut, Flughaut wie glimmendes Leder
  // =====================================================================================
  const DN=[CRE,CRE+1,CRE+2,CRE+3],DT=[TAB,TAB+1,WPN,SHD,ZUS+5,ZUS+6],NL=8,TL=9,FI=25,FA=31;
- neu('drache',{takt:1.7},C=>{const P=C.P,br=C.br,G=hell(P.g);
+ neu('drache',{takt:1.7},function*(C){const P=C.P,br=C.br,G=hell(P.g);
   // Rumpf: Becken und Brust
-  an(HIP,.25);dreh([[-9,3,3.4,1],[-6,7,7.6,0],[1,8.8,9.4,-.4],[9,9.4,9.8,-.6],[15,8,8.6,0]],{c:P.haut,n:9,sh:[.88,1.08]});an(CH,.25);dreh([[-6,8.4,9,0],[1,10.6,11.2,-.6],[8,9.6,10.4,.4],[14,6.4,7,3],[17,4,4.6,4]],{c:P.haut,n:9,sh:[1,1.08]});
-  an(CH,.1);dreh([[-7,4,6.6,-6],[2,4.6,7.6,-7.2],[10,4.4,6.6,-5],[15,3,4,-1]],{c:P.bauch,n:8});an(HIP,.1);dreh([[-6,3,4.6,-5],[4,4,6.4,-6],[14,4,6.6,-6]],{c:P.bauch,n:8});
-  an(CH,2);for(let i=0;i<3;i++)for(const s of SEI)riss([[-9.6,-3+i*6,s*2],[-7.4,-2.4+i*6,s*7.4],[-3,-1.6+i*6,s*10.6]],P.g,.75);
-  for(const[b,L]of[[HIP,[[-4,6.4,6],[4,8,7],[11,8.6,7]]],[CH,[[-1,9.6,8],[6,9.8,7]]]])for(const[y,h,q]of L){an(b,.5);dreh([[y-3.6,1.6,q*.9,h-1.4],[y+.4,2.4,q,h],[y+4.4,.8,q*.6,h+.6]],{c:P.m,n:6,sh:[.75,1.15]});an(b,.4);zahn([h+1,y,0],[h+8.4,y-5,0],2,P.a,5)}
-  if(br>0){an(CH,2);kug(5,2,9,3.4,4.4,2.4,G,{n:7,m:4});an(CH,.4);zahn([7,5,9.6],[11,7,13],1.4,P.m2,4);zahn([3,-2,10.4],[4,-4,14.4],1.3,P.m2,4)}if(br>1){an(HIP,2);kug(5,5,-7.6,3.2,4.6,2.6,G,{n:7,m:4});kug(4,-3,7.4,2.6,3.4,2,G,{n:6,m:4})}
+  yield;an(HIP,.25);dreh([[-9,3,3.4,1],[-6,7,7.6,0],[1,8.8,9.4,-.4],[9,9.4,9.8,-.6],[15,8,8.6,0]],{c:P.haut,n:9,sh:[.88,1.08]});an(CH,.25);dreh([[-6,8.4,9,0],[1,10.6,11.2,-.6],[8,9.6,10.4,.4],[14,6.4,7,3],[17,4,4.6,4]],{c:P.haut,n:9,sh:[1,1.08]});
+  yield;an(CH,.1);dreh([[-7,4,6.6,-6],[2,4.6,7.6,-7.2],[10,4.4,6.6,-5],[15,3,4,-1]],{c:P.bauch,n:8});an(HIP,.1);dreh([[-6,3,4.6,-5],[4,4,6.4,-6],[14,4,6.6,-6]],{c:P.bauch,n:8});
+  yield;an(CH,2);for(let i=0;i<3;i++)for(const s of SEI)riss([[-9.6,-3+i*6,s*2],[-7.4,-2.4+i*6,s*7.4],[-3,-1.6+i*6,s*10.6]],P.g,.75);
+  yield;for(const[b,L]of[[HIP,[[-4,6.4,6],[4,8,7],[11,8.6,7]]],[CH,[[-1,9.6,8],[6,9.8,7]]]])for(const[y,h,q]of L){an(b,.5);dreh([[y-3.6,1.6,q*.9,h-1.4],[y+.4,2.4,q,h],[y+4.4,.8,q*.6,h+.6]],{c:P.m,n:6,sh:[.75,1.15]});an(b,.4);zahn([h+1,y,0],[h+8.4,y-5,0],2,P.a,5)}
+  yield;if(br>0){an(CH,2);kug(5,2,9,3.4,4.4,2.4,G,{n:7,m:4});an(CH,.4);zahn([7,5,9.6],[11,7,13],1.4,P.m2,4);zahn([3,-2,10.4],[4,-4,14.4],1.3,P.m2,4)}if(br>1){an(HIP,2);kug(5,5,-7.6,3.2,4.6,2.6,G,{n:7,m:4});kug(4,-3,7.4,2.6,3.4,2,G,{n:6,m:4})}
   // Hals und Schweif
-  DN.forEach((b,i)=>{const a=6.6-i*.7,c=a-.7;an(b,.25);rohr([[0,-1.4,0],[0,NL*.5,0],[0,NL+1.4,0]],[a,(a+c)/2*1.06,c],i%2?P.haut2:P.haut,8);an(b,.1);rohr([[-a*.4,-1,0],[-c*.42,NL+1,0]],[a*.74,c*.76],P.bauch,6);an(b,.5);dreh([[.6,1.6,a*.7,a*.8],[NL*.6,2,a*.76,a*.84],[NL+1,.6,a*.4,a]],{c:P.m,n:5,sh:[.75,1.15]});an(b,.4);zahn([a,2,0],[a+5.4,-2.4,0],1.4,P.a,4);an(b,2);for(const s of SEI)riss([[-a*.7,1.4,s*a*.78],[0,3.4,s*a*1.02]],P.g,.55)});
-  DT.forEach((b,i)=>{const a=6.4-i*.92,c=a-.92;an(b,.25);rohr([[0,-1.4,0],[0,TL*.5,0],[0,TL+1,0]],[a,(a+c)/2*1.04,c],i%2?P.haut2:P.haut,8);an(b,.5);dreh([[.6,1.4,a*.66,a*.8],[TL*.6,1.8,a*.7,a*.84],[TL,.5,a*.4,a]],{c:P.m,n:5,sh:[.75,1.15]});an(b,.4);zahn([a,3,0],[a+4.6-i*.3,8,0],1.2,P.a,4);if(i<4){an(b,2);for(const s of SEI)riss([[-a*.3,1,s*a*.96],[a*.3,5,s*a*.96]],P.g,.5)}
+  yield;DN.forEach((b,i)=>{const a=6.6-i*.7,c=a-.7;an(b,.25);rohr([[0,-1.4,0],[0,NL*.5,0],[0,NL+1.4,0]],[a,(a+c)/2*1.06,c],i%2?P.haut2:P.haut,8);an(b,.1);rohr([[-a*.4,-1,0],[-c*.42,NL+1,0]],[a*.74,c*.76],P.bauch,6);an(b,.5);dreh([[.6,1.6,a*.7,a*.8],[NL*.6,2,a*.76,a*.84],[NL+1,.6,a*.4,a]],{c:P.m,n:5,sh:[.75,1.15]});an(b,.4);zahn([a,2,0],[a+5.4,-2.4,0],1.4,P.a,4);an(b,2);for(const s of SEI)riss([[-a*.7,1.4,s*a*.78],[0,3.4,s*a*1.02]],P.g,.55)});
+  yield;DT.forEach((b,i)=>{const a=6.4-i*.92,c=a-.92;an(b,.25);rohr([[0,-1.4,0],[0,TL*.5,0],[0,TL+1,0]],[a,(a+c)/2*1.04,c],i%2?P.haut2:P.haut,8);an(b,.5);dreh([[.6,1.4,a*.66,a*.8],[TL*.6,1.8,a*.7,a*.84],[TL,.5,a*.4,a]],{c:P.m,n:5,sh:[.75,1.15]});an(b,.4);zahn([a,3,0],[a+4.6-i*.3,8,0],1.2,P.a,4);if(i<4){an(b,2);for(const s of SEI)riss([[-a*.3,1,s*a*.96],[a*.3,5,s*a*.96]],P.g,.5)}
    if(i===5){an(b,.4);kug(0,TL+3,0,3.4,4.4,3.4,P.m,{n:7,m:5});for(const[X,Z]of[[1,0],[-1,0],[0,1],[0,-1]])zahn([X*2.4,TL+3,Z*2.4],[X*8.6,TL+7,Z*8.6],1.7,P.a,4);zahn([0,TL+6,0],[0,TL+14,0],1.7,P.a,4);an(b,2);for(const s of SEI)kug(1.6,TL+3.4,s*2.6,1.2,1.6,1,G,{n:5,m:3})}});
   // Beine: Oberschenkel, Schienbein, Tatze (Tatze flach: X vorn)
-  for(const[o,h]of[[UAR,0],[UAL,0],[THR,1],[THL,1]]){an(o,.25);rohr([[0,-2,0],[0,5,0],[0,13,0]],h?[5.8,5.6,3]:[5,4.6,2.8],P.haut,7);an(o,.5);kug(2.2,2.6,0,3.4,5,h?5:4.4,P.m,{n:7,m:3});an(o+1,.25);rohr([[0,-1,0],[0,5,0],[0,12,0]],[3.2,2.7,2.2],P.haut2,7);an(o+1,.45);zahn([-1,1,0],[-6.4,-3,0],1.4,P.a,4);
-   an(o+2,.3);kug(1.4,1.8,0,4.6,2.3,4.2,P.haut,{n:6,m:3});an(o+2,.5);for(let i=-1;i<=1;i++)rohr([[4,2.2,i*2.4],[7.4,1.9,i*3.2],[9.8,.2,i*3.5]],[1.5,1.1,.05],P.a,5)}
+  yield;for(const[o,h]of[[UAR,0],[UAL,0],[THR,1],[THL,1]]){an(o,.25);rohr([[0,-2,0],[0,5,0],[0,13,0]],h?[5.8,5.6,3]:[5,4.6,2.8],P.haut,7);an(o,.5);kug(2.2,2.6,0,3.4,5,h?5:4.4,P.m,{n:7,m:3});an(o+1,.25);rohr([[0,-1,0],[0,5,0],[0,12,0]],[3.2,2.7,2.2],P.haut2,7);an(o+1,.45);zahn([-1,1,0],[-6.4,-3,0],1.4,P.a,4);
+   yield;an(o+2,.3);kug(1.4,1.8,0,4.6,2.3,4.2,P.haut,{n:6,m:3});an(o+2,.5);for(let i=-1;i<=1;i++)rohr([[4,2.2,i*2.4],[7.4,1.9,i*3.2],[9.8,.2,i*3.5]],[1.5,1.1,.05],P.a,5)}
   // Fluegel: Oberarm mit Haut, dann Finger mit Haut. X = Hinterkante
-  SEI.forEach((s,j)=>{const b=ZUS+1+j*2,c=b+1,zer=br>1||br>0&&s>0;an(b,.3);rohr([[0,-1,0],[0,FI*.5,0],[0,FI+1,0]],[2.7,2.1,2],P.haut,7);an(b,.1);haut([[0,0,0],[0,FI*.5,0],[0,FI,0]],[[20,-5,0],[23,FI*.4,0],[25,FI,0]],P.f2,P.f);an(b,.4);zahn([-1,FI,0],[-7,FI+4,0],1.6,P.a,5);
+  yield;SEI.forEach((s,j)=>{const b=ZUS+1+j*2,c=b+1,zer=br>1||br>0&&s>0;an(b,.3);rohr([[0,-1,0],[0,FI*.5,0],[0,FI+1,0]],[2.7,2.1,2],P.haut,7);an(b,.1);haut([[0,0,0],[0,FI*.5,0],[0,FI,0]],[[20,-5,0],[23,FI*.4,0],[25,FI,0]],P.f2,P.f);an(b,.4);zahn([-1,FI,0],[-7,FI+4,0],1.6,P.a,5);
    an(c,.3);rohr([[0,-1,0],[1,FA*.5,0],[4,FA+6,0]],[2,1.4,.1],P.haut,6);const E=[[4,FA+5],[17,FA-2],[25,FA*.55],[25,0]];for(let i=1;i<3;i++){an(c,.3);rohr([[0,.5,0],[E[i][0]*.55,E[i][1]*.58,0],[E[i][0],E[i][1],0]],[1.4,1,.1],P.haut2,5)}
    for(let i=0;i<3;i++){if(zer&&i===1)continue;const e=E[i],f=E[i+1],m=[(e[0]+f[0])*.43,(e[1]+f[1])*.44,0];an(c,.1);haut([[0,0,0],[e[0]*.5,e[1]*.5,0],[e[0],e[1],0]],[[0,0,0],[m[0]*.6,m[1]*.6,0],m],P.f2,P.f);haut([[0,0,0],[m[0]*.6,m[1]*.6,0],m],[[0,0,0],[f[0]*.5,f[1]*.5,0],[f[0],f[1],0]],P.f2,P.f)}
    an(c,2);riss([[3,6,.3],[9,14,.3],[13,20,.3]],P.g,.45);riss([[6,4,.3],[14,8,.3],[20,10,.3]],P.g,.45)});
   // Kopf: keilfoermig, vier Hoerner, Nasenhorn
-  an(HD,.3);dreh([[-4,4.6,5,1],[2,6.2,7,2.4],[8,5.4,6.4,2.6],[15,3.6,4.8,1.8],[21,3,4,1.4],[24,1.4,2.2,1]],{c:P.haut,n:10,e:.84,sh:[.88,1.1]});an(HD,.5);dreh([[-3,2,3.6,5.8],[3,2.4,4.4,7.2],[10,1.6,2.8,6],[18,1,2,4.2]],{c:P.m,n:6,sh:[.8,1.15]});
-  an(HD,2);kug(-.8,9,0,1.6,9,3.8,hell(P.tief),{n:7,m:4});an(HD,.5);zahn([4,19.6,0],[10,23,0],1.9,P.a,5);
-  for(const s of SEI){an(HD,.4);horn([[4.6,10,s*3],[6.2,6.6,s*5.6],[5.4,1,s*6.6]],[.8,1.7,.7],P.m2,5);an(HD,2);kug(4,7.4,s*5.2,1.3,2.1,1.1,hell(P.g2),{n:7,m:4});kug(3,22.4,s*2.2,.8,.9,.6,G,{n:5,m:3});
-   an(HD,.4);for(let i=0;i<4;i++){const y=8+i*4,w=5-i*.65;zahn([-.4,y,s*w],[-4.4,y+.8,s*w*.95],1,P.z,4)}const kurz=br>1&&s<0;horn(kurz?[[5,0,s*3.4],[8,-5,s*5]]:[[5,0,s*3.4],[9,-7,s*6],[10,-15,s*8],[15,-23,s*8.4]],kurz?[2.4,2]:[2.4,2,1.4,.05],P.a,6);if(kurz){an(HD,2);kug(8,-5.2,s*5,1.7,1.2,1.7,G,{n:6,m:3})}an(HD,.4);zahn([1,-1,s*5.4],[1,-9.6,s*10],1.5,P.a,4)}
-  an(ZUS,.25);dreh([[-2,2.2,4.8,-1.2],[6,2.4,5,-1.6],[14,1.8,3.7,-1.2],[20,1.2,2.6,-.8],[22,.4,1,-.4]],{c:P.haut2,n:8,sh:[.84,1.05]});an(ZUS,2);kug(.6,8,0,.6,7.4,2.6,hell(P.tief),{n:6,m:4});an(ZUS,.4);for(const s of SEI){for(let i=0;i<3;i++)zahn([.4,8+i*4.4,s*(4.2-i*.8)],[4,8.6+i*4.4,s*(4-i*.8)],.95,P.z,4);zahn([-2.4,1,s*4],[-6.4,-4,s*5.6],1.1,P.a,4)}zahn([-2.6,16,0],[-7.6,15,0],1.2,P.a,4)},
+  yield;an(HD,.3);dreh([[-4,4.6,5,1],[2,6.2,7,2.4],[8,5.4,6.4,2.6],[15,3.6,4.8,1.8],[21,3,4,1.4],[24,1.4,2.2,1]],{c:P.haut,n:10,e:.84,sh:[.88,1.1]});an(HD,.5);dreh([[-3,2,3.6,5.8],[3,2.4,4.4,7.2],[10,1.6,2.8,6],[18,1,2,4.2]],{c:P.m,n:6,sh:[.8,1.15]});
+  yield;an(HD,2);kug(-.8,9,0,1.6,9,3.8,hell(P.tief),{n:7,m:4});an(HD,.5);zahn([4,19.6,0],[10,23,0],1.9,P.a,5);
+  yield;for(const s of SEI){an(HD,.4);horn([[4.6,10,s*3],[6.2,6.6,s*5.6],[5.4,1,s*6.6]],[.8,1.7,.7],P.m2,5);an(HD,2);kug(4,7.4,s*5.2,1.3,2.1,1.1,hell(P.g2),{n:7,m:4});kug(3,22.4,s*2.2,.8,.9,.6,G,{n:5,m:3});
+   yield;an(HD,.4);for(let i=0;i<4;i++){const y=8+i*4,w=5-i*.65;zahn([-.4,y,s*w],[-4.4,y+.8,s*w*.95],1,P.z,4)}const kurz=br>1&&s<0;horn(kurz?[[5,0,s*3.4],[8,-5,s*5]]:[[5,0,s*3.4],[9,-7,s*6],[10,-15,s*8],[15,-23,s*8.4]],kurz?[2.4,2]:[2.4,2,1.4,.05],P.a,6);if(kurz){an(HD,2);kug(8,-5.2,s*5,1.7,1.2,1.7,G,{n:6,m:3})}an(HD,.4);zahn([1,-1,s*5.4],[1,-9.6,s*10],1.5,P.a,4)}
+  yield;an(ZUS,.25);dreh([[-2,2.2,4.8,-1.2],[6,2.4,5,-1.6],[14,1.8,3.7,-1.2],[20,1.2,2.6,-.8],[22,.4,1,-.4]],{c:P.haut2,n:8,sh:[.84,1.05]});an(ZUS,2);kug(.6,8,0,.6,7.4,2.6,hell(P.tief),{n:6,m:4});an(ZUS,.4);for(const s of SEI){for(let i=0;i<3;i++)zahn([.4,8+i*4.4,s*(4.2-i*.8)],[4,8.6+i*4.4,s*(4-i*.8)],.95,P.z,4);zahn([-2.4,1,s*4],[-6.4,-4,s*5.6],1.1,P.a,4)}zahn([-2.6,16,0],[-7.6,15,0],1.2,P.a,4)},
  x=>{const{p,tk,S}=x,a=x.art,k=at0(x),w=p.wut|0,at=sin(tk*.05),t2=sin(tk*.037+1);
   // y Hoehe ueber dem Boden, n Neigung (+ = Nase runter), g Drehung, r Rolle, h Kopfort, d Blick, m Maul, f Fluegel auf (0 angelegt, 1 weit), s Schlag, q Schweif [seite, hoehe], b Beine angezogen, l Leibhoehe
   const Z={y:0,x:0,n:0,g:0,r:0,h:[35+at*.6,20+at,2.4*t2],d:[1,-.12,.08*t2],m:.1,f:.06,s:0,q:[7*sin(tk*.04),3],b:0,l:23};let r=.18,sch=0;
@@ -146,28 +146,28 @@ const BOSS3=(()=>{
  // TIEFENKOENIGIN: sitzt auf einer grossen Qualle und schwebt. Krone aus Korallen, Dreizack, Haar wie Seegras im Strom
  // =====================================================================================
  const TK=[[SHR,FTR],[SHL,FTL],[TAB,TAB+1],[SHD,ZUS+6],[CRE,CRE+1],[CRE+2,CRE+3],[ZUS+4,ZUS+5]],HL=9;
- neu('koenigin',{},C=>{const P=C.P,br=C.br,G=hell(P.g),FL=hell(P.f);
+ neu('koenigin',{},function*(C){const P=C.P,br=C.br,G=hell(P.g),FL=hell(P.f);
   // Glocke: Schirm mit Rippen, Saum und Leuchtkern
-  an(THR,.5);dreh([[-6,18.4,18.4],[-3,19.4,19.4],[2,18,18],[7,14,14],[11,8.4,8.4],[13,3,3]],{c:P.f2,n:14,sh:[.8,1.35]});an(THR,2);for(let i=0;i<7;i++){if(br>0&&i===2||br>1&&(i===5||i===0))continue;const a=i/7*TAU,c=cos(a),n=sin(a);rohr([[c*19,-4.6,n*19],[c*18.6,2,n*18.6],[c*14.4,7.4,n*14.4],[c*7,12,n*7]],[1.2,1,.8,.3],FL,4);kug(c*17.4,4.6,n*17.4,.9,.9,.9,G,{n:5,m:3})}
-  an(THR,.2);dreh([[-9.4,15,15],[-6.4,19.8,19.8],[-4.6,18.8,18.8]],{c:P.f,n:14,auf:1});for(let i=0;i<14;i++){const a=i/14*TAU,b=(i+.5)/14*TAU,c=(i+1)/14*TAU;haut([[cos(a)*19.4,-6,sin(a)*19.4],[cos(c)*19.4,-6,sin(c)*19.4]],[[cos(b)*18.6,-12,sin(b)*18.6],[cos(b)*18.6,-12.1,sin(b)*18.6]],P.f,P.g)}
-  an(THR,2);kug(0,-5,0,10,4,10,G,{n:9,m:4});if(br>0){kug(13,6,8,3.4,2.4,3.2,hell(P.g2),{n:6,m:3})}if(br>1)kug(-11,7,-9,3.8,2.6,3.6,hell(P.g2),{n:6,m:3});
+  yield;an(THR,.5);dreh([[-6,18.4,18.4],[-3,19.4,19.4],[2,18,18],[7,14,14],[11,8.4,8.4],[13,3,3]],{c:P.f2,n:14,sh:[.8,1.35]});an(THR,2);for(let i=0;i<7;i++){if(br>0&&i===2||br>1&&(i===5||i===0))continue;const a=i/7*TAU,c=cos(a),n=sin(a);rohr([[c*19,-4.6,n*19],[c*18.6,2,n*18.6],[c*14.4,7.4,n*14.4],[c*7,12,n*7]],[1.2,1,.8,.3],FL,4);kug(c*17.4,4.6,n*17.4,.9,.9,.9,G,{n:5,m:3})}
+  yield;an(THR,.2);dreh([[-9.4,15,15],[-6.4,19.8,19.8],[-4.6,18.8,18.8]],{c:P.f,n:14,auf:1});for(let i=0;i<14;i++){const a=i/14*TAU,b=(i+.5)/14*TAU,c=(i+1)/14*TAU;haut([[cos(a)*19.4,-6,sin(a)*19.4],[cos(c)*19.4,-6,sin(c)*19.4]],[[cos(b)*18.6,-12,sin(b)*18.6],[cos(b)*18.6,-12.1,sin(b)*18.6]],P.f,P.g)}
+  yield;an(THR,2);kug(0,-5,0,10,4,10,G,{n:9,m:4});if(br>0){kug(13,6,8,3.4,2.4,3.2,hell(P.g2),{n:6,m:3})}if(br>1)kug(-11,7,-9,3.8,2.6,3.6,hell(P.g2),{n:6,m:3});
   // Faeden
-  TK.forEach(([a,b],i)=>{const d=i%2?1:1.35;an(a,.2);rohr([[0,-1,0],[0,7,0],[0,14.6,0]],[2.5*d,1.9*d,1.5*d],P.f,6);an(b,.2);rohr([[0,-.6,0],[0,8,0],[0,17,0]],[1.5*d,1.1*d,.1],P.f2,5);an(b,2);kug(0,6,0,1.8*d,1.3,1.8*d,G,{n:5,m:3})});
+  yield;TK.forEach(([a,b],i)=>{const d=i%2?1:1.35;an(a,.2);rohr([[0,-1,0],[0,7,0],[0,14.6,0]],[2.5*d,1.9*d,1.5*d],P.f,6);an(b,.2);rohr([[0,-.6,0],[0,8,0],[0,17,0]],[1.5*d,1.1*d,.1],P.f2,5);an(b,2);kug(0,6,0,1.8*d,1.3,1.8*d,G,{n:5,m:3})});
   // Leib: Korsett aus Gold, Rock aus Flossen
-  an(HIP,.2);dreh([[-6,8.6,8.6],[-2,7,7.4],[3,4.6,5.2],[6,4.2,4.8]],{c:P.stoff||P.f2,n:10,sh:[.8,1.2]});an(HIP,.6);dreh([[2,4.9,5.6],[4,4.8,5.5]],{c:P.m,n:10});for(let i=0;i<8;i++){const a=i/8*TAU;an(HIP,.1);haut([[cos(a-.36)*7.4,-3,sin(a-.36)*7.4],[cos(a+.36)*7.4,-3,sin(a+.36)*7.4]],[[cos(a)*13,-9,sin(a)*13],[cos(a)*13,-9.1,sin(a)*13]],P.f,P.g)}
-  an(CH,.2);dreh([[-1,4.2,4.8],[4,5,6.4],[8,4.8,7.2],[11,3,4.6],[13,1.9,2]],{c:P.haut,n:10,sh:[.95,1.08]});an(CH,.7);dreh([[-.6,4.8,5.4],[3.4,5.7,6.9],[6.6,5.6,7],[7.8,4.6,6.4]],{c:P.m,n:10,sh:[.8,1.15]});an(CH,2);kug(5.6,5.6,0,1.2,1.8,1.6,G,{n:6,m:4});
-  for(const s of SEI){if(!(br>1&&s>0)){an(CH,.6);dreh([[7,3.6,3.4,0,s*8],[10,3.4,3.2,0,s*8.6],[12.6,1,1,-.6,s*9]],{c:P.m,n:7});for(let i=0;i<3;i++){an(CH,.4);zahn([-1+i,11,s*9],[-4+i*2.6,17-i*1.4,s*(13+i*1.6)],1.2,P.a,4)}}else{an(CH,2);kug(0,9.4,s*7.6,2.4,1.8,2.4,G,{n:6,m:3})}}
+  yield;an(HIP,.2);dreh([[-6,8.6,8.6],[-2,7,7.4],[3,4.6,5.2],[6,4.2,4.8]],{c:P.stoff||P.f2,n:10,sh:[.8,1.2]});an(HIP,.6);dreh([[2,4.9,5.6],[4,4.8,5.5]],{c:P.m,n:10});for(let i=0;i<8;i++){const a=i/8*TAU;an(HIP,.1);haut([[cos(a-.36)*7.4,-3,sin(a-.36)*7.4],[cos(a+.36)*7.4,-3,sin(a+.36)*7.4]],[[cos(a)*13,-9,sin(a)*13],[cos(a)*13,-9.1,sin(a)*13]],P.f,P.g)}
+  yield;an(CH,.2);dreh([[-1,4.2,4.8],[4,5,6.4],[8,4.8,7.2],[11,3,4.6],[13,1.9,2]],{c:P.haut,n:10,sh:[.95,1.08]});an(CH,.7);dreh([[-.6,4.8,5.4],[3.4,5.7,6.9],[6.6,5.6,7],[7.8,4.6,6.4]],{c:P.m,n:10,sh:[.8,1.15]});an(CH,2);kug(5.6,5.6,0,1.2,1.8,1.6,G,{n:6,m:4});
+  yield;for(const s of SEI){if(!(br>1&&s>0)){an(CH,.6);dreh([[7,3.6,3.4,0,s*8],[10,3.4,3.2,0,s*8.6],[12.6,1,1,-.6,s*9]],{c:P.m,n:7});for(let i=0;i<3;i++){an(CH,.4);zahn([-1+i,11,s*9],[-4+i*2.6,17-i*1.4,s*(13+i*1.6)],1.2,P.a,4)}}else{an(CH,2);kug(0,9.4,s*7.6,2.4,1.8,2.4,G,{n:6,m:3})}}
   // Kragen aus Flossenstrahlen
-  for(let i=0;i<5;i++){const a=-1.1+i*.55,e=[-5.4-3*cos(a),12+11*cos(a*.8),sin(a)*13];an(CH,.4);zahn([-2.4,10.6,sin(a)*3],e,.8,P.a,4);if(i<4){const b=a+.55,f=[-5.4-3*cos(b),12+11*cos(b*.8),sin(b)*13];an(CH,.1);haut([[-2.4,10.6,sin(a)*3],mul(add(e,[-2.4,10.6,sin(a)*3]),.5),mi([-2.4,10.6,sin(a)*3],e,.93)],[[-2.4,10.6,sin(b)*3],mul(add(f,[-2.4,10.6,sin(b)*3]),.5),mi([-2.4,10.6,sin(b)*3],f,.93)],P.f2,P.f)}}
+  yield;for(let i=0;i<5;i++){const a=-1.1+i*.55,e=[-5.4-3*cos(a),12+11*cos(a*.8),sin(a)*13];an(CH,.4);zahn([-2.4,10.6,sin(a)*3],e,.8,P.a,4);if(i<4){const b=a+.55,f=[-5.4-3*cos(b),12+11*cos(b*.8),sin(b)*13];an(CH,.1);haut([[-2.4,10.6,sin(a)*3],mul(add(e,[-2.4,10.6,sin(a)*3]),.5),mi([-2.4,10.6,sin(a)*3],e,.93)],[[-2.4,10.6,sin(b)*3],mul(add(f,[-2.4,10.6,sin(b)*3]),.5),mi([-2.4,10.6,sin(b)*3],f,.93)],P.f2,P.f)}}
   // Arme
-  for(const[o,s]of[[UAR,1],[UAL,-1]]){an(o,.2);rohr([[0,-1,0],[0,5,0],[0,9.6,0]],[2.4,2.1,1.7],P.haut,7);an(o+1,.2);rohr([[0,-.6,0],[0,4,0],[0,9,0]],[1.8,1.7,1.3],P.haut,7);an(o+1,.6);dreh([[4,2.4,2.4],[8.4,2,2]],{c:P.m,n:7});an(o+1,.1);haut([[-1.6,1,0],[-1.6,5,0]],[[-7,-2,0],[-5,3,0]],P.f2,P.f);an(o+2,.2);kug(0,1.4,0,1.9,2.1,1.9,P.haut,{n:7,m:4})}
+  yield;for(const[o,s]of[[UAR,1],[UAL,-1]]){an(o,.2);rohr([[0,-1,0],[0,5,0],[0,9.6,0]],[2.4,2.1,1.7],P.haut,7);an(o+1,.2);rohr([[0,-.6,0],[0,4,0],[0,9,0]],[1.8,1.7,1.3],P.haut,7);an(o+1,.6);dreh([[4,2.4,2.4],[8.4,2,2]],{c:P.m,n:7});an(o+1,.1);haut([[-1.6,1,0],[-1.6,5,0]],[[-7,-2,0],[-5,3,0]],P.f2,P.f);an(o+2,.2);kug(0,1.4,0,1.9,2.1,1.9,P.haut,{n:7,m:4})}
   // Kopf, Haar, Krone
-  an(HD,.2);dreh([[-1,2,2],[1,3.6,3.4,.4],[4,4.6,4.4,.3],[7.6,4.5,4.5,0],[10,2.8,2.9,-.2],[10.8,.6,.6,-.2]],{c:P.haut,n:10,sh:[.95,1.08]});an(HD,2);for(const s of SEI)kug(4.4,4.9,s*1.9,.7,.95,1.15,hell(P.g2),{n:6,m:4});an(HD);for(const s of SEI)rohr([[4.6,6.6,s*.7],[4.4,7.1,s*2],[3.6,6.7,s*3.4]],[.35,.5,.2],P.f2,4);an(HD);rohr([[4.4,2.2,-1],[4.8,2,0],[4.4,2.2,1]],[.2,.45,.2],P.tief,4);
-  an(HD,.1);dreh([[2,4.4,4.6,-1.8],[6,5.2,5.4,-1.4],[10.6,4,4.2,-1],[12,1,1,-1]],{c:P.f,n:9,sh:[.8,1.15]});an(HD,.8);dreh([[8.6,5,5.2,-.3],[10.4,5.3,5.5,-.3]],{c:P.m,n:10});for(let i=0;i<7;i++){const a=-1.8+i*.6,h=i===3?10:7-abs(i-3);if(br>0&&i===5||br>1&&i===1)continue;an(HD,.5);zahn([cos(a)*4.8-.3,9.8,sin(a)*5],[cos(a)*6.6-.3,10+h,sin(a)*7],1.3,i%2?P.a:P.m,4)}an(HD,2);kug(5,10,0,.9,1.3,1.1,G,{n:6,m:4});
-  for(const s of SEI){an(HD,.2);haut([[1,4,s*4.2],[0,7,s*4.4]],[[-3,3,s*9],[-3,9,s*9]],P.f,P.g)}
-  for(let j=0;j<4;j++){const t=j%2;an(ZUS+j,.1);rohr([[0,-1,0],[0,HL*.5,0],[0,HL+1,0]],t?[3,2.2,.2]:[3.8,3.7,2.9],t?P.f:P.f2,6)}
+  yield;an(HD,.2);dreh([[-1,2,2],[1,3.6,3.4,.4],[4,4.6,4.4,.3],[7.6,4.5,4.5,0],[10,2.8,2.9,-.2],[10.8,.6,.6,-.2]],{c:P.haut,n:10,sh:[.95,1.08]});an(HD,2);for(const s of SEI)kug(4.4,4.9,s*1.9,.7,.95,1.15,hell(P.g2),{n:6,m:4});an(HD);for(const s of SEI)rohr([[4.6,6.6,s*.7],[4.4,7.1,s*2],[3.6,6.7,s*3.4]],[.35,.5,.2],P.f2,4);an(HD);rohr([[4.4,2.2,-1],[4.8,2,0],[4.4,2.2,1]],[.2,.45,.2],P.tief,4);
+  yield;an(HD,.1);dreh([[2,4.4,4.6,-1.8],[6,5.2,5.4,-1.4],[10.6,4,4.2,-1],[12,1,1,-1]],{c:P.f,n:9,sh:[.8,1.15]});an(HD,.8);dreh([[8.6,5,5.2,-.3],[10.4,5.3,5.5,-.3]],{c:P.m,n:10});for(let i=0;i<7;i++){const a=-1.8+i*.6,h=i===3?10:7-abs(i-3);if(br>0&&i===5||br>1&&i===1)continue;an(HD,.5);zahn([cos(a)*4.8-.3,9.8,sin(a)*5],[cos(a)*6.6-.3,10+h,sin(a)*7],1.3,i%2?P.a:P.m,4)}an(HD,2);kug(5,10,0,.9,1.3,1.1,G,{n:6,m:4});
+  yield;for(const s of SEI){an(HD,.2);haut([[1,4,s*4.2],[0,7,s*4.4]],[[-3,3,s*9],[-3,9,s*9]],P.f,P.g)}
+  yield;for(let j=0;j<4;j++){const t=j%2;an(ZUS+j,.1);rohr([[0,-1,0],[0,HL*.5,0],[0,HL+1,0]],t?[3,2.2,.2]:[3.8,3.7,2.9],t?P.f:P.f2,6)}
   // Dreizack
-  an(WPN,.7);rohr([[0,-20,0],[0,0,0],[0,18,0]],[.8,1,.9],P.m,6);an(WPN,.8);kug(0,17.6,0,2,1.6,2,P.m2,{n:7,m:4});rohr([[0,18,-6],[0,17,-3],[0,18,0],[0,17,3],[0,18,6]],[1,1.2,1.3,1.2,1],P.m,5);for(const z of[-6,0,6]){const h=z?28:32;rohr([[0,18,z],[0,h-4,z*1.06]],[1,.95],P.m,5);an(WPN,2);dreh([[h-4.6,.5,.5,0,z*1.06],[h-3,1.4,2.2,0,z*1.06],[h+3,.05,.05,0,z*1.06]],{c:G,n:4});an(WPN,.8)}an(WPN,2);kug(0,-20.6,0,1.4,1.8,1.4,G,{n:5,m:3})},
+  yield;an(WPN,.7);rohr([[0,-20,0],[0,0,0],[0,18,0]],[.8,1,.9],P.m,6);an(WPN,.8);kug(0,17.6,0,2,1.6,2,P.m2,{n:7,m:4});rohr([[0,18,-6],[0,17,-3],[0,18,0],[0,17,3],[0,18,6]],[1,1.2,1.3,1.2,1],P.m,5);for(const z of[-6,0,6]){const h=z?28:32;rohr([[0,18,z],[0,h-4,z*1.06]],[1,.95],P.m,5);an(WPN,2);dreh([[h-4.6,.5,.5,0,z*1.06],[h-3,1.4,2.2,0,z*1.06],[h+3,.05,.05,0,z*1.06]],{c:G,n:4});an(WPN,.8)}an(WPN,2);kug(0,-20.6,0,1.4,1.8,1.4,G,{n:5,m:3})},
  x=>{const{p,tk,S}=x,a=x.art,k=at0(x),s1=sin(tk*.05),s2=sin(tk*.033+1),bl=.5+.5*sin(tk*.085);
   // rh/lh Haende, wd Schaft, n Neigung, g Drehung, y Hoehe, q Glocke (0 weit, 1 schmal), w Faeden auseinander, c Brust-Neigung, d Blick
   const Z={rh:[7,31+s1*.6,13],lh:[6,24+s2,-13],wd:[.12,1,.06],n:.02*s1,g:0,r:.02*s2,y:3+1.6*s1,q:.15+.25*bl,w:.2,c:.05,d:[1,-.12,0]};let r=.18;
@@ -192,30 +192,30 @@ const BOSS3=(()=>{
  // SCHMIEDEKOLOSS: ein Hochofen auf vier Beinen. Rechts der Hammer, links die Kette mit der Kugel, vorn die Ofentuer, oben zwei Schlote
  // =====================================================================================
  const KB=[[THR,SHR,FTR,9.5,10],[THL,SHL,FTL,9.5,-10],[TAB,TAB+1,CRE,-10,10],[CRE+1,CRE+2,CRE+3,-10,-10]],KL=[ZUS+1,ZUS+2,ZUS+3,ZUS+4];
- neu('koloss',{takt:1.5},C=>{const P=C.P,br=C.br,G=hell(P.g),nagel=(x,y,z,r=.9)=>kug(x,y,z,r,r,r,P.a,{n:5,m:3});
+ neu('koloss',{takt:1.5},function*(C){const P=C.P,br=C.br,G=hell(P.g),nagel=(x,y,z,r=.9)=>kug(x,y,z,r,r,r,P.a,{n:5,m:3});
   // Kessel: Tonne mit Eisenbaendern
-  an(HIP,.35);dreh([[-13,9,9.6],[-11,14.6,15],[-3,17.4,17.8],[6,17,17.4],[12,13.4,14],[15,8,8.4]],{c:P.haut,n:12,e:.8,sh:[.72,1.12]});for(const[y,q]of[[-8,16.4],[7.4,16.8]]){an(HIP,.7);dreh([[y-1.4,q,q*1.02],[y,q+1.2,q*1.02+1.2],[y+1.4,q,q*1.02]],{c:P.m,n:12,e:.8,auf:1})}
-  an(HIP,.8);for(let i=0;i<8;i++){const a=(i+.5)/8*TAU;if(cos(a)>.8)continue;const e=v=>Math.sign(v)*Math.pow(abs(v),.8);nagel(e(cos(a))*17.4,7.4,e(sin(a))*17.8,1.1);nagel(e(cos(a))*17.2,-8,e(sin(a))*17.4,1.1)}
+  yield;an(HIP,.35);dreh([[-13,9,9.6],[-11,14.6,15],[-3,17.4,17.8],[6,17,17.4],[12,13.4,14],[15,8,8.4]],{c:P.haut,n:12,e:.8,sh:[.72,1.12]});for(const[y,q]of[[-8,16.4],[7.4,16.8]]){an(HIP,.7);dreh([[y-1.4,q,q*1.02],[y,q+1.2,q*1.02+1.2],[y+1.4,q,q*1.02]],{c:P.m,n:12,e:.8,auf:1})}
+  yield;an(HIP,.8);for(let i=0;i<8;i++){const a=(i+.5)/8*TAU;if(cos(a)>.8)continue;const e=v=>Math.sign(v)*Math.pow(abs(v),.8);nagel(e(cos(a))*17.4,7.4,e(sin(a))*17.8,1.1);nagel(e(cos(a))*17.2,-8,e(sin(a))*17.4,1.1)}
   // Ofenloch mit Glut, Rahmen
-  an(HIP,2);kug(13.6,-1.6,0,4.4,6.6,8,hell(P.g2),{n:9,m:5});an(HIP,.7);{const F=[[17,-8.4,-8.4],[18.2,-1.6,-9.8],[17.6,5,-7],[17.8,6.6,0],[17.6,5,7],[18.2,-1.6,9.8],[17,-8.4,8.4],[16.6,-9.4,0],[17,-8.4,-8.4]];rohr(F,1.6,P.m,5)}
+  yield;an(HIP,2);kug(13.6,-1.6,0,4.4,6.6,8,hell(P.g2),{n:9,m:5});an(HIP,.7);{const F=[[17,-8.4,-8.4],[18.2,-1.6,-9.8],[17.6,5,-7],[17.8,6.6,0],[17.6,5,7],[18.2,-1.6,9.8],[17,-8.4,8.4],[16.6,-9.4,0],[17,-8.4,-8.4]];rohr(F,1.6,P.m,5)}
   // Seitliche Schlitze: hier kommen die anderen zwei Flammen heraus
-  for(const s of SEI)for(let i=0;i<3;i++){an(HIP,2);rohr([[-11+i*2.4,-4,s*(13.6+i*1.5)],[-11.4+i*2.4,3.4,s*(14+i*1.5)]],[1,1],G,4)}
-  for(const[y,z,n]of br>1?[[2,-15,1],[-5,15,1],[8,6,0]]:br>0?[[2,-15,1]]:[]){an(HIP,2);kug(8,y,z,3.6,3,2.4,G,{n:6,m:4});an(HIP,.3);for(let i=0;i<4;i++){const a=i*1.57+.5;zahn([8+cos(a)*3,y+sin(a)*3,z],[8+cos(a)*5.4,y+sin(a)*5,z*1.26],1.1,P.m2,4)}}
+  yield;for(const s of SEI)for(let i=0;i<3;i++){an(HIP,2);rohr([[-11+i*2.4,-4,s*(13.6+i*1.5)],[-11.4+i*2.4,3.4,s*(14+i*1.5)]],[1,1],G,4)}
+  yield;for(const[y,z,n]of br>1?[[2,-15,1],[-5,15,1],[8,6,0]]:br>0?[[2,-15,1]]:[]){an(HIP,2);kug(8,y,z,3.6,3,2.4,G,{n:6,m:4});an(HIP,.3);for(let i=0;i<4;i++){const a=i*1.57+.5;zahn([8+cos(a)*3,y+sin(a)*3,z],[8+cos(a)*5.4,y+sin(a)*5,z*1.26],1.1,P.m2,4)}}
   // Deckel mit Schloten
-  an(CH,.35);dreh([[-1,11,11.4],[2,10,10.4],[5,6,6.4]],{c:P.haut2,n:10,sh:[.85,1.15]});for(const s of SEI){const h=br>1&&s>0?8:17;an(CH,.5);dreh([[0,3.8,3.8,-6,s*6],[h-3,3.1,3.1,-7,s*6.6],[h-2.4,4.2,4.2,-7,s*6.6],[h,4.2,4.2,-7,s*6.6]],{c:P.m2,n:8,sh:[.9,1.3]});an(CH,2);kug(-7,h+.2,s*6.6,3,1.2,3,G,{n:7,m:3});an(CH,.7);dreh([[5,4,4,-6.3,s*6.2],[6.6,4,4,-6.3,s*6.2]],{c:P.a,n:8})}
+  yield;an(CH,.35);dreh([[-1,11,11.4],[2,10,10.4],[5,6,6.4]],{c:P.haut2,n:10,sh:[.85,1.15]});for(const s of SEI){const h=br>1&&s>0?8:17;an(CH,.5);dreh([[0,3.8,3.8,-6,s*6],[h-3,3.1,3.1,-7,s*6.6],[h-2.4,4.2,4.2,-7,s*6.6],[h,4.2,4.2,-7,s*6.6]],{c:P.m2,n:8,sh:[.9,1.3]});an(CH,2);kug(-7,h+.2,s*6.6,3,1.2,3,G,{n:7,m:3});an(CH,.7);dreh([[5,4,4,-6.3,s*6.2],[6.6,4,4,-6.3,s*6.2]],{c:P.a,n:8})}
   // Kopf: Helm mit Sehschlitz
-  an(HD,.4);dreh([[-3,5.6,6],[1,6.6,7],[6,6,6.4],[9,3.6,4],[10,1,1]],{c:P.haut,n:9,e:.8,sh:[.8,1.15]});an(HD,2);kug(5.4,3.6,0,1.6,1.2,4.4,hell(P.g2),{n:8,m:4});an(HD,.7);rohr([[5.6,5.6,-5],[7.4,5.4,0],[5.6,5.6,5]],[1.1,1.4,1.1],P.m,5);dreh([[-3,1.2,1.2,6,-2],[0,1.4,1.4,7,-2]],{c:P.m,n:5});dreh([[-3,1.2,1.2,6,2],[0,1.4,1.4,7,2]],{c:P.m,n:5});for(const s of SEI)if(!(br>0&&s<0)){an(HD,.6);horn([[0,6,s*5],[1,9,s*9.4],[4,14,s*10.4]],[2,1.6,.05],P.a,6)}
+  yield;an(HD,.4);dreh([[-3,5.6,6],[1,6.6,7],[6,6,6.4],[9,3.6,4],[10,1,1]],{c:P.haut,n:9,e:.8,sh:[.8,1.15]});an(HD,2);kug(5.4,3.6,0,1.6,1.2,4.4,hell(P.g2),{n:8,m:4});an(HD,.7);rohr([[5.6,5.6,-5],[7.4,5.4,0],[5.6,5.6,5]],[1.1,1.4,1.1],P.m,5);dreh([[-3,1.2,1.2,6,-2],[0,1.4,1.4,7,-2]],{c:P.m,n:5});dreh([[-3,1.2,1.2,6,2],[0,1.4,1.4,7,2]],{c:P.m,n:5});for(const s of SEI)if(!(br>0&&s<0)){an(HD,.6);horn([[0,6,s*5],[1,9,s*9.4],[4,14,s*10.4]],[2,1.6,.05],P.a,6)}
   // Ofentuer: zwei Klappen am Gelenk rechts
-  an(ZUS,.5);dreh([[-6.8,1,5.4,0,-6],[-2,1.6,7,0,-6.6],[3,1.5,6,0,-6.4],[5.6,.9,3.6,0,-6]],{c:P.m2,n:8,e:.6,sh:[.9,1.25]});an(ZUS,2);for(let i=0;i<3;i++)rohr([[1.7,-3.8,-3.6-i*3],[1.8,2.6,-3.6-i*3]],[.8,.8],G,4);an(ZUS,.8);nagel(1.4,-5.4,-2.4);nagel(1.4,4.4,-2.6);
+  yield;an(ZUS,.5);dreh([[-6.8,1,5.4,0,-6],[-2,1.6,7,0,-6.6],[3,1.5,6,0,-6.4],[5.6,.9,3.6,0,-6]],{c:P.m2,n:8,e:.6,sh:[.9,1.25]});an(ZUS,2);for(let i=0;i<3;i++)rohr([[1.7,-3.8,-3.6-i*3],[1.8,2.6,-3.6-i*3]],[.8,.8],G,4);an(ZUS,.8);nagel(1.4,-5.4,-2.4);nagel(1.4,4.4,-2.6);
   // Beine
-  KB.forEach(([o,u,f],i)=>{an(o,.4);rohr([[0,-1.4,0],[0,5,0],[0,10,0]],[4.8,4.4,3.6],P.haut2,7);an(o,.7);nagel(0,-.4,0,3.4);an(u,.4);dreh([[-1.4,3.4,3.4],[2,4.4,4.4],[8,5.2,5.2],[9.6,4.2,4.2]],{c:P.haut,n:7,sh:[.8,1.1]});an(f,.5);dreh([[-2.4,6,6],[-.6,6.4,6.4],[1.8,3.6,3.6]],{c:P.m2,n:7,sh:[.8,1.2]});an(f,.6);for(const z of[-1,0,1])rohr([[4.4,-.8,z*3],[8,-1.6,z*3.8]],[1.7,.9],P.m,4)});
+  yield;KB.forEach(([o,u,f],i)=>{an(o,.4);rohr([[0,-1.4,0],[0,5,0],[0,10,0]],[4.8,4.4,3.6],P.haut2,7);an(o,.7);nagel(0,-.4,0,3.4);an(u,.4);dreh([[-1.4,3.4,3.4],[2,4.4,4.4],[8,5.2,5.2],[9.6,4.2,4.2]],{c:P.haut,n:7,sh:[.8,1.1]});an(f,.5);dreh([[-2.4,6,6],[-.6,6.4,6.4],[1.8,3.6,3.6]],{c:P.m2,n:7,sh:[.8,1.2]});an(f,.6);for(const z of[-1,0,1])rohr([[4.4,-.8,z*3],[8,-1.6,z*3.8]],[1.7,.9],P.m,4)});
   // Arme
-  for(const o of[UAR,UAL]){an(o,.6);kug(0,-.6,0,5.8,5.4,5.8,P.m,{n:8,m:5});an(o,.4);rohr([[0,0,0],[0,7,0],[0,14,0]],[3.6,3.2,3],P.haut2,7);an(o+1,.6);kug(0,0,0,3.8,3.6,3.8,P.a,{n:7,m:4});an(o+1,.4);dreh([[0,3,3],[4,4.4,4.4],[11,5.2,5.2],[13,4,4]],{c:P.haut,n:8,sh:[.85,1.12]});an(o+1,2);dreh([[7,5.1,5.1],[8,5.4,5.4]],{c:G,n:8,auf:1});an(o+2,.4);kug(0,1.6,0,4,3.8,4,P.m2,{n:7,m:4})}
+  yield;for(const o of[UAR,UAL]){an(o,.6);kug(0,-.6,0,5.8,5.4,5.8,P.m,{n:8,m:5});an(o,.4);rohr([[0,0,0],[0,7,0],[0,14,0]],[3.6,3.2,3],P.haut2,7);an(o+1,.6);kug(0,0,0,3.8,3.6,3.8,P.a,{n:7,m:4});an(o+1,.4);dreh([[0,3,3],[4,4.4,4.4],[11,5.2,5.2],[13,4,4]],{c:P.haut,n:8,sh:[.85,1.12]});an(o+1,2);dreh([[7,5.1,5.1],[8,5.4,5.4]],{c:G,n:8,auf:1});an(o+2,.4);kug(0,1.6,0,4,3.8,4,P.m2,{n:7,m:4})}
   // Hammer: Kopf quer, Schlagflaeche glueht
-  an(WPN,.3);rohr([[0,-10,0],[0,18,0]],[1.7,1.7],P.f2,6);an(WPN,.6);orte([0,21,0],rot(0,0,1.5708),()=>{dreh([[-11,5.4,5.4],[-9.6,7,7],[-5,6.4,6.4],[5,6.4,6.4],[9.6,7,7],[11,5.4,5.4]],{c:P.m,n:8,e:.62,sh:[.85,1.1]});W.GL=2;for(const s of SEI)dreh([[s*10.6,5.2,5.2],[s*11.6,4.4,4.4]],{c:G,n:8,e:.62});W.GL=.7;dreh([[-1.8,7,7],[1.8,7,7]],{c:P.a,n:8,e:.62,auf:1})});
+  yield;an(WPN,.3);rohr([[0,-10,0],[0,18,0]],[1.7,1.7],P.f2,6);an(WPN,.6);orte([0,21,0],rot(0,0,1.5708),()=>{dreh([[-11,5.4,5.4],[-9.6,7,7],[-5,6.4,6.4],[5,6.4,6.4],[9.6,7,7],[11,5.4,5.4]],{c:P.m,n:8,e:.62,sh:[.85,1.1]});W.GL=2;for(const s of SEI)dreh([[s*10.6,5.2,5.2],[s*11.6,4.4,4.4]],{c:G,n:8,e:.62});W.GL=.7;dreh([[-1.8,7,7],[1.8,7,7]],{c:P.a,n:8,e:.62,auf:1})});
   // Kette und Kugel
-  KL.forEach((b,i)=>{an(b,.6);for(let j=0;j<2;j++){const y=1.6+j*5.6;if(j%2)dreh([[y-2.4,.7,1.9],[y,1,2.6],[y+2.4,.7,1.9]],{c:P.m,n:6});else dreh([[y-2.4,1.9,.7],[y,2.6,1],[y+2.4,1.9,.7]],{c:P.m,n:6})}});
-  an(ZUS+5,.5);kug(0,0,0,7,7,7,P.m2,{n:9,m:6});for(let i=0;i<8;i++){const a=i*2.4,y=1-2*(i+.5)/8,q=Math.sqrt(1-y*y),v=[cos(a)*q,y,sin(a)*q];an(ZUS+5,.5);zahn(mul(v,6),mul(v,11.4),2,P.a,4)}an(ZUS+5,2);kug(0,0,0,7.3,2,7.3,G,{n:9,m:3})},
+  yield;KL.forEach((b,i)=>{an(b,.6);for(let j=0;j<2;j++){const y=1.6+j*5.6;if(j%2)dreh([[y-2.4,.7,1.9],[y,1,2.6],[y+2.4,.7,1.9]],{c:P.m,n:6});else dreh([[y-2.4,1.9,.7],[y,2.6,1],[y+2.4,1.9,.7]],{c:P.m,n:6})}});
+  yield;an(ZUS+5,.5);kug(0,0,0,7,7,7,P.m2,{n:9,m:6});for(let i=0;i<8;i++){const a=i*2.4,y=1-2*(i+.5)/8,q=Math.sqrt(1-y*y),v=[cos(a)*q,y,sin(a)*q];an(ZUS+5,.5);zahn(mul(v,6),mul(v,11.4),2,P.a,4)}an(ZUS+5,2);kug(0,0,0,7.3,2,7.3,G,{n:9,m:3})},
  x=>{const{p,tk,S}=x,a=x.art,k=at0(x),s1=sin(tk*.045),f0=S.ph*TAU;
   // l Leibhoehe, n g r Neigung Drehung Rolle, y Hub, rh/lh Haende, wd Hammerstiel, t Tuer, k Kopf-Blick, ku Kugelort, c Deckel huepft, b Beine eingezogen
   const Z={l:25+.5*s1,n:0,g:0,r:0,y:0,rh:[17,17,26],lh:[15,17,-25],wd:[.35,1,.1],t:.06,k:[1,-.12,0],ku:[24,6,-25],c:.3*max(0,s1),b:0};let r=.18,ro=0,wir=0;
@@ -254,14 +254,18 @@ const BOSS3=(()=>{
  const phase=a=>{const Z=BOSS2.ZAHL[a.kind],u=a.maxhp>0?a.hp/a.maxhp:1;if(!a.wut||!Z)return 0;let n=0;while(n<Z.ab.length&&u<=Z.ab[n])n++;return max(1,n)};
  const farbe=a=>farben(a.kind,bruch(a),phase(a));
  const ARTEN=['schlange','drache','koenigin','koloss'].filter(k=>FIG[k]);
+ let J=null;const fertig=g=>{g.userData.mon3=1;return g};   // J: Form, die gerade entsteht
  for(const kd of ARTEN){W.neu(kd);const N=H3D.NEU[kd];if(!N)continue;N.kn={k:GR[kd],C:farbe,key:a=>farbe(a).key,
    h(a,h){if(!bk&&typeof MHB!=='undefined'){bk=1;Object.assign(MHB,BALK)}h.act=a.act==='die'?'ko':a.act==='walk'?'walk':a.ma?'light':'idle';h.mv=null;h.ma=a.act==='die'||a.act==='rise'?'':a.ma||'';h.boss=1;h.wut=phase(a);h.x=a.x;h.y=a.y},
    al:a=>a.act!=='die'?1:klemm((BOSS2.TOT-2-a.at)/14,0,1),vor:()=>[]};
-  const b0=N.bau;N.bau=function(){const g=b0.apply(this,arguments);if(g&&g.userData)g.userData.mon3=1;return g}}
- // ---------------------------------------------------------- VORBAUEN in der Pause vor der Bosswelle, je Bild hoechstens eine Form, dazwischen eine halbe Sekunde. Alle Bruchstufen, damit im Kampf nichts Neues entsteht
+  const b0=N.bau;N.bau=function(){const g=b0.apply(this,arguments);if(g&&g.userData)g.userData.mon3=1;return g};
+  // Wird eine angefangene Form schon gebraucht, wird ihr Rest sofort fertig, sonst entsteht sie wie frueher am Stueck
+  const b1=N.bau;N.bau=function(C,q){const j=J;if(j&&j.C===C&&!j.q===!q){J=null;try{return fertig(STUECK3.weiter(j,Infinity))}catch(e){console.error('BOSS3 '+j.k,e)}}return b1.apply(this,arguments)}}
+ // ---------------------------------------------------------- VORBAUEN in der Pause vor der Bosswelle, ab ihrem ersten Bild: je Bild rund 1,6 ms (STUECK3 in helden3d_feind.js), wird die Zeit knapp 3 ms. Alle Bruchstufen, damit im Kampf nichts Neues entsteht
  const stufen=kd=>{const n=BOSS2.ZAHL[kd].ab,L=[[0,0]];if(n.length>1)L.push([0,1],[1,1],[1,2],[2,2],[2,1]);else L.push([1,0],[1,1],[2,1]);return L};
- let letzt=0;
- function arbeite(){const V=typeof Wv!=='undefined'&&Wv;if(!V||!V.srv||!H3D.form.da||tick-letzt<24&&tick>=letzt)return;const S=V.srv,n=S.phase==='pause'?S.welle+1:S.welle;if(n%5)return;const kd=MON.boss(S.w,n);if(!BOSS2.ZAHL[kd]||!FIG[kd])return;
-  for(const[br,wu]of stufen(kd)){const C=farben(kd,br,wu);if(H3D.form.hat(C.key))continue;letzt=tick;H3D.form.setz(C.key,H3D.NEU[kd].bau(C,H3D.form.q));return}}
+ function arbeite(){const V=typeof Wv!=='undefined'&&Wv;if(!V||!V.srv||!H3D.form.da){J=null;return}const S=V.srv,n=S.phase==='pause'?S.welle+1:S.welle,FO=H3D.form;if(n%5){J=null;return}const kd=MON.boss(S.w,n);if(!BOSS2.ZAHL[kd]||!FIG[kd])return;
+  if(J&&(J.kd!==kd||J.q!==FO.q||FO.hat(J.k)))J=null;
+  if(!J)for(const[br,wu]of stufen(kd)){const C=farben(kd,br,wu);if(FO.hat(C.key))continue;if(!STUECK3){FO.setz(C.key,H3D.NEU[kd].bau(C,FO.q));return}J=STUECK3.neu(C.key,FO.q,STUECK3.figur(kd,C,GEN[kd](C)));J.C=C;J.kd=kd;break}
+  const j=J;if(!j)return;try{const g=STUECK3.weiter(j,S.phase==='pause'&&!(S.pt<120)?1.6:3);if(g){J=null;FO.setz(j.k,fertig(g))}}catch(e){J=null;console.error('BOSS3 '+j.k,e);FO.setz(j.k,H3D.NEU[kd].bau(j.C,FO.q))}}
  {const b0=H3D.begin;H3D.begin=function(){b0.apply(this,arguments);arbeite()}}
- return{farben,PAL,GR,ARTEN,bruch,phase,stufen,arbeite}})();
+ return{farben,PAL,GR,ARTEN,bruch,phase,stufen,arbeite,GEN,get offen(){return J}}})();
