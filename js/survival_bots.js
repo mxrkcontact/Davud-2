@@ -40,7 +40,7 @@ const SBOT=(()=>{
  {const o0=onGuestData;onGuestData=function(d){o0(d);if(d&&d.t==='lobby'&&sel)sel.mtL=Array.isArray(d.mt)?d.mt.filter(c=>CHARS[c]).slice(0,3):[]}}
 
  // ---------------------------------------------------------- TEIL 2: KAMPF
- const ab=(a,b)=>Math.hypot(b.x-a.x,(b.y-a.y)*YS),Z=Math.random,S=a=>a[Wv.df??1],mit=p=>!!p&&p.bot&&an(),lebt=p=>p&&!p.down&&!p.gone;
+ const ab=(a,b)=>Math.hypot(b.x-a.x,(b.y-a.y)*YS),Z=Math.random,S=a=>a[Wv.df??1],mit=p=>!!p&&p.bot&&!p.feind&&an(),lebt=p=>p&&!p.down&&!p.gone;
  const menschen=()=>Wv.P.filter(p=>p&&!p.bot&&!p.gone),pause=()=>Wv.srv.phase==='pause';
  const geht=(p,x,y)=>H3.walk(p.x,p.y,p.z,x,y,10);
  // Die Bots zielen nur auf Gegner mit isHero genau und nehmen nur gegen sie Spezial und Dash. Sie bekommen das Monster darum durch diese Huelle zu sehen (alle Werte kommen vom Monster selbst)

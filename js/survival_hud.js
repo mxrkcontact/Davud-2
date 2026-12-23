@@ -39,7 +39,7 @@ const SHUD=(()=>{
  // Reihe der Zeichen mit Anzahl, Mitte (x,y). g = Groesse der Ziffern
  function reihe(L,x,y,s,g){const n=L.length,bw=(16+g*2.4)*s,b=n*bw;L.forEach(([art,z,el],i)=>{const X=x-b/2+i*bw+9*s;zeichen(art,X,y,s,el>0);txt('x'+z,X+9*s,y-g/2,g,el>0?GOLD:'#ffffff','left',HUDK.DUN)})}
  function ansage(){if(!A)return;const d=tick-A.t;if(d>A.D){A=null;return}const L=MZ&&MZ.n===A.w?MZ.L.filter(z=>!(SURV.W(z[0])||{}).boss):null;
-  if(A.boss)return bossAnsage(d);
+  if(A.boss)return bossAnsage(d);if(A.w&&typeof SHELDB!=='undefined'&&SHELDB.ist(A.w)){A.D=170;return SHELDB.ansage(d,A)}   // Helden-Welle (survival_helden_bild.js)
   HUDA.banner(A.s,A.c,36,d,A.D,A.c===ROT?10:8);
   if(A.w&&L&&L.length){const e=ease(clamp((d-6)/10,0,1))*ease(clamp((A.D-d)/10,0,1));if(e<=0)return;ctx.save();ctx.globalAlpha*=e;const y=36+29,n=L.length,b=n*40+10;HUDK.platte(W/2-b/2,y-13,b,26,{r:13});reihe(L,W/2,y,1.35,7);ctx.restore()}}
  // Boss: rotes Band, BOSS klein, Name gross, kurz zitternd, das Zeichen links
@@ -78,7 +78,7 @@ const SHUD=(()=>{
   // Am Handy nimmt ein Tipp links unterhalb von y 50 sonst den Steuerkreis (system.js): Tipps auf die Pause-Knoepfe gehoeren wie der Zoom-Knopf nicht der Steuerung
   if(typeof arEvoHit==='function'){const e0=arEvoHit;arEvoHit=function(q){return e0(q)||!!q&&triff(q.x,q.y)}}
   const t0=HUDK.tafel;HUDK.tafel=function(V,me){const s=S();if(!s)return t0(V,me);if(s.phase==='aus'||V.phase==='intro')return;   // Ergebnis steht oder Startkarte laeuft: keine Tafel darueber
-  ansagen();if(!laden())tafel(V,s);if(s.phase==='boss'||boss())bossBalken(s);pause(V,s);ansage()};
+  ansagen();if(!laden())tafel(V,s);if(s.phase==='boss'||boss())bossBalken(s);pause(V,s);if(s.phase==='pause'&&!A&&typeof SHELDB!=='undefined')SHELDB.warnung(W/2,45);ansage()};
   const k0=drawKO;drawKO=function(V,me){if(!S())return k0(V,me);const t=me.at|0;
    HUDKO.ko({titel:'K.O.',name:'WARTE AUF DAS WELLENENDE',nf:'#ffb0b8',q:null,unten:'DEIN TEAM KAEMPFT WEITER',t:Math.max(1,t),bild:(x,y,w,h)=>schaedel(x+w/2,y+h*.5,w/12,'#e8d8d0')})}}
  // Liegt die Maus (mouse.x, mouse.y) auf WEITER oder einem Pause-Knopf? (Hauptchat 21.12.: BAU und HAENDLER fragen das, bevor sie einen Klick auf der Karte nehmen, sonst schnappen die Bauplatz-Ringe hinter den Knoepfen den Klick weg)

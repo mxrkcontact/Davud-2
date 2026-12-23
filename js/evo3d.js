@@ -101,7 +101,7 @@ const EVO3=(()=>{
  // Je Bild (H3D.begin): hoechstens etwa zwei Millisekunden. Sorgt auch dafuer, dass fuer jeden Spieler der Runde die naechsten zwei Formen bereitliegen
  let letzte='';
  function arbeite(){if(!FO().da)return;const V=typeof Wv!=='undefined'?Wv:null;
-  if(V&&V.srv&&!V.evoV&&V.arena&&V.P&&++uhrV%20===0){const k=V.P.map(p=>p&&!p.gone&&da(p.ci)?p.slot+':'+p.ci+':'+(p.evo||[]).join():'').join('|');if(k!==letzte){letzte=k;for(const p of V.P)if(p&&!p.gone&&da(p.ci)&&(nackt(p)||DINGE[p.ci]))vor(p.ci,p.evo);if(uhrV>200)weg()}}
+  if(V&&V.srv&&!V.evoV&&V.arena&&V.P&&++uhrV%20===0){const k=V.P.map(p=>p&&!p.gone&&!p.feind&&da(p.ci)?p.slot+':'+p.ci+':'+(p.evo||[]).join():'').join('|');if(k!==letzte){letzte=k;for(const p of V.P)if(p&&!p.gone&&!p.feind&&da(p.ci)&&(nackt(p)||DINGE[p.ci]))vor(p.ci,p.evo);if(uhrV>200)weg()}}
   if(!JOB&&!Q.length)return;const t=performance.now();do if(!stueck())break;while(performance.now()-t<1.6)}
  // Ladebild: die ersten zwei Formen des Spielers
  function* laden(p){if(!Wv||!Wv.srv||!da(p.ci)||!nackt(p))return;vor(p.ci,p.evo);letzte='';for(let n=0;n<400&&stueck();n++)if(n%6===5)yield}
