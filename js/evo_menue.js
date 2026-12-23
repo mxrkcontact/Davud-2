@@ -4,7 +4,7 @@
 // Wv.evoV = true sagt survival_evo.js: nur die Regeln der Skills und die Grundwerte, keine Erfahrung, keine Auswahl.
 // =====================================================================================
 // Im SURVIVAL traegt die Form ihre eigenen Farben: die alten Farbzusaetze der Entwicklungen (lookC in wellen.js) gelten dort nicht, dafuer waechst die Figur je Stufe (EVO3.gross)
-{const l0=lookC,C=new Map();lookC=function(ci,e){if(!e||typeof EVOS==='undefined'||!EVOS.an())return l0(ci,e);const s=EVOS.stufe(e),b=l0(ci,null);if(!s)return b;const k=ci+':'+s;let c=C.get(k);if(!c)C.set(k,c=Object.assign({},b,{scale:b.scale*EVO3.gross(ci,s)}));return c}}
+{const l0=lookC,C=new Map();lookC=function(ci,e){if(!e||typeof EVOS==='undefined'||!EVOS.an())return l0(ci,e);const s=EVOS.stufe(e),b=l0(ci,null);if(!s)return b;const F=EVOS.form(ci,e),k=ci+':'+s+EVOS.weg(e,s);let c=C.get(k);if(!c)C.set(k,c=Object.assign({},b,{scale:b.scale*EVO3.gross(ci,s)},F&&F.c?{wg:F.c}:null));return c}}   // wg = Farbe der Form fuer Schlagbogen und Trefferblitze (effekte3d_a.js)
 
 {const v0=K3D.view;K3D.view=function(V){return V&&V.evoV?0:v0.apply(this,arguments)}}   // Vorschau: Kamera immer von vorn (Wolken von Voltars Ultimate stehen dann hinten)
 const EVOM=(()=>{
