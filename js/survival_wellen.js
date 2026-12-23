@@ -14,7 +14,7 @@ const SWEL=(()=>{
   return{hp:(typeof SDAUER!=='undefined'?SDAUER.hp(boss):1)*(1+k*.2+Math.max(0,n-6)*.08+Math.max(0,n-12)*.12)*D.hp*(Wv.du?SDUELL.haerte(n,.16):1)*(boss?TB[t]*(1+Math.floor(n/BOSSALLE-1)*.6):TL[t]),dm:(1+k*.09)*D.dmg*(Wv.du?SDUELL.haerte(n,.1):1),sp:Math.min(1.4,1+k*.018)*D.spd}}
  const menge=n=>{const D=DIFF[Wv.srv.df];return Math.max(3,Math.round((typeof STARK!=='undefined'?STARK.menge(n):6+n*1.6)*(1+Math.min(.25,(n-1)*.025))*D.cnt*TM[team()-1]*(typeof SDAUER!=='undefined'?SDAUER.ME:1)))};
  const liste=w=>{if(typeof MON!=='undefined'&&MON.wellen)try{const L=MON.wellen(w);if(L&&L.length)return L}catch(e){console.error('MON.wellen',e)}return PLATZ};
- const bossArt=w=>{if(typeof MON!=='undefined'&&MON.boss)try{const b=MON.boss(w);if(b)return b}catch(e){console.error('MON.boss',e)}return'boss'};
+ const bossArt=(w,n)=>{if(typeof MON!=='undefined'&&MON.boss)try{const b=MON.boss(w,n);if(b)return b}catch(e){console.error('MON.boss',e)}return'boss'};
  const istBoss=n=>n>0&&n%BOSSALLE===0,istMini=n=>n%BOSSALLE===3&&typeof MON!=='undefined'&&!!MON.mini,W=art=>typeof MON!=='undefined'&&MON.W&&MON.W[art]||{},gr=a=>W(a).art==='wache'||!!W(a).elite;   // elite: grosse Elite-Monster anderer Welten
  // Aufstellung einer Welle: [[art,tor,elite,folgt],...], gleichmaessig auf die benutzten Tore verteilt. elite 2 = Mini-Boss. folgt 1 = gehoert zum Schwarm davor (gleiches Tor, gleich danach)
  // Ein Schwarmfisch zaehlt nur halb zur Menge. Grosse Elite-Monster (art wache) hoechstens 1 + n/5 je Welle. Elite-Chance waechst je Welle, LEICHT bleibt ohne Elite
@@ -24,7 +24,7 @@ const SWEL=(()=>{
    const g=W(e.art).gruppe,t=(t0+i++%nt)%TZ;if(gr(e.art))gross--;
    if(g){const z=g[0]+Math.floor(Math.random()*(g[1]-g[0]+1));G.push(Array.from({length:z},(_,k)=>[e.art,t,0,k?1:0]));rest-=z*.5}else{G.push([[e.art,t,Math.random()<elite?1:0]]);rest--}}
   for(let k=G.length-1;k>0;k--){const q=Math.floor(Math.random()*(k+1));[G[k],G[q]]=[G[q],G[k]]}
-  if(b)G.splice(Math.min(3,G.length),0,[[bossArt(w),t0,0]]);if(mb)G.splice(Math.min(2,G.length),0,[[MON.mini(w,n),t0,2]]);return G.flat()}
+  if(b)G.splice(Math.min(3,G.length),0,[[bossArt(w,n),t0,0]]);if(mb)G.splice(Math.min(2,G.length),0,[[MON.mini(w,n),t0,2]]);return G.flat()}
  // ---------------------------------------------------------- HOST: ein Schritt
  let spT=0,schub=0,rz=0;   // schub = Rest des laufenden Schubs, rz = Schritte mit hoechstens REST Nachzueglern
  function welleLos(){const V=Wv,S=V.srv;S.welle++;const alt=SURV.alle().length;S.warte=SWEL.plan(S.welle);S.tot=S.warte.length+alt;schub=0;rz=0;S.phase=istBoss(S.welle)?'boss':'kampf';S.pt=0;S.n=0;S.rd=[];S.bb=null;S.pz=0;spT=30;for(const p of V.P)if(p)p.rd=0;

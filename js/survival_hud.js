@@ -24,7 +24,7 @@ const SHUD=(()=>{
  function ansagen(){const s=S();if(aW!==Wv){aW=Wv;aK='';A=null;MZ=null}const k=s.welle+':'+s.phase;if(k===aK)return;const alt=aK;aK=k;if(!alt&&s.ein)return;   // mitten hinein aus dem Film (survival_einstieg.js): keine Ansage ueber dem Kampf
   if(!alt&&s.phase==='pause'){A={s:(Wv.du?'GEGENEINANDER - ':'SURVIVAL - ')+DIFF[s.df].n,c:GOLD,t:tick,D:150};return}
   if(s.phase==='kampf')A={s:'WELLE '+s.welle,c:'#9fe8ff',t:tick,D:130,w:s.welle};else if(s.phase==='boss')A={s:'WELLE '+s.welle,c:ROT,t:tick,D:170,w:s.welle,boss:1};else if(s.phase==='pause'&&s.welle>0&&!vor())A={s:'WELLE '+s.welle+' GESCHAFFT - PAUSE',c:GR,t:tick,D:130}}
- const bossArt=()=>{const b=boss();if(b)return b.art;try{return SWEL&&typeof MON!=='undefined'&&MON.boss?MON.boss(Wv.srv.w):'boss'}catch(e){return'boss'}};
+ const bossArt=()=>{const b=boss();if(b)return b.art;try{return SWEL&&typeof MON!=='undefined'&&MON.boss?MON.boss(Wv.srv.w,Wv.srv.welle):'boss'}catch(e){return'boss'}};
  // ---------------------------------------------------------- MONSTER-ZEICHEN: klein von Hand gemalt, s = Massstab (1 = rund 14 Punkte hoch), el = Goldrand
  const MF={fisch:['#2f8a7a','#9fe0c8'],krabbe:['#c8502c','#ffb080'],aal:['#3a78b0','#e8ff60'],ritter:['#3c6a80','#8ae0f0'],kraken:['#6a2a8a','#e080ff'],skel:['#d8d0c0','#5a5040'],knight:['#6a7080','#d8d0c0'],giant:['#a89878','#4a4030'],boss:['#a89878','#ff4040']};
  function zeichen(art,x,y,s=1,el=0){const[a,b]=MF[art]||MF.skel,D=HUDK.DUN;ctx.save();ctx.translate(x,y);ctx.scale(s,s);circ(ctx,0,0,8.5,el?'#ffd040':D);circ(ctx,0,0,7.2,'#0c1a26');
