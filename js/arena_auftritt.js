@@ -52,11 +52,12 @@ const POSE191=(()=>{
   11:(t,o,W)=>{if(t===14||t===32){const q=t===14?9:-9,x=o.x-o.s*q,z=o.z+o.c*q;W.staub(x,o.y,z,14,'#e8c8a4',1.8);W.brocken(x,o.y+3,z,8,'#8a6a48',2);W.bogen(1,x,o.y+1.4,z,{w:3.1416,r0:4,r1:46,l:16,c:'#e0a860',c2:'#ffb040'})}}};
  const ring=(W,o,r,c)=>W.bogen(1,o.x,o.y+1.4,o.z,{w:3.1416,r0:5,r1:r,l:16,c,c2:'#ffffff'});
  // Haengt sich einmal vor die Grundhaltung jedes Helden. Ausserhalb des Vorspanns laeuft alles unveraendert durch
- function haken(){if(!da())return;const{BEW,W,D}=H3N,O=W.OFS;for(const ci in AUF){const b0=BEW[ci];if(!b0||b0.p191)continue;
+ function haken(){if(!da())return;const{BEW,W,D}=H3N,O=W.OFS;for(const ci in BEW){const b0=BEW[ci];if(!b0||b0.p191||ci==='ek')continue;
    const f=function(art,p,S,w){const V=typeof Wv!=='undefined'&&Wv;if(art!=='steh'||!V||!V.arena||V.phase!=='intro')return b0(art,p,S,w);
+    const eig=typeof BWL!=='undefined'&&BWL&&BWL.vorne(p);if(!eig&&!AUF[ci])return b0(art,p,S,w);   // Skins mit eigenem Auftritt: bewegung3d_lobby.js
     S.idle=0;const I=b0(art,p,S,w),t=zeit(V,p);if(V.pt>=ENDE)return I;
     const q=o=>{const Z=I.slice();for(const k in o)for(let i=0;i<o[k].length;i++)Z[O[k]+i]=o[k][i];return Z},sp=(L,k)=>W.spur(L,k);
-    let Z=AUF[ci](Math.max(0,t),I,{q,sp,auf:W.auf,ab:W.ab,weich:W.weich,O,S});if(V.pt>HALT)Z=W.mi(Z,I,W.weich(kl((V.pt-HALT)/(ENDE-HALT),0,1)));
+    let Z=eig?BWL.vorspann(p,Math.max(0,t),I,S,w):AUF[ci](Math.max(0,t),I,{q,sp,auf:W.auf,ab:W.ab,weich:W.weich,O,S});if(eig){S.bwA=1;if(S.bwX)S.dx=S.bwX}if(V.pt>HALT)Z=W.mi(Z,I,W.weich(kl((V.pt-HALT)/(ENDE-HALT),0,1)));
     return D[ci].griff&&typeof H3B!=='undefined'&&H3B?H3B.griff(Z,D[ci].griff):Z};f.p191=1;BEW[ci]=f}}
  // ---------------------------------------------------------- 3D IN DEN KARTEN
  // Die Figuren stehen weit ausserhalb der Karte. Nach dem Spielbild zeichnet dieselbe Grafikkarte jede in ihr Fenster, die Spielflaeche darueber bekommt dort ein Loch
@@ -64,8 +65,8 @@ const POSE191=(()=>{
  const grund=(T,c)=>{let t=HG.get(c);if(t&&t.T===T)return t;const b=document.createElement('canvas');b.width=128;b.height=160;const g=b.getContext('2d'),v=g.createLinearGradient(0,0,0,160);v.addColorStop(0,shade(c,-.78));v.addColorStop(.62,shade(c,-.42));v.addColorStop(1,shade(c,-.7));g.fillStyle=v;g.fillRect(0,0,128,160);g.translate(64,88);g.fillStyle=c;for(let i=0;i<14;i++){g.globalAlpha=i%2?.1:.2;g.beginPath();g.moveTo(0,0);g.arc(0,0,130,i*TAU/14,(i+.5)*TAU/14);g.fill()}g.globalAlpha=.5;g.beginPath();g.ellipse(0,50,58,13,0,0,TAU);g.fill();t=new T.CanvasTexture(b);t.colorSpace=T.SRGBColorSpace;t.T=T;HG.set(c,t);return t};
  // Ausschnitt je Held, abgestimmt auf seine Pose am Ende: [Hoehe, die ins Fenster passt, Mitte nach rechts]. Geweih, Fluegel und Gesicht bleiben drin, nur lange Waffen duerfen hinausragen.
  // Am Anfang ist der Blick weiter, damit auch Sprung und Landung zu sehen sind, dann faehrt er heran
- const SI=[[74,-5],[80,-5],[88,-6],[72,-4],[70,-4],[88,-5],[70,1],[82,3],[72,-1],[78,-3],[74,5],[76,1]];
- function sicht(c,X,p,asp,t=99){const[h0,dx]=SI[p.ci]||[72,0],u=kl(t/46,0,1),vh=h0*(1+.24*(1-u*u*(3-2*u))),d=vh/2/Math.tan(12*Math.PI/180),hh=vh*.5-vh*.085,n=.12;c.aspect=asp;c.position.set(X+dx,hh+d*Math.sin(n),d*Math.cos(n));c.lookAt(X+dx,hh,0);c.updateProjectionMatrix()}
+ const SI=[[74,-5],[80,-5],[88,-6],[72,-4],[70,-4],[88,-5],[70,1],[82,3],[72,-1],[78,-3],[74,5],[76,1],[84,0],[96,0],[102,0],[98,0]];
+ function sicht(c,X,p,asp,t=99){const eig=typeof BWL!=='undefined'&&BWL&&BWL.von(p),[hs,dx]=SI[p.ci]||[72,0],h0=hs+(eig?6+1.5*((eig.st.s||[])[2]||0):0),u=kl(eig?(t-78)/26:t/46,0,1),vh=h0*(1+.24*(1-u*u*(3-2*u))),d=vh/2/Math.tan(12*Math.PI/180),hh=vh*.5-vh*.085,n=.12;c.aspect=asp;c.position.set(X+dx,hh+d*Math.sin(n),d*Math.cos(n));c.lookAt(X+dx,hh,0);c.updateProjectionMatrix()}
  // Zeichnet alle Karten dieses Bildes: L = [{p, c, f, x, y, w, h}] in Spielkoordinaten (schon umgerechnet). Liefert die Plaetze, die geklappt haben
  function karten(L){const ok=new Set();if(aus||!da()||!A3D.on||typeof FX3B==='undefined'||!FX3B||!H3D.on)return ok;const B=FX3B.buehne();if(!B||!L.length)return ok;const{T,sc,R}=B,W=FX3.W,V=Wv;
   if(!cam||camT!==T){cam=new T.PerspectiveCamera(24,1,20,900);camT=T;HG.clear()}
@@ -74,7 +75,7 @@ const POSE191=(()=>{
   try{R.shadowMap.autoUpdate=false;R.setScissorTest(true);
    for(const k of L){if(!H3D.NEU||!H3D.NEU[k.p.ci])continue;const p=k.p,i=p.slot,X=-9000-i*900,t=zeit(V,p),a=Math.PI/2-k.f*.42,q=Object.assign({},p,{slot:'k'+i,act:'idle',at:0,mv:null,down:false,gone:false,inv:0,flash:0,stun:0,shield:0,x:X,y:0});
     const h=H3D.hero(q,X,0,0,a,1,k.c);if(!h){for(const o of netz())o.visible=false;continue}
-    const S=H3D.zustand('k'+i);if(S&&FXA[p.ci]&&S.fx191!==t){const t0=S.fx191??-1;S.fx191=t;const o={x:X,y:0,z:0,a,c:Math.cos(a),s:Math.sin(a)},w=Object.assign({},W,{staub:FX3.staub});for(let j=Math.max(t0+1,t-3);j<=t;j++)if(j>=0)try{FXA[p.ci](j,o,w,FX3B)}catch(e){}}
+    const S=H3D.zustand('k'+i);const eig=typeof BWL!=='undefined'&&BWL&&BWL.vorne(p);if(S&&(eig||FXA[p.ci])&&S.fx191!==t){const t0=S.fx191??-1;S.fx191=t;const o={x:X,y:0,z:0,a,c:Math.cos(a),s:Math.sin(a)},w=Object.assign({},W,{staub:FX3.staub});for(let j=Math.max(t0+1,t-3);j<=t;j++)if(j>=0)try{if(eig){o.h=(p.top||50)/50;BWL.vorspannFx(p,j,o,w,FX3B)}else FXA[p.ci](j,o,w,FX3B)}catch(e){}}
     sicht(cam,X,p,k.w*gr.x/(k.h*gr.y),t);
     if(sonne){sonne.target.position.set(X,0,0);sonne.target.updateMatrixWorld();sonne.position.set(X-190*k.f,330,330);sonne.updateMatrixWorld()}
     const x=k.x*gr.x,y=(1-k.y-k.h)*gr.y,w=k.w*gr.x,H=k.h*gr.y;R.setViewport(x,y,w,H);R.setScissor(x,y,w,H);sc.background=grund(T,k.c);R.render(sc,cam);ok.add(i);for(const o of netz())o.visible=false}

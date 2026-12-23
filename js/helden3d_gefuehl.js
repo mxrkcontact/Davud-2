@@ -102,8 +102,8 @@ const GEF=(()=>{
  function treffer(Z,art,p,S,w){const o=G3[v(3)]||G3.b,tk=w.tk;
   if(!S.g3){S.g3={fl:p.flash|0,hp:p.hp,x:[0,0],z:[0,0],kx:[0,0],kz:[0,0],wf:[0,0],st:-99,sx:0,sz:0,k:tk}}const g=S.g3,dt=Math.max(0,Math.min(4,tk-g.k));g.k=tk;
   const fl=p.flash|0;if(fl>g.fl&&!p.down){let px=-1,pz=0;const k=typeof WUCHT!=='undefined'&&WUCHT.von?WUCHT.von(p):null;
-   if(k&&k!==p){const a=Math.atan2((p.y-k.y)*1.25,p.x-k.x)-S.a;px=Math.cos(a);pz=Math.sin(a)}   // Stossrichtung im Koerper: x vorn, z Seite
-   const weg=Math.max(0,((g.hp??p.hp)-p.hp)/(p.maxhp||1)),f=Math.min(1.6,.6+weg*8)*(S.bwTr?.35:1);   // bwTr: ein Vorschlag aus bewegung3d_*.js spielt den Treffer schon
+   if(k&&k!==p&&p.x!==undefined){const a=Math.atan2((p.y-k.y)*1.25,p.x-k.x)-S.a;px=Math.cos(a);pz=Math.sin(a)}   // Stossrichtung im Koerper: x vorn, z Seite
+   const weg=Math.max(0,((g.hp??p.hp)-p.hp)/(p.maxhp||1)||0),f=Math.min(1.6,.6+weg*8)*(S.bwTr?.35:1);   // bwTr: ein Vorschlag aus bewegung3d_*.js spielt den Treffer schon
    g.x[1]+=px*.12*f*o.k;g.z[1]+=pz*.12*f*o.k;g.kx[1]+=px*.3*f*o.kopf;g.kz[1]+=pz*.3*f*o.kopf;g.wf[1]+=.5*f*o.waffe;
    if(weg>=o.stol&&art!=='ko'){g.st=tk;g.sx=px;g.sz=pz}}
   g.fl=fl;g.hp=p.hp;

@@ -21,6 +21,7 @@ const SCHIM=(()=>{const PK={2:{v:'abc',d:'b'},3:{v:'ab',d:'a'}},KEY='davud_schim
  const HELL='#dfe8f0',MIT='#b8c4ce';   // SURVIVAL: eigener Held, Mitspieler
  // Was fig() in helden3d.js fuer Held p bekommt. tc = Teamfarbe, c = Farbe des Leuchtrands (KLAR3.rand) oder null
  function held(p,tc,c,rb){const ich=KLAR3.ich(p),ws=c&&typeof GLZ!=='undefined'&&GLZ.weiss(p);
+  if(p.feind)return{rand:'#ff4a4a',rb:rb*.8,ra:.8,ring:'#ff3a44',ga:1,sil:'#ff3a44',sa:.3};   // Gegnerheld im SURVIVAL: klar rot
   if(srv()){const z=v(3)==='b'&&ich&&c;return{rand:ws?c:z?HELL:null,rb:ws?rb:rb*.5,ra:ws?1:.32,ring:ich?'#ffffff':tc?MIT:tc,ga:ich?1:.55,sil:ich?HELL:MIT,sa:.2}}
   const S=ST[v(2)];return{rand:ws||!c?c:feind(p)?S.F[1]:S.F[0],rb:ws?rb:rb*S.w,ra:ws?1:S.a,ring:ich?'#ffffff':tc,ga:ich?1:S.r/.9,sil:tc,sa:S.s}}
  return{PK,v,held,srv,licht:()=>ST[v(2)],HELL,MIT,setze(n,x){if(!PK[n])return;if(x==null)delete W[n];else W[n]=x;store.set(KEY,JSON.stringify(W))}}})();

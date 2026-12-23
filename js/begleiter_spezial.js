@@ -29,19 +29,19 @@ const KUMPAN=(()=>{
 
  const SPEZ3=[];   // dritte Form, Eintraege unten
  SPEZ3[0]={n:'Glutkoenig',s:20,e:54,w:92,h:'Schlaegt mit dem Riesenschwert zu.',t:'Rammt sein Schwert in den Boden. Eine Feuerwalze rollt nach vorn.'};
- SPEZ3[1]={n:'Bohrkoloss',s:31,e:60,w:110,h:'Rammt mit dem Riesenbohrer zu.',t:'Taucht in den Boden ab und bricht unter dem Ziel heraus. Alles fliegt weg.'};
+ SPEZ3[1]={n:'Stollenriese',s:19,e:60,w:100,h:'Sticht mit dem Riesenbohrer zu.',t:'Bohrt mit beiden Armen eine Gasse frei. Am Ende reisst er den Boden auf.'};
  SPEZ3[2]={n:'Hornkoenig',s:22,e:56,w:92,h:'Stoesst mit fuenf Hoernern zu.',t:'Stampft auf. Vier Reihen Hoerner aus Stein brechen aus dem Boden.'};
  SPEZ3[3]={n:'Neunklinge',s:14,e:58,w:110,h:'Schlaegt mit neun Klingen zugleich.',t:'Springt durch den Schatten zu vier Monstern. Dann dreht er alle Klingen.'};
- SPEZ3[4]={n:'Fenriswolf',s:20,e:60,w:90,h:'Beisst mit Saebelzaehnen zu.',t:'Heult. Ein Eissturm friert alle ein, dann zerspringt das Eis.'};
- SPEZ3[5]={n:'Seelenhirsch',s:20,e:60,w:100,h:'Stoesst mit dem Riesengeweih zu.',t:'Saugt bis zu sieben Monstern die Seele aus und heilt dich damit.'};
- SPEZ3[7]={n:'Sonnengreif',s:24,e:64,w:130,stark:1,h:'Hackt mit dem Schnabel.',t:'Steigt auf und brennt einen Sonnenstrahl durch alle Monster.'};
- SPEZ3[8]={n:'Gewitterkoenig',s:18,e:62,w:100,h:'Stoesst mit dem Kopf zu.',t:'Ruft ein Gewitter. Sieben Blitze schlagen in die Monster ein.'};
+ SPEZ3[4]={n:'Doppelwolf',s:20,e:60,w:96,h:'Beisst mit beiden Maeulern zu.',t:'Springt los. Beide Koepfe packen je ein Monster und frieren es ein.'};
+ SPEZ3[5]={n:'Nebelhirsch',s:18,e:60,w:104,h:'Stoesst mit dem Geweih zu.',t:'Wird zu Nebel und zieht durch alle Monster. Jeder Treffer heilt dich.'};
+ SPEZ3[7]={n:'Zwillingsgreif',s:22,e:62,w:125,stark:1,h:'Hackt mit beiden Schnaebeln.',t:'Steigt auf und stuerzt sich nacheinander auf zwei Monster.'};
+ SPEZ3[8]={n:'Sturmhammer',s:22,e:60,w:92,h:'Schlaegt mit dem Blitzhammer zu.',t:'Schlaegt auf den Boden. Fuenf Blitze laufen durch die Monster.'};
  SPEZ3[9]={n:'Waldhueter',s:22,e:60,w:80,h:'Schlaegt mit der Wurzelfaust zu.',t:'Laesst einen Riesenbaum wachsen. Er haelt Monster fest und heilt dich.'};
  SPEZ3[10]={n:'Sturmsense',s:20,e:60,w:100,h:'Schlaegt mit der Doppelsense zu.',t:'Schickt einen Wirbelsturm los, der Monster einsaugt und mitreisst.'};
  SPEZ3[13]={n:'Kettenkoenig',s:20,e:58,w:96,h:'Schwingt seine Riesenkugel.',t:'Fesselt bis zu sechs Monster, zieht sie heran und zerschmettert sie.'};
- SPEZ3[14]={n:'Schattenschere',s:22,e:52,w:66,h:'Schneidet mit der Schere zu.',t:'Schneidet zweimal zu. Schwache Monster sind sofort besiegt.'};
- SPEZ3[15]={n:'Jadekaiser',s:20,e:56,w:96,h:'Beisst kraeftig zu.',t:'Bruellt drei Geisterloewen los. Du und Freunde machen mehr Schaden.'};
- SPEZ3[16]={n:'Obsidiankaiser',s:24,e:60,w:120,stark:1,h:'Schnellt vor und beisst zu.',t:'Schiesst fuenf Splitter auf das staerkste Monster, dann explodieren sie.'};
+ SPEZ3[14]={n:'Nadelkoenigin',s:24,e:58,w:108,h:'Sticht mit der langen Nadel zu.',t:'Schiesst alle Nadeln auf einmal ab und reisst sie am Faden zurueck.'};
+ SPEZ3[15]={n:'Loewengeneral',s:22,e:62,w:96,h:'Schlaegt mit der Hellebarde zu.',t:'Schlaegt mit der Hellebarde einen weiten Bogen und stoesst alle weg.'};
+ SPEZ3[16]={n:'Kronwache',s:23,e:60,w:112,h:'Schlaegt mit dem Zepter zu.',t:'Hebt das Zepter. Ein Lichtstrahl trifft alle Monster ringsum.'};
  SPEZ3[6]={n:'Gruftfuerst',s:18,e:60,w:90,h:'Beisst mit dem Sargdeckel zu.',t:'Laesst einen Schwarm Fledermaeuse los. Jeder Biss heilt dich.'};
  SPEZ3[11]={n:'Kriegskeiler',s:24,e:56,w:96,h:'Rammt mit den Hauern.',t:'Springt hoch und stampft dreimal, jede Welle ist groesser.'};
  SPEZ3[12]={n:'Kuerbiskoenig',s:22,e:62,w:100,h:'Beisst mit dem Kuerbismaul zu.',t:'Wirft vier Kuerbisbomben, die gross explodieren.'};
@@ -101,20 +101,39 @@ const KUMPAN=(()=>{
 
   // hin: Schattensprung direkt neben ein Monster, auf der Seite des Tiers beginnend
   const hin=(a,m,w=richt(a,m)+PI)=>{for(const d of[w,w+.7,w-.7,w+1.4,w-1.4,w+2.2,w-2.2,w+PI]){const R=(m.r||9)+13,x=m.x+cos(d)*R,y=m.y+sin(d)*R/YS;if(frei(x,y,a.z)&&(Wv.kp||Math.abs(K3D.hAt(x,y)-hz(m))<=8)){a.x=x;a.y=y;break}}blick(a,richt(a,m))};
-  ZIEL3[1]=14;TU3[1]=(a,t)=>{if(t===12)ton('dash');flug(a,t,17,30,0);if(t===31){ton('heavy');for(const m of um(a,40)){a.hs.set(m,t);hau(a,m,3);stoss(m,richt(a,m),5);halt(m,40)}}if(t===38)for(const m of um(a,64))if(!a.hs.has(m)){hau(a,m,1.4);stoss(m,richt(a,m),4);halt(m,20)}};
+  ZIEL3[1]=17;TU3[1]=(a,t)=>{if(t===19||t===31)ton('dash');if(t>=19&&t<43)bahn(a,4.4,22,m=>{hau(a,m,.7);stoss(m,seite(a,m),2.4);halt(m,8)},6);if(t===48){ton('heavy');for(const m of um(a,48,...vorne(a,14))){hau(a,m,2.4);halt(m,36);stoss(m,a.aim,4)}}};
   ZIEL3[2]=20;TU3[2]=(a,t)=>{if(t===8)ton('roar');if(t===22){ton('heavy');for(const m of um(a,30)){a.hs.set(m,t);hau(a,m,1.8);halt(m,30)}}const i=(t-24)/4;if(i>=0&&i<4&&i===(i|0)){const d=28+i*22;if(i%2===0)ton('heavy');for(const m of keil(a,d+12,.62))if(!a.hs.has(m)&&ab(a,m)>d-15-(m.r||9)){a.hs.set(m,t);hau(a,m,2.4);halt(m,36);stoss(m,a.aim,2)}}};
   ZIEL3[3]=0;TU3[3]=(a,t,o)=>{const i=(t-14)/8;if(i>=0&&i<4&&i===(i|0)){const L=um(a,110).filter(m=>da(m)&&ab(o,m)<170).sort((p,q)=>(a.hs.has(p)-a.hs.has(q))||ab(a,p)-ab(a,q)),m=i===0&&da(a.zk)?a.zk:L[0];if(m){hin(a,m,richt(a,m)+(i%2?0:PI));a.hs.set(m,t);ton('swing');for(const q of keil(a,30,1.2))hau(a,q,q===m?1.7:.8)}}if(t===46){ton('heavy');for(const m of um(a,42)){hau(a,m,1.8);stoss(m,richt(a,m),4)}}};
-  ZIEL3[4]=16;TU3[4]=(a,t)=>{if(t===18)ton('roar');if(t>=20&&t<=34)for(const m of um(a,(t-19)*6.4))if(!a.hs.has(m)){a.hs.set(m,t);hau(a,m,1.3);if(da(m)){m.slow=Math.max(m.slow||0,m.boss?60:180);if(!m.boss)m.frz=Math.max(m.frz||0,m.el?22:46-t+8)}}if(t===42){ton('freeze');for(const m of um(a,112))if(a.hs.has(m)){hau(a,m,1.9);stoss(m,richt(a,m),3);halt(m,16)}}};
-  ZIEL3[5]=18;TU3[5]=(a,t,o)=>{if(t===20){ton('magic');a.fang=um(a,112).sort((p,q)=>ab(a,p)-ab(a,q)).slice(0,7)}if(t>=20&&t<=44&&(t-20)%6===0&&a.fang){let n=0;for(const m of a.fang)if(da(m)){hau(a,m,.62);halt(m,8);n++}if(n){heil(a,.03);heil(o,.004*n)}}if(t===46){ton('heavy');for(const m of um(a,52)){hau(a,m,1.4);stoss(m,richt(a,m),5);halt(m,20)}}};
-  ZIEL3[7]=48;TU3[7]=(a,t)=>{if(t===5)ton('dash');if(t===14)ton('charge');if(t===24)ton('magic');if(t>=24&&t<=48&&(t-24)%4===0){const C=cos(a.aim),I=sin(a.aim);for(const m of um(a,150)){const x=m.x-a.x,y=(m.y-a.y)*YS;if(x*C+y*I>0&&Math.abs(y*C-x*I)<13+(m.r||9)*.7){hau(a,m,m===a.zk?.85:.6);if(da(m)&&!m.boss)m.slow=Math.max(m.slow||0,30)}}}};
-  ZIEL3[8]=17;TU3[8]=(a,t)=>{if(t===4)ton('charge');const i=(t-18)/6;if(i>=0&&i<7&&i===(i|0)){const L=um(a,108).filter(da).sort((p,q)=>(a.hs.get(p)|0)-(a.hs.get(q)|0)||ab(a,p)-ab(a,q)),z=L[0];if(z){a.hs.set(z,(a.hs.get(z)|0)+1);ton('zap');for(const m of um(a,20,z.x,z.y)){hau(a,m,m===z?1.7:.7);halt(m,m===z?20:10)}}}};
+  // zwei Opfer: das Ziel und das naechste daneben. Ist nur eins da, beissen beide Koepfe dasselbe
+  ZIEL3[4]=18;TU3[4]=(a,t)=>{if(t===5)ton('roar');if(t===12)ton('dash');flug(a,t,12,20,8);const kalt=(m,n)=>{if(!da(m))return;m.slow=Math.max(m.slow||0,m.boss?60:150);if(!m.boss)m.frz=Math.max(m.frz||0,m.el?n>>1:n)};
+   if(t===20){ton('heavy');const L=um(a,46).filter(m=>m===a.zk||diff(richt(a,m),a.aim)<1.7).sort((p,q)=>(q===a.zk)-(p===a.zk)||ab(a,p)-ab(a,q)).slice(0,2);a.fang=L;for(const m of L){hau(a,m,L.length>1?2.4:3.4);halt(m,12);kalt(m,30)}}
+   if(t>20&&t<41&&a.fang)a.fang.forEach((m,i)=>{if(!da(m))return;halt(m,6);const w=a.aim+(a.fang.length>1?(i?.45:-.45):0);zieh(m,a.x+cos(w)*24,a.y+sin(w)*24/YS,.2);if(t===28||t===36){hau(a,m,a.fang.length>1?.7:1);if(i===0)ton('swing')}});
+   if(t===46){ton('freeze');for(const m of um(a,54)){hau(a,m,1.9);kalt(m,34);stoss(m,richt(a,m),3)}}};
+  // Nebel: alle 9 Bilder dreht er sich zum naechsten Monster, das er noch nicht getroffen hat
+  ZIEL3[5]=17;TU3[5]=(a,t,o)=>{if(t===18)ton('magic');if(t>=18&&t<46){if((t-18)%9===0&&t>18){const L=um(a,120).filter(m=>da(m)&&!a.hs.has(m)&&ab(o,m)<170).sort((p,q)=>ab(a,p)-ab(a,q));if(L[0]){blick(a,richt(a,L[0]));ton('dash')}}
+    bahn(a,5.6,20,m=>{hau(a,m,2.3);halt(m,14);if(da(m))m.slow=Math.max(m.slow||0,m.boss?50:120);heil(a,.05);if((a.sg=(a.sg|0)+1)<=6)heil(o,.018)})}
+   if(t===49){ton('heavy');for(const m of um(a,56)){hau(a,m,1.8);stoss(m,richt(a,m),5);halt(m,20)}}};
+  // zwei Sturzfluege: erst das staerkste Monster, dann das staerkste andere in der Naehe (oder dasselbe noch einmal)
+  ZIEL3[7]=41;TU3[7]=(a,t,o)=>{if(t===6||t===28)ton('dash');flug(a,t,10,22,6);if(t===28){const L=um(a,130).filter(m=>da(m)&&ab(o,m)<180).sort((p,q)=>(p===a.zk)-(q===a.zk)||wert(q)-wert(p));a.zk=L[0]||null;if(a.zk)blick(a,richt(a,a.zk))}flug(a,t,31,42,6);
+   if(t===22||t===42){ton('heavy');for(const m of um(a,42)){hau(a,m,m===a.zk?3.1:1.4);halt(m,34);if(m!==a.zk)stoss(m,richt(a,m),4)}}};
+  // fuenf Blitze laufen von Bild 24 bis 42 im Faecher los (Winkel und Tempo auch in E[8]), bei 48 schlaegt es in alle Getroffenen noch einmal ein
+  ZIEL3[8]=21;TU3[8]=(a,t)=>{if(t===4)ton('charge');if(t===22){ton('heavy');for(const m of um(a,36,...vorne(a,24))){a.hs.set(m,t);hau(a,m,2.7);halt(m,30);stoss(m,a.aim,2)}}
+   if(t>=24&&t<=42){if(t%6===0)ton('zap');const d=26+(t-24)*5;for(let i=-2;i<3;i++){const w=a.aim+i*.42;for(const m of um(a,16,a.x+cos(w)*d,a.y+sin(w)*d/YS))if(!a.hs.has(m)){a.hs.set(m,t);hau(a,m,2.2);halt(m,24)}}}
+   if(t===48){ton('zap');for(const m of um(a,140))if(a.hs.has(m)){hau(a,m,1.5);halt(m,14)}}};
   const vorne=(a,d)=>[a.x+cos(a.aim)*d,a.y+sin(a.aim)*d/YS];
   ZIEL3[9]=20;TU3[9]=(a,t,o)=>{if(t===22){ton('heavy');for(const m of um(a,48,...vorne(a,42))){hau(a,m,2);halt(m,m.boss?90:80)}}if(t===34||t===46){ton('magic');let n=0;for(const m of um(a,56,...vorne(a,42))){hau(a,m,1.1);halt(m,24);n++}heil(a,.08);heil(o,n?.03:0)}};
   ZIEL3[10]=19;TU3[10]=(a,t)=>{if(t===20)ton('swing');if(t>=22&&t<=54){const p=vorne(a,18+(t-22)*2.7);for(const m of um(a,40,...p))zieh(m,p[0],p[1],.16);if((t-22)%4===0)for(const m of um(a,26,...p)){hau(a,m,.62);halt(m,8)}if(t===38)ton('swing');if(t===54){ton('heavy');for(const m of um(a,40,...p)){hau(a,m,1);stoss(m,Math.atan2((m.y-p[1])*YS,m.x-p[0]),6);halt(m,16)}}}};
   ZIEL3[13]=18;TU3[13]=(a,t)=>{if(t===20){ton('swing');a.fang=keil(a,104,1).sort((p,q)=>ab(a,p)-ab(a,q)).slice(0,6);for(const m of a.fang)hau(a,m,1)}if(t>=20&&t<36&&a.fang){const p=vorne(a,28);for(const m of a.fang)if(da(m)){halt(m,8);zieh(m,p[0],p[1],.2)}}if(t===40){ton('heavy');for(const m of um(a,38,...vorne(a,28))){hau(a,m,2.6);halt(m,40);stoss(m,richt(a,m),3)}}};
-  ZIEL3[14]=20;TU3[14]=(a,t)=>{if(t>=27&&t<35){if(!da(a.zk)||ab(a,a.zk)>90)a.zk=um(a,90).sort((p,q)=>ab(a,p)-ab(a,q))[0]||null;if(a.zk){blick(a,richt(a,a.zk));if(ab(a,a.zk)>34+(a.zk.r||9))geh(a,4)}}if(t===22||t===36){ton(t===36?'heavy':'swing');for(const m of keil(a,74,.55)){const schwach=!m.boss&&m.hp<m.maxhp*(m.el?.15:.3);hau(a,m,schwach?Math.max(2.2,m.hp/(15*kraft())):2.2);halt(m,14)}}};
-  ZIEL3[15]=19;TU3[15]=(a,t,o)=>{if(t===20){ton('roar');for(const p of Wv.P)if(p&&!p.down&&!p.gone&&(p===o||p.team===o.team)&&ab(a,p)<170)p.muT=360;for(const m of um(a,40))halt(m,20)}if(t>=21&&t<=42){const d=12+(t-21)*5;for(const j of[-1,0,1]){const w=a.aim+j*.5;for(const m of um(a,17,a.x+cos(w)*d,a.y+sin(w)*d/YS))if(!a.hs.has(m)){a.hs.set(m,t);hau(a,m,2.4);stoss(m,w,5);halt(m,18)}}}};
-  ZIEL3[16]=46;TU3[16]=(a,t)=>{const z=a.zk;if(t>=24&&t<=40&&(t-24)%4===0){ton('swing');if(da(z)){hau(a,z,1);halt(z,10);a.hx=z.x;a.hy=z.y}}if(t===48){ton('heavy');const p=da(z)?[z.x,z.y]:a.hx!==undefined?[a.hx,a.hy]:vorne(a,50);for(const m of um(a,44,...p)){hau(a,m,m===z?2.6:1.9);halt(m,24);if(m!==z)stoss(m,Math.atan2((m.y-p[1])*YS,m.x-p[0]),5)}}};
+  // sieben Nadeln verteilen sich auf die Monster vorn. Die erste in jedem Ziel trifft voll, jede weitere schwaecher
+  ZIEL3[14]=19;TU3[14]=(a,t)=>{if(t===20)ton('swing');if(t===24){ton('heavy');const L=keil(a,116,1.25).sort((p,q)=>ab(a,p)-ab(a,q)).slice(0,7);a.fang=L;for(let i=0;i<7&&L.length;i++){const m=L[i%L.length];if(da(m)){hau(a,m,i<L.length?2.1:.5);halt(m,26)}}}
+   if(t>=42&&t<48&&a.fang){if(t===42)ton('swing');for(const m of a.fang)if(da(m)){if(t===42)hau(a,m,1.6);halt(m,10);if(ab(a,m)>30)zieh(m,a.x+cos(a.aim)*20,a.y+sin(a.aim)*20/YS,.1)}}};
+  // Bogen von rechts nach links (Bild 22), die Jadewelle laeuft weiter hinaus, dann ein ganzer Kreis (38 und 45) und der Stoss (49)
+  ZIEL3[15]=20;TU3[15]=(a,t)=>{if(t===21||t===36)ton('swing');if(t===22){ton('heavy');for(const m of keil(a,66,1.5)){a.hs.set(m,t);hau(a,m,3);halt(m,24);stoss(m,a.aim,4)}}
+   if(t>22&&t<=32){const d=62+(t-22)*5;for(const m of keil(a,d,1.1))if(!a.hs.has(m)){a.hs.set(m,t);hau(a,m,1.9);halt(m,16);stoss(m,a.aim,3)}}
+   if(t===38||t===45)for(const m of um(a,62)){hau(a,m,.9);halt(m,10)}if(t===49){ton('heavy');for(const m of um(a,66)){hau(a,m,1.3);stoss(m,richt(a,m),7);halt(m,16)}}};
+  // der Strahl trifft bis zu neun Monster im Umkreis 115 viermal, bei 46 schlaegt das Licht bei jedem ein
+  ZIEL3[16]=21;TU3[16]=(a,t)=>{if(t===4)ton('charge');if(t===23){ton('magic');a.fang=um(a,115).filter(da).sort((p,q)=>ab(a,p)-ab(a,q)).slice(0,9)}
+   if(a.fang&&t>=23&&t<=41&&(t-23)%6===0)for(const m of a.fang)if(da(m)){hau(a,m,.75);halt(m,9)}if(a.fang&&t===46){ton('heavy');for(const m of a.fang)if(da(m)){hau(a,m,1.9);halt(m,26)}}};
   ZIEL3[6]=46;TU3[6]=(a,t,o)=>{if(t===18)ton('roar');if(t>=20&&t<=46&&(t-20)%5===0){let n=0;for(const m of keil(a,34+(t-18)*5,.6)){hau(a,m,.8);halt(m,9);n++}if(n){heil(o,.012*Math.min(4,n));heil(a,.03)}}};
   ZIEL3[11]=22;TU3[11]=(a,t)=>{if(t===13)ton('swing');if(t>=14&&t<23&&(!da(a.zk)||ab(a,a.zk)>26))geh(a,4.4);if(t===24||t===30||t===36){const i=(t-24)/6;ton('heavy');for(const m of um(a,40+i*24)){hau(a,m,[2.4,1.3,1.1][i]);halt(m,[26,16,22][i]);stoss(m,richt(a,m),[2,3,6][i])}}};
   // vier Bomben: Abwurf bei 22, 27, 32, 37, Einschlag 13 Bilder spaeter (Orte auch in E[12])
