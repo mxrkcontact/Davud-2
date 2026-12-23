@@ -8,7 +8,7 @@
 const BWG=(()=>{
  if(typeof H3N==='undefined'||!H3N)return null;
  const W=H3N.W,{BEW,OFS:O,klemm,weich,auf,ab,mi,schritt}=W,N=O.s+3,TAU=6.28318530718,sin=Math.sin,cos=Math.cos,exp=Math.exp;
- const FEST='A1 A4 A8 A11 A14 A17 A20 A22 A25 A28 A32 A36 A37 A41 A44 A47 A49 A52 A57 A58 A62 A64 A67 A70 A74 A76 A79 A84 A86 A89 A92 A94 A97 A100 A104 A108 A110 A112 A116 A118 A122 A125 A127 A132 A133 A136 A139 A144 A146 A148 A153 A154 A157 A160 A165 A167 A169 A173 A175 A179 A181 A185 A188 A190 A193 A196 A200 A202 A205 A208 A211 A215 A217 A220 A223 A227 A230 A232 A235 A238 A241 A244 A247 A251 A253 A256 A259 A262 A265 A268 A271 A274 A277 A280 A283 A286 A289 A292 A295 A298'.split(' '),wink=a=>Math.atan2(sin(a),cos(a));
+ const FEST='A1 A4 A8 A11 A14 A17 A20 A22 A25 A28 A32 A36 A37 A41 A44 A47 A49 A52 A57 A58 A62 A64 A67 A70 A74 A76 A79 A84 A86 A89 A92 A94 A97 A100 A104 A108 A110 A112 A116 A118 A122 A125 A127 A132 A133 A136 A139 A144 A146 A148 A153 A154 A157 A160 A165 A167 A169 A173 A175 A179 A181 A185 A188 A190 A193 A196 A200 A202 A205 A208 A211 A215 A217 A220 A223 A227 A230 A232 A235 A238 A241 A244 A247 A251 A253 A256 A259 A262 A265 A268 A271 A274 A277 A280 A283 A286 A289 A292 A295 A298 A301 A302 A303 A304 A305 A306 A307 A308 A309 A310 A311 A312 A313 A314 A315 A316 A317 A318 A319 A320 A321'.split(' '),wink=a=>Math.atan2(sin(a),cos(a));
  const V={};let AK={},WAHL=[],ZW=null;                                // V: alle Vorschlaege | AK[Held:Bewegung] = Nummer | ZW: {Platz:Nummern} nur fuer Filme
  // ---------------------------------------------------------- AUSWAHL
  const teile=t=>String(t||'').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
@@ -50,8 +50,8 @@ const BWG=(()=>{
  // Treffer: ein Vorschlag fuer 'hit' liegt als Schicht ueber jeder Bewegung (im 3 gegen 3 gibt es kein p.act='hit', nur p.flash). schlag(Z,t,px,pz,f,a) veraendert Z:
  // t Bilder seit dem Treffer, px/pz Stossrichtung im Koerper (vorn, rechts), f Staerke, a Anteil fuer Arme und Fuesse (0 beim Zuschlagen und Rennen)
  function stoss(v,Z,art,p,S,tk,c){let h=S.bwH;const fl=p.flash|0,leb=p.hp;if(!h)h=S.bwH={fl,hp:leb,t:-99,px:-1,pz:0,f:1,a:0,k:tk,art,R:null,O:null};
-  const neuH=art==='hit'&&h.art!=='hit',dt=Math.max(0,Math.min(5,tk-h.k));if((fl>h.fl||neuH)&&tk-h.t>3&&art!=='ko'){const k=typeof WUCHT!=='undefined'&&WUCHT.von?WUCHT.von(p):null;h.px=-1;h.pz=0;if(k&&k!==p){const a=Math.atan2((p.y-k.y)*1.25,p.x-k.x)-S.a;h.px=cos(a);h.pz=sin(a)}
-   h.f=Math.min(1.35,.7+Math.max(0,((h.hp??leb)-leb)/(p.maxhp||1))*5);if(neuH)h.f=Math.max(1,h.f);h.R=h.O&&tk-h.k<4?h.O:null;h.t=tk}
+  const neuH=art==='hit'&&h.art!=='hit',dt=Math.max(0,Math.min(5,tk-h.k));if((fl>h.fl||neuH)&&tk-h.t>3&&art!=='ko'){const k=typeof WUCHT!=='undefined'&&WUCHT.von?WUCHT.von(p):null;h.px=-1;h.pz=0;if(k&&k!==p&&p.x!==undefined){const a=Math.atan2((p.y-k.y)*1.25,p.x-k.x)-S.a;h.px=cos(a);h.pz=sin(a)}
+   h.f=Math.min(1.35,.7+Math.max(0,((h.hp??leb)-leb)/(p.maxhp||1)||0)*5);if(neuH)h.f=Math.max(1,h.f);h.R=h.O&&tk-h.k<4?h.O:null;h.t=tk}
   h.fl=fl;h.hp=leb;h.k=tk;h.art=art;const t=tk-h.t;h.a+=((art==='steh'||art==='hit'?1:art==='lauf'?.35:0)-h.a)*(1-Math.pow(.75,dt));
   if(t>(v.o.lang||34)||art==='ko'){h.O=null;return Z}
   const Q=Z.slice();v.o.schlag(Q,t,h.px,h.pz,h.f,h.a);if(!h.O)h.O=new Float64Array(N);const r=h.R?Math.max(0,1-t/8):0;if(h.R===h.O)h.R=h.O.slice();for(let i=0;i<N;i++){let d=Q[i]-Z[i];if(r>0)d+=h.R[i]*r*r;h.O[i]=d;Q[i]=Z[i]+d}return Q}
