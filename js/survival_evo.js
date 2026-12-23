@@ -45,7 +45,7 @@ const SEVO=(()=>{
   for(const p of V.P){if(!p||p.gone)continue;werte(p);if(p.ew){if(p.down){p.evo=p.evo.slice();p.evo[p.ew.s-1]=p.ew.w;p.ew=null}else wandelt(p)}
    else if(p.bot&&kann(p)){p.evW=(p.evW??Math.round(40+Math.random()*160))-1;if(p.evW<=0){p.evW=undefined;wandle(p,Math.random()*2|0)}}
    nachher(p)}}
- // Verzoegerte Wirkungen (EK.spaeter). In der Runde ruft rechne(), im Uebungskampf der Vorschau (Wv.evoV) der Held selbst
+ // Verzoegerte Wirkungen (EK.spaeter). In der Runde ruft rechne(), im Uebungskampf der Vorschau evo_menue.js
  function nachher(p){const Q=p.evq;if(Q&&Q.length)for(let i=Q.length-1;i>=0;i--)if(--Q[i][0]<=0){const f=Q.splice(i,1)[0][1];if(!p.down)sicht(p,f)}}
  // Spaetere Schlaege (EK.spaeter) brauchen dieselbe Sicht wie der Held selbst: V.M = seine Gegner
  function sicht(p,f){const V=Wv,M=V.M,los=()=>{V.M=V.en&&V.en[p.slot]||SURV.alle();try{f()}finally{V.M=M}};V.du&&typeof SDUELL!=='undefined'?SDUELL.mit(p.side,los):los()}
@@ -58,7 +58,7 @@ const SEVO=(()=>{
  for(const ci of Object.keys(AU.U)){const U=AU.U[ci],f0=U.f;U.f=function(p){const H=da(p);return H&&H.u?sicher('u'+ci,()=>f0(p),a=>H.u(p,a,E(p))):f0(p)}}
  // Nach jedem Treffer auf ein Monster. Treffer aus dem Baukasten (o.evo) loesen den Haken nicht noch einmal aus. q = Geschoss oder null
  {const h0=hitArena;hitArena=function(p,m,base,o){const H=m&&m.mon&&!(o&&o.evo)?da(p):null;if(!H||!H.treffer)return h0(p,m,base,o);const q=PJ,d=h0(p,m,base,o);if(d>0)sicher('t'+p.ci,()=>{},()=>H.treffer(p,m,d,o||{},E(p),q));return d}}
- {const h0=H3.hero;H3.hero=function(p,i){const r=h0(p,i),H=da(p);if(Wv.evoV)nachher(p);if(H&&H.schritt&&!p.down&&!p.gone&&Wv.phase==='fight')sicher('r'+p.ci,()=>{},()=>H.schritt(p,E(p)));return r}}
+ {const h0=H3.hero;H3.hero=function(p,i){const r=h0(p,i),H=da(p);if(H&&H.schritt&&!p.down&&!p.gone&&Wv.phase==='fight')sicher('r'+p.ci,()=>{},()=>H.schritt(p,E(p)));return r}}
 
  // ---------------------------------------------------------- START: alle beginnen in der Grundform. Der Einstieg aus dem Film bringt die Stufe mit, die nach so vielen Wellen passt
  const VOR={lauf:0,kampf:2,tuerme:3,boss:4};
@@ -216,7 +216,7 @@ const EK=(()=>{
   P('ezack',(p,m,g,z,k,neu,c)=>{const r=p.r,n=Math.min(13,5+(r/6|0)),e=k<5?k/5*.4:k<9?1.12:k<34?1:Math.max(0,1-(k-34)/9);for(let i=0;i<n;i++){const w=i*2.399+p.x,q=i?r*.82*Math.sqrt(i/n):0,h=(i?.75+.5*((i*.618)%1):1.55)*(r*.045+.75);B3.zacke.zeig(p.x+cos(w)*q,g-1,z+sin(w)*q,{a:w,n:i?-.34*q/r:0,s:[h*.95,h*2.1*e+.01,h*.95],c:i%3?c:hell(c)})}
    if(k>=5&&!m.b){m.b=1;decke(0,p.x,g+1,z,{r:r*1.1,l:42,c,c2:dunkel(c)});bogen(1,p.x,g+1.4,z,{w:3.1416,r0:4,r1:r*1.25,l:13,c,c2:hell(c)});spane(p.x,g+6,z,9,['#ffffff',c],3.4);brocken(p.x,g+3,z,5,STEIN(),1.5)}});
   P('efeld',(p,m,g,z,k,neu,c,jung)=>{const r=p.r;kreis(m,'d',1,p.x,g+.8,z,{r,c,c2:dunkel(c)});const n=Math.min(9,3+(r/9|0));for(let i=0;i<n;i++){const w=i*2.399+(k*.012),q=r*.85*Math.sqrt((i+.5)/n),h=.8+.5*sin(k*.2+i*1.7);B3.flamme.zeig(p.x+cos(w)*q,g,z+sin(w)*q,{a:w,s:[1.3,1.1+h,1.3],c:i%3?c:hell(c)})}if(jung&&k%20===4)bogen(1,p.x,g+1.4,z,{w:3.1416,r0:r*.4,r1:r,l:12,c,c2:c,le:.5})});
-  P('ekette',(p,m,g,z,k,neu,c)=>{if(k>9)return;const dx=p.vx,dz=p.vy*YS,L=Math.hypot(dx,dz)||1,y=g+18;B3.zack.zeig(p.x,y,z,{a:Math.atan2(dz,dx),n:-1.5708,r:(k>>1)*1.9,s:[1.9-k*.12,L/10,1.9-k*.12],c:k%4<2?hell(c):c});if(neu){stern(p.x+dx,y,z+dz,16,c,7);spane(p.x+dx,y,z+dz,5,['#ffffff',c],2.8)}});
+  P('ekette',(p,m,g,z,k,neu,c)=>{if(k>9)return;const dx=p.vx,dz=p.vy*YS,L=Math.hypot(dx,dz)||1,y=g+18;B3.zack.zeig(p.x,y,z,{a:Math.atan2(dz,dx),n:-1.5708,s:[1.9-k*.12,L/10,1.9-k*.12],c:k%4<2?hell(c):c});if(neu){stern(p.x+dx,y,z+dz,16,c,7);spane(p.x+dx,y,z+dz,5,['#ffffff',c],2.8)}});
   P('esichel',(p,m,g,z,k,neu,c,jung)=>{const a=Math.atan2(p.vy*YS,p.vx),s=p.r/10*1.25,y=g+11;B3.klinge.zeig(p.x,y,z,{a,r:sin(k*.4)*.12,s:[s,s*1.5,s],c:hell(c)});B3.klinge.zeig(p.x-cos(a)*4*s,y-1,z-sin(a)*4*s,{a,s:[s*.95,s,s*.92],c});if(jung&&k%2===0)spane(p.x,y,z,2,['#ffffff',c],1.8,{a:a+3.14,w:.5})});
   P('ekugel',(p,m,g,z,k,neu,c,jung)=>{const a=Math.atan2(p.vy*YS,p.vx),s=Math.max(.5,p.r/9),y=g+15+sin(k*.25)*1.5;B3.kugel.zeig(p.x,y,z,{s:s*(1+.08*sin(k*.8)),c:hell(c)});for(let i=1;i<5;i++)B3.kugel.zeig(p.x-cos(a)*i*4.6*s,y+sin(k*.5+i)*.8,z-sin(a)*i*4.6*s,{s:s*(.86-i*.17),c});if(jung&&k%3===0)ball(p.x,y,z,2.2*s,c,{l:14})})}
  const F=typeof SFAEHIG!=='undefined'?SFAEHIG:{};
