@@ -7,8 +7,10 @@
 // Wv.P[Platz] und Wv.en[Platz] finden den Gegner trotzdem (Geschosse merken sich nur den Platz): die Plaetze ab NP stehen im Prototyp der beiden Listen. Schleifen, map und forEach sehen sie nicht.
 // Nur beim Zeichnen und im Schnappschuss (ein/aus) stehen sie wirklich in Wv.P. Darum kommen Haltung, Sprung, Ladung, Bremse und Passiv beim Gast ohne eigene Felder an.
 // Fahrplan: S.hw naechste Helden-Welle, S.hk wie viele es schon gab, S.hv ausgeloste Helden dafuer, S.hd laufende Helden-Welle, S.hh ihre Aufstellung.
-// STAERKE (Wunsch des Nutzers 23.12.2026): jeder Gegnerheld hat W.teil = 70 % von dem, was unsere Helden in dem Augenblick haben, in dem er durch das Tor kommt (messe, baue). Waren und Entwicklungen stecken darin, Welle und Stufe nicht.
-//  Leben: Durchschnitt von p.maxhp. Schaden: Durchschnitt von st.dmg samt Donnerhammer, im Massstab der Werte-Tafel (SCHADEN im SURVIVAL). Dazu 70 % der Ruestung und der Volltreffer aus Waren.
+// STAERKE (Wunsch des Nutzers 24.12.2026: knapp unter uns, jedes Mal): jeder Gegnerheld hat W.teil = 80 % von dem, was unsere Helden in dem Augenblick haben, in dem er durch das Tor kommt (messe, baue). Waren und Entwicklungen stecken darin, Welle und Stufe nicht.
+//  Leben: Durchschnitt von p.maxhp, Schutzgeist dazu. Schaden: st.dmg mal Donnerhammer mal FORM (neue Angriffe der Entwicklung) mal ZU (Sonderwirkungen der Waren), im Massstab der Werte-Tafel (SCHADEN im SURVIVAL).
+//  Dazu 80 % der Ruestung, der Volltreffer, der Heilung je Sekunde und des Lauftempos, das wir ueber der Grundform haben. Nicht dabei: Phoenixfeder, Bremsen und Betaeuben, was nur beim Besiegen wirkt, Thronling.
+//  Er schlaegt im selben Takt wie wir (SDAUER.takt) statt mit den drei Ladungen des 3 gegen 3.
 //  Monster haben viel mehr Leben als Helden. Darum zaehlen Treffer am Gegnerhelden anders: Schlaege der Helden mit ihrem normalen Schaden, ohne den Zuschlag WU/WS gegen Monster (survival_evo.js).
 //  Bauten, Truppen, Kumpane und Zusatzschaden der Waren sind auf Monster gerechnet: sie nehmen ihm denselben Anteil wie einem grossen Monster mit W.hp Leben (p.iz).
 // Ausprobieren: ?swelle=10 beginnt direkt vor dieser Welle, ?shelden=2 macht die naechste Welle zur Helden-Welle. Ohne Rekord und Pokale.
@@ -17,11 +19,16 @@ const SHELD=(()=>{
  const YS=1.25,WER=[0,1,2,3,4,8,9,10],NP=6,Z=Math.random;
  // Stellwerte, gerechnet, nicht getestet
  const W={erst:[9],von:6,bis:9,                // erste Helden-Welle (8 waere der Mini-Boss, frei() schoebe sie auf 9), danach Abstand in Wellen
-  teil:.7,                                     // so viel von unserem Leben und Schaden hat jeder Gegnerheld
+  teil:.8,                                     // so viel von unserem Leben und Schaden hat jeder Gegnerheld
   mo:[.8,.7,.6,.5],                            // Anteil der Monster dieser Welle bei 1, 2, 3, 4 Helden
   hp:500,                                      // fuer Bauten, Truppen und Waren ist er so zaeh wie ein Monster mit so viel Leben (Hai 400, Mini-Boss 460 mal 1,5)
   cap:.6,                                      // eine Ultimate nimmt einem Helden hoechstens so viel vom vollen Leben
   bau:1.4,uc0:25,uc:26*60,geld:26,tot:96};     // bau Schaden an Bauten, uc0 Ladung am Anfang, uc Schritte fuer eine volle Ladung ohne Treffer, tot Bilder bis der Besiegte verschwindet
+ // FORM: Schaden an einem stehenden Gegnerhelden je Stufe 1, 2, 3 gegen die Grundform, ohne den Zuwachs von st.dmg. Einmal gemessen am 24.12.2026 (26 s je Form, beide Wege gemittelt), hoechstens 2
+ const FORM={0:[1.19,1.31,1.52],1:[1.26,1.55,1.71],2:[1.1,1.3,1.3],3:[1.46,1.59,1.74],4:[1.29,1.58,1.68],5:[1.36,1.56,1.56],7:[1.34,1.52,1.52],8:[1.33,1.6,2],9:[1.46,1.79,2],10:[1.28,1.85,2],13:[1.4,1.61,2],14:[1.45,1.68,1.93],15:[1.3,1.55,1.9],16:[1.31,1.4,1.59]};
+ // ZU: Sonderwirkung der Waren je Stufe (hoechstens 2) als Schaden. Ersten vier gemessen, kelch geschaetzt (+60 % unter 40 % Leben, etwa ein Viertel der Zeit). Trommel gilt fuers ganze Team. GEIST: Schutzgeist als Leben, geschaetzt
+ const ZU={hammer:.024,zeit:.035,komet:.017,flamme:.011,kelch:.15},TROMMEL=.15,GEIST=.1,hat=(p,k)=>Math.min(2,HAENDLER.hat(p,k)|0);
+ const form=p=>{const s=typeof EVOS!=='undefined'?EVOS.stufe(p.evo):0;return s>0?(FORM[p.ci]||[1.35,1.54,1.81])[s-1]:1};
  const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&!!Wv.srv,gast=()=>NET.role==='guest';
  const HA=/^held\d+$/,nr=art=>+art.slice(4),ab=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*YS),halb=o=>o.y<K3D.M.h/2?0:1;
  for(const c of WER)Object.defineProperty(MON.W,'held'+c,{value:{n:CHARS[c].short||CHARS[c].n,fig:'held'+c,hp:W.hp,dm:30,sp:1,r:9,art:'held',reich:20,cd:60,geld:W.geld,tot:W.tot,schwer:false,held:1}});   // nicht aufzaehlbar: Lexikon und die Nummern im Netz sehen sie nicht
@@ -57,13 +64,15 @@ const SHELD=(()=>{
  {const s0=SURV.spawn;SURV.spawn=function(art,t,el,wo){const m=s0(art,t,el,wo);if(m&&HA.test(art))try{baue(m)}catch(e){console.error('SHELD.baue',e)}return m}}
  // Was unsere Helden gerade haben, im Durchschnitt: Menschen, die stehen. Gibt es keine: Menschen am Boden, sonst die Mitspieler. GEGENEINANDER: nur die eigene Seite s
  function messe(s){const V=Wv,A=(V.du?SDUELL.alleP():V.P).filter(p=>p&&!p.gone&&!p.feind&&(!V.du||p.side===s)),L=[p=>!p.bot&&!p.down,p=>!p.bot,p=>!p.down,()=>true].map(f=>A.filter(f)).find(l=>l.length)||[],d=f=>L.reduce((a,p)=>a+f(p),0)/L.length;
-  return L.length?{hp:d(p=>p.maxhp),dmg:d(p=>p.st.dmg*arKraft(p)*(1+HAENDLER.plus(p,'takt'))),ruest:d(p=>p.st.armor||0),krit:d(p=>Math.max(0,p.st.crit-.05))}:{hp:150,dmg:1,ruest:0,krit:0}}
+  const tr=1+TROMMEL*A.reduce((a,p)=>a+hat(p,'trommel'),0),zu=p=>{let f=1;for(const k in ZU)f+=ZU[k]*hat(p,k);return f};
+  return L.length?{hp:d(p=>p.maxhp*(1+GEIST*hat(p,'spiegel'))),dmg:tr*d(p=>p.st.dmg*arKraft(p)*(1+HAENDLER.plus(p,'takt'))*form(p)*zu(p)),ruest:d(p=>p.st.armor||0),krit:d(p=>Math.max(0,p.st.crit-.05)),
+   tempo:d(p=>p.st.spd||1),heil:d(p=>(p.st.regen||0)/p.maxhp+.01*hat(p,'trank'))}:{hp:150,dmg:1,ruest:0,krit:0,tempo:1,heil:0}}
  function baue(m){const V=Wv,S=V.srv,ci=nr(m.art),s=V.du?halb(m):0,Q=messe(s),roh=m.maxhp;haken(V);
   let slot=NP+s*4;while(slot<NP+s*4+3&&V.fl.some(p=>p.slot===slot&&!p.weg))slot++;V.fl=V.fl.filter(p=>p.slot!==slot);
   m.hp=m.maxhp=Math.max(1,Math.round(Q.hp*W.teil));m.mini=1;m.el=1;m.r=9;
   const p=mkWP(slot,ci);Object.assign(p,{team:1,bot:true,feind:1,side:s,t:'hero',isHero:true,id:9900+slot,deaths:0,cd2:0,cd2m:1,rsp:9e8,item:null,stun:0,kvx:0,kvy:0,invis:0,evo:[-1,-1,-1,-1],evoQ:[],skin:90+(S.w===1?1:0),
    x:m.x,y:m.y,z:m.z,f:m.f,base:m.maxhp,maxhp:m.maxhp,hp:m.hp,uc:W.uc0,inv:36,cd:70,dcd:40,un:0,
-   fk:Q.dmg*W.teil/REGEL.schaden,fb:m.dm/30*W.teil,iz:m.maxhp/roh});p.st.armor=Q.ruest*W.teil;p.st.crit=.05+Q.krit*W.teil;   // fk an Helden (hitArena rechnet dort REGEL.schaden dazu), fb an Bauten und Truppen: die wachsen mit der Welle
+   fk:Q.dmg*W.teil/REGEL.schaden,fb:m.dm/30*W.teil,iz:m.maxhp/roh});p.st.armor=Q.ruest*W.teil;p.st.crit=.05+Q.krit*W.teil;p.st.spd=1+Math.max(0,Q.tempo-1)*W.teil;p.st.regen=m.maxhp*Q.heil*W.teil;p.tkw=0;   // fk an Helden (hitArena rechnet dort REGEL.schaden dazu), fb an Bauten und Truppen: die wachsen mit der Welle
   H3.place(p);m.x=p.x;m.y=p.y;m.z=p.z;verb(m,p);PP[slot]=p;EP[slot]=[];V.fl.push(p);
   const T=SURV.tor(m.tor);p.ein={t:46,x:T.dx||0,y:T.dy||0};if(!p.ein.x&&!p.ein.y)p.ein.x=p.f;p.aim=p.la=Math.atan2(p.ein.y,p.ein.x);
   SURV.ev({k:'ring',x:r1(m.x),y:r1(m.y),r:34,c:'#ff4a5a'});SURV.ev({k:'num',x:r1(m.x),y:r1(m.y-70),v:CHARS[ci].short||CHARS[ci].n,c:'#ff8a90',b:true});SURV.ev({k:'sfx',s:'bossauftritt'});SURV.ev({k:'shake',v:4})}
@@ -86,8 +95,9 @@ const SHELD=(()=>{
   if(p.stun>0){p.stun--;inp={ax:0,ay:0};if(p.stun%12===0)ev({k:'spark',x:p.x,y:p.y-48,c:'#ffe080'})}
   if((p.kvx||p.kvy)&&!(p.stp>0)){p.x+=p.kvx;p.y+=p.kvy;p.kvx*=.8;p.kvy*=.8;if(Math.abs(p.kvx)+Math.abs(p.kvy)<.1)p.kvx=p.kvy=0}
   if(!p.ein)abstand(p);
-  if(V.phase==='fight'&&p.uc<100)p.uc=Math.min(100,p.uc+100/W.uc);inp.build=false;const a0=p.act;
-  V.M=EP[p.slot]||[];H3.hero(p,inp);if(p.act==='ult'&&a0!=='ult')p.un++;if(p.invis>0)p.invis--;
+  if(V.phase==='fight'&&p.uc<100)p.uc=Math.min(100,p.uc+100/W.uc);inp.build=false;const a0=p.act,i0=p.aid;
+  if(p.tkw>0)p.tkw--;p.amo=p.tkw>0?0:STEUER.N;   // Takt statt Ladungen, wie bei uns
+  V.M=EP[p.slot]||[];H3.hero(p,inp);if(p.aid!==i0&&p.act==='light')p.tkw=SDAUER.takt(p);if(p.act==='ult'&&a0!=='ult')p.un++;if(p.invis>0)p.invis--;
   m.x=p.x;m.y=p.y;m.z=p.z;m.f=p.f;m.aim=p.aim;m.luft=!!p.luft;m.stun=p.stun;if(p.hp!==m.hp&&m.hp>0)m.hp=Math.min(m.maxhp,Math.max(1,p.hp));
   if(m.act!=='rise')m.act=isAtk(p)?'light':'walk'}
  // Durch das Tor herein: geradeaus, bis er in der Arena steht
