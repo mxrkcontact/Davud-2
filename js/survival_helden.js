@@ -21,6 +21,7 @@ const SHELD=(()=>{
  const W={erst:[9],von:6,bis:9,                // erste Helden-Welle (8 waere der Mini-Boss, frei() schoebe sie auf 9), danach Abstand in Wellen
   teil:.8,                                     // so viel von unserem Leben und Schaden hat jeder Gegnerheld
   mo:[.8,.7,.6,.5],                            // Anteil der Monster dieser Welle bei 1, 2, 3, 4 Helden
+  zugl:[8,12],zuglDu:[6,8],                    // so viele Gegner (Helden mitgezaehlt) stehen hoechstens zugleich da, solange einer der Helden lebt: Handy, Computer (sonst 14, 20). zuglDu je Seite im GEGENEINANDER (sonst 9, 12). Der Rest wartet und kommt nach, die Welle bleibt gleich gross
   hp:500,                                      // fuer Bauten, Truppen und Waren ist er so zaeh wie ein Monster mit so viel Leben (Hai 400, Mini-Boss 460 mal 1,5)
   cap:.6,                                      // eine Ultimate nimmt einem Helden hoechstens so viel vom vollen Leben
   bau:1.4,uc0:25,uc:26*60,geld:26,tot:96};     // bau Schaden an Bauten, uc0 Ladung am Anfang, uc Schritte fuer eine volle Ladung ohne Treffer, tot Bilder bis der Besiegte verschwindet
@@ -48,6 +49,10 @@ const SHELD=(()=>{
   // Der erste kommt nach den ersten drei Monstern, die anderen verteilt danach. Nie mitten in einen Schwarm
   H.forEach((c,i)=>{let j=Math.min(L.length,Math.round(3+i*(weit+1)));while(L[j]&&L[j][3])j++;L.splice(j,0,['held'+c,(n+i)%TZ,0,0])});S.hh={n,L};S.hd=n;S.hk=(S.hk|0)+1;S.hz=0;naechste(S,n);
   SURV.ev({a:'helden',n,L:H});return L.map(e=>e.slice())};
+
+ // Helden kosten viel Rechenzeit. Wv.al ist im GEGENEINANDER schon auf die eigene Seite verkleinert, darum gilt die Grenze dort je Seite von selbst
+ const steht=()=>{for(const m of Wv.al)if(m.fh&&SURV.lebt(m))return true;return false};
+ {const d0=SURV.deckel;SURV.deckel=()=>{const n=d0?d0():99;return an()&&steht()?Math.min(n,(Wv.du?W.zuglDu:W.zugl)[(K3D.handy&&K3D.handy())||TOUCH.on?0:1]):n}}
 
  // ---------------------------------------------------------- PLAETZE AB NP: im Prototyp von Wv.P und Wv.en
  let HV=null,PP=null,EP=null;
