@@ -18,7 +18,7 @@ function weltBild(w,d=.72){ctx.drawImage(ARNS[clamp(w|0,0,3)],-90,0);ctx.fillSty
 // ---------------------------------------------------------- BEITRETEN
 let joS=0;
 function joinStand(){const s=NET.status||'',err=/fehler|nicht gefunden|keine verbindung/i.test(s);if(!err)joS=s.startsWith('Verbunden')?2:s.startsWith('Suche')?1:0;
- return{err,hilfe:/nicht gefunden/i.test(s)?['Diesen Raum gibt es nicht.','Stimmt der Code? Ist der Host noch da?']:/fehler: /i.test(s)?['Der Server ist nicht erreichbar.','Pruefe dein Internet.']:['Der Host antwortet nicht.','VPN ausschalten oder ins gleiche WLAN.']}}
+ return{err,hilfe:/nicht gefunden/i.test(s)?NET.v?['Stimmt der Code? Host noch im Spiel?','Ich suche weiter...']:['Diesen Raum gibt es nicht.','Stimmt der Code? Ist der Host noch da?']:/fehler: /i.test(s)?['Der Server ist nicht erreichbar.',NET.v?'Internet da? Ich versuche es weiter...':'Pruefe dein Internet.']:['Eure Netze lassen das nicht zu.','VPN aus? Oder nutzt einen Hotspot.']}}
 const JB=[W/2-154,W/2-48,W/2+58];   // Knoepfe bei Fehler: NOCHMAL, ANDERER CODE, ABBRECHEN
 function stepJoining(){stepDJ();const E=joinStand().err;
  if(E&&(clickR(JB[0],222,98,22)||anyP(['Enter','Space']))){sfx('select');joinRoom(NET.code);return}
@@ -32,7 +32,7 @@ function drawJoining(){const J=joinStand();saalGrund(.5);titel('RAUM BEITRETEN',
   circ(ctx,W/2-128,y+4,7,c);if(da){Lp(ctx,{x:W/2-131.5,y:y+4},{x:W/2-129,y:y+7},1.8,'#08120c');Lp(ctx,{x:W/2-129,y:y+7},{x:W/2-124.5,y:y+1},1.8,'#08120c')}else txt(bad?'X':String(i+1),W/2-127.5,y,8,'#0c0c0c','center',null);
   txt(t,W/2-112,y,8,da||jetzt?'#ffffff':'#7a94a2');txt(da?'OK':bad?'FEHLER':jetzt?'.'.repeat(1+(tick/20|0)%3):'',W/2+136,y,8,c,'right')});
  if(J.err){tafel(W/2-160,166,320,40,{c:'#c04050',ecke:'#c04050',bg:'rgba(40,8,14,.9)'});txt(J.hilfe[0],W/2,174,8,'#ffd0d0','center');txt(J.hilfe[1],W/2,189,8,'#ffffff','center');btn(JB[0],222,98,22,'NOCHMAL',true);btn(JB[1],222,98,22,'NEUER CODE',false);btn(JB[2],222,98,22,'ABBRECHEN',false)}
- else{txt('Das dauert nur ein paar Sekunden.',W/2,176,8,'#d8e8ee','center');txt('Klappt es nicht: VPN ausschalten.',W/2,192,8,'#a8c4d0','center');btn(W/2-60,222,120,22,'ABBRECHEN',false);djZeile(W/2-200,254)}}
+ else{const n=NET.v&&NET.v.n||1;txt(n>1?'Das dauert laenger. Versuch '+n+'...':'Das dauert nur ein paar Sekunden.',W/2,176,8,'#d8e8ee','center');txt('Geht mit WLAN und mit mobilen Daten.',W/2,192,8,'#a8c4d0','center');btn(W/2-60,222,120,22,'ABBRECHEN',false);djZeile(W/2-200,254)}}
 
 // ---------------------------------------------------------- LOBBY-BUEHNE: alle, die schon gewaehlt haben
 const PLY=190,PLH=56;   // Wellen und Duell online: drei Plaetze nebeneinander, oben der Held, unten sein Schild. 3 gegen 3 und Showdown: wartelobby.js

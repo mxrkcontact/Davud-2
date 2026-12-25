@@ -22,7 +22,7 @@ function touchOverlay(){
 function draw(){if(typeof hdFrame==='function')hdFrame();else{ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,CW,H);ctx.setTransform(1,0,0,1,OX,0)}
  if(scene==='menu')drawMenu();else if(scene==='controls')drawControls();else if(scene==='online')drawOnline();else if(scene==='joining')drawJoining();
  else if(scene==='select')drawSelect();else if(scene==='fight'&&G)drawFight();else if(scene==='waves'&&Wv)drawWaves();else if(scene==='arena'&&Wv)drawArena();else if(scene==='stats')drawStats();
- touchOverlay();PAUSE.draw()}
+ touchOverlay();PAUSE.draw();LEITUNG.draw()}
 // Fester Takt von 60 Schritten je Sekunde. Liegt ein Bild nur knapp neben 1/60 Sekunde (Schwanken der Bildschirm-Uhr), zaehlt es als genau ein Schritt:
 // sonst kommen abwechselnd 0 und 2 Schritte, und das Bild stockt. Ohne neuen Schritt (Bildschirme mit 90 oder 120 Hz) wird nicht neu gemalt, das Bild ist ja gleich.
 // Seit dem Tempo-Umbau: laeuft der Bildschirm mit rund 60 oder 30 Bildern (mD = geglaettete Bilddauer), bekommt JEDES Bild gleich viele ganze Schritte. Schwankt die Uhr um ein paar ms, wartet der Rest in acc,
@@ -36,4 +36,4 @@ function frame(now){let d=Math.min(100,now-last);last=now;mD+=(Math.min(d,40)-mD
  const weich=typeof B3D!=='undefined'&&B3D.an&&!PAUSE.steht();if(n||!gemalt||weich){gemalt=true;SCHRITTF=weich&&!takt60?Math.max(0,Math.min(1,acc/DT)):1;try{draw()}catch(e){console.error(e)}}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 NAME.start();   // beim ersten Mal: Usernamen waehlen
-{const q=new URLSearchParams(location.search).get('raum');if(q)setTimeout(()=>joinRoom(q),300)}
+{const q=new URLSearchParams(location.search).get('raum'),alt=LEITUNG.merk.da();if(alt)setTimeout(()=>{hostRoom(alt);say('Dein Raum ist wieder offen')},300);else if(q)setTimeout(()=>joinRoom(q),300)}   // alt: Safari hat die Seite des Hosts neu geladen
