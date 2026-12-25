@@ -17,7 +17,7 @@ function weltBild(w,d=.72){ctx.drawImage(ARNS[clamp(w|0,0,3)],-90,0);ctx.fillSty
 
 // ---------------------------------------------------------- BEITRETEN
 let joS=0;
-function joinStand(){const s=NET.status||'',err=/fehler|nicht gefunden|keine verbindung/i.test(s);if(!err)joS=s.startsWith('Verbunden')?2:s.startsWith('Suche')?1:0;
+function joinStand(){const s=NET.status||'',err=/fehler|nicht gefunden|keine verbindung/i.test(s);if(!err)joS=s.startsWith('Verbunden')?2:s.startsWith('Suche')?1:0;else if(/nicht gefunden/i.test(s))joS=1;
  return{err,hilfe:/nicht gefunden/i.test(s)?NET.v?['Stimmt der Code? Host noch im Spiel?','Ich suche weiter...']:['Diesen Raum gibt es nicht.','Stimmt der Code? Ist der Host noch da?']:/fehler: /i.test(s)?['Der Server ist nicht erreichbar.',NET.v?'Internet da? Ich versuche es weiter...':'Pruefe dein Internet.']:['Eure Netze lassen das nicht zu.','VPN aus? Oder nutzt einen Hotspot.']}}
 const JB=[W/2-154,W/2-48,W/2+58];   // Knoepfe bei Fehler: NOCHMAL, ANDERER CODE, ABBRECHEN
 function stepJoining(){stepDJ();const E=joinStand().err;

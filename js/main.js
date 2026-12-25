@@ -36,4 +36,6 @@ function frame(now){let d=Math.min(100,now-last);last=now;mD+=(Math.min(d,40)-mD
  const weich=typeof B3D!=='undefined'&&B3D.an&&!PAUSE.steht();if(n||!gemalt||weich){gemalt=true;SCHRITTF=weich&&!takt60?Math.max(0,Math.min(1,acc/DT)):1;try{draw()}catch(e){console.error(e)}}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 NAME.start();   // beim ersten Mal: Usernamen waehlen
-{const q=new URLSearchParams(location.search).get('raum'),alt=LEITUNG.merk.da();if(alt)setTimeout(()=>{hostRoom(alt);say('Dein Raum ist wieder offen')},300);else if(q)setTimeout(()=>joinRoom(q),300)}   // alt: Safari hat die Seite des Hosts neu geladen
+// Erst wenn alle Skripte da sind: nach main.js kommen noch viele, auf langsamem Netz fehlten sie sonst. alt: Safari hat die Seite des Hosts neu geladen
+{const q=new URLSearchParams(location.search).get('raum'),alt=LEITUNG.merk.da(),los=()=>setTimeout(()=>{if(alt){hostRoom(alt);say('Dein Raum ist wieder offen')}else joinRoom(q)},300);
+ if(alt||q){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',los);else los()}}
