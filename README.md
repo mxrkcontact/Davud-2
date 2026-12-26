@@ -59,9 +59,13 @@ Die Spalte „Passiv“ gilt für das Duell. Was die Passive in Wellen und 3 geg
 
 In der Heldenwahl erklärt das Spiel jede Attacke mit einem Satz. Tippt man sie an, zeigt der Held sie in einem kleinen Übungskampf genau so, wie sie im Spiel wirkt.
 
-## Online (WLAN-Party)
-Einer klickt auf **Raum erstellen** und nennt den 4-stelligen Code. Der andere wählt **Raum beitreten** und gibt den Code ein. Für den Verbindungsaufbau brauchen beide kurz Internet.
+## Online (mit WLAN oder mobilen Daten)
+Einer klickt auf **Raum erstellen** und schickt den anderen den Link (**TEILEN**) oder nennt den 4-stelligen Code. Die anderen tippen auf den Link oder wählen **Raum beitreten**. Alle dürfen in verschiedenen Netzen sein: WLAN, mobile Daten oder gemischt.
 
+- **So läuft die Verbindung:** Die Geräte verbinden sich direkt. Lassen ihre Netze das nicht zu, läuft das Spiel über eine Umleitung (TURN-Server). Sie braucht Zugangsdaten, die an einer einzigen Stelle stehen: `UMLEITUNG` in `js/leitung.js`. Ist dort nichts eingetragen oder der Dienst nicht erreichbar, bleiben die direkten Verbindungen.
+- **Kurz kein Netz:** Wer die Verbindung verliert (Netzwechsel, Anruf, andere App), kommt von selbst zurück und behält seinen Platz. In der Runde wartet das Spiel bis zu 90 Sekunden (im Duell 20), in der Auswahl 5 Minuten. Im 3 gegen 3 und in SURVIVAL spielt solange der Computer für ihn.
+- **Host in WhatsApp:** Der Raum bleibt offen. Wer in dieser Zeit den Link antippt, sucht weiter und kommt herein, sobald der Host zurück im Spiel ist.
+- **Umleitung prüfen:** Mit `?umweg=1` am Ende der Adresse nutzt das Gerät nur die Umleitung. Kommt man damit in einen Raum, funktioniert sie.
 - **3 gegen 3:** bis zu 6 Spieler, höchstens 3 je Team. Der Host stellt zuerst auf **3 GEGEN 3** um, erst dann kommt ein vierter Gast in den Raum. Das Team wechselt man auf der eigenen Karte.
 - **Wellen:** bis zu 3 Spieler. **Duell:** genau 2.
 

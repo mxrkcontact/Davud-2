@@ -56,22 +56,23 @@ const EXA=()=>scene==='arena'?[EXX()+5,2,26,16]:[EXX()-4,1,44,15];   // im 3 geg
 function drawExit(){ctx.save();if(scene==='arena'&&!(exitArm>0))ctx.globalAlpha*=.6;btn(...EXA(),'X',exitArm>0);ctx.restore();if(exitArm>0){const x=EXX()+18;ctx.fillStyle='rgba(40,4,8,.94)';ctx.fillRect(x-82,18,164,15);ctx.strokeStyle='#ff6060';ctx.lineWidth=1;ctx.strokeRect(x-81.5,18.5,163,14);txt(NET.role==='none'?'NOCHMAL = VERLASSEN':'NOCHMAL = AUSWAHL',x,22,8,'#ffb0b0','center')}}
 
 // ---------------------------------------------------------- NETZWERK (PeerJS / WebRTC, bis 3 Spieler, im 3 gegen 3 bis 6)
+// Aufbau der Leitungen, Umleitung, neue Versuche und Rueckkehr nach einem Aussetzer: leitung.js
 // Plaetze 0 bis 5, Platz 0 ist der Host. Wellen und Duell kennen nur 0 bis 2, erst im 3 gegen 3 gehen 3 bis 5 auf
 const PLAETZE=[0,1,2,3,4,5],maxPl=()=>sel&&sel.gm==='arena'?6:3;
-const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
- {urls:'turn:eu-0.turn.peerjs.com:3478',username:'peerjs',credential:'peerjsp'},{urls:'turn:us-0.turn.peerjs.com:3478',username:'peerjs',credential:'peerjsp'}]};
-const NET={role:'none',peer:null,conns:{},host:null,slot:0,code:'',status:'',rin:{},spect:false,nm:[],weg:{},raus:false};   // nm: Usernamen je Platz (namen.js). weg (Host) und raus (Gast): schon zurueck in der Auswahl, waehrend die Runde weiterlaeuft
+const NET={role:'none',peer:null,conns:{},host:null,slot:0,code:'',status:'',rin:{},spect:false,nm:[],weg:{},raus:false,v:null};   // nm: Usernamen je Platz (namen.js). weg (Host) und raus (Gast): schon zurueck in der Auswahl, waehrend die Runde weiterlaeuft
 let outEv=[],toast=null;
 function say(t){toast={t,l:240}}
 function genCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.random()*a.length|0];return s}
 // Haengt eine Leitung nach, laesst sie Kampfbilder aus, statt sie anzustauen. Die Ereignisse daraus kommen mit dem naechsten Bild
 const STAU=96e3,RUNDE_T=new Set(['st','ws','as','start']);   // RUNDE_T: gehoert zur laufenden Runde, wer schon in der Auswahl ist bekommt es nicht
-function sendAll(o){if(o.t==='sel')NET.weg={};for(const s in NET.conns){const c=NET.conns[s];if(!c||!c.open||NET.weg[s]&&RUNDE_T.has(o.t))continue;let m=o;
+function sendAll(o){if(o.t==='sel')NET.weg={};for(const s in NET.conns){const c=NET.conns[s];if(!c||NET.weg[s]&&RUNDE_T.has(o.t))continue;if(c.fort){LEITUNG.heb(c,o);continue}if(!c.open)continue;let m=o;
  if(o.t==='as'){if(c.dataChannel&&c.dataChannel.bufferedAmount>STAU){c.nach=(c.nach||[]).concat(o.e||[]).slice(-60);continue}if(c.nach){m={...o,e:c.nach.concat(o.e||[])};c.nach=null}if(NET.knapp)m=NET.knapp(m,+s)}   // knapp: im SHOWDOWN nur, was dieser Gast gerade sieht
  try{c.send(m)}catch(e){}}}
-function sendHost(o){const c=NET.host;if(c&&c.open)try{c.send(o)}catch(e){}else if(c&&o.t!=='in'){(NET.q||(NET.q=[])).push(o)}}
-function netReset(){try{for(const s in NET.conns)NET.conns[s].close()}catch(e){}try{NET.host&&NET.host.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}
- Object.assign(NET,{role:'none',peer:null,conns:{},host:null,slot:0,code:'',status:'',rin:{},spect:false,q:[],nm:[],weg:{},raus:false})}
+function sendHost(o){const c=NET.host;if(c&&c.open&&!(NET.v&&NET.v.w))try{c.send(o)}catch(e){}else if(c&&o.t!=='in'){(NET.q||(NET.q=[])).push(o)}}
+// Erst abmelden, dann schliessen: die letzte Nachricht (bye) braucht noch einen Moment
+function netReset(){const L=Object.values(NET.conns).concat(NET.host||[]),P=[NET.peer].concat(NET.v?NET.v.alt:[]),zu=()=>{for(const c of L)try{c.close()}catch(e){}for(const p of P)try{p&&p.destroy()}catch(e){}};
+ if(NET.role==='host')LEITUNG.merk.weg();
+ Object.assign(NET,{role:'none',peer:null,conns:{},host:null,slot:0,code:'',status:'',rin:{},spect:false,q:[],nm:[],weg:{},raus:false,v:null});if(L.some(c=>c.open))setTimeout(zu,400);else zu()}
 function leaveNet(msg){netReset();scene='menu';G=null;Wv=null;if(msg)say(msg)}
 function quitToMenu(){if(NET.role==='host')sendAll({t:'bye'});if(NET.role==='guest')sendHost({t:'bye'});if(NET.role!=='none')leaveNet('');scene='menu';G=null;Wv=null}
 // Eine Online-Runde verlassen heisst: zurueck in die Auswahl, der Raum bleibt offen. Erst ZURUECK in der Auswahl trennt die Verbindung
@@ -86,19 +87,10 @@ function ausRunde(slot){
  if(scene==='waves'&&Wv&&Wv.P[slot]){Wv.P[slot].gone=true;Wv.P[slot].down=true}
  if(scene==='arena'&&Wv&&Wv.P[slot])Wv.P[slot].bot=true;
  if(scene==='fight'&&G&&G.opp===slot){sendAll({t:'sel'});openLobby('online',true)}}
-function hostRoom(){
- netReset();if(typeof Peer==='undefined'){say('Online geht nicht: kein Internet?');return}
- NET.role='host';NET.slot=0;NET.code=genCode();NET.status='Verbinde mit Server...';
- const p=new Peer('davud-'+NET.code,{config:ICE,debug:0});NET.peer=p;
- p.on('open',()=>{NET.status='Raum offen - warte auf Spieler'});
- p.on('connection',c=>{
-  const slot=PLAETZE.slice(1,maxPl()).find(s=>!NET.conns[s]),spielt=scene==='fight'||scene==='waves'||scene==='arena'||scene==='stats';
-  if(!slot||spielt){const nur3=!spielt&&maxPl()<6?1:0;c.on('open',()=>{try{c.send({t:'full',nur3})}catch(e){}setTimeout(()=>c.close(),400)});return}
-  NET.conns[slot]=c;c.pl=slot;   // pl: der Platz, er kann sich beim Moduswechsel aendern (rueckeAuf)
-  c.on('open',()=>{const s=c.pl;c.send({t:'welcome',slot:s,code:NET.code});neuerGast(s);sfx('select');djSay('Neuer Gast! Mehr Leute, mehr Party!');broadcastLobby()});
-  c.on('data',d=>onHostData(c.pl,d));c.on('close',()=>dropGuest(c.pl,c));c.on('error',()=>dropGuest(c.pl,c))});
- p.on('error',e=>{if(e.type==='unavailable-id'){try{p.destroy()}catch(_){}hostRoom();return}NET.status='Fehler: '+e.type+' (Internet?)'});
- p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
+// alt: Code eines Raums, der nach dem Neuladen der Seite wieder aufgehen soll
+function hostRoom(alt){
+ netReset();if(typeof Peer==='undefined'){const s0=scene;say('Online wird geladen...');LEITUNG.peerDa(()=>{if(scene===s0&&NET.role==='none')hostRoom(alt)},()=>say('Online geht nicht: kein Internet?'));return}
+ NET.role='host';NET.slot=0;NET.code=alt||genCode();NET.status='Verbinde mit Server...';LEITUNG.hole();LEITUNG.raum(alt);
  openLobby('online');ZULETZT.fuelle();broadcastLobby();   // Held und Modus kommen vom Startbild mit
 }
 // Neuer Gast: ein Held, den noch keiner hat, und das Team mit weniger Spielern
@@ -107,16 +99,10 @@ function neuerGast(s){const da=PLAETZE.filter(q=>q!==s&&sel.present[q]),frei=i=>
 function tauschePlatz(a,b){for(const k of['c','lock','pv','tm','du','present','lt','recs','es','eb'])[sel[k][a],sel[k][b]]=[sel[k][b],sel[k][a]];[NET.nm[a],NET.nm[b]]=[NET.nm[b],NET.nm[a]]}
 // Vor Wellen und Duell: wer auf Platz 4 bis 6 sitzt, rueckt auf einen freien Platz 2 oder 3
 function rueckeAuf(){for(const a of PLAETZE.slice(3)){const c=NET.conns[a],b=[1,2].find(s=>!NET.conns[s]);if(!c||!b)continue;
- delete NET.conns[a];NET.conns[b]=c;c.pl=b;delete NET.rin[a];delete NET.rin[b];tauschePlatz(a,b);if(c.open)try{c.send({t:'platz',slot:b})}catch(e){}}}
+ delete NET.conns[a];NET.conns[b]=c;c.pl=b;delete NET.rin[a];delete NET.rin[b];tauschePlatz(a,b);LEITUNG.an(c,{t:'platz',slot:b})}}
 function joinRoom(code){
- netReset();if(typeof Peer==='undefined'){say('Online geht nicht: kein Internet?');return}
- NET.role='guest';NET.code=code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);NET.status='Verbinde mit Server...';scene='joining';
- const p=new Peer({config:ICE,debug:0});NET.peer=p;
- p.on('open',()=>{NET.status='Suche Raum '+NET.code+'...';const c=p.connect('davud-'+NET.code,{reliable:true,serialization:'json'});NET.host=c;
-  c.on('open',()=>{NET.status='Verbunden! Lade Lobby...';const q=NET.q||[];NET.q=[];for(const m of q)sendHost(m)});c.on('data',onGuestData);
-  c.on('close',()=>{if(NET.role==='guest')leaveNet('Verbindung zum Host verloren')});c.on('error',()=>{if(NET.role==='guest')NET.status='Verbindungsfehler'});
-  setTimeout(()=>{if(NET.host===c&&!c.open&&NET.role==='guest')NET.status='Keine Verbindung! VPN aus? Gleiches WLAN?'},12000)});
- p.on('error',e=>{NET.status=e.type==='peer-unavailable'?'Raum '+NET.code+' nicht gefunden!':'Fehler: '+e.type});
+ netReset();NET.role='guest';NET.code=code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);NET.status='Verbinde mit Server...';scene='joining';const c=NET.code;
+ LEITUNG.peerDa(()=>{if(NET.role==='guest'&&NET.code===c&&scene==='joining'&&!NET.v)LEITUNG.beitreten()},()=>{if(NET.role==='guest'&&NET.code===c)NET.status='Fehler: kein Internet'});
 }
 function dropGuest(slot,c){if(NET.conns[slot]!==c)return;delete NET.conns[slot];delete NET.rin[slot];delete NET.weg[slot];if(!sel)return;sel.present[slot]=false;sel.lock[slot]=false;say(NAME.von(slot)+' hat verlassen');ausRunde(slot);
  broadcastLobby()}
@@ -133,7 +119,7 @@ function onHostData(slot,d){
  else if(d.t==='bye'){const c=NET.conns[slot];if(c){dropGuest(slot,c);try{c.close()}catch(e){}}}}
 function onGuestData(d){
  if(NET.raus&&RUNDE_T.has(d.t))return;
- if(d.t==='welcome'){NET.slot=d.slot;NET.code=d.code;openLobby('online');NAME.schicke()}
+ if(d.t==='welcome'){NET.slot=d.slot;NET.code=d.code;openLobby('online');NET.raus=!!d.raus;NAME.schicke()}   // raus: neu geladen, waehrend die Runde laeuft
  else if(d.t==='full')leaveNet(d.nur3?'Raum voll. SURVIVAL: bis 4, 3 GEGEN 3: bis 6 Spieler':'Raum ist voll oder Spiel laeuft schon');
  else if(d.t==='platz'){if(sel)tauschePlatz(NET.slot,d.slot);NET.slot=d.slot}
  else if(d.t==='lobby'){if(scene!=='select'&&!(sel&&inRunde()))openLobby('online');const me=NET.slot;NAME.setze(d.nm);for(const s of PLAETZE){if(s===me&&sel.mine>0)continue;if(s===me&&(!sel.dz||sel.c[s]!==d.c[s])){sel.dz=1;sel.desc=d.c[s]}sel.c[s]=d.c[s];if(sel.pv[s].ci!==d.c[s])sel.pv[s]=mkPrev(d.c[s])}
