@@ -48,7 +48,7 @@ const SDLOB=(()=>{
   if(i===(je()>2?3:2)){ctx.save();ST.gross('VS',W/2,y+8,14,GOLDF);ctx.restore()}}
  // Feld MODUS links unten (auch im normalen SURVIVAL, tippen wechselt)
  function feld(){const[x,y,w,h]=WARTE.MOD(),v=wert(),d=darf();ST.form(x,y,w,h,{art:d?'norm':'aus',r:5});ST.rund(x+1,y+1,w-2,h-3,5);ctx.strokeStyle=v?'#ff8a6a':'#7dff9a';ctx.lineWidth=1.2;ctx.stroke();txt('SURVIVAL',x+w/2,y+6,6,'#a3c0cc','center',null);
-  if(v){ANZ.zeile(ar()?'ARENA-KAMPF':'GEGENEINANDER',x+w/2,y+20,w-8,ar()?'#ffd040':'#ffb0a0');ST.gross(N[ar()?2:v].replace(/2/g,je()).replace(/1/g,je()),x+w/2,y+34,10,'#ffe9a0')}else{SHUD.schaedel(x+w/2,y+24,1.2);ANZ.zeile('GEMEINSAM',x+w/2,y+36,w-8,'#a8ffc0')}
+  if(v){ANZ.zeile(ar()?'ARENA-KAMPF':'GEGENEINANDER',x+w/2,y+20,w-8,ar()?'#ffd040':'#ffb0a0');ST.gross(N[ar()?2:v].replace(/2/g,je()).replace(/1/g,je()),x+w/2,y+34,10,'#ffe9a0')}else{SHUD.schaedel(x+w/2,y+20,1);ANZ.zeile('GEMEINSAM',x+w/2,y+29,w-8,'#a8ffc0');ANZ.zeile('BIS ZU 4 SPIELER',x+w/2,y+41,w-14,'#ffffff')}
   ANZ.zeile(d?'TIPPEN ZUM WECHSELN':'WAEHLT DER HOST',x+w/2,y+54,w-10,d?'#9fd0e4':'#8aa4b0')}
  // Karte rechts daneben: beim Duell statt Rekord die Regeln
  function regeln(){const w=130+E2(),x=128-E2()+(256+2*E2())*.46+12,y=193;ctx.fillStyle='#06121c';ctx.fillRect(x,y,w-6,48);const t=(s,i,c)=>ANZ.zeile(s,x+w/2-3,y+3+i*12,w-10,c);const Z=ar()?['JE 4 WELLEN SURVIVAL','DANN ARENA-KAMPF','2 SIEGE GEWINNEN']:['GLEICHE WELLEN','SEELEN SAMMELN','MONSTER SCHICKEN'];t(Z[0],0,'#9fe8ff');t(Z[1],1,ar()?'#ffd040':'#d8b8ff');t(Z[2],2,ar()?'#ffd040':'#d8b8ff');t(DIFF[sel.diff].n,3,DIFF[sel.diff].c)}
