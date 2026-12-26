@@ -154,17 +154,20 @@ const FEIND3=(()=>{
    N.skin(ci,nr,{name:w?'MAGMA':'ATLANTIS',rar:9,bau(C){for(const _ of g(C));}})});
   for(const nr of[ATL,MAG])delete N.SELTEN[ci][nr]}
 
+ // Entwickelte Gegner (evo3d.js): die Form behaelt ihre Gestalt und bekommt nur die Farben ihrer Welt. i0 = erste Ecke der Figur
+ const faerbe=(ci,nr,i0)=>mische(W.stand().M,i0,LOOK[ci][nr===MAG?1:0],nr===MAG?1:0);
+
  // ---------------------------------------------------------- VORBAUEN in der Pause vor der Helden-Welle, ab ihrem ersten Bild: je Bild rund 1,6 ms, wird die Zeit knapp (oder laeuft die Welle schon) 3 ms
  const FO=()=>H3D.form,wer=(ci,nr)=>({ci,evo:[-1,-1,-1,-1],skin:nr,feind:1});
  let REIHE=[],sig='',VL=null,J=null;
  function* ganz(ci,nr,C){BK.mischen();BK.SP=1;W.K=0;W.GL=0;return yield* STUECK3.figur(ci,C,GEN[ci+'~'+nr](C))}
  function start(e){J=STUECK3.neu(e.k,FO().q,ganz(e.ci,e.nr,CHARS[e.ci]),()=>FO().schl(wer(e.ci,e.nr)));J.ci=e.ci;J.nr=e.nr}
  function arbeite(){if(!STUECK3||!FO().da||typeof SHELD==='undefined')return;const V=typeof Wv!=='undefined'?Wv:null;if(V!==VL){VL=V;REIHE=[];sig='';J=null}if(!V||!V.srv)return;
-  const L=SHELD.kommen(),S=V.srv;if(L.length){const nr=S.w===1?MAG:ATL,s=nr+':'+L.join();if(s!==sig){sig=s;REIHE=L.map(ci=>({ci,nr,k:FO().schl(wer(ci,nr))}))}}
+  const L0=SHELD.kommen(),S=V.srv,seite=V.du&&V.P[mySlot()]&&V.P[mySlot()].side===1?1:0,ev=L0.length&&typeof EVO3!=='undefined'&&EVO3.feind?L0.map(ci=>SHELD.evoVon(ci,S.hw,seite)):[],E=L0.filter((ci,i)=>ev[i]&&EVOS.stufe(ev[i])&&EVO3.da(ci)),L=L0.filter(ci=>!E.includes(ci));if(L0.length){const nr=S.w===1?MAG:ATL,s=nr+':'+L0.join()+':'+ev.join('/');if(s!==sig){sig=s;if(EVO3.feind)EVO3.feind(L0.map((ci,i)=>[ci,ev[i],nr]).filter(e=>E.includes(e[0])));REIHE=L.map(ci=>({ci,nr,k:FO().schl(wer(ci,nr))}))}}
   if(J&&(J.q!==FO().q||FO().hat(J.k)))J=null;
-  if(!J){const e=REIHE.find(e=>!FO().hat(e.k));if(!e){if(!L.length&&REIHE.length){REIHE=[];sig=''}return}start(e)}
+  if(!J){const e=REIHE.find(e=>!FO().hat(e.k));if(!e){if(!L0.length&&REIHE.length){REIHE=[];sig=''}return}start(e)}
   const j=J;try{const g=STUECK3.weiter(j,S.phase==='pause'&&!(S.pt<120)?1.6:3);if(g){J=null;FO().setz(j.k,g)}}catch(e){J=null;console.error('FEIND3 '+j.k,e);FO().schl(wer(j.ci,j.nr));FO().setz(j.k,H3D.NEU[j.ci].bau(CHARS[j.ci],0))}}
  // Wird eine angefangene Figur schon gebraucht (H3D baut dann selbst), wird ihr Rest sofort fertig
  for(const ci of[0,1,2,3,4,8,9,10]){const o=H3D.NEU[ci];if(!o)continue;const b0=o.bau;o.bau=function(C,q){const j=J;if(j&&j.ci===ci&&N.WAHL[ci]===j.nr&&!j.q===!q){J=null;try{return STUECK3.weiter(j,Infinity)}catch(e){console.error('FEIND3 '+j.k,e);FO().schl(wer(ci,j.nr))}}return b0.apply(this,arguments)}}
  {const b0=H3D.begin;H3D.begin=function(){b0.apply(this,arguments);arbeite()}}
- return{an:()=>true,ATL,MAG,LOOK,TEILE,arbeite,ganz,get offen(){return J}}})();
+ return{an:()=>true,ATL,MAG,faerbe,LOOK,TEILE,arbeite,ganz,get offen(){return J}}})();

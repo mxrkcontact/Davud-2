@@ -35,7 +35,9 @@ const EVO3=(()=>{
  // ---------------------------------------------------------- WELCHE FORM
  // {s,w} der Figur, null = Grundfigur oder Skin
  const nackt=p=>SKINS.von(p)===SKINS.std(held(p.ci));
- const traegt=p=>{if(!EVOS.an()||!p.evo||!da(p.ci))return null;const s=EVOS.stufe(p.evo);return s&&nackt(p)?{s,w:EVOS.weg(p.evo,s)}:null};
+ // Gegnerhelden (p.feind) tragen die Form in den Farben ihrer Welt: nr = ihr Skin 90 oder 91, gefaerbt von FEIND3.faerbe (helden3d_feind.js)
+ const feindNr=p=>p.feind&&typeof FEIND3!=='undefined'&&FEIND3.faerbe&&FEIND3.LOOK[p.ci]?p.skin:0;
+ const traegt=p=>{if(!EVOS.an()||!p.evo||!da(p.ci))return null;const s=EVOS.stufe(p.evo),nr=s?feindNr(p):0;return s&&(nr||nackt(p))?{s,w:EVOS.weg(p.evo,s),nr}:null};
  // Stand fuer Effekte: auch mit Skin
  const stand=p=>{if(!p||!EVOS.an()||!p.evo||!H[held(p.ci)])return null;const s=EVOS.stufe(p.evo);if(!s)return null;const E=p.evo;return{s,w:[E[0],s>1?E[1]:-1,s>2?E[2]:-1],skin:!nackt(p),f:s+'.'+EVOS.weg(E,s)}};
 
@@ -45,15 +47,15 @@ const EVO3=(()=>{
  const plaetze=c=>c===16&&D.ek?[16,'ek']:[c];
  function zurueck(c){for(const x of plaetze(c)){const d=D[x];if(d.evoK){for(const k in d)if(!(k in D0[x]))delete d[k];Object.assign(d,D0[x])}if(FIG[x]&&FIG[x].evo)FIG[x]=FIG[x].evo}
   const t=T0[c];if(t){for(const k in t)if(BAU[k]&&BAU[k].evo)BAU[k]=t[k];T0[c]=null}}
- function anwenden(c,s,w){const key=s+'.'+w,o=H[c];if(D[c].evoK===key&&FIG[c].evo)return;
+ function anwenden(c,s,w,nr=0){const key=s+'.'+w,o=H[c];if(D[c].evoK===key&&(D[c].evoN||0)===nr&&FIG[c].evo)return;
   if(!GEZ[c]){GEZ[c]=1;NEULOOK.setze(c,NEULOOK.WAHL[c]??SKINS.std(c),false)}
   zurueck(c);if(NEULOOK.WAHL[c]!==undefined&&NEULOOK.WAHL[c]!==SKINS.std(c))NEULOOK.setze(c,SKINS.std(c),false);
   for(const x of plaetze(c)){const d=D[x],ek=x==='ek',alt=D0[x]=Object.assign({},d),m=ek?o.massEk&&o.massEk(s,w):o.mass&&o.mass(s,w),z=o.zusatz,bau=ek?o.ek:o.bau;
-   Object.assign(d,{zier:false},m,{evoK:key});if(z)d.zusatz=v=>z(v,s,w,()=>alt.zusatz&&alt.zusatz(v),ek);
-   if(bau){const f0=FIG[x],f=C=>{BK.mischen();BK.SP=1;W.K=0;W.GL=0;try{gen(bau(C,W.fein>=1?1:0,s,w))}finally{BK.SP=1}};f.evo=f0;FIG[x]=f}}
+   Object.assign(d,{zier:false},m,{evoK:key,evoN:nr});if(z)d.zusatz=v=>z(v,s,w,()=>alt.zusatz&&alt.zusatz(v),ek);
+   if(bau){const f0=FIG[x],f=C=>{BK.mischen();BK.SP=1;W.K=0;W.GL=0;const i0=nr?W.stand().M.teil.length:0;try{gen(bau(C,W.fein>=1?1:0,s,w));if(nr)gen(FEIND3.faerbe(c,nr,i0))}finally{BK.SP=1}};f.evo=f0;FIG[x]=f}}
   if(o.teile){const t=o.teile(s,w)||{};T0[c]={};for(const k in t){T0[c][k]=BAU[k];const f=(...a)=>{BK.mischen();BK.SP=1;W.K=0;W.GL=0;return t[k](...a)};f.evo=1;BAU[k]=f}}}
  // Vor jedem Bau und jeder Haltung (helden3d.js): stellt ein und gibt den Zusatz fuer den Formen-Schluessel zurueck
- function stell(p){const c=held(p.ci),f=traegt(p);if(!H[c])return SKINS.stell(p);spaet();if(!f){if(D[c]&&(D[c].evoK||FIG[c].evo))zurueck(c);return SKINS.stell(p)}anwenden(c,f.s,f.w);return'^'+f.s+'.'+f.w}
+ function stell(p){const c=held(p.ci),f=traegt(p);if(!H[c])return SKINS.stell(p);spaet();if(!f){if(D[c]&&(D[c].evoK||FIG[c].evo))zurueck(c);return SKINS.stell(p)}anwenden(c,f.s,f.w,f.nr);return'^'+f.s+'.'+f.w+(f.nr?'~'+f.nr:'')}
 
  // ---------------------------------------------------------- BEWEGUNGEN: Schicht um BEW[c], unter dem GEFUEHL
  const such=(b,f,art)=>{if(!b)return null;const a=b[f],c=b[f[0]];return a&&a[art]||c&&c[art]||(typeof b[art]==='function'?b[art]:null)};
@@ -87,17 +89,20 @@ const EVO3=(()=>{
   const z={zeig(x,y,zz,w,e){const s=e?e.s:1;teil(s,e?Math.max(0,e.w[s-1]):0).z.zeig(x,y,zz,w)},vor(s,w){if(A0&&!(M.get(o.je?s+'.'+w:'x')||{}).an)teil(s,w)}};(DINGE[ci]=DINGE[ci]||[]).push(z);return z}
 
  // ---------------------------------------------------------- VORBAUEN IN STUECKEN
- let Q=[],JOB=null,uhrV=0;const schluessel=(x,s,w)=>x+':^'+s+'.'+w,FO=()=>H3D.form;
- function* ganz(x,q,s,w){BK.mischen();const c=held(x),o=H[c],C=LOOK(x),r=(x==='ek'?o.ek:o.bau)(C,q,s,w);if(r&&r.next)yield*r;yield;if(D[x].zier!==false)W.zier(x,C);if(W.GREC&&typeof GEF!=='undefined'&&GEF)GEF.bau(x,C,W);W.GREC=null;yield;const g=W.fertig();if(typeof GEF!=='undefined'&&GEF)GEF.mitte(g);return g}
+ let Q=[],JOB=null,uhrV=0;const schluessel=(x,s,w,nr)=>x+':^'+s+'.'+w+(nr?'~'+nr:''),FO=()=>H3D.form;
+ function* ganz(x,q,s,w,nr){BK.mischen();const c=held(x),o=H[c],C=LOOK(x),i0=nr?W.stand().M.teil.length:0,r=(x==='ek'?o.ek:o.bau)(C,q,s,w);if(r&&r.next)yield*r;yield;if(nr)yield*FEIND3.faerbe(c,nr,i0);if(D[x].zier!==false)W.zier(x,C);if(W.GREC&&typeof GEF!=='undefined'&&GEF)GEF.bau(x,C,W);W.GREC=null;yield;const g=W.fertig();if(typeof GEF!=='undefined'&&GEF)GEF.mitte(g);return g}
  const LOOK=x=>lookC(held(x),null);
- function auf(x,s,w){const k=schluessel(x,s,w);if(FO().hat(k)||Q.some(j=>j.k===k)||JOB&&JOB.k===k)return;Q.push({k,x,s,w,c:held(x)})}
+ function auf(x,s,w,nr=0){const k=schluessel(x,s,w,nr);if(FO().hat(k)||Q.some(j=>j.k===k)||JOB&&JOB.k===k)return;Q.push({k,x,s,w,nr,c:held(x)})}
+ // Gegnerhelden der naechsten Helden-Welle: L = [[Held, evo, Skin], ...]. Ihre Figuren und Dinge entstehen in der Pause davor
+ let FW=new Set();
+ function feind(L){FW=new Set();for(const[ci,e,nr]of L){const s=EVOS.stufe(e),w=EVOS.weg(e,s);if(!s||!da(ci))continue;FW.add(schluessel(ci,s,w,nr));auf(ci,s,w,nr);Q.push({f(){for(const d of DINGE[ci]||[])d.vor(s,w)}})}}
  function next(ci,e){const c=held(ci),n=EVOS.stufe(e);if(!da(c)||n>=3)return[];const L=[];for(const w of[0,1])for(const x of plaetze(c))if(x!=='ek'||H[c].ek)L.push([x,n+1,w]);return L}
  function vor(ci,e){for(const l of next(ci,e))auf(...l);const c=held(ci),n=EVOS.stufe(e);if(da(c)&&n<3)for(const w of[0,1])Q.push({f(){for(const d of DINGE[c]||[])d.vor(n+1,w);if(H[c].teile)SKINS.dingVor(c,'^'+(n+1)+'.'+w)}})}
  const fertig=(ci,e)=>next(ci,e).every(l=>FO().hat(schluessel(...l)));
  // Ein Stueck Arbeit. Zurueck: false = nichts mehr zu tun
- function stueck(){if(!JOB){JOB=Q.shift();if(!JOB)return false;if(JOB.f){const f=JOB.f;JOB=null;try{f()}catch(e){melde('Vorbau',e)}return true}if(FO().hat(JOB.k)){JOB=null;return true}JOB.st=W.leer(FO().q);JOB.q=FO().q;JOB.sp=1;JOB.g=ganz(JOB.x,FO().q?1:0,JOB.s,JOB.w)}
-  const j=JOB;if(j.q!==FO().q){JOB=null;auf(j.x,j.s,j.w);return true}if(j.geo){FO().setz(j.k,j.geo);JOB=null;return true}
-  const alt=W.stand(j.st);let r=null;try{anwenden(j.c,j.s,j.w);BK.SP=j.sp;r=j.g.next();j.sp=BK.SP}catch(e){melde('Bau '+j.k,e);JOB=null}finally{BK.SP=1;j.st=W.stand(alt)}if(r&&r.done)j.geo=r.value;return true}
+ function stueck(){if(!JOB){JOB=Q.shift();if(!JOB)return false;if(JOB.f){const f=JOB.f;JOB=null;try{f()}catch(e){melde('Vorbau',e)}return true}if(FO().hat(JOB.k)){JOB=null;return true}JOB.st=W.leer(FO().q);JOB.q=FO().q;JOB.sp=1;JOB.g=ganz(JOB.x,FO().q?1:0,JOB.s,JOB.w,JOB.nr)}
+  const j=JOB;if(j.q!==FO().q){JOB=null;auf(j.x,j.s,j.w,j.nr);return true}if(j.geo){FO().setz(j.k,j.geo);JOB=null;return true}
+  const alt=W.stand(j.st);let r=null;try{anwenden(j.c,j.s,j.w,j.nr);BK.SP=j.sp;r=j.g.next();j.sp=BK.SP}catch(e){melde('Bau '+j.k,e);JOB=null}finally{BK.SP=1;j.st=W.stand(alt)}if(r&&r.done)j.geo=r.value;return true}
  // Je Bild (H3D.begin): hoechstens etwa zwei Millisekunden. Sorgt auch dafuer, dass fuer jeden Spieler der Runde die naechsten zwei Formen bereitliegen
  let letzte='';
  function arbeite(){if(!FO().da)return;const V=typeof Wv!=='undefined'?Wv:null;
@@ -112,8 +117,9 @@ const EVO3=(()=>{
  // Kleine Bilder der Formen: karten/evo_<ci>.webp, aus dem Spiel fotografiert (.claude/werkzeug/evo.mjs karten), sieben nebeneinander: Grundform, 1A, 1B, 2A, 2B, 3A, 3B. Erst beim ersten Gebrauch geladen
  const BI={};function bild(ci,s,w){const c=held(ci);let b=BI[c];if(b===undefined){if(typeof Image==='undefined')return null;b=BI[c]={L:[]};const I=b.I=new Image();I.src='karten/evo_'+c+'.webp'}const I=b.I;if(!I.complete||!I.naturalWidth)return null;
   const i=s?s*2-1+(w>0?1:0):0;if(!b.L[i]){const n=I.naturalWidth/7,C=document.createElement('canvas');C.width=n;C.height=I.naturalHeight;C.getContext('2d').drawImage(I,i*n,0,n,C.height,0,0,n,C.height);b.L[i]=C}return b.L[i]}
- function weg(){const N1=new Set();for(const p of(Wv&&Wv.P)||[]){if(!p||p.gone||!da(p.ci))continue;const s=EVOS.stufe(p.evo);if(s)for(const x of plaetze(held(p.ci)))N1.add(schluessel(x,s,EVOS.weg(p.evo,s)));for(const l of next(p.ci,p.evo))N1.add(schluessel(...l))}
+ function weg(){const N1=new Set(FW);for(const p of typeof SHELD!=='undefined'?SHELD.L:[]){const f=traegt(p);if(f)N1.add(schluessel(p.ci,f.s,f.w,f.nr))}
+  for(const p of(Wv&&Wv.P)||[]){if(!p||p.gone||p.feind||!da(p.ci))continue;const s=EVOS.stufe(p.evo);if(s)for(const x of plaetze(held(p.ci)))N1.add(schluessel(x,s,EVOS.weg(p.evo,s)));for(const l of next(p.ci,p.evo))N1.add(schluessel(...l))}
   Q=Q.filter(j=>j.f||N1.has(j.k));for(const k of FO().alle())if(k.includes(':^')&&!N1.has(k))FO().weg(k)}
 
  function neu(ci,o){H[ci]=Object.assign(H[ci]||{},o);for(const x of plaetze(ci))haken(x);if(an)fxAn(ci)}
- return{H,neu,da,held,gross,stell,traegt,stand,anwenden,zurueck,modell,vor,fertig,weg,bereit,leer,bild,laden,arbeite,stueck,schluessel,spaet,info:()=>({warten:Q.length+(JOB?1:0),laut:Object.keys(laut)})}})();
+ return{H,neu,da,held,gross,stell,traegt,stand,anwenden,zurueck,modell,vor,feind,fertig,weg,bereit,leer,bild,laden,arbeite,stueck,schluessel,spaet,info:()=>({warten:Q.length+(JOB?1:0),laut:Object.keys(laut)})}})();

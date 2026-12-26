@@ -73,7 +73,7 @@ const SEVO=(()=>{
  const wucht=(p,o)=>{const u=o&&(o.ur==='u'||o.critx===1e-9)||PJ&&PJ.t==='a_riese',L=u?WU[p.ci]:o&&o.ur==='s1'?WS[p.ci]:null;if(!L||o&&o.ware)return 1;const s=EVOS.stufe(p.evo);return s?L[s*2-1+EVOS.weg(p.evo,s)]:L[0]};
  {const h0=hitArena;hitArena=function(p,m,b,o){return m&&m.mon&&!m.fh&&p&&p.isHero&&an()&&!Wv.ka?h0(p,m,b*wucht(p,o),o):h0(p,m,b,o)}}
  // Nach jedem Treffer auf ein Monster. Treffer aus dem Baukasten (o.evo) loesen den Haken nicht noch einmal aus. q = Geschoss oder null
- {const h0=hitArena;hitArena=function(p,m,base,o){const H=m&&m.mon&&!(o&&o.evo)?da(p):null;if(!H||!H.treffer)return h0(p,m,base,o);const q=PJ,d=h0(p,m,base,o);if(d>0)sicher('t'+p.ci,()=>{},()=>H.treffer(p,m,d,o||{},E(p),q));return d}}
+ {const h0=hitArena;hitArena=function(p,m,base,o){const H=m&&(m.mon||p&&p.feind&&m.isHero)&&!(o&&o.evo)?da(p):null;if(!H||!H.treffer)return h0(p,m,base,o);const q=PJ,d=h0(p,m,base,o);if(d>0)sicher('t'+p.ci,()=>{},()=>H.treffer(p,m,d,o||{},E(p),q));return d}}
  {const h0=H3.hero;H3.hero=function(p,i){const r=h0(p,i),H=da(p);if(H&&H.schritt&&!p.down&&!p.gone&&Wv.phase==='fight')sicher('r'+p.ci,()=>{},()=>H.schritt(p,E(p)));return r}}
 
  // ---------------------------------------------------------- START: alle beginnen in der Grundform. Der Einstieg aus dem Film bringt die Stufe mit, die nach so vielen Wellen passt
@@ -135,7 +135,7 @@ const SEVO=(()=>{
  if(typeof SURV!=='undefined'&&SURV.hoer)SURV.hoer(hoer);
  {const d0=drawArena;drawArena=function(){balkenHaken();const r=d0();try{malen()}catch(e){if(!malen.f){malen.f=1;console.error('ENTWICKELN-BILD',e)}}return r}}
 
- return{AB,ABD,LT,RT,WU,WS,FX,WT,WM,kill,werte,roh,wandle,kann,reif,ex,fxVon,karte,KN,auf,zu,sicht,E,get offen(){return offen},hoer}})();
+ return{AB,ABD,LT,RT,WU,WS,FX,WT,WM,kill,werte,roh,wandle,kann,reif,ex,fxVon,karte,KN,auf,zu,sicht,nachher,E,get offen(){return offen},hoer}})();
 
 // =====================================================================================
 // EK: BAUKASTEN fuer neue Wirkungen. Alles sind Geschosse a_e..., stehen also im Schnappschuss (Gaeste sehen sie) und treffen ueber AA.tr. Farbe = col als Zahl. Schaden d in Prozent wie in AH.W.
