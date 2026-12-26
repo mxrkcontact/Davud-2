@@ -194,10 +194,12 @@ function menuEinst(){const A=ZULETZT.da(),d=dreiD(),ffa=AMODES[A.a].k==='ffa',w=
  if(m==='bots')return[['art','SPIELART',AMODES[A.a].n,SPIELART.FA[AMODES[A.a].k]||GOLDF,1],['welt','KARTE',w,wc],['mehr','TEAM, BOTS, ANSICHT','MEHR','#9fe8ff',1]];
  return[['gegen','GEGNER',A.m==='local'?'ZU ZWEIT':'CPU','#ffb08a'],['welt','ARENA',w,wc],['evo','ENTWICKLUNGEN',A.ev?'AN':'AUS',A.ev?'#c080ff':'#a8c4d0']]}
 // 3 GEGEN 3 und SURVIVAL sind die grossen Kacheln untereinander in voller Breite (S1b), WELLEN und DUELL klein darunter, ONLINE unten
-function menuKacheln(l,A,S){const h2=MKB/2-2,r=(typeof SREK!=='undefined'?SREK.wert(A.sw,A.df):0),sd=!srvHat(A.sw)?WORLDS[A.sw].n+' - BALD':r?'REKORD WELLE '+r:'WELLE UM WELLE';
+// So viele Menschen passen in einen SURVIVAL-Raum: GEMEINSAM 4, GEGENEINANDER je nach Groesse 2 bis 6
+const srvMax=()=>typeof SDLOB!=='undefined'&&SDLOB.merk()>0?SDLOB.je()*2:4;
+function menuKacheln(l,A,S){const h2=MKB/2-2,r=(typeof SREK!=='undefined'?SREK.wert(A.sw,A.df):0),sd=!srvHat(A.sw)?WORLDS[A.sw].n+' - BALD':'1 BIS '+srvMax()+' SPIELER'+(r?' - REKORD '+r:'');
  const G=[[l,38,MKB,58],[l,100,MKB,58],162,56,222,40];
  return[{k:'bots',x:G[0][0],y:G[0][1],w:G[0][2],h:G[0][3],n:'3 GEGEN 3',d:AMODES[A.a].n},{k:'srv',x:G[1][0],y:G[1][1],w:G[1][2],h:G[1][3],n:'SURVIVAL',d:srv3()?sd:'NUR IN 3D',aus:!srv3()},
-  {k:'solo',x:l,y:G[2],w:h2,h:G[3],n:'WELLEN',d:S?'WELLE '+S.wave:'MONSTER'},{k:'duell',x:l+MKB/2+2,y:G[2],w:h2,h:G[3],n:'DUELL',d:'1 GEGEN 1'},{k:'online',x:l,y:G[4],w:MKB,h:G[5],n:'ONLINE',d:'MIT BIS ZU 5 FREUNDEN'}]}
+  {k:'solo',x:l,y:G[2],w:h2,h:G[3],n:'WELLEN',d:S?'WELLE '+S.wave:'MONSTER'},{k:'duell',x:l+MKB/2+2,y:G[2],w:h2,h:G[3],n:'DUELL',d:'1 GEGEN 1'},{k:'online',x:l,y:G[4],w:MKB,h:G[5],n:'ONLINE',d:A.m==='srv'?'SURVIVAL: BIS '+srvMax()+' SPIELER':'MIT BIS ZU 5 FREUNDEN'}]}
 function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),m=menuModus(),A=ZULETZT.da(),L=[...menuKacheln(l,A,S),
   {k:'name',x:W/2-60,y:6,w:120,h:20},...(m==='srv'?SDOCK.punkte():[{k:'held',x:W/2-56,y:240,w:112,h:20}]),{k:'spiel',x:r,y:206,w:MKB,h:56}];
  menuEinst().forEach((e,i,E)=>L.push(E.length>3?{k:'e_'+e[0],x:r,y:86+i*29.5,w:MKB,h:27,e}:{k:'e_'+e[0],x:r,y:88+(i+(m==='srv'?3-E.length:0))*37,w:MKB,h:33,e}));   // SURVIVAL: die Zeilen stehen unten beim grossen Knopf; sind es vier, werden sie flacher, damit die Karte HEUTE frei bleibt
@@ -374,7 +376,7 @@ function drawOnline(){saalGrund(.5);titel('ONLINE-PARTY');txt('MODUS: '+{solo:'W
   symbol(k,x+OKW-20,OKY+20,s?'#fff2c0':'#8fb4c4',1.25);txt(n,x+OKW/2,OKY+88,8,s?'#fff2c0':'#ffffff','center');txt(a,x+OKW/2,OKY+104,8,'#a8c4d0','center');txt(b,x+OKW/2,OKY+116,8,'#a8c4d0','center')});
  tafel(W/2-222,180,444,58);
  [['1','Einer erstellt den Raum.'],['2','Alle anderen geben den Code ein.'],['3','Keine Verbindung? VPN ausschalten.']].forEach(([n,t],i)=>{const y=188+i*16;circ(ctx,W/2-206,y+4,6.5,'#b08a3a');txt(n,W/2-205.5,y,8,'#140c02','center',null);txt(t,W/2-190,y,8,i===2?'#ffc0a0':'#d8e8ee')});
- btn(6,246,90,20,'ZURUECK',oi===2);txt('Bis zu 6 Spieler, Handy und PC.',W/2+50,252,8,'#8aa4b0','center');meldung(160,true)}
+ btn(6,246,90,20,'ZURUECK',oi===2);txt(ZULETZT.da().m==='srv'?'SURVIVAL: bis zu '+srvMax()+' Spieler, Handy und PC.':'Bis zu 6 Spieler, Handy und PC.',W/2+50,252,8,'#8aa4b0','center');meldung(160,true)}
 
 // ---------------------------------------------------------- STEUERUNG, nach Modus gegliedert
 let ci_=0;const CTAB=['WELLEN','3 GEGEN 3','DUELL','HANDY'],CTX=i=>W/2-230+i*116;

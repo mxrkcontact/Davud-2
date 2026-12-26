@@ -134,7 +134,7 @@ function onHostData(slot,d){
 function onGuestData(d){
  if(NET.raus&&RUNDE_T.has(d.t))return;
  if(d.t==='welcome'){NET.slot=d.slot;NET.code=d.code;openLobby('online');NAME.schicke()}
- else if(d.t==='full')leaveNet(d.nur3?'Raum voll. 6 Spieler: nur im 3 GEGEN 3':'Raum ist voll oder Spiel laeuft schon');
+ else if(d.t==='full')leaveNet(d.nur3?'Raum voll. SURVIVAL: bis 4, 3 GEGEN 3: bis 6 Spieler':'Raum ist voll oder Spiel laeuft schon');
  else if(d.t==='platz'){if(sel)tauschePlatz(NET.slot,d.slot);NET.slot=d.slot}
  else if(d.t==='lobby'){if(scene!=='select'&&!(sel&&inRunde()))openLobby('online');const me=NET.slot;NAME.setze(d.nm);for(const s of PLAETZE){if(s===me&&sel.mine>0)continue;if(s===me&&(!sel.dz||sel.c[s]!==d.c[s])){sel.dz=1;sel.desc=d.c[s]}sel.c[s]=d.c[s];if(sel.pv[s].ci!==d.c[s])sel.pv[s]=mkPrev(d.c[s])}
   for(const s of PLAETZE)if(s!==me&&d.l[s]&&!sel.lock[s]){sel.lt[s]=tick;if(scene==='select')charSfx(d.c[s])}
