@@ -62,8 +62,8 @@ const STATZ=(()=>{
   if(start.da)return;start.da=1;
   document.addEventListener('visibilitychange',()=>{if(document.hidden){weg=Date.now();rest()}else if(weg&&Date.now()-weg>PAUSE_MS){besuch=zufall();melde('aufruf',{})}});
   addEventListener('pagehide',()=>{if(R&&!R.ende&&T)try{schluss('abbruch')}catch(e){}rest()});
-  addEventListener('online',()=>{fehl=0;if(Q.length&&!uhr)uhr=setTimeout(raus,1500)})}
+  addEventListener('online',()=>{fehl=0;clearTimeout(uhr);uhr=Q.length?setTimeout(raus,1500):0})}
  const los=()=>setTimeout(start,2000);if(document.readyState==='complete')los();else addEventListener('load',los);
  // Schalter im Fenster DATENSCHUTZ. Wieder an = der Merker verschwindet vom Geraet
  function setze(ja){aus=!ja;try{if(ja)localStorage.removeItem(KEY);else localStorage.setItem(KEY,'0')}catch(e){}if(!ja){clearInterval(T);T=0;clearTimeout(uhr);uhr=0;Q=[];R=null}else start()}
- return{setze,zaehlt:an,get an(){return!aus}}})();
+ return{setze,zaehlt:an,wo:()=>({geraet,home,version}),get an(){return!aus}}})();
