@@ -24,9 +24,9 @@ const DSCHUTZ=(()=>{
   const K=E('div',`width:min(${b}px,100%);max-height:100%;box-sizing:border-box;background:#071420;border:2px solid #b08a3a;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;color:#eaf4f8`);D.setAttribute('role','dialog');D.setAttribute('aria-modal','true');D.setAttribute('aria-label',name);
   for(const a of['keydown','keyup','pointerdown','touchmove'])D.addEventListener(a,e=>{if(a==='keydown'&&e.key==='Escape')esc();e.stopPropagation()});   // sonst steuern die Tasten nebenher das Menue
   D.append(K);document.body.append(D);return K}
- // ---------------------------------------------------------- HINWEIS: nur OK. Nicht beim ersten Film, nicht ueber dem Namensfeld, nicht auf dem Weg in einen Raum
+ // ---------------------------------------------------------- HINWEIS: nur OK. Nicht beim ersten Film, nicht ueber dem Namensfeld, nicht auf dem Weg in einen Raum. Der Vollbild-Hinweis (VOLLB, vollbild.js) kommt zuerst
  const HKEY='davud_hinweis';let gesehen=false;try{gesehen=localStorage.getItem(HKEY)==='1'}catch(e){}
- const faellig=()=>!gesehen&&STATZ.zaehlt()&&!NAME.offen()&&!/[?&]raum=/.test(location.search);
+ const faellig=()=>!gesehen&&STATZ.zaehlt()&&!NAME.offen()&&!(typeof VOLLB!=='undefined'&&VOLLB.offen())&&!/[?&]raum=/.test(location.search);
  function hinweis(){if(feld)return;const ok=()=>{gesehen=true;try{localStorage.setItem(HKEY,'1')}catch(e){}sfx('select');zu()},K=rahmen('Hinweis',520,ok);
   const T=E('div','overflow-y:auto;padding:18px 20px 4px;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;'),B=kn('OK','background:#e8a02c;color:#2a1400;border-color:#ffe48a;min-width:200px;min-height:50px;outline:none;font-size:15px;');
   T.append(E('div','font-size:15px;color:#f0d080;margin-bottom:12px;'+S,'HINWEIS'),E('div','','Das Spiel zaehlt ohne deinen Namen, wie viel gespielt wird: zum Beispiel Modus, Held und Dauer einer Runde. So sehen wir, was gut ankommt.'),

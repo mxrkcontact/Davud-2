@@ -15,9 +15,9 @@ const STATZ=(()=>{
  let aus=false;try{aus=localStorage.getItem(KEY)==='0'}catch(e){}
  const an=()=>!aus&&echt();
  const zufall=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}return'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16))};
- // ---------------------------------------------------------- GERAET: grobe Art und ob das Spiel vom Home-Bildschirm kam (gleich beim Laden gefragt, vor jedem Vollbild)
- const ua=navigator.userAgent,geraet=/iPad/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?'iPad':/iPhone|iPod/.test(ua)?'iPhone':/Android/.test(ua)?'Android':'Computer';
- const home=(()=>{try{return navigator.standalone===true||geraet!=='Computer'&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||matchMedia('(display-mode: standalone)').matches}catch(e){return false}})();
+ // ---------------------------------------------------------- GERAET: grobe Art und ob das Spiel vom Home-Bildschirm kam (gleich beim Laden gefragt, vor jedem Vollbild). GERAET und istVoll() aus kern.js, der eigene Weg gilt nur, solange es sie dort noch nicht gibt
+ const ua=navigator.userAgent,geraet=typeof GERAET!=='undefined'?{iphone:'iPhone',ipad:'iPad',android:'Android'}[GERAET]||'Computer':/iPad/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?'iPad':/iPhone|iPod/.test(ua)?'iPhone':/Android/.test(ua)?'Android':'Computer';
+ const home=(()=>{try{if(typeof istVoll!=='undefined')return geraet==='Computer'?STANDALONE:istVoll();return navigator.standalone===true||geraet!=='Computer'&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||matchMedia('(display-mode: standalone)').matches}catch(e){return false}})();
  // ---------------------------------------------------------- SENDEN: sammelt kurz, schickt nebenher, wirft bei Fehlern nie. Nach drei Fehlschlaegen ist Ruhe, bis das Geraet wieder online meldet
  let besuch=zufall(),Q=[],uhr=0,laeuft=false,fehl=0;   // besuch: Zufallszahl nur im Arbeitsspeicher, beim naechsten Laden eine neue
  function melde(event,p){if(!an())return;try{Q.push({event,uuid:zufall(),distinct_id:besuch,timestamp:new Date().toISOString(),properties:Object.assign({version,geraet,home,$process_person_profile:false,$geoip_disable:true},p)});if(Q.length>40)Q.shift();if(!uhr)uhr=setTimeout(raus,1500)}catch(e){}}
