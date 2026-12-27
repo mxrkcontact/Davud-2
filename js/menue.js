@@ -315,7 +315,7 @@ function menuZeile(q,an){const{x,y,w,h,e}=q,[k,l,v,c,fenster]=e;ST.tafel(x,y,w,h
 const MDREH=(()=>{const D={w:0,z:0,v:0,an:null,t:-999,lt:performance.now()};   // z Ziel, w gezeigte Drehung (klebt am Finger, laeuft nach dem Loslassen weich nach)
  // SURVIVAL: die ganze freie Szene zwischen den Knoepfen dreht die Kamera und nimmt den Tipp zum Reinspringen, sonst nur der Held in der Mitte
  const weit=()=>menuModus()==='srv'&&typeof EIN!=='undefined',feld=(p,b)=>weit()?p.x>(EIN.erst()?-OX:MLX()+MKB+8)&&p.x<(EIN.erst()?W+OX:MRX()-8):Math.abs(p.x-W/2)<b;
- const drin=p=>scene==='menu'&&feld(p,64)&&p.y>32&&p.y<(weit()?SDOCK.Y-4:236);   // SURVIVAL: unten beginnt die Leiste mit Welten und Held
+ const drin=p=>scene==='menu'&&!SPIELART.an()&&feld(p,64)&&p.y>32&&p.y<(weit()?SDOCK.Y-4:236);   // SURVIVAL: unten beginnt die Leiste mit Welten und Held. Liegt MODUS WAEHLEN darueber, gehoert der Finger der Karte, nicht dem Helden dahinter
  cv.addEventListener('pointerdown',e=>{const p=cpos(e);D.tap=0;if(drin(p)){D.an={x:p.x,y:p.y,id:e.pointerId,weg:0};D.v=0}});
  cv.addEventListener('pointermove',e=>{if(!D.an||e.pointerId!==D.an.id)return;const p=cpos(e),d=p.x-D.an.x;D.an.x=p.x;D.an.weg+=Math.abs(d);if(D.an.weg<6)return;D.z+=d*.03;D.v=d*.03;D.t=tick});
  const los=e=>{if(D.an&&e.pointerId===D.an.id){const p=cpos(e);if(e.type==='pointerup'&&D.an.weg<6&&scene==='menu'&&feld(p,52)&&p.y>(weit()?32:62)&&p.y<234)D.tap=tick+1;D.an=null}};   // Tipp auf den Helden (ohne Ziehen) oeffnet die Heldenwahl erst beim Loslassen

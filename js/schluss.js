@@ -44,5 +44,5 @@ const SCHLUSS=(()=>{
   ST.marke(NAME.duell(s),W/2,51,{al:'center',c:PCOL[s],rand:PCOL[s]});
   ST.gross(G.wins[s]+' : '+G.wins[v],W/2,222,16,'#ffffff');if(S.da&&t>26){const p=B3D.punkt(0,B3D.hoch('d'+s)*.88+5,6);drawCrown(p.x,p.y+Math.sin(tick*.08)*1.5,1.3)}drawExit()}
  {const f0=drawFight;drawFight=function(){if(G&&G.phase==='over'){if(DG!==G){DG=G;DT=tick}B3D.vor(clamp(G.wd|0,0,3));if(duell())return drawDuellEnde()}else DG=null;f0()};
-  const t0=touchOverlay;touchOverlay=function(){if(!duell()&&!(scene==='arena'&&ladeT===tick))t0()}}
+  const t0=touchOverlay,karten=()=>!!Wv&&Wv.phase==='intro'&&Wv.pt<ANFANG.FREI;touchOverlay=function(){if(!duell()&&!(scene==='arena'&&(ladeT===tick||karten())))t0()}}   // Startkarten: die Knoepfe kommen, sobald die letzte Karte weg ist (arena_auftritt.js)
  return S})();

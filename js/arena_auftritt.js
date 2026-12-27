@@ -153,4 +153,4 @@ const ANFANG=(()=>{
    txt('REKORD',0,-21,6,'#fff4d0','center',null);HUDK.gross(rek?String(rek):'-',0,-12,20,'#ffffff',1,HUDK.DUN);txt('WELLE',0,13,5,'#fff4d0','center',null);
    HUDK.platte(-46,46,92,16,{f:'#0c2232',r:8,rand:D.c});txt('STUFE '+D.n,0,50,6,D.c,'center',HUDK.DUN);ctx.restore()}
   los()}
- return{zeichne}})();
+ return{zeichne,FREI:120}})();   // FREI: ab diesem Bild sind alle Karten weg, die Knoepfe am Handy duerfen wieder ins Bild (schluss.js)

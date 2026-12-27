@@ -9,13 +9,13 @@
 // =====================================================================================
 const SMENUE=(()=>{
  const GELB='#ffe48a',G3=[['gegner','GEGNER'],['bauen','BAUEN'],['waren','HAENDLER']];
- let offen=false,von='',seite='start',fok='',t0=0,gr='gegner',nr=0,LI=[],W0=0,CI=0,nurLex=false,wer='';   // wer = angetipptes Monster im Gruppenbild
+ let offen=false,von='',seite='start',fok='',t0=0,gr='gegner',nr=0,LI=[],W0=0,CI=0,nurLex=false,wer='',netz=false;   // wer = angetipptes Monster im Gruppenbild
  const da=()=>ZULETZT.da(),welt=()=>nurLex?W0:da().sw,L0=()=>-OX,R0=()=>W+OX;
  // Auf schmalen Bildschirmen (iPad, OX klein) rueckt alles zusammen: k = Anteil des vollen Rands
  const rand=()=>Math.min(OX,48);
  const ist=()=>offen&&scene===von;
  // ---------------------------------------------------------- AUF UND ZU
- function auf(s,o={}){if(typeof srv3==='function'&&!srv3())return false;offen=true;von=scene;seite=s||'start';nurLex=!!o.lex;W0=o.w|0;CI=o.ci??da().h;t0=tick;fok=seite==='start'?'los':'';wisch=null;mouse.click=false;if(seite==='lex')gruppe('gegner');sfx('select');return true}
+ function auf(s,o={}){if(typeof srv3==='function'&&!srv3())return false;offen=true;von=scene;seite=s||'start';nurLex=!!o.lex;W0=o.w|0;CI=o.ci??da().h;t0=tick;fok=seite==='start'?'los':'';wisch=null;mouse.click=false;if(seite==='lex')gruppe('gegner');if(!o.leise)sfx('select');return true}
  function zu(){offen=false;SLEX.zu();LI=[]}
  function gruppe(g,id){gr=g;wer='';LI=SLEX.liste(g);nr=id?Math.max(0,LI.findIndex(e=>e.id===id)):g==='gegner'?Math.max(0,LI.findIndex(e=>e.w===welt())):0;t0=tick}
  function lexikon(g,id){seite='lex';fok='';gruppe(g,id)}
@@ -49,7 +49,7 @@ const SMENUE=(()=>{
   if(k==='los'){sfx('select');zu();return ZULETZT.los()}
   if(k==='gg0'||k==='gg1'||k==='a0'||k==='a1'||k==='e1'||k==='e2'){sfx('select');if(gg())ggz=gg();const a=aren();SDLOB.setz(k==='gg0'?0:k==='gg1'?ggz:k==='a0'?a?2:gg():k==='a1'?a?gg():3:+k[1]+(a?2:0));return}
   if(k==='karte'){sfx('select');seite='karte';fok='w'+da().sw;t0=tick;return}
-  if(k==='netz'){sfx('select');zu();ZULETZT.setz({m:'srv'});scene='online';oi=0;return}
+  if(k==='netz'){sfx('select');zu();ZULETZT.setz({m:'srv'});scene='online';oi=0;netz=true;return}
   if(k==='evos')return EMENUE.auf(da().h);
   if(k==='lex'){sfx('select');return lexikon('gegner')}
   if(k==='seelen'||k==='schick'||k==='gegner'){sfx('select');return lexikon('gegner')}
@@ -157,4 +157,6 @@ const SMENUE=(()=>{
  {const s0=stepMenu;stepMenu=function(){return weg()?s0():schritt()};const d0=drawMenu;drawMenu=function(){return weg()?d0():mal()}}
  {const s0=stepSelect;stepSelect=function(){return weg()?s0():schritt()};const d0=drawSelect;drawSelect=function(){return weg()?d0():mal()}}
  {const s0=step;step=function(){weg();return s0()}}
+ // ONLINE von hier aus geoeffnet: ZURUECK fuehrt wieder auf diese Seite, nicht aufs Startbild
+ {const s0=stepOnline;stepOnline=function(){const n=netz;s0();if(scene==='online')return;netz=false;if(n&&scene==='menu')auf('start',{leise:1})}}
  return{auf,zu,lexikon,weiter,knopfe,los,gruppe,get offen(){return offen},stand:()=>({offen,von,seite,gr,nr,fok,wer,n:LI.length,nurLex,id:LI[nr]&&LI[nr].id}),LI:()=>LI}})();

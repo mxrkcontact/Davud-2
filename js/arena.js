@@ -47,13 +47,14 @@ function drawDrain(p){if(p.down)return;const tx=p.drain?p.drx:p.dr?p.dr[0]:null;
  for(let i=0;i<3;i++){const u=((tick*.03+i/3)%1);circ(ctx,tx+(sx-tx)*u,ty+(sy-ty)*u,1.8,'#e0ffe8')}ctx.restore()}
 
 // ---------------------------------------------------------- 3 GEGEN 3 (ARENA)
-const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 30 K.o. gewinnt',goal:30},{k:'ctp',n:'CAPTURE THE PRINCESS',s:'PRINZESSIN',d:'Hol ihre Prinzessin, deine bleibt daheim',goal:3},
- {k:'ffa',n:'SHOWDOWN',s:'SHOWDOWN',d:'20 Kaempfer, allein oder zu zweit. Kisten machen stark',goal:999},   // Regeln: arena_showdown.js
- {k:'kri',n:'KRONEN',s:'KRONEN',d:'Haltet 10 Kronen, bis der Countdown ablaeuft',goal:999},   // Regeln und Sieg: arena_kristalle.js
+const AMODES=[{k:'tdm',n:'TEAM-DEATHMATCH',s:'TDM',d:'Erstes Team mit 30 K.o. gewinnt',goal:30},{k:'ctp',n:'CAPTURE THE PRINCESS',s:'PRINZESSIN',d:'Hol ihre Prinzessin, deine bleibt daheim',w:'Hol ihre Prinzessin, schuetz deine',goal:3},
+ {k:'ffa',n:'SHOWDOWN',s:'SHOWDOWN',d:'20 Kaempfer, allein oder zu zweit. Kisten machen stark',w:'20 Kaempfer, allein oder zu zweit',goal:999},   // Regeln: arena_showdown.js
+ {k:'kri',n:'KRONEN',s:'KRONEN',d:'Haltet 10 Kronen, bis der Countdown ablaeuft',w:'Haltet 10 Kronen 15 Sekunden',goal:999},   // Regeln und Sieg: arena_kristalle.js
+ // w: kurzer Text fuer die kleine Karte in MODUS WAEHLEN (hoechstens drei Zeilen zu 13 Zeichen), fehlt er, gilt d.
  // Neue Spielarten immer HINTEN anhaengen: die Auswahl merkt sich den Platz in der Liste. Geruest: arena_spiele.js
  {k:'ball',n:'BALL',s:'BALL',d:'2 Tore gewinnen. Mit Ball: ANGRIFF schiesst',goal:2},
- {k:'aus',n:'AUSSCHEIDEN',s:'AUSSCHEIDEN',d:'2 Runden gewinnen. Wer besiegt ist, wartet',goal:2},
- {k:'zone',n:'ZONE',s:'ZONE',d:'Mehr Leute im Kreis bringen Punkte, 60 gewinnen',goal:60},
+ {k:'aus',n:'AUSSCHEIDEN',s:'AUSSCHEIDEN',d:'2 Runden gewinnen. Wer besiegt ist, wartet',w:'2 Runden gewinnen. K.o. = warten',goal:2},
+ {k:'zone',n:'ZONE',s:'ZONE',d:'Mehr Leute im Kreis bringen Punkte, 60 gewinnen',w:'Mehr Leute im Kreis, bis 60 Punkte',goal:60},
  {k:'tresor',n:'TRESOR',s:'TRESOR',d:'Zerstoert den Tresor der Gegner',goal:999},
  {k:'thron',n:'NUR EIN THRON',s:'THRON',d:'Gewinnt als Team, dann wird nur einer Koenig',goal:999},   // Regeln: arena_thron.js. Im zweiten Teil gibt es Teamnummern ab 2
  {k:'armee',n:'WILDE ARMEE',s:'ARMEE',d:'Besiegte Monster kaempfen fuer euch',goal:999}];   // Regeln: arena_armee.js. Nur 3D, 1 bis 3 Helden je Team
@@ -272,7 +273,7 @@ function arenaHUD(){const V=Wv,me=V.P[mySlot()];
   if(me.down&&V.phase==='fight')drawKO(V,me)}
  if(V.phase==='intro')ANFANG.zeichne(V);   // Auftritt beider Teams (arena_auftritt.js)
  drawArenaEvo();
- drawExit();if(V.phase==='over'&&V.pt>=0)arOver()}   // der Ausgang liegt ueber der Punktetafel, sonst sieht man NOCHMAL = VERLASSEN nicht
+ if(V.phase==='over'&&V.pt>=0)arOver();drawExit()}   // der Ausgang liegt ueber der Punktetafel und ueber dem Ergebnis, sonst sieht man NOCHMAL = VERLASSEN nicht
 let arEvoKey='';
 const AEB=i=>({x:134+i*108,y:58,w:104,h:35}),arEvoAn=(q,i)=>{const b=AEB(i);return q.x>=b.x-2-(i?0:8)&&q.x<b.x+b.w+2+(i?8:0)&&q.y>=b.y-8&&q.y<b.y+b.h+8};   // arEvoAn: Trefferflaeche, etwas groesser als die Karte
 function arEvoPending(){const V=Wv,me=V&&V.P[mySlot()];if(!me||!me.evoQ||!me.evoQ.length||V.phase==='over')return null;const t=me.evoQ[0],key=t+'-'+me.lvl+'-'+me.evoQ.length;return arEvoKey===key?null:{me,t,key}}
