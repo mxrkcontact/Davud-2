@@ -4,7 +4,7 @@
 // =====================================================================================
 const KWAHL=(()=>{
  const an=()=>sel&&sel.gm==='arena'&&!!sel.srv&&!stageMode(),offen=()=>an()&&!!sel.kp,N=3,Z=(ci,f)=>f>2?KUMPAN.SPEZ3[ci]:KUMPAN.SPEZ[ci];
- const kn=()=>[-OX+6,66,50,42];
+ const kn=()=>[-OX+Math.max(6,RANDX+2),155,50,42];   // unten links ueber SKINS, rechts neben der Kamera-Aussparung des iPhones (RANDX, kern.js)
  const karte=i=>{const w=(RW()-(N-1)*4)/N;return[RX+i*(w+4),100,w,34]},reiter=i=>{const w=ATW(2);return[RX+i*(w+3),139,w,22]};
  const setz=(f,s)=>{sel.kp={f,s,t:tick};sfx('tick')};
  // wahr = der Kumpan ist offen, die Tafel des Helden bekommt keine Eingaben

@@ -7,12 +7,12 @@
 // =====================================================================
 const W=480,H=270,GROUND=236,GRAV=0.32,FONT='"Press Start 2P", monospace';
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');   // let: SPR (hd.js) malt kurz in ein kleines Canvas um
-let CW=480,OX=0;
+let CW=480,OX=0,RANDX=0;   // RANDX: so weit ragt am Handy links die Kamera-Aussparung ins Bild (sicherer Rand von iOS, in Bildpunkten des Spiels), sonst 0
 // Am Handy endet das Bild ueber der Wischleiste unten (sicherer Rand von iOS), sonst loest ein Daumen dort den Wechsel zum Startbildschirm aus
-const RAND=(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none';(document.body||document.documentElement).appendChild(d);return()=>Math.min(40,d.offsetHeight|0)})();
+const RAND=(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;width:env(safe-area-inset-left,0px);height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none';(document.body||document.documentElement).appendChild(d);return Object.assign(()=>Math.min(40,d.offsetHeight|0),{l:()=>Math.min(70,d.offsetWidth|0)})})();
 function fit(){const u=RAND(),iw=window.innerWidth,ih=window.innerHeight-u,a=iw/ih;cv.style.marginBottom=u?u+'px':'';let cw=480;if(a>16/9+.02)cw=Math.min(660,Math.round(270*a/2)*2);
  if(cw!==CW){CW=cw;OX=(CW-480)/2;cv.width=CW;cv.height=270}
- const sc=Math.min(iw/CW,ih/270);cv.style.width=Math.floor(CW*sc)+'px';cv.style.height=Math.floor(270*sc)+'px'}
+ const sc=Math.min(iw/CW,ih/270);cv.style.width=Math.floor(CW*sc)+'px';cv.style.height=Math.floor(270*sc)+'px';RANDX=Math.max(0,RAND.l()-(iw-CW*sc)/2)/sc}
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
 const IOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;

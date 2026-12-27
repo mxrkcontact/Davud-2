@@ -7,7 +7,7 @@ const SKWAHL=(()=>{
  const FARB=['#7fdc8a','#5ab4ff','#c98aff','#ffc83a'],GRAU='#a8c4d0',farb=r=>r<0?GRAU:FARB[r];
  let auf=false;
  const an=()=>!!sel&&sel.gm==='arena'&&!stageMode()&&dreiD()&&SKINS.da(sel.desc),offen=()=>auf&&an();
- const kn=()=>[-OX+6,sel.srv?113:66,50,42];
+ const kn=()=>[-OX+Math.max(6,RANDX+2),201,50,42];   // unten links, Platz wie THRONLING (kumpan_wahl.js)
  function kopf(ci,n,x,y,w,h){const F=B3D.foto(ci,'kopf',n);if(!F)return false;const k=Math.min(w/F.width,h/F.height);ctx.drawImage(F,x+w/2-F.width*k/2,y+h-F.height*k,F.width*k,F.height*k);return true}
  function knopf(ci){if(!an())return;const[x,y,w,h]=kn(),n=SKINS.mein(ci),c=farb(SKINS.rar(ci,n));ctx.save();ctx.fillStyle=ST.F.tinte;ST.rund(x-1,y-1,w+2,h+3,6);ctx.fill();
   const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,auf?'#3a2a10':'#17364a');g.addColorStop(1,auf?'#1c1408':'#0b1c28');ctx.fillStyle=g;ST.rund(x,y,w,h,5);ctx.fill();
