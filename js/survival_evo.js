@@ -89,17 +89,19 @@ const SEVO=(()=>{
  let offen=false,t0=0,autoK='',warte=-99,ANS=null;
  const zu=()=>{offen=false};
  const auf=()=>{if(offen||!frei())return;offen=true;t0=tick;sfx('select')};
- const belegt=()=>typeof HAENDLER!=='undefined'&&HAENDLER.offen()||typeof BAU!=='undefined'&&BAU.offen()||typeof SDBILD!=='undefined'&&Wv.du&&SDBILD.offen&&SDBILD.offen()||typeof SDKARTE!=='undefined'&&Wv.du&&SDKARTE.offen&&SDKARTE.offen();
+ const belegt=()=>typeof HAENDLER!=='undefined'&&HAENDLER.offen()||typeof BAU!=='undefined'&&BAU.offen()||typeof SDBILD!=='undefined'&&Wv.du&&SDBILD.offen&&SDBILD.offen();
+ // Offene Live-Karte: der Knopf bleibt da (unten in der Mitte, die Karte liegt links oben). Von selbst geht die Auswahl dann nicht auf, und solange sie offen ist, ruht die Karte (survival_duell_karte.js)
+ const live=()=>typeof SDKARTE!=='undefined'&&!!Wv.du&&SDKARTE.offen();
  const frei=()=>an()&&scene==='arena'&&Wv.phase==='fight'&&kann(me())&&tick-warte>70;
  const KW=150,KH=168,KY=58,karte=i=>[W/2+(i?4:-KW-4),KY,KW,KH];
  const KN=()=>TOUCH.on?[W/2-56,210,112,30]:[W/2-116,205,112,24];        // unten in der Mitte: links steuert der Daumen, rechts liegen die Kampfknoepfe, oben stehen Welle und BEREIT
  const SP=()=>[W/2-40,KY+KH+5,80,19];                                 // SPAETER, unter den Karten
  function waehle(i){offen=false;warte=tick;sfx('select');if(gast())sendHost({t:'sev',w:i});else wandle(me(),i)}
  function bedienen(){if(!an()||scene!=='arena')return;if(offen&&!frei())zu();if(!frei())return;const S=Wv.srv,k=S.welle+':'+EVOS.stufe(me().evo);
-  if(S.phase==='pause'&&autoK!==k&&!offen&&!belegt()){if(autoK!==k+'w'){autoK=k+'w';auf.n=tick}else if(tick-auf.n>50){autoK=k;auf();return}}
+  if(S.phase==='pause'&&autoK!==k&&!offen&&!belegt()&&!live()){if(autoK!==k+'w'){autoK=k+'w';auf.n=tick}else if(tick-auf.n>50){autoK=k;auf();return}}
   if(belegt()){zu();return}
   const eins=pressed.has('Digit1'),zwei=pressed.has('Digit2');
-  if(!offen){if(eins||zwei){pressed.delete('Digit1');pressed.delete('Digit2');auf()}else if(mouse.click&&clickR(...KN())){mouse.click=false;auf()}return}
+  if(!offen){if(eins||zwei&&!live()){pressed.delete('Digit1');pressed.delete('Digit2');auf()}else if(mouse.click&&clickR(...KN())){mouse.click=false;auf()}return}
   if(tick-t0>8&&(eins||zwei)){pressed.delete('Digit1');pressed.delete('Digit2');return waehle(zwei?1:0)}
   if(pressed.has('Escape')){pressed.delete('Escape');return zu()}
   if(mouse.click){for(const i of[0,1])if(clickR(...karte(i))){mouse.click=false;if(tick-t0>8)waehle(i);return}if(clickR(...SP())){mouse.click=false;zu()}}}
@@ -135,7 +137,7 @@ const SEVO=(()=>{
  if(typeof SURV!=='undefined'&&SURV.hoer)SURV.hoer(hoer);
  {const d0=drawArena;drawArena=function(){balkenHaken();const r=d0();try{malen()}catch(e){if(!malen.f){malen.f=1;console.error('ENTWICKELN-BILD',e)}}return r}}
 
- return{AB,ABD,LT,RT,WU,WS,FX,WT,WM,kill,werte,roh,wandle,kann,reif,ex,fxVon,karte,KN,auf,zu,sicht,nachher,E,get offen(){return offen},hoer}})();
+ return{AB,ABD,LT,RT,WU,WS,FX,WT,WM,kill,werte,roh,wandle,kann,reif,ex,fxVon,karte,KN,auf,zu,sicht,nachher,E,get offen(){return offen},bereit:()=>an()&&frei()&&!offen&&!belegt(),hoer}})();
 
 // =====================================================================================
 // EK: BAUKASTEN fuer neue Wirkungen. Alles sind Geschosse a_e..., stehen also im Schnappschuss (Gaeste sehen sie) und treffen ueber AA.tr. Farbe = col als Zahl. Schaden d in Prozent wie in AH.W.

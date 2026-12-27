@@ -12,7 +12,7 @@ const SDKARTE=(()=>{
  const me=()=>D.da()?D.alleP()[mySlot()]:null,z=()=>1-D.ich();
  // Haendler, Ausbau, Bauauswahl und die grosse Ansicht der Pause gehen vor
  const sperre=()=>HAENDLER.offen()||SUPG.offen()||SDBILD.offen()||BAU.offen();
- const kann=()=>D.da()&&!Wv.du.ar&&scene==='arena'&&Wv.phase==='fight'&&!!me()&&!me().gone&&S().phase!=='aus',offen=()=>UI.an&&kann()&&!sperre();
+ const kann=()=>D.da()&&!Wv.du.ar&&scene==='arena'&&Wv.phase==='fight'&&!!me()&&!me().gone&&S().phase!=='aus',evo=()=>typeof SEVO!=='undefined'&&SEVO.offen,offen=()=>UI.an&&kann()&&!sperre()&&!evo();   // evo: die Auswahl der Entwicklung liegt ueber der Karte, danach ist die Karte wieder da
  // ---------------------------------------------------------- LAGE: Rahmen, Karte, neun Sorten (Bildmasse)
  const LX=()=>-OX+6+Math.min(6,OX*.2),halbH=()=>K3D.M.nischen[0][1]*2;
  // UNTEN: hier beginnt der gemalte Laufkreis (duell.js drawTouch), so weit darf die Karte reichen
@@ -27,13 +27,13 @@ const SDKARTE=(()=>{
  let KN=null,ST_=null,kt=-9,lt=-9;
  const streif=(x,y,w,h)=>{ST_=ANZ.obR(x,y,w,h);lt=tick;if(UI.an){ctx.save();ctx.strokeStyle=F;ctx.lineWidth=1.4;HUDK.pfad(x-.5,y-.5,w+1,h+1,6);ctx.stroke();ctx.restore()}};
  function auge(x,y,k){ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(-6,0);ctx.quadraticCurveTo(0,-6.4,6,0);ctx.quadraticCurveTo(0,6.4,-6,0);ctx.fill();circ(ctx,0,0,2.7,'#7a3cd0');circ(ctx,0,0,1.2,'#14062a');ctx.restore()}
- function knopf(x,y){if(!kann())return;const r=[x,y,128,20];KN=ANZ.obR(...r);kt=tick;const n=mySlot(),i=D.sorten().some(k=>k.ab<=D.zielW(n)&&k.p<=D.seelen(n)),a=i&&!UI.an?.5+.5*Math.sin(tick*.1):0;
+ function knopf(x,y){if(!kann())return;const zu=UI.an&&!evo(),r=[x,y,128,20];KN=ANZ.obR(...r);kt=tick;const n=mySlot(),i=D.sorten().some(k=>k.ab<=D.zielW(n)&&k.p<=D.seelen(n)),a=i&&!UI.an?.5+.5*Math.sin(tick*.1):0;
   if(a>0){ctx.save();ctx.globalAlpha*=a*.5;ctx.fillStyle=F;HUDK.pfad(r[0]-2,r[1]-2,r[2]+4,r[3]+4,8);ctx.fill();ctx.restore()}
-  HUDK.platte(...r,{f:UI.an?'#2c1450':'#5a2a9a',r:7,rand:F,o:.2});auge(x+13,y+10,1);txt(UI.an?'KARTE ZU':'GEGNER LIVE',x+24,y+(UI.an?6.5:3.5),7,'#ffffff','left',null);txt(UI.an?'':i?'MONSTER SCHICKEN':'ZUSEHEN',x+24,y+12,5,HELL,'left',null);if(!TOUCH.on)txt('G',x+118,y+6.5,7,F,'center',null)}
+  HUDK.platte(...r,{f:UI.an?'#2c1450':'#5a2a9a',r:7,rand:F,o:.2});auge(x+13,y+10,1);txt(zu?'KARTE ZU':'GEGNER LIVE',x+24,y+(zu?6.5:3.5),7,'#ffffff','left',null);txt(zu?'':i?'MONSTER SCHICKEN':'ZUSEHEN',x+24,y+12,5,HELL,'left',null);if(!TOUCH.on)txt('G',x+118,y+6.5,7,F,'center',null)}
  const amKnopf=q=>kann()&&!sperre()&&(KN&&tick-kt<3&&drin(q,KN,2)||ST_&&tick-lt<3&&drin(q,ST_,1));
  const trifft=q=>!!q&&(amKnopf(q)||offen()&&drin(q,lage().R,2));
  // ---------------------------------------------------------- BEDIENUNG
- function um(){UI.an=!UI.an;UI.t0=tick;UI.nein=null;UI.i=-1;sfx(UI.an?'select':'tick')}
+ function um(){if(evo()){SEVO.zu();UI.an=true}else UI.an=!UI.an;UI.t0=tick;UI.nein=null;UI.i=-1;sfx(UI.an?'select':'tick')}
  function tipp(q){const{K,L}=lage();for(const{i,r}of L)if(drin(q,r,1)){UI.i=UI.i===i?-1:i;return sfx('tick')}if(!drin(q,K,2))return;if(UI.i<0)return SDBILD.auf();
   const[x,y]=her(K,clamp(q.x,K[0]+2,K[0]+K[2]-2),clamp(q.y,K[1]+2,K[1]+K[3]-2)),g=D.darf(mySlot(),UI.i),o=D.stelle(x,y,z());if(g||!o){UI.nein={s:g||'HIER NICHT',t:tick};return sfx('block')}
   if(D.wunsch(UI.i,o[0],o[1])){UI.ok={x:o[0],y:o[1],t:tick};UI.nein=null;sfx('kauf')}}
@@ -41,7 +41,8 @@ const SDKARTE=(()=>{
  let TP=null;cv.addEventListener('pointerdown',e=>{if(!D.da()||scene!=='arena')return;const q=cpos(e);if(trifft(q))TP={x:q.x,y:q.y}});
  function step(){const q=TP||(mouse.click?mouse:null);TP=null;if(!kann()){UI.an=false;return}if(sperre())return;
   if(pressed.has('KeyG')&&D.echt()!=='pause'){pressed.delete('KeyG');um();return}
-  if(offen()&&D.laeuft()&&!D.frueh())for(let i=0;i<9;i++)if(pressed.has('Digit'+(i+1)))UI.i=UI.i===i?-1:i;
+  if(offen()&&D.laeuft()&&!D.frueh())   // Taste 1 gehoert dem Knopf ENTWICKELN, solange er da ist
+   for(let i=typeof SEVO!=='undefined'&&SEVO.bereit()?1:0;i<9;i++)if(pressed.has('Digit'+(i+1)))UI.i=UI.i===i?-1:i;
   if(!q)return;if(amKnopf(q)){mouse.click=false;um()}else if(offen()&&drin(q,lage().R,2)){mouse.click=false;tipp({x:q.x,y:q.y})}}
  {const s0=stepArena;stepArena=function(){try{if(D.da())step()}catch(e){console.error('LIVE-KARTE',e)}s0()}}   // vor allen anderen, mit dem ganzen Wv
  {const e0=arEvoHit;arEvoHit=function(q){return D.da()&&scene==='arena'&&trifft(q)||e0(q)}}
