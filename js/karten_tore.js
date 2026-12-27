@@ -55,8 +55,12 @@ const TORE=(()=>{
  // dunkler Tunnel hinter einer Oeffnung (lokal), Farbverlauf zur Tiefe
  function tunnel(K,G,w,h){const a=K.colL(F().tu[0]),b=K.colL(F().tu[1]),x0=-w/2,x1=w/2;K.quad(G,[x0,0,-TD],[x1,0,-TD],[x1,h,-TD],[x0,h,-TD],b);
   K.quad(G,[x0,0,0],[x0,0,-TD],[x0,h,-TD],[x0,h,0],a,b,b,a);K.quad(G,[x1,0,-TD],[x1,0,0],[x1,h,0],[x1,h,-TD],b,a,a,b);K.quad(G,[x0,h,0],[x0,h,-TD],[x1,h,-TD],[x1,h,0],a,b,b,a);K.quad(G,[x0,.2,-TD],[x0,.2,0],[x1,.2,0],[x1,.2,-TD],b,a,a,b)}
+ // Gemauerte Huelle um den Tunnel, bis hinunter in den Abgrund: gedreht schaut die Kamera auch von aussen ueber die Mauer, ohne Huelle war der Tunnel dort eine schwarze Flaeche
+ function huelle(K,R,w){const M0=K.mul(K.WC,.78),MD=K.mul(K.WD,.85),MH=K.mul(K.WC,.95),x0=-w/2,x1=w/2,z0=-TD-6,z1=-DK+.5;
+  K.box(R,x0-6,x1+6,-70,-1,z0,z1,M0,M0,MD);K.box(R,x0-6,x0-.6,-1,HO+.6,z0,z1,M0,M0,MD);K.box(R,x1+.6,x1+6,-1,HO+.6,z0,z1,M0,M0,MD);K.box(R,x0-.6,x1+.6,-1,HO+.6,z0,-TD-.6,M0,M0,MD);
+  K.box(R,x0-7,x1+7,HO+.6,HO+6,z0-1,z1,MH,M0,MD);for(let x=x0-7;x<x1;x+=14)K.box(R,x,x+8,HO+6,HO+11,z0-1,z0+5,MH,M0)}
  // Torrahmen je Art (lokal), w Breite der Oeffnung
- function rahmen(K,B,G,n,w,q){const f=F(),M0=K.mul(K.WC,.82),MD=K.mul(K.WD,.9),TR=K.TR,R=K.mkB(),L=K.mkB(),x0=-w/2,x1=w/2;tunnel(K,L,w,HO);
+ function rahmen(K,B,G,n,w,q){const f=F(),M0=K.mul(K.WC,.82),MD=K.mul(K.WD,.9),TR=K.TR,R=K.mkB(),L=K.mkB(),x0=-w/2,x1=w/2;tunnel(K,L,w,HO);huelle(K,R,w);
   if(n==='GITTER'){for(const s of[-1,1]){const a=s<0?x0-9:x1,b=s<0?x0:x1+9;K.box(R,a,b,0,HO+6,-DK-2,4,M0,M0,MD);K.box(R,a-1,b+1,0,4,-DK-3,5,MD,MD,MD);K.box(R,a-.5,b+.5,HO-2,HO+1,-DK-2.5,4.5,TR,TR)}
    K.box(R,x0-9,x1+9,HO,HO+12,-DK-2,4,M0,M0,MD);K.box(R,x0-9.5,x1+9.5,HO+11,HO+13,-DK-2.5,4.5,TR,TR);K.prism(R,0,4.2,HO-3,HO+12,6,4,4,K.mul(M0,1.15),M0,.785);
    // Torhaus ueber dem Gitter: das Gitter verschwindet darin
