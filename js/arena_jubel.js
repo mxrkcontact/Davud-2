@@ -5,12 +5,20 @@ const JUBEL3=(()=>{
  const YS=1.25;
  // Freier, ebener Platz fuer n Helden in einer Reihe, so nah wie moeglich an (x,y). Abstand 58 (40 in der Tiefe), mal gr = Groesse des groessten Siegers, damit sich grosse Helden nicht ueberschneiden. quer: die Reihe laeuft ueber die Karte (3D schaut von der Seite).
  // Statt quer geht auch eine Richtung [dx,dy] auf der Karte: dann steht die Reihe quer zur Kamera und keiner verdeckt den anderen
+ // Zuerst zaehlen nur Plaetze, an denen nichts Festes zwischen Kamera und Siegern steht (offen), sonst der naechste freie
  function platz(x,y,n,quer,gr=1){const V=Wv,M=V.v3?K3D.M:null,B=arBs(V.win),R=Array.isArray(quer)?quer:quer?[0,1]:[1,0],ab=(Math.abs(R[1])>.7?40:58)*gr,orte=(a,b)=>Array.from({length:n},(_,i)=>{const k=i?(i%2?1:-1)*Math.ceil(i/2)*ab:0;return[a+R[0]*k,b+R[1]*k]});
   const frei=(a,b,z)=>{if(!M)return a>ARENA.x0+14&&a<ARENA.x1-14&&b>ARENA.y0+30&&b<ARENA.y1-8&&[...APIL,...ACRT].every(([u,v])=>Math.hypot(u-a,v-b)>34);
    if(!K3D.inside(a,b)||Math.abs(K3D.hAt(a,b)-z)>3||M.gleis&&Math.abs(a-M.gleis)<40||BUSCH.platz(a,b)>=0||LEBEN.offen(a,b))return false;
    if(V.wa&&Math.hypot(V.wa.x-a,(V.wa.y-b)*YS)<80)return false;return[[0,0],[18,0],[-18,0],[0,12],[0,-12]].every(([u,v])=>!H3.bl(a+u,b+v,z)&&Math.abs(K3D.hAt(a+u,b+v)-z)<3)};
-  for(let R=0;R<320;R+=14)for(let i=0,w=R?16:1;i<w;i++){const a=x+Math.cos(i/w*6.2832)*R,b=y+Math.sin(i/w*6.2832)*R/YS,L=orte(a,b);if(M&&!K3D.inside(a,b))continue;const z=M?K3D.hAt(a,b):0;if(L.every(([u,v])=>frei(u,v,z)))return L}
-  return orte(B.x,B.y)}
+  const blicke=M?sicht(V):[];let erst=null;
+  for(let R=0;R<320;R+=14)for(let i=0,w=R?16:1;i<w;i++){const a=x+Math.cos(i/w*6.2832)*R,b=y+Math.sin(i/w*6.2832)*R/YS,L=orte(a,b);if(M&&!K3D.inside(a,b))continue;const z=M?K3D.hAt(a,b):0;if(!L.every(([u,v])=>frei(u,v,z)))continue;
+   if(L.every(q=>offen(q,z,blicke)))return L;erst=erst||L}
+  return erst||orte(B.x,B.y)}
+ // Richtungen auf der Karte zur Kamera hin, fuer jeden Menschen in der Runde und fuenf Winkel der Kamerafahrt (KOFF). Der Host kennt nur die eigene Drehung, die anderen schauen zur Gegnerseite
+ function sicht(V){const d0=K3D.dreh,O=[];for(const p of V.P)if(p&&!p.bot&&!p.gone)for(const w of[-.7,-.35,0,.35,.7]){K3D.dreh=(p.slot===mySlot()?(d0||0)-KOFF:0)+w;const D=K3D.toWorldD(K3D.view(V,p.slot),0,1),l=Math.hypot(D[0],D[1])||1;O.push([D[0]/l,D[1]/l/YS])}K3D.dreh=d0;return O}
+ // Die Kamera schaut mit 30 Grad herunter: ab den Knien muss der Held an Mauern, Baumstuempfen und hoeherem Boden vorbei zu sehen sein, auch seine Schultern (12 zu jeder Seite)
+ function offen([x,y],z,O){const V=Wv,hoch=(a,b)=>{let t=K3D.hAt(a,b)+(K3D.solid(a,b)&&K3D.inside(a,b)?44:0);for(const w of V.wl||[])if(w.hp>0&&Math.abs(a-w.x)<w.w/2&&Math.abs(b-w.y)<w.h/2)t=Math.max(t,(w.gz||0)+(w.ht||30));return t};
+  return O.every(([u,v])=>{for(const s of[-12,0,12])for(let d=12;d<84;d+=8)if(hoch(x+u*d-v*YS*s,y+v*d+u*s/YS)>z+10+d*.577)return false;return true})}
  // FESTE SIEGERPOSE (3D): jede Siegerbewegung der Helden (helden3d_*.js, art 'sieg') laeuft nur bis zum Bild FEST, dort bleibt die Pose stehen.
  // Kein Huepfen und Winken mehr, nur ein leichtes Atmen. Gilt nur im Jubel auf der Karte (MB.jubel), Schlussbilder und Menue bleiben wie sie sind
  let KOFF=0;const FEST=30;

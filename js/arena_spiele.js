@@ -44,7 +44,8 @@ const SPIEL=(()=>{
  const w0=drawWPlayer;drawWPlayer=function(p){w0(p);if(!A3D.on&&S())kopf(p,p.x,p.y-50*lookC(p.ci,p.evo).scale*AH.BILD-(p.slot===mySlot()?25:17)-ANZ.nh(p)+ANZ.dy(p))};
  // Anzeige: Minikarte bekommt die Punkte der Spielart, in der Pause steht gross, was passiert ist
  const A0=arenaHUD;arenaHUD=function(){const V=Wv,s=S();if(!s)return A0();const pk=V.pk;V.pk=pk.filter(k=>k.k!=='sp').concat(s.punkte?s.punkte(V).map(([x,y,c])=>({k:'sp',x,y,c})):[]);try{A0()}finally{V.pk=pk}
-  if(V.phase==='over'||V.phase==='intro')return;if(s.hud)s.hud(V);if(V.vl&&V.phase==='fight')schild('VERLAENGERUNG','#ffd040',44);if(V.phase==='pause'&&V.pa)meldung(V,s)};
+  if(V.phase==='over'||V.phase==='intro')return;if(s.hud)s.hud(V);if(V.vl&&V.phase==='fight'&&!AU.kasten())schild('VERLAENGERUNG','#ffd040',44);   // erst wenn die grosse Ansage weg ist, beide stehen an derselben Stelle
+  if(V.phase==='pause'&&V.pa)meldung(V,s)};
  // Steht gerade MATCHBALL in der Punkteanzeige (arena_team.js)? Dann bleibt die Mitte dort frei
  const mb=V=>V.phase==='fight'&&V.score.some((s,i)=>MB.hat(i));
  function schild(t,c,y){HUDA.banner(t,c,y-19,99,0,6)}   // Bild: hud_ansage.js
