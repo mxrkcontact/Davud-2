@@ -1,6 +1,7 @@
 // Fallen Thrones - STATISTIK (Idee 468): zaehlt ohne Namen, wie viel gespielt wird. Dienst: PostHog, Server in Frankfurt
 // =====================================================================================
-// Kein Cookie, keine Kennung, nichts im Speicher des Geraets. Ausnahmen sind nur zwei Merker: davud_zaehl='0' fuer AUS und davud_hinweis='1' nach OK (datenschutz.js).
+// Kein Cookie, nichts im Speicher des Geraets. Ausnahmen sind nur zwei Merker: davud_zaehl='0' fuer AUS und davud_hinweis='1' nach OK (datenschutz.js).
+// Eine Kennung (Feld spieler) geht nur mit, wenn jemand dem Wiedererkennen zugestimmt hat (wieder.js).
 // Die Datei schaut nur zu: zweimal je Sekunde liest sie scene, G und Wv und merkt so Anfang und Ende einer Runde. Sie umwickelt keine Spielfunktion und aendert nichts am Spiel.
 // Meldungen: aufruf (Seite geoeffnet oder nach 30 Minuten Pause zurueck), runde_start, runde_ende. Beide Runden-Meldungen tragen dieselbe Zufallszahl rid.
 //   Kommen zu einer rid mehrere runde_ende (Seite zu und wieder da, nach dem Thron weitergespielt), gilt die letzte. Fehlt runde_ende, wurde die Runde abgebrochen.
@@ -20,7 +21,9 @@ const STATZ=(()=>{
  const home=(()=>{try{if(typeof istVoll!=='undefined')return geraet==='Computer'?STANDALONE:istVoll();return navigator.standalone===true||geraet!=='Computer'&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||matchMedia('(display-mode: standalone)').matches}catch(e){return false}})();
  // ---------------------------------------------------------- SENDEN: sammelt kurz, schickt nebenher, wirft bei Fehlern nie. Nach drei Fehlschlaegen ist Ruhe, bis das Geraet wieder online meldet
  let besuch=zufall(),Q=[],uhr=0,laeuft=false,fehl=0;   // besuch: Zufallszahl nur im Arbeitsspeicher, beim naechsten Laden eine neue
- function melde(event,p){if(!an())return;try{Q.push({event,uuid:zufall(),distinct_id:besuch,timestamp:new Date().toISOString(),properties:Object.assign({version,geraet,home,$process_person_profile:false,$geoip_disable:true},p)});if(Q.length>40)Q.shift();if(!uhr)uhr=setTimeout(raus,1500)}catch(e){}}
+ // Wechselt JA und NEIN, beginnt eine neue Besuchszahl: was vorher ohne Kennung lief, laesst sich so nicht mit ihr verbinden
+ const wer=()=>typeof WIEDER!=='undefined'?WIEDER.id:'';let letzt=null,gespielt=0;
+ function melde(event,p){if(!an())return;const s=wer();if(letzt!==null&&s!==letzt)besuch=zufall();letzt=s;if(s)p=Object.assign({spieler:s},p);try{Q.push({event,uuid:zufall(),distinct_id:besuch,timestamp:new Date().toISOString(),properties:Object.assign({version,geraet,home,$process_person_profile:false,$geoip_disable:true},p)});if(Q.length>40)Q.shift();if(!uhr)uhr=setTimeout(raus,1500)}catch(e){}}
  const paket=L=>JSON.stringify({api_key:SCHLUESSEL,batch:L});
  // text/plain: so fragt der Browser nicht erst mit einer zweiten Anfrage nach. Ohne Cookies, ohne Herkunftsseite
  const schick=(L,signal)=>fetch(ZIEL,{method:'POST',body:paket(L),headers:{'Content-Type':'text/plain'},credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true,signal});
@@ -50,7 +53,7 @@ const STATZ=(()=>{
  function anfang(V){const A=art(V),n=A.C.length;R={V,du:!!V.du,t:tick,modus:A.modus,w:0,ende:false,sieg:false,p:{rid:zufall(),modus:A.modus,spielart:A.spielart,netz:A.netz,menschen:n,helden:A.C.map(HN).join(',')}};
   const w=welle(),ein=V.srv?V.srv.ein|0:0;if(ein)R.p.einstieg=ein;else if(A.modus==='WELLEN'&&w>1)R.p.einstieg=w-1;   // einstieg: so viele Wellen hat der Spieler nicht selbst gespielt (Film im Startbild) oder schon beim letzten Mal (WEITERSPIELEN)
   melde('runde_start',R.p)}
- function schluss(e){if(e==='sieg'&&R.modus==='WELLEN')R.sieg=true;const p=Object.assign({},R.p,{ergebnis:R.sieg?'sieg':e,laenge:Math.max(0,Math.round((R.tz-R.t)/60))});if(R.w)p.welle=R.w;melde('runde_ende',p)}
+ function schluss(e){if(e==='sieg'&&R.modus==='WELLEN')R.sieg=true;const p=Object.assign({},R.p,{ergebnis:R.sieg?'sieg':e,laenge:Math.max(0,Math.round((R.tz-R.t)/60))});if(R.w)p.welle=R.w;if(e!=='abbruch'||p.laenge>=60)gespielt++;melde('runde_ende',p)}
  function schau(){const V=NET.role==='guest'?null:objekt();
   if(R&&V!==R.V){if(!R.ende)schluss('abbruch');R=null}
   if(!V)return;if(!R){if(scene==='stats')return;anfang(V)}
@@ -66,5 +69,5 @@ const STATZ=(()=>{
   addEventListener('online',()=>{fehl=0;clearTimeout(uhr);uhr=Q.length?setTimeout(raus,1500):0})}
  const los=()=>setTimeout(start,2000);if(document.readyState==='complete')los();else addEventListener('load',los);
  // Schalter im Fenster DATENSCHUTZ. Wieder an = der Merker verschwindet vom Geraet
- function setze(ja){aus=!ja;try{if(ja)localStorage.removeItem(KEY);else localStorage.setItem(KEY,'0')}catch(e){}if(!ja){clearInterval(T);T=0;clearTimeout(uhr);uhr=0;Q=[];R=null}else start()}
- return{setze,zaehlt:an,wo:()=>({geraet,home,version}),get an(){return!aus}}})();
+ function setze(ja){aus=!ja;if(!ja&&wer())WIEDER.nein();try{if(ja)localStorage.removeItem(KEY);else localStorage.setItem(KEY,'0')}catch(e){}if(!ja){clearInterval(T);T=0;clearTimeout(uhr);uhr=0;Q=[];R=null}else start()}
+ return{setze,zaehlt:an,get gespielt(){return gespielt},wo:()=>({geraet,home,version}),get an(){return!aus}}})();
