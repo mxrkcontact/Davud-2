@@ -8,7 +8,7 @@
 // Nie melden: Usernamen, Raum-Codes, Adresse der Seite. Gezaehlt wird nur auf der echten Seite, nie auf localhost, in Test-Browsern oder mit Test-Schaltern in der Adresse.
 const STATZ=(()=>{
  // Oeffentlicher Projekt-Schluessel von PostHog, beginnt mit phc_. NUR HIER eintragen, nie einen mit phx_. Leer = das Spiel sendet nichts
- const SCHLUESSEL='';
+ const SCHLUESSEL='phc_q3J5ghurii3ctm8eSsm7pFvDphxrnbJkXCJozsDKAqES';
  const ZIEL='https://eu.i.posthog.com/batch/',SEITE='mxrkcontact.github.io',KEY='davud_zaehl',PAUSE_MS=18e5;
  const version=+((/[?&]v=(\d+)/.exec(document.currentScript&&document.currentScript.src||'')||[])[1]||0);
  const echt=()=>/^phc_/.test(SCHLUESSEL)&&location.hostname===SEITE&&!navigator.webdriver&&!/[?&](swelle|shelden|v3test)=/.test(location.search);
