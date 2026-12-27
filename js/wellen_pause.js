@@ -19,6 +19,6 @@ const PAUSW=(()=>{
  {const s0=stepUpgInput;stepUpgInput=function(){s0();step()};
   const h0=onHostData;onHostData=function(slot,d){if(d.t==='rd'){if(Wv&&!Wv.arena)bereit(Wv.P[slot])}else h0(slot,d)};
   // Handy: in der Pause nur BAUEN (gross, unter dem Daumen), DASH und was zum Bauen gehoert
-  const b0=btnLayout;btnLayout=function(){const L=b0();if(!in_()||Wv.pt<DA)return L.filter(b=>scene!=='waves'||Wv&&Wv.arena||b.id!=='build'&&b.id!=='auf');const R=OX,O=BM.open;
+  const b0=btnLayout;btnLayout=function(){const L=b0();if(!in_()||Wv.pt<DA)return L.filter(b=>scene!=='waves'||Wv&&Wv.arena||b.id!=='build'&&b.id!=='auf');const R=OX-KNOPFX(),O=BM.open;
    return L.filter(b=>!['light','heavy','special','ult'].includes(b.id)&&!(O&&b.id==='dash')).map(b=>b.id==='build'?Object.assign(b,{x:438+R,y:228,r:21}):b.id==='auf'?Object.assign(b,{x:392+R,y:238,r:15}):b.id==='dash'?Object.assign(b,{x:452+R,y:182}):/^b\d$/.test(b.id)?Object.assign(b,{x:[388,384,406,440][+b.id[1]]+R,y:[246,212,181,168][+b.id[1]],r:14}):b)}}
  return{DA,bau,kann,zeit,bereit,alle,knoepfe,in:in_}})();

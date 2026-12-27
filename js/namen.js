@@ -42,7 +42,7 @@ const NAME=(()=>{
   document.body.append(D);I.focus()}
  // Kann das Geraet 3D, wartet die Frage: der allererste Start zeigt den Film zum Reinspringen (survival_einstieg.js), gefragt wird nach der ersten Runde. Einladungen (?raum=) brauchen den Namen sofort
  const spaet=()=>{try{return typeof srv3==='function'&&srv3()&&!/[?&]raum=/.test(location.search)}catch(e){return false}};
- const start=jetzt=>{if(!mein&&!feld&&(jetzt===true||!spaet()))try{frage()}catch(e){feld=null}};
+ const start=jetzt=>{if(VOLLB.offen())return VOLLB.danach(()=>start(jetzt));if(!mein&&!feld&&(jetzt===true||!spaet()))try{frage()}catch(e){feld=null}};
  // ---------------------------------------------------------- IM KAMPF: sehr klein und blassweiss ueber dem Kopf, die Farbe zeigt der Balken. x Mitte, y Oberkante, a Deckkraft
  const KG=5,KH=7;   // Schriftgroesse und Platz nach oben
  function klein(n,x,y,a=.6,gr=KG){const g=ctx.globalAlpha;ctx.globalAlpha=g*a;txt(n,x,y,gr,'#f2f8fb','center','#02101c');ctx.globalAlpha=g}

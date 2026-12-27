@@ -8,7 +8,7 @@
 const W=480,H=270,GROUND=236,GRAV=0.32,FONT='"Press Start 2P", monospace';
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');   // let: SPR (hd.js) malt kurz in ein kleines Canvas um
 let CW=480,OX=0,RANDX=0,RANDR=0;   // RANDX, RANDR: so weit ragt am Handy links und rechts die Kamera-Aussparung ins Bild (sicherer Rand von iOS, in Bildpunkten des Spiels), sonst 0. iOS meldet quer meist beide Seiten gleich, darum steht in beiden Drehrichtungen alles am selben Platz
-const KNOPFX=()=>Math.max(0,RANDR-13);   // so weit ruecken die Kampf-Knoepfe rechts (arena_steuer.js) nach links: ANGRIFF laesst von sich aus 13 frei
+const KNOPFX=()=>Math.max(0,RANDR-13);   // so weit ruecken die Kampf-Knoepfe rechts nach links, in allen Modi gleich (arena_steuer.js, system.js, wellen_handel.js, wellen_pause.js): von sich aus lassen sie mindestens 13 frei
 // Am Handy endet das Bild ueber der Wischleiste unten (sicherer Rand von iOS), sonst loest ein Daumen dort den Wechsel zum Startbildschirm aus
 const RAND=(()=>{const neu=s=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;'+s+';visibility:hidden;pointer-events:none';(document.body||document.documentElement).appendChild(d);return d},d=neu('width:env(safe-area-inset-left,0px);height:env(safe-area-inset-bottom,0px)'),r=neu('width:env(safe-area-inset-right,0px);height:0');
  return Object.assign(()=>Math.min(40,d.offsetHeight|0),{l:()=>Math.min(70,d.offsetWidth|0),r:()=>Math.min(70,r.offsetWidth|0)})})();
@@ -18,9 +18,16 @@ function fit(){const u=RAND(),iw=window.innerWidth,ih=window.innerHeight-u,a=iw/
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
 const IOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+// Welches Geraet: 'iphone', 'ipad' (meldet sich auch als Mac, hat aber Fingerbedienung), 'android' oder 'computer' (auch mit Touch-Bildschirm)
+const GERAET=/iP(hone|od)/.test(navigator.userAgent)?'iphone':IOS?'ipad':/Android/.test(navigator.userAgent)?'android':'computer';
+// Laeuft das Spiel gerade ohne Leisten? Vom Home-Bildschirm meldet Android 'fullscreen' (steht so im Manifest), das iPhone 'standalone'. Immer frisch fragen
+const istVoll=()=>navigator.standalone===true||!!(document.fullscreenElement||document.webkitFullscreenElement)||!!window.matchMedia&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches);
+const kannVoll=()=>{const d=document.documentElement;return d.requestFullscreen?!!document.fullscreenEnabled:!!(d.webkitRequestFullscreen&&document.webkitFullscreenEnabled)};
 let fullTried=false;
-function goFull(){const d=document.documentElement,rf=d.requestFullscreen||d.webkitRequestFullscreen;
- if(rf&&!document.fullscreenElement&&!document.webkitFullscreenElement){try{const r=rf.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
+// Vollbild erlaubt der Browser bei Fingern erst beim Loslassen, nicht beim Aufsetzen. Kommt der Ruf zu frueh, wartet er auf das Loslassen (los = dieser zweite Versuch)
+function goFull(los){const d=document.documentElement,rf=d.requestFullscreen||d.webkitRequestFullscreen,U=navigator.userActivation;
+ if(rf&&!document.fullscreenElement&&!document.webkitFullscreenElement){if(U&&!U.isActive&&los!==true){addEventListener('pointerup',()=>goFull(true),{once:true});return}
+  try{const r=rf.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});return r}catch(e){}}
  else if(IOS&&!STANDALONE)say('Vollbild: Teilen-Knopf > Zum Home-Bildschirm')}
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;

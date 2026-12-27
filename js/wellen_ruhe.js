@@ -16,8 +16,8 @@ const RUHE=(()=>{
   else if(o.a==='elite')drawCrown(x,y,1.1);
   else if(o.a==='raum'){poly(ctx,[{x,y:y-9},{x:x+10,y:y+8},{x:x-10,y:y+8}],'#ffb228');ctx.fillStyle='#1a1004';ctx.fillRect(x-1.1,y-3.5,2.2,6);ctx.fillRect(x-1.1,y+4,2.2,2.2)}
   else{circ(ctx,x,y,9.5,'rgba(0,0,0,.45)');const T=o.t,k=Math.min(.5,17/T.h);ctx.save();ctx.beginPath();ctx.arc(x,y,9.5,0,7);ctx.clip();ctx.translate(x,y+T.h*k*.5);ctx.scale(k,k);try{drawMon({t:T.k,x:0,y:0,f:-1,act:'walk',at:20,hp:1,maxhp:1,id:0,frz:0,ps:null,zg:0})}catch(e){}ctx.restore();ctx.strokeStyle=o.c;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,9.5,0,7);ctx.stroke()}}
- // Tafeln unter NAECHSTE WELLE
- function hinweise(V,x,y,w){const L=neues(V);if(!L.length)return y;if(TOUCH.on)w-=24;L.forEach((o,i)=>{const Y=y+i*27;ctx.fillStyle='rgba(4,10,20,.88)';ctx.fillRect(x,Y,w,25);ctx.fillStyle=o.c;ctx.fillRect(x,Y,2,25);bild(o,x+15,Y+12.5);ANZ.zeile('NEU: '+o.n,x+29,Y+4,w-33,o.c,'left');ANZ.zeile(o.d,x+29,Y+14,w-33,'#e8f0f4','left')});return y+L.length*27}
+ // Tafeln unter NAECHSTE WELLE. Am iPhone stehen die Bau-Knoepfe wegen der Kamera-Aussparung weiter links: solange BAUEN offen ist, macht die dritte Tafel ihnen Platz
+ function hinweise(V,x,y,w){const L=neues(V);if(!L.length)return y;if(TOUCH.on)w-=24;L.forEach((o,i)=>{if(i>1&&TOUCH.on&&BM.open&&KNOPFX())return;const Y=y+i*27;ctx.fillStyle='rgba(4,10,20,.88)';ctx.fillRect(x,Y,w,25);ctx.fillStyle=o.c;ctx.fillRect(x,Y,2,25);bild(o,x+15,Y+12.5);ANZ.zeile('NEU: '+o.n,x+29,Y+4,w-33,o.c,'left');ANZ.zeile(o.d,x+29,Y+14,w-33,'#e8f0f4','left')});return y+L.length*27}
 
  // ---------------------------------------------------------- WAS ICH HABE: Karten, Kombinationen, Waren
  const karten=p=>UPG.filter(U=>p.stk&&p.stk[U.k]);

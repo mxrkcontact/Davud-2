@@ -33,7 +33,7 @@ const BUCH=(()=>{let auf=false,wahl=0,sperre=0;
  const s0=stepUpgInput;stepUpgInput=function(){if(!BUCH.step())s0()};
  const k0=drawKombi;drawKombi=function(){k0();if(Wv&&!Wv.arena)BUCH.zeichne()};
  const e0=exitCheck;exitCheck=function(){if(BUCH.ov()){if(pressed.has('Escape')){pressed.delete('Escape');BUCH.zu()}return false}return e0()};
- const b0=btnLayout;btnLayout=function(){const L=b0();if(scene==='waves'&&BUCH.frei())L.push({id:'buch',x:24-OX,y:126,r:13,l:'BUCH'});return L};
+ const b0=btnLayout;btnLayout=function(){const L=b0();if(scene==='waves'&&BUCH.frei())L.push({id:'buch',x:Math.max(24,RANDX+17)-OX,y:126,r:13,l:'BUCH'});return L};
  const t0=readTouch;readTouch=function(){TOUCH.buch=TOUCH.edge.has('buch');return t0()};
  const h0=onHostData;onHostData=function(slot,d){if(d.t==='nk'){if(Wv&&!Wv.arena)BUCH.neu(Wv.P[slot])}else h0(slot,d)}}
 {const x0=drawExit;drawExit=function(){if(!(Wv&&!Wv.arena&&BUCH.ov()))x0()}}   // der Ausgang-Knopf wirkt bei offenem Buch nicht, also auch nicht zeigen
