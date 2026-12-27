@@ -30,11 +30,12 @@ const HUDK=(()=>{
 
  // ---------------------------------------------------------- TREFFER-FEED: rechts oben, schiebt sich herein, rutscht weich nach unten, blendet aus
  const DA=200,FY={};let fV=null;
- function feed(V,me){if(fV!==V){fV=V;for(const k in FY)delete FY[k]}const L=V.feed.filter(KLAR3.frisch),da={};
+ function feed(V,me){if(fV!==V){fV=V;for(const k in FY)delete FY[k]}const L=V.feed.filter(KLAR3.frisch),da={},T=V.ka&&typeof SWERT!=='undefined'?SWERT.feld():null,tief=T?T[1]+T[3]+4:6,neben=tief>70,oben=neben?26:tief,re=neben?T[0]-4:W-4;   // ARENA-KAMPF: unter der Tafel mit den eigenen Werten, die dort oben rechts steht. Vier Meldungen brauchen 48: reicht die Tafel tiefer als 70 (ausgeklappt), stehen sie links daneben, sonst laegen sie auf ULTIMATE
+ 
   L.forEach(([kc,ks,vc,vs,tm],i)=>{const key=ks+'.'+vs+'.'+tm,alt=tm===undefined?99:Math.abs(tm-V.timer),K=V.P[ks],Vv=V.P[vs];da[key]=1;
-   const nk=K?NAME.kurz(arName(K),10):'',nv=Vv?NAME.kurz(arName(Vv),10):'',fb=p=>p===me?'#ffffff':arCol(p),b=nk.length*6,c=nv.length*6,w=b+c+(K?27:19),z=6+i*12;
+   const nk=K?NAME.kurz(arName(K),10):'',nv=Vv?NAME.kurz(arName(Vv),10):'',fb=p=>p===me?'#ffffff':arCol(p),b=nk.length*6,c=nv.length*6,w=b+c+(K?27:19),z=oben+i*12;
    const y=FY[key]=FY[key]===undefined?z:Math.abs(FY[key]-z)<.3?z:lerp(FY[key],z,.25);
-   const ein=clamp(alt/9,0,1),aus=clamp((DA-alt)/28,0,1),dx=(1-ein)*(1-ein)*(w+10),x=W-4-w+dx;
+   const ein=clamp(alt/9,0,1),aus=clamp((DA-alt)/28,0,1),dx=(1-ein)*(1-ein)*(w+10),x=re-w+dx;
    const eig=K===me?'#5a420c':Vv===me?'#4a1418':null;platte(x,y,w,11,{r:5.5,a:aus,f:eig||undefined,rand:eig?(K===me?'#ffd040':'#ff6070'):null});
    ctx.save();ctx.globalAlpha*=aus;if(K){ctx.fillStyle=arCol(K);pfad(x+2,y+2,3,7,1.5);ctx.fill();txt(nk,x+8,y+2,6,fb(K))}
    const ax=x+(K?b+11:5);poly(ctx,[{x:ax,y:y+2.5},{x:ax+5,y:y+5.5},{x:ax,y:y+8.5}],'#ffffff');if(Vv)txt(nv,ax+8,y+2,6,fb(Vv));ctx.restore()});
