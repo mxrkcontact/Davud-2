@@ -30,8 +30,10 @@ const KAMN=(()=>{
   if(frei())ziel+=(e-q)*TASTE*dt;
   // Beim Wischen folgt die Kamera dem Finger direkt (vorher holte sie nur 55 % je Bild auf und hing nach), sonst (Tasten, Zurueckdrehen) weich
   if(zug)K3D.dreh=ziel;else K3D.dreh+=(ziel-K3D.dreh)*(1-Math.pow(.78,dt));za+=(ZF[zs]-za)*(1-Math.pow(.8,dt))}
- // Kurzer Hinweis zu Beginn, klein unten ueber der Leiste
- const h0=arenaHUD;arenaHUD=function(){h0();if(knopf())zKnopf();if(!an()||hin<=0||Wv.phase!=='fight')return;hin--;ctx.save();ctx.globalAlpha=Math.min(1,hin/30)*.9;
+ // Kurzer Hinweis zu Beginn, klein unten ueber der Leiste. Er geht nach sechs Sekunden (gezaehlt in Spielschritten, nicht in Bildern: auf langsamen Geraeten blieb er sonst stehen),
+ // und frueher, sobald der Kampf beginnt (zugeschlagen, getroffen), jemand schon gedreht hat oder besiegt ist
+ let hinT=0;
+ const h0=arenaHUD;arenaHUD=function(){h0();if(knopf())zKnopf();if(!an()||hin<=0||Wv.phase!=='fight'){hinT=tick;return}const me=Wv.P[mySlot()];hin-=clamp(tick-hinT,0,30);hinT=tick;if(me&&(isAtk(me)||me.flash>0||me.hp<me.maxhp)||zug&&zug.w>6||e!==q)hin=Math.min(hin,30);if(!me||me.down||me.gone||hin<=0){hin=0;return}ctx.save();ctx.globalAlpha=Math.min(1,hin/30)*.9;
   const s=TOUCH.on?'WISCHEN ZUM DREHEN':'Q / E ODER MAUSRAD: KAMERA DREHEN',b=s.length*6+14;ctx.fillStyle='rgba(2,16,28,.8)';ctx.fillRect(W/2-b/2,H-58,b,12);txt(s,W/2,H-55.5,6,'#cfe8f2','center','#02101c');ctx.restore()};
  // ---------------------------------------------------------- ZOOM-KNOPF oben, links neben der Punktetafel: Lupe und drei Punkte, der gewaehlte leuchtet
  const ZB=()=>[151,2,26,16],knopf=()=>frei()&&Wv.phase!=='intro'&&!(Wv.pt<0);

@@ -21,7 +21,7 @@ const SCHLUSS=(()=>{
   ctx.save();ctx.globalAlpha*=al;const n=un?0:1;L.slice(n).forEach((p,i)=>{const s=i%2?1:-1,x=W/2+(un?(i-(L.length-1)/2)*52:s*(74+(i>>1)*46));figur(p.ci,x,gy,-s,66,{C:lookC(p.ci,p.evo)})});
   if(n&&L[0])SIEGER.zeichne({w,ci:L[0].ci,C:lookC(L[0].ci,L[0].evo),x:W/2,y:gy,gr:104,t});ctx.restore()}
  // arOver (warten.js) ruft das statt des dunklen Weltbilds
- S.arena=V=>{if(TV!==V){TV=V;T0=tick}const karten=EHRUNG.offen(V),hm=Math.max(50,...V.P.filter(p=>p&&p.team===V.win).map(p=>B3D.hoch('s'+p.slot))),f=karten?Math.min(1.62,112/hm):1.9;let L=helden(V,f),K=kam(f,174);
+ S.arena=V=>{if(TV!==V){TV=V;T0=tick}const karten=EHRUNG.offen(V),un=V.win===-2,hm=Math.max(50,...V.P.filter(p=>p&&(un||p.team===V.win)).map(p=>B3D.hoch('s'+p.slot))),f=karten?Math.min(1.62,(un?86:112)/hm):1.9;let L=helden(V,f),K=kam(f,174);
   if(!karten){const X=W/2-182-OX*.3;L=V.win===-2?[]:L.slice(0,1).map(h=>Object.assign(h,{x:0,z:0,y:0,a:B3D.blick(h.ci)}));K=kam(Math.min(1.75,118/hm),194,X,.05)}
   // Kommt das 3D-Bild nicht (2D-Ansicht oder Aufbau zu langsam), sitzt der Beste auf dem 2D-Thron und sein Team steht daneben
   const t=tick-T0;if(!t)ZW=false;const d=bild({welt:welt(V),helden:L,kam:K},()=>{weltBild(V.world,.78);if(karten&&ZW)team2d(V,t-24)});if(!d&&t>24)ZW=true;if(d){const a=B3D.da;ST.schleier('o',70,.85*a);ST.schleier('u',karten?110:70,.85*a);if(!karten)ST.schleier('r',CW*.75,.8*a)}

@@ -181,7 +181,7 @@ if(B.tuch){const V=B.tuch,N3=CR*CC*3,hin=wdV(HINTEN),seit=wdV(Mc[2]),L=V.l*k,A3=
    // Leuchten der Waffe und Haken fuer die Effekte
    const lad=art==='ult'?klemm(p.at/10,0,1)*2.2:art==='light'?.5:art==='sturm'?1.2:0;s.uGl&&(s.uGl.value=1+lad+.12*Math.sin(tk*.1));if(typeof GEF!=='undefined')GEF.koerper({p,s,S,art,tk,dt,R,k,lieg,a:S.a,B});S.t=tk;   // Ladung und Ultimate am Koerper (helden3d_gefuehl.js)s.spitze=we(add(wr,mul(Yw,B.kl)));s.griff=we(wr);s.schild=we(add(wl,mul(Zs,4)));
    if(typeof FX3!=='undefined'&&dt>0&&B.fx!==false)FX3.held(p,s,S,art,o);
-   return{top:Math.max(lieg?16:(ko[1]+B.kh*kk)*sy,16)}}}
+   return{top:Math.max(Math.cos(sq[1])<.878?16:(ko[1]+B.kh*kk)*sy,16)}}}   // .878 = cos(.5) wie bei lieg, aber nach einer ganzen Drehung (Kael im Jubel, Salto) steht er wieder: sonst sass die Krone am Guertel
 
  // ---------------------------------------------------------- BEWEGUNGEN JE HELD: BEW[ci](art, p, S, {v,vf,vs,tk}) -> flache Pose
  const BEW={};

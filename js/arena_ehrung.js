@@ -24,7 +24,7 @@ const EHRUNG=(()=>{
   const t=un?'UNENTSCHIEDEN':ffa?(V.duo?V.P.filter(p=>p.team===V.win).map(p=>arName(p)).join(' UND ')+' GEWINNEN!':me&&me.team===V.win?'DU GEWINNST!':arName(SHOWDOWN.sieger(V))+' GEWINNT!'):NURTHRON.titel(V)||'TEAM '+TNM[V.win]+' GEWINNT!',c=un?GOLDF:ffa?arCol(SHOWDOWN.sieger(V)):TCOL[V.win],won=me&&V.win===me.team;
   ST.gross(un?'UNENTSCHIEDEN':won?'SIEG!':ffa&&me?'PLATZ '+me.pl+' VON '+SHOWDOWN.anzahl(V):'NIEDERLAGE',W/2,14,18,un?GOLDF:won?'#ffe070':ffa&&me&&me.pl<=5?'#c8e8ff':'#ff8a8a');if(!un)ANZ.zeile(t,W/2,37,300,c);
   let rows=V.P.filter(Boolean).slice().sort((a,b)=>ffa?a.pl-b.pl||a.team-b.team||b.kills-a.kills:(a.team===V.win?0:1)-(b.team===V.win?0:1)||a.team-b.team||b.kills-a.kills);if(ffa){rows=rows.slice(0,6);if(me&&!rows.includes(me)){rows[5]=me;const q=SHOWDOWN.partner(me);if(q){rows[4]=me;rows[5]=q}}}
-  const gew=V.P.filter(p=>p&&(un||p.team===V.win)).sort((a,b)=>beitrag(V,b)-beitrag(V,a))[0];
+  const gew=un?null:V.P.filter(p=>p&&p.team===V.win).sort((a,b)=>beitrag(V,b)-beitrag(V,a))[0];   // unentschieden: kein Sieger, der Thron bleibt leer
   if(gew){const X=W/2-182-OX*.3,gy=184;if(!drei){ctx.save();ctx.beginPath();ctx.rect(X-60-OX*.2,50,122+OX*.35,145);ctx.clip();SIEGER.zeichne({w:V.world||0,ci:gew.ci,x:X,y:gy,gr:104,t:Math.min(V.pt,9999)});ctx.restore()}ST.marke('SIEGER',X,200,{al:'center',c:GOLDF});ANZ.zeile(arName(gew),X,217,112,arCol(gew));if(!gew.bot)ANZ.zeile(CHARS[gew.ci].short,X,229,112,'#c8dce6','center',6)}
   const x=W/2-118+OX*.15,R=x+350,k0=ease(clamp(T/10,0,1));ctx.save();ctx.globalAlpha=k0;ST.tafel(x-6,48,362,192,{bg:'rgba(5,13,23,.8)'});
   const kopf=[['SPIELER',x+16,'left'],[ffa?'K.O.':'KILLS',x+146,'center'],[ffa?'PLATZ':'TODE',x+192,'center'],[ffa?'LEVEL':'ASSISTS',x+243,'center'],['SCHADEN',R-6,'right']];kopf.forEach(([n,X,al])=>txt(n,X,54,6,'#8aa4b0',al));
@@ -41,7 +41,10 @@ const EHRUNG=(()=>{
    ctx.restore();y+=22});
   const u=clamp(V.pt/ARENDE,0,1);txt((NET.role==='none'?'ZURUECK INS MENUE IN ':'ZURUECK IN DIE LOBBY IN ')+Math.max(1,Math.ceil((ARENDE-V.pt)/60)),W/2,243,8,'#ffffff','center');ST.balken(W/2-110,256,220,5,1-u,GOLDF)}
  function karten(V){const L=V.ehr||(V.ehr=liste(V)),E=L[0];V.ehS=V.ehS||0;
-  {const t=V.pt-6;if(t>0){if(!V.ehS){V.ehS=1;sfx('lvl')}const k=zurueck(clamp(t/14,0,1)),x=W/2-6,y=70,me=E.da&&E.p.slot===mySlot();ctx.save();ctx.globalAlpha=clamp(t/8,0,1);ctx.translate((1-k)*60,0);
+  // Unentschieden: alle Helden stehen in einer Reihe (schluss.js), der beste Spieler steht darum in zwei Zeilen ueber ihren Koepfen
+  if(V.win===-2){const t=V.pt-6;if(t>0){if(!V.ehS){V.ehS=1;sfx('lvl')}const k=zurueck(clamp(t/14,0,1)),me=E.da&&E.p.slot===mySlot();ctx.save();ctx.globalAlpha=clamp(t/8,0,1);ctx.translate(0,(1-k)*-14);
+   ST.marke(E.t+(E.da?': '+CHARS[E.p.ci].short+(E.p.bot?'':' - '+NAME.von(E.p.slot)):''),W/2,48,{al:'center',c:'#2a1a00',bg:'#ffd040',g:8});if(E.da)ST.marke(E.w+'  '+N(E.p.dmg||0)+' SCHADEN',W/2,63,{al:'center',c:me?'#ffe9a0':'#ffffff',g:7});ctx.restore()}}
+  else{const t=V.pt-6;if(t>0){if(!V.ehS){V.ehS=1;sfx('lvl')}const k=zurueck(clamp(t/14,0,1)),x=W/2-6,y=70,me=E.da&&E.p.slot===mySlot();ctx.save();ctx.globalAlpha=clamp(t/8,0,1);ctx.translate((1-k)*60,0);
    ST.marke(E.t,x,y,{c:'#2a1a00',bg:'#ffd040',g:8});if(E.da){ST.gross(CHARS[E.p.ci].short,x,y+20,20,'#fff6d8','left');ANZ.zeile(E.p.bot?'BOT':NAME.von(E.p.slot),x,y+48,170,me?'#ffe9a0':arCol(E.p),'left');
     [...E.w.split('  '),N(E.p.dmg||0)+' SCHADEN'].forEach((l,j)=>ST.gross(l,x,y+64+j*17,12,j>1?'#bfe8ff':'#ffe48a','left'))}else ANZ.zeile('NIEMAND',x,y+24,170,'#7a8a94','left');ctx.restore()}}
   const g=6,n=L.length-1,w=Math.min(150,(468+2*Math.min(OX,48)-(n-1)*g)/n),h=40,x0=W/2-(n*w+(n-1)*g)/2,y=200;
