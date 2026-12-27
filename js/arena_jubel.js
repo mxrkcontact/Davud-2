@@ -6,19 +6,24 @@ const JUBEL3=(()=>{
  // Freier, ebener Platz fuer n Helden in einer Reihe, so nah wie moeglich an (x,y). Abstand 58 (40 in der Tiefe), mal gr = Groesse des groessten Siegers, damit sich grosse Helden nicht ueberschneiden. quer: die Reihe laeuft ueber die Karte (3D schaut von der Seite).
  // Statt quer geht auch eine Richtung [dx,dy] auf der Karte: dann steht die Reihe quer zur Kamera und keiner verdeckt den anderen
  // Zuerst zaehlen nur Plaetze, an denen nichts Festes zwischen Kamera und Siegern steht (offen), sonst der naechste freie
- function platz(x,y,n,quer,gr=1){const V=Wv,M=V.v3?K3D.M:null,B=arBs(V.win),R=Array.isArray(quer)?quer:quer?[0,1]:[1,0],ab=(Math.abs(R[1])>.7?40:58)*gr,orte=(a,b)=>Array.from({length:n},(_,i)=>{const k=i?(i%2?1:-1)*Math.ceil(i/2)*ab:0;return[a+R[0]*k,b+R[1]*k]});
+ // max: so viele Plaetze prueft sie nach dem ersten freien hoechstens noch auf freien Blick. Ein yield je Platz, damit sich die Suche auf viele Bilder verteilen laesst (vorsuche)
+ function* suche(x,y,n,quer,gr=1,max=1e9){const V=Wv,M=V.v3?K3D.M:null,B=arBs(V.win),R=Array.isArray(quer)?quer:quer?[0,1]:[1,0],ab=(Math.abs(R[1])>.7?40:58)*gr,orte=(a,b)=>Array.from({length:n},(_,i)=>{const k=i?(i%2?1:-1)*Math.ceil(i/2)*ab:0;return[a+R[0]*k,b+R[1]*k]});
   const frei=(a,b,z)=>{if(!M)return a>ARENA.x0+14&&a<ARENA.x1-14&&b>ARENA.y0+30&&b<ARENA.y1-8&&[...APIL,...ACRT].every(([u,v])=>Math.hypot(u-a,v-b)>34);
    if(!K3D.inside(a,b)||Math.abs(K3D.hAt(a,b)-z)>3||M.gleis&&Math.abs(a-M.gleis)<40||BUSCH.platz(a,b)>=0||LEBEN.offen(a,b))return false;
    if(V.wa&&Math.hypot(V.wa.x-a,(V.wa.y-b)*YS)<80)return false;return[[0,0],[18,0],[-18,0],[0,12],[0,-12]].every(([u,v])=>!H3.bl(a+u,b+v,z)&&Math.abs(K3D.hAt(a+u,b+v)-z)<3)};
-  const blicke=M?sicht(V):[];let erst=null;
-  for(let R=0;R<320;R+=14)for(let i=0,w=R?16:1;i<w;i++){const a=x+Math.cos(i/w*6.2832)*R,b=y+Math.sin(i/w*6.2832)*R/YS,L=orte(a,b);if(M&&!K3D.inside(a,b))continue;const z=M?K3D.hAt(a,b):0;if(!L.every(([u,v])=>frei(u,v,z)))continue;
-   if(L.every(q=>offen(q,z,blicke)))return L;erst=erst||L}
+  const blicke=M?sicht(V,n):[],HF=M?new Float32Array(M.nx*M.ny).fill(-1):null;let erst=null;
+  for(let R=0;R<320;R+=14)for(let i=0,w=R?16:1;i<w;i++){const a=x+Math.cos(i/w*6.2832)*R,b=y+Math.sin(i/w*6.2832)*R/YS,L=orte(a,b);if(M&&!K3D.inside(a,b))continue;yield;const z=M?K3D.hAt(a,b):0;if(!L.every(([u,v])=>frei(u,v,z)))continue;
+   if(offen(L,z,blicke,HF))return L;erst=erst||L;if(--max<0)return erst}
   return erst||orte(B.x,B.y)}
- // Richtungen auf der Karte zur Kamera hin, fuer jeden Menschen in der Runde und fuenf Winkel der Kamerafahrt (KOFF). Der Host kennt nur die eigene Drehung, die anderen schauen zur Gegnerseite
- function sicht(V){const d0=K3D.dreh,O=[];for(const p of V.P)if(p&&!p.bot&&!p.gone)for(const w of[-.7,-.35,0,.35,.7]){K3D.dreh=(p.slot===mySlot()?(d0||0)-KOFF:0)+w;const D=K3D.toWorldD(K3D.view(V,p.slot),0,1),l=Math.hypot(D[0],D[1])||1;O.push([D[0]/l,D[1]/l/YS])}K3D.dreh=d0;return O}
- // Die Kamera schaut mit 30 Grad herunter: ab den Knien muss der Held an Mauern, Baumstuempfen und hoeherem Boden vorbei zu sehen sein, auch seine Schultern (12 zu jeder Seite)
- function offen([x,y],z,O){const V=Wv,hoch=(a,b)=>{let t=K3D.hAt(a,b)+(K3D.solid(a,b)&&K3D.inside(a,b)?44:0);for(const w of V.wl||[])if(w.hp>0&&Math.abs(a-w.x)<w.w/2&&Math.abs(b-w.y)<w.h/2)t=Math.max(t,(w.gz||0)+(w.ht||30));return t};
-  return O.every(([u,v])=>{for(const s of[-12,0,12])for(let d=12;d<84;d+=8)if(hoch(x+u*d-v*YS*s,y+v*d+u*s/YS)>z+10+d*.577)return false;return true})}
+ function platz(...a){const g=suche(...a);let q;do q=g.next();while(!q.done);return q.value}
+ // Sichtlinien zur Kamera [Held, Richtung u,v auf der Karte, Seite]: fuer jeden Menschen in der Runde, fuenf Winkel der Kamerafahrt (KOFF), je Held Mitte und Schultern (12 zu jeder Seite).
+ // Der Host kennt nur die eigene Drehung, die anderen schauen zur Gegnerseite. Wer gleich schaut (alle eines Teams ausser dem eigenen Helden), zaehlt nur einmal
+ function sicht(V,n){const d0=K3D.dreh,O=[],S=[];for(const p of V.P)if(p&&!p.bot&&!p.gone)for(const w of[-.7,-.35,0,.35,.7]){K3D.dreh=(p.slot===mySlot()?(d0||0)-KOFF:0)+w;const D=K3D.toWorldD(K3D.view(V,p.slot),0,1),l=Math.hypot(D[0],D[1])||1,u=D[0]/l,v=D[1]/l/YS;if(!O.some(q=>Math.abs(q[0]-u)+Math.abs(q[1]-v)<.02))O.push([u,v])}
+  K3D.dreh=d0;for(const[u,v]of O)for(let i=0;i<n;i++)for(const s of[0,-12,12])S.push([i,u,v,s]);return S}
+ // Die Kamera schaut mit 30 Grad herunter: ab den Knien muss jeder Held an Mauern, Baumstuempfen und hoeherem Boden vorbei zu sehen sein.
+ // Die Suche muss schnell sein: HF merkt sich je Kartenfeld die Hoehe (-1 = noch nicht gefragt), und die Linie, die zuletzt verdeckt war, kommt beim naechsten Platz zuerst dran
+ function offen(L,z,S,HF){const V=Wv,nx=K3D.M.nx,hoch=(a,b)=>{if(!K3D.inside(a,b))return 0;const k=K3D.idx(a,b);if(HF[k]>=0)return HF[k];a=(k%nx+.5)*K3D.CX;b=((k/nx|0)+.5)*K3D.CY;let t=K3D.hAt(a,b)+(K3D.solid(a,b)?44:0);for(const w of V.wl||[])if(w.hp>0&&Math.abs(a-w.x)<w.w/2&&Math.abs(b-w.y)<w.h/2)t=Math.max(t,(w.gz||0)+(w.ht||30));return HF[k]=t};
+  for(let j=0;j<S.length;j++){const[i,u,v,s]=S[j],x=L[i][0]-v*YS*s,y=L[i][1]+u*s/YS;for(let d=12;d<84;d+=8)if(hoch(x+u*d,y+v*d)>z+10+d*.577){if(j)S.unshift(S.splice(j,1)[0]);return false}}return true}
  // FESTE SIEGERPOSE (3D): jede Siegerbewegung der Helden (helden3d_*.js, art 'sieg') laeuft nur bis zum Bild FEST, dort bleibt die Pose stehen.
  // Kein Huepfen und Winken mehr, nur ein leichtes Atmen. Gilt nur im Jubel auf der Karte (MB.jubel), Schlussbilder und Menue bleiben wie sie sind
  let KOFF=0;const FEST=30;
@@ -27,7 +32,11 @@ const JUBEL3=(()=>{
    const Z=b0(art,p,S,Object.assign({},w,{tk:(S.t0||0)+FEST})).slice();Z[H+1]+=.22*Math.sin((t-FEST)*.055);return Z};f.jb3=1;BEW[ci]=f}}
  // Richtung "rechts im Bild" auf der Karte, wie dieser Rechner gerade schaut (Kamera NAH ist gedreht: K3D.dreh)
  function richtung(V,p){if(!V.v3)return[1,0];const d0=K3D.dreh;K3D.dreh=(d0||0)-KOFF;const D=K3D.toWorldD(K3D.view(V,p.slot),1,0);K3D.dreh=d0,l=Math.hypot(D[0],D[1])||1;return[D[0]/l,D[1]/l]}
- function stell(){const V=Wv;V.jb=1;posen();const L=V.P.filter(p=>p&&!p.gone&&p.team===V.win).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a));if(!L.length)return;const B=arBs(V.win),F=V.fh||[B.x,B.y],O=platz(F[0],F[1],L.length,richtung(V,L[0]),Math.max(1,...L.map(p=>CHARS[p.ci].scale||1))),[mx,my]=O[0];
+ const sieger=V=>V.P.filter(p=>p&&!p.gone&&p.team===V.win).sort((a,b)=>EHRUNG.beitrag(V,b)-EHRUNG.beitrag(V,a)),wie=(V,L)=>[L.length,richtung(V,L[0]),Math.max(1,...L.map(p=>CHARS[p.ci].scale||1))];
+ // VORSUCHE: waehrend der Zeitlupe (LETZTER TREFFER) je Schritt hoechstens rund 1 ms, damit der Jubel ohne Ruckler beginnt. true = fertig oder nichts zu suchen. stell prueft den gefundenen Platz nur noch nach
+ let VS=null;function vorsuche(){const V=Wv;if(!V.v3||!(V.win>=0)||!V.fh)return true;if(!VS||VS.V!==V){const L=sieger(V);if(!L.length)return true;VS={V,g:suche(V.fh[0],V.fh[1],...wie(V,L)),ort:null};return false}
+  const t=performance.now();for(let i=0;i<8&&!VS.ort;i++){const q=VS.g.next();if(q.done)VS.ort=q.value[0];if(performance.now()-t>1)break}return!!VS.ort}
+ function stell(){const V=Wv;V.jb=1;posen();const L=sieger(V);if(!L.length)return;const B=arBs(V.win),F=VS&&VS.V===V&&VS.ort||V.fh||[B.x,B.y],O=platz(F[0],F[1],...wie(V,L),12),[mx,my]=O[0];VS=null;
   const hin=(p,x,y)=>{p.x=p.lx=x;p.y=p.ly=y;p.z=V.v3?K3D.hAt(x,y):0;if(!p.down){p.act='idle';p.at=0}Object.assign(p,{mv:null,buf:null,rush:null,dash:0,flug:0,fl:null,kvx:0,kvy:0,vz:0,stun:0,flash:0,inv:0,drain:null,spin:0})};
   L.forEach((p,i)=>{p.down=false;hin(p,O[i][0],O[i][1]);p.invis=0;p.hm=0;p.f=p.team?-1:1;p.hp=p.maxhp});
   // Besiegte liegen schon: im Jubel zaehlt at nicht weiter, sonst bleiben sie mitten im Fallen stehen
@@ -36,13 +45,13 @@ const JUBEL3=(()=>{
   const nah=q=>Math.hypot(q.x-mx,(q.y-my)*YS)<120,E=[arBs(0),arBs(1)].sort((a,b)=>Math.hypot(b.x-mx,b.y-my)-Math.hypot(a.x-mx,a.y-my))[0];
   V.P.filter(p=>p&&!p.gone&&p.team!==V.win&&nah(p)).forEach((p,i)=>hin(p,E.x,E.y+(i-1)*26));V.al=V.al.filter(a=>!nah(a));V.proj=[];
   V.fh=[r1(mx),r1(my),r1(L[0].z||0)];ev({k:'kam',x:V.fh[0],y:V.fh[1],z:1.5,t:MB.JUBEL+20})}   // Sieg und Niederlage klingen ueber klang_echt.js
- // Endet die Runde durch die Zeit, gibt es keine Zeitlupe, aber auch den Jubel
+ // Endet die Runde durch die Zeit, gibt es keine Zeitlupe, aber auch den Jubel. Gesucht wird dann in dessen ersten Schritten, unter dem weissen Blitz
  const c0=arCheckWin;arCheckWin=function(){const V=Wv,war=V.phase;c0();if(war!=='over'&&V.phase==='over'&&V.pt===0&&V.win>=0&&V.am!=='ffa')V.pt=-MB.JUBEL};
  // KAMERAFAHRT im Jubel. KAMN.neigung() stellt in jedem Bild K3D.dreh (kamera_nah.js); hier kommt danach ein eigener Winkel dazu und vorher wieder weg,
  // so kaempft die Fahrt nicht mit dem Nachdrehen von NAH. Von -0,7 bis +0,7 (rund 80 Grad) ueber den ganzen Jubel, weich am Anfang und Ende
  if(typeof KAMN!=='undefined'&&KAMN.neigung){const n0=KAMN.neigung;KAMN.neigung=function(){K3D.dreh=(K3D.dreh||0)-KOFF;KOFF=0;const r=n0.apply(this,arguments);const V=Wv;
   if(V&&V.arena&&V.v3&&MB.jubel()){const d=V.pt+MB.JUBEL-1+(typeof SCHRITTF==='number'?SCHRITTF:1),u=clamp(d/MB.JUBEL,0,1);KOFF=-.7+1.4*(u*u*(3-2*u));K3D.dreh=(K3D.dreh||0)+KOFF}return r}}
- const s0=stepArena;stepArena=function(){const V=Wv;if(V&&V.arena&&MB.jubel())posen();if(V&&V.arena&&NET.role!=='guest'&&MB.jubel()){if(!V.jb)stell();else if(V.pt>40-MB.JUBEL&&V.pt<-2&&(anyP(['Enter','Space','KeyF'])||mouse.click&&!exitHit(mouse))){V.pt=-2;mouse.click=false}}s0()};
+ const s0=stepArena;stepArena=function(){const V=Wv;if(V&&V.arena&&MB.jubel())posen();if(V&&V.arena&&NET.role!=='guest'&&MB.lupe())vorsuche();if(V&&V.arena&&NET.role!=='guest'&&MB.jubel()){if(!V.jb){if(vorsuche()||V.pt>8-MB.JUBEL)stell()}else if(V.pt>40-MB.JUBEL&&V.pt<-2&&(anyP(['Enter','Space','KeyF'])||mouse.click&&!exitHit(mouse))){V.pt=-2;mouse.click=false}}s0()};
  // Im Jubel keine Lebensbalken und Namen (3D: overlay in arena3d.js). Flache Ansicht: die Sieger reissen die Arme hoch und halten die Pose, in 3D siehe posen()
  let AN=null;const JU=[{lean:-.12,hd:-.2,fa1:2.9,fa2:3.1,wa:3.2,ba1:2.5,ba2:2.9,fl1:.4,bl1:-.4},{lean:.02,hd:-.1,hy:3,fa1:2.5,fa2:2.9,wa:3,ba1:2.9,ba2:3.1,fl1:.55,fl2:.3,bl1:-.55,bl2:-.5}],P0=poseOf;
  poseOf=function(F){if(!AN)return P0(F);const p=P0({act:'idle',at:tick,ground:true,ci:F.ci});const d=Wv.pt+MB.JUBEL-(AN.slot%3)*3;return lp(p,Object.assign({},p,JU[AN.slot%2]),ease(clamp(d/14,0,1)))};
