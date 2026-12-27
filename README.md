@@ -10,7 +10,7 @@ Ein 2D-Dark-Fantasy-Kampfspiel mit Strichmännchen. Hinter jedem Kämpfer steht 
 Links wählst du den Modus: **3 gegen 3** und **Survival** als große Kacheln, darunter **Wellen** und **Duell**. Held und Hintergrund passen sich sofort an: Wellen und Duell sind 2D, das 3 gegen 3 ist 3D (unter MEHR auch 2D). Rechts stehen die Einstellungen des Modus, **SPIELEN** startet direkt, **HELD WECHSELN** öffnet die Heldenwahl, ein zweiter Tipp auf die gewählte Kachel ebenfalls. **ONLINE** nimmt den gewählten Modus in die Party mit.
 
 ## Datenschutz
-Das Spiel zählt seit Version 71 ohne Namen, wie viel gespielt wird (Dienst: PostHog, Server in Frankfurt). Username und Raum-Codes werden nie mitgeschickt. Wiedererkannt wird nur, wer im Spiel JA gesagt hat. Alles dazu steht im Startbild unter **DATENSCHUTZ**, dort lässt sich das Zählen auch ausschalten.
+Das Spiel zählt seit Version 72 ohne Namen, wie viel gespielt wird (Dienst: PostHog, Server in Frankfurt). Username und Raum-Codes werden nie mitgeschickt. Wiedererkannt wird nur, wer im Spiel JA gesagt hat. Alles dazu steht im Startbild unter **DATENSCHUTZ**, dort lässt sich das Zählen auch ausschalten.
 
 ## Steuerung
 | | Laufen | Springen | Blocken | Leicht | Schwer | Spezial | Ultimate |
@@ -29,8 +29,9 @@ Das Spiel zählt seit Version 71 ohne Namen, wie viel gespielt wird (Dienst: Pos
 - **Dash-Abbruch:** Im Duell bricht ein Dash den Schlag ab, wenn er getroffen hat. Am Handy gibt es dafür den Knopf **DASH**. In Wellen und 3 gegen 3 geht der Dash auch mitten im Schlag, im 3 gegen 3 alle 4 Sekunden.
 - **Block-Leiste (Duell):** Geblockte Treffer leeren die Leiste unter dem Leben. Ist sie leer, bricht die Deckung und du bist kurz wehrlos.
 
-- **Handys mit Kamera-Aussparung (seit Version 70):** Kacheln im Startbild, SKINS, THRONLING und die Kampf-Knöpfe rücken neben die Kamera, seit Version 71 auch in Wellen und Duell. Nach der Runde ruhen Laufstick und Kampf-Knöpfe, damit NOCHMAL und MENUE jeden Tipp annehmen.
-- **Vollbild (seit Version 71):** Am Handy zeigt das Spiel vor dem Hauptmenü, wie man im Vollbild spielt: auf Android mit dem Knopf **VOLLBILD**, am iPhone in drei Schritten über den Home-Bildschirm. **NICHT MEHR ZEIGEN** merkt sich das Gerät.
+- **Handys mit Kamera-Aussparung (seit Version 70):** Kacheln im Startbild, SKINS, THRONLING und die Kampf-Knöpfe rücken neben die Kamera, seit Version 72 auch in Wellen und Duell. Nach der Runde ruhen Laufstick und Kampf-Knöpfe, damit NOCHMAL und MENUE jeden Tipp annehmen.
+- **Vollbild (seit Version 72):** Am Handy zeigt das Spiel vor dem Hauptmenü, wie man im Vollbild spielt: auf Android mit dem Knopf **VOLLBILD**, am iPhone in drei Schritten über den Home-Bildschirm. **NICHT MEHR ZEIGEN** merkt sich das Gerät.
+- **Aufgeräumte Anzeigen (seit Version 72):** Die Kampf-Knöpfe erscheinen erst nach den Startkarten. Der Hinweis zum Drehen der Kamera geht nach sechs Sekunden oder mit dem ersten Treffer weg. Bei Unentschieden nennt das Ergebnis keinen Sieger. Im Jubel stehen die Sieger dort, wo nichts vor ihnen steht.
 - **Runde Symbole unten (Wellen und 3 gegen 3):** Sie laden sich auf und zeigen, wann Spezial und Dash bereit sind, in den Wellen auch das zweite Spezial, im 3 gegen 3 das Ultimate.
 - **Pause (ohne Online-Mitspieler):** **P**, Escape oder der Knopf oben. Versteckt man den Tab, pausiert das Spiel von selbst.
 
