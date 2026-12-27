@@ -5,7 +5,7 @@
 // Dazu der HINWEIS: ein einziges Mal, sobald das Startbild zum ersten Mal steht, mit nur einem Knopf OK. Gemerkt in davud_hinweis='1'. Er kommt nie, solange nichts gezaehlt wird.
 // Der Text ist keine Rechtsberatung. WER, KONTAKT: Angaben des Betreibers, NUR HIER eintragen. Solange dort Klammern stehen, nicht live gehen.
 const DSCHUTZ=(()=>{
- const WER='[NAME UND ANSCHRIFT FEHLEN NOCH]',KONTAKT='[KONTAKT FEHLT NOCH]',STAND='Dezember 2026';
+ const WER='Mark L. (Macher von Fallen Thrones)',KONTAKT='mxrkcontact@gmail.com',STAND='Dezember 2026';
  const TEXT=[
   ['KURZ GESAGT','Das Spiel zaehlt, wie viel gespielt wird. Es weiss nicht, wer du bist. Keine Cookies, keine Werbung, kein Verkauf von Daten.'],
   ['WAS GEZAEHLT WIRD','Aufrufe des Spiels. Je Runde: Modus, Held, Dauer, Ergebnis, Welle, allein oder online und wie viele Menschen mitspielen. Dazu Handy, Tablet oder Computer, ob das Spiel vom Home-Bildschirm kam, die Spielversion und die Uhrzeit. Eine Zufallszahl haelt die Meldungen eines Besuchs zusammen. Sie wird nicht gespeichert und ist beim naechsten Laden eine andere.'],
