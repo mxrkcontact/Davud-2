@@ -23,9 +23,10 @@ Links wählst du den Modus: **3 gegen 3** und **Survival** als große Kacheln, d
 - **Schlagfolge (Wellen):** Drei leichte Schläge hintereinander, der dritte ist stärker und reicht weiter.
 - **Aufladen (Wellen):** Den schweren Schlag halten. Voll geladen macht er etwa doppelt so viel Schaden.
 - **Perfektes Ausweichen (Wellen und 3 gegen 3):** Ganz knapp vor dem Treffer dashen. Das gibt eine kurze Zeitlupe und einen starken Konter. Dauerndes Dashen zählt nicht.
-- **Dash-Abbruch:** Im Duell bricht ein Dash den Schlag ab, wenn er getroffen hat. Am Handy gibt es dafür den Knopf **DASH**. In Wellen und 3 gegen 3 geht der Dash auch mitten im Schlag, im 3 gegen 3 alle 3 Sekunden.
+- **Dash-Abbruch:** Im Duell bricht ein Dash den Schlag ab, wenn er getroffen hat. Am Handy gibt es dafür den Knopf **DASH**. In Wellen und 3 gegen 3 geht der Dash auch mitten im Schlag, im 3 gegen 3 alle 4 Sekunden.
 - **Block-Leiste (Duell):** Geblockte Treffer leeren die Leiste unter dem Leben. Ist sie leer, bricht die Deckung und du bist kurz wehrlos.
 
+- **Handys mit Kamera-Aussparung (seit Version 70):** Kacheln im Startbild, SKINS, THRONLING und die Kampf-Knöpfe im 3 gegen 3 und im SURVIVAL rücken neben die Kamera. Nach der Runde ruhen Laufstick und Kampf-Knöpfe, damit NOCHMAL und MENUE jeden Tipp annehmen.
 - **Runde Symbole unten (Wellen und 3 gegen 3):** Sie laden sich auf und zeigen, wann Spezial und Dash bereit sind, in den Wellen auch das zweite Spezial, im 3 gegen 3 das Ultimate.
 - **Pause (ohne Online-Mitspieler):** **P**, Escape oder der Knopf oben. Versteckt man den Tab, pausiert das Spiel von selbst.
 
@@ -224,7 +225,7 @@ Hier hat jeder Held eigene Attacken. In Wellen und Duell gelten die Tabellen wei
 | Sylva | Werferin | Samenbombe | Wurzelkreis hält Gegner fest |
 | Malachar | Werfer | Knochenbombe mit Giftpfütze | Ruft Knechte |
 
-**Fünf neue Helden, nur im 3 gegen 3 und im Showdown in 3D** (in Wellen, Duell und der 2D-Ansicht gibt es sie nicht). Seit Version 45 sind ihre Figuren im selben Stil gezeichnet wie die zwölf alten Helden:
+**Fünf neue Helden, nur im 3 gegen 3, im Showdown und im SURVIVAL in 3D** (in Wellen, Duell und der 2D-Ansicht gibt es sie nicht). Seit Version 45 sind ihre Figuren im selben Stil gezeichnet wie die zwölf alten Helden:
 
 | Held | Rolle | Angriff | Spezial | Ultimate |
 |---|---|---|---|---|
