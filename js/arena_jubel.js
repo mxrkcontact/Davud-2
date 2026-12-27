@@ -20,9 +20,9 @@ const JUBEL3=(()=>{
  // Der Host kennt nur die eigene Drehung, die anderen schauen zur Gegnerseite. Wer gleich schaut (alle eines Teams ausser dem eigenen Helden), zaehlt nur einmal
  function sicht(V,n){const d0=K3D.dreh,O=[],S=[];for(const p of V.P)if(p&&!p.bot&&!p.gone)for(const w of[-.7,-.35,0,.35,.7]){K3D.dreh=(p.slot===mySlot()?(d0||0)-KOFF:0)+w;const D=K3D.toWorldD(K3D.view(V,p.slot),0,1),l=Math.hypot(D[0],D[1])||1,u=D[0]/l,v=D[1]/l/YS;if(!O.some(q=>Math.abs(q[0]-u)+Math.abs(q[1]-v)<.02))O.push([u,v])}
   K3D.dreh=d0;for(const[u,v]of O)for(let i=0;i<n;i++)for(const s of[0,-12,12])S.push([i,u,v,s]);return S}
- // Die Kamera schaut mit 30 Grad herunter: ab den Knien muss jeder Held an Mauern, Baumstuempfen und hoeherem Boden vorbei zu sehen sein.
+ // Die Kamera schaut mit 30 Grad herunter: ab den Knien muss jeder Held an Mauern, Baumstuempfen, Bueschen und hoeherem Boden vorbei zu sehen sein.
  // Die Suche muss schnell sein: HF merkt sich je Kartenfeld die Hoehe (-1 = noch nicht gefragt), und die Linie, die zuletzt verdeckt war, kommt beim naechsten Platz zuerst dran
- function offen(L,z,S,HF){const V=Wv,nx=K3D.M.nx,hoch=(a,b)=>{if(!K3D.inside(a,b))return 0;const k=K3D.idx(a,b);if(HF[k]>=0)return HF[k];a=(k%nx+.5)*K3D.CX;b=((k/nx|0)+.5)*K3D.CY;let t=K3D.hAt(a,b)+(K3D.solid(a,b)?44:0);for(const w of V.wl||[])if(w.hp>0&&Math.abs(a-w.x)<w.w/2&&Math.abs(b-w.y)<w.h/2)t=Math.max(t,(w.gz||0)+(w.ht||30));return HF[k]=t};
+ function offen(L,z,S,HF){const V=Wv,nx=K3D.M.nx,hoch=(a,b)=>{if(!K3D.inside(a,b))return 0;const k=K3D.idx(a,b);if(HF[k]>=0)return HF[k];a=(k%nx+.5)*K3D.CX;b=((k/nx|0)+.5)*K3D.CY;let t=K3D.hAt(a,b)+(K3D.solid(a,b)?44:BUSCH.platz(a,b)>=0?30:0);for(const w of V.wl||[])if(w.hp>0&&Math.abs(a-w.x)<w.w/2&&Math.abs(b-w.y)<w.h/2)t=Math.max(t,(w.gz||0)+(w.ht||30));return HF[k]=t};
   for(let j=0;j<S.length;j++){const[i,u,v,s]=S[j],x=L[i][0]-v*YS*s,y=L[i][1]+u*s/YS;for(let d=12;d<84;d+=8)if(hoch(x+u*d,y+v*d)>z+10+d*.577){if(j)S.unshift(S.splice(j,1)[0]);return false}}return true}
  // FESTE SIEGERPOSE (3D): jede Siegerbewegung der Helden (helden3d_*.js, art 'sieg') laeuft nur bis zum Bild FEST, dort bleibt die Pose stehen.
  // Kein Huepfen und Winken mehr, nur ein leichtes Atmen. Gilt nur im Jubel auf der Karte (MB.jubel), Schlussbilder und Menue bleiben wie sie sind
