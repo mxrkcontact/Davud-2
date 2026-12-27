@@ -46,5 +46,5 @@ const ARMEEB=(()=>{
   if(A3D.state()===-1){schwarz();const g=NET.role!=='guest';ST.tafel(W/2-110,H/2-30,220,60,{c:'#88503f'});ST.gross('NUR IN 3D',W/2,H/2-22,12,'#ffe9a0');ANZ.zeile(g?'3D GEHT HIER NICHT - TIPPEN: MENUE':'3D GEHT HIER NICHT',W/2,H/2+6,200,'#ffc0a0');return}
   const me=V.P[mySlot()],dn=me&&me.down;if(me&&V.phase!=='over')me.down=true;let r;try{r=d0()}finally{if(me)me.down=dn}
   if(!A3D.on&&V.phase==='fight'){schwarz();if(typeof KFOTO!=='undefined')KFOTO.mal(V.map3d,-OX,0,CW,H,1.12,.5+.5*Math.sin(tick*.004));ctx.fillStyle='rgba(2,8,16,.55)';ctx.fillRect(-OX,0,CW,H);
-   ST.tafel(W/2-110,H/2-30,220,60,{c:'#3f7088'});ST.gross('KARTE WIRD GEBAUT',W/2,H/2-22,12,'#ffe9a0');ANZ.zeile('GLEICH GEHT ES LOS'+'.'.repeat((tick/20|0)%4),W/2,H/2+6,200,'#9fe8ff');if(A3D.wartet())drawExit()}
+   ST.tafel(W/2-110,H/2-30,220,60,{c:'#3f7088'});ST.gross('KARTE WIRD GEBAUT',W/2,H/2-22,12,'#ffe9a0');ANZ.zeile(A3D.haengt()?'DAS DAUERT LAENGER ALS SONST':'GLEICH GEHT ES LOS'+'.'.repeat((tick/20|0)%4),W/2,H/2+6,200,'#9fe8ff');if(A3D.wartet()){drawExit();A3D.menue()}}
   return r}}

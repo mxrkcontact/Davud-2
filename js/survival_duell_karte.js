@@ -33,7 +33,7 @@ const SDKARTE=(()=>{
  const amKnopf=q=>kann()&&!sperre()&&(KN&&tick-kt<3&&drin(q,KN,2)||ST_&&tick-lt<3&&drin(q,ST_,1));
  const trifft=q=>!!q&&(amKnopf(q)||offen()&&drin(q,lage().R,2));
  // ---------------------------------------------------------- BEDIENUNG
- function um(){if(evo()){SEVO.zu();UI.an=true}else UI.an=!UI.an;UI.t0=tick;UI.nein=null;UI.i=-1;sfx(UI.an?'select':'tick')}
+ function um(){const da=UI.an&&evo();if(evo()){SEVO.zu();UI.an=true}else UI.an=!UI.an;UI.t0=tick;UI.nein=null;if(!da)UI.i=-1;sfx(UI.an?'select':'tick')}
  function tipp(q){const{K,L}=lage();for(const{i,r}of L)if(drin(q,r,1)){UI.i=UI.i===i?-1:i;return sfx('tick')}if(!drin(q,K,2))return;if(UI.i<0)return SDBILD.auf();
   const[x,y]=her(K,clamp(q.x,K[0]+2,K[0]+K[2]-2),clamp(q.y,K[1]+2,K[1]+K[3]-2)),g=D.darf(mySlot(),UI.i),o=D.stelle(x,y,z());if(g||!o){UI.nein={s:g||'HIER NICHT',t:tick};return sfx('block')}
   if(D.wunsch(UI.i,o[0],o[1])){UI.ok={x:o[0],y:o[1],t:tick};UI.nein=null;sfx('kauf')}}

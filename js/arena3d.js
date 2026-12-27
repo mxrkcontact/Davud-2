@@ -697,7 +697,13 @@ const A3D=(()=>{
  A.wartet=()=>{const V=Wv;return scene==='arena'&&NET.role==='none'&&nur3(V)&&!!V.v3&&!V.flach&&V.phase==='fight'&&!A.on&&A.state()>0};
  // ohne: 3D geht hier nicht, es steht nur die Tafel NUR IN 3D da (survival_netz.js, arena_armee_bild.js). Ein Tipp fuehrt ins Menue (main.js)
  A.ohne=()=>{const V=Wv;return scene==='arena'&&NET.role!=='guest'&&nur3(V)&&!!V.v3&&!V.flach&&A.state()===-1};
- {const o0=overlayUp;overlayUp=function(){return A.wartet()||o0()}}   // solange ruhen Knoepfe und Tafeln
+ // haengt: der Aufbau dauert laenger als LANG ms, im Ladebild oder mitten im Kampf. Dann steht der Knopf ZUM MENUE da, sonst saesse man bei einem Aufbau fest, der nie fertig wird
+ const LANG=8000,MR=[W/2-62,170,124,24];
+ A.haengt=()=>{const V=Wv;return scene==='arena'&&NET.role==='none'&&nur3(V)&&!!V.v3&&!V.flach&&!A.on&&A.state()>0&&!!ld&&!ld.ok&&performance.now()-ld.t0>LANG};
+ A.menue=()=>{if(A.haengt())ST.knopf(...MR,'ZUM MENUE',{g:8})};A.raus=()=>A.haengt()&&clickR(...MR);
+ // steht: das Spiel ruht, weil niemand etwas saehe: die Karte baut noch, oder es bleibt bei der Tafel NUR IN 3D (sonst liefe es dahinter weiter, und die Auswahl der Entwicklung laege darueber)
+ A.steht=()=>A.wartet()||NET.role==='none'&&A.ohne()&&Wv.phase!=='over';
+ {const o0=overlayUp;overlayUp=function(){return A.steht()||o0()}}   // solange ruhen Knoepfe und Tafeln
  // Einen Schritt weiterbauen. true = fertig, das naechste Bild darf gezeigt werden
  let gV=null,gQ=0;const guete=V=>{if(V!==gV||!K3D.auto()){gV=V;gQ=K3D.quality()}return gQ};   // die Automatik stellt nie mitten in der Runde um
  function laden(V){const q=guete(V),now=performance.now();if(vb)release();if(!ld||ld.V!==V||ld.q!==q)ld={V,q,u:0,w:0,g:null,ok:false,t0:now,z:0,zl:now};hook();if(ld.ok)return true;
@@ -734,7 +740,7 @@ const A3D=(()=>{
    const kampf=V.phase!=='intro',me=V.P[mySlot()];if(kampf&&!ld.k0)ld.k0=performance.now();
    if(fertig&&(!kampf||V.am==='ffa'||performance.now()-ld.k0<5000||!me||me.down)){not2=false;const r=frame3(V);ld=null;return r}
    if(kampf){not2=true;return draw2D()}
-   drawLade3D(V,ld.u,ACC[clamp(V.world|0,0,3)])}
+   drawLade3D(V,ld.u,ACC[clamp(V.world|0,0,3)]);A.menue()}
   catch(e){console.error('3D-Darstellung abgebrochen',e);st=-1;A.ok=false;try{kill()}catch(e2){}return draw2D()}};
  // Ohne Netz wartet das Intro, solange nur das Ladebild zu sehen ist. Danach bleiben noch 1,5 Sekunden bis zum Kampf.
  const step0=stepArena;stepArena=function(){const V=Wv,h=V.v3&&!V.flach&&V.phase==='intro'&&NET.role==='none'&&st!==-1&&!A.on&&!A.lost;step0();if(h&&Wv===V&&V.phase==='intro'&&V.pt>40)V.pt=40};
