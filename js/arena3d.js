@@ -698,9 +698,13 @@ const A3D=(()=>{
  // ohne: 3D geht hier nicht, es steht nur die Tafel NUR IN 3D da (survival_netz.js, arena_armee_bild.js). Ein Tipp fuehrt ins Menue (main.js)
  A.ohne=()=>{const V=Wv;return scene==='arena'&&NET.role!=='guest'&&nur3(V)&&!!V.v3&&!V.flach&&A.state()===-1};
  // haengt: der Aufbau dauert laenger als LANG ms, im Ladebild oder mitten im Kampf. Dann steht der Knopf ZUM MENUE da, sonst saesse man bei einem Aufbau fest, der nie fertig wird
- const LANG=8000,MR=[W/2-62,170,124,24];
+ const LANG=8000,MR=[W/2-80,170,160,24];
  A.haengt=()=>{const V=Wv;return scene==='arena'&&NET.role==='none'&&nur3(V)&&!!V.v3&&!V.flach&&!A.on&&A.state()>0&&!!ld&&!ld.ok&&performance.now()-ld.t0>LANG};
- A.menue=()=>{if(A.haengt())ST.knopf(...MR,'ZUM MENUE',{g:8})};A.raus=()=>A.haengt()&&clickR(...MR);
+ // Rueckfrage wie beim X: der erste Tipp zeigt NOCHMAL = VERLASSEN, erst der zweite (innerhalb von 3 s) beendet die Runde. Ein Tipp zaehlt nur, wenn der Finger mindestens RUH ms nach dem Erscheinen der Aufschrift
+ // aufsetzt (Zeit des Ereignisses, nicht der Auswertung: der Aufbau kann dazwischen kurz blockieren). Wer beim Laden ungeduldig tippt, verliert so keine Runde. mL Aufbau, zu dem der Knopf gehoert, mA/mB seit wann ZUM MENUE/NOCHMAL dasteht
+ const RUH=300;let mL=null,mA=0,mB=0,mS=false,mT=0;cv.addEventListener('pointerdown',e=>{mT=e.timeStamp},true);
+ A.menue=()=>{if(!A.haengt())return;const t=performance.now();if(mL!==ld){mL=ld;mA=t;mB=0;mS=false}if(mS&&!mB)mB=t;if(mS&&t-mB>3000){mS=false;mB=0}ST.knopf(...MR,mS?'NOCHMAL = VERLASSEN':'ZUM MENUE',{g:mS?7:8,art:mS?'rot':'norm'})};
+ A.raus=()=>{if(!A.haengt()||!clickR(...MR))return false;mouse.click=false;if(mL!==ld)return false;if(!mS){if(mT>mA+RUH){mS=true;mB=0;sfx('tick')}return false}return mB>0&&mT>mB+RUH};
  // steht: das Spiel ruht, weil niemand etwas saehe: die Karte baut noch, oder es bleibt bei der Tafel NUR IN 3D (sonst liefe es dahinter weiter, und die Auswahl der Entwicklung laege darueber)
  A.steht=()=>A.wartet()||NET.role==='none'&&A.ohne()&&Wv.phase!=='over';
  {const o0=overlayUp;overlayUp=function(){return A.steht()||o0()}}   // solange ruhen Knoepfe und Tafeln

@@ -13,7 +13,7 @@ function step(){
  if(scene==='waves'&&Wv&&tick%3===0)for(const p of Wv.P)if(p&&!p.gone&&!p.down&&vis(p,'aura')>0){const a=Math.random()*6.28;parts.push({x:p.x+Math.cos(a)*15,y:p.y+Math.sin(a)*7,vx:rnd(-.2,.2),vy:rnd(-.9,-.4),l:rnd(14,24),c:Math.random()<.5?'#ff8a30':'#ffd060',s:1,g:-.01,gy:999})}
  MUS.want=musikWunsch();
  if(scene==='menu'){if(!VOLLB.step())stepMenu()}else if(scene==='controls')stepControls();else if(scene==='online')stepOnline();else if(scene==='joining')stepJoining();
- else if(scene==='select')stepSelect();else if(scene==='fight'&&G)stepFight();else if(scene==='waves'&&Wv)stepWaves();else if(scene==='arena'&&Wv){if(A3D.ohne()&&(mouse.click||anyP(['Enter','Escape']))){mouse.click=false;arEnd()}else if(A3D.raus()){mouse.click=false;sfx('select');quitToMenu()}else if(A3D.steht()){if(A3D.wartet())exitCheck()}else stepArena()}else if(scene==='stats')stepStats();   // wartet: die Karte baut noch, nur die Pause geht
+ else if(scene==='select')stepSelect();else if(scene==='fight'&&G)stepFight();else if(scene==='waves'&&Wv)stepWaves();else if(scene==='arena'&&Wv){if(A3D.ohne()&&(mouse.click||anyP(['Enter','Escape']))){mouse.click=false;arEnd()}else if(A3D.raus()){sfx('select');quitToMenu()}else if(A3D.steht()){if(A3D.wartet())exitCheck()}else stepArena()}else if(scene==='stats')stepStats();   // wartet: die Karte baut noch, nur die Pause geht
 }
 function touchOverlay(){
  if(scene==='fight'&&G&&!(mode==='guest'&&NET.spect)){const F=G.F[mode==='guest'?1:0];drawTouch(id=>id==='special'?1-F.cd/CHARS[F.ci].cd:id==='ult'?F.ult/100:1)}
