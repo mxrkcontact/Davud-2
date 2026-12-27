@@ -18,9 +18,16 @@ function fit(){const u=RAND(),iw=window.innerWidth,ih=window.innerHeight-u,a=iw/
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
 const IOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+// Welches Geraet: 'iphone', 'ipad' (meldet sich auch als Mac, hat aber Fingerbedienung), 'android' oder 'computer' (auch mit Touch-Bildschirm)
+const GERAET=/iP(hone|od)/.test(navigator.userAgent)?'iphone':IOS?'ipad':/Android/.test(navigator.userAgent)?'android':'computer';
+// Laeuft das Spiel gerade ohne Leisten? Vom Home-Bildschirm meldet Android 'fullscreen' (steht so im Manifest), das iPhone 'standalone'. Immer frisch fragen
+const istVoll=()=>navigator.standalone===true||!!(document.fullscreenElement||document.webkitFullscreenElement)||!!window.matchMedia&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches);
+const kannVoll=()=>{const d=document.documentElement;return d.requestFullscreen?!!document.fullscreenEnabled:!!(d.webkitRequestFullscreen&&document.webkitFullscreenEnabled)};
 let fullTried=false;
-function goFull(){const d=document.documentElement,rf=d.requestFullscreen||d.webkitRequestFullscreen;
- if(rf&&!document.fullscreenElement&&!document.webkitFullscreenElement){try{const r=rf.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
+// Vollbild erlaubt der Browser bei Fingern erst beim Loslassen, nicht beim Aufsetzen. Kommt der Ruf zu frueh, wartet er auf das Loslassen (los = dieser zweite Versuch)
+function goFull(los){const d=document.documentElement,rf=d.requestFullscreen||d.webkitRequestFullscreen,U=navigator.userActivation;
+ if(rf&&!document.fullscreenElement&&!document.webkitFullscreenElement){if(U&&!U.isActive&&los!==true){addEventListener('pointerup',()=>goFull(true),{once:true});return}
+  try{const r=rf.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});return r}catch(e){}}
  else if(IOS&&!STANDALONE)say('Vollbild: Teilen-Knopf > Zum Home-Bildschirm')}
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
