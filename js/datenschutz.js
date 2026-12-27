@@ -1,0 +1,48 @@
+// Fallen Thrones - DATENSCHUTZ: kleiner Knopf im Startbild, dahinter der kurze Text und der Schalter fuer das Zaehlen (statistik.js)
+// =====================================================================================
+// Ein echtes Textfenster ueber dem Spiel (wie das Namensfeld in namen.js): laesst sich am Handy gut lesen und schieben und haelt Abstand zur Kamera-Aussparung.
+// Der Knopf haengt als Wrapper an drawMenu und stepMenu, menue.js bleibt unberuehrt. Beim allerersten Start (nur Film, Held und MENUE) fehlt er noch.
+// Dazu der HINWEIS: ein einziges Mal, sobald das Startbild zum ersten Mal steht, mit nur einem Knopf OK. Gemerkt in davud_hinweis='1'. Er kommt nie, solange nichts gezaehlt wird.
+// Der Text ist keine Rechtsberatung. WER, KONTAKT: Angaben des Betreibers, NUR HIER eintragen. Solange dort Klammern stehen, nicht live gehen.
+const DSCHUTZ=(()=>{
+ const WER='[NAME UND ANSCHRIFT FEHLEN NOCH]',KONTAKT='[KONTAKT FEHLT NOCH]',STAND='Dezember 2026';
+ const TEXT=[
+  ['KURZ GESAGT','Das Spiel zaehlt, wie viel gespielt wird. Es weiss nicht, wer du bist. Keine Cookies, keine Werbung, kein Verkauf von Daten.'],
+  ['WAS GEZAEHLT WIRD','Aufrufe des Spiels. Je Runde: Modus, Held, Dauer, Ergebnis, Welle, allein oder online und wie viele Menschen mitspielen. Dazu Handy, Tablet oder Computer, ob das Spiel vom Home-Bildschirm kam, die Spielversion und die Uhrzeit. Eine Zufallszahl haelt die Meldungen eines Besuchs zusammen. Sie wird nicht gespeichert und ist beim naechsten Laden eine andere.'],
+  ['WAS NICHT GEZAEHLT WIRD','Dein Username, Raum-Codes und dein Ort. Du wirst beim naechsten Besuch nicht wiedererkannt.'],
+  ['WOHIN DIE ZAHLEN GEHEN','An den Dienst PostHog, auf Server in Frankfurt. Wie bei jeder Internetseite kommt dort kurz deine IP-Adresse an, gespeichert wird sie nicht. Die Zahlen bleiben hoechstens rund 14 Monate. Grund: Wir wollen wissen, ob und wie das Spiel genutzt wird (Artikel 6 Absatz 1 f DSGVO).'],
+  ['WAS SONST NOCH LAEDT','Das Spiel liegt bei GitHub. Die Schrift kommt von Google, Teile der Technik von jsDelivr. Spielst du online, helfen PeerJS und Google beim Verbinden, und die Geraete der Mitspieler sprechen direkt miteinander. Alle diese Stellen sehen dabei deine IP-Adresse.'],
+  ['WAS AUF DEINEM GERAET LIEGT','Username, Pokale, Spielstand und Einstellungen. Das braucht das Spiel. Dazu der Merker, dass du den Hinweis zum Zaehlen gesehen hast. Deinen Usernamen sehen online nur deine Mitspieler. Loeschst du die Webseiten-Daten im Browser, ist alles weg.'],
+  ['DEINE RECHTE','Du kannst das Zaehlen hier ausschalten. Du darfst fragen, was gespeichert ist, es berichtigen oder loeschen lassen und dich bei einer Datenschutz-Behoerde beschweren. Weil wir dich nicht erkennen, finden wir einzelne Meldungen meist nicht wieder.'],
+  ['WER DAFUER ZUSTAENDIG IST',WER+'\nKontakt: '+KONTAKT+'\nStand: '+STAND]];
+ let feld=null;
+ const E=(t,css,txt)=>{const e=document.createElement(t);e.style.cssText=css;if(txt)e.textContent=txt;return e},S='font-family:"Press Start 2P",monospace;',R=s=>`max(14px,calc(env(safe-area-inset-${s}) + 8px))`;
+ const kn=(t,c)=>{const b=E('button','min-height:44px;padding:0 16px;border-radius:8px;border:2px solid transparent;cursor:pointer;font-size:12px;touch-action:manipulation;'+c+S,t);b.type='button';return b};
+ const zu=()=>{if(!feld)return;feld.remove();feld=null;held.clear();pressed.clear();mouse.click=false};
+ // Dunkler Grund und Karte in der Mitte. esc = was die Taste Escape tut
+ function rahmen(name,b,esc){const D=feld=E('div',`position:fixed;inset:0;z-index:8;background:rgba(2,8,16,.9);display:flex;justify-content:center;align-items:center;padding:10px ${R('right')} max(10px,env(safe-area-inset-bottom)) ${R('left')};box-sizing:border-box;`);
+  const K=E('div',`width:min(${b}px,100%);max-height:100%;box-sizing:border-box;background:#071420;border:2px solid #b08a3a;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;color:#eaf4f8`);D.setAttribute('role','dialog');D.setAttribute('aria-modal','true');D.setAttribute('aria-label',name);
+  for(const a of['keydown','keyup','pointerdown','touchmove'])D.addEventListener(a,e=>{if(a==='keydown'&&e.key==='Escape')esc();e.stopPropagation()});   // sonst steuern die Tasten nebenher das Menue
+  D.append(K);document.body.append(D);return K}
+ // ---------------------------------------------------------- HINWEIS: nur OK. Nicht beim ersten Film, nicht ueber dem Namensfeld, nicht auf dem Weg in einen Raum
+ const HKEY='davud_hinweis';let gesehen=false;try{gesehen=localStorage.getItem(HKEY)==='1'}catch(e){}
+ const faellig=()=>!gesehen&&STATZ.zaehlt()&&!NAME.offen()&&!/[?&]raum=/.test(location.search);
+ function hinweis(){if(feld)return;const ok=()=>{gesehen=true;try{localStorage.setItem(HKEY,'1')}catch(e){}sfx('select');zu()},K=rahmen('Hinweis',520,ok);
+  const T=E('div','overflow-y:auto;padding:18px 20px 4px;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;'),B=kn('OK','background:#e8a02c;color:#2a1400;border-color:#ffe48a;min-width:200px;min-height:50px;outline:none;font-size:15px;');
+  T.append(E('div','font-size:15px;color:#f0d080;margin-bottom:12px;'+S,'HINWEIS'),E('div','','Das Spiel zaehlt ohne deinen Namen, wie viel gespielt wird: zum Beispiel Modus, Held und Dauer einer Runde. So sehen wir, was gut ankommt.'),
+   E('div','margin-top:10px;color:#fff2c0','Du kannst das Zaehlen jederzeit ausschalten: im Startbild oben auf DATENSCHUTZ tippen.'));
+  const U=E('div','display:flex;justify-content:center;padding:14px 20px 18px;flex:none');U.append(B);K.append(T,U);B.addEventListener('click',ok);B.focus({preventScroll:true})}
+ function auf(){if(feld)return;const K=rahmen('Datenschutz',720,()=>zu());
+  const O=E('div','display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #24506a;flex:none'),Z=kn('ZURUECK','background:#24506a;color:#e2f2f8;');O.append(E('div','font-size:15px;color:#f0d080;'+S,'DATENSCHUTZ'),Z);
+  const T=E('div','overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:4px 16px 16px;-webkit-user-select:text;user-select:text;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;');T.tabIndex=0;
+  for(const[t,x]of TEXT)T.append(E('div','font-size:10px;line-height:1.6;color:#9fe8ff;margin:16px 0 5px;'+S,t),E('div','white-space:pre-line',x));
+  const U=E('div','display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid #24506a;flex:none'),J=kn('AN',''),N=kn('AUS',''),B=E('div','display:flex;gap:8px');B.append(J,N);U.append(E('div','font-size:11px;line-height:1.6;color:#fff2c0;'+S,'ZAEHLEN'),B);
+  const zeig=()=>{for(const[b,w]of[[J,STATZ.an],[N,!STATZ.an]]){b.style.background=w?'#e8a02c':'#12303f';b.style.color=w?'#2a1400':'#e2f2f8';b.style.borderColor=w?'#ffe48a':'#3a6a80';b.style.minWidth='76px';b.setAttribute('aria-pressed',w)}};zeig();
+  J.addEventListener('click',()=>{STATZ.setze(true);zeig();sfx('select')});N.addEventListener('click',()=>{STATZ.setze(false);zeig();sfx('select')});
+  Z.addEventListener('click',()=>{sfx('tick');zu()});
+  K.append(O,T,U);T.style.outline="none";T.focus({preventScroll:true})}
+ // ---------------------------------------------------------- KNOPF: rechts neben dem Usernamen, unter dem kleinsten Bild bleiben 6 Bildpunkte bis VOLLBILD
+ const X=W/2+66,Y=8,B=76,H_=16,da=()=>scene==='menu'&&!(typeof EIN!=='undefined'&&EIN.erst()),drin=()=>inR(X-3,0,B+6,31);
+ {const d0=drawMenu;drawMenu=function(){d0();if(!da())return;const h=drin();ST.tafel(X,Y,B,H_,{bg:'rgba(5,13,23,.72)',c:h?'#ffe48a':'#2d5266',r:7});txt('DATENSCHUTZ',X+B/2,Y+5,6,h?'#fff2c0':'#b9d0dc','center')}}
+ {const s0=stepMenu;stepMenu=function(){if(feld)return;if(da()&&faellig())return hinweis();if(da()&&mouse.click&&drin()){mouse.click=false;sfx('select');return auf()}return s0()}}
+ return{auf,offen:()=>!!feld,faellig:()=>!!feld||faellig()}})();
