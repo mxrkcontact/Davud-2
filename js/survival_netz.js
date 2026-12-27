@@ -43,6 +43,6 @@ const SNETZ=(()=>{
     // Kartenfoto (karten/srv_atlantis.webp) wie im Ladebild, langsam vorbeiziehend, oben und unten abgedunkelt (Chat SCHLIFF)
     if(typeof KFOTO!=='undefined'&&KFOTO.mal(V.map3d,-OX,0,CW,H,1.12,.5+.5*Math.sin(tick*.004)))for(const[y,h,a,b]of[[0,90,.8,0],[H/2-50,100,.55,.55],[H-110,110,0,.9]]){const q=ctx.createLinearGradient(0,y,0,y+h);q.addColorStop(0,`rgba(2,8,16,${a})`);q.addColorStop(1,`rgba(2,8,16,${b})`);ctx.fillStyle=q;ctx.fillRect(-OX,y,CW,h)}
     ST.gross((K3D.MAPS[V.map3d]||{}).n||'SURVIVAL',W/2,26,16);
-    ST.tafel(W/2-110,H/2-30,220,60,{c:'#3f7088'});ST.gross('KARTE WIRD GEBAUT',W/2,H/2-22,12,'#ffe9a0');ANZ.zeile('WELLE '+Math.max(1,V.srv.welle)+' - GLEICH GEHT ES LOS'+'.'.repeat((tick/20|0)%4),W/2,H/2+6,200,'#9fe8ff')}
+    ST.tafel(W/2-110,H/2-30,220,60,{c:'#3f7088'});ST.gross('KARTE WIRD GEBAUT',W/2,H/2-22,12,'#ffe9a0');ANZ.zeile('WELLE '+Math.max(1,V.srv.welle)+' - GLEICH GEHT ES LOS'+'.'.repeat((tick/20|0)%4),W/2,H/2+6,200,'#9fe8ff');if(A3D.wartet())drawExit()}
    return r}}
  return{PH,pack,unpack}})();
