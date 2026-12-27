@@ -9,4 +9,6 @@ const NOCHMAL=(()=>{
  // Erst ab Bild 25, damit ein letzter Druck aus dem Kampf nichts ausloest. ENTER gilt erst in der Tabelle, davor blaettert er weiter
  const a0=stepArena;stepArena=function(){if(da()&&Wv.pt>25){const n=clickR(...KN())||pressed.has('KeyN')||!EHRUNG.offen(Wv)&&anyP(['Enter']);if(n||clickR(...KL())){mouse.click=false;sfx('select');n?los():arEnd();return}}a0()};
  const o0=arOver;arOver=function(){o0();if(!da())return;const k=ease(clamp((Wv.pt-12)/12,0,1));if(k<=0)return;ctx.save();ctx.globalAlpha=k;ST.knopf(...KN(),'NOCHMAL',{art:'gold',g:8});ST.knopf(...KL(),NET.role==='host'?'LOBBY':'MENUE',{g:8});ctx.restore()};
+ // Im Ergebnis ruhen Laufstick und Kampf-Knoepfe am Handy (auch beim Gast), sonst schlucken sie die Tipps auf MENUE und NOCHMAL
+ {const u0=overlayUp;overlayUp=function(){const V=Wv;return!!(scene==='arena'&&V&&V.arena&&V.phase==='over'&&V.pt>=0)||u0()}}
  return{da,los,KN,KL}})();
