@@ -694,7 +694,7 @@ const A3D=(()=>{
  function kill0(){const l=ld;kill();ld=l}   // Grafik-Stufe gewechselt: Renderer neu, der Aufbau laeuft weiter
  // Nur in 3D zu spielen. wartet: ohne Netz steht so eine Runde still, bis ihr Bild da ist (main.js), auch beim Kartenwechsel mitten im Spiel (ARENA-KAMPF hin und zurueck). Der Vorspann haelt sich selbst an (stepArena unten)
  const nur3=V=>!!V&&(!!V.srv||V.am==='armee');
- A.wartet=()=>{const V=Wv;return scene==='arena'&&NET.role==='none'&&nur3(V)&&!!V.v3&&!V.flach&&V.phase==='fight'&&!A.on&&st!==-1};
+ A.wartet=()=>{const V=Wv;return scene==='arena'&&NET.role==='none'&&nur3(V)&&!!V.v3&&!V.flach&&V.phase==='fight'&&!A.on&&A.state()>0};
  {const o0=overlayUp;overlayUp=function(){return A.wartet()||o0()}}   // solange ruhen Knoepfe und Tafeln
  // Einen Schritt weiterbauen. true = fertig, das naechste Bild darf gezeigt werden
  let gV=null,gQ=0;const guete=V=>{if(V!==gV||!K3D.auto()){gV=V;gQ=K3D.quality()}return gQ};   // die Automatik stellt nie mitten in der Runde um
