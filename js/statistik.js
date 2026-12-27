@@ -22,14 +22,15 @@ const STATZ=(()=>{
  let besuch=zufall(),Q=[],uhr=0,laeuft=false,fehl=0;   // besuch: Zufallszahl nur im Arbeitsspeicher, beim naechsten Laden eine neue
  function melde(event,p){if(!an())return;try{Q.push({event,uuid:zufall(),distinct_id:besuch,timestamp:new Date().toISOString(),properties:Object.assign({version,geraet,home,$process_person_profile:false,$geoip_disable:true},p)});if(Q.length>40)Q.shift();if(!uhr)uhr=setTimeout(raus,1500)}catch(e){}}
  const paket=L=>JSON.stringify({api_key:SCHLUESSEL,batch:L});
+ // text/plain: so fragt der Browser nicht erst mit einer zweiten Anfrage nach. Ohne Cookies, ohne Herkunftsseite
+ const schick=(L,signal)=>fetch(ZIEL,{method:'POST',body:paket(L),headers:{'Content-Type':'text/plain'},credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true,signal});
  function raus(){uhr=0;if(laeuft||!Q.length||fehl>2||!an())return;if(navigator.onLine===false)return;const L=Q;Q=[];laeuft=true;
   const nochmal=()=>{fehl++;Q=L.concat(Q).slice(-40);if(fehl<3&&!uhr)uhr=setTimeout(raus,2e4)};let zu=0;
   try{const A=typeof AbortController==='function'?new AbortController():null;zu=A?setTimeout(()=>A.abort(),15e3):0;
-   // text/plain: so fragt der Browser nicht erst mit einer zweiten Anfrage nach
-   fetch(ZIEL,{method:'POST',body:paket(L),headers:{'Content-Type':'text/plain'},credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true,signal:A?A.signal:undefined})
+   schick(L,A?A.signal:undefined)
     .then(r=>{if(r.status===429||r.status>=500)nochmal();else fehl=0},nochmal).then(()=>{clearTimeout(zu);laeuft=false;if(Q.length&&!uhr&&fehl<3)uhr=setTimeout(raus,1500)})}catch(e){clearTimeout(zu);laeuft=false;fehl=3}}
- // Die Seite geht zu oder in den Hintergrund: was noch wartet, nimmt der Browser mit
- function rest(){if(!Q.length||fehl>2||!an()||navigator.onLine===false)return;try{if(navigator.sendBeacon&&navigator.sendBeacon(ZIEL,new Blob([paket(Q)],{type:'text/plain'})))Q=[]}catch(e){}}
+ // Die Seite geht zu oder in den Hintergrund: was noch wartet, nimmt der Browser mit (keepalive). Nicht sendBeacon: das gaebe die Herkunftsseite und Cookies des Dienstes mit
+ function rest(){if(!Q.length||fehl>2||!an()||navigator.onLine===false)return;const L=Q;Q=[];try{schick(L).catch(()=>{Q=L.concat(Q).slice(-40)})}catch(e){}}
  // ---------------------------------------------------------- RUNDE: R = die laufende. V = ihr Objekt (G oder Wv), L = das, was gerade gespielt wird
  let R=null;
  const HN=ci=>CHARS[ci]?CHARS[ci].short||CHARS[ci].name:'?';
