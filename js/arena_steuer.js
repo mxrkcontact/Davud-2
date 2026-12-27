@@ -130,8 +130,8 @@ const STEUER=(()=>{
   // Faecher und volle Ladungen als Bild (SPR), nur die gerade ladende direkt
   const fest=()=>{for(let i=0;i<N;i++){const X=x-w/2+i*(b+1.8);ctx.fillStyle=HUDK.DUN;HUDK.pfad(X-.8,y-.8,b+1.6,h+1.6,R+.8);ctx.fill();ctx.fillStyle=rot?'#7a1c1c':'#3a2410';HUDK.pfad(X,y,b,h,R);ctx.fill();if(i<voll)F(i,1)}};
   if(!SPR.frei('st|'+w+'|'+h+'|'+voll+(rot?'r':''),x-w/2-2,y-2,w+4,h+4,fest))fest();if(voll<N&&a-voll>0)F(voll,a-voll)}
- // Ein grosser Angriffsknopf, darum herum Spezial, Dash und Ultimate
- const l0=btnLayout;btnLayout=function(){if(scene!=='arena')return l0();const R=OX;return[{id:'light',x:432+R,y:216,r:33,l:'ANGRIFF'},{id:'special',x:367+R,y:240,r:21,l:'SPEZIAL'},{id:'dash',x:374+R,y:189,r:20,l:'DASH'},{id:'ulti',x:422+R,y:150,r:21,l:'ULTIMATE'}]};
+ // Ein grosser Angriffsknopf, darum herum Spezial, Dash und Ultimate. KNOPFX (kern.js): die ganze Gruppe rueckt am iPhone neben die Kamera-Aussparung
+ const l0=btnLayout;btnLayout=function(){if(scene!=='arena')return l0();const R=OX-KNOPFX();return[{id:'light',x:432+R,y:216,r:33,l:'ANGRIFF'},{id:'special',x:367+R,y:240,r:21,l:'SPEZIAL'},{id:'dash',x:374+R,y:189,r:20,l:'DASH'},{id:'ulti',x:422+R,y:150,r:21,l:'ULTIMATE'}]};
  function schwert(x,y,k,c){ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.scale(k,k);ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(2.2,-8);ctx.lineTo(2.2,3);ctx.lineTo(-2.2,3);ctx.lineTo(-2.2,-8);ctx.closePath();ctx.fill();ctx.fillRect(-5,3,10,2);ctx.fillRect(-1.2,5,2.4,5);ctx.restore()}
  // Gezogener Knopf: Ring fuer die volle Weite, in der Mitte das X zum Abbrechen, dazu der Daumenpunkt
  function ziehbild(b){const d=D[b.id];if(!d||!d.zog)return;const z=zug(d),L=Math.hypot(d.dx,d.dy)||1,q=Math.min(L,WEG),c=FARB[b.id];ctx.save();ctx.globalAlpha=.5;ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,WEG,0,7);ctx.stroke();ctx.globalAlpha=1;

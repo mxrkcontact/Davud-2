@@ -186,7 +186,8 @@ const srvHat=w=>typeof SRVK==='undefined'?!w:SRVK.hat(w);   // SURVIVAL: hat die
 let MW0=null;const zufallWelt=()=>MW0??(MW0=Math.random()*4|0),menuWelt=()=>{const A=ZULETZT.da();if(A.m==='srv')return A.sw;const w=A.w;return w<0?zufallWelt():w};
 const menuModus=()=>{const m=ZULETZT.da().m;return ZULETZT.duell(m)?'duell':m};
 // Alles Anklickbare: k Schluessel, Flaeche, los. Neu berechnet, weil die Breite vom Geraet abhaengt
-const MKB=150,MLX=()=>-OX+8+Math.min(10,OX*.2),MRX=()=>W+OX-8-Math.min(10,OX*.2)-MKB;
+// MLX, MRX: linke Kante der Kacheln und der Einstellungen. Am iPhone beide neben der Kamera-Aussparung (RANDX, RANDR in kern.js)
+const MKB=150,MLX=()=>-OX+Math.max(8+Math.min(10,OX*.2),RANDX+2),MRX=()=>W+OX-Math.max(8+Math.min(10,OX*.2),RANDR+2)-MKB;
 // Einstellungen je Modus: [Schluessel, Aufschrift, Wert, Farbe, oeffnet ein Fenster statt weiterzuschalten]
 function menuEinst(){const A=ZULETZT.da(),d=dreiD(),ffa=AMODES[A.a].k==='ffa',w=A.w<0?'ZUFALL':menuModus()==='bots'&&(d||ffa)?K3D.MAPS[K3D.karte(A.w,ffa)].n:WORLDS[A.w].n,wc=A.w<0?GOLDF:WORLDS[A.w].c,m=menuModus();
  if(m==='solo'){const r=REC[A.df];return[['welt','WELT',w,wc],['stufe','STUFE'+(r?' - REKORD WELLE '+r.wave:''),DIFF[A.df].n,DIFF[A.df].c]]}
@@ -206,7 +207,7 @@ function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),m=menuModus(),A=ZULET
  if(S&&m==='solo')L.push({k:'weiter',x:r,y:163,w:MKB,h:36,S});const e=W+OX-8;L.push({k:'mus',x:e-24,y:6,w:24,h:22});L.push({k:'tasten',x:e-52,y:6,w:24,h:22});if(vollDa())L.push({k:'voll',x:e-80,y:6,w:24,h:22});return L}   // VOLLBILD kommt erst mit dem ersten Fingertipp dazu und darf dabei keinen Knopf verschieben
 // SURVIVAL: Leiste unter dem Film. In der Mitte der runde Knopf HELD mit seinem Bild, links und rechts die Welten als Bilder, darueber gross TIPPE INS BILD. Gleiche Form beim allerersten Start (survival_einstieg.js)
 const SDOCK=(()=>{const Y=212,erst=()=>typeof EIN!=='undefined'&&!!EIN.erst(),wahl=()=>WORLDS.map((w,i)=>i).filter(srvHat),NAMEN=['ATLANTIS','MAGMA'],name=w=>NAMEN[w]||WORLDS[w].n,da=()=>{const A=ZULETZT.da();if(!srvHat(A.sw))ZULETZT.setz({sw:0});return ZULETZT.da()};
- const breit=()=>erst()?CW-20:MRX()-MLX()-MKB-12;
+ const breit=()=>erst()?CW-20:2*Math.min(W/2-MLX()-MKB,MRX()-W/2)-12;   // die Leiste steht mittig: die engere Seite zaehlt
  function punkte(){da();const w=Math.min(96,(breit()-68)/2),L=[{k:'held',x:W/2-28,y:Y,w:56,h:54}];wahl().slice(0,2).forEach((i,j)=>L.push({k:'w'+i,x:j?W/2+34:W/2-34-w,y:Y+6,w,h:46,wi:i}));return L}
  function welt(i){if(ZULETZT.da().sw===i)return sfx('tick');sfx('select');if(typeof EIN!=='undefined')EIN.ab();ZULETZT.setz({sw:i});wT=tick}
  let wT=-99,ab0=-99,ab1=-9;

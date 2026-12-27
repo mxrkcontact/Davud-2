@@ -16,7 +16,7 @@ const ARMEEU=(()=>{
  const um=()=>wunsch(B().m?0:1),hier=()=>{const p=ich();if(p)wunsch(0,p.x,p.y)};
  // ---------------------------------------------------------- KNOEPFE. Rechts ueber den Angriffsknoepfen, mit dem Daumen zu erreichen
  const re=()=>W+OX,LEISTE=()=>[W/2-108,H-(TOUCH.on?34:76),216,26];
- const G1=()=>TOUCH.on?{x:re()-32,y:97,r:23}:{x:re()-34,y:H-40,r:23},F1=()=>TOUCH.on?{x:re()-104,y:140,r:17}:{x:re()-84,y:H-34,r:17};
+ const G1=()=>TOUCH.on?{x:re()-KNOPFX()-32,y:97,r:23}:{x:re()-34,y:H-40,r:23},F1=()=>TOUCH.on?{x:re()-KNOPFX()-104,y:140,r:17}:{x:re()-84,y:H-34,r:17};
  const in_=(q,k)=>Math.hypot(q.x-k.x,q.y-k.y)<k.r+5;
  function auf(q){if(!darf())return null;if(ART===2){const[x,y,w,h]=LEISTE();if(q.x<x-3||q.x>x+w+3||q.y<y-4||q.y>y+h+4)return null;return['fahne','halt','los'][clamp((q.x-x)/w*3|0,0,2)]}return in_(q,G1())?'um':in_(q,F1())?'fahne':null}
  const druck=k=>k==='um'?um():k==='halt'?wunsch(0):k==='los'?wunsch(1):hier();

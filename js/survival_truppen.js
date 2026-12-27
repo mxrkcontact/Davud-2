@@ -215,7 +215,7 @@ const TRUPPEN=(()=>{
  // Fahne in der Bildmitte des Kreises (am Bildrand festgehalten, wenn die Mitte nicht zu sehen ist)
  function fahne(){const K=bildKreis();if(!K)return null;const s=bild(K.x,K.y,K3D.hAt(K.x,K.y)),x=s?s.x:W/2,y=s?s.y:H/2,X=clamp(x,LI()+22,RE()-22),Y=clamp(y,46,H-24);return{x:X,y:Y,rand:!s||Math.hypot(X-x,Y-y)>2}}
  // Knoepfe: drei Groessen und OK, an der Fahne, nie unter den Angriffsknoepfen
- function knoepfe(){if(!offen())return[];const f=fahne();if(!f)return[];const w=34,h=26,g=4,B=4*w+3*g,re=TOUCH.on?RE()-150:RE()-6,x=clamp(f.x-B/2,LI()+6,re-B);let y=f.y+20;if(y+h>H-(TOUCH.on?6:42))y=f.y-24-h;
+ function knoepfe(){if(!offen())return[];const f=fahne();if(!f)return[];const w=34,h=26,g=4,B=4*w+3*g,re=TOUCH.on?RE()-KNOPFX()-150:RE()-6,x=clamp(f.x-B/2,LI()+6,re-B);let y=f.y+20;if(y+h>H-(TOUCH.on?6:42))y=f.y-24-h;
   return[0,1,2,3].map(i=>({k:i<3?i:'ok',r:[x+i*(w+g),y,w,h]}))}
  const rIn=(q,r)=>q.x>=r[0]-1&&q.x<r[0]+r[2]+1&&q.y>=r[1]-1&&q.y<r[1]+r[3]+1;
  const anFahne=q=>{if(!offen())return false;const f=fahne();return!!f&&Math.hypot(q.x-f.x,q.y-f.y)<18};
