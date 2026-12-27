@@ -8,7 +8,7 @@
 const W=480,H=270,GROUND=236,GRAV=0.32,FONT='"Press Start 2P", monospace';
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');   // let: SPR (hd.js) malt kurz in ein kleines Canvas um
 let CW=480,OX=0,RANDX=0,RANDR=0;   // RANDX, RANDR: so weit ragt am Handy links und rechts die Kamera-Aussparung ins Bild (sicherer Rand von iOS, in Bildpunkten des Spiels), sonst 0. iOS meldet quer meist beide Seiten gleich, darum steht in beiden Drehrichtungen alles am selben Platz
-const KNOPFX=()=>Math.max(0,RANDR-13);   // so weit ruecken die Kampf-Knoepfe rechts (arena_steuer.js) nach links: ANGRIFF laesst von sich aus 13 frei
+const KNOPFX=()=>Math.max(0,RANDR-13);   // so weit ruecken die Kampf-Knoepfe rechts nach links, in allen Modi gleich (arena_steuer.js, system.js, wellen_handel.js, wellen_pause.js): von sich aus lassen sie mindestens 13 frei
 // Am Handy endet das Bild ueber der Wischleiste unten (sicherer Rand von iOS), sonst loest ein Daumen dort den Wechsel zum Startbildschirm aus
 const RAND=(()=>{const neu=s=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;'+s+';visibility:hidden;pointer-events:none';(document.body||document.documentElement).appendChild(d);return d},d=neu('width:env(safe-area-inset-left,0px);height:env(safe-area-inset-bottom,0px)'),r=neu('width:env(safe-area-inset-right,0px);height:0');
  return Object.assign(()=>Math.min(40,d.offsetHeight|0),{l:()=>Math.min(70,d.offsetWidth|0),r:()=>Math.min(70,r.offsetWidth|0)})})();
