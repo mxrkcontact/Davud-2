@@ -36,8 +36,7 @@ const SNETZ=(()=>{
  // Der Aufbau schaltet beim Gast sonst nach 5 Sekunden nur noch um, wenn der eigene Held besiegt ist; hier wird gleich umgeschaltet
  {const d0=drawArena;drawArena=function(){const V=Wv;if(!V||!V.srv||typeof A3D==='undefined'||A3D.on)return d0();
    if(A3D.state()===-1){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#06121c';ctx.fillRect(0,0,cv.width,cv.height);ctx.restore();   // kein 2D-Bild: 3D ging nicht
-    const g=NET.role!=='guest';ST.tafel(W/2-110,H/2-30,220,60,{c:'#88503f'});ST.gross('NUR IN 3D',W/2,H/2-22,12,'#ffe9a0');ANZ.zeile(g?'3D GEHT HIER NICHT - TIPPEN: MENUE':'3D GEHT HIER NICHT',W/2,H/2+6,200,'#ffc0a0');
-    if(g&&(mouse.click||anyP(['Enter','Escape']))){mouse.click=false;arEnd()}return}
+    const g=NET.role!=='guest';ST.tafel(W/2-110,H/2-30,220,60,{c:'#88503f'});ST.gross('NUR IN 3D',W/2,H/2-22,12,'#ffe9a0');ANZ.zeile(g?'3D GEHT HIER NICHT - TIPPEN: MENUE':'3D GEHT HIER NICHT',W/2,H/2+6,200,'#ffc0a0');return}
    const me=V.P[mySlot()],dn=me&&me.down;if(me)me.down=true;let r;try{r=d0()}finally{if(me)me.down=dn}
    if(!A3D.on&&V.phase!=='intro'){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#06121c';ctx.fillRect(0,0,cv.width,cv.height);ctx.restore();
     // Kartenfoto (karten/srv_atlantis.webp) wie im Ladebild, langsam vorbeiziehend, oben und unten abgedunkelt (Chat SCHLIFF)
