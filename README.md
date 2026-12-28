@@ -305,6 +305,7 @@ Zwei Seiten, 1 gegen 1 oder 2 gegen 2, jede auf ihrer eigenen kleinen Karte. Bei
 - Beim Gegner zeigt vorher ein Kreis am Boden, wo etwas kommt. Nach Welle 7 wird es für beide schnell härter.
 - Geht online jemand raus, spielt der Computer für ihn weiter.
 - **ARENA-KAMPF (seit Version 65):** zweite Spielart, 2 gegen 2 oder 3 gegen 3. Beide Seiten spielen ihr Survival nebeneinander, niemand schickt Monster. Nach jeder vierten Welle treffen sie sich in einer Arena, stellen dort ihre Türme auf und kämpfen, bis eine Seite zwei Runden gewonnen hat. Werte, Waren und Entwicklungen gelten auch dort. Danach geht das Survival weiter, und was im Kampf kaputtging, ist wieder da. Wer zwei Arena-Kämpfe gewinnt, gewinnt alles.
+- **Karte lädt (seit Version 73):** Ohne Online-Mitspieler steht das Spiel still, bis die 3D-Karte da ist, auch auf dem Weg in den Arena-Kampf und zurück. Dauert es länger als 8 Sekunden, führt **ZUM MENUE** nach einer Rückfrage hinaus. Im Arena-Kampf stehen die K.o.-Meldungen unter der Tafel mit den eigenen Werten, und **ENTWICKELN** bleibt auch bei offener Live-Karte da.
 
 ## Pokale und Tagesaufgabe
 Jeder Held sammelt in Wellen und 3 gegen 3 eigene Pokale. Dafür gibt es nur Aussehen, nie Stärke: Titel, Rahmen und drei Farben für die Wellen.
