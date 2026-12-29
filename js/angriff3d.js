@@ -15,7 +15,7 @@ const AG3=(()=>{
  let WAHL=[];const nr0=n=>String(n).toUpperCase().replace(/[^A-Z0-9]/g,'');
  const lies=t=>{const L=String(t||'').split(/[,; ]+/).filter(Boolean).map(nr0);return L};
  try{const q=new URLSearchParams(location.search),u=q.get('schwung');WAHL=lies(u!==null?u:q.get('angriffe')==='1'?'beste':localStorage.getItem('davud_schwung'))}catch(e){}
- const liste=()=>{const L=[];for(const n of WAHL)if(n==='BESTE')L.push(...BESTE);else L.push(n);return L};
+ const liste=()=>{const L=[];for(const n of WAHL)if(n==='BESTE')L.push(...BESTE);else L.push(n);for(const n of L.slice())if(BWG.V[n+'F'])L.push(n+'F');return L};
  const hier=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&!Wv.du&&typeof scene!=='undefined'&&scene==='arena';
  let AK=null,war=null,ALT={},zw=null;                                 // zw: {Platz:[Nummern]} nur fuer Filme
  // In die laufende Auswahl der Bewegungen einhaengen und wieder heraus. Das Vorherige bleibt gemerkt
@@ -67,9 +67,11 @@ const AG3=(()=>{
   const gestalt=(X,d,t,s,q)=>{                                         // Pose im KOERPERRAUM zum Zeitpunkt t
    const o=c.L[d],[A,T,F]=KP[d],h=s+(o.spaet||0),zf=(c.nach||5.4);let Z=bahn([[0,q],[h-1.9,A],[h,T],[h+zf*.5,F],[h+zf+1.4,F,'h']],t,[1,.5,.3,0,0,.5]);
    let g=0,b=0;const nimm=(a,m,m1)=>{const u=dreh(a,s,m1);g+=u[0]*m;b+=u[1]*m};const hl=o.R&&o.L&&(o.L.t||0)-(o.R.t||0)>2,mu=hl?stufe(t,s+(o.R.t||0)+1,s+(o.L.t||0)-1.4):0;
-   const teil=v=>{g=b=0;if(o.R)nimm(o.R,o.L&&!hl?1:1-mu,t+v);if(o.L&&(hl))nimm(Object.assign({},o.L),mu,t+v);return[g,b]};
+   const teil=v=>{g=b=0;if(!o.R&&o.L){nimm(o.L,1,t+v);return[g,b]}if(o.R)nimm(o.R,o.L&&!hl?1:1-mu,t+v);if(o.L&&(hl))nimm(Object.assign({},o.L),mu,t+v);return[g,b]};
    const[g1,b1]=teil(.9),[g2,b2]=teil(.4),G=o.dg??1;Z[O.y]+=(g1*.78*G)-X.I[O.y]*.6;Z[O.c]+=g2*.82*G-X.I[O.c]*.6;Z[O.y+1]+=.34*b1+(o.B||0)*.5;Z[O.c+1]+=.42*b2+(o.B||0)*.5;Z[O.n+1]-=.2*b2;Z[O.y+2]-=.08*g1;Z[O.c+2]-=.1*g2;Z[O.n]-=(g1+g2)*.12;
    if(o.R)arm(Z,o.R,s,t,O.R,o.R.stich&&!o.R.stich[3]?-1:O.W,O.E,1);
+   else if(o.Rk)for(let i=0;i<3;i++)Z[O.R+i]=kurve([[0,o.Rk[0][i]*.9+.1*o.Rk[1][i],1],[h-1.6,o.Rk[0][i],1],[h,o.Rk[1][i]],[h+4,o.Rk[2][i],1]],t-.3);
+   if(o.wk){const v=o.wk(t-h,t);for(let i=0;i<3;i++)Z[O.W+i]=v[i];const E=o.ek?o.ek(t-h,t):null;if(E)for(let i=0;i<3;i++)Z[O.E+i]=E[i]}
    if(o.L)arm(Z,o.L,s,t,O.L,c.zweite?O.N:-1,-1,-1);else if(o.Lk!==0){const k=o.Lk||LK;for(let i=0;i<3;i++)Z[O.L+i]=kurve([[0,k[0][i]*.9+.1*k[1][i],1],[h-1.6,k[0][i],1],[h,k[1][i]],[h+4,k[2][i],1]],t-.3)}
    if(o.Nk)for(let i=0;i<3;i++)Z[O.N+i]=kurve([[h-1.6,o.Nk[0][i],1],[h,o.Nk[1][i]],[h+4,o.Nk[2][i],1]],t);
    return Z};
@@ -78,7 +80,8 @@ const AG3=(()=>{
    // Zurueck: der Schwung laeuft aus und wird gleich zum Ausholen fuer den naechsten Schlag
    const t0=h+(c.nach||5.4)+(c.steht||1),t1=Math.max(t0+4,e+1);if(k>t0&&c.weiter!==0){const Q=gestalt(X,(d+1)%n,0,s,KP[(d+1)%n][0]),R=c.IA,w=c.weiter??.6,u=stufe(k,t0,t1),M=new Array(N);for(let i=0;i<N;i++){const z=R[i]+(Q[i]-R[i])*w;M[i]=Z[i]+(z-Z[i])*u}
     // Hand im Bogen zurueck, nicht durch die Brust: auf halbem Weg etwas weiter vorn
-    const hu=sin(u*PI);M[O.R]+=3.4*hu;if(o.L)M[O.L]+=3*hu;Z=M}
+    const hu=sin(u*PI);M[O.R]+=3.4*hu;if(o.L)M[O.L]+=3*hu;if(o.wk){const v=o.wk(k-h,k);for(let i=0;i<3;i++)M[O.W+i]=v[i]+(R[O.W+i]-v[i])*u}Z=M}
+   if(c.kopf)X.S.agK=[Z[O.W],Z[O.W+1],Z[O.W+2],stufe(k,.4,2.8)*(1-stufe(k,h+7,Math.max(h+12,e-1))),tick];
    nrm(Z,O.W);nrm(Z,O.E);if(!nN&&!c.nR)nrm(Z,O.N);innen(Z,nN);
    if(c.griffN!==undefined){Z[O.N]=c.griffN;Z[O.N+1]=0;Z[O.N+2]=.05}
    if(o.frei!==undefined)X.S.frei=o.frei?stufe(k,1,4)*(1-stufe(k,e-8,e-1)):0;
@@ -88,6 +91,11 @@ const AG3=(()=>{
    if(o.tief)X.S.bwB=o.tief*huegel(k,h-.6,h+8);
    if(o.ex)Z=o.ex(X,Z,k-h,k)||Z;if(c.ex)Z=c.ex(X,Z,k-h,d)||Z;
    const f=c.f||[7,4,5];return o.wirbel||o.sprung&&k>h+o.sprung[1]&&k<h+o.sprung[2]?Z:fuesse(X,Z,f[0],f[1],f[2])},c.text,{ueb:c.ueb||3.4,aus:c.aus||15,schwung:1,halt:X=>{const u=1-stufe(X.t,3,24);if(X.S.frei)X.S.frei*=.8;return u>0?BWG.tritt(X.Z.slice(),'A',X.t,8,20,1.4):null},haltT:24})}
+ // Richtung der Kette fuer Rimors Kopf (helden3d_neu5.js fragt hier nach), null = der gewohnte Umlauf
+ const kopf=p=>{const nr=laeuft(p,'light');if(!nr||!SPUR[nr].kopf)return null;const S=H3D.zustand(p.slot),v=S&&S.agK;if(!v||tick-v[4]>3)return null;const l=Math.max(.03,Math.hypot(v[0],v[2]));return{q:Math.atan2(v[2],v[0]),h:v[1]/l,w:v[3]}};
+ // Derselbe Schlag mit der anderen Seite (Faeuste, Tatzen)
+ const spm=a=>a.map((v,i)=>i===2?-v:v),spB=o=>o&&Object.assign({},o,{f:180-(o.f||0),m:spm(o.m||[0,1.4,2])},o.stich?{stich:o.stich.map(spm),dr:-(o.dr??1)}:{}),spK=k=>{const r=Object.assign({},k);for(const j of['y','c'])if(k[j])r[j]=[-k[j][0],k[j][1],-k[j][2]];if(k.H)r.H=spm(k.H);if(k.n)r.n=[-k.n[0],k.n[1],-k.n[2]];if(k.B)r.A=[k.B[0],k.B[1],-k.B[2],k.B[3]];if(k.A)r.B=[k.A[0],k.A[1],-k.A[2],k.A[3]];return r};
+ const spiegel=o=>Object.assign({},o,{R:spB(o.L),L:spB(o.R),Lk:o.Rk?o.Rk.map(spm):o.R&&o.L?o.Lk:undefined,Rk:o.Lk?o.Lk.map(spm):undefined,K:o.K&&o.K.map(spK),fuss:o.fuss&&(o.fuss==='A'?'B':'A'),wirbel:o.wirbel&&[-o.wirbel[0],o.wirbel[1],o.wirbel[2]]});
  // ---------------------------------------------------------- WAFFENSPUR: ein Band, das wirklich hinter der Klinge herlaeuft (ein Netz und ein Aufruf fuer alle)
  const NB=14,ML=12,UT=6,NQ=NB*ML*UT;let geo=null,mesh=null,pos,uvs,c1,c2,fein=1;const BAND=new Map(),MELD=new Map();
  const VS='attribute vec4 u;attribute vec3 ca;attribute vec3 cb;varying vec4 vU;varying vec3 vA;varying vec3 vB;void main(){vU=u;vA=ca;vB=cb;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -101,10 +109,15 @@ const AG3=(()=>{
  if(typeof FX3!=='undefined'){
   const h0=FX3.held;FX3.held=function(p,s,S,art,o){h0.apply(this,arguments);const nr=laeuft(p,art);if(!nr)return;const c=SPUR[nr];if(c&&c.fx)try{c.fx(p,s,S,p.at,o,FX3.W)}catch(e){}
    if(c&&c.spur)MELD.set(p.slot,{p,s,S,c,nr,k:p.at,h:p.mv?p.mv.s:6,e:p.mv?p.mv.s+p.mv.a+p.mv.r:30,t:tick})};
-  const probe=(m,w)=>{const s=m.s,b=w.hand==='L'?(w.kn||44):15,c=m.c.spur;if(w.faust){const f=s.faust&&s.faust[w.hand==='L'?1:0],B=f?null:s.bones[w.hand==='L'?8:5].matrixWorld.elements,q=f||[B[12]+B[4]*5,B[13]+B[5]*5,B[14]+B[6]*5],r=w.faust;return[q[0],q[1]-r,q[2],q[0],q[1]+r,q[2]]}
+  const probe=(m,w)=>{if(w.pkt)return w.pkt(m);const s=m.s,b=w.hand==='L'?(w.kn||44):15,c=m.c.spur;if(w.faust){const f=s.faust&&s.faust[w.hand==='L'?1:0],B=f?null:s.bones[w.hand==='L'?8:5].matrixWorld.elements,q=f||[B[12]+B[4]*5,B[13]+B[5]*5,B[14]+B[6]*5],r=w.faust;if(w.rad){const c=s.bones[1].matrixWorld.elements,x=q[0]-c[12],y=q[1]-c[13],z=q[2]-c[14],l=Math.hypot(x,y,z)||1,u=w.rad[0]/l,v=w.rad[1]/l;return[q[0]+x*u,q[1]+y*u,q[2]+z*u,q[0]+x*v,q[1]+y*v,q[2]+z*v]}return[q[0],q[1]-r,q[2],q[0],q[1]+r,q[2]]}
    const e=s.bones[b].matrixWorld.elements,y0=w.b??c.b??8,y1=w.e??c.e??34,x=w.x||0;return[e[12]+e[4]*y0+e[0]*x,e[13]+e[5]*y0+e[1]*x,e[14]+e[6]*y0+e[2]*x,e[12]+e[4]*y1+e[0]*x,e[13]+e[5]*y1+e[1]*x,e[14]+e[6]*y1+e[2]*x]};
   const baue=(T,sc,q)=>{fein=q?UT:3;geo=new T.BufferGeometry();const n=NQ*2+NB*2;pos=new Float32Array(n*3);uvs=new Float32Array(n*4);c1=new Float32Array(n*3);c2=new Float32Array(n*3);const dy=a=>a.setUsage(T.DynamicDrawUsage);geo.setAttribute('position',dy(new T.BufferAttribute(pos,3)));geo.setAttribute('u',dy(new T.BufferAttribute(uvs,4)));geo.setAttribute('ca',dy(new T.BufferAttribute(c1,3)));geo.setAttribute('cb',dy(new T.BufferAttribute(c2,3)));geo.setIndex(new T.BufferAttribute(new Uint16Array(NQ*6),1));geo.setDrawRange(0,0);
-   mesh=new T.Mesh(geo,new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,side:T.DoubleSide}));mesh.frustumCulled=false;mesh.renderOrder=3.6;mesh.visible=false;sc.add(mesh);FA=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};FC={}};
+   mesh=new T.Mesh(geo,new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,side:T.DoubleSide}));mesh.frustumCulled=false;mesh.renderOrder=3.6;mesh.visible=false;mesh.onBeforeRender=(r,s,k)=>{const e=k.matrixWorld.elements;BL[0]=e[8];BL[1]=e[9];BL[2]=e[10]};sc.add(mesh);FA=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};FC={}};
+  // Liegt das Band hochkant zur Kamera, waere es unsichtbar: dann bekommt es quer zum Blick eine Mindestbreite (BL = Blickrichtung)
+  const BL=[0,.7,.7],TA=[0,0,0];
+  const breit=(b,Q,j,t,v)=>{const m=Q.length,f=(i,x)=>{const a=Q[Math.max(0,i-1)].v,c=Q[Math.min(m-1,i+1)].v;return a[x]+a[x+3]-c[x]-c[x+3]};for(let x=0;x<3;x++)TA[x]=f(j,x)*(1-t)+f(Math.min(m-1,j+1),x)*t;
+   let nx=BL[1]*TA[2]-BL[2]*TA[1],ny=BL[2]*TA[0]-BL[0]*TA[2],nz=BL[0]*TA[1]-BL[1]*TA[0];const l=Math.hypot(nx,ny,nz);if(l<.5)return;nx/=l;ny/=l;nz/=l;const o=v*3,wx=pos[o+3]-pos[o],wy=pos[o+4]-pos[o+1],wz=pos[o+5]-pos[o+2],L=Math.hypot(wx,wy,wz)||1,s=(wx*nx+wy*ny+wz*nz)/L,min=b.w.faust?.75:.42;
+   if(!b.sg)b.sg=s<0?-1:1;const q=s*b.sg;if(q>=min||q<-min)return;const d=(min-q)*L*.5*b.sg;pos[o]-=nx*d;pos[o+1]-=ny*d;pos[o+2]-=nz*d;pos[o+3]+=nx*d;pos[o+4]+=ny*d;pos[o+5]+=nz*d};
   let FA=null,FC={};const farbe=h=>FC[h]||(FC[h]=FA(h)),cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
   const je=n=>{if(!geo)return;
    for(const[sl,m]of MELD){if(tick-m.t>2||m.p.gone){MELD.delete(sl);continue}const L=m.c.spur.w||[{hand:'R'}],d=welcher(m.S.nr,m.c.L.length);
@@ -112,10 +125,10 @@ const AG3=(()=>{
      if(b.k!==m.k){b.k=m.k;b.q.unshift({v:probe(m,w),a:0,o:[m.S.x,m.S.z]});if(b.q.length>ML)b.q.length=ML}})}
    let nv=0,ni=0;const ix=geo.index.array;
    for(const[key,b]of BAND){const l=b.c.l||9;let i=0;for(const q of b.q){if(!(i===0&&q.a===0&&b.k!==undefined&&b.fr!==b.k))q.a+=n;i++}b.fr=b.k;while(b.q.length&&b.q[b.q.length-1].a>=l)b.q.pop();const Q=b.q,m=Q.length;if(!m){BAND.delete(key);continue}if(m<2||nv>NQ*2-ML*UT*2)continue;
-    if(b.c.rund||b.w.rund)for(let j=0;j<m;j++){const q=Q[j];if(!q.z)q.z=[0,0,0,0,0,0];for(let s=0;s<6;s+=3){const x=q.v[s]-q.o[0],z=q.v[s+2]-q.o[1];let a=Math.atan2(z,x);if(j){const p=Q[j-1].z[s];a=p+Math.atan2(sin(a-p),cos(a-p))}q.z[s]=a;q.z[s+1]=q.v[s+1];q.z[s+2]=Math.hypot(x,z)}}const ru=b.c.rund||b.w.rund;const F=(b.w.c||b.c.c),A=farbe(F[0]),B=farbe(F[1]),art=b.w.faust?1:0,v0=nv;for(let j=0;j<m-1;j++){const f=ru?'z':'v',a=Q[Math.max(0,j-1)][f],c=Q[j][f],d=Q[j+1][f],e=Q[Math.min(m-1,j+2)][f];for(let u=0;u<fein+(j===m-2?1:0);u++){const t=u/fein,al=(Q[j].a+(Q[j+1].a-Q[j].a)*t)/l;for(let s=0;s<2;s++){for(let x=0;x<3;x++){pos[nv*3+x]=cr(a[s*3+x],c[s*3+x],d[s*3+x],e[s*3+x],t);c1[nv*3+x]=A[x];c2[nv*3+x]=B[x]}if(ru){const w=pos[nv*3],r=pos[nv*3+2],o=Q[j].o,o2=Q[j+1].o;pos[nv*3]=o[0]+(o2[0]-o[0])*t+cos(w)*r;pos[nv*3+2]=o[1]+(o2[1]-o[1])*t+sin(w)*r}uvs[nv*4]=Math.max(al,.999*(j+t)/(m-1+.001)*.9);uvs[nv*4+1]=s;uvs[nv*4+2]=art;uvs[nv*4+3]=b.w.d??1;nv++}}}
+    if(b.c.rund||b.w.rund)for(let j=0;j<m;j++){const q=Q[j];if(!q.z)q.z=[0,0,0,0,0,0];for(let s=0;s<6;s+=3){const x=q.v[s]-q.o[0],z=q.v[s+2]-q.o[1];let a=Math.atan2(z,x);if(j){const p=Q[j-1].z[s];a=p+Math.atan2(sin(a-p),cos(a-p))}q.z[s]=a;q.z[s+1]=q.v[s+1];q.z[s+2]=Math.hypot(x,z)}}const ru=b.c.rund||b.w.rund;const F=(b.w.c||b.c.c),A=farbe(F[0]),B=farbe(F[1]),art=b.w.faust?1:0,v0=nv;for(let j=0;j<m-1;j++){const f=ru?'z':'v',a=Q[Math.max(0,j-1)][f],c=Q[j][f],d=Q[j+1][f],e=Q[Math.min(m-1,j+2)][f];for(let u=0;u<fein+(j===m-2?1:0);u++){const t=u/fein,al=(Q[j].a+(Q[j+1].a-Q[j].a)*t)/l;for(let s=0;s<2;s++){for(let x=0;x<3;x++){pos[nv*3+x]=cr(a[s*3+x],c[s*3+x],d[s*3+x],e[s*3+x],t);c1[nv*3+x]=A[x];c2[nv*3+x]=B[x]}if(ru){const w=pos[nv*3],r=pos[nv*3+2],o=Q[j].o,o2=Q[j+1].o;pos[nv*3]=o[0]+(o2[0]-o[0])*t+cos(w)*r;pos[nv*3+2]=o[1]+(o2[1]-o[1])*t+sin(w)*r}uvs[nv*4]=Math.max(al,.999*(j+t)/(m-1+.001)*.9);uvs[nv*4+1]=s;uvs[nv*4+2]=art;uvs[nv*4+3]=b.w.d??1;nv++}breit(b,Q,j,t,nv-2)}}
     for(let i=v0;i<nv-3;i+=2){ix[ni++]=i;ix[ni++]=i+1;ix[ni++]=i+2;ix[ni++]=i+1;ix[ni++]=i+3;ix[ni++]=i+2}}
    mesh.visible=ni>0;geo.setDrawRange(0,ni);if(ni){for(const k of['position','u','ca','cb']){const a=geo.attributes[k];a.clearUpdateRanges();a.addUpdateRange(0,nv*a.itemSize);a.needsUpdate=true}geo.index.clearUpdateRanges();geo.index.addUpdateRange(0,ni);geo.index.needsUpdate=true}};
-  FX3.TEIL.push({netze:baue,je,weg(sc){if(mesh){sc&&sc.remove(mesh);geo.dispose();mesh.material.dispose();mesh=geo=null}BAND.clear();MELD.clear()}});
+  FX3.TEIL.push({netze:baue,je,weg(sc){if(mesh&&(!sc||mesh.parent===sc||!mesh.parent)){mesh.parent&&mesh.parent.remove(mesh);geo.dispose();mesh.material.dispose();mesh=geo=null}BAND.clear();MELD.clear()}});
   // Der alte Faecher zeigt weiter die Trefferflaeche, aber leiser: die Klinge zieht jetzt ihre eigene Spur
   const e0=execEvent;execEvent=function(e){if(e.k==='arc'&&war&&typeof Wv!=='undefined'&&Wv&&Wv.P){const p=Wv.P.find(q=>q&&!q.gone&&Math.abs(q.x-e.x)<3&&Math.abs(q.y-14-e.y)<3);if(p&&laeuft(p,'light')&&SPUR[laeuft(p,'light')].leise!==0){const a=arguments;return FX3.leise({d:.42,n:1},()=>e0.apply(this,a))}}return e0.apply(this,arguments)}}
- return{neu,setze,welcher,ordne,ordneNeu,laeuft,BESTE,TEXT,NAMEN,SPUR,KOERPER,kurve,stufe,huegel,aussen,innen,hier,O,get wahl(){return WAHL.slice()},nimm(L){WAHL=[].concat(L).map(nr0);war=null;ordneNeu()},get baender(){return BAND.size}}})();
+ return{neu,kopf,setze,welcher,spiegel,ordne,ordneNeu,laeuft,BESTE,TEXT,NAMEN,SPUR,KOERPER,kurve,stufe,huegel,aussen,innen,hier,O,get wahl(){return WAHL.slice()},nimm(L){WAHL=[].concat(L).map(nr0);war=null;ordneNeu()},get baender(){return BAND.size},get netz(){return mesh}}})();
