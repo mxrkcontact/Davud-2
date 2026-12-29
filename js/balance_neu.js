@@ -1,6 +1,6 @@
-// Fallen Thrones - BALANCE-VORSCHLAG (Werkstatt, Standard AUS): Leben, Schaden, Heilung und Ladezeit je Held, getrennt fuer SURVIVAL und 3 GEGEN 3. Rechnet nur der Host
+// Fallen Thrones - BALANCE (Standard AN seit Version 74, vom Nutzer freigegeben): Leben, Schaden, Heilung und Ladezeit je Held, getrennt fuer SURVIVAL und 3 GEGEN 3. Rechnet nur der Host
 // =====================================================================================
-// Einschalten: Adresse ?bal=1 (oder ?empf=1 = alles, was der Chat BALANCE empfiehlt), merken: BALANCE.an(true). Ohne Schalter tut diese Datei nichts, das Spiel ist genau wie vorher.
+// Ausschalten: Adresse ?bal=0 (oder ?empf=0 = auch die neuen Attacken aus), merken: BALANCE.an(false). Ausgeschaltet tut diese Datei nichts, das Spiel ist genau wie in Version 73.
 // Alles sind FAKTOREN auf die heutigen Werte (1 = wie heute), damit nichts ueberschrieben wird: AH.W, SEVO.WU und SEVO.WS bleiben stehen.
 // hp Leben | a Angriff | s Spezial | u Ultimate | br Schaden im Blutrausch (kommt auf a, s, u dazu) | heil Heilung durch Treffer | lade Ladezeit (nur ohne SURVIVAL, dort gibt es keine Ladungen)
 // viele, rest: ein einzelner Rundumschlag trifft so viele Gegner voll, jeder weitere bekommt nur den Anteil rest
@@ -29,7 +29,7 @@ const BALANCE=(()=>{
   15:{hp:.96,a:.97},          // Tova
   16:{hp:.94,a:.93},          // Eskaron
  };
- let AN=false;try{const q=new URLSearchParams(location.search);AN=q.get('bal')==='1'||q.get('empf')==='1'||q.get('bal')===null&&q.get('empf')===null&&localStorage.getItem('davud_bal')==='1'}catch(e){}
+ let AN=true;try{const q=new URLSearchParams(location.search),b=q.get('bal'),e=q.get('empf');AN=b!==null?b!=='0':e!==null?e!=='0':localStorage.getItem('davud_bal')!=='0'}catch(e){}
  const an=()=>AN&&typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&Wv.am!=='ffa',T=()=>Wv.srv?SURVIVAL:ARENA,held=p=>p&&p.isHero&&!p.feind&&typeof p.ci==='number';
  const art=o=>o&&(o.ur==='u'||o.critx===1e-9)||PJ&&PJ.t==='a_riese'?'u':o&&o.ur==='s1'?'s':'a';
  // Heilung durch Treffer, auch wenn sie erst nach dem Treffer kommt (EK.heil aus den Entwicklungen). tief: nicht doppelt rechnen
