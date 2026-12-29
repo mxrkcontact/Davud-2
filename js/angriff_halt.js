@@ -1,6 +1,6 @@
 // Fallen Thrones - ANGRIFF HALTEN: ausholen und aufladen. SURVIVAL und 3 GEGEN 3, nie WELLEN und DUELL
 // =====================================================================================
-// OHNE SCHALTER AUS. ?halt=1, ?halt=2, ?halt=3 (?halt=0 aus), Speicher davud_halt, im Spiel AGH.setze(2). Online gilt die Wahl des Hosts fuer alle.
+// STANDARD ist HALT-2, aus mit ?halt=0 oder mit allem zusammen ?angriffe=0 (angriff3d.js). Andere Fassung: ?halt=1, ?halt=3, Speicher davud_halt, im Spiel AGH.setze(2). Online gilt die Wahl des Hosts fuer alle.
 // HALT-1 nur Bild: der Held holt sichtbar aus, der Schlag ist nicht staerker und nicht langsamer.
 // HALT-2 staerker: voll geladen MUL-facher Schaden, beim Laden laeuft er langsamer. Auf Dauer nie mehr Schaden als normales Angreifen:
 //   SURVIVAL (MULS, 1,35-fach): das Laden dauert laenger, als der Mehrschaden wert ist (gemessen 0,87 bis 0,96). 3 GEGEN 3: der geladene Schlag kostet mehr Ladung, als er an Schaden bringt (voll 1,65 Ladungen fuer 1,5-fachen Schaden; gemessen 0,83 bis 0,94 des normalen Schadens ueber 50 s).
@@ -10,7 +10,7 @@
 // Am Helden (nur Host rechnet): ld Bilder geladen, ldK Staerke des laufenden Schlags 0..1, ldH Nachfrist nach dem Loslassen. ld geht im Schnappschuss an alle.
 const AGH=(()=>{
  const K='davud_halt',VOLL=36,AB=12,MUL=1.5,MULS=1.35,PREIS=.65,LAUF={1:1,2:.6,3:.75},DOPPEL=18,HALT=7;
- let modus=0,fremd=0;try{const q=new URLSearchParams(location.search),u=q.get('halt'),w=u!==null?u:q.get('angriffe')==='1'?'2':localStorage.getItem(K);if('123'.includes(w)&&w)modus=+w;if(u!==null)localStorage.setItem(K,String(modus))}catch(e){}
+ let modus=0,fremd=0;{const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},q=new URLSearchParams(location.search),u=q.get('halt'),w=u!==null?u:LS(K)??((q.get('angriffe')??LS('davud_angriffe'))==='0'?'0':'2');if('123'.includes(w)&&w)modus=+w;if(u!==null)try{localStorage.setItem(K,String(modus))}catch(e){}}
  const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&!Wv.du&&scene==='arena',gilt=()=>an()?NET.role==='guest'?fremd:modus:0,srv=()=>!!Wv.srv;
  const teil=p=>p&&p.ld>=AB?Math.min(1,(p.ld-AB)/(VOLL-AB)):0;
  // Besonderheit je Held bei HALT-3: weg = wegstossen, weit = Reichweite mal, durch = geht durch, r = breiter mal, n = fliegt weiter mal

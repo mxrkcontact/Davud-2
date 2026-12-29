@@ -1,15 +1,15 @@
 // Fallen Thrones - ANGRIFF: direkteres Zuschlagen und Kamera im Kampf. SURVIVAL und 3 GEGEN 3, nie WELLEN und DUELL
 // =====================================================================================
-// OHNE SCHALTER AUS. ?direkt=1 (Speicher davud_direkt), ?ansicht=1|2|3 (Speicher davud_ansicht). ?angriffe=1 schaltet die ganze Empfehlung ein:
-//   schwung=beste, halt=2, direkt=1, ansicht=1 (angriff3d.js, angriff_halt.js und hier). Im Spiel AGD.setze('direkt',1), AGD.setze('ansicht',2)
+// STANDARD: DIREKT an, ANSICHT 0 (Kamera wie frueher). ?direkt=0|1 (Speicher davud_direkt), ?ansicht=1|2|3 (Speicher davud_ansicht). ?angriffe=0 schaltet alles aus,
+//   ?angriffe=1 wieder den Standard an (schwung=beste, halt=2, direkt=1, siehe angriff3d.js, angriff_halt.js und hier). Im Spiel AGD.setze('direkt',1), AGD.setze('ansicht',2)
 // DIREKT, zwei Dinge:
 //   MERKEN (Regel, entscheidet der Host): wer im 3 GEGEN 3 noch waehrend des letzten Schlags tippt, bekommt den naechsten Schlag sofort danach. Bisher ging der Druck nach wenigen Bildern verloren.
 //     Der Schlag kommt nie frueher als bisher moeglich und kostet weiter eine Ladung. Im SURVIVAL merkt sich der Dauerangriff den Druck schon heute.
 //   DREHEN (nur Bild): steht der eigene Held neben einem Ziel, dreht er sich weich dorthin, schon bevor er zuschlaegt. Beim Aufladen auch im Laufen.
 // ANSICHT-1 faehrt im Kampf sanft naeher heran und danach wieder zurueck. ANSICHT-2 schaut flacher ueber die Schulter. ANSICHT-3 rueckt Held und Ziel zusammen ins Bild.
 const AGD=(()=>{
- const W={direkt:0,ansicht:0},M={direkt:1,ansicht:3},BEST={direkt:1,ansicht:1},MERK=32;
- try{const q=new URLSearchParams(location.search),a=q.get('angriffe')==='1';for(const k in W){const u=q.get(k),v=u!==null?u:a?BEST[k]:localStorage.getItem('davud_'+k);W[k]=clamp(+v|0,0,M[k]);if(u!==null)localStorage.setItem('davud_'+k,String(W[k]))}}catch(e){}
+ const W={direkt:0,ansicht:0},M={direkt:1,ansicht:3},BEST={direkt:1,ansicht:0},MERK=32;
+ {const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},q=new URLSearchParams(location.search),aus=(q.get('angriffe')??LS('davud_angriffe'))==='0';for(const k in W){const u=q.get(k),v=u!==null?u:LS('davud_'+k)??(aus?0:BEST[k]);W[k]=clamp(+v|0,0,M[k]);if(u!==null)try{localStorage.setItem('davud_'+k,String(W[k]))}catch(e){}}}
  const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&!Wv.du&&scene==='arena',drei=()=>an()&&!!A3D.on;
  // ---------------------------------------------------------- MERKEN (Host)
  {const w0=updWP;updWP=function(p,inp){if(!W.direkt||!an()||Wv.srv||!p||p.bot||p.down||p.gone){if(p)p.mrk=null;return w0(p,inp)}

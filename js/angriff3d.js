@@ -1,6 +1,8 @@
 // Fallen Thrones - ANGRIFF: weite, weiche Schlaege mit echter Waffenspur. NUR BILD, Treffer, Schaden, Reichweite und Dauer bleiben
 // =====================================================================================
-// OHNE SCHALTER AUS. Einschalten: ?schwung=VORGATH-1,KAEL-2 (oder ?schwung=beste fuer die Empfehlung), Speicher davud_schwung.
+// STANDARD (Wahl des Nutzers vom 29.12.2026): 'beste' = je Held die empfohlene Bewegung, dazu HALT-2 und DIREKT, die Kamera bleibt wie frueher (ansicht 0).
+// ALLES AUS wie in Version 73: ?angriffe=0 (gemerkt in davud_angriffe), wieder an: ?angriffe=1. Beides loescht die einzelnen Schalter.
+// Andere Fassung: ?schwung=VORGATH-2,KAEL-1 (nur diese, der Rest wie 73) oder ?schwung=beste, Speicher davud_schwung. ?schwung= ohne Wert: keine.
 // Im Spiel: AG3.setze('VORGATH-1'), AG3.setze('VORGATH-1',false), AG3.setze('beste'). Gilt nur im SURVIVAL und 3 GEGEN 3, nie in WELLEN und DUELL.
 // Aufbau: Die Vorschlaege stehen in angriff3d_*.js. Sie haengen sich als BWG-Bewegungen ein (bewegung3d.js), aktiv sind sie nur ueber ordne() hier.
 // Statt Haende von Pose zu Pose zu schieben, laufen Hand und Klinge auf einem KREISBOGEN um die Schulter: Huefte zieht an, Brust folgt, Hand folgt, Klinge peitscht nach.
@@ -14,7 +16,9 @@ const AG3=(()=>{
  // ---------------------------------------------------------- SCHALTER
  let WAHL=[];const nr0=n=>String(n).toUpperCase().replace(/[^A-Z0-9]/g,'');
  const lies=t=>{const L=String(t||'').split(/[,; ]+/).filter(Boolean).map(nr0);return L};
- try{const q=new URLSearchParams(location.search),u=q.get('schwung');WAHL=lies(u!==null?u:q.get('angriffe')==='1'?'beste':localStorage.getItem('davud_schwung'))}catch(e){}
+ const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+ try{const a=new URLSearchParams(location.search).get('angriffe');if(a==='0'||a==='1'){for(const k of['schwung','halt','direkt','ansicht'])localStorage.removeItem('davud_'+k);localStorage.setItem('davud_angriffe',a)}}catch(e){}
+ {const q=new URLSearchParams(location.search),u=q.get('schwung');WAHL=lies(u!==null?u:LS('davud_schwung')??((q.get('angriffe')??LS('davud_angriffe'))==='0'?'':'beste'))}
  const liste=()=>{const L=[];for(const n of WAHL)if(n==='BESTE')L.push(...BESTE);else L.push(n);for(const n of L.slice())if(BWG.V[n+'F'])L.push(n+'F');return L};
  const hier=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&!Wv.du&&typeof scene!=='undefined'&&scene==='arena';
  let AK=null,war=null,ALT={},zw=null;                                 // zw: {Platz:[Nummern]} nur fuer Filme
