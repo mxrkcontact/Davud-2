@@ -128,7 +128,7 @@ const TPAK=(()=>{
     const z=Z.get(p.fm?p.fm.id:-1-p.slot);if(!z||p.down||tick-z.t>30)return h0.apply(this,arguments);z.mon=0;return mit(z,p,()=>h0.apply(this,arguments))}}
   // Eigener Treffer auf einen Helden: der orange Einheits-Stern weicht dem Zeichen des Pakets
   if(typeof FX3!=='undefined'&&FX3.an){const w0=FX3.held;FX3.held=function(p){const z=p&&paket()&&an()&&Z.get(p.fm?p.fm.id:-1-p.slot);if(!z||tick-z.t>3)return w0.apply(this,arguments);const t0=FX3.treffer;FX3.treffer=()=>{};try{return w0.apply(this,arguments)}finally{FX3.treffer=t0}}}};
- {const s0=startArena;startArena=function(...a){const r=s0.apply(this,a);haken();stell();return r}}
+ {const s0=startArena;startArena=function(...a){fern=0;const r=s0.apply(this,a);haken();stell();return r}}
  // ---------------------------------------------------------- TON: Grundton des Pakets und Akzent des Helden, liegt ueber dem Klang der Waffe. Nur Aufnahmen aus ton/klaenge.m4a
  // Paket 3: trifft man schnell hintereinander, steigt der Ton wie auf einer Leiter
  const LEITER=[0,2,4,5,7,9,11,12];let TJ=null;
