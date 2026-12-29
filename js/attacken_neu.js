@@ -28,7 +28,7 @@ const NEUATT=(()=>{
  {const s0=startArena;startArena=function(cfg){anschluss();AKT=cfg&&cfg.na?cfg.na.filter(q=>L[q]):NET.role==='guest'?[]:WUNSCH.slice();const r=s0(cfg);bewegung();return r}}
  {const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);if(d&&d.nk&&Wv&&Wv.P)Wv.P.forEach((p,i)=>{if(p)p.nk=d.nk[i]|0})}}
  // ---------------------------------------------------------- FORMEN: Zielanzeige, Zielhilfe und Bots lesen AH.form
- const FORM={'2:light':['VORGATH-1',F=>Object.assign({},F,{r:F.r*1.2,w:1})]},C=new Map();
+ const FORM={'2:light':['VORGATH-1',F=>Object.assign({},F,{r:F.r*1.1,w:1})]},C=new Map();
  {const f0=AH.form;AH.form=function(p,k){const F=f0(p,k),g=FORM[p.ci+':'+k];if(!g||!hat(g[0]))return F;let n=C.get(F);if(!n)C.set(F,n=g[1](F));return n};AH.reich=(p,k)=>{const F=AH.form(p,k);return F.r||F.k}}
 
  const laut=(q,s,v)=>{ev({k:'sfx',s,x:r1(q.x),y:r1(q.y)});if(v)ev({k:'shake',v})},lebt=m=>!!m&&(m.isHero||m.hp>0)&&m.act!=='die'&&m.act!=='rise'&&!m.down&&!m.gone&&!m.dead;
@@ -39,16 +39,16 @@ const NEUATT=(()=>{
  {const s0=startWAtk;startWAtk=function(p,k){const c=p&&p.aid,r=s0(p,k);if(k==='light'&&p&&p.ci===2&&p.aid!==c&&hat('VORGATH-1')){p.nk=Wv.frame-(p.nkF??-999)>110?1:(p.nk|0)%3+1;p.nkF=Wv.frame}return r}}
  {const f0=A[2];A[2]=(p,F,w)=>{if(!hat('VORGATH-1'))return f0(p,F,w);
    if((p.nk|0)!==3)return hieb(p,F,w.d,{kb:1.6,st:3},'#ffb0a0');
-   hieb(p,{r:F.r*.95,w:PI},w.d*1.25,{kb:5.5,st:6},'#ffb0a0');ev({k:'ring',x:r1(p.x),y:r1(p.y),r:F.r*.95,c:'#ffb0a0'});ev({k:'shake',v:3});laut(p,'heavy')}}
+   hieb(p,{r:F.r*.95,w:PI},w.d*1.1,{kb:5.5,st:6},'#ffb0a0');ev({k:'ring',x:r1(p.x),y:r1(p.y),r:F.r*.95,c:'#ffb0a0'});ev({k:'shake',v:3});laut(p,'heavy')}}
 
- // ========================================================== VORGATH-2: Ketten fliegen 12 Bilder lang hinaus, ziehen bis Bild 30, dann bricht der Rausch los (u_blut wie bisher, 4 statt 5 Sekunden)
+ // ========================================================== VORGATH-2: Ketten fliegen 12 Bilder lang hinaus, ziehen bis Bild 30, dann bricht der Rausch los (u_blut wie bisher, 3 statt 5 Sekunden)
  const KR=124,KA=12,KZ=30;
- {const f0=U[2].f;U[2].f=p=>{if(!hat('VORGATH-2'))return f0(p);p.br=KZ+240;stelle(p,'nketten',p.x,p.y,KR,{S:p.uS||(p.uS=[]),zg:[]});laut(p,'swing',4)};
+ {const f0=U[2].f;U[2].f=p=>{if(!hat('VORGATH-2'))return f0(p);p.br=KZ+180;stelle(p,'nketten',p.x,p.y,KR,{S:p.uS||(p.uS=[]),zg:[]});laut(p,'swing',4)};
   const R0=U[2].R;Object.defineProperty(U[2],'R',{configurable:true,enumerable:true,get:()=>hat('VORGATH-2')?KR-10:R0})}
  UPD.a_nketten=(q,o,k)=>{if(o.down||o.gone){q.dead=true;return}q.x=o.x;q.y=o.y;
-  if(k<=KA)alle(q,q.r*k/KA,m=>{if(q.hs.includes(m)||m.isHero&&!STEUER.bahn(o,m))return;q.hs.push(m);if(AU.hau(o,q,m,18,{kb:0,st:4,ur:'u'}))q.zg.push(m)});
+  if(k<=KA)alle(q,q.r*k/KA,m=>{if(q.hs.includes(m)||m.isHero&&!STEUER.bahn(o,m))return;q.hs.push(m);if(AU.hau(o,q,m,10,{kb:0,st:4,ur:'u'}))q.zg.push(m)});
   else if(k<KZ){for(const m of q.zg)if(lebt(m)){zieh(m,o.x,o.y,8.5);if(m.mon&&!m.boss)m.stun=Math.max(m.stun|0,3)}if(k===KA+2&&q.zg.length)laut(q,'heavy',5)}
-  if(k===KZ){o.br=Math.min(o.br,240);Wv.proj.push({t:'u_blut',x:o.x,y:o.y,vx:0,vy:0,age:0,r:58,o:o.slot,S:q.S,hs:[]})}
+  if(k===KZ){o.br=Math.min(o.br,180);Wv.proj.push({t:'u_blut',x:o.x,y:o.y,vx:0,vy:0,age:0,r:58,o:o.slot,S:q.S,hs:[]})}
   if(k>KZ+4)q.dead=true};
 
  // ========================================================== ULRIC-1: Speere bleiben stecken (hoechstens 3, 8 Sekunden). HEIMRUF: jeder fliegt zu Ulric zurueck, trifft unterwegs jeden einmal und friert ihn kurz ein
@@ -79,7 +79,7 @@ const NEUATT=(()=>{
  const RN=96,RV=3.3;
  {const w0=updWP;updWP=function(p,i){if(p&&p.ci===15&&p.stu&&p.stu.nro&&i)p.nin=[i.ax||0,i.ay||0];return w0(p,i)}}
  {const f0=S[15];S[15]=(p,F,w)=>{if(!hat('TOVA-1'))return f0(p,F,w);p.nin=null;let n=RN;const T=[];
-   sturm(p,RN*RV,RV,{nro:1,w:24,d:52,o1:{kb:6,st:8},je:m=>{T.push([m.wl||m,Wv.frame])},schritt:q=>{const R=q.rush,s=q.stu;if(!R)return;n--;
+   sturm(p,RN*RV,RV,{nro:1,w:24,d:62,o1:{kb:6,st:8},je:m=>{T.push([m.wl||m,Wv.frame])},schritt:q=>{const R=q.rush,s=q.stu;if(!R)return;n--;
      for(let i=T.length-1;i>=0;i--)if(Wv.frame-T[i][1]>40){const j=s.hs.indexOf(T[i][0]);if(j>=0)s.hs.splice(j,1);T.splice(i,1)}
      if(R.t<n-1&&n>4){const v=wand=>{const x=q.x+cos(wand)*20,y=q.y+sin(wand)*16;return!Wv.v3||H3.los(q.x,q.y,K3D.hAt(q.x,q.y),x,y)},a=R.a,c=[PI-a,-a,a+PI].find(v)??a+PI;R.a=c;q.aim=c;R.t=n;q.nin=null;q.nst=8;laut(q,'heavy',3);ev({k:'puff',x:r1(q.x),y:r1(q.y-8),c:'#d8c8a0',n:10})}else R.t=n;
      if(q.nst>0){q.nst--;return}const i=q.nin||(q.bot&&bot(q));if(i&&Math.hypot(i[0],i[1])>.25){const d=Math.atan2(i[1]*YS,i[0])-R.a;R.a+=clamp(Math.atan2(sin(d),cos(d)),-.085,.085);q.aim=R.a}},
