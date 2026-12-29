@@ -3,13 +3,13 @@
 // OHNE SCHALTER AUS. ?halt=1, ?halt=2, ?halt=3 (?halt=0 aus), Speicher davud_halt, im Spiel AGH.setze(2). Online gilt die Wahl des Hosts fuer alle.
 // HALT-1 nur Bild: der Held holt sichtbar aus, der Schlag ist nicht staerker und nicht langsamer.
 // HALT-2 staerker: voll geladen MUL-facher Schaden, beim Laden laeuft er langsamer. Auf Dauer nie mehr Schaden als normales Angreifen:
-//   SURVIVAL: das Laden dauert laenger, als der Mehrschaden wert ist. 3 GEGEN 3: der Mehrschaden kostet im selben Mass Ladung (voll 1,5 Ladungen fuer 1,5-fachen Schaden).
+//   SURVIVAL: das Laden dauert laenger, als der Mehrschaden wert ist. 3 GEGEN 3: der geladene Schlag kostet mehr Ladung, als er an Schaden bringt (voll 1,65 Ladungen fuer 1,5-fachen Schaden; gemessen 0,83 bis 0,94 des normalen Schadens ueber 50 s).
 // HALT-3 Besonderheit: voll geladen kein Mehrschaden, sondern je Held etwas Eigenes (ART).
 // BEDIENUNG 3 GEGEN 3: Angriffsknopf (oder linke Maustaste) halten, auch beim Zielen, loslassen schlaegt wie bisher. Kurz tippen bleibt sofort.
 // BEDIENUNG SURVIVAL: Halten bleibt Dauerangriff. Aufladen: einmal tippen und gleich wieder halten (Tipp-Halten), loslassen schlaegt.
 // Am Helden (nur Host rechnet): ld Bilder geladen, ldK Staerke des laufenden Schlags 0..1, ldH Nachfrist nach dem Loslassen. ld geht im Schnappschuss an alle.
 const AGH=(()=>{
- const K='davud_halt',VOLL=36,AB=12,MUL=1.5,LAUF={1:1,2:.6,3:.75},DOPPEL=18,HALT=7;
+ const K='davud_halt',VOLL=36,AB=12,MUL=1.5,PREIS=.65,LAUF={1:1,2:.6,3:.75},DOPPEL=18,HALT=7;
  let modus=0,fremd=0;try{const q=new URLSearchParams(location.search),u=q.get('halt'),w=u!==null?u:q.get('angriffe')==='1'?'2':localStorage.getItem(K);if('123'.includes(w)&&w)modus=+w;if(u!==null)localStorage.setItem(K,String(modus))}catch(e){}
  const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&!Wv.du&&scene==='arena',gilt=()=>an()?NET.role==='guest'?fremd:modus:0,srv=()=>!!Wv.srv;
  const teil=p=>p&&p.ld>=AB?Math.min(1,(p.ld-AB)/(VOLL-AB)):0;
@@ -45,7 +45,7 @@ const AGH=(()=>{
    const st=p.st,a=st.spd,q=p.ld>=4&&!isAtk(p)?LAUF[m]:1,b=st.spd=a*q,aid=p.aid,s2=p.stich===1&&p.ldK2>0;
    if(s2)p.ldK=p.ldK2;
    try{if(s2)mitSL(p,()=>w0(p,inp));else w0(p,inp)}finally{st.spd=st.spd===b?a:st.spd/q}if(s2)p.ldK=p.ldK2=0;
-   if(p.aid!==aid&&p.act==='light'&&p.mv){p.ldK=m>1?teil(p):0;p.ldB=teil(p);p.ld=0;if(m===2&&p.ldK>0&&!srv())p.amo-=(MUL-1)*p.ldK}}}
+   if(p.aid!==aid&&p.act==='light'&&p.mv){p.ldK=m>1?teil(p):0;p.ldB=teil(p);p.ld=0;if(m===2&&p.ldK>0&&!srv())p.amo-=PREIS*p.ldK}}}
  {const d0=doStrike;doStrike=function(p,kind){if(kind!=='light'||!an()||!(p.ldK>0||p.ldB>0))return d0.apply(this,arguments);const m=gilt(),k=p.ldK,n=Wv.proj.length,a=arguments;ev({k:'ladm',o:p.slot,v:Math.round((p.ldB||k)*10),m});p.ldB=0;if(!(k>0)||m<2)return d0.apply(this,a);
    const r=mitSL(p,()=>d0.apply(this,a)),A=ART[p.ci]||{};
    for(let i=n;i<Wv.proj.length;i++){const q=Wv.proj[i];if(q.o!==p.slot||typeof q.t!=='string'||!q.t.startsWith('a_'))continue;if(m===2){if(q.d)q.d*=1+(MUL-1)*k}else if(k>=1){if(A.durch)q.durch=1;if(A.r)q.r*=A.r;if(A.n){q.n=Math.round(q.n*A.n)}if(A.weg)q.o1=Object.assign({},q.o1,{kb:(q.o1&&q.o1.kb||1)+A.weg})}}
