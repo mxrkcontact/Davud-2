@@ -8,7 +8,7 @@
 //   DREHEN (nur Bild): steht der eigene Held neben einem Ziel, dreht er sich weich dorthin, schon bevor er zuschlaegt. Beim Aufladen auch im Laufen.
 // ANSICHT-1 faehrt im Kampf sanft naeher heran und danach wieder zurueck. ANSICHT-2 schaut flacher ueber die Schulter. ANSICHT-3 rueckt Held und Ziel zusammen ins Bild.
 const AGD=(()=>{
- const W={direkt:0,ansicht:0},M={direkt:1,ansicht:3},BEST={direkt:1,ansicht:1},MERK=26;
+ const W={direkt:0,ansicht:0},M={direkt:1,ansicht:3},BEST={direkt:1,ansicht:1},MERK=32;
  try{const q=new URLSearchParams(location.search),a=q.get('angriffe')==='1';for(const k in W){const u=q.get(k),v=u!==null?u:a?BEST[k]:localStorage.getItem('davud_'+k);W[k]=clamp(+v|0,0,M[k]);if(u!==null)localStorage.setItem('davud_'+k,String(W[k]))}}catch(e){}
  const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&!Wv.du&&scene==='arena',drei=()=>an()&&!!A3D.on;
  // ---------------------------------------------------------- MERKEN (Host)

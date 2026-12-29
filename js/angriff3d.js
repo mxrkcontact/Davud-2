@@ -26,6 +26,8 @@ const AG3=(()=>{
  {const h0=H3D.hero;H3D.hero=function(){if(war!==hier()||AK!==BWG.aktiv)ordne();return h0.apply(this,arguments)}}
  // Was laeuft gerade bei dieser Figur? Nummer oder null
  const laeuft=(p,art)=>{const m=BWG.aktiv,c=p.ci,n=m[c+':'+art];return n&&BWG.V[n]&&BWG.V[n].o.schwung?n:null};
+ // SPUREN: Waffenspur fuer die vorhandenen Bewegungen von Spezial und Ultimate (angriff3d_s.js), gehoert zu 'beste' oder einzeln ?schwung=SPUREN
+ const DAZU={},dazu=(p,art)=>war&&(WAHL.includes('BESTE')||WAHL.includes('SPUREN'))&&DAZU[p.ci+':'+art]||null;
  // ---------------------------------------------------------- RECHNEN
  const nrm=(Z,o)=>{const l=Math.hypot(Z[o],Z[o+1],Z[o+2])||1;Z[o]/=l;Z[o+1]/=l;Z[o+2]/=l},th=Math.tanh;
  // Koerperraum (Wurzel) <-> Brustraum: Posen zaehlen Haende und Klingen von der gedrehten Brust aus
@@ -94,7 +96,7 @@ const AG3=(()=>{
    if(o.ex)Z=o.ex(X,Z,k-h,k)||Z;if(c.ex)Z=c.ex(X,Z,k-h,d)||Z;
    const f=c.f||[7,4,5];return o.wirbel||o.sprung&&k>h+o.sprung[1]&&k<h+o.sprung[2]?Z:fuesse(X,Z,f[0],f[1],f[2])},c.text,{ueb:c.ueb||3.4,aus:c.aus||15,schwung:1,halt:X=>{const u=1-stufe(X.t,3,24);if(X.S.frei)X.S.frei*=.8;return u>0?BWG.tritt(X.Z.slice(),'A',X.t,8,20,1.4):null},haltT:24})}
  // Richtung der Kette fuer Rimors Kopf (helden3d_neu5.js fragt hier nach), null = der gewohnte Umlauf
- const kopf=p=>{const nr=laeuft(p,'light');if(!nr||!SPUR[nr].kopf)return null;const S=H3D.zustand(p.slot),v=S&&S.agK;if(!v||tick-v[4]>3)return null;const l=Math.max(.03,Math.hypot(v[0],v[2]));return{q:Math.atan2(v[2],v[0]),h:v[1]/l,w:v[3]}};
+ const kopf=p=>{const nr=laeuft(p,p.act==='special'?'special':'light');if(!nr||!SPUR[nr].kopf)return null;const S=H3D.zustand(p.slot),v=S&&S.agK;if(!v||tick-v[4]>3)return null;const l=Math.max(.03,Math.hypot(v[0],v[2]));return{q:Math.atan2(v[2],v[0]),h:v[1]/l,w:v[3]}};
  // Derselbe Schlag mit der anderen Seite (Faeuste, Tatzen)
  const spm=a=>a.map((v,i)=>i===2?-v:v),spB=o=>o&&Object.assign({},o,{f:180-(o.f||0),m:spm(o.m||[0,1.4,2])},o.stich?{stich:o.stich.map(spm),dr:-(o.dr??1)}:{}),spK=k=>{const r=Object.assign({},k);for(const j of['y','c'])if(k[j])r[j]=[-k[j][0],k[j][1],-k[j][2]];if(k.H)r.H=spm(k.H);if(k.n)r.n=[-k.n[0],k.n[1],-k.n[2]];if(k.B)r.A=[k.B[0],k.B[1],-k.B[2],k.B[3]];if(k.A)r.B=[k.A[0],k.A[1],-k.A[2],k.A[3]];return r};
  const spiegel=o=>Object.assign({},o,{R:spB(o.L),L:spB(o.R),Lk:o.Rk?o.Rk.map(spm):o.R&&o.L?o.Lk:undefined,Rk:o.Lk?o.Lk.map(spm):undefined,K:o.K&&o.K.map(spK),fuss:o.fuss&&(o.fuss==='A'?'B':'A'),wirbel:o.wirbel&&[-o.wirbel[0],o.wirbel[1],o.wirbel[2]]});
@@ -109,7 +111,7 @@ const AG3=(()=>{
    #include <colorspace_fragment>
   }`;
  if(typeof FX3!=='undefined'){
-  const h0=FX3.held;FX3.held=function(p,s,S,art,o){h0.apply(this,arguments);const nr=laeuft(p,art);if(!nr)return;const c=SPUR[nr];if(c&&c.fx)try{c.fx(p,s,S,p.at,o,FX3.W)}catch(e){}
+  const h0=FX3.held;FX3.held=function(p,s,S,art,o){h0.apply(this,arguments);const nr=laeuft(p,art);if(!nr){const d=dazu(p,art);if(d)MELD.set(p.slot,{p,s,S,c:{spur:d,L:[1]},nr:'D'+art,k:p.mv?p.at:tick-(S.t0||0),h:p.mv&&!d.frei?p.mv.s:0,e:30,t:tick});return}const c=SPUR[nr];if(c&&c.fx)try{c.fx(p,s,S,p.at,o,FX3.W)}catch(e){}
    if(c&&c.spur)MELD.set(p.slot,{p,s,S,c,nr,k:p.at,h:p.mv?p.mv.s:6,e:p.mv?p.mv.s+p.mv.a+p.mv.r:30,t:tick})};
   const probe=(m,w)=>{if(w.pkt)return w.pkt(m);const s=m.s,b=w.hand==='L'?(w.kn||44):15,c=m.c.spur;if(w.faust){const f=s.faust&&s.faust[w.hand==='L'?1:0],B=f?null:s.bones[w.hand==='L'?8:5].matrixWorld.elements,q=f||[B[12]+B[4]*5,B[13]+B[5]*5,B[14]+B[6]*5],r=w.faust;if(w.rad){const c=s.bones[1].matrixWorld.elements,x=q[0]-c[12],y=q[1]-c[13],z=q[2]-c[14],l=Math.hypot(x,y,z)||1,u=w.rad[0]/l,v=w.rad[1]/l;return[q[0]+x*u,q[1]+y*u,q[2]+z*u,q[0]+x*v,q[1]+y*v,q[2]+z*v]}return[q[0],q[1]-r,q[2],q[0],q[1]+r,q[2]]}
    const e=s.bones[b].matrixWorld.elements,y0=w.b??c.b??8,y1=w.e??c.e??34,x=w.x||0;return[e[12]+e[4]*y0+e[0]*x,e[13]+e[5]*y0+e[1]*x,e[14]+e[6]*y0+e[2]*x,e[12]+e[4]*y1+e[0]*x,e[13]+e[5]*y1+e[1]*x,e[14]+e[6]*y1+e[2]*x]};
@@ -133,4 +135,4 @@ const AG3=(()=>{
   FX3.TEIL.push({netze:baue,je,weg(sc){if(mesh&&(!sc||mesh.parent===sc||!mesh.parent)){mesh.parent&&mesh.parent.remove(mesh);geo.dispose();mesh.material.dispose();mesh=geo=null}BAND.clear();MELD.clear()}});
   // Der alte Faecher zeigt weiter die Trefferflaeche, aber leiser: die Klinge zieht jetzt ihre eigene Spur
   const e0=execEvent;execEvent=function(e){if(e.k==='arc'&&war&&typeof Wv!=='undefined'&&Wv&&Wv.P){const p=Wv.P.find(q=>q&&!q.gone&&Math.abs(q.x-e.x)<3&&Math.abs(q.y-14-e.y)<3);if(p&&laeuft(p,'light')&&SPUR[laeuft(p,'light')].leise!==0){const a=arguments;return FX3.leise({d:.42,n:1},()=>e0.apply(this,a))}}return e0.apply(this,arguments)}}
- return{neu,kopf,setze,welcher,spiegel,ordne,ordneNeu,laeuft,BESTE,TEXT,NAMEN,SPUR,KOERPER,kurve,stufe,huegel,aussen,innen,hier,O,get wahl(){return WAHL.slice()},nimm(L){WAHL=[].concat(L).map(nr0);war=null;ordneNeu()},get baender(){return BAND.size},get netz(){return mesh}}})();
+ return{neu,kopf,DAZU,setze,welcher,spiegel,ordne,ordneNeu,laeuft,BESTE,TEXT,NAMEN,SPUR,KOERPER,kurve,stufe,huegel,aussen,innen,hier,O,get wahl(){return WAHL.slice()},nimm(L){WAHL=[].concat(L).map(nr0);war=null;ordneNeu()},get baender(){return BAND.size},get netz(){return mesh}}})();
