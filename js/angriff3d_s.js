@@ -6,7 +6,7 @@ if(typeof AG3!=='undefined'&&AG3){const{neu,stufe,kurve,huegel,SPUR,NAMEN,DAZU}=
  // ---------------------------------------------------------- SPUREN
  {const L=(h,von,bis,o)=>Object.assign({hand:h,von,bis},o),D=(ci,art,w,o={})=>{const g=SPUR[(NAMEN[ci]||'ESKARON')+'1'].spur;DAZU[ci+':'+art]=Object.assign({c:g.c,b:g.b,e:g.e,l:10},o,{w})};
   const R=[L('R',-5,5)],Ri=[L('R',0,999)],B=[L('R',-5,5),L('L',-5,5,{kn:45})],Bi=[L('R',0,999),L('L',0,999,{kn:45})],F=(r,a=-5,b=5)=>[L('R',a,b,{faust:r}),L('L',a,b,{faust:r})];
-  for(const c of[0,1,2,4,5,7,9,14])for(const a of['special','ult'])D(c,a,R,c===5||c===7&&a==='special'?{rund:1}:{});
+  for(const c of[0,1,2,4,5,7,9,14])for(const a of['special','ult'])if(c!==14||a!=='ult')D(c,a,R,c===5||c===7&&a==='special'?{rund:1}:{});
   D(0,'sturm',Ri,{l:9});D(1,'sprung',Ri);D(1,'landung',[L('R',0,6)]);D(2,'wirbel',Ri,{rund:1,l:12});D(2,'sprung',Ri);D(2,'landung',[L('R',0,6)]);
   for(const a of['special','ult'])D(3,a,B);for(const a of['sprung','landung'])D(3,a,a==='sprung'?Bi:[L('R',0,6),L('L',0,6,{kn:45})]);
   const ZB=SPUR.ZEPHIRA1.spur.w.map(w=>Object.assign({},w,{von:-6,bis:5}));for(const a of['special','ult'])D(10,a,ZB,{rund:1,l:11});
