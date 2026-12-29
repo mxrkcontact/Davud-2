@@ -18,14 +18,14 @@ const BALANCE=(()=>{
  },ARENA={
   1:{hp:.93,a:.88},           // Brakk
   2:{hp:.93,a:.9},            // Vorgath
-  3:{hp:1.12},                // Kael
+  3:{hp:1.18},                // Kael
   4:{hp:1.1,a:1.35},          // Ulric
   5:{a:.82},                  // Malachar
-  8:{a:1.08},                 // Voltar
+  8:{hp:1.04,a:1.14},         // Voltar
   9:{a:.82},                  // Sylva
-  10:{hp:1.06,a:1.1},         // Zephira
+  10:{hp:1.1,a:1.2},          // Zephira
   13:{hp:1.15,a:1.35},        // Rimor
-  14:{hp:1.12},               // Nell
+  14:{hp:1.2},                // Nell
   15:{hp:.96,a:.97},          // Tova
   16:{hp:.94,a:.93},          // Eskaron
  };
