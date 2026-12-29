@@ -75,6 +75,8 @@ const AG3=(()=>{
    if(o.L)arm(Z,o.L,s,t,O.L,c.zweite?O.N:-1,-1,-1);else if(o.Lk!==0){const k=o.Lk||LK;for(let i=0;i<3;i++)Z[O.L+i]=kurve([[0,k[0][i]*.9+.1*k[1][i],1],[h-1.6,k[0][i],1],[h,k[1][i]],[h+4,k[2][i],1]],t-.3)}
    if(o.Nk)for(let i=0;i<3;i++)Z[O.N+i]=kurve([[h-1.6,o.Nk[0][i],1],[h,o.Nk[1][i]],[h+4,o.Nk[2][i],1]],t);
    return Z};
+  // Ausgeholte Haltung des Schlags d (fuer das Aufladen, angriff_halt.js): fertige Pose, nicht veraendern
+  const HP={};c.hol=(ck,d)=>{const I=grund(ck);if(!I)return null;d=welcher(d,c.L.length);const id=ck+':'+d;if(HP[id])return HP[id];if(!KP)KP=c.L.map(o=>posen(I,o,c));const s=typeof AA!=='undefined'?AA.ZEIT(ck==='ek'?16:ck).s:6,Z=gestalt({I,ci:ck},d,s+(c.L[d].spaet||0)-1.9,s,I),W0=[Z[O.W],Z[O.W+1],Z[O.W+2]];nrm(Z,O.W);nrm(Z,O.E);if(!nN&&!c.nR)nrm(Z,O.N);innen(Z,nN);if(c.griffN!==undefined){Z[O.N]=c.griffN;Z[O.N+1]=0;Z[O.N+2]=.05}return HP[id]={Z,W:W0,frei:c.L[d].frei?1:0,kopf:c.kopf}};
   BWG.neu(nr,ci,art,X=>{if(!KP){KP=c.L.map(o=>posen(X.I,o,c));}if(!c.IA||c.IAc!==X.ci){c.IA=aussen(X.I,nN);c.IAc=X.ci}
    const n=c.L.length,d=welcher(X.nr,n),o=c.L[d],{k,s,e}=X,h=s+(o.spaet||0),J=X.I;let Z=gestalt(X,d,k,s,J);
    // Zurueck: der Schwung laeuft aus und wird gleich zum Ausholen fuer den naechsten Schlag
