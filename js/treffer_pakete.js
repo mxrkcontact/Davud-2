@@ -5,7 +5,7 @@
 // Host: hitArena sammelt je Schritt die Treffer jedes Menschen, danach geht hoechstens EIN Ereignis je Spieler raus: {k:'tp', v Paket*10+Zahl, o Platz, n nah, g [[id, Richtung 0-63, Grad, Schaden, (x, y)], ...]}
 //   id: Monster ihre Nummer, Helden -1-Platz, alles andere (Knechte) null mit Ort. Jedes Geraet zeigt nur die Ereignisse des eigenen Platzes. Gaeste nehmen Paket und Zahl vom Host, darum sehen beide dasselbe
 // Grad: 0 fein (Gift, Dauerschaden), 1 leicht, 2 schwer (kritisch oder deutlich staerker als der normale Schlag), 3 Spezial, 4 Ultimate, 5 Sieg
-// Ruhe: je Bild hoechstens zwei Ziele voll, drei klein. Mindestabstaende fuer Zeichen, Ton, Kamera und Vibration. Dauerfeuer macht die Kamera leiser (hitze), Getuemmel macht die Funken weniger (SRUHE.betrieb)
+// Ruhe: je Bild hoechstens zwei Ziele voll, eins klein, der Rest nur Funken. Nie mehr als drei Zeichen gleichzeitig (GROSS). Ab Grad 2 sind sie nach drei Bildern durchsichtig, damit man den Gegner zucken sieht. Mindestabstaende fuer Zeichen, Ton, Kamera und Vibration. Dauerfeuer macht die Kamera leiser (hitze), Getuemmel macht die Funken weniger (SRUHE.betrieb)
 // Ist ein Paket an, ruht das alte Treffergefuehl (STREFF in treffergefuehl.js) und der orange Einheits-Stern bei eigenen Treffern auf Helden (effekte3d.js)
 // =====================================================================================
 const TPAK=(()=>{
@@ -56,7 +56,7 @@ const TPAK=(()=>{
  function stell(){const soll=paket()>0;if(soll===!!altE)return;if(soll){altE=[STREFF.f1,STREFF.f2];STREFF.setze('0','0');TFORM.an()}else{STREFF.setze(...altE);altE=null}}
  // ---------------------------------------------------------- JEDES GERAET: nur der eigene Platz
  const Z=new Map(),RUF=[];let V0=null,ich={t:-99,h:0,a:0,g:0},tK=-99,sK=0,tB=-99,tS=0,fremdT=0,hitze=0,tH=0,hand=1,serie=0,tR=-99;
- const zuerst=()=>{if(V0!==Wv){V0=Wv;Z.clear();ich={t:-99,h:0,a:0,g:0};tK=tB=tR=-99;hitze=serie=0;tH=tick}};
+ const zuerst=()=>{if(V0!==Wv){V0=Wv;Z.clear();GZ.length=0;ich={t:-99,h:0,a:0,g:0};tK=tB=tR=-99;hitze=serie=0;tH=tick}};
  const rueck=(t,h)=>t<0?0:t<h?t:Math.max(0,h-(t-h));   // Rueckstand der Haltung: waechst waehrend des Innehaltens, danach holt sie in doppeltem Tempo auf
  const ziel=q=>{const id=q[0];if(id===null)return{x:q[4],y:q[5],t:'knecht'};if(id<0)return Wv.P[-1-id]||null;return Wv.al.find(m=>m.id===id&&m.mon)||null};
  const hoehe=m=>m.isHero||m.ci!==undefined&&!m.mon?44:(MT[m.t]||{h:30}).h;
@@ -76,22 +76,27 @@ const TPAK=(()=>{
  function male(n,H,g,m,a,f){const W=typeof FX3!=='undefined'&&FX3.an&&FX3.W;if(!W||W.q===undefined||!A3D.on||!TFORM.an())return;
   const c=Math.cos(a),s=Math.sin(a),h=hoehe(m),R=(m.r||9)*.7,bo=typeof m.z==='number'?m.z:K3D.hAt(m.x,m.y),x=m.x-c*R,z=m.y*YS-s*R,y=bo+Math.min(m.boss?44:27,h*.55);
   const voll=f*(typeof SRUHE!=='undefined'?1-.5*SRUHE.betrieb():1)*(W.q?1:.6),gr=(.72+.28*H.w)*(f<1?.75:1)*(m.boss?1.25:1)*(g===5&&m.mon&&!m.boss?m.t==='mons'?.85:.7:1);
-  MAL[n](W,H,g,{x,y,z,a,c,s,bo,X:m.x,Z:m.y*YS,gr,f:voll,zahl:k=>k*voll<.5?0:Math.max(1,Math.round(k*voll))})}
+  const o={x,y,z,a,c,s,bo,X:m.x,Z:m.y*YS,gr,f:voll,zahl:k=>k*voll<.5?0:Math.max(1,Math.round(k*voll))},gz=platz(g);if(!gz)return funken(H,g,o);o.gz=gz;o.du=g>1?3:0;MAL[n](W,H,g,o)}
  // Splitter in der Form des Helden: fliegen in Schlagrichtung auseinander
  function splitter(H,o,n,r,v,x={}){const zu=H.r.d<0?Math.PI:0,F=H.f,gerade=F==='nadel'||F==='flamme'||F==='blitz',gross=F==='schaedel'||F==='krone'||F==='tatze'?1.2:F==='wirbel'?1.25:1;
   for(let i=0;i<n;i++){const w=o.a+zu+(i-(n-1)/2)/Math.max(1,n)*(x.w??2)+rn(-.25,.25),V=v*rn(.65,1.15),st=F==='nadel'?3.4:F==='feder'||F==='blatt'||F==='knochen'?1.7:F==='eis'||F==='flamme'?1.8:F==='blitz'?1.6:1;
    TFORM.neu(F,o.x,o.y+rn(-3,5),o.z,{r:r*gross*rn(.8,1.2)/(st>1.5?1.25:1),st,a:gerade?w:undefined,w:gerade?0:F==='krone'||F==='schaedel'||F==='tatze'?rn(-.4,.4):rn(0,TAU),dw:gerade?0:rn(-.2,.2)*(x.dw??1),vx:Math.cos(w)*V,vz:Math.sin(w)*V,vy:rn(.5,1.15)*V*(x.h??.7),g:x.g??.1,d:x.d??.92,l:rn(.8,1.2)*(x.l||18),c:i%3===2?H.h:H.c,c2:H.h,h:x.wa||0,bo:o.bo+2})}}
- const zeichen=(H,o,r,l,w,x)=>{const[F,st,la,n]=H.m;TFORM.neu(F,o.x,o.y,o.z,Object.assign({r:F==='schnitt'?r*.36:F==='stern'?r*.8:F==='blitz'?r*.62:r*.85,st:F==='sichel'?1.15:st,a:la?o.a:undefined,w:la?w*.35:w,n:n||9,c:H.c,c2:H.h,l},x))};
+ const zeichen=(H,o,r,l,w,x)=>{const[F,st,la,n]=H.m;TFORM.neu(F,o.x,o.y,o.z,Object.assign({r:F==='schnitt'?r*.36:F==='stern'?r*.8:F==='blitz'?r*.62:r*.85,st:F==='sichel'?1.15:st,a:la?o.a:undefined,w:la?w*.35:w,n:n||9,c:H.c,c2:H.h,l,gz:o.gz,du:o.du},x))};
+ // Hoechstens GROSS Zeichen gleichzeitig. Ist alles voll, weicht das aelteste schwaechere, sonst gibt es fuer dieses Ziel nur Funken
+ const GROSS=3,GZ=[];let gzNr=0;
+ function platz(g){for(let i=GZ.length-1;i>=0;i--)if(tick-GZ[i].t>=GZ[i].l||tick<GZ[i].t)GZ.splice(i,1);
+  if(GZ.length>=GROSS){let j=-1;for(let i=0;i<GZ.length;i++)if(GZ[i].g<g&&(j<0||GZ[i].g<GZ[j].g))j=i;if(j<0)return 0;TFORM.raus(GZ[j].nr);GZ.splice(j,1)}GZ.push({nr:++gzNr,g,t:tick,l:g>2?16:11});return gzNr}
+ function funken(H,g,o){const n=g>2?3:2;for(let i=0;i<n;i++){const w=o.a+rn(-.7,.7),v=rn(2.2,3.8);TFORM.neu('nadel',o.x,o.y,o.z,{r:1.5,st:3.6,a:w,vx:Math.cos(w)*v,vz:Math.sin(w)*v,vy:rn(-.1,1),d:.86,l:rn(7,11),c:i%2?H.c:H.h,c2:'#ffffff'})}}
  const MAL=[null,
  // 1 KNACKIG: ein scharfes Zeichen, Nadeln in Schlagrichtung, nach wenigen Bildern weg
- (W,H,g,o)=>{const r=[0,14,19,22,25,28][g]*o.gr,st=H.m[0]==='stern',strich=(k,w,l,v,c)=>TFORM.neu('schnitt',o.x,o.y,o.z,{r:r*k*.24,st:6.5,w,c:c||H.c,c2:'#ffffff',l,v});
+ (W,H,g,o)=>{const r=[0,14,17,18,20,23][g]*o.gr,st=H.m[0]==='stern',strich=(k,w,l,v,c)=>TFORM.neu('schnitt',o.x,o.y,o.z,{r:r*k*.24,st:6.5,w,c:c||H.c,c2:'#ffffff',l,v,gz:o.gz,du:o.du});
   if(st)strich(g<2?1.2:1,.5*hand,g>2?11:9,0);else zeichen(H,o,r*(g<2?1.2:1),g>2?11:9,.6*hand);strich(.62,1.57+.3*hand,7,0,H.h);
   if(g>1)strich(1.02,-.72*hand,g>2?12:10,2);if(g===4){strich(1.25,1.57,13,4);strich(1.25,0,13,5)}
   const n=o.zahl([0,3,5,6,9,9][g]);for(let i=0;i<n;i++){const w=o.a+(i-(n-1)/2)*.22+rn(-.1,.1),v=rn(3.2,5)*(1+g*.09);TFORM.neu('nadel',o.x,o.y,o.z,{r:1.5+g*.16,st:4.6,a:w,vx:Math.cos(w)*v,vz:Math.sin(w)*v,vy:rn(-.2,1.1),d:.86,l:rn(7,11)+g,c:i%2?H.c:H.h,c2:'#ffffff'})}
-  if(g===4)TFORM.neu('ring',o.x,o.y,o.z,{r:r*1.15,c:H.c,c2:'#ffffff',l:9,h:2});splitter(H,o,o.zahl([0,0,2,3,5,6][g]),3.6+g*.25,2.5,{l:16,w:1.5});
-  if(g===5)for(const w of[0,.785,1.57,2.356])TFORM.neu('schnitt',o.X,o.y,o.Z,{r:r*.23,st:7,w,c:H.h,c2:'#ffffff',l:11,v:3})},
+  if(g===4)TFORM.neu('ring',o.x,o.y,o.z,{r:r*1.15,c:H.c,c2:'#ffffff',l:9,h:2,gz:o.gz,du:4});splitter(H,o,o.zahl([0,0,2,3,5,6][g]),3.6+g*.25,2.5,{l:16,w:1.5});
+  if(g===5)for(const w of[0,.785,1.57,2.356])TFORM.neu('schnitt',o.X,o.y,o.Z,{r:r*.23,st:7,w,c:H.h,c2:'#ffffff',l:11,v:3,gz:o.gz,du:4})},
  // 2 WUCHTIG: dumpfer breiter Stern, Welle am Boden, Staub, Brocken, Risse
- (W,H,g,o)=>{const r=[0,14,20,23,27,29][g]*o.gr;TFORM.neu('stern',o.x,o.y,o.z,{r,n:11,w:rn(0,1),c:H.d,c2:H.c,l:g>2?14:11});TFORM.neu('stern',o.x,o.y,o.z,{r:r*.62,n:9,w:rn(0,1),c:H.h,c2:'#ffffff',l:g>2?8:6,v:1});
+ (W,H,g,o)=>{const r=[0,14,17,18,20.5,23][g]*o.gr;TFORM.neu('stern',o.x,o.y,o.z,{r,n:11,w:rn(0,1),c:H.d,c2:H.c,l:g>2?14:11,gz:o.gz,du:o.du});TFORM.neu('stern',o.x,o.y,o.z,{r:r*.62,n:9,w:rn(0,1),c:H.h,c2:'#ffffff',l:g>2?8:6,v:1,gz:o.gz,du:o.du});
   if(H.m[0]!=='stern'&&g>1)zeichen(H,o,r*.85,12,.5*hand,{v:1,st:Math.min(4.2,H.m[1])});
   if(o.f>.3)W.bogen(1,o.X,o.bo+1.3,o.Z,{w:3.1416,r0:5,r1:[0,19,32,38,56,54][g]*o.gr,l:9+g*2,c:g>1?H.c:'#ffffff',c2:H.d});
   const st=o.zahl([0,2,5,6,10,10][g]);for(let i=0;i<st;i++){const w=o.a+rn(-1.3,1.3),v=rn(.8,2);W.ball(o.X+Math.cos(w)*5,o.bo+2,o.Z+Math.sin(w)*5,rn(2.2,3.8)*(1+g*.1),W.ERDE(),{vx:Math.cos(w)*v,vz:Math.sin(w)*v,vy:rn(.15,.6),l:rn(16,28)})}
@@ -100,13 +105,13 @@ const TPAK=(()=>{
   if(g>3||g===3&&H.w>1.1||g===2&&H.w>1.25)W.decke(0,o.X,o.bo+1,o.Z,{r:(g>3?30:20)*o.gr,l:g>3?46:30,g:4,c:H.c,c2:H.d});
   if(g>3){W.bogen(1,o.X,o.bo+1.4,o.Z,{w:3.1416,r0:3,r1:32*o.gr,l:12,c:'#ffffff',c2:H.c})}},
  // 3 SAFTIG: Comic-Stern in der Farbe des Helden springt auf, viele kleine Zeichen des Helden purzeln
- (W,H,g,o)=>{const r=[0,14.5,19,22,26,27][g]*o.gr;TFORM.neu('stern',o.x,o.y,o.z,{r,n:[0,9,11,11,14,13][g],w:rn(0,1),dw:.03*hand,c:H.c,c2:'#ffffff',l:g>2?15:11,h:1});
-  if(g>1)TFORM.neu('stern',o.x,o.y,o.z,{r:r*.62,n:7,w:rn(0,1),dw:-.05*hand,c:H.h,c2:H.c,l:g>2?13:10,h:1,v:2});
-  if(g>1)TFORM.neu('ring',o.x,o.y,o.z,{r:r*1.35,c:H.h,c2:'#ffffff',l:12,h:2,v:1});if(g===4)TFORM.neu('ring',o.x,o.y,o.z,{r:r*1.6,c:H.c,c2:'#ffffff',l:16,h:2,v:5});
-  splitter(H,o,o.zahl([0,3,5,6,10,10][g]),4+g*.3,2.1+g*.12,{g:.13,l:26+g*2,h:1.25,w:3.4,wa:0});
-  const n=o.zahl([0,2,4,5,8,8][g]);for(let i=0;i<n;i++){const w=rn(0,TAU),v=rn(.8,1.9);W.ball(o.x,o.y,o.z,rn(1.4,2.5)*(1+g*.06),i%2?H.c:H.h,{vx:Math.cos(w)*v,vz:Math.sin(w)*v,vy:rn(.3,1.1),l:rn(12,20)})}
+ (W,H,g,o)=>{const r=[0,14.5,16.5,17.5,19.5,21][g]*o.gr;TFORM.neu('stern',o.x,o.y,o.z,{r,n:[0,9,11,11,14,13][g],w:rn(0,1),dw:.03*hand,c:H.c,c2:'#ffffff',l:g>2?15:11,h:1,gz:o.gz,du:o.du});
+  if(g>1)TFORM.neu('stern',o.x,o.y,o.z,{r:r*.62,n:7,w:rn(0,1),dw:-.05*hand,c:H.h,c2:H.c,l:g>2?13:10,h:1,v:2,gz:o.gz,du:o.du&&2});
+  if(g>1)TFORM.neu('ring',o.x,o.y,o.z,{r:r*1.3,c:H.h,c2:'#ffffff',l:12,h:2,v:1,gz:o.gz,du:4});if(g===4)TFORM.neu('ring',o.x,o.y,o.z,{r:r*1.55,c:H.c,c2:'#ffffff',l:14,h:2,v:5,gz:o.gz,du:4});
+  splitter(H,o,o.zahl([0,3,4,5,7,8][g]),4+g*.3,2.1+g*.12,{g:.13,l:26+g*2,h:1.25,w:3.4,wa:0});
+  const n=o.zahl([0,2,3,4,5,6][g]);for(let i=0;i<n;i++){const w=rn(0,TAU),v=rn(.8,1.9);W.ball(o.x,o.y,o.z,rn(1.4,2.5)*(1+g*.06),i%2?H.c:H.h,{vx:Math.cos(w)*v,vz:Math.sin(w)*v,vy:rn(.3,1.1),l:rn(12,20)})}
   // Sieg: das Zeichen des Helden steigt gross auf
-  if(g===5)TFORM.neu(H.f,o.X,o.y+8,o.Z,{r:H.f==='nadel'?5:11*o.gr,st:H.f==='nadel'?3:H.f==='feder'||H.f==='blatt'||H.f==='knochen'||H.f==='eis'||H.f==='flamme'||H.f==='blitz'?1.6:1,w:H.f==='krone'||H.f==='schaedel'||H.f==='tatze'?0:.7,vy:.75,d:1,l:34,c:H.c,c2:H.h,h:1,v:4})}];
+  if(g===5)TFORM.neu(H.f,o.X,o.y+8,o.Z,{r:H.f==='nadel'?4.5:9*o.gr,st:H.f==='nadel'?3:H.f==='feder'||H.f==='blatt'||H.f==='knochen'||H.f==='eis'||H.f==='flamme'||H.f==='blitz'?1.6:1,w:H.f==='krone'||H.f==='schaedel'||H.f==='tatze'?0:.7,vy:.75,d:1,l:34,c:H.c,c2:H.h,h:1,v:4})}];
  // ---------------------------------------------------------- VERFORMEN: alle Knochen um den Fusspunkt. e = 1 beim Treffer, federt je Paket anders aus
  let JETZT=null;
  function verformen(s,o){const z=JETZT;if(!z)return;const C=PA[paket()];if(!C)return;const t=tick-z.t+(typeof SCHRITTF==='number'?SCHRITTF-1:0),u=t-z.h,r=z.H.r,ko=z.g===5&&z.mon,[ab,tp,da]=C.fe;if(u>(ko?34:da))return;
@@ -136,4 +141,4 @@ const TPAK=(()=>{
  function ton(n,g,p,H){const j=performance.now();if(j-tS<(g>1?60:85))return;tS=j;TJ=H;try{sfx('tp'+n+g,{x:p.x,y:p.y})}finally{TJ=null}}
  // Schlaggeraeusche von Tuermen und Truppen machen Platz, wie im alten Treffergefuehl
  {const x0=execEvent;execEvent=function(e){if(e.k==='sfx'&&e.lq&&paket()&&(e.s==='hit'||e.s==='heavy')&&srv()){const j=performance.now();if(j-tS<130||j-fremdT<160)return;fremdT=j}return x0(e)}}
- return{HE,PA,EMPF,Z,RUF,ziel,hoehe,paket,zahl,setze(a,b){if(a>=0&&a<=3)pk=a|0;if(b>=0&&b<=3)za=b|0;stell();return[pk,za]},get pk(){return pk},get za(){return za}}})();
+ return{HE,PA,EMPF,Z,RUF,GZ,GROSS,ziel,hoehe,paket,zahl,setze(a,b){if(a>=0&&a<=3)pk=a|0;if(b>=0&&b<=3)za=b|0;stell();return[pk,za]},get pk(){return pk},get za(){return za}}})();
