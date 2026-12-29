@@ -16,7 +16,7 @@ const TFORM=(()=>{
   void main(){vec2 p=vP;float u=vU,d=1.,k=.11,in2=.3;float t=vT+.5;bool kont=true;
    if(t<1.){float h=(1.-p.x*p.x)*(.62-.56*u*u);h*=smoothstep(-1.,-.2,p.x+2.*(1.-smoothstep(.45,1.,u))-.0);d=(abs(p.y)-h)*.8;k=.2;in2=.42;}
    else if(t<2.){float a=atan(p.y,p.x),r=length(p),z=abs(fract(a/6.28318*vN)-.5)*2.,g=.76+.24*step(.5,fract(a/12.56636*vN+.25));float R=mix(.5,.98,pow(z,1.5))*g;d=r-R;float loch=smoothstep(.4,1.,u)*1.05*R;d=max(d,loch-r);k=.08;in2=.27;}
-   else if(t<3.){float b=.2*(1.-u)+.02;d=abs(length(p)-(.9-b))-b;k=.05;in2=b*.8;}
+   else if(t<3.){float b=.13*(1.-u)+.02;d=abs(length(p)-(.9-b))-b;k=.05;in2=b*.8;}
    else if(t<4.){float w=.42*sqrt(max(0.,1.-p.x*p.x))*(.55+.45*smoothstep(-1.,.3,p.x));w-=.1*step(.72,fract(p.x*4.+abs(p.y)*2.))*step(p.x,.55);d=max(abs(p.y)-w,abs(p.x)-.94);d=min(d,box(p+vec2(.55,0.),vec2(.42,.05)));k=.12;in2=.24;}
    else if(t<5.){float z=p.x*1.5,y=.42*(abs(fract(z*.5+.25)-.5)*4.-1.);d=(abs(p.y-y)-.24*(1.-abs(p.x)*.75)*(1.-.6*u))*.6;d=max(d,abs(p.x)-.96);k=.1;in2=.17;}
    else if(t<6.){vec2 q=abs(p);d=max(q.y-.36,(q.x*.62+q.y*.9)-.6);k=.1;in2=p.y>p.x*.2?.12:9.;}
