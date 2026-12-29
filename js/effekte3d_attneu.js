@@ -69,5 +69,8 @@
  // ---------------------------------------------------------- TOVA-1: Staubwalze, Fahrtwind und Spur um den rollenden Panda
  PROJ.a_nrolle=(p,f,g,z)=>{const o=Wv.P[p.o],k=p.age,a=(p.col||0)/100,C=cos(a),S=sin(a),x=p.x;if(!o||o.act!=='dash'&&k>4)return;mal(6,x,g+1.4,z,p.r+2,.94,.85,FX3B.feind(p)?'#ff4a5a':'#ffe0a0','#ffffff');
   if(f.a!==undefined&&Math.abs(Math.atan2(sin(a-f.a),cos(a-f.a)))>.6){stern(x-C*12,g+18,z-S*12,40,'#ffe0a0',10);bogen(1,x,g+1.5,z,{w:PI,r0:6,r1:40,l:14,c:'#ffffff',c2:ERDE()});brocken(x-C*14,g+8,z-S*14,8,STEIN(),2.4)}f.a=a;
+  // Die Pandakugel: weisses Fell, schwarze Ohren, Tatzen und Augen drehen sich mit, Tovas Lanze schaut heraus
+  const e=kl(k/5,0,1),R=17*e,th=-(o.rush?o.at||k:k)*.27,Y=g+R*.94+2.2*Math.abs(sin(k*.16)),pt=(w,q,l=1)=>{const c=Math.sqrt(Math.max(0,1-q*q))*R*l;return[x+C*cos(w)*c-S*q*R*l,Y+sin(w)*c,z+S*cos(w)*c+C*q*R*l]},fl=(w,q,r,c,l=1)=>{const v=pt(w,q,l),n=nrm([v[0]-x,v[1]-Y,v[2]-z]);zeig('kugel',v[0],v[1],v[2],n,[-S,.01,C],r*e,r*.62*e,r*e,c)};
+  zeig('kugel',x,Y,z,[cos(th)*C,sin(th),cos(th)*S],[-S,0,C],R,R,R,'#f6f2ea');for(const q of[-.62,.62]){fl(th+.5,q,6,'#22242e',1.04);fl(th+2.3,q,7,'#22242e',.86);fl(th+4.1,q,7,'#22242e',.86)}for(const q of[-.36,.36])fl(th-.25,q,4.4,'#22242e',.9);fl(th-.55,0,2.6,'#22242e',1.02);fl(th+3.2,0,6,'#c8323a',.86);
   if(neuBild(f)){for(let i=0;i<2;i++){const q=rn(-11,11);ball(x-C*15-S*q,g+rn(2,5),z-S*15+C*q,rn(3.4,6),ERDE(),{vx:-C*.6,vz:-S*.6,vy:rn(.3,.8),l:rn(18,28)})}if(bt()%4===0)bogen(0,x,g,z,{a:a+PI,w:.8,r0:17,r1:30,h:rn(8,26),ki:0,st:0,d:bt()%8?1:-1,l:8,c:'#ffffff',c2:'#e0c890'});if(bt()%9===0)brocken(x-C*12,g+3,z-S*12,1,STEIN(),1.6)}};
 })();
