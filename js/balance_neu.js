@@ -24,7 +24,7 @@ const BALANCE=(()=>{
   8:{hp:1.04,a:1.12},         // Voltar
   9:{a:.95},                  // Sylva
   10:{hp:1.1,a:1.12},         // Zephira
-  13:{hp:1.12,a:1.12},        // Rimor
+  13:{hp:1.12,a:1.2},         // Rimor
   14:{hp:1.12},               // Nell
   15:{hp:.96,a:.97},          // Tova
   16:{hp:.94,a:.93},          // Eskaron
