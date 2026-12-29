@@ -21,9 +21,11 @@
  const rot=p=>p&&lookC(p.ci,p.evo).wg||'#ff4030',einmal=(f,n,ja=true)=>{if(!ja||f[n])return false;f[n]=1;return true},neuBild=f=>{const t=bt();if(f.m===t)return false;f.m=t;return true};
 
  // ---------------------------------------------------------- VORGATH-1: vorn ein schwerer Doppelbogen, der die Flaeche genau fuellt. Der Wirbel bekommt den alten Ring und eine zweite Welle
- {const a0=ARC[2];if(a0)ARC[2]=(p,e,s,g,z)=>{if(!N.hat('VORGATH-1'))return a0(p,e,s,g,z);if(e.w>2){a0(p,e,s,g,z);bogen(0,p.x,g,z,{a:e.a+PI,w:PI*.99,r0:e.r*.45,r1:e.r*1.02,h:20,ki:0,st:3,d:-1,l:17,c:'#ffffff',c2:rot(p)});brocken(p.x,g+4,z,8,STEIN(),2.4);decke(0,p.x,g+1,z,{r:e.r*.9,l:36,g:4,aus:16,c:rot(p),c2:'#2a1010'});return}
+ // Die entwickelte Figur haengt ihren Vollkreis erst spaeter davor (evo3d_vorgath.js). Der Setzer legt den Bogen nach vorn wieder obenauf, sonst zeigt das Bild mehr als trifft
+ {const huelle=a0=>{const w=(p,e,s,g,z)=>{if(!N.hat('VORGATH-1'))return a0(p,e,s,g,z);if(e.w>2){a0(p,e,s,g,z);bogen(0,p.x,g,z,{a:e.a+PI,w:PI*.99,r0:e.r*.45,r1:e.r*1.02,h:20,ki:0,st:3,d:-1,l:17,c:'#ffffff',c2:rot(p)});brocken(p.x,g+4,z,8,STEIN(),2.4);decke(0,p.x,g+1,z,{r:e.r*.9,l:36,g:4,aus:16,c:rot(p),c2:'#2a1010'});return}
    const c=rot(p),R=e.r,d=(p.nk|0)===2?-1:1;bogen(0,p.x,g,z,{a:e.a,w:e.w*1.02,r0:R*.24,r1:R,h:15,ki:d*7,st:-3,d,l:13,c,c2:'#5a0a0a'});bogen(0,p.x,g,z,{a:e.a+d*.08,w:e.w*.86,r0:R*.5,r1:R*.96,h:17,ki:d*7,st:-3,d,l:8,c:'#ffffff',c2:c});bogen(1,p.x,g+1.4,z,{a:e.a,w:e.w,r0:R*.3,r1:R,l:14,c,c2:ERDE()});
-   for(let i=0;i<kn(9);i++){const a=e.a+rn(-e.w,e.w),r=R*rn(.78,.96);ball(p.x+cos(a)*r,g+2,z+sin(a)*r,rn(2.4,4.2),ERDE(),{vx:cos(a+d*1.1)*1.2,vz:sin(a+d*1.1)*1.2,l:rn(14,24)});if(i%2)spane(p.x+cos(a)*R*.88,g+15,z+sin(a)*R*.88,1,['#ffffff',c],3,{a:a+d*1.4,w:.2,h:.3})}}}
+   for(let i=0;i<kn(9);i++){const a=e.a+rn(-e.w,e.w),r=R*rn(.78,.96);ball(p.x+cos(a)*r,g+2,z+sin(a)*r,rn(2.4,4.2),ERDE(),{vx:cos(a+d*1.1)*1.2,vz:sin(a+d*1.1)*1.2,l:rn(14,24)});if(i%2)spane(p.x+cos(a)*R*.88,g+15,z+sin(a)*R*.88,1,['#ffffff',c],3,{a:a+d*1.4,w:.2,h:.3})}};Object.defineProperty(w,'evo',{get:()=>a0.evo,set:v=>{a0.evo=v}});return w};
+  if(ARC[2]){let akt=huelle(ARC[2]);Object.defineProperty(ARC,2,{configurable:true,enumerable:true,get:()=>akt,set:f=>{akt=huelle(f)}})}}
 
  // ---------------------------------------------------------- VORGATH-2: Ketten aus echten Gliedern mit Haken
  const ring=modell(()=>{H.GL=0;const q=[];for(let i=0;i<=8;i++){const a=i/8*TAU;q.push([cos(a)*3.5,0,sin(a)*2.1])}H.rohr(q,.85,'#b9a9a4',5)},190,{rand:.55}),

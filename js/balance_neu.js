@@ -8,10 +8,10 @@
 // =====================================================================================
 const BALANCE=(()=>{
  const SURVIVAL={
-  2:{hp:.92,heil:.45,viele:3,rest:.5,u:.85,br:.85},   // Vorgath
+  2:{hp:.92,heil:.4,viele:3,rest:.4,u:.8,br:.8},   // Vorgath
   3:{hp:1.15},                // Kael
   4:{a:1.35,s:1.3,u:1.25},    // Ulric
-  7:{a:1.2,s:1.2,u:1.15},     // Seraphine
+  7:{hp:1.12,a:1.3,s:1.3,u:1.25},   // Seraphine
   8:{a:1.1,s:1.1},            // Voltar
   14:{hp:1.1},                // Nell
   15:{a:1.2,s:1.2,u:1.1},     // Tova
