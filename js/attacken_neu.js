@@ -66,9 +66,9 @@ const NEUATT=(()=>{
  {const f0=U[9].f;U[9].f=p=>{if(!hat('SYLVA-1'))return f0(p);const a=punkt(p);stelle(p,'nherz',a.x,a.y,98,{S:p.uS||(p.uS=[])});laut(p,'summon',3)}}
  UPD.a_nherz=(q,o,k)=>{if(k===HT){wumm(q,q.r*.5,'#e86aa8',5);eis(q.x,q.y,40)}
   if(k>=HT&&k<HL-20&&(k-HT)%HG===0){const L=[];for(const m of Wv.M)if(lebt(m)&&!m.wl&&!m.isWall&&dist(q,m)<q.r+6&&(!m.isHero||STEUER.bahn(q,m)))L.push([dist(q,m),m]);L.sort((a,b)=>a[0]-b[0]);q.zg=[];
-   for(const[,m]of L.slice(0,6)){stelle(o,'nranke',q.x,q.y,8,{vx:m.x-q.x,vy:m.y-q.y});if(AU.hau(o,q,m,15,{kb:0,st:2,ur:'u',col:'#9ae04a'}))q.zg.push(m)}if(L.length)laut(q,'swing')}
-  if(q.zg&&(k-HT)%HG<12)for(const m of q.zg)if(lebt(m)){zieh(m,q.x,q.y,4.6);if(m.mon&&!m.boss)m.slow=Math.max(m.slow|0,40)}
-  if(k===HL){alle(q,60,m=>AU.hau(o,q,m,42,{kb:0,frz:70,ur:'u',col:'#ff9ac8'}));wumm(q,60,'#e86aa8',7)}if(k>HL+26)q.dead=true};
+   for(const[,m]of L.slice(0,6)){stelle(o,'nranke',q.x,q.y,8,{vx:m.x-q.x,vy:m.y-q.y});if(AU.hau(o,q,m,10,{kb:0,st:2,ur:'u',col:'#9ae04a'}))q.zg.push(m)}if(L.length)laut(q,'swing')}
+  if(q.zg&&(k-HT)%HG<12)for(const m of q.zg)if(lebt(m)){zieh(m,q.x,q.y,3.8);if(m.mon&&!m.boss)m.slow=Math.max(m.slow|0,40)}
+  if(k===HL){alle(q,60,m=>AU.hau(o,q,m,34,{kb:0,frz:70,ur:'u',col:'#ff9ac8'}));wumm(q,60,'#e86aa8',7)}if(k>HL+26)q.dead=true};
  UPD.a_nranke=(q,o,k)=>{if(k>16)q.dead=true};
 
  // ========================================================== VOLTAR-1: nach dem ersten Treffer zwei halbe Blitze, schraeg nach hinten weiter
@@ -79,7 +79,7 @@ const NEUATT=(()=>{
  const RN=96,RV=3.3;
  {const w0=updWP;updWP=function(p,i){if(p&&p.ci===15&&p.stu&&p.stu.nro&&i)p.nin=[i.ax||0,i.ay||0];return w0(p,i)}}
  {const f0=S[15];S[15]=(p,F,w)=>{if(!hat('TOVA-1'))return f0(p,F,w);p.nin=null;let n=RN;const T=[];
-   sturm(p,RN*RV,RV,{nro:1,w:24,d:62,o1:{kb:6,st:8},je:m=>{T.push([m.wl||m,Wv.frame])},schritt:q=>{const R=q.rush,s=q.stu;if(!R)return;n--;
+   sturm(p,RN*RV,RV,{nro:1,w:24,d:78,o1:{kb:6,st:8},je:m=>{T.push([m.wl||m,Wv.frame])},schritt:q=>{const R=q.rush,s=q.stu;if(!R)return;n--;
      for(let i=T.length-1;i>=0;i--)if(Wv.frame-T[i][1]>40){const j=s.hs.indexOf(T[i][0]);if(j>=0)s.hs.splice(j,1);T.splice(i,1)}
      if(R.t<n-1&&n>4){const v=wand=>{const x=q.x+cos(wand)*20,y=q.y+sin(wand)*16;return!Wv.v3||H3.los(q.x,q.y,K3D.hAt(q.x,q.y),x,y)},a=R.a,c=[PI-a,-a,a+PI].find(v)??a+PI;R.a=c;q.aim=c;R.t=n;q.nin=null;q.nst=8;laut(q,'heavy',3);ev({k:'puff',x:r1(q.x),y:r1(q.y-8),c:'#d8c8a0',n:10})}else R.t=n;
      if(q.nst>0){q.nst--;return}const i=q.nin||(q.bot&&bot(q));if(i&&Math.hypot(i[0],i[1])>.25){const d=Math.atan2(i[1]*YS,i[0])-R.a;R.a+=clamp(Math.atan2(sin(d),cos(d)),-.085,.085);q.aim=R.a}},
