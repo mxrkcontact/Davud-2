@@ -72,8 +72,8 @@ const NEUATT=(()=>{
  UPD.a_nranke=(q,o,k)=>{if(k>16)q.dead=true};
 
  // ========================================================== VOLTAR-1: nach dem ersten Treffer zwei halbe Blitze, schraeg nach hinten weiter
- {const f0=A[8];A[8]=(p,F,w)=>{const n=Wv.proj.length,r=f0(p,F,w);if(!hat('VOLTAR-1'))return r;for(const q of Wv.proj.slice(n))if(q.t==='a_blitz'&&!q.gab){const n0=q.nach;q.nach=(m,h)=>{if(n0)n0(m,h);if(!h||q.gab)return;q.gab=1;const a=Math.atan2(q.vy*YS,q.vx);
-    for(const s of[-.42,.42]){const b=schuss(p,'blitz',a+s,95,F.v*1.05,5,q.d*.5,{gab:1,o1:Object.assign({},q.o1,{evo:1,kb:.8})});b.x=m.x+cos(a+s)*6;b.y=m.y+sin(a+s)*6/YS;b.z=q.z;b.hs=[m.wl||m];b.aid=q.aid}ev({k:'sfx',s:'zap'})}}return r}}
+ {const f0=A[8];A[8]=(p,F,w)=>{const n=Wv.proj.length,r=f0(p,F,w);if(!hat('VOLTAR-1'))return r;for(const q of Wv.proj.slice(n))if(q.t==='a_blitz'&&!q.gab){const n0=q.nach;q.nach=(m,h)=>{if(n0)n0(m,h);if(!h||q.gab||m.wl||m.isWall||m.isLat||m.isTresor||m.isThron)return;q.gab=1;const a=Math.atan2(q.vy*YS,q.vx);
+    for(const s of[-.42,.42]){const b=schuss(p,'blitz',a+s,95,F.v*1.05,5,q.d*.5,{gab:1,o1:Object.assign({},q.o1,{evo:1,kb:.8})});b.x=m.x;b.y=m.y;b.z=q.z;b.hs=[m.wl||m];b.aid=q.aid}ev({k:'sfx',s:'zap'})}}return r}}
 
  // ========================================================== TOVA-1: Rolle, 1,6 Sekunden, lenkbar. Prallt an Mauern ab, trifft jeden hoechstens alle 40 Bilder
  const RN=96,RV=3.3;
