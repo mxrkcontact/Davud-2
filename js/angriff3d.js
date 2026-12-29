@@ -22,9 +22,11 @@ const AG3=(()=>{
  const liste=()=>{const L=[];for(const n of WAHL)if(n==='BESTE')L.push(...BESTE);else L.push(n);for(const n of L.slice())if(BWG.V[n+'F'])L.push(n+'F');return L};
  const hier=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&!Wv.du&&typeof scene!=='undefined'&&scene==='arena';
  let AK=null,war=null,ALT={},zw=null;                                 // zw: {Platz:[Nummern]} nur fuer Filme
+ // Bewegungen, die zu einer neuen Attacke gehoeren (attacken_neu.js, zum Beispiel Tovas Pandarolle), bleiben. Vorgaths Schlag 1 und 2 kommen von hier, seinen Wirbel legt effekte3d_attneu.js dazu
+ const eigen=nr=>!!nr&&typeof NEUATT!=='undefined'&&Object.values(NEUATT.BEW).includes(nr);
  // In die laufende Auswahl der Bewegungen einhaengen und wieder heraus. Das Vorherige bleibt gemerkt
  function ordne(){const m=BWG.aktiv,an=hier()&&(WAHL.length>0);if(AK===m&&war===an)return;if(AK===m)for(const k in ALT)if(ALT[k]===undefined)delete m[k];else m[k]=ALT[k];
-  ALT={};AK=m;war=an;if(!an)return;for(const nr of liste()){const v=BWG.V[nr];if(!v||!v.o.schwung)continue;for(const c of v.ci)for(const a of v.art){const k=c+':'+a;if(!(k in ALT))ALT[k]=m[k];m[k]=nr}}}
+  ALT={};AK=m;war=an;if(!an)return;for(const nr of liste()){const v=BWG.V[nr];if(!v||!v.o.schwung)continue;for(const c of v.ci)for(const a of v.art){const k=c+':'+a;if(eigen(m[k])&&k!=='2:light')continue;if(!(k in ALT))ALT[k]=m[k];m[k]=nr}}}
  function setze(nr,an=true){const n=nr0(nr),v=BWG.V[n];WAHL=WAHL.filter(q=>q!==n&&!(an&&v&&BWG.V[q]&&BWG.V[q].ci.some(c=>v.ci.includes(c))&&BWG.V[q].art.some(a=>v.art.includes(a))));if(an)WAHL.push(n);if(AK)war=null,ordneNeu();try{localStorage.setItem('davud_schwung',WAHL.join())}catch(e){}}
  function ordneNeu(){const m=AK;if(m)for(const k in ALT)if(ALT[k]===undefined)delete m[k];else m[k]=ALT[k];ALT={};AK=null;ordne()}
  {const h0=H3D.hero;H3D.hero=function(){if(war!==hier()||AK!==BWG.aktiv)ordne();return h0.apply(this,arguments)}}

@@ -200,6 +200,10 @@ Jeder Modus hat genau ein Ziel. In den Teammodi ist dein Team immer blau, der Ge
 - **Vier Aktionen:** Angriff (**F**), Spezial (**H**), Dash (**Leertaste**), Ultimate (**R**).
 - **Zielen:** Antippen zielt von selbst. Ziehen zielt genau, Loslassen löst aus, zurück zur Mitte bricht ab. Das gilt für alle vier Aktionen. Am PC zielt die Maus. Am Boden sieht man dabei Form und Reichweite.
 - **Drei Ladungen:** Jeder Angriff kostet eine. Wie schnell sie nachladen, hängt vom Helden ab.
+- **Aufladen (seit Version 74):** Den Angriff halten, auch beim Zielen, und loslassen. Voll geladen trifft er im 3 gegen 3 mit 1,5-fachem Schaden, kostet aber 1,65 Ladungen, und der Held läuft dabei langsamer. Im Survival lädt man mit kurz tippen und gleich wieder halten, dort sind es 1,35-facher Schaden. Auf Dauer bringt normales Angreifen etwas mehr. Online gilt die Einstellung des Hosts.
+- **Neue Ultimates (seit Version 74):** Vorgaths **Ketten der Wut** reißen alle im Umkreis zu ihm, danach folgt ein kürzerer Blutrausch. Sylvas **Waldherz** ist eine Riesenblüte, die Gegner 5 Sekunden lang heranzieht und dann zuklappt.
+- **Heldenwerte (seit Version 74):** Leben und Schaden vieler Helden sind angeglichen, getrennt für 3 gegen 3 und Survival (`js/balance_neu.js`). Showdown, Wellen und Duell behalten die alten Werte. Die neuen Attacken gelten in 3 gegen 3, Showdown und Survival.
+- **Treffer (seit Version 74):** Eigene Treffer zeigen kleine Schadenszahlen und je Held ein eigenes Zeichen. Alle Helden schlagen mit neuen, weiteren Bewegungen und einer Waffenspur zu.
 - **Tempo:** Jeder Angriff ist einzeln zu sehen, und Schüssen aus der Ferne kann man ausweichen. Ein K.o. braucht meist 4 bis 7 Treffer. Beim Angreifen läuft man normal weiter.
 - **Entwicklung:** Man wählt sie vor dem Kampf in der Heldenwahl (**X**), sie gilt die ganze Runde.
 - **Heilung:** Wer 3 Sekunden weder trifft noch getroffen wird, heilt von selbst.
@@ -219,13 +223,13 @@ Hier hat jeder Held eigene Attacken. In Wellen und Duell gelten die Tabellen wei
 |---|---|---|---|
 | Morvak | Tank | Schwertbogen | Schildsturm, fängt Schüsse von vorn ab |
 | Brakk | Tank | Breiter Hammerschlag | Erdriss nach vorn, verlangsamt |
-| Vorgath | Tank | Rundschlag | Axtsprung über Mauern |
+| Vorgath | Tank | Zwei Hiebe nach vorn, jeder dritte Schlag geht rundum und stößt weg | Axtsprung über Mauern |
 | Ogruk | Tank | Axtschlag | Stieransturm, Getroffene taumeln |
 | Kael | Jäger | Schnelle Doppelstiche | Schattensprung an eine gewählte Stelle |
 | Lyra | Jägerin | Blutsplitter, nah stark | Blutwirbel, heilt sie |
 | Zephira | Schützin | Windsichel fliegt hin und zurück | Wirbelsturm schiebt Gegner weg |
-| Voltar | Schütze | Blitzschuss | Kugelblitz springt auf andere über |
-| Ulric | Schütze | Speerwurf, größte Reichweite | Frostspeer friert ein |
+| Voltar | Schütze | Gabelblitz: teilt sich hinter dem ersten Getroffenen in zwei halbe | Kugelblitz springt auf andere über |
+| Ulric | Schütze | Speerwurf, größte Reichweite. Bis zu drei Speere bleiben 8 Sekunden stecken | Heimruf: steckende Speere fliegen durch die Gegner zurück und frieren sie ein. Steckt keiner, wirft er den Frostspeer |
 | Seraphine | Helferin | Drei Lichtfedern | Lichtsiegel verletzt Gegner, heilt Freunde |
 | Sylva | Werferin | Samenbombe | Wurzelkreis hält Gegner fest |
 | Malachar | Werfer | Knochenbombe mit Giftpfütze | Ruft Knechte |
@@ -237,7 +241,7 @@ Hier hat jeder Held eigene Attacken. In Wellen und Duell gelten die Tabellen wei
 | Gretje, die Vogelscheuche | Werferin | Ein Schlammklumpen, der kurz bremst | Versteckte Grube, wer hineinfällt, steckt fest | Erdwall: Gegner und ihre Schüsse kommen nicht durch |
 | Rimor, der Geisterkönig | Kämpfer | Kopfschwung an der Kette | Kopf werfen (sieht in Büsche), nochmal drücken: hinspringen | Der Blick: Gegner vor ihm erstarren |
 | Nell, das Kind mit dem Schatten | Jägerin | Schattenkralle in einer langen Linie | Licht aus: 3 Sekunden unsichtbar, stärker | Er steht auf: der Schatten schlägt 6 Sekunden um sich |
-| Tova, die Pandareiterin | Tank | Tatze und lange Lanze zugleich | Ansturm, schwächer als Ogruks, wirft den ersten Getroffenen zur Seite | Gebrüll: Gegner fliehen kurz |
+| Tova, die Pandareiterin | Tank | Tatze und lange Lanze zugleich | Pandarolle: rollt 1,6 Sekunden als Kugel, lässt sich lenken und prallt an Mauern ab | Gebrüll: Gegner fliehen kurz |
 | Eskaron, der Thronkönig | Tank | Violette Welle | Schattenthron schießt, nochmal drücken: er fliegt zum König | Kniet nieder: alle im Kreis knien |
 
 ### 3D-Ansicht
