@@ -16,18 +16,18 @@ const BALANCE=(()=>{
   14:{hp:1.1},                // Nell
   15:{a:1.2,s:1.2,u:1.1},     // Tova
  },ARENA={
-  1:{hp:.95,a:.92},           // Brakk
+  1:{hp:.93,a:.88},           // Brakk
   2:{hp:.93,a:.9},            // Vorgath
   3:{hp:1.12},                // Kael
-  4:{hp:1.05,a:1.2},          // Ulric
-  5:{a:.86},                  // Malachar
+  4:{hp:1.1,a:1.35},          // Ulric
+  5:{a:.82},                  // Malachar
   8:{a:1.08},                 // Voltar
-  9:{a:.9},                   // Sylva
+  9:{a:.82},                  // Sylva
   10:{hp:1.06,a:1.1},         // Zephira
-  13:{hp:1.1,a:1.2},          // Rimor
+  13:{hp:1.15,a:1.35},        // Rimor
   14:{hp:1.12},               // Nell
-  15:{hp:.93,a:.93},          // Tova
-  16:{hp:.95},                // Eskaron
+  15:{hp:.96,a:.97},          // Tova
+  16:{hp:.94,a:.93},          // Eskaron
  };
  let AN=false;try{const q=new URLSearchParams(location.search);AN=q.get('bal')==='1'||q.get('empf')==='1'||q.get('bal')===null&&q.get('empf')===null&&localStorage.getItem('davud_bal')==='1'}catch(e){}
  const an=()=>AN&&typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena,T=()=>Wv.srv?SURVIVAL:ARENA,held=p=>p&&p.isHero&&!p.feind&&typeof p.ci==='number';
