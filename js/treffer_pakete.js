@@ -1,7 +1,7 @@
 // Fallen Thrones - TREFFER-PAKETE: drei Fassungen fuer das Gefuehl beim Treffen, im SURVIVAL und im 3 GEGEN 3, mit eigenem Akzent je Held. Nur Bild, Ton und Gefuehl, nie Spielregel
 // =====================================================================================
-// OHNE SCHALTER IST ALLES AUS und das Spiel genau wie in Version 73. Schalter in der Adresse: ?treff=1 KNACKIG, ?treff=2 WUCHTIG, ?treff=3 SAFTIG (Zahlen: treffer_zahlen.js, ?zahl=1 bis 3)
-// ?impact=1 schaltet die ganze Empfehlung auf einmal ein (EMPF unten). Gemerkt wird nichts: ohne Schalter in der Adresse ist es wieder aus. Im Spiel: TPAK.setze(paket,zahl)
+// STANDARD ist die Auswahl des Nutzers vom 29.12.2026: TREFF-3 SAFTIG mit ZAHL-2 (EMPF unten). AUSSCHALTEN: ?impact=0 in der Adresse, dann ist das Spiel genau wie in Version 73
+// Andere Fassungen: ?treff=1 KNACKIG, ?treff=2 WUCHTIG, ?treff=3 SAFTIG, ?treff=0 kein Paket. Zahlen (treffer_zahlen.js): ?zahl=1 bis 3, ?zahl=0 keine. Gemerkt wird nichts. Im Spiel: TPAK.setze(paket,zahl)
 // Host: hitArena sammelt je Schritt die Treffer jedes Menschen, danach geht hoechstens EIN Ereignis je Spieler raus: {k:'tp', v Paket*10+Zahl, o Platz, n nah, g [[id, Richtung 0-63, Grad, Schaden, (x, y)], ...]}
 //   id: Monster ihre Nummer, Helden -1-Platz, alles andere (Knechte) null mit Ort. Jedes Geraet zeigt nur die Ereignisse des eigenen Platzes. Gaeste nehmen Paket und Zahl vom Host, darum sehen beide dasselbe
 // Grad: 0 fein (Gift, Dauerschaden), 1 leicht, 2 schwer (kritisch oder deutlich staerker als der normale Schlag), 3 Spezial, 4 Ultimate, 5 Sieg
@@ -9,8 +9,8 @@
 // Ist ein Paket an, ruht das alte Treffergefuehl (STREFF in treffergefuehl.js) und der orange Einheits-Stern bei eigenen Treffern auf Helden (effekte3d.js)
 // =====================================================================================
 const TPAK=(()=>{
- const YS=1.25,EMPF=[3,2],TAU=6.28319;let pk=0,za=0,fern=0;
- try{const u=new URLSearchParams(location.search),t=+u.get('treff'),z=+u.get('zahl');if(u.get('impact')==='1')[pk,za]=EMPF;if(u.has('treff'))pk=t>=1&&t<=3?t|0:0;if(u.has('zahl'))za=z>=1&&z<=3?z|0:0}catch(e){}
+ const YS=1.25,EMPF=[3,2],TAU=6.28319;let[pk,za]=EMPF,fern=0;
+ try{const u=new URLSearchParams(location.search),t=+u.get('treff'),z=+u.get('zahl');if(u.get('impact')==='0')pk=za=0;if(u.has('treff'))pk=t>=1&&t<=3?t|0:0;if(u.has('zahl'))za=z>=1&&z<=3?z|0:0}catch(e){}
  const an=()=>!!Wv&&!!Wv.arena&&scene==='arena',gast=()=>NET.role==='guest',v=()=>gast()?fern:pk*10+za,paket=()=>v()/10|0,zahl=()=>v()%10,srv=()=>typeof SURV!=='undefined'&&SURV.an();
  // ---------------------------------------------------------- HELDEN
  // w Gewicht (Kamera, Rutschen, Groesse) | c Farbe, h hell, d tief | f Form der Splitter | m Zeichen am Treffpunkt [Form, Laenge, laengs zum Schlag?] | t, T Klang leicht und schwer [Aufnahme, laut, hoch]

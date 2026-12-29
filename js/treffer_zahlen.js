@@ -1,6 +1,6 @@
 // Fallen Thrones - TREFFER-ZAHLEN: ganz kleine Schadenszahlen am Ziel, nur fuer die eigenen Treffer. Nur Bild, nie Spielregel. Gehoert zu treffer_pakete.js
 // =====================================================================================
-// ?zahl=1 JEDER TREFFER einzeln, huepft weg | ?zahl=2 EIN ZAEHLER je Ziel, zaehlt hoch | ?zahl=3 NUR STARKE Treffer (schwer, Spezial, Ultimate, Sieg) in der Farbe des Helden. Ohne Schalter: keine
+// ?zahl=1 JEDER TREFFER einzeln, huepft weg | ?zahl=2 EIN ZAEHLER je Ziel, zaehlt hoch | ?zahl=3 NUR STARKE Treffer (schwer, Spezial, Ultimate, Sieg) in der Farbe des Helden | ?zahl=0 keine. Standard ist 2 (EMPF in treffer_pakete.js)
 // Obergrenze MAX je Art, die aelteste und schwaechste Zahl weicht. Im Getuemmel (SRUHE.betrieb) fallen die feinen zuerst weg. Die alte grosse Zahl am Gegner (arena_klar.js) macht dann Platz, die am eigenen Helden bleibt
 // =====================================================================================
 const TZAHL=(()=>{

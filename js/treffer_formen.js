@@ -1,7 +1,7 @@
 // Fallen Thrones - TREFFER-FORMEN: Schnitt, Stern, Feder, Blitz, Eis, Knochen, Krone ... am Treffpunkt. Nur Bild, nie Spielregel. Gehoert zu treffer_pakete.js
 // =====================================================================================
 // Alle Formen liegen in EINEM Netz (eine Zeichnung je Bild, hoechstens MAX Stueck), immer zur Kamera gedreht, mit dunkler Comic-Kontur wie die Sterne in effekte3d.js.
-// Angelegt wird es erst, wenn ein Treffer-Paket eingeschaltet ist (an()). Ohne Schalter gibt es weder Netz noch Shader, das Spiel bleibt wie vorher.
+// Angelegt wird es erst, wenn ein Treffer-Paket eingeschaltet ist (an()). Mit ?impact=0 gibt es weder Netz noch Shader.
 // neu(typ,x,y,z,{r Groesse, st Laenge zu Breite, a Richtung in der Welt (Bogenmass) oder keine, w Drehung im Bild, dw Drehen je Bild, vx,vy,vz, g Schwere, d Bremse, l Dauer, v Verzoegerung, c, c2 Farben, n Zacken, h Art des Vergehens, du nach so vielen Bildern durchsichtig (Rest 1-DECK), gz Nummer des Zeichens})
 // =====================================================================================
 const TFORM=(()=>{
