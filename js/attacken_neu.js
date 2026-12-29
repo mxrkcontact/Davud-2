@@ -18,11 +18,13 @@ const NEUATT=(()=>{
  const teile=t=>{const Q=String(t||'').toUpperCase().split(/[^A-Z0-9-]+/).map(q=>q.replace(/^NEU-/,'')).filter(Boolean);return Q.includes('ALLE')?Object.keys(L):Q.filter(q=>L[q])};
  let WUNSCH=[],AKT=null;
  try{const q=new URLSearchParams(location.search),n=q.get('neu');WUNSCH=n!==null?teile(n):q.get('empf')==='1'?EMPF.slice():teile(localStorage.getItem('davud_neu'))}catch(e){}
- const gilt=()=>typeof scene!=='undefined'&&scene==='arena'&&AKT||WUNSCH,hat=nr=>gilt().includes(nr);
+ // In WELLEN und DUELL gilt nie etwas davon, im Menue die eigene Auswahl (Vorfuehrung), in der Runde die des Hosts
+ const KEINE=[],gilt=()=>{if(typeof scene==='undefined')return WUNSCH;if(scene==='arena')return AKT||WUNSCH;return scene==='waves'||scene==='fight'||scene==='stats'&&!(Wv&&Wv.arena)?KEINE:WUNSCH},hat=nr=>gilt().includes(nr);
  function setze(nr,an=true){if(!L[nr])return;WUNSCH=WUNSCH.filter(q=>q!==nr);if(an)WUNSCH.push(nr);try{localStorage.setItem('davud_neu',WUNSCH.join())}catch(e){}bewegung()}
  // Bewegungen (effekte3d_attneu.js meldet sie an): laufen nur mit, solange die Attacke gilt
  const BEW={};
  function bewegung(){if(typeof BWG==='undefined'||!BWG)return;let neu=false;for(const nr in BEW){const i=BWG.FEST.indexOf(BEW[nr]),h=hat(nr);if(h&&i<0){BWG.FEST.push(BEW[nr]);neu=true}else if(!h&&i>=0){BWG.FEST.splice(i,1);neu=true}}if(neu)BWG.ordne()}
+ {const s0=step;let zu;step=function(){if(scene!==zu){zu=scene;bewegung()}return s0()}}
  // ---------------------------------------------------------- RUNDE: der Host legt fest, was gilt
  {const s0=sendAll;sendAll=function(o){if(o&&o.t==='start'&&o.cfg&&WUNSCH.length&&!o.cfg.na)o.cfg.na=WUNSCH.slice();else if(o&&o.t==='as'&&hat('VORGATH-1')&&Wv&&Wv.P)o.nk=Wv.P.map(p=>p&&p.nk|0);return s0(o)}}
  {const s0=startArena;startArena=function(cfg){anschluss();AKT=cfg&&cfg.na?cfg.na.filter(q=>L[q]):NET.role==='guest'?[]:WUNSCH.slice();const r=s0(cfg);bewegung();return r}}
@@ -66,9 +68,9 @@ const NEUATT=(()=>{
  {const f0=U[9].f;U[9].f=p=>{if(!hat('SYLVA-1'))return f0(p);const a=punkt(p);stelle(p,'nherz',a.x,a.y,98,{S:p.uS||(p.uS=[])});laut(p,'summon',3)}}
  UPD.a_nherz=(q,o,k)=>{if(k===HT){wumm(q,q.r*.5,'#e86aa8',5);eis(q.x,q.y,40)}
   if(k>=HT&&k<HL-20&&(k-HT)%HG===0){const L=[];for(const m of Wv.M)if(lebt(m)&&!m.wl&&!m.isWall&&dist(q,m)<q.r+6&&(!m.isHero||STEUER.bahn(q,m)))L.push([dist(q,m),m]);L.sort((a,b)=>a[0]-b[0]);q.zg=[];
-   for(const[,m]of L.slice(0,6)){stelle(o,'nranke',q.x,q.y,8,{vx:m.x-q.x,vy:m.y-q.y});if(AU.hau(o,q,m,10,{kb:0,st:2,ur:'u',col:'#9ae04a'}))q.zg.push(m)}if(L.length)laut(q,'swing')}
-  if(q.zg&&(k-HT)%HG<12)for(const m of q.zg)if(lebt(m)){zieh(m,q.x,q.y,3.8);if(m.mon&&!m.boss)m.slow=Math.max(m.slow|0,40)}
-  if(k===HL){alle(q,60,m=>AU.hau(o,q,m,34,{kb:0,frz:70,ur:'u',col:'#ff9ac8'}));wumm(q,60,'#e86aa8',7)}if(k>HL+26)q.dead=true};
+   for(const[,m]of L.slice(0,6)){stelle(o,'nranke',q.x,q.y,8,{vx:m.x-q.x,vy:m.y-q.y});if(AU.hau(o,q,m,7,{kb:0,st:2,ur:'u',col:'#9ae04a'}))q.zg.push(m)}if(L.length)laut(q,'swing')}
+  if(q.zg&&(k-HT)%HG<12)for(const m of q.zg)if(lebt(m)){zieh(m,q.x,q.y,3);if(m.mon&&!m.boss)m.slow=Math.max(m.slow|0,40)}
+  if(k===HL){alle(q,60,m=>AU.hau(o,q,m,30,{kb:0,frz:70,ur:'u',col:'#ff9ac8'}));wumm(q,60,'#e86aa8',7)}if(k>HL+26)q.dead=true};
  UPD.a_nranke=(q,o,k)=>{if(k>16)q.dead=true};
 
  // ========================================================== VOLTAR-1: nach dem ersten Treffer zwei halbe Blitze, schraeg nach hinten weiter

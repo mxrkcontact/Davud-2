@@ -4,13 +4,13 @@
 // Alles sind FAKTOREN auf die heutigen Werte (1 = wie heute), damit nichts ueberschrieben wird: AH.W, SEVO.WU und SEVO.WS bleiben stehen.
 // hp Leben | a Angriff | s Spezial | u Ultimate | br Schaden im Blutrausch (kommt auf a, s, u dazu) | heil Heilung durch Treffer | lade Ladezeit (nur ohne SURVIVAL, dort gibt es keine Ladungen)
 // viele, rest: ein einzelner Rundumschlag trifft so viele Gegner voll, jeder weitere bekommt nur den Anteil rest
-// a, s, u gelten im SURVIVAL nur gegen Monster. Gegen Helden zaehlt immer die Spalte ARENA. WELLEN und DUELL kommen hier nie vorbei (nur Wv.arena)
+// a, s, u gelten im SURVIVAL nur gegen Monster. Gegen Helden zaehlt immer die Spalte ARENA. WELLEN und DUELL kommen hier nie vorbei (nur Wv.arena), SHOWDOWN auch nicht (dort ist nichts gemessen)
 // =====================================================================================
 const BALANCE=(()=>{
  const SURVIVAL={
   2:{hp:.92,heil:.4,viele:3,rest:.4,u:.8,br:.8},   // Vorgath
   3:{hp:1.15},                // Kael
-  4:{a:1.35,s:1.3,u:1.25},    // Ulric
+  4:{a:1.12,s:1.12,u:1.12},   // Ulric
   7:{hp:1.12,a:1.3,s:1.3,u:1.25},   // Seraphine
   8:{a:1.1,s:1.1},            // Voltar
   14:{hp:1.1},                // Nell
@@ -18,19 +18,19 @@ const BALANCE=(()=>{
  },ARENA={
   1:{hp:.93,a:.88},           // Brakk
   2:{hp:.93,a:.9},            // Vorgath
-  3:{hp:1.18},                // Kael
-  4:{hp:1.1,a:1.35},          // Ulric
-  5:{a:.82},                  // Malachar
-  8:{hp:1.04,a:1.14},         // Voltar
-  9:{a:.82},                  // Sylva
-  10:{hp:1.1,a:1.2},          // Zephira
-  13:{hp:1.15,a:1.35},        // Rimor
-  14:{hp:1.2},                // Nell
+  3:{hp:1.12},                // Kael
+  4:{hp:1.12,a:1.12},         // Ulric
+  5:{a:.93},                  // Malachar
+  8:{hp:1.04,a:1.12},         // Voltar
+  9:{a:.95},                  // Sylva
+  10:{hp:1.1,a:1.12},         // Zephira
+  13:{hp:1.12,a:1.12},        // Rimor
+  14:{hp:1.12},               // Nell
   15:{hp:.96,a:.97},          // Tova
   16:{hp:.94,a:.93},          // Eskaron
  };
  let AN=false;try{const q=new URLSearchParams(location.search);AN=q.get('bal')==='1'||q.get('empf')==='1'||q.get('bal')===null&&q.get('empf')===null&&localStorage.getItem('davud_bal')==='1'}catch(e){}
- const an=()=>AN&&typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena,T=()=>Wv.srv?SURVIVAL:ARENA,held=p=>p&&p.isHero&&!p.feind&&typeof p.ci==='number';
+ const an=()=>AN&&typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&Wv.am!=='ffa',T=()=>Wv.srv?SURVIVAL:ARENA,held=p=>p&&p.isHero&&!p.feind&&typeof p.ci==='number';
  const art=o=>o&&(o.ur==='u'||o.critx===1e-9)||PJ&&PJ.t==='a_riese'?'u':o&&o.ur==='s1'?'s':'a';
  // Heilung durch Treffer, auch wenn sie erst nach dem Treffer kommt (EK.heil aus den Entwicklungen). tief: nicht doppelt rechnen
  let tief=0;
@@ -43,4 +43,4 @@ const BALANCE=(()=>{
  {const l0=AH.lade;AH.lade=function(p){const v=l0(p);if(!an()||Wv.srv||!p)return v;const w=ARENA[p.ci];return w&&w.lade?Math.round(v*w.lade):v}}
  // Leben: einmal beim Aufstellen. Alles Spaetere (Waren, Entwicklungen) rechnet weiter mit Faktoren darauf
  {const s0=startArena;startArena=function(cfg){const r=s0(cfg);if(an()&&NET.role!=='guest')for(const p of Wv.P){const w=held(p)?T()[p.ci]:null;if(w&&w.hp&&p.st&&!p.balh){p.balh=w.hp;p.st.hp*=w.hp;recalcHP(p);p.hp=p.maxhp}}return r}}
- return{SURVIVAL,ARENA,get da(){return AN},an(v){AN=!!v;try{localStorage.setItem('davud_bal',v?'1':'0')}catch(e){}return AN},setze(v){AN=!!v}}})();
+ return{SURVIVAL,ARENA,anzeige(ci,m){const w=AN&&m!=='ffa'&&(m==='srv'?SURVIVAL:ARENA)[ci]||{};return{hp:w.hp||1,a:w.a||1}},get da(){return AN},an(v){AN=!!v;try{localStorage.setItem('davud_bal',v?'1':'0')}catch(e){}return AN},setze(v){AN=!!v}}})();
