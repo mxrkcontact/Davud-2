@@ -1,7 +1,7 @@
-// Fallen Thrones - NEUE ATTACKEN (Werkstatt, Standard AUS): Vorschlaege mit Nummern. Spielregel, rechnet der Host. Bild: effekte3d_attneu.js
+// Fallen Thrones - NEUE ATTACKEN (Standard AN seit Version 74, vom Nutzer gewaehlt): sechs Attacken mit Nummern. Spielregel, rechnet der Host. Bild: effekte3d_attneu.js
 // =====================================================================================
-// Ansehen: ?neu=VORGATH-1,ULRIC-1 oder ?neu=ALLE, ?empf=1 = alles, was der Chat BALANCE empfiehlt (auch die neuen Werte, balance_neu.js). Merken: NEUATT.setze('VORGATH-1') und NEUATT.setze('VORGATH-1',false)
-// Ohne Schalter ruft jede Huelle nur das Alte auf, das Spiel ist genau wie vorher. In einer Online-Runde gilt die Auswahl des Hosts (cfg.na im Startpaket), Gaeste sehen dasselbe.
+// Ausschalten: ?neu=AUS (oder ?empf=0 = auch die neuen Werte aus), einzeln ?neu=VORGATH-1,ULRIC-1 = nur diese. Merken: NEUATT.setze('VORGATH-1',false), alles aus: localStorage davud_neu = ''
+// Ausgeschaltet ruft jede Huelle nur das Alte auf, das Spiel ist genau wie in Version 73. In einer Online-Runde gilt die Auswahl des Hosts (cfg.na im Startpaket), Gaeste sehen dasselbe.
 // Muss nach survival_faehig.js und vor survival_evo.js stehen: so legen die Entwicklungen ihre Zugaben auch auf die neuen Attacken.
 // Alles Sichtbare sind Geschosse a_n... und steht damit im Schnappschuss. Zusatz am Helden: nk welcher Schlag der Folge (1, 2, 3), als o.nk im Schnappschuss
 // =====================================================================================
@@ -16,8 +16,8 @@ const NEUATT=(()=>{
   'TOVA-1':{ci:15,k:'s',n:'PANDAROLLE',d:'Der Panda rollt als Kugel. Du lenkst ihn, an Mauern prallt er ab.'}};
  const EMPF=['VORGATH-1','VORGATH-2','ULRIC-1','SYLVA-1','VOLTAR-1','TOVA-1'];
  const teile=t=>{const Q=String(t||'').toUpperCase().split(/[^A-Z0-9-]+/).map(q=>q.replace(/^NEU-/,'')).filter(Boolean);return Q.includes('ALLE')?Object.keys(L):Q.filter(q=>L[q])};
- let WUNSCH=[],AKT=null;
- try{const q=new URLSearchParams(location.search),n=q.get('neu');WUNSCH=n!==null?teile(n):q.get('empf')==='1'?EMPF.slice():teile(localStorage.getItem('davud_neu'))}catch(e){}
+ let WUNSCH=EMPF.slice(),AKT=null;   // seit Version 74 an
+ try{const q=new URLSearchParams(location.search),n=q.get('neu'),e=q.get('empf'),g=localStorage.getItem('davud_neu');WUNSCH=n!==null?teile(n):e==='0'?[]:e==='1'||g===null?EMPF.slice():teile(g)}catch(e){}
  // In WELLEN und DUELL gilt nie etwas davon, im Menue die eigene Auswahl (Vorfuehrung), in der Runde die des Hosts
  const KEINE=[],gilt=()=>{if(typeof scene==='undefined')return WUNSCH;if(scene==='arena')return AKT||WUNSCH;return scene==='waves'||scene==='fight'||scene==='stats'&&!(Wv&&Wv.arena)?KEINE:WUNSCH},hat=nr=>gilt().includes(nr);
  function setze(nr,an=true){if(!L[nr])return;WUNSCH=WUNSCH.filter(q=>q!==nr);if(an)WUNSCH.push(nr);try{localStorage.setItem('davud_neu',WUNSCH.join())}catch(e){}bewegung()}
