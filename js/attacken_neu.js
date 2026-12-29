@@ -83,7 +83,7 @@ const NEUATT=(()=>{
      for(let i=T.length-1;i>=0;i--)if(Wv.frame-T[i][1]>40){const j=s.hs.indexOf(T[i][0]);if(j>=0)s.hs.splice(j,1);T.splice(i,1)}
      if(R.t<n-1&&n>4){const v=wand=>{const x=q.x+cos(wand)*20,y=q.y+sin(wand)*16;return!Wv.v3||H3.los(q.x,q.y,K3D.hAt(q.x,q.y),x,y)},a=R.a,c=[PI-a,-a,a+PI].find(v)??a+PI;R.a=c;q.aim=c;R.t=n;q.nin=null;q.nst=8;laut(q,'heavy',3);ev({k:'puff',x:r1(q.x),y:r1(q.y-8),c:'#d8c8a0',n:10})}else R.t=n;
      if(q.nst>0){q.nst--;return}const i=q.nin||(q.bot&&bot(q));if(i&&Math.hypot(i[0],i[1])>.25){const d=Math.atan2(i[1]*YS,i[0])-R.a;R.a+=clamp(Math.atan2(sin(d),cos(d)),-.085,.085);q.aim=R.a}},
-    ende:q=>{q.nin=null;ev({k:'ring',x:r1(q.x),y:r1(q.y),r:34,c:'#ffe0a0'})}});stelle(p,'nrolle',p.x,p.y,24,{})}}
+    ende:q=>{q.nin=null;ev({k:'ring',x:r1(q.x),y:r1(q.y),r:34,c:'#ffe0a0'});if(AH.evo(q,1)){q.pw=F.pw;ev({k:'num',x:r1(q.x),y:r1(q.y-70),v:'PANDAWUT!',c:'#ffd890'})}}});stelle(p,'nrolle',p.x,p.y,24,{})}}
  const bot=p=>{let b=null,d=260;for(const m of Wv.M||[])if(lebt(m)&&!m.wl){const e=dist(p,m);if(e<d&&!p.stu.hs.includes(m)){d=e;b=m}}return b?[b.x-p.x,b.y-p.y]:null};
  UPD.a_nrolle=(q,o,k)=>{if(o.down||!o.stu||k>RN+20){q.dead=true;return}q.x=o.x;q.y=o.y;q.col=Math.round((o.rush?o.rush.a:o.aim)*100)};
 
