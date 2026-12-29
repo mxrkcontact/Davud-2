@@ -179,7 +179,7 @@ const ALT=(()=>{
  // Drehung, die Richtung a auf Richtung b bringt (beide Laenge 1)
  const dreheZu=(a,b)=>{const c=dot(a,b),k=crs(a,b),s=len(k);if(s<1e-5){if(c>0)return v=>v;const u=nrm(Math.abs(a[0])<.9?crs(a,[1,0,0]):crs(a,[0,0,1]));return v=>sub(mul(u,2*dot(u,v)),v)}const u=mul(k,1/s);return v=>add(add(mul(v,c),mul(crs(u,v),s)),mul(u,dot(u,v)*(1-c)))};
  // Kopfschwung: Ausholen ueber den Kopf (rechts, hinten, links), Schlag vorn vorbei nach rechts, dann haengt der Kopf wieder an der Faust. q Winkel um die Figur, h Hoehe, w Anteil Hand
- const schwung=p=>{const m=p.mv;if(!m||p.act!=='light')return null;const k=p.at,s=Math.max(1,m.s),a=Math.max(1,m.a),r=Math.max(1,m.r);let ps,h,w;
+ const schwung=p=>{const m=p.mv;if(!m)return null;const e=typeof AG3!=='undefined'&&AG3&&AG3.kopf(p);if(e)return e;if(p.act!=='light')return null;const k=p.at,s=Math.max(1,m.s),a=Math.max(1,m.a),r=Math.max(1,m.r);let ps,h,w;
   if(k<s){const u=k/s;ps=90+210*u;h=-.5+1.1*u;w=klemm(u/.5,0,1)}else if(k<s+a){const u=(k-s)/a;ps=300+150*u;h=.6-.8*u;w=1}else{const u=klemm((k-s-a)/r,0,1);ps=450+80*u;h=-.2-.6*u;w=1-u*u*(3-2*u)}
   return{q:ps*Math.PI/180,h,w}};
  const HG=[.6,-2.6,1.2];   // Anker an der rechten Faust, vom Handgelenk aus
