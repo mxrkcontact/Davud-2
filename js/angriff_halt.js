@@ -3,13 +3,13 @@
 // OHNE SCHALTER AUS. ?halt=1, ?halt=2, ?halt=3 (?halt=0 aus), Speicher davud_halt, im Spiel AGH.setze(2). Online gilt die Wahl des Hosts fuer alle.
 // HALT-1 nur Bild: der Held holt sichtbar aus, der Schlag ist nicht staerker und nicht langsamer.
 // HALT-2 staerker: voll geladen MUL-facher Schaden, beim Laden laeuft er langsamer. Auf Dauer nie mehr Schaden als normales Angreifen:
-//   SURVIVAL: das Laden dauert laenger, als der Mehrschaden wert ist. 3 GEGEN 3: der geladene Schlag kostet mehr Ladung, als er an Schaden bringt (voll 1,65 Ladungen fuer 1,5-fachen Schaden; gemessen 0,83 bis 0,94 des normalen Schadens ueber 50 s).
+//   SURVIVAL (MULS, 1,35-fach): das Laden dauert laenger, als der Mehrschaden wert ist (gemessen 0,87 bis 0,96). 3 GEGEN 3: der geladene Schlag kostet mehr Ladung, als er an Schaden bringt (voll 1,65 Ladungen fuer 1,5-fachen Schaden; gemessen 0,83 bis 0,94 des normalen Schadens ueber 50 s).
 // HALT-3 Besonderheit: voll geladen kein Mehrschaden, sondern je Held etwas Eigenes (ART).
 // BEDIENUNG 3 GEGEN 3: Angriffsknopf (oder linke Maustaste) halten, auch beim Zielen, loslassen schlaegt wie bisher. Kurz tippen bleibt sofort.
 // BEDIENUNG SURVIVAL: Halten bleibt Dauerangriff. Aufladen: einmal tippen und gleich wieder halten (Tipp-Halten), loslassen schlaegt.
 // Am Helden (nur Host rechnet): ld Bilder geladen, ldK Staerke des laufenden Schlags 0..1, ldH Nachfrist nach dem Loslassen. ld geht im Schnappschuss an alle.
 const AGH=(()=>{
- const K='davud_halt',VOLL=36,AB=12,MUL=1.5,PREIS=.65,LAUF={1:1,2:.6,3:.75},DOPPEL=18,HALT=7;
+ const K='davud_halt',VOLL=36,AB=12,MUL=1.5,MULS=1.35,PREIS=.65,LAUF={1:1,2:.6,3:.75},DOPPEL=18,HALT=7;
  let modus=0,fremd=0;try{const q=new URLSearchParams(location.search),u=q.get('halt'),w=u!==null?u:q.get('angriffe')==='1'?'2':localStorage.getItem(K);if('123'.includes(w)&&w)modus=+w;if(u!==null)localStorage.setItem(K,String(modus))}catch(e){}
  const an=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&!Wv.du&&scene==='arena',gilt=()=>an()?NET.role==='guest'?fremd:modus:0,srv=()=>!!Wv.srv;
  const teil=p=>p&&p.ld>=AB?Math.min(1,(p.ld-AB)/(VOLL-AB)):0;
@@ -48,9 +48,9 @@ const AGH=(()=>{
    if(p.aid!==aid&&p.act==='light'&&p.mv){p.ldK=m>1?teil(p):0;p.ldB=teil(p);p.ld=0;if(m===2&&p.ldK>0&&!srv())p.amo-=PREIS*p.ldK}}}
  {const d0=doStrike;doStrike=function(p,kind){if(kind!=='light'||!an()||!(p.ldK>0||p.ldB>0))return d0.apply(this,arguments);const m=gilt(),k=p.ldK,n=Wv.proj.length,a=arguments;ev({k:'ladm',o:p.slot,v:Math.round((p.ldB||k)*10),m});p.ldB=0;if(!(k>0)||m<2)return d0.apply(this,a);
    const r=mitSL(p,()=>d0.apply(this,a)),A=ART[p.ci]||{};
-   for(let i=n;i<Wv.proj.length;i++){const q=Wv.proj[i];if(q.o!==p.slot||typeof q.t!=='string'||!q.t.startsWith('a_'))continue;if(m===2){if(q.d)q.d*=1+(MUL-1)*k}else if(k>=1){if(A.durch)q.durch=1;if(A.r)q.r*=A.r;if(A.n){q.n=Math.round(q.n*A.n)}if(A.weg)q.o1=Object.assign({},q.o1,{kb:(q.o1&&q.o1.kb||1)+A.weg})}}
+   for(let i=n;i<Wv.proj.length;i++){const q=Wv.proj[i];if(q.o!==p.slot||typeof q.t!=='string'||!q.t.startsWith('a_'))continue;if(m===2){if(q.d)q.d*=1+((srv()?MULS:MUL)-1)*k}else if(k>=1){if(A.durch)q.durch=1;if(A.r)q.r*=A.r;if(A.n){q.n=Math.round(q.n*A.n)}if(A.weg)q.o1=Object.assign({},q.o1,{kb:(q.o1&&q.o1.kb||1)+A.weg})}}
    p.ldK2=p.ci===3?k:0;p.ldK=0;return r}}
- {const h0=hitArena;hitArena=function(p,m,b,o){if(SL&&SL===p&&!(o&&(o.ur&&o.ur!=='l'))){const k=p.ldK;if(gilt()===2)b*=1+(MUL-1)*k;else if(k>=1){const A=ART[p.ci]||{};if(A.weg)o=Object.assign({},o,{kb:(o&&o.kb||1)+A.weg})}}return h0.call(this,p,m,b,o)}}
+ {const h0=hitArena;hitArena=function(p,m,b,o){if(SL&&SL===p&&!(o&&(o.ur&&o.ur!=='l'))){const k=p.ldK;if(gilt()===2)b*=1+((srv()?MULS:MUL)-1)*k;else if(k>=1){const A=ART[p.ci]||{};if(A.weg)o=Object.assign({},o,{kb:(o&&o.kb||1)+A.weg})}}return h0.call(this,p,m,b,o)}}
  // ---------------------------------------------------------- BILD: ausgeholte Haltung, Zittern, Funken, Ring am Knopf
  if(typeof AG3!=='undefined'&&AG3&&typeof H3N!=='undefined'&&H3N){const{BEW,D}=H3N.W,O=AG3.O,st=AG3.stufe,N=O.s+3;
   const wer=p=>{const n=AG3.laeuft(p,'light');if(n)return AG3.SPUR[n];return AG3.SPUR[p.ci==='ek'?'ESKARON1F':(AG3.NAMEN[p.ci]||'')+'1']};
