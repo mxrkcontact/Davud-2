@@ -159,7 +159,7 @@ const SUPG=(()=>{
  // Kopf: Bild des Baus, wie er gerade ist, Stufe, Name der Form, Leben. Bei der Kaserne steht die jetzige Truppe davor
  function kopf(b,T){const[x,y,w,h]=T.kopf,lv=b.lv||1,X=x+w+7,B=TW-w-7,sp=b.ty==='spawn',w1=sp?TRUPPEN.artVon(b):lv>3&&STUFE4.form(b)||b.w2||b.w1,D=WG[w1];kachel(T.kopf,sp?lv>1&&WG[b.w1]?WG[b.w1].c:'#7f93b4':BAU.TYP[b.ty].col||'#6a8ab0');
   if(sp){modell(fotoBau(b),null,[x+2,y+2,w*.68,h-4]);const F=FOTO();if(F)F.mal(F.truppe(w1,b.o),[x+w*.5,y+h*.3,w*.5-2,h*.7-2])}else{const c=fotoBau(b);if(c)modell(c,null,[x+3,y+2,w-6,h-4]);else BAU.ikon(b.ty,x+w/2,y+h/2+4,1.5)}
-  txt('STUFE '+RO[lv],X,y+1,7,'#ffe9a0','left',null);punkte(x+TW-34,y+4.5,lv,4,10,0,3.1);
+  txt('STUFE '+RO[lv],X,y+1,7,'#ffe9a0','left',null);STUFE4.an()?punkte(x+TW-34,y+4.5,lv,4,10,0,3.1):punkte(x+TW-31,y+4.5,lv,3,12,0,3.4);
   ANZ.zeile(sp?lv>3&&STUFE4.MISCH?D.n:TRUPPEN.zahl(b)+'x '+D.n:D?D.n:'GRUNDFORM',X,y+12,B,D?D.c:'#cfdce4','left',7);
   const u=clamp(b.hp/b.maxhp,0,1);const bh=sp?10:7,by=sp?y+22:y+25;flaeche([X,by,B,bh],OUT,3,1);flaeche([X,by,Math.max(4,B*u),bh],sp?u>.5?'#2f9a44':'#b83a28':u>.5?'#5fe070':'#ff7050',3);
   if(sp){txt(Math.ceil(b.hp)+'/'+b.maxhp,X+B/2,by+2,6,'#ffffff','center',null);kombi(b.w1,b.w2,X+22,y+44.5,.6)}else{txt('LEBEN '+Math.ceil(b.hp)+'/'+b.maxhp,X,y+36,5,'#cfdce4','left',null)}}
@@ -180,7 +180,7 @@ const SUPG=(()=>{
   ring(19+Math.sin(tick*.12)*1.2,'#ffe9a0',.95);if(T.reich)ring(T.reich,'#ffe9a0',.45,1)}
  function malen(){if(!offen())return;const b=bau(),T=lage(),[x,y,w,h]=T.r,L=wege(b),z=BAU.ausZiel(b,L.length?0:1),lv=b.lv||1,sp=b.ty==='spawn',ok=geld()>=z.c,zwei=sp&&lv>2&&STUFE4.MISCH&&STUFE4.form(b)&&TRUPPEN.zahl(b)>1;ctx.save();ctx.globalAlpha*=Math.min(1,(tick-UI.t0+1)/7);marke(b);
   ST.tafel(x,y,w,h,{c:'#c8a050',bg:'rgba(5,13,23,.93)',lw:1.6});txt(BAU.TYP[b.ty].n,T.x+2,y+7,9,'#f0d080','left',null);txt(geld()+'$',T.x+TW-40,y+8,8,'#ffd040','right',null);kopf(b,T);
-  const rest=Math.max(0,Math.ceil(Wv.srv.pt/60));const bald=!L.length&&lv===3&&STUFE4.form(b);txt(L.length?'AUSBAU AUF STUFE '+RO[lv+1]:bald?'STUFE IV AB WELLE '+STUFE4.AB:'VOLL AUSGEBAUT',T.x+2,ZY-10,6,L.length||bald?'#ffe9a0':'#7dff9a','left',null);txt('NOCH '+rest+'s',T.x+TW-1,ZY-10,6,'#c8b890','right',null);
+  const rest=Math.max(0,Math.ceil(Wv.srv.pt/60));const bald=!L.length&&lv===3&&STUFE4.an()&&STUFE4.form(b);txt(L.length?'AUSBAU AUF STUFE '+RO[lv+1]:bald?'STUFE IV AB WELLE '+STUFE4.AB:'VOLL AUSGEBAUT',T.x+2,ZY-10,6,L.length||bald?'#ffe9a0':'#7dff9a','left',null);txt('NOCH '+rest+'s',T.x+TW-1,ZY-10,6,'#c8b890','right',null);
   for(const k of T.K)if(k.k==='zu')ST.knopf(...k.r,'ZU',{art:'norm',g:7});else if(k.k==='kreis')ST.knopf(...k.r,TOUCH.on?'KREIS':'KREIS C',{art:'gruen',g:6});
    else if(L.length&&!k.rep){const v=L[k.k];zeile(b,k.r,zeig(b,v),{kauf:1,j:k.k,c:z.c,ok,foto:fotoBau(b,v),weg:v,n:lv-1,kat:sp?lv>2?[b.w1]:lv>1?[b.w1,v]:[v]:null,mal:sp?zwei?1:lv>2?TRUPPEN.zahl(b):2:0,satz:zwei?WG[zeig(b,v)].k+'. '+WG[TRUPPEN.artVon(b)].n+' bleibt':''})}
    else{const q=k.rep?BAU.ausZiel(b,1):z,hv=!TOUCH.on&&!q.voll&&inR(...k.r);flaeche(k.r,hv?'#fff0c0':q.voll?'#3a5a44':'#c8a050',6,1.6);preisF(...k.r,q.voll?'ALLES HEIL':'REPARIEREN '+q.c+'$',geld()>=q.c,q.voll)}

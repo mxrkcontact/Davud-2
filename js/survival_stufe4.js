@@ -4,6 +4,7 @@
 // Keine neue Wahl: die Form folgt aus dem Weg der Stufe 2 (b.w1), die Wirkung aus Stufe 3 (b.w2) bleibt und wird staerker. Gespeichert wird nur b.lv = 4, w1 und w2 bleiben stehen.
 //  Turm: DAUERFEUER -> PFEILORKAN, DURCHSCHLAG -> DONNERTURM. Moerser: SCHNELLFEUER -> SPERRFEUER, BRANDGRANATE -> VULKAN. Kaserne: KOENIGSBURG, der Kumpan folgt aus RITTER, SCHUETZE oder TANK
 // Wer liest das: survival_bau.js (Preis, Leben, Kampf), survival_upgrade.js (Tafel), survival_truppen.js (Kumpane), survival_lexikon.js. Bilder: bauten3d_stufe4.js, truppen3d_stufe4.js, effekte3d_stufe4.js
+// SCHALTER in der Adresse, gilt bis zum naechsten Laden: ?stufe4=0 = Stufe 3 ist wieder die hoechste, alles wie in Version 75. Im Spiel: STUFE4.setze(0). Online gilt die Wahl des Hosts (cfg.s4 im Startpaket).
 // Muss vor survival_bau.js geladen sein.
 // =====================================================================================
 const STUFE4=(()=>{
@@ -40,5 +41,10 @@ const STUFE4=(()=>{
  const welle=()=>typeof Wv!=='undefined'&&Wv&&Wv.srv?Wv.srv.welle|0:0;
  // Form eines Baus auf dem Weg zu oder auf Stufe 4 (Schluessel aus W), '' = keine
  const form=b=>b&&FORM[b.ty]&&FORM[b.ty][b.w1]||'';
- const frei=()=>welle()>=AB;
- return{AB,PREIS,HP,TAKT,MISCH,LEB,SCH,GROSS,KOPF,SCHILD,FORM,Z,TRUPP,W,form,frei}})();
+ // AN = Wahl auf diesem Geraet, RUNDE = was in der laufenden Runde gilt (beim Gast die Wahl des Hosts, fehlt sie: aus)
+ let AN=1,RUNDE=null;try{if(new URLSearchParams(location.search).get('stufe4')==='0')AN=0}catch(e){}
+ {const s0=sendAll;sendAll=function(o){if(o&&o.t==='start'&&o.cfg&&o.cfg.srv){if(AN)o.cfg.s4=1;else delete o.cfg.s4}return s0(o)}}
+ {const s0=startArena;startArena=function(cfg){RUNDE=NET.role==='guest'?cfg&&cfg.s4?1:0:null;return s0(cfg)}}
+ const an=()=>!!(typeof scene!=='undefined'&&scene==='arena'&&RUNDE!==null?RUNDE:AN);
+ const frei=()=>an()&&welle()>=AB;
+ return{an,setze(v){AN=v?1:0},AB,PREIS,HP,TAKT,MISCH,LEB,SCH,GROSS,KOPF,SCHILD,FORM,Z,TRUPP,W,form,frei}})();

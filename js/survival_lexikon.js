@@ -37,7 +37,7 @@ const SLEX=(()=>{
    for(const w of a)L.push({id:'b'+ty+w,g:'bauen',k:w,ty,lv:2,w1:w,w2:'',n:W[w].n,u:T.n+' STUFE 2',d:W[w].d,c:W[w].c});
    const da=new Set();for(const w of a)for(const v of B[w]||[]){const z=ty==='spawn'?TRUPPEN.paar(w,v):v;if(da.has(z)||!W[z])continue;da.add(z);L.push({id:'b'+ty+z,g:'bauen',k:z,ty,lv:3,w1:w,w2:v,n:W[z].n,u:ty==='spawn'?W[w].n+' + '+W[v].n:T.n+' STUFE 3',d:W[z].d,c:W[z].c})}
    // Stufe 4: je erster Wahl eine Form, bei der Kaserne der neue Kumpan. w2 ist nur ein Beispiel, damit die Vorfuehrung einen fertigen Bau hat
-   for(const w of a){const z=STUFE4.FORM[ty]&&STUFE4.FORM[ty][w];if(z&&W[z])L.push({id:'b'+ty+z,g:'bauen',k:z,ty,lv:4,w1:w,w2:(B[w]||[])[0],n:W[z].n,u:ty==='spawn'?W[w].n+' STUFE 4':T.n+' STUFE 4',d:W[z].d,c:W[z].c})}}return L}
+   if(STUFE4.an())for(const w of a){const z=STUFE4.FORM[ty]&&STUFE4.FORM[ty][w];if(z&&W[z])L.push({id:'b'+ty+z,g:'bauen',k:z,ty,lv:4,w1:w,w2:(B[w]||[])[0],n:W[z].n,u:ty==='spawn'?W[w].n+' STUFE 4':T.n+' STUFE 4',d:W[z].d,c:W[z].c})}}return L}
  // Waren: HAENDLER.katalog() (erst die normalen, dann die Boss-Waren). v = Grundwert von der ersten bis zur hoechsten Stufe. Aeltere Fassung ohne katalog(): nur Name und Satz
  const katalog=()=>HAENDLER.katalog?HAENDLER.katalog():HAENDLER.LISTE.map(i=>HAENDLER.KAT[i]).filter(D=>D).map(D=>({k:D.k,n:D.n,d:D.d,c:D.c,dauer:D.w}));
  function waren(){return katalog().map(D=>{const T=D.text||[],m=T.length-1;return{id:'w'+D.k,g:'waren',k:D.k,n:D.n,boss:!!D.boss,u:D.boss?'GIBT ES NUR NACH DEM BOSS':D.dauer?'HAELT '+D.dauer+' WELLEN':'BLEIBT DIE GANZE RUNDE',v:m<0?'':D.wert+' '+T[0]+(m?' BIS '+T[m]:''),d:SATZ[D.k]||D.d||'',c:D.c}})}
