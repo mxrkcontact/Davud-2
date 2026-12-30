@@ -38,8 +38,8 @@ const BSTURM=(()=>{
   if(ok(x,y))return[x,y];for(let r=8;r<=120;r+=8)for(let i=0;i<16;i++){const a=i/16*6.2832,u=x+Math.cos(a)*r,v=y+Math.sin(a)*r/YS;if(ok(u,v))return[Math.round(u),Math.round(v)]}return[x,y]}
  function ding(art,x,y,hp,r,s,name){hp=Math.round(hp*kraft());return{burg:art,name,x,y,z:K3D.hAt(x,y),hp,maxhp:hp,r,bes:D.seite(s)[0].slot,o:-1,bau:1,act:'idle',aim:0,f:1,fl:0}}
  function dinge(s){const K=Wv.ka,m=mitteY(s),O=[ding('tor',LINIE+DICK/2+3,m,W_.TOR,14,s,'BURGTOR')];
-  for(const v of[-116,116]){const[x,y]=stelle(400,m+v,s,34);O.push(ding('stein',x,y,W_.STEIN,12,s,'SCHILDSTEIN'))}
-  const[x,y]=stelle(104,m,s,36);O.push(ding('thron',x,y,W_.THRON,16,s,'THRON'));K.ob=O;K.tor=O[0];K.thron=O[3];
+  if(hat('steine'))for(const v of[-116,116]){const[x,y]=stelle(400,m+v,s,34);O.push(ding('stein',x,y,W_.STEIN,12,s,'SCHILDSTEIN'))}
+  const[x,y]=stelle(104,m,s,36);O.push(ding('thron',x,y,W_.THRON,16,s,'THRON'));K.ob=O;K.tor=O[0];K.thron=O[O.length-1];
   const seit=s?-1:1;K.kessel={x:606,y:m+62*seit,ruhe:hat('pech')?0:Infinity,drin:0,pech:0,wer:-1};K.flick={x:606,y:m-4*seit,rest:hat('flicken')?W_.FLICK_MAX:0,an:0};K.kata={x:722,y:m-78*seit,ruhe:0,drin:0,flug:null,wer:-1}}
  const steine=()=>Wv.ka.ob.filter(o=>o.burg==='stein'&&lebt(o)).length,torZu=()=>{const K=ka();return!!K&&!!K.tor&&lebt(K.tor)};
  // Mauer: feste Waende in Wv.wl ohne Trefferfelder (die Steine malt die Karte selbst, ohne Trefferfelder kann sie niemand zerschlagen). Das Tor ist ein eigenes Stueck, sein Bild kommt aus burg_bild.js

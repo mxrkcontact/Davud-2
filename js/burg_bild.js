@@ -46,7 +46,7 @@ const BSBILD=(()=>{
  function lebe(X,r){const K=B.ka();sicht(X,r,!!K&&K.an===SDUELL.ich());if(!K||!K.ob){X.g.visible=false;return}X.g.visible=true;const h=(x,y)=>K3D.hAt(x,y),m=B.mitteY(K.ab),z=m*YS,ich=SDUELL.ich(),t=K.tor,g0=h(B.LINIE,m);
   pl(X.pf,B.LINIE,g0,z);pl(X.tor,B.LINIE+wackel(t),g0,z);{const f=X.fallT=B.lebt(t)?0:Math.min(1,(X.fallT||0)+.05),sch=1-t.hp/t.maxhp;X.fl.forEach((H,i)=>{H.rotation.z=f*f*1.5;H.rotation.y=B.lebt(t)?(i?1:-1)*sch*.16:0;H.position.y=f*2})}
   const th=K.thron,tl=B.lebt(th);pl(X.thron,th.x+wackel(th),th.z-(tl?0:6),th.y*YS);X.thron.rotation.z=tl?0:.5;X.thron.rotation.x=tl?0:.35;
-  let n=0;K.ob.filter(o=>o.burg==='stein').forEach((o,i)=>{const q=X.stein[i],l=B.lebt(o);if(l)n++;pl(q,o.x+wackel(o),o.z,o.y*YS);q.kr.visible=l;q.kr.position.y=36+Math.sin(tick*.05+i)*2;q.kr.rotation.y=tick*.02});
+  let n=0;for(const q of X.stein)q.visible=B.hat('steine');K.ob.filter(o=>o.burg==='stein').forEach((o,i)=>{const q=X.stein[i],l=B.lebt(o);if(l)n++;pl(q,o.x+wackel(o),o.z,o.y*YS);q.kr.visible=l;q.kr.position.y=36+Math.sin(tick*.05+i)*2;q.kr.rotation.y=tick*.02});
   X.kuppel.visible=tl&&n>0;if(n){pl(X.kuppel,th.x,th.z,th.y*YS);X.kuM.opacity=(n>1?.2:.1)+.03*Math.sin(tick*.08)+(th.fl>0?.18:0)}
   const ke=K.kessel,ka=K.kata;pl(X.kessel,ke.x-26,h(ke.x-26,ke.y),ke.y*YS);X.kessel.visible=B.hat('pech');X.kessel.rotation.z=ke.pech>B.WERTE.PECH-40?-.5:0;
   X.pech.visible=ke.pech>0;if(ke.pech>0){const u=Math.min(1,(B.WERTE.PECH-ke.pech)/18);pl(X.pech,B.LINIE+4,g0+1.2,z);X.pech.scale.set(u*Math.min(1,ke.pech/30+.2),1,u)}

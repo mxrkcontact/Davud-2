@@ -37,7 +37,7 @@ const BSHUD=(()=>{
  function pfeil(x,y,b,c){const d=Math.sin(tick*.14)*2;vieleck([[x+d,y],[x+9+d,y-8],[x+9+d,y-3.4],[x+b+d,y-3.4],[x+b+d,y+3.4],[x+9+d,y+3.4],[x+9+d,y+8]],c)}
  // Von der Seite: links der Thron unter der Kuppel, Turm, Mauer mit Tor, rechts die Angreifer mit Pfeil
  function bild(x,y,w,h,an){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#1c3a5c');g.addColorStop(1,'#3a6a84');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);const b=y+h-10;re(x,b,w,10,'#4a5a44');re(x,b,w,2,'#6a8058');
-  const tx=x+46;ctx.globalAlpha=.3;ctx.fillStyle='#8fe0ff';ctx.beginPath();ctx.arc(tx,b,33,Math.PI,0);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#bff0ff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(tx,b,33,Math.PI,0);ctx.stroke();
+  const tx=x+46;if(B.hat('steine')){ctx.globalAlpha=.3;ctx.fillStyle='#8fe0ff';ctx.beginPath();ctx.arc(tx,b,33,Math.PI,0);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#bff0ff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(tx,b,33,Math.PI,0);ctx.stroke()}
   re(tx-12,b-4,24,4,'#6c727c');re(tx-9,b-28,6,25,'#f0c040');re(tx-9,b-14,17,4,'#b02838');re(tx+5,b-14,3,11,'#f0c040');vieleck([[tx-10,b-28],[tx-10,b-35],[tx-7.5,b-31],[tx-6,b-37],[tx-4.5,b-31],[tx-2,b-35],[tx-2,b-28]],'#ffe070');
   for(const u of[92,-0])if(u){re(x+u,b-34,16,34,'#8a909a');for(const v of[0,6,12])re(x+u+v-.5,b-39,4.5,5,'#a4a8ae');re(x+u+6,b-26,4,8,'#22303c')}
   figur(x+126,b,an?ROT:BLAU,1);figur(x+142,b,an?ROT:BLAU,1);
