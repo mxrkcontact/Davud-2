@@ -37,10 +37,13 @@ const BSTURM=(()=>{
  function stelle(x,y,s,R){const B=Wv.bau,ok=(u,v)=>u>20&&u<LINIE-26&&(v<K3D.M.h/2?0:1)===s&&!H3.bl(u,v,1e9)&&!H3.bl(u-9,v,1e9)&&!H3.bl(u+9,v,1e9)&&K3D.M.rp[K3D.idx(u,v)]<0&&!H3.objAt(u,v)&&!B.some(b=>Math.hypot(b.x-u,(b.y-v)*YS)<R);
   if(ok(x,y))return[x,y];for(let r=8;r<=120;r+=8)for(let i=0;i<16;i++){const a=i/16*6.2832,u=x+Math.cos(a)*r,v=y+Math.sin(a)*r/YS;if(ok(u,v))return[Math.round(u),Math.round(v)]}return[x,y]}
  function ding(art,x,y,hp,r,s,name){hp=Math.round(hp*kraft());return{burg:art,name,x,y,z:K3D.hAt(x,y),hp,maxhp:hp,r,bes:D.seite(s)[0].slot,o:-1,bau:1,act:'idle',aim:0,f:1,fl:0}}
+ // Ein Kreis steht nie in einem Bau: er rutscht an der Mauer entlang bis zur naechsten freien Stelle, weg von den Kreisen, die schon stehen
+ function kreisOrt(x,y,s,L){const ok=v=>v>30&&v<K3D.M.h-30&&(v<K3D.M.h/2?0:1)===s&&!H3.bl(x,v,1e9)&&!Wv.bau.some(b=>Math.hypot(b.x-x,(b.y-v)*YS)<32)&&!L.some(q=>q.x===x&&Math.abs(q.y-v)*YS<W_.KREIS*2+4);
+  for(let r=0;r<=130;r+=6)for(const v of[y+r,y-r])if(ok(v)){L.push({x,y:v});return v}return y}
  function dinge(s){const K=Wv.ka,m=mitteY(s),O=[ding('tor',LINIE+DICK/2+3,m,W_.TOR,14,s,'BURGTOR')];
   if(hat('steine'))for(const v of[-116,116]){const[x,y]=stelle(400,m+v,s,34);O.push(ding('stein',x,y,W_.STEIN,12,s,'SCHILDSTEIN'))}
   const[x,y]=stelle(104,m,s,36);O.push(ding('thron',x,y,W_.THRON,16,s,'THRON'));K.ob=O;K.tor=O[0];K.thron=O[O.length-1];
-  const seit=s?-1:1;K.kessel={x:606,y:m+62*seit,ruhe:hat('pech')?0:Infinity,drin:0,pech:0,wer:-1};K.flick={x:606,y:m-4*seit,rest:hat('flicken')?W_.FLICK_MAX:0,an:0};K.kata={x:722,y:m-78*seit,ruhe:hat('katapult')?0:Infinity,drin:0,flug:null,wer:-1}}
+  const seit=s?-1:1,L=[];K.kessel={x:606,y:kreisOrt(606,m+62*seit,s,L),ruhe:hat('pech')?0:Infinity,drin:0,pech:0,wer:-1};K.flick={x:606,y:kreisOrt(606,m-4*seit,s,L),rest:hat('flicken')?W_.FLICK_MAX:0,an:0};K.kata={x:722,y:kreisOrt(722,m-78*seit,s,L),ruhe:hat('katapult')?0:Infinity,drin:0,flug:null,wer:-1}}
  const steine=()=>Wv.ka.ob.filter(o=>o.burg==='stein'&&lebt(o)).length,torZu=()=>{const K=ka();return!!K&&!!K.tor&&lebt(K.tor)};
  // Mauer: feste Waende in Wv.wl ohne Trefferfelder (die Steine malt die Karte selbst, ohne Trefferfelder kann sie niemand zerschlagen). Das Tor ist ein eigenes Stueck, sein Bild kommt aus burg_bild.js
  function mauern(s){const h=K3D.M.h/2-88,o=spiegel(s,0),k=s?-1:1,a=176-TOR_Y/2,b=176+TOR_Y/2,w=(id,y0,y1,ht)=>({id,x:LINIE,y:o+k*(y0+y1)/2,w:DICK,h:y1-y0,ht,hp:1,maxhp:1,t:'mauer',isWall:true,act:'idle',flash:0,gz:K3D.hAt(LINIE,o+k*(y0+y1)/2),sg:[],burg:1});
