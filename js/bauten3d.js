@@ -225,7 +225,8 @@ const BAU3D=(()=>{
  function weg(X,o){X.g.remove(o.g)}
  // Ein einzelnes Modell fuer die Vorschau (survival_vorschau.js): gleiche Netze wie im Kampf, haengt an keiner Szene. Waffe und Tuer zeigen schraeg nach vorn. null = Bauten noch nicht aufgebaut
  function modell(q){const X=alt;if(!X||!K||!BAUER[q.ty])return null;const F=form(X,q.ty,q.lv||1,q.o|0,...wege(q)),g=new K.T.Group();g.add(netz(X,F.b,false));if(F.h){const k=netz(X,F.h,false);k.position.y=F.hy;k.rotation.y=-.62;g.add(k)}else g.rotation.y=.5;return g}
- function stelle(o,b){const g=o.g,YS=K3D.YS,s=GR[(b.lv||1)-1];g.position.set(b.x,b.z||K3D.hAt(b.x,b.y),b.y*YS);
+ const gros=b=>b.lv>3&&b.ty==='spawn'?STUFE4.BURG:GR[(b.lv||1)-1];
+ function stelle(o,b){const g=o.g,YS=K3D.YS,s=gros(b);g.position.set(b.x,b.z||K3D.hAt(b.x,b.y),b.y*YS);
   let sy=s,sx=s,dy=0,rz=0,rx=0;
   if(b.bl>0){const u=1-b.bl/BAU.BL,e=u<.7?u/.7:1+Math.sin((u-.7)/.3*Math.PI)*.08;sy=s*Math.max(.05,e);sx=s*(.85+.15*Math.min(1,u*1.4))}
   if(b.hp<o.h0&&!b.tot)o.wk=10;o.h0=b.hp;if(o.wk>0){o.wk--;const w=Math.sin(o.wk*1.6)*.05*o.wk/10;rz=w;sx*=1+Math.abs(w)}
@@ -235,6 +236,12 @@ const BAU3D=(()=>{
   const ry=o.kopf?0:Math.atan2(Math.cos(b.aim||0),Math.sin(b.aim||0));g.scale.set(sx,sy,sx);g.position.y+=dy;g.rotation.set(rx,ry,rz);
   if(o.kopf){o.kopf.rotation.y=-(b.aim||0);const r=b.sh>0?Math.sin(b.sh/8*Math.PI)*1.4:0;o.kopf.position.x=-Math.cos(b.aim||0)*r;o.kopf.position.z=-Math.sin(b.aim||0)*r}
   else if(b.sh>0){const k=1+Math.sin(b.sh/20*Math.PI)*.06;g.scale.x*=k;g.scale.z*=k}}
+ // KOENIGSBURG: steht der eigene Held oder ein Kumpan dahinter, wird sie in vier Stufen durchlaessig (ohne Kontur, die waere sonst eine schwarze Flaeche dahinter). Nur Bild, je Geraet
+ const DS=4;function dahinter(b){const f=BAU.bild(b.x,b.y,b.z),t=BAU.bild(b.x,b.y,b.z+52*STUFE4.BURG);if(!f||!t)return false;const h=f.y-t.y,w=h*.62;if(!(h>4))return false;
+  const v=p=>{if(!p||p.down||p.gone||p.act==='die')return false;const q=BAU.bild(p.x,p.y,p.z||0);return!!q&&Math.abs(q.x-f.x)<w&&q.y<f.y-h*.16&&q.y>t.y-h*.05};
+  if(v(Wv.P[mySlot()]))return true;for(const a of Wv.al)if(a.trp&&v(a))return true;return false}
+ function durch(X,o,b){if(b.lv<4||b.ty!=='spawn')return;if(tick%6===((o.s*6)|0))o.hin=STUFE4.DURCH>0&&!b.tot&&!(b.bl>0)&&dahinter(b);const n=clamp((o.du|0)+(tick%3?0:o.hin?1:-1),0,DS);if(n===(o.du|0))return;o.du=n;
+  const[m,k]=o.k.children[0].children;m.material=n?X.md[n-1]:X.mat;if(k)k.visible=!n}
  // ---------------------------------------------------------- UMBAU UND SCHUSS: kleine Effekte, nur aus b.lv, b.w1, b.w2 und b.sh gelesen (gilt darum auch beim Online-Gast)
  const UMB=30,FXW=()=>typeof FX3!=='undefined'&&FX3.an&&FX3.W&&K.q!==undefined?FX3.W:null,FEU=['#fff2a0','#ffa52a','#ff4a14'],
   FUNK={eis:['#ffffff','#7fdcff'],frost:['#ffffff','#7fdcff'],gift:['#d8ffb0','#6ee04a'],sturm:['#ffffff','#b9a4ff'],flamme:FEU,inferno:FEU};
@@ -287,17 +294,17 @@ const BAU3D=(()=>{
  let alt=null;   // Formen des letzten Aufbaus: Geometrien freigeben, auch wenn gerade kein Bau sie zeigt
  function frei(X){if(!X)return;for(const F of X.F.values())for(const G of[F.b,F.h])if(G){G.g.dispose();if(G.kg)G.kg.dispose()}X.F.clear();if(X.wg){X.wg.dispose();X.wg=null}}
  // Stoff der Bauten: Comic-Stoff der Karte, dazu gl je Ecke: leuchten (bis 1 gemischt, ab 1 mit Puls) und flackernde Flammen (ab 3). Ohne das Attribut (alte Formen) bleibt alles gleich
- function stoffL(zt){const m=K.LOOK.stoff({satt:1.25}),f=m.onBeforeCompile;m.onBeforeCompile=q=>{f(q);q.uniforms.uZt=zt;q.vertexShader='attribute float gl;varying float vGl;uniform float uZt;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGl=gl;if(gl>2.5){float h=(gl-3.)/.9,p=position.x*.21+position.z*.17;transformed.x+=h*h*2.2*sin(uZt*.21+p);transformed.z+=h*h*2.2*cos(uZt*.17+p*1.7);transformed.y+=h*2.4*sin(uZt*.34+p*3.);}');
-   q.fragmentShader='varying float vGl;uniform float uZt;\n'+q.fragmentShader.replace('#include <opaque_fragment>','if(vGl>2.5)outgoingLight=diffuseColor.rgb*1.3;else if(vGl>.01)outgoingLight=mix(outgoingLight,diffuseColor.rgb*(1.02+.14*step(.95,vGl)*sin(uZt*.08+vGl*9.)),min(1.,vGl));\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'comicbau';return m}
+ function stoffL(zt,du=0){const m=K.LOOK.stoff({satt:1.25}),f=m.onBeforeCompile;m.onBeforeCompile=q=>{f(q);q.uniforms.uZt=zt;q.vertexShader='attribute float gl;varying float vGl;uniform float uZt;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGl=gl;if(gl>2.5){float h=(gl-3.)/.9,p=position.x*.21+position.z*.17;transformed.x+=h*h*2.2*sin(uZt*.21+p);transformed.z+=h*h*2.2*cos(uZt*.17+p*1.7);transformed.y+=h*2.4*sin(uZt*.34+p*3.);}');
+   q.fragmentShader='varying float vGl;uniform float uZt;\n'+q.fragmentShader.replace('#include <opaque_fragment>','if(vGl>2.5)outgoingLight=diffuseColor.rgb*1.3;else if(vGl>.01)outgoingLight=mix(outgoingLight,diffuseColor.rgb*(1.02+.14*step(.95,vGl)*sin(uZt*.08+vGl*9.)),min(1.,vGl));\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'comicbau';if(du){m.transparent=true;m.opacity=1-du}return m}
  function netze(Kx,V,r){frei(alt);alt=null;if(!(K3D.M&&(K3D.M.srv||K3D.M.haendler))&&!(typeof Wv!=='undefined'&&Wv.srv))return;K=Kx;const T=K.T,X=r.bau={g:new T.Group(),F:new Map(),inst:new Map(),gh:null,st:null};r.g.add(X.g);
-  X.zt={value:0};X.mat=stoffL(X.zt);{const w=new T.Mesh(new T.PlaneGeometry(1,1),X.mat);{const n=w.geometry.attributes.position.count;w.geometry.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(n*3),3));w.geometry.setAttribute('gl',new T.Float32BufferAttribute(new Float32Array(n),1))}w.visible=false;X.g.add(w);X.wg=w.geometry}   // unsichtbar: damit der Stoff schon beim Laden uebersetzt wird, nicht erst beim ersten Bau
+  X.zt={value:0};X.mat=stoffL(X.zt);X.md=STUFE4.DURCH&&STUFE4.an()?[1,2,3,4].map(i=>stoffL(X.zt,STUFE4.DURCH*i/DS)):[];{const w=new T.Mesh(new T.PlaneGeometry(1,1),X.mat);{const n=w.geometry.attributes.position.count;w.geometry.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(n*3),3));w.geometry.setAttribute('gl',new T.Float32BufferAttribute(new Float32Array(n),1))}w.visible=false;X.g.add(w);X.wg=w.geometry;if(X.md.length){const w2=new T.Mesh(w.geometry,X.md[0]);w2.visible=false;X.g.add(w2)}}   // unsichtbar: damit der Stoff schon beim Laden uebersetzt wird, nicht erst beim ersten Bau
   X.rg=ringNetz(X);X.ghR=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.9});X.ghM=new T.MeshBasicMaterial({color:new T.Color('#5aff8a'),transparent:true,opacity:.45,depthWrite:false});X.ghX=new T.MeshBasicMaterial({color:new T.Color('#5aff8a'),transparent:true,opacity:.3,depthWrite:false,depthTest:false});
   X.lm=new T.MeshBasicMaterial({vertexColors:true});X.gm=new T.MeshBasicMaterial({color:new T.Color('#ffb040'),transparent:true,opacity:.45,depthWrite:false,blending:T.AdditiveBlending});
   {const B=K.mkB();saeule(B,0,0,-4,4,4,4,8,[1,1,1]);saeule(B,0,0,4,7,4,0,8,[1,1,1]);saeule(B,0,0,-7,-4,0,4,8,[1,1,1]);X.gg=K.mesh(B,X.gm).geometry}
-  r.mats.push(X.mat,X.ghR,X.ghM,X.ghX,X.lm,X.gm);alt=X}
+  r.mats.push(X.mat,...X.md,X.ghR,X.ghM,X.ghX,X.lm,X.gm);alt=X}
  function lebe(r,V){const X=r.bau;if(!X||!an())return;K=r.bau.K||K;const L=V.bau||[],da=new Set();X.zt.value=tick%100000;
   for(const b of L){if(!BAU3D_OK(b))continue;let o=X.inst.get(b.id);const w=wege(b),k=schl(b.ty,b.lv,b.o,w[0],w[1]);let um=false;if(o&&o.key!==k){um=o.st!==b.lv+w.join()&&!b.tot&&!(b.bl>0);weg(X,o);o=null}
-   if(!o){o=neu(X,b);o.st=b.lv+w.join();o.sh=b.sh|0;X.inst.set(b.id,o);if(um){o.um=tick;umbau(b)}}da.add(b.id);if((b.sh|0)>o.sh+2)schuss(b,o);o.sh=b.sh|0;ruhe(b,o);stelle(o,b)}
+   if(!o){o=neu(X,b);o.st=b.lv+w.join();o.sh=b.sh|0;X.inst.set(b.id,o);if(um){o.um=tick;umbau(b)}}da.add(b.id);if((b.sh|0)>o.sh+2)schuss(b,o);o.sh=b.sh|0;ruhe(b,o);stelle(o,b);if(X.md.length)durch(X,o,b)}
   for(const[id,o]of X.inst)if(!da.has(id)){weg(X,o);X.inst.delete(id)}
   geist(X);haendler(X)}
  const BAU3D_OK=b=>b&&BAUER[b.ty]&&b.x===b.x&&b.y===b.y;
