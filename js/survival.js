@@ -118,6 +118,7 @@ const SURV=(()=>{
  // Treffer auf ein Monster: Schaden zaehlen, Einfrieren und Rueckstoss, Ultimate laden, Kill mit Geld
  {const h0=hitArena;hitArena=function(p,m,base,o={}){if(!m||!m.mon)return h0(p,m,base,o);const hp0=m.hp,d=h0(p,m,base,o);if(!(d>0))return d;const V=Wv,S=V.srv;
    if(p&&p.isHero){p.dmg=(p.dmg||0)+Math.min(d,Math.max(0,hp0));if(typeof AU!=='undefined')AU.laden(p,Math.min(d,Math.max(0,hp0))/p.maxhp*22)}
+   else if(S&&!V.du&&!m.kh&&p&&p.o>=0&&V.P[p.o]){const k=V.P[p.o];k.dmg=(k.dmg||0)+Math.min(d,Math.max(0,hp0))}   // Schaden von Bauten, Truppen, Gift und Thronling zaehlt fuer den Besitzer mit (nur gemeinsam, nur fuer Zwischenstand und Ergebnis)
    if(o&&o.frz&&!m.boss)m.frz=Math.max(m.frz||0,Math.min(50,o.frz*.35));
    if(o&&o.kb&&!m.boss&&m.t==='mon'){const dx=m.x-(o.sx??p.x),dy=m.y-(o.sy??p.y),L=Math.hypot(dx,dy)||1;m.kvx=dx/L*o.kb*.5;m.kvy=dy/L*o.kb*.4}
    if(hp0>0&&m.hp<=0)tot(m,p);return d}}
