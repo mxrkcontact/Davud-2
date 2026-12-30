@@ -65,7 +65,7 @@ const SDKARTE=(()=>{
  function bauten(K){for(const{b,x,y,n}of lageBau(K)){const tot=b.tot||!(b.hp>0),k=n/5.5;
    if(tot){ctx.save();ctx.globalAlpha*=.8;HUDK.platte(x-n,y-n,2*n,2*n,{f:'#4a4048',r:2.5});for(const s of[-1,1])Lp(ctx,{x:x-3*k,y:y-3*k*s},{x:x+3*k,y:y+3*k*s},1.6,'#ff7a6a');ctx.restore();continue}   // gerade zerstoert, verschwindet mit dem Bau
    const eng=b.hp<b.maxhp*.35&&tick%30<15;ctx.fillStyle=HUDK.DUN;HUDK.pfad(x-n-1,y-n-1,2*n+2,2*n+2,3);ctx.fill();ctx.fillStyle=eng?'#ff7a4a':BGELB;HUDK.pfad(x-n,y-n,2*n,2*n,2.5);ctx.fill();zeichenBau(b.ty,x,y,k);
-   const v=clamp(b.lv||1,1,3);for(let i=0;i<v;i++){const u=x+(i-(v-1)/2)*3.4;circ(ctx,u,y+n+.6,1.7,HUDK.DUN);circ(ctx,u,y+n+.6,1.05,'#ffffff')}}}
+   const v=clamp(b.lv||1,1,4);for(let i=0;i<v;i++){const u=x+(i-(v-1)/2)*3.4;circ(ctx,u,y+n+.6,1.7,HUDK.DUN);circ(ctx,u,y+n+.6,1.05,'#ffffff')}}}
  function inhalt(K){const V=Wv,s=z(),P=o=>hin(K,o);
   if(V.hdl){const[x,y]=P(V.hdl);fleck(x,y,3,'#ffd040')}
   for(const q of Wv.du.q)if(q.z===s){const[x,y]=P(q);ctx.strokeStyle=F;ctx.lineWidth=1.2;ctx.setLineDash([2,1.5]);ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.stroke();ctx.setLineDash([])}
