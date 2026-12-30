@@ -70,7 +70,7 @@ const STEUER=(()=>{
   if(kind==='light'){if(p.amo==null)p.amo=N;if(p.amo<1){p.leN=Wv.frame;return}p.amo-=1;if(p.ko>=2)p.koT=0}   // die Schlagfolge aendert nur noch das Bild: links, rechts
   p.zk=kind;s0(p,kind)};
  // Ladung je Bild. Im Blutrausch (Vorgaths Ultimate, p.br) laedt es 1,35-mal so schnell, wie auch Angriff und Tempo dort (arena_ulti.js)
- const RAUSCH=1.35,nachladen=p=>1/AH.lade(p)*(p.br>0?RAUSCH:1);
+ const RAUSCH=1.35,nachladen=p=>1/AH.lade(p)*(p.br>0?RAUSCH:1)*FLOTT.k(p);   // FLOTT.k: je leerer, desto schneller (tempo_neu.js)
  const w0=updWP;updWP=function(p,inp){if(!an()||p.down||p.gone)return w0(p,inp);if(p.amo==null)p.amo=N;p.amo=Math.min(N,p.amo+nachladen(p));
   if(inp){if(inp.heavy){inp.heavy=false;inp.light=true}inp.hh=false;if(Math.hypot(inp.ax||0,inp.ay||0)>.25)p.lr=Math.atan2(inp.ay,inp.ax);merke(p,inp)}
   // Knapp zu frueh gedrueckt: der Druck wartet noch, bis die Ladung da ist
