@@ -55,7 +55,7 @@ const HAENDLER=(()=>{
  const preis=(p,i)=>{const D=KAT[i];const h=hat(p,D.k);return rund(PREIS.ware(S().welle)*team()*D.p*(h===2&&D.p3||1+.5*Math.min(1,h)))};
  const neuPreis=s=>{const A=Wv.hdl&&Wv.hdl.A[s];return rund(PREIS.neu(S().welle)*team()*(1+(A?A.r:0)))};
  // g: 0 normale Pause, 1 nach dem Boss. alt = bisheriges Angebot bei NEU: diese Boss-Waren kommen erst wieder dran, wenn es keine anderen gibt
- const ziehe=(p,g,alt=[])=>{const z=L=>L.filter(i=>hat(p,KAT[i].k)<stufen(KAT[i].k)).sort(()=>Math.random()-.5);return[...(g?z(BOSS).sort((a,b)=>alt.includes(a)-alt.includes(b)).slice(0,BOSSN):[]),...z(LISTE)].slice(0,3)};
+ const ziehe=(p,g,alt=[])=>{const z=L=>L.filter(i=>hat(p,KAT[i].k)<stufen(KAT[i].k)).sort(()=>Math.random()-.5);return[...(g?z(BOSS).sort((a,b)=>alt.includes(a)-alt.includes(b)).slice(0,BOSSN):[]),...z(LISTE)].slice(0,typeof KRONE!=='undefined'?KRONE.waren(3):3)};   // DORNENKRONEN: mit Krone 2 nur zwei
  const ort=()=>{const M=K3D.M,q=M.haendler||[M.w/2,M.h/2];return{x:q[0],y:q[1]}};
 
  // ---------------------------------------------------------- HOST: kommen, gehen, kaufen
@@ -129,7 +129,7 @@ const HAENDLER=(()=>{
  // ---------------------------------------------------------- ONLINE: Haendler, Angebot und Waren im Schnappschuss
  // shd = 0 oder [x,y,f, je Platz 0 oder [a0,a1,a2,gekauft-Bits,r]]; sit = je Platz die Waren als Zeichenkette (Index in KAT, je Stueck ein Buchstabe)
  const IT=i=>String.fromCharCode(97+i);
- {const a0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&an()){const V=Wv,H=V.hdl;o.shd=H&&pause()?[r1(H.x),r1(H.y),H.f,...H.A.map(A=>A?[...A.a.map(i=>i==null?-1:i),A.b[0]|A.b[1]<<1|A.b[2]<<2|(A.g|0)<<3,A.r]:0)]:0;
+ {const a0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&an()){const V=Wv,H=V.hdl;o.shd=H&&pause()?[r1(H.x),r1(H.y),H.f,...H.A.map(A=>A?[...[0,1,2].map(j=>A.a[j]==null?-1:A.a[j]),A.b[0]|A.b[1]<<1|A.b[2]<<2|(A.g|0)<<3,A.r]:0)]:0;
    if(V.P.some(p=>p&&p.it))o.sit=V.P.map(p=>{if(!p||!p.it)return'';let t='';KAT.forEach((D,i)=>{for(let k=0;k<(p.it[D.k]|0);k++)t+=IT(i)});return t})}return a0(o)}}
  {const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);const V=Wv;if(!V||!V.arena||!V.srv)return;
    if('shd' in d){const z=d.shd;V.hdl=z?{x:z[0],y:z[1],f:z[2],A:z.slice(3).map(a=>a?{a:a.slice(0,3).map(i=>i<0?null:i),b:[a[3]&1,a[3]>>1&1,a[3]>>2&1],g:a[3]>>3,r:a[4]}:0)}:null}
