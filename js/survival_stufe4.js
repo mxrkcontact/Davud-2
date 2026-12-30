@@ -15,8 +15,9 @@ const STUFE4=(()=>{
   TAKT=840,                      // Kaserne: Bilder, bis ein gefallener Kumpan ersetzt wird (Stufe 3: 960)
   MISCH=1,                       // Kaserne: 1 = ein Kumpan und eine Endform der Stufe 3, 0 = zwei Kumpane
   LEB=3.2,SCH=3,                 // Leben und Schaden der Truppen auf Stufe 4 mal Grundwert (Stufe 3: 2.16 und 2.1)
-  GROSS=1.36,KOPF=54,SCHILD=92,  // Groesse im Bild (Stufe 3: 1.25), Hoehe der Schussluke, Hoehe des Preisschilds
-  BURG=1.14,                     // Groesse der Koenigsburg: kleiner als die Tuerme, weil sie breit ist und sonst den Kampf verdeckt
+  KOPF=48,SCHILD=84,             // Hoehe der Schussluke (Stufe 3: 46), Hoehe des Preisschilds (Stufe 3: 80)
+  // Groesse im Bild je Form [Breite, Hoehe]. Schluessel: Turm und Moerser w2, Kaserne w1. Wunsch des Nutzers 30.12.2026: nur minimal groesser als dieselbe Stufe 3, Umriss hoechstens 5 bis 10 Prozent
+  MASS={salve:[1.24,1.26],eis:[1.26,1.16],gift:[1.3,1.23],sturm:[1.27,1.27],doppel:[1.26,1.17],splitter:[1.24,1.17],frost:[1.24,1.16],inferno:[1.22,1.17],ritter:[.98,1.04],schuetze:[.98,1.04],tank:[.96,1.04]},
   DURCH=.54;                     // so durchlaessig wird die Koenigsburg, wenn der eigene Held oder ein Kumpan dahinter steht (0 = nie)
  // ---------------------------------------------------------- FORMEN: Weg der Stufe 2 -> Form
  const FORM={arrow:{schnell:'orkan',schwer:'donner'},mortar:{feuer:'sperrfeuer',flamme:'vulkan'},spawn:{ritter:'drachenritter',schuetze:'phoenix',tank:'golem'}};
@@ -49,4 +50,4 @@ const STUFE4=(()=>{
  {const s0=startArena;startArena=function(cfg){RUNDE=NET.role==='guest'?cfg&&cfg.s4?1:0:null;return s0(cfg)}}
  const an=()=>!!(typeof scene!=='undefined'&&scene==='arena'&&RUNDE!==null?RUNDE:AN);
  const frei=()=>an()&&welle()>=AB;
- return{an,setze(v){AN=v?1:0},AB,PREIS,HP,TAKT,MISCH,LEB,SCH,GROSS,KOPF,SCHILD,BURG,DURCH,FORM,Z,TRUPP,W,form,frei}})();
+ return{an,setze(v){AN=v?1:0},AB,PREIS,HP,TAKT,MISCH,LEB,SCH,KOPF,SCHILD,MASS,DURCH,FORM,Z,TRUPP,W,form,frei}})();

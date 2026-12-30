@@ -131,7 +131,7 @@ const SLEX=(()=>{
  function bauDa(sc,q,b){const k=[b.ty,b.lv,b.w1,b.w2].join();if(BG&&bk===k)return;bauWeg();bk=k;
   const K={T,LOOK,q,mkB,quad,box,prism,an,mesh,colL:col,mul,mixc:mix,wa:(c,a)=>[c[0],c[1],c[2],a],hs:(a,b)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)}};BAU3D.dreiecke(K);
   BX={F:new Map(),mat:LOOK.stoff({satt:1.25})};const F=BAU3D.form(BX,b.ty,b.lv,0,...BAU3D.wege(b)),nz=(g,c)=>{const o=new T.Group(),m=new T.Mesh(g.g,BX.mat);m.castShadow=c;m.frustumCulled=false;o.add(m);if(g.kg){const k=new T.Mesh(g.kg,g.km);k.renderOrder=.2;k.frustumCulled=false;o.add(k)}return o};
-  BG=new T.Group();BG.add(nz(F.b,q>0));BG.kopf=null;if(F.h){BG.kopf=nz(F.h,false);BG.kopf.position.y=F.hy;BG.add(BG.kopf)}const s=BAU3D.GR[b.lv-1]||1;BG.scale.set(s,s,s);sc.add(BG)}
+  BG=new T.Group();BG.add(nz(F.b,q>0));BG.kopf=null;if(F.h){BG.kopf=nz(F.h,false);BG.kopf.position.y=F.hy;BG.add(BG.kopf)}const[m,s]=BAU3D.gros(b);BG.scale.set(m,s,m);sc.add(BG)}
  B.bau=X=>{const L=X.L;if(gS&&(gS!==L.scene||gq!==L.q))B.weg();T=L.T;LOOK=A3D.LOOK;gS=L.scene;gq=L.q;if(!wunsch)return false;const w=wunsch.w,st=wunsch.e.g==='gegner',nr=w+(st?10:0);
   if(!G||gw!==nr){frei(G);G=boden(w,st);gw=nr;ok=false;L.scene.add(G);G.visible=false;const g=G;const f=()=>{if(G===g)ok=true};A3D.uebersetze(L.R,G,X.cam,L.scene).then(f,f)}return ok};
  B.sicht=j=>{if(G)G.visible=j;if(BG)BG.visible=j};

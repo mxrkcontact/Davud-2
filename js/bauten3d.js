@@ -10,7 +10,7 @@
 // =====================================================================================
 const BAU3D=(()=>{
  const an=()=>typeof BAU!=='undefined'&&!!(Wv&&Wv.srv&&K3D.M);
- const GR=[1,1.12,1.25,STUFE4.GROSS],VIER={};   // VIER[Bauart](w1,w2,fc) baut die Form der Stufe 4
+ const GR=[1,1.12,1.25],GP=GR.map(g=>[g,g]),VIER={};   // GR Groesse je Stufe (auch Menue und Lexikon), GP dasselbe als [Breite, Hoehe], Stufe 4: STUFE4.MASS. VIER[Bauart](w1,w2,fc) baut die Form der Stufe 4
  // ---------------------------------------------------------- BAUTEILE (lokal: Fuss in 0, y nach oben, Blick des Kopfes nach +x)
  let K=null;const C=h=>K.colL(h);
  const kast=(B,x0,x1,y0,y1,z0,z1,c,d)=>K.box(B,x0,x1,y0,y1,z0,z1,c,d||K.mul(c,.78),d||K.mul(c,.7));
@@ -225,10 +225,10 @@ const BAU3D=(()=>{
  function weg(X,o){X.g.remove(o.g)}
  // Ein einzelnes Modell fuer die Vorschau (survival_vorschau.js): gleiche Netze wie im Kampf, haengt an keiner Szene. Waffe und Tuer zeigen schraeg nach vorn. null = Bauten noch nicht aufgebaut
  function modell(q){const X=alt;if(!X||!K||!BAUER[q.ty])return null;const F=form(X,q.ty,q.lv||1,q.o|0,...wege(q)),g=new K.T.Group();g.add(netz(X,F.b,false));if(F.h){const k=netz(X,F.h,false);k.position.y=F.hy;k.rotation.y=-.62;g.add(k)}else g.rotation.y=.5;return g}
- const gros=b=>b.lv>3&&b.ty==='spawn'?STUFE4.BURG:GR[(b.lv||1)-1];
- function stelle(o,b){const g=o.g,YS=K3D.YS,s=gros(b);g.position.set(b.x,b.z||K3D.hAt(b.x,b.y),b.y*YS);
-  let sy=s,sx=s,dy=0,rz=0,rx=0;
-  if(b.bl>0){const u=1-b.bl/BAU.BL,e=u<.7?u/.7:1+Math.sin((u-.7)/.3*Math.PI)*.08;sy=s*Math.max(.05,e);sx=s*(.85+.15*Math.min(1,u*1.4))}
+ const gros=b=>b.lv>3?STUFE4.MASS[b.ty==='spawn'?b.w1:b.w2]||GP[2]:GP[(b.lv||1)-1];   // [Breite, Hoehe]
+ function stelle(o,b){const g=o.g,YS=K3D.YS,[m,s]=gros(b);g.position.set(b.x,b.z||K3D.hAt(b.x,b.y),b.y*YS);
+  let sy=s,sx=m,dy=0,rz=0,rx=0;
+  if(b.bl>0){const u=1-b.bl/BAU.BL,e=u<.7?u/.7:1+Math.sin((u-.7)/.3*Math.PI)*.08;sy=s*Math.max(.05,e);sx=m*(.85+.15*Math.min(1,u*1.4))}
   if(b.hp<o.h0&&!b.tot)o.wk=10;o.h0=b.hp;if(o.wk>0){o.wk--;const w=Math.sin(o.wk*1.6)*.05*o.wk/10;rz=w;sx*=1+Math.abs(w)}
   if(b.tot>0){const u=Math.min(1,b.tot/BAU.TOT),e=u*u;rz=(o.s<.5?-1:1)*e*.9;rx=(o.s-.5)*e*.6;dy=-e*s*26;sy*=1-e*.45}
   if(o.um){const u=(tick-o.um)/UMB;if(u>=1||u<0)o.um=0;else{const e=u<.55?1-Math.pow(1-u/.55,2):1+Math.sin((u-.55)/.45*Math.PI)*.07;sy*=.5+.5*e;sx*=.88+.12*Math.min(1.05,e);dy-=(1-Math.min(1,e))*7*s}}
@@ -237,7 +237,7 @@ const BAU3D=(()=>{
   if(o.kopf){o.kopf.rotation.y=-(b.aim||0);const r=b.sh>0?Math.sin(b.sh/8*Math.PI)*1.4:0;o.kopf.position.x=-Math.cos(b.aim||0)*r;o.kopf.position.z=-Math.sin(b.aim||0)*r}
   else if(b.sh>0){const k=1+Math.sin(b.sh/20*Math.PI)*.06;g.scale.x*=k;g.scale.z*=k}}
  // KOENIGSBURG: steht der eigene Held oder ein Kumpan dahinter, wird sie in vier Stufen durchlaessig (ohne Kontur, die waere sonst eine schwarze Flaeche dahinter). Nur Bild, je Geraet
- const DS=4;function dahinter(b){const f=BAU.bild(b.x,b.y,b.z),t=BAU.bild(b.x,b.y,b.z+52*STUFE4.BURG);if(!f||!t)return false;const h=f.y-t.y,w=h*.62;if(!(h>4))return false;
+ const DS=4;function dahinter(b){const f=BAU.bild(b.x,b.y,b.z),t=BAU.bild(b.x,b.y,b.z+52*gros(b)[1]);if(!f||!t)return false;const h=f.y-t.y,w=h*.62;if(!(h>4))return false;
   const v=p=>{if(!p||p.down||p.gone||p.act==='die')return false;const q=BAU.bild(p.x,p.y,p.z||0);return!!q&&Math.abs(q.x-f.x)<w&&q.y<f.y-h*.16&&q.y>t.y-h*.05};
   if(v(Wv.P[mySlot()]))return true;for(const a of Wv.al)if(a.trp&&v(a))return true;return false}
  function durch(X,o,b){if(b.lv<4||b.ty!=='spawn')return;if(tick%6===((o.s*6)|0))o.hin=STUFE4.DURCH>0&&!b.tot&&!(b.bl>0)&&dahinter(b);const n=clamp((o.du|0)+(tick%3?0:o.hin?1:-1),0,DS);if(n===(o.du|0))return;o.du=n;
@@ -250,12 +250,12 @@ const BAU3D=(()=>{
   for(let i=0,n=W.kn(16);i<n;i++){const a=i/n*TAU,v=W.rn(.7,1.7);W.ball(x+Math.cos(a)*R*.8,g+3,z+Math.sin(a)*R*.8,W.rn(3.4,6),W.ERDE(),{vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:W.rn(.2,.8),l:W.rn(24,38)})}
   W.bogen(1,x,g+1.4,z,{w:Math.PI,r0:8,r1:R*2.2,l:18,c,c2:'#ffffff'});W.stern(x,g+(b.ty==='spawn'?26:40),z,26,c,10);for(const h of[14,30])W.spane(x,g+h,z,12,['#ffffff',c,'#ffd060'],3.6,{h:1.1})})}
  // Muendung: Blitz und Rauch je Weg, Kopf der Form zeigt nach b.aim
- function schuss(b,o){const W=FXW();if(!W||!o.kopf)return;const[w1,w2]=wege(b),w=w2||w1;if(!w)return;const s=GR[b.lv-1],a=b.aim||0,L=(b.ty==='arrow'?15:11)*s,h=(o.F.hy+(b.ty==='arrow'?5:14))*s,x=b.x+Math.cos(a)*L,z=b.y*K3D.YS+Math.sin(a)*L,y=(b.z||K3D.hAt(b.x,b.y))+h,c=FUNK[w]||['#ffffff',WF[w]];klein(b,()=>{
+ function schuss(b,o){const W=FXW();if(!W||!o.kopf)return;const[w1,w2]=wege(b),w=w2||w1;if(!w)return;const[m,s]=gros(b),a=b.aim||0,L=(b.ty==='arrow'?15:11)*m,h=(o.F.hy+(b.ty==='arrow'?5:14))*s,x=b.x+Math.cos(a)*L,z=b.y*K3D.YS+Math.sin(a)*L,y=(b.z||K3D.hAt(b.x,b.y))+h,c=FUNK[w]||['#ffffff',WF[w]];klein(b,()=>{
   if(b.ty==='arrow'){W.spane(x,y,z,w==='sturm'?9:4,c,w==='sturm'?3.4:2,{a,w:.5,h:.25});if(w==='sturm')W.bogen(1,b.x,b.z||K3D.hAt(b.x,b.y),b.y*K3D.YS,{w:Math.PI,r0:10,r1:34,l:12,c:'#b9a4ff',c2:'#ffffff'});if(w==='gift'||w==='eis')W.ball(x,y,z,2.6,c[1],{l:16,vy:.1})}
   else{W.stern(x,y,z,w==='inferno'?24:17,c[1],7);W.spane(x,y,z,6,c,2.6,{a,w:.6,h:1});for(let i=0;i<W.kn(4);i++)W.ball(x+W.rn(-2,2),y+W.rn(0,3),z+W.rn(-2,2),W.rn(2.6,4.4),w==='frost'?'#dff6ff':'#8a8890',{vx:Math.cos(a)*W.rn(.3,.9),vz:Math.sin(a)*W.rn(.3,.9),vy:W.rn(.3,.7),l:W.rn(20,32)})}})}
  // Ruhe: selten ein Woelkchen an Bauten mit Gift, Eis, Feuer (hoechstens eines je Bau in der Luft)
  const DUNST={gift:'#8fdc6a',eis:'#e4f8ff',frost:'#e4f8ff',feuer:'#8a8890',flamme:'#5a5058',inferno:'#4a3a40'};
- function ruhe(b,o){if(K.q===0||tick%46!==((o.s*46)|0)||b.tot||b.bl>0)return;const W=FXW(),[w1,w2]=wege(b),c=DUNST[w2||w1];if(!W||!c)return;const s=GR[b.lv-1],a=W.rn(0,TAU),r=11*s;klein(b,()=>W.ball(b.x+Math.cos(a)*r,(b.z||K3D.hAt(b.x,b.y))+W.rn(b.ty==='arrow'?26:14,b.ty==='arrow'?34:20)*s,b.y*K3D.YS+Math.sin(a)*r,W.rn(2.4,3.8),c,{vy:w2==='eis'||w2==='frost'?-.12:.35,l:40}))}
+ function ruhe(b,o){if(K.q===0||tick%46!==((o.s*46)|0)||b.tot||b.bl>0)return;const W=FXW(),[w1,w2]=wege(b),c=DUNST[w2||w1];if(!W||!c)return;const[m,s]=gros(b),a=W.rn(0,TAU),r=11*m;klein(b,()=>W.ball(b.x+Math.cos(a)*r,(b.z||K3D.hAt(b.x,b.y))+W.rn(b.ty==='arrow'?26:14,b.ty==='arrow'?34:20)*s,b.y*K3D.YS+Math.sin(a)*r,W.rn(2.4,3.8),c,{vy:w2==='eis'||w2==='frost'?-.12:.35,l:40}))}
  // ---------------------------------------------------------- GEIST beim Bauen: Ring am Boden und die Form der Stufe 1, durchsichtig in Gruen oder Rot
  function ringNetz(X){const B=K.mkB(true),c=C('#ffe08a'),n=28,R0=12.5,R1=15.5;for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,p=(r,w)=>[Math.cos(w)*r,0,Math.sin(w)*r];
    K.quad(B,p(R1,b),p(R1,a),p(R0,a),p(R0,b),K.wa(c,.0),K.wa(c,.0),K.wa(c,.95),K.wa(c,.95));K.quad(B,p(R0,b),p(R0,a),p(R0-5,a),p(R0-5,b),K.wa(c,.95),K.wa(c,.95),K.wa(c,.0),K.wa(c,.0));
@@ -314,4 +314,4 @@ const BAU3D=(()=>{
  function dreiecke(Kx){K=Kx;const out={};for(const ty of['arrow','mortar','spawn'])for(let lv=1;lv<=3;lv++){const f=BAUER[ty](lv,C('#4a8ad8'));out[ty+lv]=Math.round((f.B.p.length+(f.H?f.H.p.length:0))/9)}return out}
  // Fuer Tests und Bilder: Dreiecke aller Wege im Stil s
  function wegDreiecke(X,s){const s0=stil,out={};stil=s||stil;try{for(const ty in W2)for(const a of W2[ty])for(const c of['',...W3[a]]){const F=form(X,ty,c?3:2,0,a,c);out[ty+' '+a+(c?'+'+c:'')]=F.n}}finally{stil=s0}return out}
- return{VIER,X:{k:()=>K,C,kast,saeule,dreh,rund,kugel,leucht,flamme,EISF,kristall,stachel,nagelring,standarte,wimpel,band,armbrust,teller,balken,aus,keil,schlauch,rad,blitz,schwert,um,TAU,WF},netze,lebe,form,modell,dreiecke,GR,W2,W3,WF,wege,wegDreiecke,FUNK,stil:v=>{if(v==='a'||v==='b'){stil=v;store.set('davud_bauform',v)}return stil}}})();
+ return{VIER,gros,X:{k:()=>K,C,kast,saeule,dreh,rund,kugel,leucht,flamme,EISF,kristall,stachel,nagelring,standarte,wimpel,band,armbrust,teller,balken,aus,keil,schlauch,rad,blitz,schwert,um,TAU,WF},netze,lebe,form,modell,dreiecke,GR,W2,W3,WF,wege,wegDreiecke,FUNK,stil:v=>{if(v==='a'||v==='b'){stil=v;store.set('davud_bauform',v)}return stil}}})();
