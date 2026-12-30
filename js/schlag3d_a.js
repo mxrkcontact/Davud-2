@@ -1,7 +1,7 @@
 // Fallen Thrones - LETZTER SCHLAG in 3D, Szenen (N41, Chat SCHLAG): 1 Brakk, 3 Kael, 15 Tova. Aufbau einer Szene: Kopf von schlag3d.js
 // =====================================================================================
 if(typeof SCHLAG3D!=='undefined'&&SCHLAG3D.geht())(()=>{
- const{HELD,stelle,welt,brust,ton,beben,M,WS}=SCHLAG3D,{st,klemm}=SCHLAG,{ball,spane,brocken,bogen,stern,decke,rn,kn,ERDE,STEIN}=FX3.W,{bahn,plus,huegel}=BWG,mi=H3N.W.mi,TAU=Math.PI*2,PI=Math.PI,sin=Math.sin,cos=Math.cos;
+ const{HELD,stelle,welt,brust,ton,beben,M,WS,KAM}=SCHLAG3D,{st,klemm}=SCHLAG,{ball,spane,brocken,bogen,stern,decke,rn,kn,ERDE,STEIN}=FX3.W,{bahn,plus,huegel}=BWG,mi=H3N.W.mi,TAU=Math.PI*2,PI=Math.PI,sin=Math.sin,cos=Math.cos;
  const neu=(L,k)=>{const n='_'+k;if(L[n]===L.n)return false;L[n]=L.n;return true};   // je Schritt nur einmal, auch wenn oefter gemalt wird
  const staub=(X,y,Z,n,v,c)=>FX3.staub(X,y,Z,n,c||ERDE(),v);
 
@@ -66,7 +66,7 @@ if(typeof SCHLAG3D!=='undefined'&&SCHLAG3D.geht())(()=>{
   const dick=t=>1-.12*st(t,10,14)+1.02*st(t,38,56)-.9*st(t,78,90),HP=19;
   HELD[15]={H:66,E:118,hiebe:[26,66],kx:14,zoom:.8,kh:t=>40*st(t,24,40)*(1-st(t,60,69)),gr:dick,
    weg:[[0,104,16,0],[10,108,16,0],[26,40,10,14,'x'],[44,34,16,84,'a'],[58,16,16,88],[66,6,18,26,'x'],[72,10,20,40,'a'],[82,58,26,0,'x'],[118,58,26,0]],
-   dreh:t=>t>=84?-PI*.36*st(t,84,92):0,
+   dreh:(t,L)=>t>=84?.72*KAM(L)*st(t,84,92):0,
    pose(X){const{t,P,I,S,O}=X;let Z;if(t<11)Z=bahn([[0,I],[4,plus(P(DU),{s:[.2,0,0]})],[10,P(DU)]],t);
     else if(t<48){Z=bahn([[11,P(DU)],[14,P(KU)],[42,P(KU)],[48,P(FL)]],t);const a=-(t<26?TAU*2.4*Math.pow((t-10)/16,1.5):TAU*2.4+TAU*3*st(t,26,48)),b=t<26?1:1,w=((a%TAU)-TAU)%TAU;Z=Z.slice();if(t<47){Z[O.s+1]+=w*b;Z[O.s+2]+=HP*(1-cos(w));S.bwX=S.dx=HP*sin(w)}}
     else{const u=st(t,50,57)*(1-st(t,72,80));Z=bahn([[48,P(FL)],[62,plus(P(FL),{R:[0,3,1],L:[0,3,-1],s:[.08,0,0]})],[66,P(PL),'x'],[71,plus(P(PL),{s:[.3,0,0]})],[79,P(DU)],[83,plus(P(SZ),{s:[-.14,0,0]}),'x'],[89,P(SZ)],[97,P(WI)],[118,P(WI)]],t,[1,.5,.3,0,0,0]).slice();if(u>0){Z[O.s+1]-=1.5*u;Z[O.s+2]+=10*u;S.bwX=S.dx=-10*u}
