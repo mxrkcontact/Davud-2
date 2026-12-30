@@ -80,7 +80,7 @@ const KFOTO=(()=>{const L=new Map();
 let ladeT=-9;   // zuletzt gemalt: solange bleiben die Daumenknoepfe weg (schluss.js)
 function drawLade3D(V,u,acc){ladeT=tick;const MP=K3D.MAPS[V.map3d|0]||K3D.MAPS[0];
  if(KFOTO.mal(V.map3d,-OX,0,CW,H,1.12,.5+.5*Math.sin(tick*.004))){for(const[y,h,a,b]of[[0,96,.82,0],[H-150,150,0,.92]]){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,`rgba(2,8,16,${a})`);g.addColorStop(1,`rgba(2,8,16,${b})`);ctx.fillStyle=g;ctx.fillRect(-OX,y,CW,h)}}else weltBild(V.world,.6);
- ST.gross(MP.n,W/2,28,16);txt(V.du&&V.du.ar&&!V.ka?'4 Wellen Survival, dann Arena-Kampf: holt 2 Siege':MP.d,W/2,50,8,'#ffffff','center');   // GEGENEINANDER: beide Spielarten teilen sich die Karte, die Regel ist eine andere
+ ST.gross(MP.n,W/2,28,16);txt(V.du&&V.du.ar&&!V.ka?typeof BSTURM!=='undefined'&&BSTURM.gilt()?'4 Wellen Survival, dann Burgsturm: holt 2 Siege':'4 Wellen Survival, dann Arena-Kampf: holt 2 Siege':MP.d,W/2,50,8,'#ffffff','center');   // GEGENEINANDER: beide Spielarten teilen sich die Karte, die Regel ist eine andere
  const by=202;balken(W/2-110,by,220,6,u,acc);txt('KARTE WIRD AUFGEBAUT '+Math.round(u*100)+'%',W/2,by+12,8,'#ffffff','center');
  tafel(W/2-230,by+28,460,30);txt('TIPP',W/2-220,by+39,8,'#ffd040');const L=wrap(tipp(V.srv?[V.du&&V.du.ar?'srvar':'srv','hoch']:[...(V.duo?['duo']:TIPPS[V.am]?[V.am]:[]),'hoch','arena'],tick/280|0),50);L.slice(0,2).forEach((l,i)=>txt(l,W/2-178,by+(L.length>1?34:39)+i*11,8,'#ffffff'));
  drawExit()}
