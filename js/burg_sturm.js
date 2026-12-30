@@ -12,6 +12,7 @@ const BSTURM=(()=>{
   ZEIT:90*60,                         // so lange hat eine Seite hoechstens
   ZEIG:11*60,ZEIG2:4*60,ENDE:4*60,DANACH:12*60,   // Erklaerung vor dem allerersten Sturm, Ansage vor jedem weiteren, Ergebnis eines Sturms, Pause danach
   WIEDER_AN:5*60,WIEDER_AB:8*60,      // Gefallene kommen wieder: Angreifer am Tor, Verteidiger am Thron
+  MUT:.6,                             // Sturmmut: liegt das Tor am Boden, bekommen die Angreifer nur noch diesen Teil des Schadens (sie laufen durch die ganze Burg)
   THRON:2000,TOR:1500,STEIN:480,       // Leben bei Welle 4 und einem Helden je Seite
   JE_HELD:.75,JE_WELLE:.09,           // je weiterem Helden der Seite und je Welle nach der vierten so viel mehr
   SCHILD:[1,.6,.3],                   // Schaden am Thron, wenn 0, 1 oder 2 Schildsteine stehen
@@ -66,7 +67,7 @@ const BSTURM=(()=>{
   // Tor, Steine und Thron stehen fuer die Angreifer als Ziele da
   {const s0=SDARENA.schein;SDARENA.schein=function(s,P,B,A){const K=ka();return K&&K.ob&&s===K.ab?s0(s,P,B.concat(K.ob),A):s0(s,P,B,A)}}
   // Wo jemand (wieder) auf die Karte kommt
-  {const x0=arSpawnXY;arSpawnXY=function(p){const K=ka();if(!K||!K.ob)return x0(p);const L=D.seite(p.side),i=L.indexOf(p),v=(i-(L.length-1)/2)*34;if(p.side===K.an){p.x=752;p.y=mitteY(K.ab)+v;p.f=-1}else{const t=K.thron;p.x=t.x+46;p.y=t.y+v;p.f=1}}}
+  {const x0=arSpawnXY;arSpawnXY=function(p){const K=ka();if(!K||!K.ob)return x0(p);const L=D.seite(p.side),i=L.indexOf(p),v=(i-(L.length-1)/2)*34;if(p.side===K.an){p.x=K.ph==='kampf'&&!torZu()?LINIE+34:752;p.y=mitteY(K.ab)+v;p.f=-1}else{const t=K.thron;p.x=t.x+46;p.y=t.y+v;p.f=1}}}
   // K.o.: im Sturm kommt man wieder. rsp laeuft in arena.js herunter und stellt ihn mit arRespawn wieder hin
   {const k0=arKO;arKO=function(v,k){k0(v,k);const K=ka();if(K&&v&&v.isHero){v.rsp=v.side===K.an?W_.WIEDER_AN:W_.WIEDER_AB;v.bgR=v.rsp}}}
  }
@@ -123,6 +124,7 @@ const BSTURM=(()=>{
   if(w>=0&&Q.siege[w]>=SDARENA.SIEGE){Q.sieg=w;Q.dauer=V.frame+(Q.kz|0);SWEL.ende()}}
  if(an){
   {const s0=SDARENA.start;SDARENA.start=function(){return kann()?hin():s0()}}
+  {const h0=hitArena;hitArena=function(p,m,b,o){const q=m&&m.kh,K=q&&q.isHero?kampf():null;return h0(p,m,K&&q.side===K.an&&!torZu()?b*W_.MUT:b,o)}}
   {const s0=SDARENA.step;SDARENA.step=function(){return ka()?schritt():s0()}}
  }
  return{WERTE,LINIE,DICK,TOR_Y,KREIS:W_.KREIS,an:()=>an,schalt:v=>{an=!!v},ka,kampf,kann,lebt,ab,wach,helden,steine,torZu,mitteY,imPech,kataZiel,sieger,hoer:f=>HOER.push(f),weiter:()=>{const K=ka();if(K&&K.ph==='zeig'&&K.t<K.t0-45)K.weiter=1}}})();
