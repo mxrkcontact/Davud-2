@@ -11,7 +11,7 @@ const BSBOT=(()=>{
  function wertAn(p,m,K){const q=m.kh,d=ab(p,m);
   if(q.burg==='tor')return d;if(B.torZu())return q.x>B.LINIE&&d<150?d+20:1e9;   // vor dem Tor zaehlt nur, was auch draussen steht
   const eilt=K.t<KNAPP;if(q.burg==='thron')return d+(eilt?-200:B.steine()?90:0);if(q.burg==='stein')return eilt?d+400:d+10;
-  if(q.isHero)return d<75?d-25:d+420;if(q.bau)return d<95&&q.ty!=='spawn'?d+30:d+600;return d<60?d:d+700}
+  if(eilt)return d+150;if(q.isHero)return d<75?d-25:d+420;if(q.bau)return d<95&&q.ty!=='spawn'?d+30:d+600;return d<60?d:d+700}
  // Verteidiger: wer dem Thron nah ist, geht vor. Durch das geschlossene Tor hindurch lohnt nur, wer schiessen kann
  function wertAb(p,m,K){const q=m.kh,d=ab(p,m);if(B.torZu()&&q.x>B.LINIE-10&&d>70&&!AH.fern(p.ci))return 1e9;return d*.6+ab(m,K.thron)*.4-(q.isHero?20:0)}
  function ziel(p,A){const K=B.ka();if(K.ph!=='kampf')return null;const f=p.side===K.an?wertAn:wertAb;let b=null,bs=1e8;for(const m of Wv.al){if(!m.kh||m.down||m.gone||!(m.hp>0))continue;const w=f(p,m,K)-(A.mz===m.id?18:0);if(w<bs){bs=w;b=m}}A.mz=b?b.id:-1;return b?huelle(b):null}

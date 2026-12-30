@@ -12,7 +12,7 @@ const BSTURM=(()=>{
   ZEIT:90*60,                         // so lange hat eine Seite hoechstens
   ZEIG:11*60,ZEIG2:4*60,ENDE:4*60,DANACH:12*60,   // Erklaerung vor dem allerersten Sturm, Ansage vor jedem weiteren, Ergebnis eines Sturms, Pause danach
   WIEDER_AN:5*60,WIEDER_AB:8*60,      // Gefallene kommen wieder: Angreifer am Tor, Verteidiger am Thron
-  THRON:3000,TOR:1500,STEIN:480,       // Leben bei Welle 4 und einem Helden je Seite
+  THRON:2000,TOR:1500,STEIN:480,       // Leben bei Welle 4 und einem Helden je Seite
   JE_HELD:.75,JE_WELLE:.09,           // je weiterem Helden der Seite und je Welle nach der vierten so viel mehr
   SCHILD:[1,.6,.3],                   // Schaden am Thron, wenn 0, 1 oder 2 Schildsteine stehen
   KREIS:24,DRIN:50,                   // Radius der Kreise am Boden, so lange steht man darin, bis es losgeht
