@@ -1,5 +1,5 @@
-// Fallen Thrones - BURG GEGEN BURG (Idee N1, erste Stufe): im ARENA-KAMPF stuermen die Seiten nacheinander die Burg, die die andere in den Wellen gebaut hat. Nur mit ?burg=1 in der Adresse, nur ohne Online-Raum.
-// Ohne den Schalter haengt hier nichts am Spiel: der ARENA-KAMPF laeuft wie bisher (survival_duell_arena.js).
+// Fallen Thrones - BURG GEGEN BURG (Idee N1, erste Stufe): im ARENA-KAMPF stuermen die Seiten nacheinander die Burg, die die andere in den Wellen gebaut hat. Standard, solange kein Online-Raum offen ist (gilt). Online laeuft vorerst der bisherige ARENA-KAMPF.
+// Mit ?burg=0 in der Adresse haengt hier nichts am Spiel: der ARENA-KAMPF laeuft wie frueher (survival_duell_arena.js).
 // Der Sturm laeuft auf der Survival-Karte selbst, in derselben Runde: Wv.ka mit dem Kennzeichen sturm. Damit sagt der Besitzer, wo jemand hingehoert (SDUELL.halb), und die Treffer zwischen den Seiten gehen den Weg des Arena-Kampfs (Schein-Monster).
 // Wv.ka = {n, sturm:1, ph, t, an (stuermt), ab (verteidigt), st (0 erster, 1 zweiter Sturm), erg:[{s,weg,zeit,sch}], ob:[Tor, Schildsteine, Thron], kessel, kata, flick, alt (was danach zurueckkommt)}
 //  ph: zeig (Erklaerung oder Ansage), kampf, ende (Ergebnis des Sturms), aus. Nur in kampf gibt es Schaden (hitArena und hurtP fragen das schon).
@@ -9,7 +9,7 @@
 const BSTURM=(()=>{
  // ---------------------------------------------------------- WERTE, alle an einer Stelle. Gerechnete Startwerte, kein Balance-Test. Zeiten in Bildern (60 = 1 s)
  const WERTE={
-  MECHANIK:{flicken:1,pech:1,steine:1,katapult:1,welle:1},   // jede einzeln abschaltbar (0). Zum Probieren auch in der Adresse: ?burg=1&ohne=pech,katapult
+  MECHANIK:{flicken:1,pech:1,steine:1,katapult:1,welle:1},   // jede einzeln abschaltbar (0). Zum Probieren auch in der Adresse: ?ohne=pech,katapult
   ZEIT:90*60,                         // so lange hat eine Seite hoechstens
   ZEIG:11*60,ZEIG2:4*60,ENDE:4*60,DANACH:12*60,   // Erklaerung vor dem allerersten Sturm, Ansage vor jedem weiteren, Ergebnis eines Sturms, Pause danach
   WIEDER_AN:5*60,WIEDER_AB:8*60,      // Gefallene kommen wieder: Angreifer am Tor, Verteidiger am Thron
@@ -25,10 +25,11 @@ const BSTURM=(()=>{
  };
  const LINIE=632,DICK=16,TOR_Y=64,YS=1.25;                         // Mauer quer durch die Haelfte: x, Dicke, Hoehe der Toroeffnung (vier Felder). Die Karte ist DUELL (karten_survival.js)
  const D=SDUELL,W_=WERTE;
- let an=false;try{an=/[?&]burg=1/.test(location.search);const o=/[?&]ohne=([a-z,]+)/.exec(location.search);if(an&&o)for(const k of o[1].split(','))if(k in W_.MECHANIK)W_.MECHANIK[k]=0}catch(e){}
+ let an=true;try{an=!/[?&]burg=0/.test(location.search);const o=/[?&]ohne=([a-z,]+)/.exec(location.search);if(an&&o)for(const k of o[1].split(','))if(k in W_.MECHANIK)W_.MECHANIK[k]=0}catch(e){}
  const hat=k=>!!W_.MECHANIK[k];
  const ka=()=>typeof Wv!=='undefined'&&Wv&&Wv.ka&&Wv.ka.sturm?Wv.ka:null,kampf=()=>{const K=ka();return K&&K.ph==='kampf'?K:null};
- const kann=()=>an&&NET.role!=='host'&&NET.role!=='guest'&&!!Wv&&!!Wv.du&&!Wv.ka&&!!K3D.M.nischen;
+ // gilt: ohne Online-Raum ist der ARENA-KAMPF ein Burgsturm. Online bleibt er vorerst, wie er war
+ const gilt=()=>an&&NET.role!=='host'&&NET.role!=='guest',kann=()=>gilt()&&!!Wv&&!!Wv.du&&!Wv.ka&&!!K3D.M.nischen;
  const lebt=o=>!!o&&!o.tot&&!o.down&&!o.gone&&o.hp>0,ab=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*YS),helden=s=>D.seite(s).filter(p=>!p.gone),wach=s=>helden(s).filter(p=>!p.down);
  const spiegel=(s,y)=>s?K3D.M.h-y:y,mitteY=s=>spiegel(s,176);        // die zweite Haelfte ist die erste, gespiegelt
  // ---------------------------------------------------------- DINGE DER BURG
@@ -132,4 +133,4 @@ const BSTURM=(()=>{
   {const h0=hitArena;hitArena=function(p,m,b,o){const q=m&&m.kh,K=q&&q.isHero?kampf():null;return h0(p,m,K&&q.side===K.an&&!torZu()?b*W_.MUT:b,o)}}
   {const s0=SDARENA.step;SDARENA.step=function(){return ka()?schritt():s0()}}
  }
- return{WERTE,LINIE,DICK,TOR_Y,KREIS:W_.KREIS,hat,an:()=>an,schalt:v=>{an=!!v},ka,kampf,kann,lebt,ab,wach,helden,steine,torZu,mitteY,imPech,kataZiel,sieger,hoer:f=>HOER.push(f),weiter:()=>{const K=ka();if(K&&K.ph==='zeig'&&K.t<K.t0-45)K.weiter=1}}})();
+ return{WERTE,LINIE,DICK,TOR_Y,KREIS:W_.KREIS,hat,gilt,an:()=>an,schalt:v=>{an=!!v},ka,kampf,kann,lebt,ab,wach,helden,steine,torZu,mitteY,imPech,kataZiel,sieger,hoer:f=>HOER.push(f),weiter:()=>{const K=ka();if(K&&K.ph==='zeig'&&K.t<K.t0-45)K.weiter=1}}})();

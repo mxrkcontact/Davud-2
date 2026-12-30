@@ -1,4 +1,4 @@
-// Fallen Thrones - BURG GEGEN BURG: Anzeige (nur mit ?burg=1). Erklaerung vor dem ersten Sturm, wer stuermt, Uhr, Leben des Throns, Ansagen, Namen und Leben der Burg-Dinge. Nur Bild und der Knopf LOS. Regeln: burg_sturm.js
+// Fallen Thrones - BURG GEGEN BURG: Anzeige (abschaltbar mit ?burg=0). Erklaerung vor dem ersten Sturm, wer stuermt, Uhr, Leben des Throns, Ansagen, Namen und Leben der Burg-Dinge. Nur Bild und der Knopf LOS. Regeln: burg_sturm.js
 // Oben in der Mitte und links sitzt die Tafel an denselben Stellen wie im ARENA-KAMPF (survival_hud.js ruft SDARENA.hud), damit bleibt sie auch neben der Kamera-Aussparung des iPhones frei.
 // =====================================================================================
 const BSHUD=(()=>{
@@ -56,6 +56,8 @@ const BSHUD=(()=>{
  const imKnopf=q=>{const K=B.ka();if(!K||!lang(K)||scene!=='arena')return false;const[x,y,w,h]=KN();return q.x>=x-4&&q.x<=x+w+4&&q.y>=y-4&&q.y<=y+h+4};
  if(B.an()){
   {const h0=SDARENA.hud;SDARENA.hud=function(V,S){return V.ka&&V.ka.sturm?V.ka.ob&&tafel(V):h0(V,S)}}
+  // Kleine Tafel links im Survival: wann der naechste Sturm kommt
+  {const z0=SDARENA.zeile;SDARENA.zeile=function(x,y,w){if(!B.gilt())return z0(x,y,w);const V=Wv,A=SDARENA.ALLE,i=SDUELL.ich(),n=(Math.max(V.du.kw|0,0)+1)*A,j=n<V.srv.welle?Math.ceil(V.srv.welle/A)*A:n;HUDK.platte(x,y,w,22,{f:'#2a2210',r:6,rand:'#8a6a20'});txt(SDARENA.dran()?'GLEICH: BURGSTURM':'BURGSTURM NACH WELLE '+j,x+w/2,y+4,5,GOLD,'center',null);txt('SIEGE',x+w/2,y+13,5,'#e8d0a0','center',null);punkte(x+w/2-30,y+15.5,V.du.siege[i],BLAU);punkte(x+w/2+21,y+15.5,V.du.siege[1-i],ROT)}}
   {const h0=arenaHUD;arenaHUD=function(){const K=B.ka();if(K&&K.ob&&Wv.phase==='fight')dinge(K);h0();try{if(K&&K.ob&&Wv.phase==='fight')mitte(K);else if(NACH){const d=tick-NACH.t;if(d>210||d<0||!Wv||!Wv.du)NACH=null;else if(Wv.phase==='fight')HUDA.banner(NACH.s,NACH.c,62,d,210,9)}}catch(e){console.error('BURG Anzeige',e)}}}
   // Solange Erklaerung oder Ankuendigung stehen, bleiben Entwicklungs-Karten, ihr Knopf und die Live-Karte zu (survival_evo.js und survival_duell_karte.js fragen SDBILD.offen)
   {const o0=SDBILD.offen;SDBILD.offen=()=>{const K=B.ka();return!!K&&K.ph==='zeig'||o0()}}

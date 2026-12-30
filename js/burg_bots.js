@@ -1,4 +1,4 @@
-// Fallen Thrones - BURG GEGEN BURG: so stuermen und verteidigen die Computer-Helden (nur mit ?burg=1 und nur waehrend eines Sturms, sonst fragt niemand hier). Regeln: burg_sturm.js
+// Fallen Thrones - BURG GEGEN BURG: so stuermen und verteidigen die Computer-Helden (abschaltbar mit ?burg=0, nur waehrend eines Sturms, sonst fragt niemand hier). Regeln: burg_sturm.js
 // Angreifer: Tor, dann Verteidiger und Tuerme im Weg, Schildsteine, Thron. Einer bedient das Katapult, solange das Tor steht. Wird die Zeit knapp, gehen alle auf den Thron.
 // Verteidiger: solange das Tor steht, bedient einer den Kessel und einer flickt, der Rest wartet dahinter. Danach geht jeder auf den Angreifer, der dem Thron am naechsten ist.
 // =====================================================================================

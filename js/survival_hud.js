@@ -55,7 +55,7 @@ const SHUD=(()=>{
  function tafel(V,s){const x=LX(),y=19,w=128,ph=s.phase,pz=ph==='pause';
   HUDK.platte(x,y,w,26,{f:ph==='boss'?'#5a1424':'#132a3c',r:8,rand:ph==='boss'?'#ff6a5a':null});
   ST.gross(pz?vor()?'GESCHAFFT':'PAUSE':'WELLE '+s.welle,x+8,y+3,10,pz?'#a8ffc0':'#ffffff','left');
-  if(pz)txt(vor()?'JETZT EINKAUFEN':(V.du&&V.du.ar&&SDARENA.dran()?'ARENA-KAMPF':'NAECHSTE: WELLE '+(s.welle+1))+' IN '+Math.ceil(s.pt/60),x+8,y+16,5,'#c8e4f0','left',null);
+  if(pz)txt(vor()?'JETZT EINKAUFEN':(V.du&&V.du.ar&&SDARENA.dran()?typeof BSTURM!=='undefined'&&BSTURM.gilt()?'BURGSTURM':'ARENA-KAMPF':'NAECHSTE: WELLE '+(s.welle+1))+' IN '+Math.ceil(s.pt/60),x+8,y+16,5,'#c8e4f0','left',null);
   else{const fr=clamp(1-(s.uebrig|0)/Math.max(s.tot|0,s.uebrig|0,1),0,1),bx=x+8,bw=w-40,by=y+17;ctx.fillStyle=HUDK.DUN;HUDK.pfad(bx-1,by-1,bw+2,6,3);ctx.fill();ctx.fillStyle='#24384a';HUDK.pfad(bx,by,bw,4,2);ctx.fill();ctx.fillStyle=ph==='boss'?ROT:'#5fd0ff';HUDK.pfad(bx,by,Math.max(4,bw*fr),4,2);ctx.fill();schaedel(x+w-24,y+18,.7);txt(String(s.uebrig|0),x+w-17,y+15,6,'#ffffff','left',null)}
   HUDK.platte(x,y+29,w,14,{f:'#3a2a08',r:7});muenze(x+10,y+36,3.6);txt(String(geld()),x+18,y+32,6,GOLD,'left',null);if(s.rekord>0)txt('REKORD '+s.rekord,x+w-8,y+33,5,'#c8b080','right',null);if(V.du)SDBILD.leiste(x,y,w)}   // GEGENEINANDER (survival_duell_bild.js): Seelen neben dem Gold, darunter die Gegnerseite
  // ---------------------------------------------------------- BOSS-BALKEN mit Namen
