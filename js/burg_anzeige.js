@@ -28,7 +28,7 @@ const BSHUD=(()=>{
  function dinge(K){if(K.ph==='ende')return;const an=stuermt(K),hc=an?'#ffb0a0':'#a8d8ff';
   for(const o of K.ob)if(B.lebt(o))schild(o.x,o.y,o.z+(o.burg==='thron'?86:o.burg==='tor'?66:62),o.name,o.burg==='thron'?GOLD:hc,o.hp/o.maxhp,5,o.burg==='stein'?0:60);
   const kreis=(q,s,geht)=>schild(q.x+(an?22:-22),q.y,K3D.hAt(q.x,q.y),q.ruhe>0?s+' '+sek(q.ruhe):s,geht?GR:'#8fa4b0',null);
-  if(an)kreis(K.kata,'KATAPULT',!(K.kata.ruhe>0));else{kreis(K.kessel,'PECH GIESSEN',!(K.kessel.ruhe>0));if(B.lebt(K.tor)&&K.tor.hp<K.tor.maxhp&&K.flick.rest>0)kreis(K.flick,'TOR FLICKEN',true)}}
+  if(an)kreis(K.kata,'KATAPULT',!(K.kata.ruhe>0));else{if(B.hat('pech'))kreis(K.kessel,'PECH GIESSEN',!(K.kessel.ruhe>0));if(B.lebt(K.tor)&&K.tor.hp<K.tor.maxhp&&K.flick.rest>0)kreis(K.flick,'TOR FLICKEN',true)}}
  // ---------------------------------------------------------- ERKLAERUNG vor dem ersten Sturm: ein Bild und drei Zeilen
  const P={w:308,h:186},px=()=>W/2-P.w/2,py=44,KN=()=>[W/2-44,py+P.h-27,88,21],lang=K=>K.n===1&&!K.st&&K.ph==='zeig';
  function haus(x,y,k,f){ctx.save();ctx.translate(x,y);ctx.scale(k,k);f();ctx.restore()}
