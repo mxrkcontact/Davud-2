@@ -140,7 +140,7 @@ const B3D=(()=>{
 
  // ---------------------------------------------------------- FIGUREN
  // h: {id,ci,x,y,z,a,al,act,at,mv,pose,art:'sieg'|'verloren',evo,down}. Je id bleibt ein Zustand, damit neue Helden fliessend weiterspielen
- const HM=new Map(),WELT0={arena:true,phase:'fight',am:'tdm',win:0,P:[],prin:[],M:[],proj:[],world:0,frame:0};let ZWANG=null;
+ const HM=new Map(),WELT0={arena:true,phase:'fight',am:'tdm',win:0,P:[],prin:[],M:[],proj:[],al:[],world:0,frame:0};let ZWANG=null;
  {const p0=poseOf;poseOf=function(F){return ZWANG||p0(F)}}
  const JUB=[P({lean:-.12,hd:-.2,fa1:2.9,fa2:3.1,wa:3.2,ba1:2.5,ba2:2.9,fl1:.4,bl1:-.4}),P({lean:.02,hd:-.1,hy:3,fa1:2.5,fa2:2.9,wa:3,ba1:2.9,ba2:3.1,fl1:.55,fl2:.3,bl1:-.55,bl2:-.5})],
   KNIE=[P({lean:.42,hd:.45,hy:13,fa1:.55,fa2:.9,wa:1.5,ba1:.25,ba2:.5,fl1:1.45,fl2:-.15,bl1:.05,bl2:-1.6}),P({lean:.5,hd:.55,hy:13.6,fa1:.5,fa2:.82,wa:1.5,ba1:.2,ba2:.45,fl1:1.45,fl2:-.15,bl1:.05,bl2:-1.6})];

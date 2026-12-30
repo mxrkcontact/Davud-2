@@ -21,7 +21,7 @@
  // Tempo des Ziels merken (hand laeuft jedes Bild, solange es das Ziel sieht)
  function merk(A,m){const f=Wv.frame,k=m.id??m.t;if(A.vk===k&&f-A.vf<3){A.vx+=(clamp(m.x-A.px,-3,3)-A.vx)*.2;A.vy+=(clamp(m.y-A.py,-3,3)-A.vy)*.2}else A.vx=A.vy=0;A.vk=k;A.vf=f;A.px=m.x;A.py=m.y}
  // Bilder, bis die Attacke dort ankommt
- const dauer=(p,k,F,d)=>6+(F.v?d/F.v:F.f==='sprung'?AH.SPR[p.ci]||44:F.f==='wurf'?k==='light'?AH.FLUG+(p.ci===9?AH.ZUND*.6:0):21:0);
+ const dauer=(p,k,F,d)=>6+(F.v?d/F.v:F.f==='sprung'?AH.SPR[p.ci]||44:F.f==='wurf'?k==='light'?AH.FLUG+(p.ci===9?AH.ZUND*.6:0):p.ci===13&&FLOTT.schnell()?AH.FLUG:21:0);   // Rimors Kopf fliegt so lange wie ein Wurf, beim neuen Tempo fiel er sonst hinter Laeufer
  function richte(p,o,A,k,m,fest){const F=AH.form(p,k),R=F.r||1,T=fest?0:dauer(p,k,F,dist(p,m))*S(B.vor)*(.7+Z()*.6),w=S(B.weit)*(Z()-Z());
   const dx=m.x+(fest?0:A.vx*T)-p.x,dy=(m.y+(fest?0:A.vy*T)-p.y)*YS,a=Math.atan2(dy,dx)+(Z()-Z())*S(B.streu),L=AH.bogen(F)?clamp((Math.hypot(dx,dy)+w)/R,.08,1):1;o[k]=true;o.zx=Math.cos(a)*L;o.zy=Math.sin(a)*L}
  const bahn=(p,m)=>STEUER.bahn(p,m),weg=(p,m)=>{const a=Math.atan2((p.y-m.y)*YS,p.x-m.x);return{x:p.x+Math.cos(a)*140,y:p.y+Math.sin(a)*112,fest:1}};
@@ -58,14 +58,14 @@
   const bahnen=(q,x,y,vx,vy,r)=>{const X=p.x-x,Y=(p.y-y)*YS,v=vx*vx+vy*vy;if(v<1)return;const t=(X*vx+Y*vy)/v;if(t<S(B.spaet)||t>36)return;const k=(Y*vx-X*vy)/Math.sqrt(v);if(Math.abs(k)>r+12)return;neu(q,Math.atan2(vy,vx)+(k>=0?1:-1)*Math.PI/2,Math.min(26,t+4),t<17)};
   if(!A.aw)for(const q of V.proj){const e=V.P[q.o];if(!e||q.dead||e===p||arFriend(p,e))continue;
    const P=PULS[q.t];if(P){const n=q.age<=P[1]?P[1]:P[1]+Math.ceil((q.age-P[1])/P[0])*P[0],t=n-q.age,G=q.bz||(q.bz={});if(t<2||t>14||G[p.slot]===n)continue;G[p.slot]=n;
-    const r=q.r+12,d=Math.hypot(p.x-q.x,(p.y-q.y)*YS);if(d<r)neu(q,d<2?Z()*7:Math.atan2((p.y-q.y)*YS,p.x-q.x),Math.min(44,(r-d)/AH.W[p.ci].v+4),t<8);continue}
+    const r=q.r+12,d=Math.hypot(p.x-q.x,(p.y-q.y)*YS);if(d<r)neu(q,d<2?Z()*7:Math.atan2((p.y-q.y)*YS,p.x-q.x),Math.min(44,(r-d)/(AH.W[p.ci].v*FLOTT.mal())+4),t<8);continue}
    if(q.bw>>p.slot&1)continue;
    if(q.gerade||FLIEGT.has(q.t)){bahnen(q,q.x,q.y,q.vx,q.vy*YS,q.r||10);continue}
-   const T=KREIS[q.t];if(!T||q.age<3||q.age>T-6)continue;const z=AA.einschlag(q)||q,r=(q.t==='u_wogen'?116:q.r)+10,d=Math.hypot(p.x-z.x,(p.y-z.y)*YS);if(d<r)neu(q,d<2?Z()*7:Math.atan2((p.y-z.y)*YS,p.x-z.x),Math.min(44,(r-d)/AH.W[p.ci].v+4),T-q.age<14)}
+   const T=KREIS[q.t];if(!T||q.age<3||q.age>T-6)continue;const z=AA.einschlag(q)||q,r=(q.t==='u_wogen'?116:q.r)+10,d=Math.hypot(p.x-z.x,(p.y-z.y)*YS);if(d<r)neu(q,d<2?Z()*7:Math.atan2((p.y-z.y)*YS,p.x-z.x),Math.min(44,(r-d)/(AH.W[p.ci].v*FLOTT.mal())+4),T-q.age<14)}
   if(!A.aw)for(const e of V.P)if(e&&e!==p&&!arFriend(p,e)&&e.rush&&e.stu&&!(e.stu.bw>>p.slot&1))bahnen(e.stu,e.x,e.y,Math.cos(e.rush.a)*e.rush.step,Math.sin(e.rush.a)*e.rush.step,(e.stu.w||18)+4);
   // Landungen aus dem Sprung: Eskarons Ultimate (lu.r) und Brakks Satz (Beben 74). Aus dem Kreis um die Landestelle laufen
   if(!A.aw)for(const e of V.P){if(!e||e===p||arFriend(p,e)||!e.luft||!e.lu)continue;const l=e.lu,r=(l.r||(e.ci===1?74:0))+12,T=l.T-l.t;if(r<13||T<3||l.bw>>p.slot&1)continue;
-   const d=Math.hypot(p.x-l.x,(p.y-l.y)*YS);if(d<r)neu(l,d<2?Z()*7:Math.atan2((p.y-l.y)*YS,p.x-l.x),Math.min(44,(r-d)/AH.W[p.ci].v+4),T<16)}
+   const d=Math.hypot(p.x-l.x,(p.y-l.y)*YS);if(d<r)neu(l,d<2?Z()*7:Math.atan2((p.y-l.y)*YS,p.x-l.x),Math.min(44,(r-d)/(AH.W[p.ci].v*FLOTT.mal())+4),T<16)}
   const a=A.aw;if(!a)return;if(a.t--<=0||!geht(p,p.x+a.x*12,p.y+a.y*10)){A.aw=null;return}o.ax=a.x;o.ay=a.y};
 
  // ---------------------------------------------------------- ULTIMATE: Kegel (Rimor, Tova) und Kreise um sich (Ogruk, Nell) erst, wenn sie zwei Gegner trifft

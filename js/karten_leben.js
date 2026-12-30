@@ -87,7 +87,7 @@ const LEBEN=(()=>{
  function wunsch(p){if(!an()||!M().nebel)return null;let b=null,bd=280;for(const l of Wv.lat){if(Wv.lb.la[l.i])continue;const d=Math.hypot(l.x-p.x,(l.y-p.y)*YS);if(d>=bd||Wv.P.some(q=>lebt(q)&&q!==p&&q.bot&&q.team===p.team&&Math.hypot(l.x-q.x,(l.y-q.y)*YS)<d))continue;bd=d;b=l}return b?{x:b.x,y:b.y}:null}
  // Letzter Schliff an der Bot-Eingabe. tg, bd = Gegner, den er sieht, und der Abstand dazu
  function bot(p,o,A,tg,bd){if(!an())return;const m=M(),L=Wv.lb;
-  if(L.pl&&aufEis(p.x,p.y)){const v=AH.W[p.ci].v*p.st.spd,k=Math.hypot(o.ax,o.ay);if(k>=.2){const x=o.ax*1.5-(p.eisx||0)/v*.5,y=o.ay*1.5-(p.eisy||0)/v*.62,l=Math.hypot(x,y);if(l>.2){o.ax=x/l*k;o.ay=y/l*k}}}   // auf Eis gegen den Schwung lenken
+  if(L.pl&&aufEis(p.x,p.y)){const v=AH.W[p.ci].v*p.st.spd*FLOTT.mal(),k=Math.hypot(o.ax,o.ay);if(k>=.2){const x=o.ax*1.5-(p.eisx||0)/v*.5,y=o.ay*1.5-(p.eisy||0)/v*.62,l=Math.hypot(x,y);if(l>.2){o.ax=x/l*k;o.ay=y/l*k}}}   // auf Eis gegen den Schwung lenken
   if(m.gleis){const l=lore();if(l){const z=l.d>0?p.y*YS+100:(m.h-p.y)*YS+100,eta=l.los?l.los+z/LV:z/LV-(L.t%LT-LOS),dx=p.x-m.gleis,a=Math.abs(dx);   // der Lore ausweichen
    if(eta>-14&&eta<75){if(a<LB+14){o.ax=dx>0||dx===0&&p.slot&1?1:-1;o.ay*=.2;if(eta<16&&a<LB+4&&p.dcd<=0&&!(p.dash>0))o.dash=true}else if(a<70&&o.ax*dx<0){o.ax=0;if(o.dash)o.dash=false}}}}
   if(m.nebel&&!(p.dcd<0)&&!isAtk(p)&&!o.light&&!o.heavy)for(const l of Wv.lat){const d=Math.hypot(l.x-p.x,(l.y-p.y)*YS),da=L.la[l.i];if(d>Math.min(40,CHARS[p.ci].reach*.9)||Wv.frame<l.zu||!H3.lvl(p,l.x,l.y))continue;

@@ -13,7 +13,7 @@ const HWERT=(()=>{
  function roh(ci,m,p,mehr){const w=AH.W[ci],s=m==='srv',H=s&&p&&typeof HAENDLER!=='undefined'?g=>HAENDLER.plus(p,g,mehr):()=>0,q={ci,it:s&&p?Object.assign({},p.it):null};if(mehr)for(const k in mehr)q.it[k]=(q.it[k]|0)+mehr[k];
   const F=typeof BALANCE!=='undefined'?BALANCE.anzeige(ci,m):{hp:1,a:1};   // neue Werte (balance_neu.js)
   const B=Math.round(CHARS[ci].hp*1.4*AT.hpf(ci)*(p?1:F.hp)),L=p?p.maxhp/(1+HAENDLER.plus(p,'leben')):B;
-  return{leben:Math.round(L*(1+H('leben'))),schaden:F.a*AH.EINS*w.d/100/(s?REGEL.schaden:1)*(p?arKraft(p):1)*(1+H('schaden')),takt:60/(s?SDAUER.takt(q):AH.lade({ci})),tempo:w.v*60/FELD*(m==='ffa'?1:1.06)*(s?SRVTEMPO.f():1)*(1+H('tempo')),reich:w.a.r/FELD,
+  return{leben:Math.round(L*(1+H('leben'))),schaden:F.a*AH.EINS*w.d/100/(s?REGEL.schaden:1)*(p?arKraft(p):1)*(1+H('schaden')),takt:60/(s?SDAUER.takt(q):AH.lade({ci})*FLOTT.zeige.lade()),tempo:w.v*60/FELD*(FLOTT.zeige.lauf(m)||(m==='ffa'?1:1.06)*(s?SRVTEMPO.f():1))*(1+H('tempo')),reich:w.a.r/FELD,
    ruest:H('ruest'),krit:.05+H('krit'),regen:H('regen')*B}}
  // g -> [kurz fuer schmale Spalten, ausgeschrieben, Text der Zahl]
  const ART={leben:['LEBEN','LEBEN',x=>String(Math.round(x))],schaden:['SCHADEN','SCHADEN JE ANGRIFF',x=>String(Math.round(x))],takt:['ANGR./S','ANGRIFFE JE SEKUNDE',x=>komma(x)],tempo:['TEMPO','LAUFTEMPO (FELDER/S)',x=>komma(x)],reich:['REICHW.','REICHWEITE (FELDER)',x=>komma(x)],

@@ -83,7 +83,7 @@ const NEU5=(()=>{
     tr(p,m,F.wd,{kb:F.wk,st:F.wu,ur:'s1',sx:m.x-s*nx*20,sy:m.y-s*ny*16});ev({k:'dust',x:r1(m.x),y:r1(m.y),d:s*nx>0?-1:1});ev({k:'num',x:r1(m.x),y:r1(m.y-60),v:'WEG!',c:'#ffd890'});ev({k:'shake',v:2})},
    ende:q=>{if(evo(q,1)){q.pw=F.pw;ev({k:'num',x:r1(q.x),y:r1(q.y-70),v:'PANDAWUT!',c:'#ffd890'})}}});ev({k:'shake',v:3})};
  // PANDAWUT: p.pw Bilder lang laedt Tova 1,2-mal so schnell nach und schlaegt schneller zu
- {const w1=updWP;updWP=function(p,inp){if(!an()||!(p.pw>0)||p.down||p.gone)return w1(p,inp);p.pw--;p.amo=Math.min(STEUER.N,(p.amo??STEUER.N)+.2/AH.lade(p));const s=p.st,b=s.as,B=s.as=b*1.2;try{return w1(p,inp)}finally{s.as=s.as===B?b:s.as/1.2}}}
+ {const w1=updWP;updWP=function(p,inp){if(!an()||!(p.pw>0)||p.down||p.gone)return w1(p,inp);p.pw--;p.amo=Math.min(STEUER.N,(p.amo??STEUER.N)+.2/AH.lade(p)*FLOTT.k(p));const s=p.st,b=s.as,B=s.as=b*1.2;try{return w1(p,inp)}finally{s.as=s.as===B?b:s.as/1.2}}}
  const ultiT=p=>{const F=W5(15).u,q=UQ(p);for(const m of Wv.M)if(m.isHero&&lebt(m)&&kegel(p,m,F.r,F.w)&&!zu(p,m)){AU.hau(p,q,m,F.d,{kb:6,sx:p.x,sy:p.y,col:'#ffd890'});if(!m.down){m.angst=F.fl;m.angX=p.x;m.angY=p.y}}
   stelle(p,'bruell',p.x,p.y,F.r,{col:Math.round(p.aim*100)/100});ev({k:'shake',v:7});ev({k:'sfx',s:'heavy',x:r1(p.x),y:r1(p.y)})};
  UPD.a_bruell=(q,o,k)=>{if(k>36)q.dead=true};
@@ -134,7 +134,7 @@ const NEU5=(()=>{
  function zwang(p,inp){if(p.dunkel>0)p.dunkel--;if(p.riese>0)p.riese--;if(p.schlamm>0)p.schlamm--;
   if(p.angst>0){p.angst--;if(p.down)p.angst=0;else{const a=Math.atan2(p.y-p.angY,p.x-p.angX);if(!p.bot)bufW(p,inp);if(p.buf)p.buf=null;if(p.angst%14===0)ev({k:'num',x:r1(p.x),y:r1(p.y-58),v:'!',c:'#ffd890'});return{ax:Math.cos(a),ay:Math.sin(a)}}}
   return inp}
- const tempo=p=>(p.riese>0?.6:fuss(p)?1.3:1)*(p.schlamm>0?KLUMPEN.f:1)*(Wv.v3&&Wv.am!=='ffa'?1.06:1);   // im 3 gegen 3 in 3D laufen alle Helden 6 % schneller
+ const tempo=p=>(p.riese>0?.6:fuss(p)?1.3:1)*(p.schlamm>0?KLUMPEN.f:1)*(FLOTT.schnell()?FLOTT.F():Wv.v3&&Wv.am!=='ffa'?1.06:1);   // im 3 gegen 3 und SHOWDOWN so schnell wie im SURVIVAL (tempo_neu.js), sonst in 3D 6 % schneller
  function lauf(p,inp,f){if(!an()||p.down||p.gone)return f(p,inp);const q=tempo(p),st=p.st;if(q===1)return f(p,zwang(p,inp));const a=st.spd,b=st.spd=a*q;try{return f(p,zwang(p,inp))}finally{st.spd=st.spd===b?a:st.spd/q}}
  const h0=H3.hero;H3.hero=function(p,inp){return lauf(p,inp,h0)};
  const w0=updWP;updWP=function(p,inp){if(an()&&Wv.v3)return w0(p,inp);return lauf(p,inp,w0)};
