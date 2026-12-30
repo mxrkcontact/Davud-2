@@ -8,8 +8,8 @@ const BSHUD=(()=>{
  const punkte=(x,y,n,c)=>{for(let i=0;i<SDARENA.SIEGE;i++){circ(ctx,x+i*9,y,3.4,HUDK.DUN);circ(ctx,x+i*9,y,2.6,i<n?c:'#33485a')}};
  // ---------------------------------------------------------- TAFEL oben: links Kampf und Siege, in der Mitte wer stuermt, Uhr und Thron
  // Was der zweite Sturm schlagen muss
- const ziel=K=>{const e=K.erg[0];return!e?'':e.weg?'SCHNELLER ALS '+sek(e.zeit)+' S':'MEHR ALS '+pro(e.sch)+' SCHADEN'};
- const kurz=K=>{const e=K.erg[0],w=stuermt(K);return e.weg?(w?'IHR HABT ':'SIE HABEN ')+sek(e.zeit)+' S':(w?'IHR BRAUCHT ':'SIE BRAUCHEN ')+pro(e.sch)};
+ const ziel=K=>{const e=K.erg[0];return!e?'':e.weg?'SCHNELLER ALS '+sek(e.zeit)+' S':e.sch<.005?'1 TREFFER AM THRON':'MEHR ALS '+pro(e.sch)+' SCHADEN'};
+ const kurz=K=>{const e=K.erg[0],w=stuermt(K);return e.weg?(w?'IHR HABT ':'SIE HABEN ')+sek(e.zeit)+' S':(w?'IHR BRAUCHT ':'SIE BRAUCHEN ')+(e.sch<.005?'1 TREFFER':pro(e.sch))};
  function tafel(V){const K=V.ka,i=SDUELL.ich(),x=LX(),an=stuermt(K),c=an?GOLD:BLAU,t=K.thron,f=Math.max(0,t.hp)/t.maxhp,zi=K.st?ziel(K):'',h=zi?41:33;
   HUDK.platte(x,19,128,26,{f:'#3a2410',r:8,rand:'#c08a30'});ST.gross('BURGSTURM',x+8,22,10,'#ffe9a0','left');txt('STURM '+(K.st+1)+' VON 2',x+8,35,5,'#e8d0a0','left',null);punkte(x+86,37,V.du.siege[i],BLAU);punkte(x+108,37,V.du.siege[1-i],ROT);
   HUDK.platte(W/2-58,19,116,h,{f:an?'#3a2a0c':'#102c48',r:9,rand:c});txt(an?'IHR STUERMT':'IHR VERTEIDIGT',W/2-51,23.5,5,an?'#ffe48a':'#a8d8ff','left',null);const z=K.ph==='kampf'?sek(K.t):0;txt(K.ph==='kampf'?z+' S':K.ph==='zeig'?'IN '+sek(K.t):'ENDE',W/2+52,22.5,K.ph==='kampf'?7:5,z&&z<=10?ROT:'#ffffff','right',null);
