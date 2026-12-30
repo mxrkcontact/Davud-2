@@ -21,7 +21,7 @@
  // Tempo des Ziels merken (hand laeuft jedes Bild, solange es das Ziel sieht)
  function merk(A,m){const f=Wv.frame,k=m.id??m.t;if(A.vk===k&&f-A.vf<3){A.vx+=(clamp(m.x-A.px,-3,3)-A.vx)*.2;A.vy+=(clamp(m.y-A.py,-3,3)-A.vy)*.2}else A.vx=A.vy=0;A.vk=k;A.vf=f;A.px=m.x;A.py=m.y}
  // Bilder, bis die Attacke dort ankommt
- const dauer=(p,k,F,d)=>6+(F.v?d/F.v:F.f==='sprung'?AH.SPR[p.ci]||44:F.f==='wurf'?k==='light'?AH.FLUG+(p.ci===9?AH.ZUND*.6:0):21:0);
+ const dauer=(p,k,F,d)=>6+(F.v?d/F.v:F.f==='sprung'?AH.SPR[p.ci]||44:F.f==='wurf'?k==='light'?AH.FLUG+(p.ci===9?AH.ZUND*.6:0):p.ci===13&&FLOTT.schnell()?AH.FLUG:21:0);   // Rimors Kopf fliegt so lange wie ein Wurf, beim neuen Tempo fiel er sonst hinter Laeufer
  function richte(p,o,A,k,m,fest){const F=AH.form(p,k),R=F.r||1,T=fest?0:dauer(p,k,F,dist(p,m))*S(B.vor)*(.7+Z()*.6),w=S(B.weit)*(Z()-Z());
   const dx=m.x+(fest?0:A.vx*T)-p.x,dy=(m.y+(fest?0:A.vy*T)-p.y)*YS,a=Math.atan2(dy,dx)+(Z()-Z())*S(B.streu),L=AH.bogen(F)?clamp((Math.hypot(dx,dy)+w)/R,.08,1):1;o[k]=true;o.zx=Math.cos(a)*L;o.zy=Math.sin(a)*L}
  const bahn=(p,m)=>STEUER.bahn(p,m),weg=(p,m)=>{const a=Math.atan2((p.y-m.y)*YS,p.x-m.x);return{x:p.x+Math.cos(a)*140,y:p.y+Math.sin(a)*112,fest:1}};
