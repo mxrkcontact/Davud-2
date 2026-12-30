@@ -7,10 +7,12 @@ const SERG=(()=>{
  // Einmal je Runde und Geraet: Rekord pruefen und merken
  // Niederlage-Ansage (Chat SCHLIFF): erst NL Bilder GEFALLEN gross ueber der Runde, dann blendet das Ergebnis ein (t = Beginn des Ergebnisses, t0 = Beginn der Ansage)
  const NL=80;
- function stand(V){const s=V.srv;if(!s.erg){const n=Math.max(1,s.welle),z=Math.max(1,n-(s.ein|0));s.erg={n,z,alt:SREK.wert(s.w,s.df),neu:!V.du&&SREK.neu(s.w,s.df,z),t:tick+NL,t0:tick};V.weiter=1}return s.erg}
+ function stand(V){const s=V.srv;if(!s.erg){const n=Math.max(1,s.welle),z=Math.max(1,n-(s.ein|0));s.erg={n,z,alt:s.sieg&&s.sieg.alt!=null?s.sieg.alt:SREK.wert(s.w,s.df),neu:!V.du&&SREK.neu(s.w,s.df,z),t:tick+NL,t0:tick};V.weiter=1}return s.erg}
  function gefallen(V,E){const d=tick-E.t0,e=ease(clamp(d/10,0,1)),o=ease(clamp((NL-d)/12,0,1));ctx.save();ctx.fillStyle=`rgba(30,2,6,${.55*e})`;ctx.fillRect(-OX,0,CW,H);ST.schleier('o',90,.6*e);ST.schleier('u',90,.6*e);
   ctx.globalAlpha*=o;const k=1+(1-ease(clamp(d/16,0,1)))*1.8;ctx.translate(W/2,H/2-24);ctx.scale(k,k);ST.gross('GEFALLEN',0,-16,30,'#ff6a5a');ctx.restore();
-  ctx.save();ctx.globalAlpha*=ease(clamp((d-12)/10,0,1))*o;ANZ.zeile('IN WELLE '+E.n+(V.srv.ein?' - '+E.z+' AB DEM EINSTIEG':'')+(E.neu?' - NEUER REKORD!':''),W/2,H/2+18,300,E.neu?GOLD:'#ffd0c8');ctx.restore()}
+  ctx.save();ctx.globalAlpha*=ease(clamp((d-12)/10,0,1))*o;ANZ.zeile('IN WELLE '+E.n+(V.srv.ein?' - '+E.z+' AB DEM EINSTIEG':'')+(E.neu?' - NEUER REKORD!':''),W/2,H/2+18,300,E.neu?GOLD:'#ffd0c8');sieg(V,W/2,H/2+31);ctx.restore()}
+ // Nach dem Finale weitergespielt (survival_finale.js): der Sieg bleibt
+ const sieg=(V,x,y)=>{if(V.srv.sieg)ANZ.zeile('DER SIEG BLEIBT DIR: BOSS DER WELLE '+SFINALE.W.ZIEL+' BESIEGT',x,y,260,GOLD)};
  // Waehrend der Ansage greifen NOCHMAL und MENUE noch nicht (arena_nochmal.js prueft V.pt)
  {const s0=stepArena;stepArena=function(){ruhig();const V=Wv;if(V&&V.srv&&V.phase==='over'&&V.srv.erg&&tick<V.srv.erg.t)V.pt=Math.min(V.pt,12);s0()}}
  const helden=V=>V.P.filter(Boolean).sort((a,b)=>(b.kills|0)-(a.kills|0)||(b.dmg||0)-(a.dmg||0));
@@ -18,7 +20,7 @@ const SERG=(()=>{
  function kopf(V,E,x,y,k){const t=tick-E.t,a=ease(clamp(t/16,0,1));ctx.save();ctx.globalAlpha*=a;ST.gross('GEFALLEN IN WELLE '+E.n,x,y,k?14:18,'#ffb0a0');
   if(E.neu){const p=1+.06*Math.sin(tick*.15);ctx.save();ctx.translate(x,y+(k?30:36));ctx.scale(p,p);ST.gross('NEUER REKORD!',0,-9,k?16:20,GOLD);ctx.restore();if(E.alt>0)ANZ.zeile('VORHER WELLE '+E.alt,x,y+(k?42:50),200,'#c8b080')}
   else ANZ.zeile('REKORD: WELLE '+E.alt+' - '+WORLDS[V.srv.w].n+' '+DIFF[V.srv.df].n,x,y+(k?24:28),260,'#a8c4d0');ctx.restore()}
- function zeile(V,p,x,y,w,i,me){const c=p===me?'#ffe48a':'#9fe8ff',g=V.srv.geld?V.srv.geld[p.slot]|0:0,e=ease(clamp((tick-V.srv.erg.t-10-i*5)/12,0,1));ctx.save();ctx.globalAlpha*=e;ctx.translate((1-e)*20,0);
+ function zeile(V,p,x,y,w,i,me,t0){const c=p===me?'#ffe48a':'#9fe8ff',g=V.srv.geld?V.srv.geld[p.slot]|0:0,e=ease(clamp((tick-(t0??V.srv.erg.t)-10-i*5)/12,0,1));ctx.save();ctx.globalAlpha*=e;ctx.translate((1-e)*20,0);
   HUDK.platte(x,y,w,17,{f:p===me?'#3a2c0c':'#10283a',r:6,rand:p===me?'#ffd040':null});ANZ.zeile(arName(p),x+8,y+5,w*.34,c,'left');
   const col=[[fmtZ(p.kills),'KILLS'],[fmtZ(p.dmg),'SCHADEN'],[fmtZ(g),'GELD']];col.forEach(([v,l],j)=>{const cx=x+w*.46+j*w*.19;txt(v,cx,y+3,8,'#ffffff','center',null);txt(l,cx,y+11.5,4,'#8aa4b0','center',null)});ctx.restore()}
  function knoepfe(V){const k=ease(clamp((V.pt-14)/12,0,1));if(k<=0)return;ctx.save();ctx.globalAlpha*=k;
@@ -68,11 +70,12 @@ const SERG=(()=>{
   txt('WELLE',0,-15,6,'#fff4d0','center',null);HUDK.gross(String(E.n),0,-7,18,'#ffffff',1,HUDK.DUN);ctx.restore();
   if(E.neu){const p=1+.06*Math.sin(tick*.15);ctx.save();ctx.translate(R,cy+42);ctx.scale(p,p);ST.gross('NEUER REKORD!',0,-8,14,GOLD);ctx.restore()}else ANZ.zeile('REKORD WELLE '+E.alt,R,cy+36,180,'#a8c4d0');
   if(V.srv.ein)ANZ.zeile('AB DEM EINSTIEG: '+E.z+(E.z===1?' WELLE':' WELLEN'),R,cy+47,190,'#ffe9a0');   // aus dem Film gestartet: fuer Rekord und Pokale zaehlt nur das
-  const x=R-110,y0=cy+(V.srv.ein?60:56);L.slice(0,4).forEach((p,i)=>zeile(V,p,x,y0+i*20,220,i,me));
+  if(V.srv.sieg)sieg(V,R,cy+(V.srv.ein?58:50));
+  const x=R-110,y0=cy+(V.srv.ein?V.srv.sieg?70:60:V.srv.sieg?62:56);L.slice(0,4).forEach((p,i)=>zeile(V,p,x,y0+i*20,220,i,me));
   POKALE.ende(W/2-118+OX*.15,211,350,true);knoepfe(V)}
  // Unter dem Ergebnis keine Kampfanzeige: Lebenskasten mit H/LEER/R und Abschussliste ruhen, sobald die Runde vorbei ist (sonst stehen sie zwischen MENUE und NOCHMAL)
  // hud_kampf.js laedt erst nach dieser Datei: die Huellen kommen darum beim ersten Spielschritt dazu
  let ruhe=false;function ruhig(){if(ruhe||typeof HUDK==='undefined'||typeof ANZ==='undefined')return;ruhe=true;const k0=ANZ.kasten,f0=HUDK.feed,aus=()=>Wv&&Wv.srv&&Wv.phase==='over';
   ANZ.kasten=function(){if(!aus())return k0.apply(this,arguments)};HUDK.feed=function(){if(!aus())return f0.apply(this,arguments)}}
  {const a0=arOver;arOver=function(){const V=Wv;if(!V||!V.srv)return a0();const E=stand(V);if(tick<E.t)return gefallen(V,E);tafelB(V,E)}}
- return{stand,helden}})();
+ return{stand,helden,zeile}})();

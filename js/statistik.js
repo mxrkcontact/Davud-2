@@ -48,12 +48,12 @@ const STATZ=(()=>{
  const welle=()=>{const V=Wv;return R.modus==='WELLEN'?V&&V.wave|0:R.modus==='SURVIVAL'?V&&V.srv?V.srv.welle|0:0:0};
  function ergebnis(V){if(R.modus==='DUELL'){const s=V.wins.findIndex(w=>w>=2);return s<0?'unentschieden':mode==='local'?'fertig':s===0?'sieg':'niederlage'}
   if(R.modus==='WELLEN')return V.over&&V.over.sieg?'sieg':'niederlage';
-  if(R.modus==='SURVIVAL'){if(!V.du)return'fertig';const w=V.du.sieg;return w===-1?'unentschieden':w===SDUELL.ich()?'sieg':'niederlage'}
+  if(R.modus==='SURVIVAL'){if(!V.du)return V.srv&&V.srv.sieg?'sieg':'fertig';const w=V.du.sieg;return w===-1?'unentschieden':w===SDUELL.ich()?'sieg':'niederlage'}
   const me=V.P[mySlot()];return V.win===-2?'unentschieden':me&&me.team===V.win?'sieg':'niederlage'}
  function anfang(V){const A=art(V),n=A.C.length;R={V,du:!!V.du,t:tick,modus:A.modus,w:0,ende:false,sieg:false,p:{rid:zufall(),modus:A.modus,spielart:A.spielart,netz:A.netz,menschen:n,helden:A.C.map(HN).join(',')}};
   const w=welle(),ein=V.srv?V.srv.ein|0:0;if(ein)R.p.einstieg=ein;else if(A.modus==='WELLEN'&&w>1)R.p.einstieg=w-1;   // einstieg: so viele Wellen hat der Spieler nicht selbst gespielt (Film im Startbild) oder schon beim letzten Mal (WEITERSPIELEN)
   melde('runde_start',R.p)}
- function schluss(e){if(e==='sieg'&&R.modus==='WELLEN')R.sieg=true;const p=Object.assign({},R.p,{ergebnis:R.sieg?'sieg':e,laenge:Math.max(0,Math.round((R.tz-R.t)/60))});if(R.w)p.welle=R.w;if(e!=='abbruch'||p.laenge>=60)gespielt++;melde('runde_ende',p)}
+ function schluss(e){if(e==='sieg'&&(R.modus==='WELLEN'||R.modus==='SURVIVAL'&&!R.du))R.sieg=true;const p=Object.assign({},R.p,{ergebnis:R.sieg?'sieg':e,laenge:Math.max(0,Math.round((R.tz-R.t)/60))});if(R.w)p.welle=R.w;if(e!=='abbruch'||p.laenge>=60)gespielt++;melde('runde_ende',p)}
  function schau(){const V=NET.role==='guest'?null:objekt();
   if(R&&V!==R.V){if(!R.ende)schluss('abbruch');R=null}
   if(!V)return;if(!R){if(scene==='stats')return;anfang(V)}

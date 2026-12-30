@@ -51,8 +51,9 @@ const SWEL=(()=>{
   for(const p of V.P){if(!p||p.gone)continue;if(p.down){const x=p.x,y=p.y;arRespawn(p);if(!K3D.solid(x,y)){p.x=x;p.y=y;H3.place(p)}}p.rd=0}   // K.o.-Helden stehen auf, wo sie lagen
   const g=Math.round((10+S.welle*4)*DIFF[S.df].coin);V.P.forEach((p,s)=>{if(p&&!p.gone)SURV.geld(s,g)})}   // Lohn fuer die geschaffte Welle
  function ende(){const V=Wv;V.phase='over';V.win=-1;V.pt=0;V.srv.phase='aus';SURV.ev({a:'zu'});tor();SURV.ev({a:'ende',n:V.srv.welle});ev({k:'sfx',s:'ko'});ev({k:'shake',v:8})}
- function step(){const V=Wv,S=V.srv;if(!S||V.phase!=='fight')return;const P=V.P.filter(p=>p&&!p.gone);
-  if(P.length&&P.every(p=>p.down)){ende();return}
+ function step(){const V=Wv,S=V.srv;if(!S||V.phase!=='fight')return;if(typeof SFINALE!=='undefined'&&SFINALE.halt())return;   // Boss der Welle 20 besiegt: Siegesfeier (survival_finale.js)
+  const P=V.P.filter(p=>p&&!p.gone);
+  if(P.length&&P.every(p=>p.down)&&!(typeof SCHLAG!=='undefined'&&SCHLAG.an&&SCHLAG.an())){ende();return}   // Boss und letzter Held fallen zugleich: der Boss zaehlt zuerst (LETZTER SCHLAG, survival_schlag.js)
   const lebend=SURV.alle().length;S.uebrig=lebend+S.warte.length;
   if(S.phase==='pause'){botsBereit();if(alleBereit())S.pt=Math.min(S.pt,60);if(--S.pt<=0)welleLos();return}
   if(S.warte.length&&lebend<SURV.MAX()&&--spT<=0){const e=S.warte.shift(),m=SURV.spawn(e[0],e[1],e[2]),w=S.welle,f=S.warte[0];if(m&&e[2]===2&&typeof BOSSE!=='undefined'&&BOSSE.mini)BOSSE.mini(m);
@@ -72,4 +73,4 @@ const SWEL=(()=>{
    if(NET.role!=='guest')V.du?SDUELL.step():step()}}   // GEGENEINANDER (survival_duell.js) hat seinen eigenen Ablauf: zwei Seiten, gleiche Welle
  // Waehrend der Welle laeuft keine Uhr ab, und die Punkte eines Teams zaehlen nicht
  {const c0=arCheckWin;arCheckWin=function(){if(Wv&&Wv.srv)return;return c0()}}
- return{ERST,PAUSE,BOSSALLE,REST,RESTZEIT,faktor,plan,istBoss,istMini,weiter,bereit,alleBereit,botsBereit,menge,ende,team,SPAET}})();
+ return{ERST,PAUSE,BOSSALLE,REST,RESTZEIT,faktor,plan,istBoss,istMini,weiter,bereit,alleBereit,botsBereit,menge,ende,welleAus,team,SPAET}})();
