@@ -53,8 +53,8 @@ const BSBILD=(()=>{
   const kx=ka.x+30;pl(X.kata,kx,h(kx,ka.y),ka.y*YS);X.kata.visible=B.hat('katapult');const seit=ka.schuss?Wv.frame-ka.schuss:999;X.arm.rotation.z=seit<8?-1.15+seit/8*1.75:Math.max(-1.15,.6-(seit-8)/(B.WERTE.KATA_RUHE-60)*1.75);   // zurueckgezogen (nach +x), schnellt nach vorn, wird langsam wieder gespannt
   const f=ka.flug;X.kugel.visible=!!f;if(f){const u=f.t/B.WERTE.KATA_FLUG;pl(X.kugel,f.x0+(f.x1-f.x0)*u,f.z0+30+(f.z1-f.z0-20)*u+Math.sin(u*Math.PI)*110,(f.y0+(f.y1-f.y0)*u)*YS);X.kugel.rotation.x=f.t*.2;X.kugel.rotation.z=f.t*.14}
   for(const k of X.kr){const q=K[k.n],s=k.n==='kata'?K.an:K.ab,mein=s===ich,bereit=k.n==='flick'?B.lebt(t)&&t.hp<t.maxhp&&q.rest>0:!(q.ruhe>0);k.o.visible=B.hat(k.k)&&(k.n!=='flick'||B.lebt(t));pl(k.o,q.x,h(q.x,q.y)+1.4,q.y*YS);k.m.color.set(bereit?mein?BLAU:ROT:GRAU);k.m.opacity=bereit?mein?.7+.3*Math.sin(tick*.12):.45:.35;const u=k.n==='flick'?(q.an?.5+.5*Math.sin(tick*.2):0):q.drin/B.WERTE.DRIN;k.F.visible=u>.02;k.F.scale.set(Math.max(.02,u),1,Math.max(.02,u));k.f.color.set(mein?'#a8e0ff':'#ffb0a0')}}
- if(B.an()&&typeof KBILD!=='undefined'){const n0=KBILD.netze,l0=KBILD.lebe;
-  // Nur im ARENA-KAMPF ohne Online-Raum. Steht die Karte schon, wird es beim ersten Bild nachgeholt
+ if(typeof KBILD!=='undefined'){const n0=KBILD.netze,l0=KBILD.lebe;
+  // Nur im ARENA-KAMPF mit Burgsturm. Steht die Karte schon, wird es beim ersten Bild nachgeholt
   const soll=()=>B.gilt()&&!!Wv&&!!Wv.du&&!!Wv.du.ar&&!!K3D.M.nischen,baue=r=>{if(r.burg||r.burgK.f||!soll())return;try{netze(r.burgK.K,r)}catch(e){r.burgK.f=1;console.error('BURG netze',e)}};
   KBILD.netze=function(K,V,g){const r=n0(K,V,g);r.burgK={K};baue(r);return r};
   KBILD.lebe=function(r,V,me){l0(r,V,me);if(!r.burg&&r.burgK)baue(r);if(r.burg)try{lebe(r.burg,r)}catch(e){console.error('BURG lebe',e)}}}

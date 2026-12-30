@@ -48,13 +48,13 @@ const BSHUD=(()=>{
  function erklaerung(K){const d=K.t0-K.t,u=ease(clamp(d/12,0,1)),an=stuermt(K),x=px(),y=py;if(u<=0)return;ctx.save();ctx.globalAlpha*=u*.55;ctx.fillStyle='#020810';ctx.fillRect(-OX,0,CW,H);ctx.globalAlpha=u;ST.tafel(x,y,P.w,P.h,{c:an?GOLD:BLAU,bg:'rgba(6,18,30,.95)'});
   ST.gross(an?'STUERMT IHRE BURG':'SCHUETZT EURE BURG',W/2,y+8,13,an?GOLD:'#a8d8ff');bild(x+10,y+29,P.w-20,62,an);
   [an?'BRECHT DAS TOR AUF UND ZERSTOERT DEN THRON':'HALTET DAS TOR UND DEN THRON',(an?'DANACH STUERMEN SIE EURE BURG':'DANACH STUERMT IHR IHRE BURG')+' - SCHNELLER GEWINNT',kreise(an)[0]].forEach((s,i)=>{const Y=y+99+i*18;circ(ctx,x+18,Y+4,6.4,HUDK.DUN);circ(ctx,x+18,Y+4,5.4,an?'#a87820':'#2a6aa8');txt(String(i+1),x+18.3,Y+.8,6,'#ffffff','center',null);ANZ.zeile(s,x+30,Y,P.w-40,WEISS,'left',7)});
-  ST.knopf(...KN(),'LOS  '+sek(K.t),{art:'gruen',g:8});ctx.restore()}
+  {const n=B.menschen().length,da=n-Math.max(0,B.offen(K)<0?n:B.offen(K)),ich=K.los&&K.los[mySlot()];ST.knopf(...KN(),n>1&&da?(ich?'WARTE ':'LOS  ')+da+'/'+n+'  '+sek(K.t):'LOS  '+sek(K.t),{art:ich&&n>1?'aus':'gruen',g:n>1&&da?7:8})}ctx.restore()}
  // Zwischen den Stuermen: gross, wer jetzt dran ist
  function gross(s,c,u1,d,D,u2){const e=ease(clamp(d/14,0,1)),o=ease(clamp((D-d)/12,0,1));ctx.save();ctx.globalAlpha*=Math.min(e,o);ST.schleier('o',120,.5);const k=1+(1-e)*1.4;ctx.save();ctx.translate(W/2,92);ctx.scale(k,k);ST.gross(s,0,-12,s.length>16?15:19,c);ctx.restore();if(u1){const b=u1.length*7+22;HUDK.platte(W/2-b/2,116,b,17,{f:'#0c1c2c',r:8});txt(u1,W/2,121,7,WEISS,'center',null)}if(u2){const b=u2.length*6+22;HUDK.platte(W/2-b/2,136,b,15,{f:'#0c1c2c',r:7});txt(u2,W/2,140.5,6,GR,'center',null)}ctx.restore()}
  function mitte(K){const an=stuermt(K);if(K.ph==='zeig'){if(lang(K))return erklaerung(K);const d=K.t0-K.t,zi=ziel(K);gross(an?'JETZT STUERMT IHR!':'JETZT VERTEIDIGT IHR!',an?GOLD:BLAU,zi?(an?'EUER ZIEL: ':'GEGNER BRAUCHT: ')+zi:'START IN '+sek(K.t),d,K.t0,kreise(an)[1])}
   else if(K.ph==='ende'){const e=K.erg[K.st],gut=e.weg===an;gross(e.weg?'THRON ZERSTOERT!':'DER THRON HAELT!',gut?GR:ROT,e.weg?'NACH '+sek(e.zeit)+' SEKUNDEN':pro(e.sch)+' SCHADEN AM THRON',B.WERTE.ENDE-K.t,B.WERTE.ENDE)}}
  const imKnopf=q=>{const K=B.ka();if(!K||!lang(K)||scene!=='arena')return false;const[x,y,w,h]=KN();return q.x>=x-4&&q.x<=x+w+4&&q.y>=y-4&&q.y<=y+h+4};
- if(B.an()){
+ {
   {const h0=SDARENA.hud;SDARENA.hud=function(V,S){return V.ka&&V.ka.sturm?V.ka.ob&&tafel(V):h0(V,S)}}
   // Kleine Tafel links im Survival: wann der naechste Sturm kommt
   {const z0=SDARENA.zeile;SDARENA.zeile=function(x,y,w){if(!B.gilt())return z0(x,y,w);const V=Wv,A=SDARENA.ALLE,i=SDUELL.ich(),n=(Math.max(V.du.kw|0,0)+1)*A,j=n<V.srv.welle?Math.ceil(V.srv.welle/A)*A:n;HUDK.platte(x,y,w,22,{f:'#2a2210',r:6,rand:'#8a6a20'});txt(SDARENA.dran()?'GLEICH: BURGSTURM':'BURGSTURM NACH WELLE '+j,x+w/2,y+4,5,GOLD,'center',null);txt('SIEGE',x+w/2,y+13,5,'#e8d0a0','center',null);punkte(x+w/2-30,y+15.5,V.du.siege[i],BLAU);punkte(x+w/2+21,y+15.5,V.du.siege[1-i],ROT)}}

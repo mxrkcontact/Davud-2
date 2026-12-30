@@ -23,7 +23,7 @@ const BSBOT=(()=>{
   if(i===(L.length>1?1:0)&&K.flick.rest>0&&K.tor.hp<K.tor.maxhp*.8)return[K.flick.x,K.flick.y];
   if(tg&&AH.fern(p.ci)&&bd<200)return null;return[572,B.mitteY(K.ab)+(i%2?34:-34)]}
  // Im Sturm zieht sich kein Angreifer zurueck (er kommt nach fuenf Sekunden wieder)
- if(B.an()){
+ {
   {const z0=SPIEL.ziel;SPIEL.ziel=(p,A,tg,bd)=>mit(p)?ziel(p,A):z0(p,A,tg,bd)}
   {const b0=SPIEL.bot;SPIEL.bot=(p,A,tg,bd)=>mit(p)?wohin(p,A,tg,bd):b0(p,A,tg,bd)}
   {const w0=TB.weg;TB.weg=(p,A,tg,bd,tr,z)=>mit(p)&&(p.side===B.ka().an||z)?null:w0(p,A,tg,bd,tr,z)}

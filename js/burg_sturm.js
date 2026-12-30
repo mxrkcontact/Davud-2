@@ -1,5 +1,5 @@
-// Fallen Thrones - BURG GEGEN BURG (Idee N1, erste Stufe): im ARENA-KAMPF stuermen die Seiten nacheinander die Burg, die die andere in den Wellen gebaut hat. Standard, solange kein Online-Raum offen ist (gilt). Online laeuft vorerst der bisherige ARENA-KAMPF.
-// Mit ?burg=0 in der Adresse haengt hier nichts am Spiel: der ARENA-KAMPF laeuft wie frueher (survival_duell_arena.js).
+// Fallen Thrones - BURG GEGEN BURG (Idee N1, erste Stufe): im ARENA-KAMPF stuermen die Seiten nacheinander die Burg, die die andere in den Wellen gebaut hat. Standard, auch online (burg_netz.js: nur der Host rechnet).
+// Mit ?burg=0 in der Adresse faengt nie ein Sturm an: der ARENA-KAMPF laeuft wie frueher (survival_duell_arena.js). Online entscheidet die Adresse des Hosts. Alles hier fragt zuerst ka(), ausserhalb eines Sturms aendert sich nichts.
 // Der Sturm laeuft auf der Survival-Karte selbst, in derselben Runde: Wv.ka mit dem Kennzeichen sturm. Damit sagt der Besitzer, wo jemand hingehoert (SDUELL.halb), und die Treffer zwischen den Seiten gehen den Weg des Arena-Kampfs (Schein-Monster).
 // Wv.ka = {n, sturm:1, ph, t, an (stuermt), ab (verteidigt), st (0 erster, 1 zweiter Sturm), erg:[{s,weg,zeit,sch}], ob:[Tor, Schildsteine, Thron], kessel, kata, flick, alt (was danach zurueckkommt)}
 //  ph: zeig (Erklaerung oder Ansage), kampf, ende (Ergebnis des Sturms), aus. Nur in kampf gibt es Schaden (hitArena und hurtP fragen das schon).
@@ -26,10 +26,12 @@ const BSTURM=(()=>{
  const LINIE=632,DICK=16,TOR_Y=64,YS=1.25;                         // Mauer quer durch die Haelfte: x, Dicke, Hoehe der Toroeffnung (vier Felder). Die Karte ist DUELL (karten_survival.js)
  const D=SDUELL,W_=WERTE;
  let an=true;try{an=!/[?&]burg=0/.test(location.search);const o=/[?&]ohne=([a-z,]+)/.exec(location.search);if(an&&o)for(const k of o[1].split(','))if(k in W_.MECHANIK)W_.MECHANIK[k]=0}catch(e){}
- const hat=k=>!!W_.MECHANIK[k];
+ // Online gilt, was der Host eingestellt hat (burg_netz.js): 0 = bisheriger ARENA-KAMPF, sonst 1 + 2 * Bits der Mechaniken
+ const MK=Object.keys(W_.MECHANIK),zahl=()=>an?1|MK.reduce((n,k,i)=>n|(W_.MECHANIK[k]?2<<i:0),0):0,gast=()=>NET.role==='guest';let HZ=0;const vomHost=n=>{HZ=n|0};
+ const hat=k=>gast()?!!(HZ&2<<MK.indexOf(k)):!!W_.MECHANIK[k];
  const ka=()=>typeof Wv!=='undefined'&&Wv&&Wv.ka&&Wv.ka.sturm?Wv.ka:null,kampf=()=>{const K=ka();return K&&K.ph==='kampf'?K:null};
- // gilt: ohne Online-Raum ist der ARENA-KAMPF ein Burgsturm. Online bleibt er vorerst, wie er war
- const gilt=()=>an&&NET.role!=='host'&&NET.role!=='guest',kann=()=>gilt()&&!!Wv&&!!Wv.du&&!Wv.ka&&!!K3D.M.nischen;
+ // gilt: der ARENA-KAMPF ist ein Burgsturm. kann: jetzt einen anfangen (rechnet nur der Host)
+ const gilt=()=>gast()?!!HZ:an,kann=()=>gilt()&&!gast()&&!!Wv&&!!Wv.du&&!Wv.ka&&!!K3D.M.nischen;
  const lebt=o=>!!o&&!o.tot&&!o.down&&!o.gone&&o.hp>0,ab=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*YS),helden=s=>D.seite(s).filter(p=>!p.gone),wach=s=>helden(s).filter(p=>!p.down);
  const spiegel=(s,y)=>s?K3D.M.h-y:y,mitteY=s=>spiegel(s,176);        // die zweite Haelfte ist die erste, gespiegelt
  // ---------------------------------------------------------- DINGE DER BURG
@@ -51,7 +53,7 @@ const BSTURM=(()=>{
   const L=[w(3901,0,a,34),w(3902,b,h,34),w(3903,a,b,.5)];L[2].tor=1;return L}
  // ---------------------------------------------------------- HINDERNISSE UND WEGE: Thron und Steine sind fest, die Mauer ist fuer die Wegsuche zu, das Tor teuer (es muss zerschlagen werden)
  const fest=()=>{const K=ka();return K&&K.ob?K.ob.filter(o=>o.burg!=='tor'&&lebt(o)):[]},RF={thron:17,stein:12};
- if(an){
+ {
   {const h0=LEBEN.hind;LEBEN.hind=(x,y)=>{const K=ka();if(K&&K.ob)for(const o of K.ob)if(o.burg!=='tor'&&lebt(o)&&Math.hypot(x-o.x,(y-o.y)*YS)<RF[o.burg])return{c:o,R:RF[o.burg]};return h0(x,y)}}
   {const s0=LEBEN.sig;LEBEN.sig=()=>{const K=ka();return K&&K.ob?s0()+'b'+K.st+K.ab+K.ob.map(o=>lebt(o)?1:0).join(''):s0()}}
   {const k0=LEBEN.kosten;LEBEN.kosten=o=>{k0(o);const K=ka();if(!K||!K.ob)return;const M=K3D.M,cx=Math.floor(LINIE/K3D.CX);
@@ -68,7 +70,7 @@ const BSTURM=(()=>{
   for(const p of wach(K.an)){const d=ab(p,o);if(d>W_.WELLE_R||p.luft)continue;const l=d||1;p.kvx=(p.x-o.x)/l*9;p.kvy=(p.y-o.y)/l*7;p.stun=Math.max(p.stun||0,W_.WELLE_STUN)}melde('welle')}
  // Anteil vom vollen Leben, an der Seite s vorbei an allen Regeln fuer Attacken (Pech, Katapult). wer: Platz, dem ein K.o. gehoert
  function anteil(q,f,x,y,wer){if(wer>=0&&q.isHero)q.kaz=wer;return D.mit(D.halb(q),()=>SURV.treffer({x,y,mon:true,act:'die',o:wer},q,q.maxhp*f,{}))}
- if(an){
+ {
   {const t0=SURV.treffer;SURV.treffer=function(m,p,d,o){return p&&p.burg?schaden(p,d,m):t0(m,p,d,o)}}
   // Tor, Steine und Thron stehen fuer die Angreifer als Ziele da
   {const s0=SDARENA.schein;SDARENA.schein=function(s,P,B,A){const K=ka();return K&&K.ob&&s===K.ab?s0(s,P,B.concat(K.ob),A):s0(s,P,B,A)}}
@@ -78,14 +80,16 @@ const BSTURM=(()=>{
   {const k0=arKO;arKO=function(v,k){k0(v,k);const K=ka();if(K&&v&&v.isHero){v.rsp=v.side===K.an?W_.WIEDER_AN:W_.WIEDER_AB;v.bgR=v.rsp}}}
  }
  // ---------------------------------------------------------- MELDUNGEN fuer die Anzeige
- const HOER=[];const melde=(a,x)=>{for(const f of HOER)f(a,x)};
+ // Sie laufen als Ereignis (k 'burg'), so kommen sie auch bei den Gaesten an
+ const HOER=[];const melde=(a,x)=>ev({k:'burg',a,x});
+ {const x0=execEvent;execEvent=function(e){if(e&&e.k==='burg'){for(const f of HOER)f(e.a,e.x);return}return x0(e)}}
  // ---------------------------------------------------------- HINEIN: was auf der Karte steht, kommt beiseite
  function hin(){const V=Wv,S=V.srv,Q=V.du,n=(Q.kw|0)+1;if(typeof BAU!=='undefined'&&BAU.zu)BAU.zu();
   const alt={bau:V.bau||[],al:V.al.filter(a=>!a.pet),wl:V.wl,wlh:V.wl.map(w=>w.hp),bar:V.bar.map(b=>b.hp),cr:V.cr.map(c=>c.hp),hdl:V.hdl,hdlW:V.hdlW,done:Q.s.map(q=>q.done),team:V.P.map(p=>p?p.team:0)};
   V.ka={n,sturm:1,ph:'zeig',t:0,runde:1,sc:[0,0],letzt:-1,vor:V.P.map(()=>[]),erg:[],alt,st:0,an:n%2?0:1};V.hdl=null;Q.s.forEach(q=>{q.done=0});Q.au=V.P.map(()=>0);
   Object.assign(S,{phase:'kampf',pt:0,bb:null});for(const p of V.P)if(p)p.rd=0;aufbau();V.ka.t=V.ka.t0=n===1?W_.ZEIG:W_.ZEIG2;melde('hin')}
  // Einen Sturm aufbauen: die Burg der Verteidiger steht ganz da, die Bauten und Truppen der Angreifer warten so lange
- function aufbau(){const V=Wv,K=V.ka,A=K.alt;K.ob=null;K.ab=1-K.an;K.welle=0;K.weiter=0;
+ function aufbau(){const V=Wv,K=V.ka,A=K.alt;K.ob=null;K.ab=1-K.an;K.welle=0;K.weiter=0;K.los={};
   V.proj=[];V.bfl=[];V.al=V.al.filter(a=>a.pet);V.bau=A.bau.filter(b=>!b.tot&&D.halb(b)===K.ab).map(b=>Object.assign({},b,{hp:b.maxhp,tot:0,down:false,gone:false,cd:30,sh:0,voll:1}));
   A.wl.forEach(w=>{w.hp=w.maxhp});V.bar.forEach(b=>{b.hp=b.maxhp;b.fuse=0});V.cr.forEach(c=>{c.hp=c.maxhp});V.wl=A.wl.concat(mauern(K.ab));dinge(K.ab);
   for(const p of V.P){if(!p||p.gone)continue;p.team=p.side===K.an?1:0;p.kaz=p.kaU=undefined;p.kaS=0;p.bgx=undefined;p.langs=p.fest=0;p.tiT=0;arRespawn(p);p.cd=p.dcd=0;p.ai=null}
@@ -119,8 +123,11 @@ const BSTURM=(()=>{
    for(const p of wach(K.ab))if(ab(p,{x:f.x1,y:f.y1})<W_.KATA_KREIS&&!(p.inv>0))anteil(p,W_.KATA_HELD,f.x1,f.y1,f.wer)}
   drin(q,K.an,p=>{const z=kataZiel();q.ruhe=W_.KATA_RUHE;q.wer=p.slot;q.schuss=Wv.frame;q.flug={t:0,x0:q.x,y0:q.y,z0:K3D.hAt(q.x,q.y),x1:z.x,y1:z.y,z1:z.z||0,ziel:z,wer:p.slot};ev({k:'sfx',s:'moerser',x:q.x,y:q.y});ev({k:'num',x:r1(p.x),y:r1(p.y-60),v:'FEUER!',c:'#ffb060',b:true});melde('kata')})}
  function flicken(){const K=Wv.ka,q=K.flick,t=K.tor;q.an=0;if(!lebt(t)||q.rest<=0||t.hp>=t.maxhp)return;const n=inKreis(q,K.ab).length;if(!n)return;const h=Math.min(t.maxhp*W_.FLICK*n,t.maxhp-t.hp,q.rest*t.maxhp);t.hp+=h;q.rest-=h/t.maxhp;q.an=1;if(Wv.frame%24===0)ev({k:'heal',x:t.x-8,y:t.y-24,c:'#ffd040'});if(Wv.frame%30===0)ev({k:'sfx',s:'block',x:t.x,y:t.y})}
+ // LOS: es geht los, wenn alle Menschen getippt haben. offen: so viele fehlen noch, -1 solange niemand getippt hat
+ const menschen=()=>D.alleP().filter(p=>p&&!p.bot&&!p.gone),offen=K=>Object.keys(K.los||{}).length?menschen().filter(p=>!K.los[p.slot]).length:-1;
+ function tippt(s){const K=ka();if(K&&K.ph==='zeig'&&K.los&&K.t<K.t0-45)K.los[s]=1}
  function schritt(){const V=Wv,K=V.ka;if(V.phase!=='fight'||K.ph==='aus')return;SDARENA.faesser();if(K.tor)for(const o of K.ob)if(o.fl>0)o.fl--;
-  if(K.ph==='zeig'){halten();if(K.weiter)K.t=Math.min(K.t,1);if(--K.t<=0){K.ph='kampf';K.t=K.st&&K.erg[0].weg?K.erg[0].zeit:W_.ZEIT;K.ges=K.t;for(const p of V.P)if(p)p.bgx=undefined;ev({k:'sfx',s:'wave'});melde('los')}return}
+  if(K.ph==='zeig'){halten();if(!K.weiter&&offen(K)===0)K.weiter=1;if(K.weiter)K.t=Math.min(K.t,1);if(--K.t<=0){K.ph='kampf';K.t=K.st&&K.erg[0].weg?K.erg[0].zeit:W_.ZEIT;K.ges=K.t;for(const p of V.P)if(p)p.bgx=undefined;ev({k:'sfx',s:'wave'});melde('los')}return}
   if(K.ph==='kampf'){sperre();kessel();kata();flicken();if(lebt(K.thron)&&--K.t>0)return;
    const t=K.thron,weg=!lebt(t);K.erg.push({s:K.an,weg,zeit:K.ges-K.t,sch:1-Math.max(0,t.hp)/t.maxhp,rest:K.ob.reduce((n,o)=>n+(o===t?0:1-Math.max(0,o.hp)/o.maxhp),0)});K.ph='ende';K.t=W_.ENDE;K.kata.flug=null;V.proj=[];for(const p of V.P)if(p)p.bgx=undefined;ev({k:'sfx',s:weg?'ult':'lvl'});if(weg)ev({k:'shake',v:9});melde('aus');return}
   if(K.ph==='ende'){halten();if(--K.t>0)return;if(!K.st){K.st=1;K.an=1-K.an;K.ph='zeig';aufbau();K.t=K.t0=W_.ZEIG2;return melde('wechsel')}fertig()}}
@@ -128,9 +135,9 @@ const BSTURM=(()=>{
  function sieger(E){const[a,b]=E;if(a.weg!==b.weg)return a.weg?a.s:b.s;if(a.weg)return a.zeit===b.zeit?-1:a.zeit<b.zeit?a.s:b.s;for(const k of['sch','rest'])if(Math.abs((a[k]||0)-(b[k]||0))>=.005)return a[k]>b[k]?a.s:b.s;return-1}
  function fertig(){const V=Wv,Q=V.du,K=V.ka,w=sieger(K.erg);K.ph='aus';zurueck();Q.kw=K.n;if(w>=0)Q.siege[w]++;melde('fertig',{w,erg:K.erg});
   if(w>=0&&Q.siege[w]>=SDARENA.SIEGE){Q.sieg=w;Q.dauer=V.frame+(Q.kz|0);SWEL.ende()}}
- if(an){
+ {
   {const s0=SDARENA.start;SDARENA.start=function(){return kann()?hin():s0()}}
   {const h0=hitArena;hitArena=function(p,m,b,o){const q=m&&m.kh,K=q&&q.isHero?kampf():null;return h0(p,m,K&&q.side===K.an&&!torZu()?b*W_.MUT:b,o)}}
   {const s0=SDARENA.step;SDARENA.step=function(){return ka()?schritt():s0()}}
  }
- return{WERTE,LINIE,DICK,TOR_Y,KREIS:W_.KREIS,hat,gilt,an:()=>an,schalt:v=>{an=!!v},ka,kampf,kann,lebt,ab,wach,helden,steine,torZu,mitteY,imPech,kataZiel,sieger,hoer:f=>HOER.push(f),weiter:()=>{const K=ka();if(K&&K.ph==='zeig'&&K.t<K.t0-45)K.weiter=1}}})();
+ return{WERTE,LINIE,DICK,TOR_Y,KREIS:W_.KREIS,hat,gilt,an:()=>an,ka,kampf,kann,lebt,ab,wach,helden,steine,torZu,mitteY,imPech,kataZiel,sieger,hoer:f=>HOER.push(f),mauern,zahl,vomHost,tippt,menschen,offen,weiter:()=>{const s=mySlot();if(gast()){const K=ka();if(K&&K.los&&!K.los[s])sendHost({t:'bgl'})}tippt(s)}}})();
