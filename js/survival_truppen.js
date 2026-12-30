@@ -28,7 +28,8 @@ const TRUPPEN=(()=>{
  // Zwei Wahlen ergeben eine Endform, die Reihenfolge ist egal
  const PAAR={'ritter+ritter':'riesenklinge','ritter+schuetze':'speersturm','ritter+tank':'kettenhammer','schuetze+schuetze':'himmelsschuetze','schuetze+tank':'donnerschlund','tank+tank':'torwacht'};
  const paar=(a,b)=>PAAR[[a||'ritter',b||a||'ritter'].sort().join('+')]||'ritter';
- const artVon=b=>(b.lv||1)>3&&STUFE4.form(b)?STUFE4.form(b):(b.lv||1)>2?paar(b.w1,b.w2):b.lv>1&&ZA[b.w1]?b.w1:'ritter',zahl=b=>(b.lv||1)>1&&!(b.kf>1)?MAXK:1;   // b.kf 2: eine doppelt starke Truppe statt zwei (survival_zahl.js)
+ // Art der Truppe auf Platz sl. Stufe 4: Platz 0 ist der neue Kumpan, Platz 1 bleibt die Endform der Stufe 3 (STUFE4.MISCH 0: beide Plaetze Kumpan)
+ const artVon=(b,sl=0)=>(b.lv||1)>3&&STUFE4.form(b)&&!(sl===1&&STUFE4.MISCH)?STUFE4.form(b):(b.lv||1)>2?paar(b.w1,b.w2):b.lv>1&&ZA[b.w1]?b.w1:'ritter',zahl=b=>(b.lv||1)>1&&!(b.kf>1)?MAXK:1;   // b.kf 2: eine doppelt starke Truppe statt zwei (survival_zahl.js)
  const LEB=[1,1.15,2.16,STUFE4.LEB],SCH=[1,1.1,2.1,STUFE4.SCH];   // Leben und Schaden je Stufe der Kaserne. Zusammen mit der Zahl der Truppen mindestens so stark wie frueher sechs kleine
  const ART={};for(const k in ZA)ART[ZA[k].fig]=k;
  const an=()=>typeof SURV!=='undefined'&&SURV.an(),gast=()=>NET.role==='guest',S=()=>Wv&&Wv.srv;
@@ -63,8 +64,8 @@ const TRUPPEN=(()=>{
  // ---------------------------------------------------------- KOMMEN UND GEHEN (Host)
  const schmied=s=>{const p=Wv.P[s];return p&&p.it?p.it.schmied|0:0};
  const vonKas=id=>Wv.al.filter(a=>lebtT(a)&&a.kas===id);
- function spawn(b,art='ritter',slot){const V=Wv,K=ZA[art];if(!K||!b||b.tot||gast())return null;const L=vonKas(b.id);
-  if(slot==null){slot=0;while(L.some(a=>a.sl===slot))slot++}if(slot<0||slot>=zahl(b)||L.some(a=>a.sl===slot))return null;
+ function spawn(b,art='ritter',slot){const V=Wv;if(art!==null&&!ZA[art]||!b||b.tot||gast())return null;const L=vonKas(b.id);   // art null: was die Kaserne auf diesem Platz stellt
+  if(slot==null){slot=0;while(L.some(a=>a.sl===slot))slot++}if(slot<0||slot>=zahl(b)||L.some(a=>a.sl===slot))return null;if(art===null)art=artVon(b,slot);const K=ZA[art];
   const C=kreisVon(b),lv=(b.lv||1)-1,f=1+(Math.max(1,S().welle)-1)*.08,dx=C.x-b.x,dy=(C.y-b.y)*YS,l=Math.hypot(dx,dy)||1,s=zahl(b)>1?slot*26-13:0,q=naechsteStelle(b.x+dx/l*18-dy/l*s,b.y+(dy/l*18+dx/l*s)/YS,50);if(!q)return null;
   const kf=b.kf||1,hp=Math.round(K.hp*LEB[lv]*f*kf),a={id:++V.mid,kind:K.fig,art,o:-1,bes:b.o,kas:b.id,sl:slot,kr:C,trp:1,knecht:1,t:'knecht',team:0,x:q[0],y:q[1],z:K3D.hAt(q[0],q[1]),r:K.r,f:dx>0?1:-1,aim:Math.atan2(dy,dx),rush:1,vx:0,vy:0,
    act:'rise',at:0,cd:20,hp,maxhp:hp,kf,dm:K.dm*SCH[lv]*f*kf*(1+.5*schmied(b.o)),sp:K.sp,life:1e9,flash:0,hc:0,scd:120+slot*140};V.al.push(a);return a}

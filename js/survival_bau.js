@@ -30,9 +30,12 @@ const BAU=(()=>{
  const pb=w=>typeof PREIS!=='undefined'?PREIS.bau(w):1+(w-1)*.12,pst=typeof PREIS!=='undefined'?PREIS.stufe:[0,2.2,4.5];
  // ARENA-KAMPF (Wv.ka, survival_duell_arena.js): in der Aufstellung kostet nichts, gesetzt wird der Vorrat aus dem Survival samt Stufe und Weg, nur auf der eigenen Haelfte. Kein Ausbau
  const ka=()=>!!(Wv&&Wv.ka),preis=ty=>ka()?0:rnd_(TYP[ty].c*pb(welle()));
- const grenze=(s,ty)=>ka()?SDARENA.leer(s,ty):meine(s).length>=MAXJE?'HOECHSTENS '+MAXJE+' BAUTEN':SZAHL.voll(s,ty),satt=s=>ka()?!SDARENA.rest(s):meine(s).length>=MAXJE;
- // Was kann man an diesem Bau tun? Stufe hoch, auf der hoechsten Stufe reparieren. rep = 1: nur nach dem Reparieren fragen (auf Stufe 3 geht beides, sobald Stufe 4 frei ist)
- function ausZiel(b,rep){if(!lebt(b)||ka())return null;const lv=b.lv||1,T=TYP[b.ty];if(lv<3)return{b,c:rnd_(T.c*pst[lv]*pb(welle())),l:'AUSBAU '+SN[lv+1]};if(!rep&&lv===3&&SUPG.wege(b).length)return{b,c:rnd_(T.c*STUFE4.PREIS*pb(welle())),l:'AUSBAU IV'};if(b.hp<b.maxhp*.9)return{b,c:rnd_(T.c*.8*pb(welle())),l:'REPARIEREN',rep:1};return{b,c:0,l:'VOLL',voll:1}}
+ const maxje=()=>typeof KRONE!=='undefined'?KRONE.bauten(MAXJE):MAXJE;   // Dornenkrone 5: vier statt fuenf (survival_kronen.js)
+ const grenze=(s,ty)=>ka()?SDARENA.leer(s,ty):meine(s).length>=maxje()?'HOECHSTENS '+maxje()+' BAUTEN':SZAHL.voll(s,ty),satt=s=>ka()?!SDARENA.rest(s):meine(s).length>=maxje();
+ // Was kann man an diesem Bau tun? Stufe hoch, auf der hoechsten Stufe reparieren. Auf Stufe 3 geht beides, sobald Stufe 4 frei ist. rep = 1: nur Reparieren, rep = 0: nur der Ausbau, ohne rep: Ausbau, aber Reparieren, wenn der Bau beschaedigt ist und das Geld des Besitzers fuer Stufe 4 nicht reicht (so repariert auch der Computer-Gegner)
+ function ausZiel(b,rep){if(!lebt(b)||ka())return null;const lv=b.lv||1,T=TYP[b.ty];if(lv<3)return{b,c:rnd_(T.c*pst[lv]*pb(welle())),l:'AUSBAU '+SN[lv+1]};const kaputt=b.hp<b.maxhp*.9;
+  if(!rep&&lv===3&&SUPG.wege(b).length){const c=rnd_(T.c*STUFE4.PREIS*pb(welle()));if(rep===0||!kaputt||(S().geld[b.o]|0)>=c)return{b,c,l:'AUSBAU IV'}}
+  if(kaputt)return{b,c:rnd_(T.c*.8*pb(welle())*(typeof KRONE!=='undefined'?KRONE.reparatur():1)),l:'REPARIEREN',rep:1};return{b,c:0,l:'VOLL',voll:1}}
  // ---------------------------------------------------------- PLATZ: wo darf gebaut werden? '' = ja, sonst der Grund (kurz, fuer den roten Geist)
  // Begehbar und erreichbar, keine Mauer und keine Kante unter dem Fuss, keine Treppe, keine Kiste, nicht vor einem Tor (Abstand TORA, dazu eine Gasse TORL lang, TORB breit in die Arena),
  // nicht beim Haendler, nicht auf den Startplaetzen, nicht naeher als ABST an einem anderen Bau, innerhalb der Arena (RAND). Erhoehungen sind erlaubt.
@@ -62,20 +65,21 @@ const BAU=(()=>{
   S().geld[s]-=c;const T=TYP[ty],hp=T.hp,b={id:bid=Math.max(bid,...L().map(q=>q.id))+1,ty,lv:1,x,y,z:K3D.hAt(x,y),o:s,hp,maxhp:hp,cd:30,spT:90,aim:Math.atan2(K3D.M.h/2-y,K3D.M.w/2-x),sh:0,bl:BL,tot:0,bau:1,t:'bau',r:12,slot:s};
   if(ka()){const q=SDARENA.naechster(s,ty);Object.assign(b,{lv:q.lv,w1:q.w1,w2:q.w2,kf:q.kf});b.hp=b.maxhp=Math.round(hp*STU.hp[q.lv-1])}
   V.bau.push(b);ev({k:'ring',x:b.x,y:b.y,r:34,c:T.col});ev({k:'puff',x:b.x,y:b.y-10,c:'#d8c8a0',n:22});ev({k:'num',x:b.x,y:b.y-60,v:T.n+'!',c:T.col,b:true});ev({k:'sfx',s:'build'});ev({k:'sfx',s:'kauf'});SURV.ev({a:'bau',x:r1(b.x),y:r1(b.y),ty:b.ty,lv:b.lv});return true}
- // w = Weg (Schluessel aus SUPG.WK). Er muss zur naechsten Stufe und zum ersten Weg passen, sonst passiert nichts. Ab Stufe 3 ohne Weg: reparieren. Stufe 3 auf 4: w ist der Weg, den der Bau schon hat
- function ausbau(s,id,w){const V=Wv,p=V&&V.P[s],b=L().find(q=>q.id===id);if(!pause()||!p||p.gone||!b||b.o!==s)return false;const z=ausZiel(b,w===undefined&&b.lv>2);if(!z)return false;if(z.voll)return nein(p,'VOLL AUSGEBAUT'),false;
-  if(!z.rep&&!SUPG.wege(b).includes(w))return false;
+ // w = Weg (Schluessel aus SUPG.WK). Er muss zur naechsten Stufe und zum ersten Weg passen, sonst passiert nichts. Der Host erkennt am Weg, was gemeint ist: ab Stufe 3 ohne Weg nur reparieren, mit Weg nur ausbauen. Stufe 3 auf 4: w ist der Weg, den der Bau schon hat
+ const nur=(b,w)=>w===undefined&&b.lv>2?1:0;
+ function ausbau(s,id,w){const V=Wv,p=V&&V.P[s],b=L().find(q=>q.id===id);if(!pause()||!p||p.gone||!b||b.o!==s)return false;const z=ausZiel(b,nur(b,w));if(!z)return false;if(z.voll)return nein(p,'VOLL AUSGEBAUT'),false;
+  if(z.rep?w!==undefined:!SUPG.wege(b).includes(w))return false;
   if((S().geld[s]|0)<z.c)return nein(p,'BRAUCHE '+z.c+'$'),false;S().geld[s]-=z.c;
   if(z.rep){b.hp=b.maxhp;ev({k:'heal',x:b.x,y:b.y-24,c:'#ffd040'})}
   else{const D=SUPG.W[SUPG.zeig(b,w)];b.lv++;if(b.lv<4)b[b.lv>2?'w2':'w1']=w;b.maxhp=Math.round(TYP[b.ty].hp*STU.hp[b.lv-1]);b.hp=b.maxhp;b.bl=BL*.6;if(b.ty==='spawn')truppeNeu(b);
    ev({k:'num',x:b.x,y:b.y-78,v:D.n+'!',c:D.c,b:true});ev({k:'ring',x:b.x,y:b.y,r:34+b.lv*10,c:D.c});ev({k:'puff',x:b.x,y:b.y-20,c:D.c,n:26})}
   ev({k:'sfx',s:'build'});ev({k:'sfx',s:'kauf'});SURV.ev({a:'bau',x:r1(b.x),y:r1(b.y),ty:b.ty,lv:b.lv});return true}
  // Kaserne ausgebaut: lebende Truppen wechseln gleich zur neuen Art und Stufe. Freie Plaetze fuellt die Kaserne beim Start der Welle
- function truppeNeu(b){const T=TRUPPEN.vonKas(b.id),w=TRUPPEN.artVon(b);if(!T.length)return;Wv.al=Wv.al.filter(a=>!T.includes(a));for(const a of T){ev({k:'puff',x:r1(a.x),y:r1(a.y-10),c:'#d8d0c0',n:8});TRUPPEN.spawn(b,w,a.sl)}}
+ function truppeNeu(b){const T=TRUPPEN.vonKas(b.id);if(!T.length)return;Wv.al=Wv.al.filter(a=>!T.includes(a));for(const a of T){ev({k:'puff',x:r1(a.x),y:r1(a.y-10),c:'#d8d0c0',n:8});TRUPPEN.spawn(b,null,a.sl)}}
  // ---------------------------------------------------------- WUNSCH (eigener Held, beim Gast an den Host)
  function wunschBau(x,y,ty){const V=Wv,s=mySlot(),p=V.P[s];if(!p||p.gone)return false;x=Math.round(x);y=Math.round(y);
   if(gast()){const ok=(S().geld[s]|0)>=preis(ty)&&!platz(x,y)&&!grenze(s,ty);sfx(ok?'select':'block');sendHost({t:'sbau',x,y,k:ty});return ok}if(!bauen(s,x,y,ty)){sfx('block');return false}return true}
- function wunschAus(b,w){const s=mySlot();if(!b)return false;if(gast()){const z=ausZiel(b,w===undefined&&b.lv>2),ok=!!z&&!z.voll&&(S().geld[s]|0)>=z.c;sfx(ok?'select':'block');if(ok)sendHost(z.rep?{t:'saus',id:b.id}:{t:'saus',id:b.id,w});return ok}if(ausbau(s,b.id,w))return true;sfx('block');return false}
+ function wunschAus(b,w){const s=mySlot();if(!b)return false;if(gast()){const z=ausZiel(b,nur(b,w)),ok=!!z&&!z.voll&&(!z.rep||w===undefined)&&(S().geld[s]|0)>=z.c;sfx(ok?'select':'block');if(ok)sendHost(z.rep?{t:'saus',id:b.id}:{t:'saus',id:b.id,w});return ok}if(ausbau(s,b.id,w))return true;sfx('block');return false}
  {const h0=onHostData;onHostData=function(slot,d){if(d&&(d.t==='sbau'||d.t==='saus')){if(an()){if(d.t==='sbau')bauen(slot,+d.x,+d.y,String(d.k));else ausbau(slot,d.id|0,typeof d.w==='string'?d.w:undefined)}return}h0(slot,d)}}
  // ---------------------------------------------------------- ZIELE DER MONSTER: Helden, Bauten, Truppen. Ein Monster greift einen Bau an, wenn er naeher ist als der naechste Held
  const ziele=()=>[...SURV.helden(),...L().filter(lebt),...TRUPPEN.alle()];
@@ -125,7 +129,7 @@ const BAU=(()=>{
   b.cd=Z.cd;b.sh=14;ev({k:'sfx',s:'moerser',x:r1(b.x),y:r1(b.y)});ev({k:'puff',x:r1(b.x),y:r1(b.y-30),c:'#a0a0a0',n:6})}
  // Kaserne: zum Start jeder Welle sind alle Plaetze voll (eine Truppe auf Stufe 1, sonst zwei). Faellt eine, kommt nach einem Takt die naechste. Arten, Verhalten und Kreis: survival_truppen.js
  function kaserne(b){if(S().phase==='pause'){b.voll=1;return}const n=TRUPPEN.zahl(b)-TRUPPEN.vonKas(b.id).length,takt=TYP.spawn.takt[b.lv-1]*(b.kf>1?1.5:1);if(n<1){b.voll=0;b.spT=takt;return}if(!b.voll&&--b.spT>0)return;
-  let da=0;for(let i=b.voll?n:1;i>0;i--)if(TRUPPEN.spawn(b,TRUPPEN.artVon(b)))da++;b.voll=0;b.spT=takt;if(!da)return;
+  let da=0;for(let i=b.voll?n:1;i>0;i--)if(TRUPPEN.spawn(b,null))da++;b.voll=0;b.spT=takt;if(!da)return;
   b.sh=20;ev({k:'ring',x:r1(b.x),y:r1(b.y),r:30,c:'#7dff9a'});ev({k:'sfx',s:'magic',x:r1(b.x),y:r1(b.y)})}
  function schritt(){const V=Wv;vorhalt();for(const b of V.bau){if(b.tot){b.tot++;continue}if(b.bl>0)b.bl--;if(b.sh>0)b.sh--;if(b.fl>0)b.fl--;if(b.cd>0)b.cd--;
    const n=schmied(b);if(n&&b.hp<b.maxhp)b.hp=Math.min(b.maxhp,b.hp+b.maxhp*.0004*n);
@@ -219,7 +223,7 @@ const BAU=(()=>{
  function setze(){if(!aktiv())return false;setzGeist(UI.gx,UI.gy);if(UI.g){nein0(UI.g.startsWith('BRAUCHE')||UI.g.startsWith('HOECHSTENS')?UI.g:'HIER NICHT: '+UI.g);return false}
   const ok=wunschBau(UI.gx,UI.gy,UI.art);if(ok||gast())zu();return ok}
  function bauKnopf(){const p=me();if(!p||p.gone||p.down)return;if(offen()||SUPG.offen())return alleZu();const b=nahBau(p);if(b){const z=ausZiel(b);if(z&&!z.voll)return SUPG.auf(b)}
-  if(satt(mySlot()))return nein0(ka()?'ALLE TUERME STEHEN':'HOECHSTENS '+MAXJE+' BAUTEN');auf()}
+  if(satt(mySlot()))return nein0(ka()?'ALLE TUERME STEHEN':'HOECHSTENS '+maxje()+' BAUTEN');auf()}
  const nein0=v=>{const p=me();sfx('block');if(p)ev({k:'num',x:r1(p.x),y:r1(p.y-56),v,c:'#ff9090'})};
  function knopfText(){if(offen()||SUPG.offen())return TOUCH.on?'ZU':'ZU [B]';const p=me(),b=p&&nahBau(p),z=b&&ausZiel(b);return z&&!z.voll?(z.rep?'REPARIEREN':TOUCH.on?'AUSBAU':'AUSBAU [E]'):TOUCH.on?'BAUEN':'BAUEN [B]'}
  const knopfDa=()=>{const p=me();if(!p||p.gone)return false;if(offen()||SUPG.offen())return true;const b=nahBau(p),z=b&&ausZiel(b);return!!(z&&!z.voll)||!satt(mySlot())};
@@ -269,7 +273,7 @@ const BAU=(()=>{
   ctx.restore()}
  // Leiste: drei Arten mit Preis, dazu ZU
  function zeichneWahl(){const p=me();if(!UI.wahl||!pause()||!p)return;const W2=wahlen(),g=(S().geld[mySlot()]|0),u=Math.min(1,(tick-UI.t0)/8),r0=W2[0].r,r2=W2[3].r;
-  ctx.save();ctx.globalAlpha=u;ST.tafel(r0[0]-8,r0[1]-20,r2[0]+r2[2]-r0[0]+16,r0[3]+28,{c:'#c8a050'});txt(ka()?'WAS AUFSTELLEN? - NOCH '+SDARENA.rest(mySlot()):'WAS BAUEN? - '+meine(mySlot()).length+'/'+MAXJE+' BAUTEN',r0[0],r0[1]-15,6,'#ffe9a0','left',null);
+  ctx.save();ctx.globalAlpha=u;ST.tafel(r0[0]-8,r0[1]-20,r2[0]+r2[2]-r0[0]+16,r0[3]+28,{c:'#c8a050'});txt(ka()?'WAS AUFSTELLEN? - NOCH '+SDARENA.rest(mySlot()):'WAS BAUEN? - '+meine(mySlot()).length+'/'+maxje()+' BAUTEN',r0[0],r0[1]-15,6,'#ffe9a0','left',null);
   W2.forEach((w,j)=>{const[x,y,ww,hh]=w.r;if(w.zu){ST.knopf(x,y,ww,hh,'ZU',{art:'norm',g:7});return}const T=TYP[w.ty],c=preis(w.ty),sv=grenze(mySlot(),w.ty),ok=g>=c&&!sv,hv=inR(x,y,ww,hh)&&!TOUCH.on;
    ctx.fillStyle=hv?'#f0d080':ok?T.col:'#5a4a40';HUDK.pfad(x-1.5,y-1.5,ww+3,hh+3,6);ctx.fill();ctx.fillStyle=ok?'#1c2430':'#1a1414';HUDK.pfad(x,y,ww,hh,5);ctx.fill();ikon(w.ty,x+16,y+24,1.1);
    txt(T.n,x+31,y+5,6,'#ffffff','left',null);txt(ka()?T.d:sv?'MAX '+SZAHL.JE:T.d,x+31,y+17,6,'#b8c8d0','left',null);ctx.fillStyle=ok?'#4a3a10':'#3a1414';HUDK.pfad(x+30,y+30,ww-34,13,4);ctx.fill();txt((TOUCH.on?'':(j+1)+'  ')+(ka()?'x'+SDARENA.rest(mySlot(),w.ty):c+'$'),x+30+(ww-34)/2,y+33,7,ok?'#ffd040':'#ff8080','center',null)});ctx.restore()}
@@ -286,10 +290,10 @@ const BAU=(()=>{
   for(const k of knoepfe()){const[x,yy,ww,hh]=k.r;if(k.k==='zu')ST.knopf(x,yy,ww,hh,'ZURUECK',{art:'norm',g:7});else ST.knopf(x,yy,ww,hh,'SETZEN',{art:G.ok?'gruen':'aus',g:8})}
   ctx.restore()}
  // Ueber eigenen Bauten in der Pause: was der Ausbau kostet (nur der naechste Bau beim Helden)
- function zeichneSchild(){const p=me();if(!pause()||!p||belegt())return;const b=nahBau(p);let z=b&&ausZiel(b);if(z&&b.lv===3&&!z.rep&&z.c>(S().geld[mySlot()]|0)){const r=ausZiel(b,1);if(r.rep)z=r}if(!z||z.voll)return;const s=bild(b.x,b.y,b.z+[62,70,80,STUFE4.SCHILD][b.lv-1]);if(!s)return;const ok=(S().geld[mySlot()]|0)>=z.c,t=(TOUCH.on?'':'E ')+(z.rep?'REP.':'AUSBAU')+' '+z.c+'$',B=t.length*6+12;
+ function zeichneSchild(){const p=me();if(!pause()||!p||belegt())return;const b=nahBau(p);const z=b&&ausZiel(b);if(!z||z.voll)return;const s=bild(b.x,b.y,b.z+[62,70,80,STUFE4.SCHILD][b.lv-1]);if(!s)return;const ok=(S().geld[mySlot()]|0)>=z.c,t=(TOUCH.on?'':'E ')+(z.rep?'REP.':'AUSBAU')+' '+z.c+'$',B=t.length*6+12;
   HUDK.platte(s.x-B/2,s.y-8,B,13,{f:ok?'#4a3a10':'#3a1414',r:6,rand:ok?'#f0d080':'#7a4a4a'});txt(t,s.x,s.y-5,6,ok?'#ffe9a0':'#c07a7a','center',null)}
  // Hinweis in der ersten Pause, solange niemand gebaut hat
- function hinweis(){const s=S();if(ka())return;if(!pause()||belegt()||s.welle<1&&typeof EIN!=='undefined'&&EIN.frisch()||typeof HAENDLER!=='undefined'&&HAENDLER.offen())return;const mein=meine(mySlot()).find(b=>SUPG.wege(b).length&&(s.geld[mySlot()]|0)>=ausZiel(b).c),neu=mein&&!SUPG.gesehen();if(!neu&&(L().length||s.welle>2))return;const a=.6+.4*Math.sin(tick*.12);ctx.save();ctx.globalAlpha=a;ANZ.zeile(neu?(TOUCH.on?'TIPPE AUF DEINEN BAU = AUSBAUEN':'KLICKE AUF DEINEN BAU ODER E = AUSBAUEN'):TOUCH.on?'TIPPE AUF BAUEN - DU KANNST UEBERALL BAUEN':'DRUECKE B ZUM BAUEN - UEBERALL WO PLATZ IST',W/2,H-76,300,'#ffe9a0');ctx.restore()}
+ function hinweis(){const s=S();if(ka())return;if(!pause()||belegt()||s.welle<1&&typeof EIN!=='undefined'&&EIN.frisch()||typeof HAENDLER!=='undefined'&&HAENDLER.offen())return;const mein=meine(mySlot()).find(b=>SUPG.wege(b).length&&(s.geld[mySlot()]|0)>=ausZiel(b,0).c),neu=mein&&!SUPG.gesehen();if(!neu&&(L().length||s.welle>2))return;const a=.6+.4*Math.sin(tick*.12);ctx.save();ctx.globalAlpha=a;ANZ.zeile(neu?(TOUCH.on?'TIPPE AUF DEINEN BAU = AUSBAUEN':'KLICKE AUF DEINEN BAU ODER E = AUSBAUEN'):TOUCH.on?'TIPPE AUF BAUEN - DU KANNST UEBERALL BAUEN':'DRUECKE B ZUM BAUEN - UEBERALL WO PLATZ IST',W/2,H-76,300,'#ffe9a0');ctx.restore()}
  // Ersatz fuer die 3D-Bilder der Bodenflaechen: ein schlichter Kreis in der Farbe des Wegs
  function zeichneFlaechen(){if(BAU.bfl3d||!Wv.bfl)return;for(const f of Wv.bfl){const P=[],z=K3D.hAt(f.x,f.y)+1;for(let i=0;i<24;i++){const a=i/24*6.2832,q=bild(f.x+Math.cos(a)*f.r,f.y+Math.sin(a)*f.r/YS,z);if(!q)break;P.push(q)}if(P.length<24)continue;const c=farbe(f.art);ctx.save();ctx.globalAlpha*=Math.min(1,f.t/30)*.22;poly(ctx,P,c);ctx.globalAlpha*=3;ctx.strokeStyle=c;ctx.lineWidth=1.4;ctx.stroke();ctx.restore()}}
  const malen=()=>{zeichneFlaechen();zeichneSchild();hinweis();zeichneWahl();zeichneGeist()};

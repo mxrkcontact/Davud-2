@@ -52,7 +52,7 @@ const SUPG=(()=>{
  function zu(){UI.id=null}
  function kreis(){const b=bau();zu();if(b&&b.ty==='spawn')TRUPPEN.wahl(b.id)}
  // Karte j: Weg kaufen oder reparieren (Stufe 3 mit freier Stufe 4: Karte 0 kauft, 1 repariert). Reicht das Geld nicht, bleibt die Tafel offen
- function nimm(j){const b=bau();if(!b)return;const L=wege(b),z=BAU.ausZiel(b);if(L.length&&b.lv===3&&j===1){const r=BAU.ausZiel(b,1);if(!r||r.voll)sfx('block');else if(BAU.wunschAus(b))zu();return}if(L.length?!L[j]:j>0)return;if(!z||z.voll){sfx('block');return}if(BAU.wunschAus(b,L[j]))zu()}
+ function nimm(j){const b=bau();if(!b)return;const L=wege(b),z=BAU.ausZiel(b,L.length?0:1);if(L.length&&b.lv===3&&j===1){const r=BAU.ausZiel(b,1);if(!r||r.voll)sfx('block');else if(BAU.wunschAus(b))zu();return}if(L.length?!L[j]:j>0)return;if(!z||z.voll){sfx('block');return}if(BAU.wunschAus(b,L[j]))zu()}
  // Eigener Bau unter einem Bildpunkt. Steht eine eigene Truppe naeher am Finger, gehoert der Tipp ihr (survival_truppen.js), genauso Fahne und Knoepfe des Kreises
  const rIn=(q,r)=>q.x>=r[0]&&q.x<r[0]+r[2]&&q.y>=r[1]&&q.y<r[1]+r[3];
  function unter(q){if(!darf()||typeof A3D==='undefined'||!A3D.on||BAU.UI.wahl||BAU.UI.art||BAU.hudBei(q)||exitHit(q))return null;const s=mySlot();
@@ -87,7 +87,7 @@ const SUPG=(()=>{
  function lage(){const b=bau(),x=-OX+12+Math.min(6,OX*.2),n=wege(b).length,K=[],Z=[],g=3;
   if(n&&b.lv===3)K.push({k:0,r:[x,ZY,TW,ZH-26-g]},{k:1,rep:1,r:[x,ZY+ZH-26,TW,26]});
   else if(n){const h=(ZH-(n-1)*g)/n;for(let j=0;j<n;j++)K.push({k:j,r:[x,ZY+j*(h+g),TW,h]})}
-  else{const m=b.ty==='spawn'?1:2,h=(ZH-26-m*g)/m;for(let j=0;j<m;j++)Z.push([x,ZY+j*(h+g),TW,h]);K.push({k:0,r:[x,ZY+ZH-26,TW,26]})}
+  else{const m=b.ty==='spawn'&&!(b.lv>3&&STUFE4.MISCH&&TRUPPEN.zahl(b)>1)?1:2,h=(ZH-26-m*g)/m;for(let j=0;j<m;j++)Z.push([x,ZY+j*(h+g),TW,h]);K.push({k:0,r:[x,ZY+ZH-26,TW,26]})}
   K.push({k:'zu',r:[x+TW-34,TY+3,34,17]});if(b.ty==='spawn')K.push({k:'kreis',r:[x+TW-58,TY+59,58,17]});
   return{r:[x-6,TY,TW+12,ZY+ZH-TY+5],x,kopf:[x,TY+23,72,KH],K,Z}}
 
@@ -160,7 +160,7 @@ const SUPG=(()=>{
  function kopf(b,T){const[x,y,w,h]=T.kopf,lv=b.lv||1,X=x+w+7,B=TW-w-7,sp=b.ty==='spawn',w1=sp?TRUPPEN.artVon(b):lv>3&&STUFE4.form(b)||b.w2||b.w1,D=WG[w1];kachel(T.kopf,sp?lv>1&&WG[b.w1]?WG[b.w1].c:'#7f93b4':BAU.TYP[b.ty].col||'#6a8ab0');
   if(sp){modell(fotoBau(b),null,[x+2,y+2,w*.68,h-4]);const F=FOTO();if(F)F.mal(F.truppe(w1,b.o),[x+w*.5,y+h*.3,w*.5-2,h*.7-2])}else{const c=fotoBau(b);if(c)modell(c,null,[x+3,y+2,w-6,h-4]);else BAU.ikon(b.ty,x+w/2,y+h/2+4,1.5)}
   txt('STUFE '+RO[lv],X,y+1,7,'#ffe9a0','left',null);punkte(x+TW-34,y+4.5,lv,4,10,0,3.1);
-  ANZ.zeile(sp?TRUPPEN.zahl(b)+'x '+D.n:D?D.n:'GRUNDFORM',X,y+12,B,D?D.c:'#cfdce4','left',7);
+  ANZ.zeile(sp?lv>3&&STUFE4.MISCH?D.n:TRUPPEN.zahl(b)+'x '+D.n:D?D.n:'GRUNDFORM',X,y+12,B,D?D.c:'#cfdce4','left',7);
   const u=clamp(b.hp/b.maxhp,0,1);const bh=sp?10:7,by=sp?y+22:y+25;flaeche([X,by,B,bh],OUT,3,1);flaeche([X,by,Math.max(4,B*u),bh],sp?u>.5?'#2f9a44':'#b83a28':u>.5?'#5fe070':'#ff7050',3);
   if(sp){txt(Math.ceil(b.hp)+'/'+b.maxhp,X+B/2,by+2,6,'#ffffff','center',null);kombi(b.w1,b.w2,X+22,y+44.5,.6)}else{txt('LEBEN '+Math.ceil(b.hp)+'/'+b.maxhp,X,y+36,5,'#cfdce4','left',null)}}
  // Farben einer Zeile. c1, c2 = Farben der beiden Typen (Turm und Moerser: zweimal die Farbe des Wegs). g Flaeche [links, Mitte, rechts], quer: Verlauf von links nach rechts, r Rand, l Leiste links, t Satz, p Preisfeld [Flaeche, Schrift]
@@ -173,18 +173,18 @@ const SUPG=(()=>{
   flaeche([x,y,s,h],OUT,5,1.2);flaeche([x,y,s,h],f.l,5);if(o.kat){if(o.kat[1])kombi(o.kat[0],o.kat[1],x+s/2,y+h/2,h>90?.72:.54,1);else{logo(o.kat[0],x+s/2,y+h/2-4,.76);txt(KAT[o.kat[0]],x+s/2,y+h-11,6,WG[o.kat[0]].c,'center',null)}}else{zeichen(o.weg,x+s/2,y+h*.32,.68);punkte(x+s/2,y+h*.7,o.n,o.n>2?o.n:2,0,9,3.2)}
   flaeche(k,OUT,6,2.6);flaeche(k,hv?'#fff0c0':verlauf(k,f.r,1),6,1.5);flaeche(k,verlauf(k,f.g,f.quer),6);ctx.save();ctx.globalAlpha*=hv?.3:.16;flaeche([k[0]+3,y+2,k[2]-6,2],'#ffffff',1);ctx.restore();
   const bb=h>90?78:Math.min(62,h*1.26),q=[k[0]+4,y+4,bb,h-8],tx=q[0]+bb+5,tw=k[0]+k[2]-tx-4;ctx.save();if(!an)ctx.globalAlpha*=.62;kachel(q,D.c);modell(o.foto,w,[q[0]+1,q[1]-5,q[2]-2,q[3]+4],1);if(o.mal)txt(o.mal+'x',q[0]+3,q[1]+3,6,'#ffffff','left');
-  ANZ.zeile(D.n,tx+tw/2,y+3,tw,'#ffffff');satz(o.kauf&&h<55&&D.k||D.d,tx+tw/2,y+(h<55?13:15),tw,o.kauf?h<55?2:h>90?6:3:Math.max(4,Math.floor((h-18)/9)),h<55?7.5:10,f.t,h<55?6:7);ctx.restore();
+  ANZ.zeile(D.n,tx+tw/2,y+3,tw,'#ffffff');satz(o.satz||o.kauf&&h<55&&D.k||D.d,tx+tw/2,y+(h<55?13:15),tw,o.kauf?h<55?2:h>90?6:3:Math.max(4,Math.floor((h-18)/9)),h<55?7.5:10,f.t,h<55?6:7);ctx.restore();
   if(o.kauf){const P=[tx+4,y+h-(h<55?15.5:18),tw-8,h<55?13:14];flaeche(P,OUT,5,1);flaeche(P,f.p[0],5);txt((TOUCH.on?'':(o.j+1)+'   ')+o.c+'$',P[0]+P[2]/2,P[1]+P[3]/2-4,8,f.p[1],'center',null)}}
  // Marke am Bau: Ring am Fuss, bei Turm und Moerser dazu die Reichweite
  function marke(b){const T=BAU.TYP[b.ty],ring=(R,c,a,dash)=>{const P=[];for(let i=0;i<=40;i++){const w=i/40*6.2832,s=BAU.bild(b.x+Math.cos(w)*R,b.y+Math.sin(w)*R/YS,b.z+1);if(!s)return;P.push(s)}ctx.save();ctx.globalAlpha*=a;ctx.strokeStyle=c;ctx.lineWidth=dash?1.4:2.4;if(dash){ctx.setLineDash([5,4]);ctx.lineDashOffset=-tick*.3}ctx.beginPath();P.forEach((s,i)=>i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y));ctx.stroke();ctx.setLineDash([]);ctx.restore()};
   ring(19+Math.sin(tick*.12)*1.2,'#ffe9a0',.95);if(T.reich)ring(T.reich,'#ffe9a0',.45,1)}
- function malen(){if(!offen())return;const b=bau(),T=lage(),[x,y,w,h]=T.r,L=wege(b),z=BAU.ausZiel(b),lv=b.lv||1,sp=b.ty==='spawn',ok=geld()>=z.c;ctx.save();ctx.globalAlpha*=Math.min(1,(tick-UI.t0+1)/7);marke(b);
+ function malen(){if(!offen())return;const b=bau(),T=lage(),[x,y,w,h]=T.r,L=wege(b),z=BAU.ausZiel(b,L.length?0:1),lv=b.lv||1,sp=b.ty==='spawn',ok=geld()>=z.c,zwei=sp&&lv>2&&STUFE4.MISCH&&STUFE4.form(b)&&TRUPPEN.zahl(b)>1;ctx.save();ctx.globalAlpha*=Math.min(1,(tick-UI.t0+1)/7);marke(b);
   ST.tafel(x,y,w,h,{c:'#c8a050',bg:'rgba(5,13,23,.93)',lw:1.6});txt(BAU.TYP[b.ty].n,T.x+2,y+7,9,'#f0d080','left',null);txt(geld()+'$',T.x+TW-40,y+8,8,'#ffd040','right',null);kopf(b,T);
   const rest=Math.max(0,Math.ceil(Wv.srv.pt/60));const bald=!L.length&&lv===3&&STUFE4.form(b);txt(L.length?'AUSBAU AUF STUFE '+RO[lv+1]:bald?'STUFE IV AB WELLE '+STUFE4.AB:'VOLL AUSGEBAUT',T.x+2,ZY-10,6,L.length||bald?'#ffe9a0':'#7dff9a','left',null);txt('NOCH '+rest+'s',T.x+TW-1,ZY-10,6,'#c8b890','right',null);
   for(const k of T.K)if(k.k==='zu')ST.knopf(...k.r,'ZU',{art:'norm',g:7});else if(k.k==='kreis')ST.knopf(...k.r,TOUCH.on?'KREIS':'KREIS C',{art:'gruen',g:6});
-   else if(L.length&&!k.rep){const v=L[k.k];zeile(b,k.r,zeig(b,v),{kauf:1,j:k.k,c:z.c,ok,foto:fotoBau(b,v),weg:v,n:lv-1,kat:sp?lv>2?[b.w1]:lv>1?[b.w1,v]:[v]:null,mal:sp?2:0})}
+   else if(L.length&&!k.rep){const v=L[k.k];zeile(b,k.r,zeig(b,v),{kauf:1,j:k.k,c:z.c,ok,foto:fotoBau(b,v),weg:v,n:lv-1,kat:sp?lv>2?[b.w1]:lv>1?[b.w1,v]:[v]:null,mal:sp?zwei?1:lv>2?TRUPPEN.zahl(b):2:0,satz:zwei?WG[zeig(b,v)].k+'. '+WG[TRUPPEN.artVon(b)].n+' bleibt':''})}
    else{const q=k.rep?BAU.ausZiel(b,1):z,hv=!TOUCH.on&&!q.voll&&inR(...k.r);flaeche(k.r,hv?'#fff0c0':q.voll?'#3a5a44':'#c8a050',6,1.6);preisF(...k.r,q.voll?'ALLES HEIL':'REPARIEREN '+q.c+'$',geld()>=q.c,q.voll)}
-  T.Z.forEach((r,i)=>{const v4=lv>3&&STUFE4.form(b),v=sp?TRUPPEN.artVon(b):i?b.w2:v4||b.w1;if(WG[v])zeile(b,r,v,{gut:1,foto:sp?FOTO()&&FOTO().truppe(v,b.o):FOTO()&&(v4?i?FOTO().bau(b.ty,3,b.o,b.w1,b.w2):fotoBau(b):i?fotoBau(b):FOTO().bau(b.ty,2,b.o,b.w1)),weg:v,n:v4&&!i?3:i+1,kat:sp?v4?[b.w1]:[b.w1,b.w2]:null,mal:sp?2:0})});
+  T.Z.forEach((r,i)=>{const v4=lv>3&&STUFE4.form(b),v=sp?TRUPPEN.artVon(b,i):i?b.w2:v4||b.w1;if(WG[v])zeile(b,r,v,{gut:1,foto:sp?FOTO()&&FOTO().truppe(v,b.o):FOTO()&&(v4?i?FOTO().bau(b.ty,3,b.o,b.w1,b.w2):fotoBau(b):i?fotoBau(b):FOTO().bau(b.ty,2,b.o,b.w1)),weg:v,n:v4&&!i?3:i+1,kat:sp?v4&&!i?[b.w1]:[b.w1,b.w2]:null,mal:sp?v4?zwei?1:TRUPPEN.zahl(b):2:0})});
   ctx.restore()}
  // Vorab in der Pause: Fotos fuer die eigenen Bauten und ihre naechsten Wege machen, damit beim Oeffnen alles da ist
  function vorab(){const F=FOTO();if(!F||tick%20||F.wunsch.length||!darf())return;for(const b of Wv.bau||[]){if(b.o!==mySlot()||!BAU.lebt(b))continue;fotoBau(b);if(b.ty==='spawn')F.truppe(TRUPPEN.artVon(b),b.o);for(const w of wege(b))fotoBau(b,w);if(F.wunsch.length)return}}

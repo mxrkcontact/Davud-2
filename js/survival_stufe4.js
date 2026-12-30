@@ -12,7 +12,8 @@ const STUFE4=(()=>{
   PREIS=9,                       // mal Grundpreis der Bauart und Wellen-Aufschlag. Zum Vergleich: Stufe 2 kostet 2.2, Stufe 3 kostet 4.5
   HP=4.2,                        // Leben des Baus mal Grundwert (Stufe 3: 2.7)
   TAKT=840,                      // Kaserne: Bilder, bis ein gefallener Kumpan ersetzt wird (Stufe 3: 960)
-  LEB=3.2,SCH=3,                 // Leben und Schaden der Kumpane mal Grundwert (Stufe 3: 2.16 und 2.1)
+  MISCH=1,                       // Kaserne: 1 = ein Kumpan und eine Endform der Stufe 3, 0 = zwei Kumpane
+  LEB=3.2,SCH=3,                 // Leben und Schaden der Truppen auf Stufe 4 mal Grundwert (Stufe 3: 2.16 und 2.1)
   GROSS=1.36,KOPF=54,SCHILD=92;  // Groesse im Bild (Stufe 3: 1.25), Hoehe der Schussluke, Hoehe des Preisschilds
  // ---------------------------------------------------------- FORMEN: Weg der Stufe 2 -> Form
  const FORM={arrow:{schnell:'orkan',schwer:'donner'},mortar:{feuer:'sperrfeuer',flamme:'vulkan'},spawn:{ritter:'drachenritter',schuetze:'phoenix',tank:'golem'}};
@@ -40,4 +41,4 @@ const STUFE4=(()=>{
  // Form eines Baus auf dem Weg zu oder auf Stufe 4 (Schluessel aus W), '' = keine
  const form=b=>b&&FORM[b.ty]&&FORM[b.ty][b.w1]||'';
  const frei=()=>welle()>=AB;
- return{AB,PREIS,HP,TAKT,LEB,SCH,GROSS,KOPF,SCHILD,FORM,Z,TRUPP,W,form,frei}})();
+ return{AB,PREIS,HP,TAKT,MISCH,LEB,SCH,GROSS,KOPF,SCHILD,FORM,Z,TRUPP,W,form,frei}})();
