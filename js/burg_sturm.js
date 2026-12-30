@@ -56,7 +56,7 @@ const BSTURM=(()=>{
  }
  // ---------------------------------------------------------- SCHADEN an Tor, Steinen und Thron
  function schaden(o,n,src){const K=Wv.ka;if(K.ph!=='kampf'||!lebt(o)||!(n>0))return 0;if(o.burg==='thron')n*=W_.SCHILD[steine()];n=Math.min(n,o.hp);o.hp-=n;o.fl=6;ev({k:'num',x:r1(o.x),y:r1(o.y-54),v:'-'+Math.max(1,Math.round(n)),c:o.burg==='thron'?'#ffd040':'#ffb060'});
-  if(o.burg==='thron'&&!K.welle&&o.hp>0&&o.hp<o.maxhp*W_.WELLE_BEI)thronwelle(o);if(o.hp<=0)faellt(o);return n}
+  if(o.burg==='thron'&&hat('welle')&&!K.welle&&o.hp>0&&o.hp<o.maxhp*W_.WELLE_BEI)thronwelle(o);if(o.hp<=0)faellt(o);return n}
  function faellt(o){const K=Wv.ka;o.hp=0;o.tot=1;for(let i=0;i<3;i++)ev({k:'puff',x:r1(o.x+(i-1)*8),y:r1(o.y-12-i*6),c:o.burg==='stein'?'#9fe8ff':'#9a9084',n:18});ev({k:'dust',x:r1(o.x),y:r1(o.y),d:1});ev({k:'dust',x:r1(o.x),y:r1(o.y),d:-1});ev({k:'ring',x:r1(o.x),y:r1(o.y),r:70,c:o.burg==='stein'?'#9fe8ff':'#ffd040'});ev({k:'shake',v:o.burg==='stein'?4:8});ev({k:'sfx',s:o.burg==='thron'?'ko':'heavy'});
   ev({k:'num',x:r1(o.x),y:r1(o.y-72),v:o.name+' ZERSTOERT',c:'#ff7060',b:true});if(o.burg==='tor'){for(const w of Wv.wl)if(w.tor)w.hp=0}melde(o.burg==='tor'?'torweg':o.burg==='stein'?'steinweg':'thronweg')}
  // Bei halbem Leben schlaegt der Thron einmal zurueck
