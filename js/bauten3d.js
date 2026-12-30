@@ -5,11 +5,12 @@
 // Turm-Upgrades (Runde 4): b.w1 und b.w2 geben jeder Stufe eine eigene Form (Abschnitt WEGE). Stil umschalten: ?b1=a (Anbauten) oder b (Zeichen und Farbe), gemerkt in davud_bauform, im Spiel BAU3D.stil('b').
 // Look (Wahl des Nutzers B4): Turm und Moerser aus Stein und Bronze mit blauen Daechern (B4a), die Kaserne ist die Holz-Zeltkaserne mit Palisade (B4b).
 // Geist: dieselbe Form halb durchsichtig in Gruen (Platz geht) oder Rot, dazu ein Ring am Boden und ein schwacher Durchblick (scheint durch Held und Mauern). Nur beim eigenen Spieler.
+// Stufe 4: eigene Formen in bauten3d_stufe4.js, angemeldet in VIER (Turm und Moerser hoechstens 1500 Dreiecke, Kaserne 1900).
 // Stufen: 2 groesser mit Fahne in der Spielerfarbe, 3 noch groesser mit Dach und goldener Spitze.
 // =====================================================================================
 const BAU3D=(()=>{
  const an=()=>typeof BAU!=='undefined'&&!!(Wv&&Wv.srv&&K3D.M);
- const GR=[1,1.12,1.25];
+ const GR=[1,1.12,1.25,STUFE4.GROSS],VIER={};   // VIER[Bauart](w1,w2,fc) baut die Form der Stufe 4
  // ---------------------------------------------------------- BAUTEILE (lokal: Fuss in 0, y nach oben, Blick des Kopfes nach +x)
  let K=null;const C=h=>K.colL(h);
  const kast=(B,x0,x1,y0,y1,z0,z1,c,d)=>K.box(B,x0,x1,y0,y1,z0,z1,c,d||K.mul(c,.78),d||K.mul(c,.7));
@@ -204,7 +205,7 @@ const BAU3D=(()=>{
   if(!w2)standarte(o.B,F,-2,2,15,36,14,17,c1,w1,ink1,[-.3,1]);else{standarte(o.B,F,-3,2,-15,32,12,15,c1,w1,ink1,[-.3,-1]);standarte(o.B,F,-3,2,15,40,15,18,c,w2,ink,[-.3,1])}return o}
  // ---------------------------------------------------------- AUSWAHL DER FORM. Nur Wege, die zur Bauart und Stufe passen; sonst die alte Form
  const wege=b=>{const lv=b.lv||1,w1=lv>1&&W2[b.ty]&&W2[b.ty].includes(b.w1)?b.w1:'',w2=lv>2&&w1&&W3[w1].includes(b.w2)?b.w2:'';return[w1,w2]};
- const mitWeg=(ty,lv,w1,w2,fc)=>stil==='b'?formB(ty,w2?3:2,w1,w2,fc):{arrow:turmA,mortar:moerserA,spawn:kaserneA}[ty](w2?3:2,w1,w2,fc);
+ const mitWeg=(ty,lv,w1,w2,fc)=>lv>3&&VIER[ty]?VIER[ty](w1,w2,fc):stil==='b'?formB(ty,w2?3:2,w1,w2,fc):{arrow:turmA,mortar:moerserA,spawn:kaserneA}[ty](w2?3:2,w1,w2,fc);
  // Dreiecke ohne Flaeche (Deckel und Spitzen aus K.quad) weglassen, gl je Ecke mitnehmen. Gold und Bronze hellen etwas auf, sonst schluckt sie das Nachtlicht
  function putze(B){const n=B.p.length/3,g=new Float32Array(n),P=B.p;for(const[a,b,v]of B.L||[])for(let i=a;i<b;i++)g[i]=typeof v==='function'?v(P[i*3+1]):v;const o={p:[],n:[],c:[],g:[]};
   for(let i=0;i<n;i+=3){const j=i*3,a=[P[j+3]-P[j],P[j+4]-P[j+1],P[j+5]-P[j+2]],b=[P[j+6]-P[j],P[j+7]-P[j+1],P[j+8]-P[j+2]];if(Math.hypot(a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])<1e-4)continue;for(let k=0;k<3;k++){const c=B.c,q=j+k*3;if(!g[i+k]&&c[q]>.33&&c[q+1]>c[q]*.36&&c[q+2]<c[q]*.22)g[i+k]=.42}for(let k=0;k<9;k++){o.p.push(P[j+k]);o.n.push(B.n[j+k]);o.c.push(B.c[j+k])}o.g.push(g[i],g[i+1],g[i+2])}return o}
@@ -306,4 +307,4 @@ const BAU3D=(()=>{
  function dreiecke(Kx){K=Kx;const out={};for(const ty of['arrow','mortar','spawn'])for(let lv=1;lv<=3;lv++){const f=BAUER[ty](lv,C('#4a8ad8'));out[ty+lv]=Math.round((f.B.p.length+(f.H?f.H.p.length:0))/9)}return out}
  // Fuer Tests und Bilder: Dreiecke aller Wege im Stil s
  function wegDreiecke(X,s){const s0=stil,out={};stil=s||stil;try{for(const ty in W2)for(const a of W2[ty])for(const c of['',...W3[a]]){const F=form(X,ty,c?3:2,0,a,c);out[ty+' '+a+(c?'+'+c:'')]=F.n}}finally{stil=s0}return out}
- return{netze,lebe,form,modell,dreiecke,GR,W2,W3,WF,wege,wegDreiecke,FUNK,stil:v=>{if(v==='a'||v==='b'){stil=v;store.set('davud_bauform',v)}return stil}}})();
+ return{VIER,X:{k:()=>K,C,kast,saeule,dreh,rund,kugel,leucht,flamme,EISF,kristall,stachel,nagelring,standarte,wimpel,band,armbrust,teller,balken,aus,keil,schlauch,rad,blitz,schwert,um,TAU,WF},netze,lebe,form,modell,dreiecke,GR,W2,W3,WF,wege,wegDreiecke,FUNK,stil:v=>{if(v==='a'||v==='b'){stil=v;store.set('davud_bauform',v)}return stil}}})();

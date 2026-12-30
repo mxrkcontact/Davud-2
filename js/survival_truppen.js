@@ -1,5 +1,5 @@
 // Fallen Thrones - SURVIVAL: TRUPPEN der Kaserne. Wenige grosse Kaempfer: eine auf Stufe 1, zwei ab Stufe 2. Aufstellungs-Kreis, Bedienung. Nur 3D.
-// Stufe 1 RITTER, Stufe 2 RITTER, SCHUETZE oder TANK (b.w1), Stufe 3 aus beiden Wahlen (b.w1 + b.w2, Reihenfolge egal) eine von sechs Endformen mit eigener Spezialattacke (PAAR).
+// Stufe 1 RITTER, Stufe 2 RITTER, SCHUETZE oder TANK (b.w1), Stufe 3 aus beiden Wahlen (b.w1 + b.w2, Reihenfolge egal) eine von sechs Endformen mit eigener Spezialattacke (PAAR). Stufe 4: drei neue Kumpane nach der ersten Wahl (b.w1), Zahlen in survival_stufe4.js.
 // Regel rechnet nur der Host. Gaeste schicken den Wunsch {t:'skreis',id,rx,ry,rr} und sehen Truppen (al, dazu Feld tr) und Kreise (Feld tk) im Schnappschuss.
 // Truppen sind Eintraege in Wv.al: trp:1, knecht:1, o:-1, bes Besitzer (Slot), kas Nummer der Kaserne, art, kind Figur (t_ritter, t_tor, ...), sl Platz im Kreis, kr der Kreis selbst, scd Pause bis zur Spezialattacke, sz sie laeuft gerade.
 // Kreis: {x,y,r,v,n}, n = Plaetze. Er haengt an der Kaserne (b.kr) und ist fuer alle ihre Truppen dasselbe Objekt; faellt die Kaserne, behalten die Truppen ihn. v zaehlt bei jeder Aenderung hoch.
@@ -23,12 +23,13 @@ const TRUPPEN=(()=>{
   donnerschlund:{n:'DONNERSCHLUND',fig:'t_donner',hp:2500,dm:78,sp:.72,r:12,weit:128,abst:34,ws:18,wr:16,cd:42,sv:6,kugel:22,spott:50,fest:1,sz:{t:'a_tglut',art:'punkt',R:52,weit:150,f:3,ws:26,wr:22,cd:540}},
   riesenklinge:{n:'RIESENKLINGE',fig:'t_riese',hp:1700,dm:84,sp:1.05,r:10,reich:30,ws:14,wr:14,cd:14,kb:3,viele:4,sz:{t:'a_tklinge',art:'kreis',R:62,f:2.6,ws:16,wr:20,cd:450}},
   speersturm:{n:'SPEERSTURM',fig:'t_speer',hp:1400,dm:80,sp:1.05,r:10,reich:32,ws:12,wr:12,cd:14,kb:2,viele:2,sz:{t:'a_tblitz',art:'linie',R:210,weit:170,f:2.4,ws:18,wr:16,cd:420}},
-  himmelsschuetze:{n:'HIMMELSSCHUETZE',fig:'t_himmel',hp:960,dm:66,sp:.98,r:9,weit:170,abst:70,ws:18,wr:12,cd:20,sv:8,durch:3,sz:{t:'a_tregen',art:'punkt',R:50,weit:175,hoch:1,f:.8,ws:24,wr:18,cd:540}}};
+  himmelsschuetze:{n:'HIMMELSSCHUETZE',fig:'t_himmel',hp:960,dm:66,sp:.98,r:9,weit:170,abst:70,ws:18,wr:12,cd:20,sv:8,durch:3,sz:{t:'a_tregen',art:'punkt',R:50,weit:175,hoch:1,f:.8,ws:24,wr:18,cd:540}},
+  ...STUFE4.TRUPP};
  // Zwei Wahlen ergeben eine Endform, die Reihenfolge ist egal
  const PAAR={'ritter+ritter':'riesenklinge','ritter+schuetze':'speersturm','ritter+tank':'kettenhammer','schuetze+schuetze':'himmelsschuetze','schuetze+tank':'donnerschlund','tank+tank':'torwacht'};
  const paar=(a,b)=>PAAR[[a||'ritter',b||a||'ritter'].sort().join('+')]||'ritter';
- const artVon=b=>(b.lv||1)>2?paar(b.w1,b.w2):b.lv>1&&ZA[b.w1]?b.w1:'ritter',zahl=b=>(b.lv||1)>1&&!(b.kf>1)?MAXK:1;   // b.kf 2: eine doppelt starke Truppe statt zwei (survival_zahl.js)
- const LEB=[1,1.15,2.16],SCH=[1,1.1,2.1];   // Leben und Schaden je Stufe der Kaserne. Zusammen mit der Zahl der Truppen mindestens so stark wie frueher sechs kleine
+ const artVon=b=>(b.lv||1)>3&&STUFE4.form(b)?STUFE4.form(b):(b.lv||1)>2?paar(b.w1,b.w2):b.lv>1&&ZA[b.w1]?b.w1:'ritter',zahl=b=>(b.lv||1)>1&&!(b.kf>1)?MAXK:1;   // b.kf 2: eine doppelt starke Truppe statt zwei (survival_zahl.js)
+ const LEB=[1,1.15,2.16,STUFE4.LEB],SCH=[1,1.1,2.1,STUFE4.SCH];   // Leben und Schaden je Stufe der Kaserne. Zusammen mit der Zahl der Truppen mindestens so stark wie frueher sechs kleine
  const ART={};for(const k in ZA)ART[ZA[k].fig]=k;
  const an=()=>typeof SURV!=='undefined'&&SURV.an(),gast=()=>NET.role==='guest',S=()=>Wv&&Wv.srv;
  const ab=(a,b)=>Math.hypot(b.x-a.x,(b.y-a.y)*YS);
@@ -125,7 +126,7 @@ const TRUPPEN=(()=>{
  // Wie viele Monster traefe sie, wenn sie auf m zielt? Ein einzelnes zaehlt doppelt, wenn es gross genug ist (Boss oder mehr Leben, als die Attacke nimmt)
  const drin_=(a,m,w,L,b)=>{const dx=m.x-a.x,dy=(m.y-a.y)*YS,l=dx*Math.cos(w)+dy*Math.sin(w);return l>0&&l<=L&&Math.abs(dy*Math.cos(w)-dx*Math.sin(w))<=b+(m.r||9)};
  function lohnt(a,Z,m){const w=Math.atan2((m.y-a.y)*YS,m.x-a.x);let n=0;for(const q of MO){if(!lebtM(q))continue;const d=ab(a,q);
-   const ja=Z.art==='kreis'?d<=Z.R+(q.r||9)-4&&eben(a,q):Z.art==='kegel'?d<=Z.R+(q.r||9)-6&&eben(a,q)&&Math.cos(Math.atan2((q.y-a.y)*YS,q.x-a.x)-w)>.55:Z.art==='linie'?drin_(a,q,w,Z.R,5):ab(m,q)<=Z.R+(q.r||9)-6;
+   const ja=Z.art==='kreis'||Z.art==='stampf'?d<=Z.R+(q.r||9)-4&&eben(a,q):Z.art==='kegel'?d<=Z.R+(q.r||9)-6&&eben(a,q)&&Math.cos(Math.atan2((q.y-a.y)*YS,q.x-a.x)-w)>.55:Z.art==='linie'?drin_(a,q,w,Z.R,Z.breit||5):ab(m,q)<=Z.R+(q.r||9)-6;
    if(ja)n+=q.boss||q.hp>a.dm*Z.f*1.3?2:1}return n}
  function beginne(a,C,K){const Z=K.sz;let b=null,bn=1;for(const m of MO){if(!lebtM(m)||!gilt(a,m,C,K,14))continue;const d=ab(a,m);if(d>(Z.weit||Z.R)||Z.weit&&!Z.hoch&&!sicht(a,m)||!Z.weit&&!eben(a,m))continue;const n=lohnt(a,Z,m);if(n>bn){bn=n;b=m;if(Z.art==='kreis')break}}
   if(!b)return false;a.zl=b;a.act='attack';a.at=0;a.sz=1;a.rush=1;a.um=null;schau(a,b.x,b.y);for(const q of TL)if(q!==a&&q.kas===a.kas)q.scd=Math.max(q.scd|0,90);   // die beiden wechseln sich ab
@@ -134,7 +135,8 @@ const TRUPPEN=(()=>{
  const LOS={
   kegel(a,Z){wirf(a,Z);ev({k:'sfx',s:'heavy',x:r1(a.x),y:r1(a.y)});ev({k:'shake',v:3})},
   kreis(a,Z){wirf(a,Z);a.dreh=a.aim;ev({k:'sfx',s:Z.t==='a_tkugel'?'storm':'swing',x:r1(a.x),y:r1(a.y)})},
-  linie(a,Z){const c=Math.cos(a.aim),s=Math.sin(a.aim),v=9;wirf(a,Z,{x:a.x+c*10,y:a.y+s*10/YS,vx:c*v,vy:s*v/YS,r:Math.round(Z.R/v)});ev({k:'sfx',s:'zap',x:r1(a.x),y:r1(a.y)})},
+  stampf(a,Z){wirf(a,Z);ev({k:'sfx',s:'finalhit',x:r1(a.x),y:r1(a.y)});ev({k:'shake',v:5})},
+  linie(a,Z){const c=Math.cos(a.aim),s=Math.sin(a.aim),v=9;wirf(a,Z,{x:a.x+c*10,y:a.y+s*10/YS,vx:c*v,vy:s*v/YS,r:Math.round(Z.R/v)});ev({k:'sfx',s:Z.breit?'fire':'zap',x:r1(a.x),y:r1(a.y)})},
   punkt(a,Z,t){const x=t?t.x:a.zx,y=t?t.y:a.zy;if(x==null)return;if(Z.hoch){wirf(a,Z,{x,y,z:K3D.hAt(x,y)});ev({k:'sfx',s:'bogen',x:r1(a.x),y:r1(a.y)});return}
    const c=Math.cos(a.aim),s=Math.sin(a.aim),v=5.5,l=Math.max(8,ab(a,{x,y})-16);wirf(a,Z,{x:a.x+c*16,y:a.y+s*16/YS,vx:c*v,vy:s*v/YS,r:Math.max(2,Math.round(l/v))});ev({k:'sfx',s:'moerser',x:r1(a.x),y:r1(a.y)});ev({k:'shake',v:2})}};
  function spezial(a,K){const Z=K.sz,t=lebtM(a.zl)?a.zl:null;if(t){a.zx=t.x;a.zy=t.y;if(a.at<Z.ws)schau(a,t.x,t.y)}
@@ -178,10 +180,14 @@ const TRUPPEN=(()=>{
    for(const m of alleM()){if(!lebtM(m)||q.hs.includes(m)||Math.hypot(m.x-q.x,(m.y-q.y)*YS)>(m.r||9)+8)continue;q.hs.push(m);hau(quelle(q,q.x-q.vx*2,q.y-q.vy*2),m,q.d,{kb:2,st:5});let n=0;
     for(const e of alleM()){if(n>1)break;if(!lebtM(e)||e===m||q.hs.includes(e))continue;const d=ab(m,e);if(d>48)continue;n++;q.hs.push(e);hau(quelle(q,m.x,m.y),e,q.d*.5,{st:4});Wv.proj.push({t:'a_tfunke',x:m.x,y:m.y,vx:(e.x-m.x)/8,vy:(e.y-m.y)/8,age:0,r:8,col:0,o:q.o,z:K3D.hAt(m.x,m.y),k3:0,hs:[]})}
     if(n)ev({k:'sfx',s:'zap',x:r1(m.x),y:r1(m.y)})}};
+  // STUFE 4. DRACHENFEUER: Feuerwelle im Kegel, laeuft in 16 Bildern bis zum Rand. PHOENIX: Feuervogel fliegt breit durch alle hindurch. ERDBEBEN: Welle ringsum, wer sie abbekommt, steht still
+  UPD.a_tdrache=(q,o,k)=>{if(k<=17)triff(q,q.x,q.y,(m,d)=>d-(m.r||9)<=q.r*k/16&&d<=q.r+(m.r||9)&&flach(q,m)&&(d<14||Math.cos(Math.atan2((m.y-q.y)*YS,m.x-q.x)-q.col)>.55),1,{kb:6,st:3});if(k>34)q.dead=true};
+  UPD.a_tphoenix=(q,o,k)=>{q.x+=q.vx;q.y+=q.vy;if(k>=q.r||stoss(q)){q.dead=true;return}triff(q,q.x,q.y,(m,d)=>d<=(m.r||9)+ZA.phoenix.sz.breit,1,{kb:4,st:3})};
+  UPD.a_tbeben=(q,o,k)=>{if(k<=13)triff(q,q.x,q.y,(m,d)=>d-(m.r||9)<=q.r*k/12&&d<=q.r+(m.r||9)&&flach(q,m),1,{kb:4,st:14});if(k>34)q.dead=true};
   UPD.a_tfunke=(q,o,k)=>{if(k<=8){q.x+=q.vx;q.y+=q.vy}if(k>14)q.dead=true};
   // PFEILREGEN: erst der Schatten am Boden, dann vier Schauer
   UPD.a_tregen=(q,o,k)=>{if(k>=REGEN&&k<REGEN+32&&(k-REGEN)%8===0){q.hs=[];const n=triff(q,q.x,q.y,(m,d)=>d<=q.r+(m.r||9)-4,1,{st:2});if(n)ev({k:'sfx',s:'hit',x:r1(q.x),y:r1(q.y)})}if(k>REGEN+44)q.dead=true};
-  for(const t of['teisen','ttor','tkugel','tklinge','tglut','tblitz','tfunke','tregen'])BILD['a_'+t]={B:0,H:0};   // Bilder nur in 3D: effekte3d_truppen.js
+  for(const t of['teisen','ttor','tkugel','tklinge','tglut','tblitz','tfunke','tregen','tdrache','tphoenix','tbeben'])BILD['a_'+t]={B:0,H:0};   // Bilder nur in 3D: effekte3d_truppen.js
   const li=(c,w,f,x0,x1)=>{c.strokeStyle=f;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,0);c.lineTo(x1,0);c.stroke()};
   BILD.a_tpfeil={B:0,H:q=>[20,20,Math.max(30,(q.col|0)+q.r*.35+14),8],h:(q,k)=>drehe(q,ph(q,k),c=>{li(c,3,OUT,-8,7);li(c,1.4,'#e0c890',-8,7);poly(c,[{x:11,y:0},{x:5,y:-2.8},{x:5,y:2.8}],OUT);poly(c,[{x:10,y:0},{x:6,y:-1.6},{x:6,y:1.6}],'#e8f0f8');poly(c,[{x:-7,y:0},{x:-11,y:-3},{x:-9,y:0},{x:-11,y:3}],'#7dff9a')})}}
  // 2D-Zeichner kennt die Truppen nicht (Survival gibt es nur in 3D)

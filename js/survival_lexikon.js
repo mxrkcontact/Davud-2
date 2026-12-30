@@ -35,7 +35,9 @@ const SLEX=(()=>{
  const BF={arrow:'#7fc8ff',mortar:'#ffb060',spawn:'#7dff9a'};
  function bauen(){const L=[];for(const ty of BAU.TK){const T=BAU.TYP[ty],[a,B]=SUPG.BAUM[ty],W=SUPG.W;L.push({id:'b'+ty,g:'bauen',k:ty,ty,lv:1,w1:'',w2:'',n:T.n,u:'STUFE 1',d:SATZ[ty]||T.d,c:BF[ty]||'#ffd040'});
    for(const w of a)L.push({id:'b'+ty+w,g:'bauen',k:w,ty,lv:2,w1:w,w2:'',n:W[w].n,u:T.n+' STUFE 2',d:W[w].d,c:W[w].c});
-   const da=new Set();for(const w of a)for(const v of B[w]||[]){const z=ty==='spawn'?TRUPPEN.paar(w,v):v;if(da.has(z)||!W[z])continue;da.add(z);L.push({id:'b'+ty+z,g:'bauen',k:z,ty,lv:3,w1:w,w2:v,n:W[z].n,u:ty==='spawn'?W[w].n+' + '+W[v].n:T.n+' STUFE 3',d:W[z].d,c:W[z].c})}}return L}
+   const da=new Set();for(const w of a)for(const v of B[w]||[]){const z=ty==='spawn'?TRUPPEN.paar(w,v):v;if(da.has(z)||!W[z])continue;da.add(z);L.push({id:'b'+ty+z,g:'bauen',k:z,ty,lv:3,w1:w,w2:v,n:W[z].n,u:ty==='spawn'?W[w].n+' + '+W[v].n:T.n+' STUFE 3',d:W[z].d,c:W[z].c})}
+   // Stufe 4: je erster Wahl eine Form, bei der Kaserne der neue Kumpan. w2 ist nur ein Beispiel, damit die Vorfuehrung einen fertigen Bau hat
+   for(const w of a){const z=STUFE4.FORM[ty]&&STUFE4.FORM[ty][w];if(z&&W[z])L.push({id:'b'+ty+z,g:'bauen',k:z,ty,lv:4,w1:w,w2:(B[w]||[])[0],n:W[z].n,u:ty==='spawn'?W[w].n+' STUFE 4':T.n+' STUFE 4',d:W[z].d,c:W[z].c})}}return L}
  // Waren: HAENDLER.katalog() (erst die normalen, dann die Boss-Waren). v = Grundwert von der ersten bis zur hoechsten Stufe. Aeltere Fassung ohne katalog(): nur Name und Satz
  const katalog=()=>HAENDLER.katalog?HAENDLER.katalog():HAENDLER.LISTE.map(i=>HAENDLER.KAT[i]).filter(D=>D).map(D=>({k:D.k,n:D.n,d:D.d,c:D.c,dauer:D.w}));
  function waren(){return katalog().map(D=>{const T=D.text||[],m=T.length-1;return{id:'w'+D.k,g:'waren',k:D.k,n:D.n,boss:!!D.boss,u:D.boss?'GIBT ES NUR NACH DEM BOSS':D.dauer?'HAELT '+D.dauer+' WELLEN':'BLEIBT DIE GANZE RUNDE',v:m<0?'':D.wert+' '+T[0]+(m?' BIS '+T[m]:''),d:SATZ[D.k]||D.d||'',c:D.c}})}
@@ -43,8 +45,8 @@ const SLEX=(()=>{
  // Kleines Bild ohne 3D: beim Laden und wenn 3D nicht geht. Mitte x,y, r Radius
  function zeichen(e,x,y,r){if(!e)return;ctx.save();ctx.translate(x,y);const k=r/10;
   if(!e.g||e.g==='gegner'){ctx.scale(k,k);if(typeof MZEICHEN!=='undefined'&&MZEICHEN[e.k])MZEICHEN[e.k]();else if(typeof SHUD!=='undefined'&&SHUD.zeichen)SHUD.zeichen(e.k,0,0,1)}
-  else if(e.g==='bauen'){if(e.ty==='spawn'&&e.lv>2){for(const[w,i]of[[e.w1,-1],[e.w2,1]]){ctx.save();ctx.translate(i*r*.4,0);ctx.scale(k*.4,k*.4);SUPG.zeichen(w,0,0);ctx.restore()}}   // Endform der Truppen: die beiden Wege, aus denen sie wird
-   else if(e.lv>1&&SUPG.WK.includes(e.k)){ctx.scale(k*.62,k*.62);SUPG.zeichen(e.k,0,0)}else{ctx.scale(k*.62,k*.62);BAU.ikon(e.ty,0,4)}}
+  else if(e.g==='bauen'){if(e.ty==='spawn'&&e.lv===3){for(const[w,i]of[[e.w1,-1],[e.w2,1]]){ctx.save();ctx.translate(i*r*.4,0);ctx.scale(k*.4,k*.4);SUPG.zeichen(w,0,0);ctx.restore()}}   // Endform der Truppen: die beiden Wege, aus denen sie wird
+   else if(e.lv>3||e.lv>1&&SUPG.WK.includes(e.k)){ctx.scale(k*.62,k*.62);SUPG.zeichen(e.k,0,0)}else{ctx.scale(k*.62,k*.62);BAU.ikon(e.ty,0,4)}}
   else if(HAENDLER.HK.ikon)HAENDLER.HK.ikon(e.k,0,0,e.c,k*.5);ctx.restore()}
 
  // =====================================================================================
@@ -78,7 +80,7 @@ const SLEX=(()=>{
  // GRUPPENBILD: Platz eines Monsters. Reihe 0 (Boss) hinten und oben. x von der Mitte, z nach vorn, h Hoehe der Stufe
  const REI=[{z:-176,h:66,s:236,g:.8},{z:-84,h:25,s:192,g:1.15},{z:-12,h:12,s:128,g:1.15},{z:56,h:0,s:122,g:1.2}];
  function ort(e,q){const n=e.R[q.r].length,F=REI[q.r],p=n%2?(q.p+1>>1)*(q.p%2?-1:1):((q.p>>1)+.5)*(q.p%2?-1:1);return{x:p*F.s*(n===2&&q.r<3?2:1),z:F.z,h:F.h}}
- const ZAEH={arrow:[.6,1,1.5],mortar:[.7,1,1.5]};                    // wie zaeh die Ziele vor einem Turm sind, je Stufe: sie sollen nach ein paar Treffern fallen
+ const ZAEH={arrow:[.6,1,1.5,2.4],mortar:[.7,1,1.5,2.4]};                    // wie zaeh die Ziele vor einem Turm sind, je Stufe: sie sollen nach ein paar Treffern fallen
  // Was in dieser Ware-Vorfuehrung besonders ist. Unbekannte Waren: der Held kaempft einfach damit
  const LAGE={stiefel:{lauf:1},spiegel:{fern:1},trank:{hp:.15,ruhig:1,leer:1},kelch:{hp:.3},feder:{knapp:1},tier:{ruhig:1},
   // Boss-Waren. z = wie zaeh die Ziele sind, n = wie viele, vor = Zaehler der Ware, damit sie in der kurzen Vorfuehrung bald ausloest, spez = Held nutzt Spezial und Ultimate
