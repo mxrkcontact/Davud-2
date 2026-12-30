@@ -31,7 +31,7 @@ const SMENUE=(()=>{
   if(seite==='start'){for(const q of gg()?ZEILEN():RING())L.push(kn(q.k,q.x-q.r,q.y-q.r,q.r*2,q.r*2,{rund:q.r}));L.push(...(gg()?[kn('karte',x,42,b,35),kn('gg0',x,84,b/2-3,26),kn('gg1',x+b/2+3,84,b/2-3,26),kn('a0',x,115,b/2-3,26),kn('a1',x+b/2+3,115,b/2-3,26),kn('e1',x,146,b/2-3,34),kn('e2',x+b/2+3,146,b/2-3,34),kn('lex',x,186,b*.4-3,25),kn('evos',x+b*.4+3,186,b*.6-3,25),kn('los',x,217,b,43)]:[kn('karte',x,42,b,38),kn('gg0',x,86,b/2-3,30),kn('gg1',x+b/2+3,86,b/2-3,30),kn('lex',x,122,b*.4-3,28),kn('evos',x+b*.4+3,122,b*.6-3,28),kn('netz',x,156,b,38),kn('los',x,201,b,56)]))}   // gg0, gg1: GEMEINSAM oder GEGENEINANDER, a0, a1: MONSTER schicken oder ARENA-KAMPF, e1, e2: die beiden Groessen dazu (survival_duell_lobby.js), netz: mit Freunden online, GEMEINSAM bis 4 Spieler
   else if(seite==='karte'){const w=welten(),n=w.length,bw=Math.min(230,(CW-40-(n-1)*16)/n),x0=W/2-(n*bw+(n-1)*16)/2;w.forEach((v,i)=>L.push(kn('w'+v,x0+i*(bw+16),40,bw,132)));DIFF.slice(0,3).forEach((D,i)=>L.push(kn('d'+i,W/2-207+i*140,190,134,36)));L.push(kn('gut',W/2-67,234,134,30))}
   else{G3.forEach(([k],i)=>L.push(kn('g'+k,R0()-8-(3-i)*96,6,92,26)));if(gr==='gegner'){const n=LI.length>1;if(n)L.push(kn('links',L0()+8,218,70,46),kn('rechts',R0()-78,218,70,46));for(const o of orte())L.push(kn('m'+o.q.id,o.x-(o.q.r?21:52),o.o,o.q.r?42:104,o.ny+5-o.o,{art:'fig',o}))}
-   else{L.push(kn('links',LX()-88,206,82,54),kn('rechts',LX()+6,206,82,54));for(const p of marken())L.push(p)}}
+   else{const v=gr==='bauen'?8:0;L.push(kn('links',LX()-88,206+v,82,54-v),kn('rechts',LX()+6,206+v,82,54-v));for(const p of marken())L.push(p)}}
   return L};
  const gg=()=>typeof SDLOB!=='undefined'?SDLOB.merk():0;let ggz=1;const aren=()=>gg()>2,gr2=i=>i+(aren()?1:0);   // ggz: zuletzt gewaehlte Spielart, aren: ARENA-KAMPF, gr2: Helden je Seite auf Knopf e1 und e2
  const welten=()=>SDOCK.wahl(),LX=()=>392-(48-rand())*.55;
@@ -40,8 +40,8 @@ const SMENUE=(()=>{
  function orte(){const O=SLEX.orte();if(O.length&&B3D.da>0)return O;const e=LI[nr],L=[];if(!e||!e.R)return L;e.R.forEach((R,r)=>R.forEach((q,i)=>{const y=[76,112,150,190][r];L.push({q,x:W/2+(i-(R.length-1)/2)*(r?96+r*14:150),y,ny:y+5,o:y-(r?30:36)})}));return L}
  // Marken unter dem Satz: Punkte (HAENDLER) oder der Ausbau-Baum (BAUEN)
  function marken(){const L=[],cx=LX();
-  if(gr==='bauen'){const tys=[...new Set(LI.map(e=>e.ty))],e=LI[nr];if(!e)return L;tys.forEach((ty,i)=>{const j=LI.findIndex(q=>q.ty===ty&&q.lv===1);L.push(kn('n'+j,cx+(i-(tys.length-1)/2)*62-15,116,30,28,{j,art:'baum'}))});
-   for(const[lv,y]of[[2,146],[3,175]]){const R=LI.map((q,j)=>[q,j]).filter(([q])=>q.ty===e.ty&&q.lv===lv),n=R.length,s=Math.min(62,244/n);R.forEach(([q,j],i)=>L.push(kn('n'+j,cx+(i-(n-1)/2)*s-s/2+1,y,s-2,27,{j,art:'baum'})))}return L}
+  if(gr==='bauen'){const tys=[...new Set(LI.map(e=>e.ty))],e=LI[nr];if(!e)return L;tys.forEach((ty,i)=>{const j=LI.findIndex(q=>q.ty===ty&&q.lv===1);L.push(kn('n'+j,cx+(i-(tys.length-1)/2)*62-15,114,30,23,{j,art:'baum'}))});
+   for(const[lv,y]of[[2,137],[3,160],[4,183]]){const R=LI.map((q,j)=>[q,j]).filter(([q])=>q.ty===e.ty&&q.lv===lv),n=R.length,s=Math.min(62,244/n);R.forEach(([q,j],i)=>L.push(kn('n'+j,cx+(i-(n-1)/2)*s-s/2+1,y,s-2,23,{j,art:'baum'})))}return L}
   const s=Math.min(18,250/LI.length);LI.forEach((e,j)=>L.push(kn('n'+j,cx+(j-LI.length/2)*s,150,s,24,{j,art:'punkt'})));return L}
 
  // ---------------------------------------------------------- BEDIENUNG
@@ -145,10 +145,10 @@ const SMENUE=(()=>{
   if(gr==='bauen')baum(L,e);else for(const p of L)if(p.art){const a=p.j===nr;ctx.fillStyle=a?'#ffffff':'rgba(255,255,255,.36)';scheibe(p.x+p.w/2,p.y+p.h/2,a?4.4:2.8);ctx.fill()}
   pfeile(L)}
  // Ausbau-Baum: drei Bauten, darunter die Wege des gezeigten Baus. Linien zeigen, was woraus wird
- function baum(L,e){const P=L.filter(p=>p.art).map(p=>({p,e:LI[p.j],x:p.x+p.w/2,y:p.y+p.h/2})),R=P.filter(o=>o.e.lv===1),M=P.filter(o=>o.e.lv===2),U=P.filter(o=>o.e.lv===3),w=R.find(o=>o.e.ty===e.ty),her=(m,u)=>u.e.w1===m.e.w1||e.ty==='spawn'&&u.e.w2===m.e.w1;
-  const an=o=>o.e===e||o.e.lv===1&&o.e.ty===e.ty||o.e.lv===2&&e.lv===3&&(o.e.w1===e.w1||e.ty==='spawn'&&o.e.w1===e.w2),li=(a,b,j)=>{ctx.strokeStyle=j?'#ffd040':'rgba(143,196,220,.28)';ctx.lineWidth=j?2.4:1.4;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()};
-  for(const j of[false,true]){for(const m of M)if(an(m)===j)li(w,m,j);for(const u of U)for(const m of M)if(her(m,u)&&(u.e===e)===j)li(m,u,j)}
-  for(const o of P){const a=o.e===e,b=an(o),r=a?13:11;ctx.fillStyle='#05080f';scheibe(o.x,o.y,r+1.6);ctx.fill();ctx.fillStyle=a?'#ffffff':b?'#ffd040':'#5f8496';scheibe(o.x,o.y,r);ctx.fill();ctx.fillStyle='#12303f';scheibe(o.x,o.y,r-1.8);ctx.fill();ctx.save();if(!b&&!a&&o.e.lv>1)ctx.globalAlpha=.75;SLEX.zeichen(o.e,o.x,o.y,o.e.lv===1?r*.82:r*.98);ctx.restore()}}
+ function baum(L,e){const P=L.filter(p=>p.art).map(p=>({p,e:LI[p.j],x:p.x+p.w/2,y:p.y+p.h/2})),R=P.filter(o=>o.e.lv===1),M=P.filter(o=>o.e.lv===2),U=P.filter(o=>o.e.lv===3),V=P.filter(o=>o.e.lv===4),w=R.find(o=>o.e.ty===e.ty),her=(m,u)=>u.e.w1===m.e.w1||e.ty==='spawn'&&u.e.w2===m.e.w1;
+  const an=o=>o.e===e||o.e.lv===1&&o.e.ty===e.ty||o.e.lv===2&&e.lv>2&&(o.e.w1===e.w1||e.ty==='spawn'&&e.lv===3&&o.e.w1===e.w2)||o.e.lv===3&&e.lv===4&&o.e.w1===e.w1,li=(a,b,j)=>{ctx.strokeStyle=j?'#ffd040':'rgba(143,196,220,.28)';ctx.lineWidth=j?2.4:1.4;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()};
+  for(const j of[false,true]){for(const m of M)if(an(m)===j)li(w,m,j);for(const u of U)for(const m of M)if(her(m,u)&&(u.e===e||e.lv===4&&u.e.w1===e.w1&&m.e.w1===e.w1)===j)li(m,u,j);for(const v of V)for(const u of U)if(u.e.w1===v.e.w1&&(v.e===e)===j)li(u,v,j)}
+  for(const o of P){const a=o.e===e,b=an(o),r=a?12:10.4;ctx.fillStyle='#05080f';scheibe(o.x,o.y,r+1.6);ctx.fill();ctx.fillStyle=a?'#ffffff':b?'#ffd040':'#5f8496';scheibe(o.x,o.y,r);ctx.fill();ctx.fillStyle='#12303f';scheibe(o.x,o.y,r-1.8);ctx.fill();ctx.save();if(!b&&!a&&o.e.lv>1)ctx.globalAlpha=.75;SLEX.zeichen(o.e,o.x,o.y,o.e.lv===1?r*.82:r*.98);ctx.restore()}}
  function mal(){const L=knopfe(),u=seite==='lex'?1:clamp((tick-t0)/6,0,1);if(seite!=='lex')B3D.halt();ctx.save();if(seite==='start')start(L);else if(seite==='karte')karten(L);else lex(L);const z=L[0];ST.knopf(z.x,z.y,z.w,z.h,'ZURUECK',{g:8,hi:fok==='zu'&&!TOUCH.on});
   if(u<1){ctx.fillStyle='rgba(5,16,26,'+(1-u)*.7+')';ctx.fillRect(-OX,0,CW,H)}ctx.restore();meldung(120,true)}
 
