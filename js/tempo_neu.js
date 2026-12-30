@@ -8,7 +8,7 @@
 // NACHLADEN: je leerer, desto schneller. Die Geschwindigkeit faellt gerade von leer (amo 0) bis voll (amo 3) auf den R-ten Teil. ZEIT = Dauer von leer bis voll gegen frueher (1 = gleich lang).
 // =====================================================================================
 const FLOTT=(()=>{
- const LADEN={1:{n:'sanft',R:2,ZEIT:1},2:{n:'deutlich',R:4,ZEIT:1},3:{n:'stark',R:6,ZEIT:.88}},STANDARD={tempo:1,laden:2};
+ const LADEN={1:{n:'sanft',R:2,ZEIT:1},2:{n:'deutlich',R:4,ZEIT:1},3:{n:'stark',R:6,ZEIT:.88}},STANDARD={tempo:1,laden:1};
  // k(amo) = A - S*amo. So gewaehlt, dass leer bis voll zusammen 3 x ZEIT Ladezeiten dauert
  for(const n in LADEN){const L=LADEN[n],B=Math.log(L.R)/(L.R-1)/L.ZEIT;L.A=B*L.R;L.S=(L.A-B)/3}
  const W=Object.assign({},STANDARD);let AKT=null;
