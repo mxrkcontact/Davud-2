@@ -120,9 +120,12 @@ const NEU6=!HELDEN6.an?null:(()=>{
 
  // ======================================================== DREIERFOLGE (Finstra, Zornak): welcher Schlag dran ist, steht schon beim Ausholen fest
  const FOLGE=ci=>ci===21||ci===22;
- {const s0=startWAtk;startWAtk=function(p,k){const c=p&&p.aid,r=s0.apply(this,arguments);if(k==='light'&&an()&&p&&p.isHero&&FOLGE(p.ci)&&p.aid!==c){p.s6=Wv.frame-(p.s6F??-999)>150?1:(p.s6|0)%3+1;p.s6F=Wv.frame}return r}}
+ const dran=p=>Wv.frame-(p.s6F??-999)>150?1:(p.s6|0)%3+1;let BEI=null;
+ {const s0=startWAtk;startWAtk=function(p,k){const c=p&&p.aid,v=BEI;let r;BEI=p;try{r=s0.apply(this,arguments)}finally{BEI=v}if(k==='light'&&an()&&p&&p.isHero&&FOLGE(p.ci)&&p.aid!==c){p.s6=dran(p);p.s6F=Wv.frame}return r}}
+ // Zornaks Feueratem reicht viel weiter als Klaue und Schwanz: Zielhilfe, Zielanzeige und Bots rechnen beim dritten Schlag mit der Weite des Feuers
+ {const F0=AH.form,C=new Map();AH.form=function(p,k){const F=F0(p,k);if(k!=='light'||!p||p.ci!==22||!an()||!F.feuer)return F;if((p.act==='light'&&BEI!==p?p.s6|0:dran(p))!==3)return F;let g=C.get(F);if(!g)C.set(F,g=Object.assign({},F,{f:'linie',r:F.feuer,b:17,v:4.6}));return g};AH.reich=(p,k)=>{const F=AH.form(p,k);return F.r||F.k}}
  {const s0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&an()&&Wv.P.some(p=>p&&FOLGE(p.ci)))o.s6=Wv.P.map(p=>p&&p.s6|0);return s0.apply(this,arguments)};
-  const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);if(d&&d.s6&&Wv&&Wv.P)Wv.P.forEach((p,i)=>{if(p)p.s6=d.s6[i]|0})}}
+  const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);if(d&&d.s6&&Wv&&Wv.P)Wv.P.forEach((p,i)=>{if(p){const n=d.s6[i]|0;if(n!==p.s6)p.s6F=Wv.frame;p.s6=n}})}}
 
  // ======================================================== 21 FINSTRA: ein Stern, zwei Sterne, dann eine schwarze Sonne, die platzt
  A[21]=(p,F,w)=>{const n=p.s6||1,o1={mul:konter(p)};if(n===3){const q=schuss(p,'ssonne',p.aim,F.r,F.v*.72,13,0,{d:w.d*1.2,o1:{}});q.mul=o1.mul;ton(p,'n6_ssonne',2);return}

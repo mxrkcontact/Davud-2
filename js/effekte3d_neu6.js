@@ -108,7 +108,9 @@
 
  // ============================================================ 22 ZORNAK: Odem, Sprung, Drachenflug
  WEG.a_odem=true;
- PROJ.a_odem=(p,f,g,z)=>{const k=p.age,a=ri(p);licht.zeig(p.x,g+20,z,{a,s:[8,5,5],c:'#fff0a0'});if(!je(f,k))return;for(let i=0;i<kn(5);i++)feuer(p.x+rn(-7,3)*cos(a)-sin(a)*rn(-7,7),g+20+rn(-6,6),z+rn(-7,3)*sin(a)+cos(a)*rn(-7,7),rn(3.4,6),{vx:p.vx*rn(.2,.6),vz:p.vy*YS*rn(.2,.6),vy:rn(-.1,.6),l:rn(10,16)});if(k%3===0)ball(p.x,g+26,z,rn(3,5),'#3a3034',{vy:.6,l:22,d:.9})};
+ // Feuerstrahl: vom Maul bis zur Spitze, vorn breit, hinten schmal. f.L = wie lang er schon ist
+ PROJ.a_odem=(p,f,g,z)=>{const k=p.age,a=ri(p),ca=cos(a),sa=sin(a),v=Math.hypot(p.vx,p.vy*YS)||1,L=Math.min(74,k*v);licht.zeig(p.x,g+20,z,{a,s:[11,8,8],c:'#fff0a0'});licht.zeig(p.x-ca*L*.34,g+21,z-sa*L*.34,{a,s:[13,6,6],c:'#ffc850'});if(L>40)licht.zeig(p.x-ca*L*.68,g+23,z-sa*L*.68,{a,s:[13,4,4],c:'#ff9a30'});if(!je(f,k))return;
+  for(let i=0,n=kn(11);i<n;i++){const u=i/n,q=u*L,b=9*(1-u*.72);feuer(p.x-ca*q-sa*rn(-b,b),g+20+u*4+rn(-b,b)*.7,z-sa*q+ca*rn(-b,b),rn(4,7.4)*(1-u*.5),{vx:p.vx*rn(.25,.55),vz:p.vy*YS*rn(.25,.55),vy:rn(-.05,.5),l:rn(11,18)})}if(k%5===0)ball(p.x-ca*8,g+32,z-sa*8,rn(2.4,3.6),'#5a4a4c',{vy:.7,l:20,d:.7})};
  BOX.a_schwinge=nurBoden;
  PROJ.a_schwinge=(p,f,g,z)=>{const k=p.age;if(!je(f,k))return;if(k<3&&!f.e){f.e=1;ring(p.x,g,z,p.r,'#e8dcc0','#6a5a48',18);brocken(p.x,g+3,z,8,STEIN(),2)}if(k%19<2)for(let i=0;i<kn(4);i++){const a=rn(0,TAU);ball(p.x+cos(a)*16,g+2,z+sin(a)*16,rn(2.4,4),ERDE(),{vx:cos(a)*1.4,vz:sin(a)*1.4,vy:.15,l:18})}if(k%3===0)spane(p.x+rn(-14,14),g+44,z+rn(-14,14),1,['#ffb040','#ff6a1e'],.6,{h:-.6})};
  BOX.a_dflug=nurBoden;

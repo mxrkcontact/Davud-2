@@ -40,10 +40,11 @@ if(H6){const{W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,
   sa:{H:[0,-6,0],y:[0,.34,0],c:[0,.2,0],n:[0,-.3,0],R:[2,-5,16],L:[2,-5,-16],s:[.86,0,0]},sb:{H:[0,4,0],y:[0,-.1,0],c:[0,-.1,0],R:[-2,3,17],L:[-2,3,-17],s:[1.1,0,0]},
   flug:{H:[2,5,0],y:[0,.55,0],c:[0,.1,0],n:[0,-.5,0],R:[2,-6,14],L:[2,-6,-14],A:[-9,7,5,.9],B:[-12,5,-5,.9]},ua:{H:[0,-5,0],y:[0,.3,0],c:[0,.24,0],n:[0,.1,0],R:[8,-7,9],L:[8,-7,-9],s:[.88,0,0]},ult:{H:[0,1,0],c:[0,-.24,0],n:[0,-.36,0],R:[3,8,17],L:[3,8,-17],A:[-5,0,8,0],B:[4,0,-8,0],s:[1.06,0,0]},
   dash:{H:[4,-4,0],y:[-.1,.5,0],n:[0,-.4,0],R:[-6,-2,14],L:[-6,-2,-14]},k3:{H:[-2,1,0],y:[.1,0,.1],n:[.5,-.1,.1],R:[-2,-2,16],L:[0,0,-16],s:[1,1.5,7]}},{g:7.8,h:4.2,b:6,watschel:.06,takt:.045,stufe:p=>p.s6||1,dreh:2});
- zusatz[22]=x=>{const S=x.S,a=x.art,t=x.tk,p=x.p,m=p.mv||{s:6,a:4,r:11},n=p.s6||1,flug=a==='flug',feuer=a==='light'&&n===3&&p.at>m.s-1&&p.at<m.s+m.a+8,bruell=a==='ult'&&p.at>5||a==='sieg'||feuer;
-  const zf=flug?.35+.75*sin(t*.32):a==='ult'||a==='sieg'?.55+.12*sin(t*.2):a==='dash'||a==='sturm'?-.75:a==='ko'?-.5:a==='light'&&n===2?.35:a==='special'?.7:.07*sin(t*.05),zk=bruell?.5:a==='hit'||a==='ko'?.35:a==='light'?.22:.05+.04*sin(t*.05),k=1-Math.pow(flug?.55:.8,x.dt||0);
+ // eng: im Kampf liegen die Fluegel an, sonst verdecken sie dem Spieler den Gegner. Ganz offen sind sie beim Fliegen, beim Ultimate, beim Sieg und in der Heldenwahl
+ zusatz[22]=x=>{const eng=typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&Wv.phase==='fight'&&scene==='arena',S=x.S,a=x.art,t=x.tk,p=x.p,m=p.mv||{s:6,a:4,r:11},n=p.s6||1,flug=a==='flug',feuer=a==='light'&&n===3&&p.at>m.s-1&&p.at<m.s+m.a+8,bruell=a==='ult'&&p.at>5||a==='sieg'||feuer;
+  const zf=flug?.35+.75*sin(t*.32):a==='ult'||a==='sieg'?.55+.12*sin(t*.2):a==='dash'||a==='sturm'?-.75:a==='ko'?-.5:a==='special'?.7:eng?-.72+.04*sin(t*.05):a==='light'&&n===2?.35:.07*sin(t*.05),zk=bruell?.5:a==='hit'||a==='ko'?.35:a==='light'?.22:.05+.04*sin(t*.05),k=1-Math.pow(flug?.55:.8,x.dt||0);
   S.fw6=(S.fw6||0)+(zf-(S.fw6||0))*k;S.ki6=(S.ki6||0)+(zk-(S.ki6||0))*k;const zs=a==='light'&&n===2?(p.at<m.s?.8:-.7):klemm(-x.vs*.2,-.5,.5)+.16*sin(t*.045);S.sw6=(S.sw6||0)+(zs-(S.sw6||0))*k;
-  const f=S.fw6,s=S.sw6,an2=a==='dash'?-.3:0;for(const q of S2)gelenk(x,q>0?ZUS:ZUS+1,x.Mc,x.cb,[-6,11,4.5*q],rot(q*an2-q*Math.max(0,-f)*.5,0,q*-f));
+  const f=S.fw6,s=S.sw6,an2=a==='dash'?-.3:0;for(const q of S2)gelenk(x,q>0?ZUS:ZUS+1,x.Mc,x.cb,[-6,11,4.5*q],rot(q*an2-q*Math.max(0,-f)*1.35,0,q*-f));
   const v0=[-4,-1,0],v1=[-19,-10,1],h=flug?.5:0,R=rot(s,h+.05*sin(t*.05),0),F=W.mm(x.Mh,R),o=W.sub(W.add(x.hp,W.ap(x.Mh,v0)),W.ap(F,v0));x.setz(ZUS+2,F,o);gelenk(x,ZUS+3,F,o,v1,rot(s*.9+.14*sin(t*.045-.9),h*.4,0));
   gelenk(x,ZUS+4,x.Mk,x.ko,[1.4,2.6,0],rot(0,S.ki6,0))};
 }
