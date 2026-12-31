@@ -129,7 +129,7 @@ const TWALD=(()=>{
    geh(m,t.x,t.y,tempo(m,2.3));if(Wv.frame%6===0)ev({k:'dust',x:m.x,y:m.y,d:m.f>0?-1:1});return}
   if(m.ma==='a2'){m.act='idle';if(m.at===18){grund(m,m.x,m.y,K.rad,schaden(m)*1.3,{push:5,stun:16},1.3);lege(m,'a_twerde',m.x,m.y,K.rad);ev({k:'shake',v:4});ev({k:'sfx',s:'heavy'})}if(m.at>=26){m.ma='a3';m.at=0;m.mt=40}return}
   if(m.ma==='a3'){m.act='idle';if(m.at>=(m.mt||40)){frei(m,20);m.ob=K.oben}return}
-  if(m.ob>0)m.ob--;if(m.ob<=0&&m.act!=='attack'&&(d>36||m.ob<=-1)&&d<330){an(m,t,'a1');ev({k:'dust',x:m.x,y:m.y,d:1});return}
+  m.ob--;if(m.ob<=0&&m.act!=='attack'&&(d>36||m.ob<-200)&&d<330){an(m,t,'a1');ev({k:'dust',x:m.x,y:m.y,d:1});return}
   nah(m,t,d,K)}
  W.twgraeber.zu=m=>m.ma==='sturm'||m.ma==='a1'&&m.at>18;
  // ---------------------------------------------------------- BAUMWAECHTER: rammt die Faust in den Boden (a1, 31), Wurzeln laufen auf der angezeigten Bahn und halten fest, danach zieht er die Faust muehsam heraus (a3). Nah: stampft auf (a2, 28)
@@ -151,7 +151,7 @@ const TWALD=(()=>{
    if(m.at>=40){m.kf=null;frei(m,Math.max(m.cd,40))}return}
   if(!m.ma&&m.act!=='attack'&&eben(m,t)){
    if(m.rz<=0&&d>50&&d<K.kweit&&sicht(m,t)){m.rz=290;an(m,t,'a2');m.kf=null;m.li=linie(m,winkel(m,t.x,t.y),K.kweit,24,'a2');ev({k:'sfx',s:'roar'});return}
-   if(!(m.zw>0)&&d<K.fach-16){an(m,t,'a1');m.zw=K.cd;const w=m.aim;m.li=lege(m,'a_twfaecher',m.x,m.y,K.fach,{vx:cos(w)*100,vy:sin(w)*100});ev({k:'sfx',s:'heavy'});return}}
+   if(!(m.zw>1)&&d<K.fach-16&&(m.zug=(m.zug|0)+1)%2){an(m,t,'a1');m.zw=K.cd;const w=m.aim;m.li=lege(m,'a_twfaecher',m.x,m.y,K.fach,{vx:cos(w)*100,vy:sin(w)*100});ev({k:'sfx',s:'heavy'});return}}
   NEU.wache(m,t,d,K)}
  Object.assign(NEU,{twgreifer,twweberin,twlicht,twhexe,twwolf,twheiler,twschuetze,twgraeber,twwaechter,twkopflos});
  FERN.twhexe=FERN.twheiler=FERN.twschuetze=1;   // zielen auch auf Bauten und Truppen, wenn die naeher sind
@@ -191,7 +191,7 @@ const TWALD=(()=>{
   // Netz: Speichen und durchhaengende Ringe
   BILD.a_twweb={B:q=>q.r+5,H:null,b:(q,k)=>{const a=aus(k,'a_twweb',5,40),n=9,P=(i,f)=>{const w=i/n*Math.PI*2+q.x*.07,e=q.r*f*(1+.12*sin(i*2.4+q.y));return[q.x+cos(w)*e,q.y+sin(w)*e/YS]};ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
     for(const[c,b,al]of[['#2a2038',3.4,.45],['#f0ecff',1.5,.9]]){ctx.strokeStyle=c;ctx.lineWidth=b;ctx.globalAlpha=al*a;ctx.beginPath();for(let i=0;i<n;i++){const p=P(i,1.04);ctx.moveTo(q.x,q.y);ctx.lineTo(p[0],p[1])}for(const f of[.32,.62,.92])for(let i=0;i<n;i++){const p=P(i,f),r=P(i+1,f),m=P(i+.5,f*.8);ctx.moveTo(p[0],p[1]);ctx.quadraticCurveTo(m[0],m[1],r[0],r[1])}ctx.stroke()}ctx.restore()}};
-  BILD.a_twgift={B:q=>q.r+5,H:null,b:(q,k)=>{const a=aus(k,'a_twgift',6,34);fleck(q,q.r,'#1f3a16','#3f6a22',.72*a);fleck(q,q.r*.84,'#6fc22a',null,.78*a,k*.03);fleck(q,q.r*.5,'#b6f04a',null,.6*a,k*.05);for(let i=0;i<4;i++){const u=(k*.02+i*.27)%1,w=i*1.9+q.x,l=q.r*(.25+.14*i);oval(q.x+cos(w)*l,q.y+sin(w)*l/YS,2+3*u,null,'#efffb0',.9*a*(1-u),1.4)}}};
+  BILD.a_twgift={B:q=>q.r+5,H:null,b:(q,k)=>{const a=aus(k,'a_twgift',6,34);fleck(q,q.r,'#1f3a16','#3f6a22',.72*a);fleck(q,q.r*.84,'#6fc22a',null,.6*a,k*.03);fleck(q,q.r*.5,'#b6f04a',null,.42*a,k*.05);for(let i=0;i<4;i++){const u=(k*.02+i*.27)%1,w=i*1.9+q.x,l=q.r*(.25+.14*i);oval(q.x+cos(w)*l,q.y+sin(w)*l/YS,2+3*u,null,'#efffb0',.9*a*(1-u),1.4)}}};
   BILD.a_twfluch={B:q=>q.r+5,H:null,b:(q,k)=>{const a=aus(k,'a_twfluch',3,20);fleck(q,q.r*.96,null,LILA,a);ctx.save();ctx.globalAlpha=.85*a;ctx.strokeStyle='#d8b8ff';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=5;i++){const w=i*2.513+k*.02;const x=q.x+cos(w)*q.r*.8,y=q.y+sin(w)*q.r*.8/YS;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.restore()}};
   BILD.a_twblitz={B:q=>q.r*1.1+6,H:null,b:ring('a_twblitz','#c8fff0','#7affd0')};
   BILD.a_twerde={B:q=>q.r*1.1+6,H:null,b:(q,k)=>{const a=aus(k,'a_twerde',2,18);fleck(q,q.r*.8,'#3a2a22','#6a4c36',.7*a)}};
