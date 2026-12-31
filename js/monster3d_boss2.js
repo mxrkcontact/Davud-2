@@ -255,12 +255,13 @@ const BOSS3=(()=>{
  const farbe=a=>farben(a.kind,bruch(a),phase(a));
  const ARTEN=['schlange','drache','koenigin','koloss'].filter(k=>FIG[k]);
  let J=null;const fertig=g=>{g.userData.mon3=1;return g};   // J: Form, die gerade entsteht
- for(const kd of ARTEN){W.neu(kd);const N=H3D.NEU[kd];if(!N)continue;N.kn={k:GR[kd],C:farbe,key:a=>farbe(a).key,
+ const melde=kd=>{W.neu(kd);const N=H3D.NEU[kd];if(!N)return;N.kn={k:GR[kd],C:farbe,key:a=>farbe(a).key,
    h(a,h){if(!bk&&typeof MHB!=='undefined'){bk=1;Object.assign(MHB,BALK)}h.act=a.act==='die'?'ko':a.act==='walk'?'walk':a.ma?'light':'idle';h.mv=null;h.ma=a.act==='die'||a.act==='rise'?'':a.ma||'';h.boss=1;h.wut=phase(a);h.x=a.x;h.y=a.y},
    al:a=>a.act!=='die'?1:klemm((BOSS2.TOT-2-a.at)/14,0,1),vor:()=>[]};
   const b0=N.bau;N.bau=function(){const g=b0.apply(this,arguments);if(g&&g.userData)g.userData.mon3=1;return g};
   // Wird eine angefangene Form schon gebraucht, wird ihr Rest sofort fertig, sonst entsteht sie wie frueher am Stueck
-  const b1=N.bau;N.bau=function(C,q){const j=J;if(j&&j.C===C&&!j.q===!q){J=null;try{return fertig(STUECK3.weiter(j,Infinity))}catch(e){console.error('BOSS3 '+j.k,e)}}return b1.apply(this,arguments)}}
+  const b1=N.bau;N.bau=function(C,q){const j=J;if(j&&j.C===C&&!j.q===!q){J=null;try{return fertig(STUECK3.weiter(j,Infinity))}catch(e){console.error('BOSS3 '+j.k,e)}}return b1.apply(this,arguments)}};   // melde: eine Figur anmelden, auch fuer monster3d_twboss.js
+ for(const kd of ARTEN)melde(kd);
  // ---------------------------------------------------------- VORBAUEN in der Pause vor der Bosswelle, ab ihrem ersten Bild: je Bild rund 1,6 ms (STUECK3 in helden3d_feind.js), wird die Zeit knapp 3 ms. Alle Bruchstufen, damit im Kampf nichts Neues entsteht
  const stufen=kd=>{const n=BOSS2.ZAHL[kd].ab,L=[[0,0]];if(n.length>1)L.push([0,1],[1,1],[1,2],[2,2],[2,1]);else L.push([1,0],[1,1],[2,1]);return L};
  function arbeite(){const V=typeof Wv!=='undefined'&&Wv;if(!V||!V.srv||!H3D.form.da){J=null;return}const S=V.srv,n=S.phase==='pause'?S.welle+1:S.welle,FO=H3D.form;if(n%5){J=null;return}const kd=MON.boss(S.w,n);if(!BOSS2.ZAHL[kd]||!FIG[kd])return;
@@ -268,4 +269,4 @@ const BOSS3=(()=>{
   if(!J)for(const[br,wu]of stufen(kd)){const C=farben(kd,br,wu);if(FO.hat(C.key))continue;if(!STUECK3){FO.setz(C.key,H3D.NEU[kd].bau(C,FO.q));return}J=STUECK3.neu(C.key,FO.q,STUECK3.figur(kd,C,GEN[kd](C)));J.C=C;J.kd=kd;break}
   const j=J;if(!j)return;try{const g=STUECK3.weiter(j,S.phase==='pause'&&!(S.pt<120)?1.6:3);if(g){J=null;FO.setz(j.k,fertig(g))}}catch(e){J=null;console.error('BOSS3 '+j.k,e);FO.setz(j.k,H3D.NEU[kd].bau(j.C,FO.q))}}
  {const b0=H3D.begin;H3D.begin=function(){b0.apply(this,arguments);arbeite()}}
- return{farben,PAL,GR,ARTEN,bruch,phase,stufen,arbeite,GEN,get offen(){return J}}})();
+ return{farben,PAL,WUT,GR,BALK,ARTEN,melde,bruch,phase,stufen,arbeite,GEN,H:{an,hell,z01,len,mi,st,rahmen,wurzel,kette,bein2,folgt,haut,zahn,horn,bogenL,riss,at0,ap3,neu,fern},get offen(){return J}}})();
