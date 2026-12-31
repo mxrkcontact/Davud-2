@@ -331,13 +331,12 @@ function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModu
  // SURVIVAL: statt des Helden auf der Buehne laeuft dahinter die lebende Szene (menue_srv.js). Der Finger dreht dort die Kamera um den Helden
  const dreh=MDREH.je(),sz=mo==='srv'&&typeof MENUE_SRV!=='undefined'&&!MENUE_SRV.tot&&MENUE_SRV.hat(Z.sw)?MENUE_SRV:null;if(sz)sz.welt(Z.sw);
  // Hinter der Szene steht schon versteckt der Thronsaal von 3 GEGEN 3 bereit: beim Wechsel ist er sofort da
- const flach=typeof HGV!=='undefined'&&HGV.flach(),drei=!flach&&dreiD()&&B3D.zeige({welt:sz?(Z.w<0?zufallWelt():Z.w):w,szene:sz,dreh,helden:[{id:'ich',ci:Z.h,a:B3D.blick(Z.h)+dreh,sofort:true,...(typeof BWL!=='undefined'&&BWL&&BWL.gesten(Z.h)?{}:menuGeste(Z.h))}],kam:{d:Math.max(268,4.15*B3D.hoch('ich')),hh:33,pitch:.035,sx:240,sy:172}});
- if(flach)HGV.mal();else if(!drei||B3D.da<1){ctx.save();if(drei)ctx.globalAlpha=1-B3D.da;MSZ(w,!drei);ctx.restore()}
+ const drei=dreiD()&&B3D.zeige({welt:sz?(Z.w<0?zufallWelt():Z.w):w,szene:sz,dreh,helden:[{id:'ich',ci:Z.h,a:B3D.blick(Z.h)+dreh,sofort:true,...(typeof BWL!=='undefined'&&BWL&&BWL.gesten(Z.h)?{}:menuGeste(Z.h))}],kam:{d:Math.max(268,4.15*B3D.hoch('ich')),hh:33,pitch:.035,sx:240,sy:172}});
+ if(!drei||B3D.da<1){ctx.save();if(drei)ctx.globalAlpha=1-B3D.da;MSZ(w,!drei);ctx.restore()}
  if(typeof MITTE_SRV!=='undefined'&&MITTE_SRV.offen&&mo==='srv'){MITTE_SRV.mal(!!sz&&drei&&B3D.da>=1);return meldung(120,true)}
  if(typeof EIN!=='undefined'&&EIN.malErst())return meldung(120,true);   // allererster Start: nur Film, Held und MENUE
  {const q=(mTF()-mMT)/10;if(q>=0&&q<1){ctx.fillStyle=`rgba(3,7,14,${.9*(1-q)*(1-q)})`;ctx.fillRect(-OX,0,CW,H)}}   // Moduswechsel: kurz dunkel, dann steht das neue Bild
  const b=CW*.42;ST.schleier('l',b,sz?.62:.8);ST.schleier('r',b,sz?.56:.72);ST.schleier('u',mo==='srv'?104:70,mo==='srv'?.82:.7);ST.schleier('o',46,.5);
- if(flach)HGV.weg();
  // Logo klein oben links
  drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));
  const p=k=>L.find(q=>q.k===k),an=k=>mFok===k;ctx.save();ctx.translate(-(1-u)*26,0);for(const q of L)if(q.n){ctx.globalAlpha=mo==='srv'&&q.k!==mo&&!an(q.k)?.8:1;KACHEL.mal(q,an(q.k),q.k===mo)}ctx.restore();   // SURVIVAL: das Bild ist die Hauptsache, die anderen Kacheln treten zurueck

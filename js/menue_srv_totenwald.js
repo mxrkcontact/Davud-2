@@ -3,7 +3,7 @@
 // Ort: ein alter Friedhof bei Nacht. Hinten in der Mitte das FRIEDHOFSTOR: zwei Steinpfeiler mit grossen Seelenlaternen, zwei Fluegel aus Schmiedeeisen. Dahinter die zerfallene Kapelle mit dem Rosettenfenster, darueber der fahle Mond.
 // Links und rechts Moorgraeben, krumme kahle Baeume, Grabsteine, Laternen mit gruenem Seelenlicht. Bodennebel: ein Netz aus wenigen Tafeln.
 // Filme wie in den anderen Welten: 1 LAUF ueber den Steg, 2 KAMPF, 3 TUERME, 4 BOSS mit der SPINNENKOENIGIN (MON.BW[3]). Gebaut wird erst, wenn TOTENWALD gewaehlt ist (oder am Computer nebenbei).
-{const A=MENUE_SRV,K=A.K,{col,mul,mix,mkB,quad,box,prism,an,mesh,sanft,kl,held,monster,kaempfe,zu,team,ruck,LEER,lebt,RX,RZ,BREIT,MX,MZ}=K;
+{const A=MENUE_SRV,K=A.K;K.FEUER3=[60,-150];const{col,mul,mix,mkB,quad,box,prism,an,mesh,sanft,kl,held,monster,kaempfe,zu,team,ruck,LEER,lebt,RX,RZ,BREIT,MX,MZ}=K;
  // ---------------------------------------------------------- MONSTER: Schluessel aus monster3d_totenwald.js und monster3d_twboss.js. WS wie ws in survival_totenwald.js, danach richtet sich die Haltung der Figur
  Object.assign(K.WS,{twzombie:16,twspinne:12,twirrlicht:14,twhexe:20,twwolf:10,twheiler:20,twschuetze:28,twgraeber:16,twwaechter:24,twkopflos:22,spinnkoenigin:44,baumriese:38,lichkoenig:36});
  Object.assign(K.REICH,{twzombie:28,twspinne:32,twirrlicht:46,twhexe:104,twwolf:34,twheiler:110,twschuetze:120,twgraeber:36,twwaechter:48,twkopflos:46,spinnkoenigin:160,baumriese:176,lichkoenig:176});
@@ -142,7 +142,9 @@
   const U=[wm.material.uniforms,nm.material.uniforms];{const p=[],z=[],s=[];L.forEach((l,i)=>{if(i===3)return;p.push(l[0],l[1],l[2]);z.push(l[4]?.5+(i*.17)%.5:(i*.17)%.5);s.push(l[3]*(l[4]?110:104))});U.push(punkte(p,z,s,'vA=.84+.16*sin(uT*.05+z*50.)*sin(uT*.021+z*20.);','float d=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-d),2.2)*.5*vA*uG;gl_FragColor=vec4((vZ<.5?vec3(.36,1.,.26):vec3(.55,.26,1.))*a,1.);',T.AdditiveBlending,3.2))}
   {const n=q?150:70,p=[],z=[],s=[];for(let i=0;i<n;i++){const v=r();p.push((r()-.5)*RX*1.9,r()*170,(r()-.5)*RZ*1.9);z.push(v);s.push(v>.86?9+r()*7:1+r()*1.7)}U.push(punkte(p,z,s,'float w=step(.86,z);p.y=mod(p.y+uT*mix(.12+z*.2,.26,w),170.);p.x+=sin(uT*.011*(.6+z)+z*40.)*mix(14.,26.,w);p.z+=cos(uT*.009*(.5+z)+z*70.)*mix(10.,20.,w);vA=smoothstep(0.,22.,p.y)*smoothstep(170.,110.,p.y)*(.6+.4*sin(uT*.04+z*90.))*smoothstep(50.,170.,-(modelViewMatrix*vec4(p,1.)).z);',
    'vec2 q=gl_PointCoord*2.-1.;float a;if(vZ>.86){q.x+=sin(q.y*4.+uT*.07+vZ*60.)*.16*max(0.,q.y+.3);float k=length(q-vec2(0.,-.45)),s=(1.-smoothstep(0.,.42*(1.-.8*max(0.,q.y+.45)/1.45),abs(q.x)))*smoothstep(1.,-.45,q.y)*step(-.45,q.y);a=max(1.-smoothstep(.05,.46,k),s*.7)*.75;}else a=1.-smoothstep(.1,1.,length(q));if(a*vA<.01)discard;gl_FragColor=vec4((vZ>.86?mix(vec3(.3,.95,.35),vec3(.92,1.,.8),a):fract(vZ*9.)>.35?vec3(.55,1.,.3):vec3(.66,.36,1.))*a*vA,1.);',T.AdditiveBlending,3.5))}
-  return{g,gi,FL,U,tor,mond,glas,boden,himmel,fern:fm,stoff,bauten:null,pf:[],kg:[]}}
+  // Feuerschale fuer das LAGER (menue_srv_varianten.js): steht nur in diesem Bild auf dem Weg vor dem Tor, sonst unsichtbar
+  const lager=new T.Group();{const M=mkB(),[x,z]=K.FEUER3;prism(M,x,z,0,4,9,8,8,ei,eh);prism(M,x,z,4,20,2.6,2.6,6,ei,eh);prism(M,x,z,20,28,4,11,10,ei,eh,0,col('#ff9a3a'));lager.add(mesh(M,stoff));if(q)lager.add(LOOK.kontur(M,0,M.p.length,1));K.scheinIn(lager)(x,1.9,z,210,190,'#ff8a3a',.34,0);lager.children[lager.children.length-1].rotation.set(-Math.PI/2,0,0);U.push(...K.flammen(K.punkteIn(lager),[[x,30,z,1.5]]));lager.visible=false;g.add(lager)}
+  return{g,gi,FL,U,lager,tor,mond,glas,boden,himmel,fern:fm,stoff,bauten:null,pf:[],kg:[]}}
  // ---------------------------------------------------------- EFFEKTE, die es nur hier gibt. wahr = gemalt
  const GF=['#ffffff','#d8ff9a','#5aff4a'],VF=['#ffffff','#e0b8ff','#a45aff'];
  function effekt(e,x,z,g,W,rn){const X=MX+(e.zx||0),Z=MZ+(e.zz||0),w=Math.atan2(Z-z,X-x);
@@ -180,7 +182,7 @@ kam:[[0,70,15,26,0,28,116,38,-.05],[88,36,26,158,0,34,-60,43,.03],[128,-26,40,15
  A.dazu(3,{platz,FILME,effekt,BAU,licht:{welt:3,hemi:.86,sonne:.9,ton:'#c4d0f4',sterne:1,glut:1,nebel:'#4a6a58',nah:330,fern:1500},
   get arten(){return[...new Set([ZOMBIE(),SPINNE(),WOLF(),HEXE(),LICHT(),WAECHTER(),RITTER(),BOSS()])]},
   farb:{auf:['#d8ffa0','#4a9a3a','#6a5448'],schlag:['#ffffff','#d8ff9a'],wucht:['#e8ffc0','#4ac83a','#5a4a50','#9ab088'],bruell:['#c8ff8a','#ffffff','#a45aff','#3a1a7a']},
-  leben(P,s,t,tF){const gu=s.gitter(t);P.FL[0].rotation.y=gu*1.25;P.FL[1].rotation.y=-gu*1.25;const pu=.86+.14*Math.sin(tF*.045);P.tor.value=(.12+.3*gu)*pu;P.glas.value=(.07+.07*gu)*pu;P.boden.value=(.06+.24*gu)*pu;P.mond.value=.22+.02*Math.sin(tF*.012)}});
+  leben(P,s,t,tF){P.lager.visible=s.F.n==='lager';const gu=s.gitter(t);P.FL[0].rotation.y=gu*1.25;P.FL[1].rotation.y=-gu*1.25;const pu=.86+.14*Math.sin(tF*.045);P.tor.value=(.12+.3*gu)*pu;P.glas.value=(.07+.07*gu)*pu;P.boden.value=(.06+.24*gu)*pu;P.mond.value=.22+.02*Math.sin(tF*.012)}});
  // Seite MITTENDRIN: vier weitere Filme und die Stationen dieser Welt. Beides gibt es nur, wenn die Dateien dazu schon geladen sind. Welle 5 ist die Koenigin (boss), Welle 10 der Baumriese (boss2)
  if(typeof A.szenen==='function')A.szenen(3,{s:1,evo:['twzombie','twspinne','twzombie'],boss:'baumriese',bossZug:K.ZUEGE.baumriese,horde:['twzombie','twspinne','twzombie','twkopflos','twwolf','twzombie','twspinne'],haut:92});
  if(typeof MITTE_SRV!=='undefined')MITTE_SRV.dazu(3,{5:{satz:'DIE SPINNENKOENIGIN WARTET'},10:{satz:'DER WALD ERWACHT'}});
