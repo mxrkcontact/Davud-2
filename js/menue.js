@@ -210,7 +210,8 @@ function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),m=menuModus(),A=ZULET
 const SDOCK=(()=>{const Y=212,erst=()=>typeof EIN!=='undefined'&&!!EIN.erst(),wahl=()=>WORLDS.map((w,i)=>i).filter(srvHat),NAMEN={0:'ATLANTIS',1:'MAGMA',3:'TOTENWALD'},name=w=>NAMEN[w]||WORLDS[w].n,da=()=>{const A=ZULETZT.da();if(!srvHat(A.sw))ZULETZT.setz({sw:0});return ZULETZT.da()};
  const breit=()=>erst()?CW-20:2*Math.min(W/2-MLX()-MKB,MRX()-W/2)-12;   // die Leiste steht mittig: die engere Seite zaehlt
  // Ab drei Welten steht der Held links, daneben die Karten (die Nummern haben eine Luecke: 2 gibt es im SURVIVAL nicht)
- function punkte(){da();const Q=wahl();if(Q.length>2){const n=Q.length,b=breit(),w=Math.min(84,(b-56-n*6)/n),x=W/2-(56+n*(w+6))/2;return[{k:'held',x,y:Y,w:56,h:54},...Q.map((i,j)=>({k:'w'+i,x:x+62+j*(w+6),y:Y+6,w,h:46,wi:i}))]}
+ function punkte(){da();let Q=wahl();const n=Q.length,b=breit(),wn=Math.min(84,(b-56-n*6)/n);if(n>2&&wn<40){const i=Math.max(0,Q.indexOf(ZULETZT.da().sw));Q=[Q[i],Q[(i+1)%n]]}   // schmaler Schirm: die gewaehlte und die naechste Welt
+  else if(n>2){const w=wn,x=W/2-(56+n*(w+6))/2;return[{k:'held',x,y:Y,w:56,h:54},...Q.map((i,j)=>({k:'w'+i,x:x+62+j*(w+6),y:Y+6,w,h:46,wi:i}))]}
   const w=Math.min(96,(breit()-68)/2),L=[{k:'held',x:W/2-28,y:Y,w:56,h:54}];Q.forEach((i,j)=>L.push({k:'w'+i,x:j?W/2+34:W/2-34-w,y:Y+6,w,h:46,wi:i}));return L}
  function welt(i){if(ZULETZT.da().sw===i)return sfx('tick');sfx('select');if(typeof EIN!=='undefined')EIN.ab();ZULETZT.setz({sw:i});wT=tick}
  let wT=-99,ab0=-99,ab1=-9;
