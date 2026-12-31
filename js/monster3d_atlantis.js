@@ -87,10 +87,16 @@ const MON3C=(()=>{
  mon2('A381','kugler');
  function mon2(nr,kd){BWG.FEST.push(nr);const alt=X=>X.Z0;mon(nr,kd,kd,{steh:alt,lauf:alt,light:alt,a1:alt,a2:alt,a3:alt,hit:alt,steigt:alt,ko:alt},{hk:0})}
 
+ let weiche=null;
  if(ATLANTIS.an){
  // Bewegung einer alten Art erweitern: neue Haltungen von hier, alles andere wie in bewegung3d_mon.js
  const dazu=(nr,kd,F,wenn)=>{const v=V[nr];if(!v)return;const f0=v.f,o0=v.o;mon(nr,kd,v.text,F);const f1=V[nr].f,A=[...new Set([...v.art,...Object.keys(F)])];BWG.neu(nr,kd,A,X=>(F[X.art]&&(!wenn||wenn(X.art))?f1:f0)(X),v.text,o0)};
- const farb=(kd,P)=>Object.assign(MON3.PAL[kd],P);
+ // WILDE ARMEE (3 GEGEN 3, Wv.ar): dort bleiben Krabbe, Aal und Tiefseeritter, wie sie waren. Beide Fassungen teilen sich den Namen, die Formen haben eigene Schluessel. Gebaut wird je Runde nur eine
+ const ALT={},neu=()=>!(typeof Wv!=='undefined'&&Wv&&Wv.ar);
+ const farb=(kd,P)=>{const N=H3D.NEU[kd].kn,D0=D[kd],Z={k:N.k,kh:D0.kh,C:N.C,key:N.key,vor:N.vor,h:N.h,zu:D0.zusatz,fig:FIG[kd]};ALT[kd]=Z;const P1=Object.assign({},MON3.PAL[kd],P),L=[];Z.neu=el=>L[el?1:0]||(L[el?1:0]={scale:1,el:!!el,br:0,neu:1,P:el?gold(P1,kd):P1,key:kd+'~'+(el?'+':'')})};
+ // nach dem Bau der neuen Fassung: Weiche einsetzen
+ weiche=(kd,k)=>{const N=H3D.NEU[kd].kn,D0=D[kd],Z=ALT[kd],zn=D0.zusatz,fn=FIG[kd],hn=N.h,kh=D0.kh;D0.zusatz=function(x){return(neu()?zn:Z.zu).call(this,x)};FIG[kd]=C=>(C.neu?fn:Z.fig)(C);Object.defineProperty(D0,'kh',{configurable:true,enumerable:true,get:()=>neu()?kh:Z.kh});Object.defineProperty(N,'k',{configurable:true,enumerable:true,get:()=>neu()?k:Z.k});
+  N.C=a=>neu()?Z.neu(a.el):Z.C(a);N.key=a=>neu()?kd+'~'+(a.el?'+':''):Z.key(a);N.vor=V=>V&&V.ar?Z.vor(V):[Z.neu(0),Z.neu(1)];N.h=(a,h)=>(neu()?hn:Z.h)(a,h)};
 
  // ============================================================ RIESENKRABBE: Breitseite voran. +x ist die Laufrichtung, dort sitzt die Riesenschere. Das Gesicht schaut immer zur Kamera (ZUS-frei: HD dreht sich herum). 14 Knochen
  farb('krabbe',{haut:'#d83a4a',haut2:'#7a1430',bauch:'#ffd8b8',flosse:'#fff0d0',m:'#ff7a5a',m2:'#a82440',a:'#fff0d0',g:'#fff6c0',auge:'#ffffff'});
@@ -108,7 +114,7 @@ const MON3C=(()=>{
   for(let i=0;i<6;i++){const sg=i<3?1:-1,j=i%3,f=(ph+(j===1?.5:0)+(sg<0?.25:0))*TAU,li2=ko?-1-.35*sin(t*.7+i*1.3)*exp(-t*.02):max(0,sin(f))*.5*g+(a==='steh'?.03*sin(T*.08+i):0),vo=ko?0:cos(f)*2.3*g;
    setz(ZUS+i,mm(Mh,mm(rot((sg>0?0:PI)-(j-1)*.62*sg,0,0),rot(0,-li2,0))),ort([sg*5.6+vo,-1,(j-1)*3.7]))}};
  dazu('A302','krabbe',{   // Umgeworfen an der Wand: liegt auf dem Ruecken, strampelt, kippt zurueck
-  a3:X=>{const k=X.k,e=NZ.krabbe.wand,u=weich(z01(k/9))*(1-stufe(k,e-11,e-1)),Z=X.I.slice();Z[O.s+1]+=3*u;Z[O.s+2]+=8*u+9*sin(PI*z01(k/9))+7*huegel(k,e-11,e);Z[O.y]+=.2*sin(k*.4)*u;return Z}});
+  a3:X=>{const k=X.k,e=NZ.krabbe.wand,u=weich(z01(k/9))*(1-stufe(k,e-11,e-1)),Z=X.I.slice();Z[O.s+1]+=3*u;Z[O.s+2]+=8*u+9*sin(PI*z01(k/9))+7*huegel(k,e-11,e);Z[O.y]+=.2*sin(k*.4)*u;return Z}},neu);
  FIG.krabbe=C=>{const P=C.P;
   an(HIP,.4);kug(0,1,0,10,4.2,7,P.haut,{n:13,m:7});an(HIP,.2);dreh([[-2.4,9.4,6.6],[-1.2,10.2,7.2],[0,9.8,6.9]],{c:P.haut2,n:13,auf:1});kug(0,-1.8,0,8,1.5,5.4,P.bauch,{n:9,m:3});
   an(HIP,.4);for(const[x,z,h,b]of[[0,0,4.6,1.2],[4.6,2.4,3.4,1],[4.6,-2.4,3.4,1],[-4.6,2.4,3.4,1],[-4.6,-2.4,3.4,1],[-7.6,0,3,.9]])rohr([[x,4.4-abs(x)*.2,z],[x*1.12,4.4-abs(x)*.2+h,z*1.3]],[b,.05],P.flosse,4);
@@ -121,7 +127,7 @@ const MON3C=(()=>{
   for(let i=0;i<6;i++){an(ZUS+i,.2);rohr([[0,0,0],[4.6,3.4,0],[8.2,-6.4,0]],[1.15,1,.1],i%3===1?P.haut:P.haut2,5)}};
 
  // ============================================================ BLITZAAL: Muraene mit grossem Maul und gelbem Kamm. Laedt sich auf (die Ladung laeuft als Beule vom Schwanz zum Kopf), dann reisst er das Maul auf. 11 Knochen: HD Kopf, CH Unterkiefer, HIP Kamm, ZUS 0..7 Leib
- farb('aal',{haut:'#3a62e0',haut2:'#1a2668',bauch:'#ffe23a',flosse:'#ffd21e',a:'#fff06a',g:'#fff06a',auge:'#ffffff'});
+ farb('aal',{haut:'#7ae8f0',haut2:'#1f6ac0',bauch:'#ffe23a',flosse:'#ffd21e',a:'#fff06a',g:'#fff06a',auge:'#ffffff'});
  {const N8=8,GL=[4.2,4.2,4.2,4.1,3.9,3.7,3.4,3.2],R8=[3.9,3.9,3.7,3.5,3.2,2.8,2.3,1.7,.7];
  D.aal.kh=9;D.aal.zusatz=x=>{const{p,S,art:a,tk,dt,setz}=x,k=p.at|0,q=p.mv||{s:22,a:3,r:18},A=NZ.aal,li=a==='light',ld=a==='anlauf',sch=a==='a2',ko=a==='ko',t=tk-(S.ko||0),T=tk+(S.mP||0);
    // z: Hoehe, vor, nicken, Welle, Maul
@@ -146,9 +152,10 @@ const MON3C=(()=>{
   an(CH,.2);orte([0,0,0],LIEG,()=>dreh([[-1,1.6,3],[3,1.5,3],[7,1.1,2],[9.4,.2,.3]],{c:P.haut2,n:8}));for(const s of SEI)for(let i=0;i<3;i++)rohr([[8-i*2.1,.8,s*(.9+i*.6)],[8.1-i*2.1,2.7,s*(.9+i*.6)]],[.45,.05],'#fffbe8',3);
   an(HIP,.2);for(let i=0;i<5;i++){const w=.3+i*.42;rohr([[-i*1.4+1.4,0,0],[-i*1.4+1.4-sin(w)*4,cos(w)*4+1.4,0],[-i*1.4+1.4-sin(w)*8.4,cos(w)*7+1.4,0]],[.9,1.1,.05],i%2?P.a:P.flosse,4)}
   for(let i=0;i<N8;i++){const L=GL[i],r0=R8[i],r1=R8[i+1];an(ZUS+i,.25);dreh([[-.2,r0,r0],[L+.2,r1,r1]],{c:P.haut,n:8,auf:1});kug(0,0,0,r0,r0,r0,P.haut,{n:8,m:4});if(i%2===0){an(ZUS+i,.4);dreh([[L*.3,r0*.97+.25,r0*.97+.25],[L*.7,r1*1.03+.25,r1*1.03+.25]],{c:P.bauch,n:8,auf:1})}
+   an(ZUS+i,2);for(const s of SEI)rohr([[.4,-.2,s*(r0+.15)],[.4,L+.2,s*(r1+.15)]],[.75*(1-i*.06),.75*(1-i*.06)],leucht(P.g),4);   // leuchtender Streifen, die Ladung laeuft darin zum Kopf
    an(ZUS+i,.2);rohr([[r0*.8,.4,0],[r0+2.6-i*.12,L*.6,0],[r1*.8,L,0]],[.35,.45,.3],P.flosse,4)}
   an(ZUS+N8-1,.2);for(const y of[-1,1])rohr([[0,GL[N8-1]-.4,0],[y*2.4,GL[N8-1]+2.6,0],[y*3.8,GL[N8-1]+5.6,0]],[.7,1,.05],P.flosse,4)}}
- dazu('A303','aal',{anlauf:X=>X.Z0,a2:X=>X.Z0,hit:X=>X.Z0});
+ dazu('A303','aal',{anlauf:X=>X.Z0,a2:X=>X.Z0,hit:X=>X.Z0},neu);
 
  // ============================================================ TIEFSEERITTER: eine wandelnde Taucherglocke aus Kupfer mit leuchtendem Bullauge, Bleischuhe, Dreizack. 17 Knochen
  farb('ritter',{haut:'#3a2a24',haut2:'#241612',bauch:'#8ad8c8',flosse:'#ff7a5a',m:'#d0743a',m2:'#5a2c18',a:'#ffd88a',g:'#a8fff0',stoff:'#3a2a24',auge:'#a8fff0'});
@@ -169,7 +176,7 @@ const MON3C=(()=>{
   a1:zug([{H:[-2,.6,0],y:[-.24,-.1,0],c:[-.18,-.14,0],n:[.1,-.1,0],R:[8,14,8],L:[9,9,-8],W:[.26,-.96,.05],E:[1,.26,0],N:[.4,.2,-.9],A:[-5.4,0,6,0],B:[4.4,1.6,-5.4,-.2],s:[1.06,0,0]},{H:[-2.4,1.4,0],y:[-.28,-.16,0],c:[-.2,-.2,0],n:[.1,-.12,0],R:[8,16.4,7],L:[9,11,-7],W:[.24,-.97,.04],E:[1,.24,0],N:[.4,.2,-.9],A:[-5.6,0,6,0],B:[4,3,-5.4,-.3],s:[1.1,0,0]},{H:[4.6,-4.6,0],y:[.1,.34,0],c:[.06,.2,0],n:[0,.1,0],R:[13.6,-3,4],L:[12,2,-4],W:[.3,-.95,0],E:[1,.3,0],N:[.4,.2,-.9],A:[-7.4,0,6.4,.6],B:[7.6,0,-6,0],s:[.85,0,0]},{H:[4,-3.6,0],y:[.08,.28,0],c:[.04,.16,0],n:[0,.06,0],R:[13.4,-2.4,4],L:[12,2.4,-4],W:[.3,-.95,0],E:[1,.3,0],N:[.4,.2,-.9],A:[-7.4,0,6.4,.6],B:[7.6,0,-6,0],s:[.97,0,0]}],
    [[0,'I','h'],[14,0],[NZ.ritter.ws-5,1],[NZ.ritter.ws,2],[NZ.ritter.ws+5,3],[NZ.ritter.ende-18,3,'h'],[NZ.ritter.ende-8,[3,.7]],[NZ.ritter.ende,'I','h']],{ex:(X,Z,k)=>{const w=NZ.ritter.ws,u=stufe(k,w-3,w)*(1-stufe(k,NZ.ritter.ende-16,NZ.ritter.ende-8));X.S.bwB=20*u;const z=stufe(k,10,14)*(1-stufe(k,w-6,w-3));Z[O.R+1]+=.35*sin(k*2)*z;Z[O.L+1]+=.35*sin(k*2)*z;for(let i=0;i<NZ.ritter.n;i++)Z[O.H+1]-=1.2*huegel(k,w+i*NZ.ritter.nach-1,w+i*NZ.ritter.nach+6)}}),
   // K.o.: die Beine knicken weg, die Glocke schlaegt auf und schaukelt aus wie eine Glocke
-  ko:X=>{const t=X.w.tk-X.S.ko,I=X.I,Z=I.slice(),f=ab(z01(t/9)),b=wipp(t-9,.34,.07),d=wipp(t-9,.34,.07);Z[O.H+1]-=8.4*f;Z[O.H]-=1;Z[O.y+1]+=-.3*huegel(t,0,10)+.42*b;Z[O.y+2]+=.3*wipp(t-11,.29,.07);Z[O.n+1]+=.5*wipp(t-8,.5,.08);Z[O.s+2]+=5*sin(PI*z01(t/9))*(t<9?1:0)+1.4*abs(d);Z[O.R]=mix(I[O.R],3,f);Z[O.R+1]=mix(I[O.R+1],-3,f);Z[O.R+2]=mix(I[O.R+2],19,f);Z[O.L]=mix(I[O.L],4,f);Z[O.L+1]=mix(I[O.L+1],-3,f);Z[O.L+2]=mix(I[O.L+2],-18,f);Z[O.W]=.1;Z[O.W+1]=mix(.9,.05,f);Z[O.W+2]=mix(.2,1,f);Z[O.A]=7*f;Z[O.B]=5*f;Z[O.A+2]=8;Z[O.B+2]=-8;Z[O.A+3]=-1*f;Z[O.B+3]=-1*f;Z[O.s]-=.12*huegel(t,8,14);return Z}});
+  ko:X=>{const t=X.w.tk-X.S.ko,I=X.I,Z=I.slice(),f=ab(z01(t/9)),b=wipp(t-9,.34,.07),d=wipp(t-9,.34,.07);Z[O.H+1]-=8.4*f;Z[O.H]-=1;Z[O.y+1]+=-.3*huegel(t,0,10)+.42*b;Z[O.y+2]+=.3*wipp(t-11,.29,.07);Z[O.n+1]+=.5*wipp(t-8,.5,.08);Z[O.s+2]+=5*sin(PI*z01(t/9))*(t<9?1:0)+1.4*abs(d);Z[O.R]=mix(I[O.R],3,f);Z[O.R+1]=mix(I[O.R+1],-3,f);Z[O.R+2]=mix(I[O.R+2],19,f);Z[O.L]=mix(I[O.L],4,f);Z[O.L+1]=mix(I[O.L+1],-3,f);Z[O.L+2]=mix(I[O.L+2],-18,f);Z[O.W]=.1;Z[O.W+1]=mix(.9,.05,f);Z[O.W+2]=mix(.2,1,f);Z[O.A]=7*f;Z[O.B]=5*f;Z[O.A+2]=8;Z[O.B+2]=-8;Z[O.A+3]=-1*f;Z[O.B+3]=-1*f;Z[O.s]-=.12*huegel(t,8,14);return Z}},neu);
 
  // ============================================================ HAIKRIEGER: taucht kopfueber ab, nur die grosse Rueckenflosse (ZUS 0) mit Bugwelle (ZUS 1) zieht ihre Kreise, dann springt er heraus. Koerper wie bisher
  // Nur im SURVIVAL taucht er: in der WILDEN ARMEE (3 GEGEN 3) stuermt er weiter wie bisher und ist dabei ganz zu sehen
@@ -178,9 +185,9 @@ const MON3C=(()=>{
    const u=a==='sturm'&&taucht()?1:a==='a1'?stufe(k,T-5,T):a==='a2'?1-z01(k/3):0;S.hF=S.hF===undefined?u:S.hF+(u-S.hF)*(1-Math.pow(.6,dt));const f=S.hF;
    if(f<.03){setz(ZUS,gross(EINS,.001),[0,0,0]);setz(ZUS+1,gross(EINS,.001),[0,0,0]);return}
    const sw=.2*sin(tk*.35)+klemm(-vs*.12,-.4,.4),y=-s2/(sy||1);if(abs(s1)>.02){setz(ZUS,gross(EINS,.001),[0,0,0]);setz(ZUS+1,gross(EINS,.001),[0,0,0]);return}
-   setz(ZUS,gross(rot(sw*.5,.05*sin(tk*.2),-sw*.7),.5+.5*f,f),[0,y-1+.6*sin(tk*.2),0]);setz(ZUS+1,gross(EINS,f*(.9+.06*sin(tk*.5)),f*(.7+.3*klemm(v/3,0,1))),[0,y+.4,0])};
+   setz(ZUS,gross(rot(sw*.5,.05*sin(tk*.2),-sw*.7),(.5+.5*f)*1.4,f*1.4),[0,y-1+.6*sin(tk*.2),0]);setz(ZUS+1,gross(EINS,f*(.9+.06*sin(tk*.5)),f*(.7+.3*klemm(v/3,0,1))),[0,y+.4,0])};
  const f0=FIG.hai;FIG.hai=C=>{f0(C);const P=C.P;
-  an(ZUS,.25);dreh([[-2,9,1.7,-1],[4,7.4,1.5,-2],[10,5,1.2,-4.6],[16,2.6,.8,-7.6],[20,.2,.1,-9.6]],{c:P.haut,n:8});an(ZUS,.4);rohr([[8.4,0,0],[5.6,6,0],[.6,12.4,0],[-6.6,19,0]],[.7,.7,.6,.2],P.bauch,4);for(const y of[4,7.4])rohr([[-6,y,0],[-9.4+y*.1,y+1,0]],[1,.05],P.haut2,4);
+  an(ZUS,.25);dreh([[-2,9,1.7,-1],[4,7.4,1.5,-2],[10,5,1.2,-4.6],[16,2.6,.8,-7.6],[20,.2,.1,-9.6]],{c:P.haut,n:8});an(ZUS,1);rohr([[8.4,0,0],[5.6,6,0],[.6,12.4,0],[-6.6,19,0]],[1.2,1.2,1,.4],'#ffffff',4);for(const y of[4,7.4])rohr([[-6,y,0],[-9.4+y*.1,y+1,0]],[1,.05],P.haut2,4);
   an(ZUS+1,.3);for(const s of SEI){rohr([[11,.6,0],[4,2.2,s*4],[-6,1.6,s*8.4],[-17,.4,s*12.6]],[.5,1.7,1.5,.1],'#e8fbff',5);rohr([[7,.4,0],[-2,1,s*4.4],[-11,.3,s*7.4]],[.4,1.2,.1],'#9ae0f4',4)}};
  const w1=(k,n)=>z01(k/n);
  dazu('A307','hai',{
@@ -193,9 +200,8 @@ const MON3C=(()=>{
  // Haltung aus dem Monster-Objekt: wie in monster3d_a.js, aber jede Sonderhaltung (ma) kommt unveraendert an
  }
  const halt=(kd,N,GR)=>(a,h)=>{const ac=a.act,M=MON.W[a.art]||null;h.act=ac==='die'?'ko':ac==='attack'?'light':ac==='walk'?'walk':ac==='hit'?'hit':'idle';h.mv=ac==='attack'?{s:M&&M.ws||14,a:3,r:M&&M.wr||13}:null;h.ma=ac==='die'||ac==='rise'||ac==='hit'?'':a.ma||'';h.hp=a.hp;if(GR)N.k=GR*(M&&a.r>M.r?min(1.5,a.r/M.r):1)};
- if(ATLANTIS.an)for(const kd of['krabbe','aal','ritter']){const N=H3D.NEU[kd]&&H3D.NEU[kd].kn;if(N)N.h=halt(kd,N)}
+ if(ATLANTIS.an)for(const kd of['krabbe','aal','ritter']){const N=H3D.NEU[kd]&&H3D.NEU[kd].kn;if(N){N.h=halt(kd,N);weiche(kd,{krabbe:.92,aal:.86,ritter:.8}[kd])}}
  const GR={nixe:.84,kugler:.86},BALK={nixe:.8,kugler:.7};
- if(ATLANTIS.an&&H3D.NEU.krabbe){H3D.NEU.krabbe.kn.k=.92;H3D.NEU.aal.kn.k=.86;H3D.NEU.ritter.kn.k=.8}
  for(const kd of ATLANTIS.ARTEN){W.neu(kd);const N=H3D.NEU[kd];if(!N)continue;const K=N.kn={k:GR[kd],C:a=>farben(kd,a.el),key:a=>farben(kd,a.el).key,al:a=>a.act!=='die'?1:klemm((30-a.at)/(kd==='kugler'?6:12),0,1),vor:()=>[0,1].map(el=>farben(kd,el))};K.h=halt(kd,K,GR[kd]);
   const b0=N.bau;N.bau=function(){const g=b0.apply(this,arguments);if(g&&g.userData)g.userData.mon3=1;return g}}   // mon3: auf NIEDRIG ohne Umriss (monster3d_a.js)
  if(typeof MHB!=='undefined')Object.assign(MHB,BALK);

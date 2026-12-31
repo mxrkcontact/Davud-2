@@ -10,9 +10,9 @@ const ATLANTIS=(()=>{
  // ---------------------------------------------------------- ZAHLEN. fest: so viele Schritte vor dem Treffer steht das Zeichen still. Der langsamste Held geht rund .81 je Schritt
  const N={
   krabbe:{fest:28,wand:46},                                                          // Anlauf, Tempo und Schaden stehen in MON.W.krabbe.an
-  aal:{ws:40,fest:22,v:1,t:165,br:7,dm:1.15,stun:8,aus:26},                          // Blitzstrahl: t Laenge, br halbe Breite
+  aal:{reihe:16,ws:40,fest:22,v:1,t:165,br:7,dm:1.15,stun:8,aus:26},                          // Blitzstrahl: t Laenge, br halbe Breite
   ritter:{ab:128,min:30,ws:40,nach:9,ende:84,rad:18,ab0:32,je:34,n:3,dm:.95,push:3,stun:10,cd:230},   // drei Wassersaeulen hintereinander
-  hai:{tauch:20,kreis:70,weit:62,v:3.3,lauer:38,flug:14,rad:23,dm:1.3,push:8,stun:20,matt:75},
+  hai:{tauch:20,kreis:44,laenger:60,weit:62,v:3.3,lauer:38,flug:14,rad:23,dm:1.3,push:8,stun:20,matt:75},
   nixe:{auf:18,dauer:170,pause:190,zahl:3,kreis:118,leine:190,sp:1.3,dm:1.25},       // Lied: staerkt bis zu drei andere, solange sie singt
   kugler:{nah:56,ws:46,strahlen:6,weit:100,v:3.4,br:4,matt:80,cd:120}};
  Object.assign(W,{
@@ -27,6 +27,8 @@ const ATLANTIS=(()=>{
  const grund=(m,x,y,r,dm,o,hs)=>{const z=K3D.hAt(x,y);GEFAHR='waechter';try{for(const p of alleZiele())if(!(hs&&hs.includes(p))&&Math.hypot(p.x-x,(p.y-y)*YS)<r+(p.bau?8:5)&&Math.abs((p.z||0)-z)<18){if(hs)hs.push(p);SURV.treffer(m,p,dm,o)}}finally{GEFAHR=''}};   // Schlag aus dem Boden: Seraphine schwebt darueber (passive.js)
  const frei=m=>{m.ma='';m.act='walk';m.at=0;m.rush=0};
  const zwickt=(m,t,d,K)=>{if(m.zw>0)m.zw--;const c0=m.cd;m.cd=m.zw|0;nah(m,t,d,K);m.zw=m.cd;m.cd=c0};       // eigener Takt fuer den Nahkampf
+ // GEGENEINANDER: nur die eigene Haelfte
+ const seite=m=>Wv.du&&typeof SDUELL!=='undefined'&&SDUELL.halb?SDUELL.halb(m):0;
  // H3.world stellt waehrend updAllies nur den einen Eintrag in Wv.al: die ganze Herde vorher merken (fuer die Sirene)
  let HERDE=[];if(typeof H3!=='undefined'&&H3.world){const w0=H3.world;H3.world=function(){HERDE=typeof Wv!=='undefined'&&Wv&&Wv.srv?Wv.al:[];return w0.apply(this,arguments)}}
  const EIG={};
@@ -49,7 +51,7 @@ const ATLANTIS=(()=>{
     for(const p of alleZiele()){const X=p.x-m.x,Y=(p.y-m.y)*YS,s=X*m.sx+Y*m.sy,n=Math.abs(X*m.sy-Y*m.sx);if(s>-4&&s<l+6&&n<A.br+(p.bau?9:5)&&Math.abs((p.z||0)-(m.z||0))<20)SURV.treffer(m,p,dm,{push:1.5,stun:A.stun})}
     lege(m,'a_mstrahl',m.x,m.y,A.br,{vx,vy});ev({k:'sfx',s:'zap'});ev({k:'shake',v:2});m.ma='a2';m.at=0;m.li=null}return}
   if(m.ma==='a2'){m.act='idle';if(m.at>=A.aus){frei(m);m.cd=K.cd}return}
-  if(m.cd<=0&&d>K.abst-30&&d<=K.abst+24&&eben(m,t)&&sicht(m,t)){linie(m,t,A);ev({k:'spark',x:m.x,y:m.y-14,c:'#e8ff60'});return}
+  if(m.cd<=0&&d>K.abst-30&&d<=K.abst+24&&eben(m,t)&&sicht(m,t)&&!HERDE.some(a=>a!==m&&a.art==='aal'&&a.ma==='anlauf'&&a.at<A.reihe)){linie(m,t,A);ev({k:'spark',x:m.x,y:m.y-14,c:'#e8ff60'});return}
   const c=m.cd;m.cd=Math.max(1,c);fern(m,t,d,K);m.cd=c};                              // laufen und Abstand halten wie bisher
  // ---------------------------------------------------------- TIEFSEERITTER: rammt den Dreizack in den Boden (a1), drei Wassersaeulen brechen nacheinander vor ihm auf. Nah dran sticht er wie bisher
  EIG.ritter=(m,t,d,K)=>{const A=N.ritter;
@@ -68,17 +70,23 @@ const ATLANTIS=(()=>{
     if(m.ld<=0){m.ma='a2';m.act='walk';m.at=0;m.tau=0;m.st=A.flug;m.wx=(m.zx-m.x)/A.flug;m.wy=(m.zy-m.y)/A.flug;blick(m,m.zx,m.zy);ev({k:'sfx',s:'dash'});lege(m,'a_mplatsch',m.x,m.y,20)}return}
    m.wi+=m.dr*A.v/A.weit*(m.slow>0?.6:1);const X=t.x+cos(m.wi)*A.weit-m.x,Y=(t.y-m.y)*YS+sin(m.wi)*A.weit,l=Math.hypot(X,Y)||1;let fest=0;
    if(l>2&&!schwimm(m,X/l,Y/l,Math.min(l,A.v*1.15*(m.slow>0?.6:1)))){m.dr=-m.dr;m.fw=(m.fw|0)+1;fest=m.fw>5}
-   if(m.at>=A.kreis||fest){m.fw=0;m.zx=t.x;m.zy=t.y;m.ld=A.lauer+(m.r>K.r?8:0);zeichen(m,t.x,t.y,rad,m.ld+A.flug,'sturm a2');ev({k:'sfx',s:'roar'})}return}
+   const P=m.at>=A.kreis||fest?landung(m,t):null;
+   if(!P&&m.at>=A.kreis+A.laenger){m.fw=0;m.tau=0;frei(m);m.cd=90;lege(m,'a_mplatsch',m.x,m.y,22);return}          // findet keine freie Bahn: taucht auf, wo er gerade schwimmt
+   if(P){m.fw=0;m.zx=P[0];m.zy=P[1];m.ld=A.lauer+(m.r>K.r?8:0);zeichen(m,m.zx,m.zy,rad,m.ld+A.flug,'sturm a2');ev({k:'sfx',s:'roar'})}return}
   if(m.ma==='a2'){m.act='walk';if(m.st>0){m.st--;const nx=m.x+m.wx,ny=m.y+m.wy;if(K3D.hAt(nx,ny)-(m.z||0)<=8&&SURV.frei(nx,ny,m.z||0)){m.x=nx;m.y=ny;boden(m)}}
-   if(m.st<=0){grund(m,m.x,m.y,rad,schaden(m)*A.dm,{push:A.push,stun:A.stun});lege(m,'a_mplatsch',m.x,m.y,rad,{col:1});ev({k:'shake',v:6});ev({k:'sfx',s:'heavy'});matt(m,K.an,A.matt)}return}
+   if(m.st<=0){grund(m,m.zx,m.zy,rad,schaden(m)*A.dm,{push:A.push,stun:A.stun});lege(m,'a_mplatsch',m.zx,m.zy,rad,{col:1});ev({k:'shake',v:6});ev({k:'sfx',s:'heavy'});matt(m,K.an,A.matt)}return}
   if(m.ma==='a3'){m.act='idle';if(m.at>=m.mt)frei(m);return}
   if(m.act!=='attack'&&m.cd<=0&&d<K.an.ab&&d>K.an.min&&eben(m,t)&&sicht(m,t)){m.ma='a1';m.act='idle';m.at=0;m.rush=1;blick(m,t.x,t.y);lege(m,'a_mplatsch',m.x,m.y,22);ev({k:'sfx',s:'s_blasen'});return}
   zwickt(m,t,d,K)};
  const schwimm=(m,ux,uy,v)=>{const nx=m.x+ux*v,ny=m.y+uy*v/YS;m.sx=ux;m.sy=uy;if(!geht(nx,ny,m.z||0))return false;m.x=nx;m.y=ny;boden(m);m.aim=Math.atan2(uy,ux);m.f=ux>=0?1:-1;return true};
+ // Wo er landet: genau beim Ziel, vor einem Bau an dessen Rand. Nur, wenn der ganze Weg dorthin frei ist (keine Mauer, Kiste, Kante). So liegt der Kreis immer dort, wo er wirklich trifft
+ function landung(m,t){const X=t.x-m.x,Y=(t.y-m.y)*YS,L=Math.hypot(X,Y);if(L<1)return null;const ux=X/L,uy=Y/L,S=Math.max(0,L-(t.bau?(t.r||14)+m.r:0));let x=m.x,y=m.y,z=m.z||0,l=0;
+  while(l<S){const w=Math.min(6,S-l),nx=x+ux*w,ny=y+uy*w/YS;if(!geht(nx,ny,z))break;x=nx;y=ny;z=K3D.hAt(x,y);l+=w}return S-l<=9?[x,y]:null}
+ if(an)W.hai.taucht='sturm';                                                         // solange zielt niemand auf ihn (survival_tauchen.js)
  {const z0=W.hai.zu;W.hai.zu=m=>!!m.tau&&m.ma==='sturm'||!!z0&&z0(m)}
  // ---------------------------------------------------------- SIRENE: bleibt hinten und singt im Stehen (a2). Bis zu drei andere werden schneller und schlagen haerter, solange sie singt. Tod, Betaeubung und Frost beenden das Lied sofort
  // Bosse, Mini-Bosse und andere Sirenen staerkt sie nicht, zwei Lieder zaehlen nicht doppelt. a_mlied = Band von ihr zum gestaerkten Monster (steht im Schnappschuss)
- const taugt=(m,a,w)=>a&&a.mon&&a!==m&&a.art!=='nixe'&&!a.boss&&!a.mini&&a.hp>0&&a.act!=='die'&&a.act!=='rise'&&abst(m,a)<w;
+ const taugt=(m,a,w)=>a&&a.mon&&a!==m&&a.art!=='nixe'&&!a.boss&&!a.mini&&a.hp>0&&a.act!=='die'&&a.act!=='rise'&&abst(m,a)<w&&seite(a)===seite(m);
  function waehle(m,n){const L=[];for(const a of HERDE)if(taugt(m,a,N.nixe.kreis)&&!(a.lied>Wv.frame)&&!(m.ch||[]).includes(a))L.push(a);return L.sort((a,b)=>abst(m,a)-abst(m,b)).slice(0,n)}
  EIG.nixe=(m,t,d,K)=>{const A=N.nixe;if(m.rz===undefined)m.rz=70;if(m.rz>0)m.rz--;
   if(m.ma==='a2'){m.act='idle';m.ch=(m.ch||[]).filter(a=>taugt(m,a,A.leine));if(m.ch.length<A.zahl&&m.at%30===15)m.ch.push(...waehle(m,A.zahl-m.ch.length));

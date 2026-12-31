@@ -13,6 +13,7 @@
   stachel=modell(()=>{H.GL=1;H.rohr([[-8,0,0],[1,0,0]],[1.1,1.9],'#fff0c0',5);H.rohr([[.6,0,0],[9,0,0]],[1.9,.05],'#ff5a2a',5)},40,{rand:.5}),
   note=modell(()=>{H.GL=2;H.kug(0,0,0,2.3,1.8,1.4,W,{n:7,m:4});H.rohr([[1.8,.4,0],[1.8,7.4,0]],[.55,.55],W,4);H.rohr([[1.8,7.2,0],[4.4,5.4,0],[4,3.6,0]],[.8,.7,.1],W,4)},46,{rand:.4,schatten:false}),
   ring=modell(()=>{H.GL=2;H.rohr(Array.from({length:17},(_,i)=>{const w=i/16*TAU;return[cos(w)*10,0,sin(w)*10]}),.85,W,4)},24,{rand:.4,schatten:false}),
+  band=modell(()=>{H.GL=2;H.rohr([[-5,0,0],[5,0,0]],[1.35,1.35],W,4)},60,{rand:.45,schatten:false}),   // ein Glied vom Band der Sirene, 10 lang
   zack=modell(()=>{H.GL=2;H.rohr([[0,0,0],[2.6,0,2],[5.2,0,-2.2],[7.6,0,1.8],[10,0,0]],[1.5,1.7,1.7,1.6,1.4],W,4)},60,{rand:.55,schatten:false}),
   // Wassersaeule: heller Strahl mit Schaum am Fuss, oben spritzen gebogene Zungen auseinander
   saeule=modell(()=>{H.GL=2;H.dreh([[0,13],[3,9.4],[8,6],[22,4.4],[36,5],[41,3],[43,.2]],{c:'#8fdcfa',n:9,sh:[.8,1.08]});for(let j=0;j<7;j++){const w=j*TAU/7,c=cos(w),s=sin(w),o=j%2?6:0;H.rohr([[c*2.6,26+o,s*2.6],[c*8,35+o,s*8],[c*12.6,37+o,s*12.6],[c*16,31+o,s*16]],[2,2.6,2,.1],j%2?'#f4feff':'#c4f0ff',4)}for(let j=0;j<8;j++){const w=j*TAU/8+.3;H.kug(cos(w)*11.4,1.6,sin(w)*11.4,3.4,3,3.4,j%2?'#f4feff':'#c4f0ff',{n:6,m:4})}for(let j=0;j<3;j++)H.rohr(Array.from({length:7},(_,i)=>{const u=i/6,w=j*TAU/3+u*3.4,r=(1-u)*4+5;return[cos(w)*r,3+u*34,sin(w)*r]}),Array.from({length:7},(_,i)=>1.7-i*.15),'#ffffff',4)},9,{rand:.5,schatten:false});
@@ -35,6 +36,7 @@
  PROJ.a_mplatsch=(p,f,g,z)=>{if(f.e)return;f.e=1;if(p.age<12)platsch(p.x,g,z,p.r,p.col)};
  // Lied: Noten wandern von der Sirene zum gestaerkten Monster, um dessen Fuesse liegt ein Ring
  PROJ.a_mlied=(p,f,g,z)=>{const k=p.age,t=bt(),r=(p.r||9)+5,e=Math.min(1,k/8),L=Math.hypot(p.vx,p.vy*YS)||1,n=Math.max(2,Math.min(6,Math.round(L/20)));
+  {const c=p.vx/L,s=p.vy*YS/L,m=Math.max(3,Math.min(9,Math.round(L/16))),l=(L-8)/m;let x0=p.x,z0=z,y0=g+12;for(let i=1;i<=m;i++){const u=i/m,x=p.x+c*l*i,zz=z+s*l*i,y=Math.max(hoch(x,zz),g)+12+9*sin(u*PI)+1.6*sin(t*.16-i*1.1),w=Math.hypot(x-x0,zz-z0);band.zeig((x+x0)/2,(y+y0)/2,(zz+z0)/2,{a:Math.atan2(zz-z0,x-x0),n:Math.atan2(y-y0,w),s:[Math.hypot(w,y-y0)/10*1.06,e*(1+.35*sin(t*.2-i*.9)),e*(1+.35*sin(t*.2-i*.9))],c:LIED[(i+(t>>3))%3?2:1]});x0=x;z0=zz;y0=y}}   // Band zur Sirene, Wellen laufen zum Monster
   ring.zeig(p.x,g+2,z,{a:t*.05,s:[r/10*e*(1+.08*sin(t*.2)),1.3,r/10*e*(1+.08*sin(t*.2))],c:LIED[2]});ring.zeig(p.x,g+3+(t*.6)%26,z,{a:-t*.05,s:[r/11*e,1,r/11*e],c:LIED[1]});
   for(let i=0;i<n;i++){const u=1-((i+t*.02)%n)/n,x=p.x+p.vx*u,zz=z+p.vy*YS*u,h=hoch(x,zz);note.zeig(x,Math.max(h,g)+16+sin(u*PI)*12+1.5*sin(t*.14+i),zz,{a:.2*sin(t*.1+i),s:e*(.85+.3*sin(u*PI)),c:LIED[(i%2)+1]})}};
  // Stern: sechs Pfeilreihen, dazwischen ist frei. Fuellt sich rot von innen nach aussen
@@ -52,7 +54,7 @@
    if(a.ma==='a2'&&a.at>14&&t%6===0)ball(x+cos(w)*20,y+18,z+sin(w)*20,rn(2,3.4),'#b8c4d8',{vy:.7,l:26})},
   ritter(a,f,x,y,z,w,t){if(a.ma==='a1'){const h=N.ritter.ws;if(a.at<h-4&&t%4===0)schwebe(tropfen,x+cos(w)*12+rn(-5,5),y+4,z+sin(w)*12+rn(-5,5),NASS[t%3],{vy:1.3,l:20});if(bei(a,f,h)){const X=x+cos(w)*13,Z=z+sin(w)*13;stern(X,y+5,Z,26,'#c8f4ff',9);bogen(1,X,y+1.6,Z,{w:PI,r0:4,r1:24,l:12,c:'#8ae4ff',c2:'#1a5a90'})}}
    else if(a.act==='walk'&&t%16===0)schwebe(tropfen,x,y+34,z,NASS[1],{vy:.8,l:30})},
-  hai(a,f,x,y,z,w,t){if(a.ma==='sturm'){for(const s of[1,-1])if((t+(s>0))%2===0)tropfen.lass(x+cos(w)*6-sin(w)*s*4,y+1,z+sin(w)*6+cos(w)*s*4,{l:18,vx:-sin(w)*s*.9-cos(w)*.5,vz:cos(w)*s*.9-sin(w)*.5,vy:1.3,schwer:.14,c:NASS[t%3],s:1.5,s0:1.5,je:flug});if(t%7===0)bogen(1,x,y+1.3,z,{w:PI,r0:5,r1:17,l:16,c:'#8ae4ff',c2:'#1a5a90'})}
+  hai(a,f,x,y,z,w,t){if(a.ma==='sturm'){for(const s of[1,-1])if((t+(s>0))%2===0)tropfen.lass(x+cos(w)*6-sin(w)*s*4,y+1,z+sin(w)*6+cos(w)*s*4,{l:18,vx:-sin(w)*s*.9-cos(w)*.5,vz:cos(w)*s*.9-sin(w)*.5,vy:1.3,schwer:.14,c:NASS[t%3],s:1.5,s0:1.5,je:flug});if(t%2===0)ball(x-cos(w)*15+rn(-2,2),y+1.6,z-sin(w)*15+rn(-2,2),rn(3.4,4.8),t%4?'#ffffff':'#c4f0ff',{vy:.02,l:44});if(t%7===0)bogen(1,x,y+1.3,z,{w:PI,r0:7,r1:24,l:16,c:'#e8fbff',c2:'#1a5a90'})}
    if(a.ma==='a2'&&t%1===0)spritz(x,y+22,z,2,.6,NASS,.4);if(a.ma==='a3'&&a.at>16&&t%9===0)schwebe(tropfen,x+rn(-8,8),y+20,z+rn(-8,8),'#ffe06a',{l:26})},
   nixe(a,f,x,y,z,w,t){if(a.ma==='a2'){if(bei(a,f,2)||a.at>16&&t%34===0)bogen(1,x,y+1.6,z,{w:PI,r0:8,r1:a.at<16?34:58,l:26,c:'#ff9ae0',c2:'#7a2a90'});if(t%5===0){const b=rn(0,TAU);schwebe(note,x+cos(b)*12,y+24,z+sin(b)*12,LIED[1+(t/5|0)%2],{vx:cos(b)*.6,vz:sin(b)*.6,vy:.8,l:34})}}
    else if(a.act==='attack'&&a.at<26&&t%4===0)schwebe(tropfen,x+cos(w)*10+rn(-3,3),y+18,z+sin(w)*10+rn(-3,3),LIED[t%3],{l:14})},
