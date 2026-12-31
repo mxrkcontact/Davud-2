@@ -48,9 +48,9 @@ const TWBOSS=(()=>{
   // Giftregen: spuckt nach oben, jeder Tropfen hat seinen Kreis, unten bleibt eine Pfuetze
   a3(m,t,k){const n=ph(m)?12:8;if(k>=26&&(k-26)%5===0&&(k-26)/5<n){const i=(k-26)/5,h=naechste(m,i),w=i*2.4,l=i%3===0?0:32+(i%4)*15,x=clamp(h.x+cos(w)*l,24,K3D.M.w-24),y=clamp(h.y+sin(w)*l/YS,20,K3D.M.h-20),F=46;neu(m,'a_tbd',m.x,m.y,{r:F,vx:(x-m.x)/F,vy:(y-m.y)/F});kreis(m,x,y,23,F,q=>{rund(m,q,.7,{push:2,stun:8});wucht(m,q.x,q.y,23,6);neu(m,'a_tbp',q.x,q.y,{r:19,dmg:m.dm*.15});if(i%2===0)los(0,'shock',2)})}return k>=108},
   a4(m,t,k){if(k===34){const n=Math.min(ph(m)?4:3,EI.max-meine(m,'eier').length);for(let i=0;i<n;i++){const w=(m.aim||0)+Math.PI+(i-(n-1)/2)*.95,[x,y]=platz(m.x+cos(w)*58,m.y+sin(w)*58/YS);ruf(m,'spinnenei',x,y,'ei')}los(0,'heavy',3)}return k>=74},
-  hoch(m,t,k){if(k===12){wucht(m,m.x,m.y,38,6);los(0,'dash',4)}if(k>=36)ma(m,'oben')},
+  hoch(m,t,k){if(k===12){wucht(m,m.x,m.y,38,6);los(0,'dash',4)}if(k>=36){ma(m,'oben');m.sch=neu(m,'a_tbu',m.x,m.y,{r:46})}},
   // Am Faden: der Schatten folgt dem Ziel, dann steht das Zeichen fest
-  oben(m,t,k){const L=zieh(m,t.x,t.y,3.5);if((L>5||k<28)&&k<72)return;const[x,y]=platz(m.x,m.y);hin(m,x,y);ma(m,'sturz');kreis(m,x,y,60,44,q=>{rund(m,q,1.3,{push:10,stun:24});wucht(m,q.x,q.y,60,16);los(0,'heavy',9);for(let i=0;i<4;i++){const a=i*TAU/4+.7;neu(m,'a_tbp',q.x+cos(a)*46,q.y+sin(a)*46/YS,{r:19,dmg:m.dm*.15})}m.fer=1});ev({k:'sfx',s:'roar'})},
+  oben(m,t,k){const L=zieh(m,t.x,t.y,3.5);if(m.sch){m.sch.x=m.x;m.sch.y=m.y}if((L>5||k<28)&&k<72)return;const[x,y]=platz(m.x,m.y);hin(m,x,y);if(m.sch){m.sch.dead=true;m.sch=null}ma(m,'sturz');kreis(m,x,y,60,44,q=>{rund(m,q,1.3,{push:10,stun:24});wucht(m,q.x,q.y,60,16);los(0,'heavy',9);for(let i=0;i<4;i++){const a=i*TAU/4+.7;neu(m,'a_tbp',q.x+cos(a)*46,q.y+sin(a)*46/YS,{r:19,dmg:m.dm*.15})}m.fer=1});ev({k:'sfx',s:'roar'})},
   sturz(m,t,k){hin(m,m.x,m.y);if(!(m.fer||k>62))return;m.fer=0;if(--m.nz>0){ma(m,'hoch');return}ma(m,'land')},
   land:(m,t,k)=>k>=34};
  // Ei: steht still, zappelt am Ende und platzt auf. Wer es vorher zerschlaegt, hat zwei Spinnen weniger
@@ -89,6 +89,8 @@ const TWBOSS=(()=>{
  {const h0=hitArena;hitArena=function(p,m,...r){const v=m&&m.mon&&m.act!=='die',d=h0(p,m,...r);if(v&&m.act==='die'&&typeof Wv!=='undefined'&&Wv&&Wv.srv){if(!m.boss&&!m.fh&&m.art!=='spinnenei'){GRAEBER.push([m.x,m.y]);if(GRAEBER.length>12)GRAEBER.shift()}
    // Mit der Koenigin sterben ihre Eier, alle eigenen Zeichen verschwinden
    if(NEU[m.art]){for(const e of Wv.al)if(e.art==='spinnenei'&&e.act!=='die'){e.hp=0;e.act='die';e.at=0;e.ma=''}for(const q of Wv.proj)if(q.mid===m.id&&q.t.startsWith('a_tb')&&q.t!=='a_tbe')q.dead=true}}return d}}
+ // Beim LETZTEN SCHLAG steht die Welt still: erloschene Zeichen sofort wegraeumen, sonst liegen sie die ganze Szene lang im Bild. Haengt an der Kamera, weil survival_schlag.js spaeter laedt und stepArena anhaelt
+ if(typeof arCam==='function'){const c0=arCam;arCam=function(){const r=c0.apply(this,arguments),V=typeof Wv!=='undefined'?Wv:null;if(V&&V.sl&&V.srv&&V.proj&&V.proj.some(q=>q.dead))V.proj=V.proj.filter(q=>!q.dead);return r}}
  const strahl=m=>{const w=m.wa,L=STRAHL.l,q=m.q;q.x=m.x+cos(w)*L/2;q.y=m.y+sin(w)*L/2/YS;q.vx=cos(w)*L/2;q.vy=sin(w)*L/2/YS;m.aim=w;m.f=cos(w)>=0?1:-1};
  const wand=(m,x,y,w,l)=>bahn(m,x-cos(w)*l/2,y-sin(w)*l/2/YS,w,l,12,36,q=>{alle(p=>inBahn(q,p,12),p=>trifft(m,p,.9,{push:4,stun:14}));neu(m,'a_tbk',q.x,q.y,{vx:q.vx,vy:q.vy,r:9,sd:{}});los(0,'heavy',6)});
  A.lichkoenig={
@@ -109,9 +111,9 @@ const TWBOSS=(()=>{
  // =====================================================================================
  // ZEICHEN UND FLAECHEN. UPD nur beim Host. BILD: b am Boden, h flache Tafel ohne 3D
  // =====================================================================================
- Object.assign(LA,{a_tbg:230,a_tbp:150,a_tbw:46,a_tbe:50,a_tbh:22,a_tbs:110,a_tbr:GRAB,a_tbk:WAND,a_tbo:210});
+ Object.assign(LA,{a_tbu:90,a_tbg:230,a_tbp:150,a_tbw:46,a_tbe:50,a_tbh:22,a_tbs:110,a_tbr:GRAB,a_tbk:WAND,a_tbo:210});
  if(typeof AA!=='undefined'&&AA){const{UPD,BILD,oval}=AA,wer=q=>{const m=Wv.al.find(a=>a.id===q.mid);return lebt(m)?m:null},alt=t=>{UPD[t]=(q,o,k)=>{if(k>=LA[t])q.dead=true}};
-  alt('a_tbw');alt('a_tbe');alt('a_tbh');
+  UPD.a_tbu=(q,o,k)=>{const m=wer(q);if(k>=LA.a_tbu||!m||m.ma!=='oben')q.dead=true};alt('a_tbw');alt('a_tbe');alt('a_tbh');
   for(const t of['a_tbn','a_tbd'])UPD[t]=(q,o,k)=>{q.x+=q.vx;q.y+=q.vy;if(k>=q.r||!wer(q))q.dead=true};
   UPD.a_tbg=(q,o,k)=>{if(k>=LA.a_tbg||!wer(q)){q.dead=true;return}const z=K3D.hAt(q.x,q.y);for(const p of SURV.helden())if(!p.luft&&!(p.dash>0)&&Math.hypot(p.x-q.x,(p.y-q.y)*YS)<q.r+2&&Math.abs((p.z||0)-z)<14)p.langs=Math.max(p.langs||0,4)};
   UPD.a_tbp=(q,o,k)=>{const m=wer(q);if(k>=LA.a_tbp||!m){q.dead=true;return}if(k>0&&k%24===0){const z=K3D.hAt(q.x,q.y);alle(p=>Math.hypot(p.x-q.x,(p.y-q.y)*YS)<q.r+4&&Math.abs((p.z||0)-z)<14,p=>SURV.treffer(m,p,q.dmg,{}))}};
@@ -126,20 +128,22 @@ const TWBOSS=(()=>{
   // ---- Bilder am Boden (klein) und Ersatz ohne 3D
   const lin=(q,b,c,a)=>{const e=typeof A3D!=='undefined'&&A3D.on?.55:.8;ctx.save();ctx.globalAlpha*=Math.max(0,a);ctx.strokeStyle=c;ctx.lineWidth=b;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(q.x-q.vx,q.y-q.vy*YS*e);ctx.lineTo(q.x+q.vx,q.y+q.vy*YS*e);ctx.stroke();ctx.restore()},auf=(k,la,n=10,m=24)=>Math.max(0,Math.min(1,k/n,(la-k)/m)),lang=q=>Math.hypot(q.vx,q.vy*YS)+q.r+6;
   const spinnetz=(x,y,r,a)=>{ctx.save();ctx.globalAlpha*=a;ctx.strokeStyle='#f2ecff';ctx.lineWidth=1.6;ctx.beginPath();for(let i=0;i<8;i++){const w=i*TAU/8+.2;ctx.moveTo(x,y);ctx.lineTo(x+cos(w)*r,y+sin(w)*r*.55)}for(const u of[.34,.62,.9])for(let i=0;i<=8;i++){const w=i*TAU/8+.2;ctx[i?'lineTo':'moveTo'](x+cos(w)*r*u,y+sin(w)*r*u*.55)}ctx.stroke();ctx.restore()};
-  BILD.a_tbg={B:q=>q.r+3,H:null,b:(q,k)=>{const a=auf(k,LA.a_tbg,6,40);oval(q.x,q.y,q.r,'#8a7ac8',null,.2*a);spinnetz(q.x,q.y,q.r,.95*a)}};
+  BILD.a_tbg={B:q=>q.r+3,H:null,b:(q,k)=>{const a=auf(k,LA.a_tbg,6,40);oval(q.x,q.y,q.r,'#8a7ac8','#ff4050',.5*a,1.8);spinnetz(q.x,q.y,q.r,.95*a)}};
   BILD.a_tbp={B:q=>q.r+4,H:null,b:(q,k)=>{const a=auf(k,LA.a_tbp,8,30);oval(q.x,q.y,q.r,'#2c7a2a','#ff4050',.62*a,1.6);oval(q.x,q.y,q.r*.74,'#5ade3a',null,.6*a);for(let i=0;i<4;i++){const w=i*1.6+k*.01,p=.5+.5*sin(k*.1+i*2);oval(q.x+cos(w)*q.r*.42,q.y+sin(w)*q.r*.3,q.r*(.07+.09*p),'#d8ffa0',null,.8*a)}}};
+  // Schatten der Koenigin am Faden: zieht sich zusammen, je naeher der Sturz kommt
+  BILD.a_tbu={B:q=>q.r+6,H:null,b:(q,k)=>{const u=Math.min(1,k/60),p=.5+.5*sin(k*.35),z=q.r*(1.05-.25*u);oval(q.x,q.y,z,'#0a0414',null,.5+.2*u);oval(q.x,q.y,z,null,'#ff4050',.45+.4*p,2.4);oval(q.x,q.y,z*.55,'#0a0414',null,.35)}};
   BILD.a_tbn={B:0,H:q=>[14,14,120,4],h:(q,k)=>{const u=k/Math.max(1,q.r);spinnetz(q.x,q.y-90*4*u*(1-u)*.6-10,6+8*u,1)}};
   BILD.a_tbd={B:0,H:q=>[8,8,150,4],h:(q,k)=>{const u=k/Math.max(1,q.r),y=q.y-20-110*4*u*(1-u)*.7;ctx.fillStyle='#7aff4a';ctx.beginPath();ctx.arc(q.x,y,4.5,0,TAU);ctx.fill()}};
   BILD.a_tbw={B:lang,H:null,b:(q,k)=>lin(q,q.r*1.2,'#3a2620',.6*auf(k,LA.a_tbw,3,16))};
-  BILD.a_tbe={B:q=>q.r+3,H:null,b:(q,k)=>{const a=auf(k,LA.a_tbe,3,20);oval(q.x,q.y,q.r,['#2c1c18','#1c2c24','#1c4a34','#cfc4f0'][q.col]||'#2c1c18',null,.55*a)}};
+  BILD.a_tbe={B:q=>q.r+3,H:null,b:(q,k)=>{const a=auf(k,LA.a_tbe,3,20);oval(q.x,q.y,q.r,['#2c1c18','#1c2c24','#1c4a1e','#cfc4f0'][q.col]||'#2c1c18',null,.55*a)}};
   BILD.a_tbl={B:0,H:q=>[24,24,34,4],h:(q,k)=>{ctx.save();ctx.translate(q.x,q.y-10);ctx.rotate(Math.atan2(q.vx,-q.vy));ctx.fillStyle='#7a5a42';ctx.fillRect(-19,-7,38,14);ctx.fillStyle='#d8b88a';ctx.fillRect(-20,-6,3,12);ctx.fillRect(17,-6,3,12);ctx.restore()}};
-  BILD.a_tbs={B:lang,H:null,b:(q,k)=>{const a=auf(k,LA.a_tbs,4,8);lin(q,q.r*2,'#ff3040',.3*a);lin(q,q.r*1.4,'#3adf8a',.7*a);lin(q,q.r*.6,'#eafff4',a)}};
-  BILD.a_tbr={B:q=>q.r+5,H:null,b:(q,k)=>{const u=k/LA.a_tbr;oval(q.x,q.y,q.r,'#140c20','#5affa0',.8*Math.min(1,k/8),2);oval(q.x,q.y,q.r*(.2+.7*u),'#3ad88a',null,.5+.2*sin(k*.4))}};
+  BILD.a_tbs={B:lang,H:null,b:(q,k)=>{const a=auf(k,LA.a_tbs,4,8);lin(q,q.r*2,'#ff3040',.85*a);lin(q,q.r*2-7,'#16331a',.9*a);lin(q,q.r*.9,'#3adf40',.35*a)}};
+  BILD.a_tbr={B:q=>q.r+5,H:null,b:(q,k)=>{const u=k/LA.a_tbr;oval(q.x,q.y,q.r,'#140c20','#ff4050',.8*Math.min(1,k/8),2);oval(q.x,q.y,q.r*(.2+.7*u),'#3ad83f',null,.5+.2*sin(k*.4))}};
   BILD.a_tbk={B:lang,H:q=>[lang(q),lang(q),30,4],b:(q,k)=>lin(q,q.r*2,'#241a30',.55*auf(k,LA.a_tbk,4,16)),h:(q,k)=>{const n=9,a=auf(k,LA.a_tbk,6,14);ctx.fillStyle='#efe4c8';for(let i=0;i<n;i++){const u=i/(n-1)*2-1,x=q.x+q.vx*u,y=q.y+q.vy*u,h=(20+6*(i%3))*a;ctx.beginPath();ctx.moveTo(x-4,y);ctx.lineTo(x+(i%2?2:-2),y-h);ctx.lineTo(x+4,y);ctx.fill()}}};
-  BILD.a_tbo={B:q=>q.r+4,H:q=>[12,12,40,2],b:(q,k)=>oval(q.x,q.y,q.r+2,'#ff3040','#e01020',.32,2),h:(q,k)=>{const y=q.y-20+2*sin(k*.2);ctx.fillStyle='#f2e8cc';ctx.beginPath();ctx.arc(q.x,y,7,0,TAU);ctx.fill();ctx.fillRect(q.x-4,y+4,8,5);ctx.fillStyle='#1aa060';ctx.fillRect(q.x-4,y-1,3,3);ctx.fillRect(q.x+1,y-1,3,3)}};
-  BILD.a_tbh={B:q=>q.r+4,H:null,b:(q,k)=>{const c=Math.atan2(q.vy,q.vx),e=typeof A3D!=='undefined'&&A3D.on?.55:.8,a=1-k/LA.a_tbh;ctx.save();ctx.globalAlpha*=.55*Math.max(0,a);ctx.fillStyle='#5affb0';ctx.beginPath();ctx.moveTo(q.x,q.y);for(let i=0;i<=10;i++){const b=c-.41+.082*i;ctx.lineTo(q.x+cos(b)*q.r,q.y+sin(b)*q.r*e)}ctx.closePath();ctx.fill();ctx.restore()}};
+  BILD.a_tbo={B:q=>q.r+4,H:q=>[12,12,40,2],b:(q,k)=>oval(q.x,q.y,q.r+2,'#ff3040','#e01020',.32,2),h:(q,k)=>{const y=q.y-20+2*sin(k*.2);ctx.fillStyle='#f2e8cc';ctx.beginPath();ctx.arc(q.x,y,7,0,TAU);ctx.fill();ctx.fillRect(q.x-4,y+4,8,5);ctx.fillStyle='#1aa01e';ctx.fillRect(q.x-4,y-1,3,3);ctx.fillRect(q.x+1,y-1,3,3)}};
+  BILD.a_tbh={B:q=>q.r+4,H:null,b:(q,k)=>{const c=Math.atan2(q.vy,q.vx),e=typeof A3D!=='undefined'&&A3D.on?.55:.8,a=1-k/LA.a_tbh;ctx.save();ctx.globalAlpha*=.55*Math.max(0,a);ctx.fillStyle='#5aff60';ctx.beginPath();ctx.moveTo(q.x,q.y);for(let i=0;i<=10;i++){const b=c-.41+.082*i;ctx.lineTo(q.x+cos(b)*q.r,q.y+sin(b)*q.r*e)}ctx.closePath();ctx.fill();ctx.restore()}};
   // Eigene Farben der Wucht: 6 Gift, 7 Erde, 8 Seelen, grosse +10
-  const WF={6:['#c8ff8a','#4ac83a'],7:['#e8c890','#8a6a48'],8:['#d8fff0','#3ad890']},w0=BILD.a_mbw;if(w0){const b0=w0.b;w0.b=function(q,k){const F=WF[q.col%10];if(!(q.col>5)||!F)return b0.apply(this,arguments);const u=Math.min(1,k/LA.a_mbw),e=1-(1-u)*(1-u);oval(q.x,q.y,q.r*(.35+.75*e),null,F[0],.8*(1-u),5*(1-u)+1);oval(q.x,q.y,q.r*(.2+.6*e),F[1],null,.28*(1-u))}}}
+  const WF={6:['#c8ff8a','#4ac83a'],7:['#e8c890','#8a6a48'],8:['#d8ffd9','#3ad83f']},w0=BILD.a_mbw;if(w0){const b0=w0.b;w0.b=function(q,k){const F=WF[q.col%10];if(!(q.col>5)||!F)return b0.apply(this,arguments);const u=Math.min(1,k/LA.a_mbw),e=1-(1-u)*(1-u);oval(q.x,q.y,q.r*(.35+.75*e),null,F[0],.8*(1-u),5*(1-u)+1);oval(q.x,q.y,q.r*(.2+.6*e),F[1],null,.28*(1-u))}}}
 
  // ---------------------------------------------------------- MITSPIELER DES COMPUTERS: Kreise, Bahnen und Faecher kennt survival_boss2.js, hier kommen die eigenen Gefahren dazu. Eier werden zuerst zerschlagen (naechstes Ziel, sie stehen still)
  if(typeof TB!=='undefined'&&TB.weich){const AUS=[.5,.75,.92],WM=new WeakMap(),w0=TB.weich,klug=(q,p)=>{let e=WM.get(q);if(!e)WM.set(q,e={});return e[p.slot]??(e[p.slot]=Math.random()<(AUS[Wv.srv.df|0]??.75)?1:0)};
