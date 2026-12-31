@@ -102,7 +102,8 @@ const EIN=(()=>{
   const W0=Wv,S=pre.srv,h=[S.welle,S.df,S.geld,S.phase];let r=null;Wv=pre;try{S.df=df;S.geld=[verdient(Z.vor,df)];r=einkauf(0,Z,null,true);r.evo=evoZahl(Z.vor)}catch(e){console.warn('Einstieg: Kasse',e)}finally{[S.welle,S.df,S.geld,S.phase]=h;Wv=W0}KM.set(k,r);return r}
  const KK=(sz,df)=>[sz,df,ZULETZT.da().sw,ZULETZT.da().h,team().length].join(),evoZahl=vor=>typeof SEVO==='undefined'||!EVOS.da(ZULETZT.da().h)?0:SEVO.AB.filter(a=>vor>=a).length;
  // Erste Pause nach dem Einstieg: die Uhr ruht, bis jeder Mensch seine faelligen Entwicklungen gewaehlt hat. Wer BEREIT drueckt, will ohne los
- const haelt=()=>{const V=Wv,S=V&&V.srv;return!!S&&S.ein>0&&S.welle===S.ein&&typeof SEVO!=='undefined'&&V.P.some(p=>p&&!p.bot&&!p.gone&&!p.rd&&(p.ew||SEVO.kann(p)))};
+ // SPAETER gibt die Uhr frei (p.evs, survival_evo.js). Nach RUHE Bildern laeuft sie auf jeden Fall, damit niemand die Runde aufhaelt (S.ruh zaehlt survival_wellen.js)
+ const RUHE=60*60,haelt=()=>{const V=Wv,S=V&&V.srv;return!!S&&S.ein>0&&S.welle===S.ein&&(S.ruh|0)<RUHE&&typeof SEVO!=='undefined'&&V.P.some(p=>p&&!p.bot&&!p.gone&&!p.rd&&!p.evs&&(p.ew||SEVO.kann(p)))};
  let film=null;
  function richte(cfg){const V=Wv,S=V.srv,Z=SZ[cfg.srv.sz]||SZ.boss,bo=Z===SZ.boss,F=LG(film),nb=bo?[0,128]:null,np=V.P.filter(Boolean).length,L4=h=>[...h,...NORM.slice(h.length),VIER].slice(0,np);let P=plaetze(L4(F?F.h:NORM),bo?F&&F.boss||nb:null)||plaetze(L4(NORM),nb);
   if(!P){const s=SURV.start(),{ort}=karte();P={boss:bo?ort(s[0],0,130):null,helden:[0,1,2,3].map(i=>s[i%s.length])}}
@@ -167,5 +168,5 @@ const EIN=(()=>{
   const t=MDREH.tipp();if(t||anyP(['Enter','Space','KeyF']))tipp();return true}
  function malErst(){if(!erst)return false;ST.schleier('u',112,.84);ST.schleier('o',40,.45);drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));SDOCK.mal(SDOCK.punkte(),k=>!TOUCH.on&&fok===k);
   ST.knopf(...MK(),'MENUE',{g:7});if(!filmDa())txt('LAEDT'+'.'.repeat((tick/20|0)%4),W/2-20,190,8,'#d8e8ee');return true}
- return{takt,tipp,start,kasse,haelt,UMSEHEN,will,nimm,schritt,ab,filmDa,beginn,stepErst,malErst,plaetze,NORM,SZ,verdient,cfgVon,erst:()=>erst,wartet:()=>!!wunsch,frisch,bereit:fertig,W0,art:v=>{if(v==='a'||v==='b')va=v;return va},info:()=>({vz,aus,wunsch:!!wunsch,gabe:!!gabe,g:G&&{t:bildT(),art:G.art,ok:G.ok},le:LE&&LE.n,erst})}})();
+ return{takt,tipp,start,kasse,haelt,RUHE,UMSEHEN,will,nimm,schritt,ab,filmDa,beginn,stepErst,malErst,plaetze,NORM,SZ,verdient,cfgVon,erst:()=>erst,wartet:()=>!!wunsch,frisch,bereit:fertig,W0,art:v=>{if(v==='a'||v==='b')va=v;return va},info:()=>({vz,aus,wunsch:!!wunsch,gabe:!!gabe,g:G&&{t:bildT(),art:G.art,ok:G.ok},le:LE&&LE.n,erst})}})();
 EIN.beginn();   // kein Name: Film statt Namensfrage
