@@ -53,12 +53,12 @@ const SRVK=(()=>{
   spots:[{n:'HOCHWACHT',x:330,y:202,ein:[480,208]},{n:'SCHLUCHT',x:310,y:56,ein:[590,40]},{n:'LOEWENTOR',x:190,y:MY,ein:[250,MY]}]},
  ,   // Welt 2 (EISKRONE) hat noch keine eigene Arena
  // TOTENWALD, der FRIEDHOFSWALD: hinten links die Ruine der KAPELLE auf ihrer Terrasse (Ebene 2, eine Treppe), rechts der Huegel mit der HEXENEICHE (Ebene 1), hinten rechts die GRUFT (Sackgasse, ein Eingang).
- //  Dazwischen ein breiter Weg von vorn nach hinten, vorn der offene Friedhof. Besonderheit: SEELENLATERNEN (survival_seelen.js), sie haengen ueber festen Stellen (seelen: x, y in Spiel-Einheiten)
+ //  Dazwischen ein breiter Weg von vorn nach hinten, vorn der offene Friedhof. Besonderheit: SEELENLATERNEN (survival_seelen.js), sie haengen ueber festen Stellen (seelen: x, y in Spiel-Einheiten). rand mit Hoehe 22 = Graeberfeld, 60 = Pfeiler der Kapelle (karten_totenwald.js)
  {...gemein,id:'srv_totenwald',n:'SURVIVAL TOTENWALD',d:'Die Graeber oeffnen sich: halte den Friedhof',
   areas:[[20,3,19,14,1],[24,3,11,8,2],[16,27,13,9,1]],
   ramps:[[32,17,4,3,'n',0,1],[39,8,3,4,'w',0,1],[17,8,3,4,'e',0,1],[27,11,4,3,'n',1,2],[20,24,4,3,'s',0,1],[29,30,3,4,'w',0,1]],
-  walls:[[12,14,2,2],[38,23,2,2],[33,3,2,2],[33,9,2,2],[23,31,2,2]],
-  rand:[...NISCHE,...DY([[48,15,2,3]]),...st([[10,28,2,12],[0,28,4,2],[7,28,3,2],[8,7,2,7],[44,29,6,2],[38,28,2,4],[46,8,4,2]])],
+  walls:[[12,14,2,2],[38,23,2,2],[23,31,2,2]],
+  rand:[...NISCHE,...DY([[48,15,2,3]]),...st([[10,28,2,12],[0,28,4,2],[7,28,3,2],[8,7,2,7]]),[33,3,2,2,60],[33,9,2,2,60],[44,29,6,2,22],[38,28,2,4,22],[46,8,4,2,22]],
   mauern:[[43,14,1,3],[43,23,1,3],[34,24,1,3],[12,23,1,2]],
   crates:[[6,5],[2,33],[47,12],[36,36]],barrels:[[46,26],[37,15],[14,6]],
   bush:[[3,9,3,2],[13,31,2,3],[41,34,3,2],[44,10,2,3],[22,21,3,2],[21,13,2,2]],
