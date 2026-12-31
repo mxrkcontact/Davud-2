@@ -9,11 +9,13 @@
  const zeig=()=>{if(zu){zu=false;for(const n of NR)HWAHL.AUS.delete(n)}};
  {const s0=sendAll;sendAll=function(o){if(W&&o&&T.has(o.t))o.h6=W;return s0(o)}}
  {const n0=netReset;netReset=function(){zeig();return n0.apply(this,arguments)}}
- function neu(h){const u=new URLSearchParams(location.search);
+ function neu(h,inRunde){const u=new URLSearchParams(location.search);
   if(u.has('helden6'))return leaveNet('Der Host spielt mit neuen Helden. Oeffne seinen Link');
-  const c=NET.code;weg=true;u.set('raum',c);u.set('helden6',h);say('Neue Helden werden geladen');netReset();location.replace(location.pathname+'?'+u)}
+  const c=NET.code,los=()=>location.replace(location.pathname+'?'+u);weg=true;u.set('raum',c);u.set('helden6',h);
+  if(inRunde)return netReset(),los();
+  sendHost({t:'bye'});leaveNet('Neue Helden werden geladen');setTimeout(los,500)}   // erst abmelden: sonst haelt der Host den alten Platz noch bis zu 5 s fuer besetzt, der Gast saesse doppelt im Raum oder ein voller Raum wiese ihn ab
  {const g0=onGuestData;onGuestData=function(d){if(weg)return;
-   if(d&&T.has(d.t)){const h=d.h6|0;if(h&&!W)return neu(h===3?3:1);
+   if(d&&T.has(d.t)){const h=d.h6|0;if(h&&!W)return neu(h===3?3:1,d.t==='start');
     if(!h&&W&&!zu){zu=true;for(const n of NR)HWAHL.AUS.add(n);say('Der Host spielt ohne die neuen Helden')}}
    return g0(d)}}
 })();
