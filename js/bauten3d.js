@@ -308,6 +308,7 @@ const BAU3D=(()=>{
   X.lm=new T.MeshBasicMaterial({vertexColors:true});X.gm=new T.MeshBasicMaterial({color:new T.Color('#ffb040'),transparent:true,opacity:.45,depthWrite:false,blending:T.AdditiveBlending});
   {const B=K.mkB();saeule(B,0,0,-4,4,4,4,8,[1,1,1]);saeule(B,0,0,4,7,4,0,8,[1,1,1]);saeule(B,0,0,-7,-4,0,4,8,[1,1,1]);X.gg=K.mesh(B,X.gm).geometry}
   grobNetze(X);if(X.grM)r.mats.push(X.grM);
+  if(V&&V.srv)try{X.st=stand(X)}catch(e){console.error('BAU3D stand',e)}   // Stand, Laterne und Umhang des Haendlers schon beim Laden (unsichtbar), sonst ruckelt die erste Pause
   r.mats.push(X.mat,...X.md,X.ghR,X.ghM,X.ghX,X.lm,X.gm);alt=X}
  function lebe(r,V){const X=r.bau;if(!X||!an())return;K=r.bau.K||K;const L=V.bau||[],da=new Set();X.zt.value=tick%100000;
   for(const b of L){if(!BAU3D_OK(b))continue;let o=X.inst.get(b.id);const w=wege(b),k=schl(b.ty,b.lv,b.o,w[0],w[1]);let um=false;if(o&&o.key!==k){um=o.st!==b.lv+w.join()&&!b.tot&&!(b.bl>0);weg(X,o);o=null}
