@@ -38,7 +38,7 @@ const MON3C=(()=>{
    lauf:X=>{const f=X.S.ph*TAU*1.5;return plus(X.I,{H:[1,.5*sin(f*2),1.3*sin(f)],y:[.16*sin(f+.6),.14,-.09*sin(f)],c:[-.12*sin(f),.02,.09*sin(f-.6)],n:[0,-.08,.05*sin(f-1)],R:[-3.4+.7*sin(f),-1.4,.8],L:[-3.4-.7*sin(f),-1.4,-.8]})},
    light:hieb([[{H:[-2,.6,0],y:[-.36,-.08,0],c:[-.4,-.16,0],n:[.5,0,0],R:[-3,4,8],L:[7,3,-5]},{H:[.4,.4,0],y:[-.05,.06,0],c:[0,.04,0],R:[6,6,6],L:[5,0,-8]},{H:[2.4,0,0],y:[.26,.18,0],c:[.34,.14,0],n:[-.4,-.04,0],R:[11,3,1],L:[-1,-2,-9]},{H:[2.2,-.4,0],y:[.3,.2,0],c:[.36,.16,0],n:[-.4,-.04,0],R:[10,1,-2],L:[-2,-2,-9]},{H:[.6,0,0],R:[6,-2,6],L:[3,-3,-8]}]],{fuss:[0]}),
    a2:X=>{const k=X.k,z=auf(z01(k/15)),b=sin(k*.11),q=sin(k*.055);return plus(X.I,{H:[-.4*z,(2+.8*b)*z,1.2*q*z],y:[.1*q*z,-.08*z,-.05*q*z],c:[.08*q*z,(-.2-.06*b)*z,.05*q*z],n:[.12*q*z,(-.42-.07*b)*z,0],R:[(1+.8*b)*z,(8+1.6*b)*z,(2.6+.6*b)*z],L:[(1+.8*b)*z,(8-1.6*b)*z,(-2.6-.6*b)*z],s:[.03*b*z,0,0]})},
-   hit:zug([{H:[-2,-1,0],y:[.1,-.2,.1],c:[.1,-.3,.1],n:[.1,-.4,.1],R:[1,2,9],L:[1,3,-9]}],[[0,0,'h'],[5,0],[12,'I','h']]),
+   // kein 'hit' anmelden: bewegung3d.js legt Treffer als Schicht darueber und braucht dafuer o.schlag. Ohne das fiele die Figur beim ersten Treffer auf die Bildtafel zurueck
    steigt:X=>{const k=X.k,u=z01(k/22);return plus(X.I,{s:[.1*huegel(k,8,26),0,-(1-auf(u))*34],y:[(1-auf(u))*4,0,0],R:[0,9*huegel(k,2,30),0],L:[0,9*huegel(k,2,30),0],n:[0,-.4*huegel(k,4,28),0]})},
    ko:zug([{H:[-1,1.6,0],y:[.2,-.3,.1],c:[.1,-.4,.1],n:[.1,-.6,.1],R:[0,8,9],L:[0,8,-9]},{H:[-2,-9,1],y:[.5,.3,.3],c:[.2,.5,.2],n:[.2,.5,.3],R:[7,-4,8],L:[5,-5,-8],s:[.8,0,0]}],[[0,'I','h'],[6,0],[17,1],[18,1,'h']],{zeit:X=>X.w.tk-X.S.ko})},{hk:0})}
  FIG.nixe=C=>{const P=C.P;
@@ -85,7 +85,7 @@ const MON3C=(()=>{
   an(ZUS+2,.2);for(const[y,l]of[[3.6,6],[0,5],[-3.4,5.6]])rohr([[0,0,0],[-l*.6,y*.6,0],[-l,y,0]],[1.1,1.3,.1],P.flosse,4);
   for(let i=0;i<2;i++){const s=SEI[i];an(ZUS+3+i,.2);for(const[x,y]of[[1.4,1.6],[0,.2],[-1.6,-1]])rohr([[0,0,0],[x*.6-.4,y*.5,s*2.6],[x-1,y,s*5]],[.8,1.1,.1],P.flosse,4);an(ZUS+5+i,.2);kug(1,0,0,2.7,.8,1.7,P.flosse,{n:7,m:3});rohr([[0,0,0],[-.6,3.4,0]],[1,1.2],P.haut2,5)}};
  mon2('A381','kugler');
- function mon2(nr,kd){BWG.FEST.push(nr);const alt=X=>X.Z0;mon(nr,kd,kd,{steh:alt,lauf:alt,light:alt,a1:alt,a2:alt,a3:alt,hit:alt,steigt:alt,ko:alt},{hk:0})}
+ function mon2(nr,kd){BWG.FEST.push(nr);const alt=X=>X.Z0;mon(nr,kd,kd,{steh:alt,lauf:alt,light:alt,a1:alt,a2:alt,a3:alt,steigt:alt,ko:alt},{hk:0})}
 
  let weiche=null;
  if(ATLANTIS.an){
@@ -155,7 +155,7 @@ const MON3C=(()=>{
    an(ZUS+i,2);for(const s of SEI)rohr([[.4,-.2,s*(r0+.15)],[.4,L+.2,s*(r1+.15)]],[.75*(1-i*.06),.75*(1-i*.06)],leucht(P.g),4);   // leuchtender Streifen, die Ladung laeuft darin zum Kopf
    an(ZUS+i,.2);rohr([[r0*.8,.4,0],[r0+2.6-i*.12,L*.6,0],[r1*.8,L,0]],[.35,.45,.3],P.flosse,4)}
   an(ZUS+N8-1,.2);for(const y of[-1,1])rohr([[0,GL[N8-1]-.4,0],[y*2.4,GL[N8-1]+2.6,0],[y*3.8,GL[N8-1]+5.6,0]],[.7,1,.05],P.flosse,4)}}
- dazu('A303','aal',{anlauf:X=>X.Z0,a2:X=>X.Z0,hit:X=>X.Z0},neu);
+ dazu('A303','aal',{anlauf:X=>X.Z0,a2:X=>X.Z0},neu);
 
  // ============================================================ TIEFSEERITTER: eine wandelnde Taucherglocke aus Kupfer mit leuchtendem Bullauge, Bleischuhe, Dreizack. 17 Knochen
  farb('ritter',{haut:'#3a2a24',haut2:'#241612',bauch:'#8ad8c8',flosse:'#ff7a5a',m:'#d0743a',m2:'#5a2c18',a:'#ffd88a',g:'#a8fff0',stoff:'#3a2a24',auge:'#a8fff0'});
