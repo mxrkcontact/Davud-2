@@ -18,7 +18,7 @@ const BOSS2=(()=>{
  const ist=m=>!!(m&&ZAHL[m.art]);
  // Welcher Boss kommt: Welle 5 der alte, 10 der starke, 15 der mittlere, dann von vorn. Ohne Welle der alte (Film, Lexikon, Gegner schicken)
  const NAMEN=[[],[]];for(const k in ZAHL)NAMEN[ZAHL[k].welt][ZAHL[k].platz]=k;
- {const b0=MON.boss;MON.boss=(w,n)=>{const i=n>0?(Math.floor(n/5)-1+3)%3:0;return i&&NAMEN[w===1?1:0][i]||b0(w)}}
+ {const b0=MON.boss;MON.boss=(w,n)=>{const i=n>0?(Math.floor(n/5)-1+3)%3:0;return i&&(NAMEN[w]||NAMEN[0])[i]||b0(w)}}
 
  // ---------------------------------------------------------- HELFER
  const eins=(q)=>{Wv.proj.push(q);return q},neu=(m,t,x,y,o)=>eins(Object.assign({t,x,y,vx:0,vy:0,r:0,o:slotVon(m.ziel),age:0,col:0,mid:m.id,hs:[],mz:1},o));
@@ -156,19 +156,22 @@ const BOSS2=(()=>{
   if(m.ma){const f=LAUF[m.art][m.ma];if(!f||f(m,t,m.at)===true)frei(m);return}
   // Naechste Phase: bruellt, wird schneller und bekommt neue Angriffe. Immer erst nach dem laufenden Angriff
   let p=0;while(p<Z.ab.length&&m.hp<=m.maxhp*Z.ab[p])p++;
-  if(p>ph(m)){m.wut=p;m.zug=0;ma(m,'wut');m.rush=1;los(0,'roar',9);ev({k:'num',x:R(m.x),y:R(m.y-90),v:p>1?'RASEREI!':'WUT!',c:'#ff4050',b:true});wucht(m,m.x,m.y,m.r+40,Z.welt?4:1);return}
+  if(p>ph(m)){m.wut=p;m.zug=0;ma(m,'wut');m.rush=1;los(0,'roar',9);ev({k:'num',x:R(m.x),y:R(m.y-90),v:p>1?'RASEREI!':'WUT!',c:'#ff4050',b:true});wucht(m,m.x,m.y,m.r+40,Z.wu??(Z.welt?4:1));return}
   const d=abst(m,t);if(m.cd<=0&&d<420&&wahl(m,t,d))return;
   const v=m.sp*(1+.22*ph(m))*(m.slow>0?.6:1);
   // Abstandhalterin: weicht zurueck, aber nicht in den Rand der Karte
   if(Z.abst){m.act='walk';m.rush=0;if(d<Z.abst-34){const M=K3D.M,dx=m.x-t.x,dy=(m.y-t.y)*YS,L=Math.hypot(dx,dy)||1,rx=1-m.x/M.w*2,ry=1-m.y/M.h*2,X=dx/L+rx**5*3,Y=dy/L+ry**5*3,l=Math.hypot(X,Y)||1;geh(m,m.x+X/l*40,m.y+Y/l*40/YS,v)}else if(d>Z.abst+26||!eben(m,t))geh(m,t.x,t.y,v);else{const s=sin((m.id*37+V.frame)*.012)>0?1:-1,w=wz(m,t)+s*1.57;geh(m,m.x+cos(w)*30,m.y+sin(w)*30/YS,v*.6)}blick(m,t.x,t.y);return}
+  // Steht der Held unter ihr (nach einem Sprung), tritt sie zurueck, bis man ihn wieder sieht. Sie nimmt die Richtung mit dem meisten Platz, moeglichst geradeaus nach hinten
+  if(Z.raus&&d<Z.raus&&eben(m,t)){const alt=m.rz&&V.frame-m.rz[2]<30&&Math.hypot(m.x-m.rz[3],m.y-m.rz[4])>.05?m.rz:null;if(alt){alt[3]=m.x;alt[4]=m.y}else{const w=d>3?Math.atan2((m.y-t.y)*YS,m.x-t.x):(m.aim||0)+Math.PI,z=m.z||0;let b=null,bl=-1;for(const q of[0,.5,-.5,1,-1,1.5,-1.5,2,-2,2.6,-2.6,3.1]){let l=0;while(l<75&&SURV.frei(m.x+cos(w+q)*(l+15),m.y+sin(w+q)*(l+15)/YS,z)&&Math.abs(K3D.hAt(m.x+cos(w+q)*(l+15),m.y+sin(w+q)*(l+15)/YS)-z)<3)l+=15;if(l>bl){bl=l;b=w+q}}m.rz=[cos(b),sin(b),V.frame,m.x+9,m.y]}
+   geh(m,m.x+m.rz[0]*40,m.y+m.rz[1]*40/YS,v*1.7);m.act='walk';m.rush=0;blick(m,t.x,t.y);return}
   if(d>m.r+34||!eben(m,t)){geh(m,t.x,t.y,v);m.act='walk';m.rush=0}else{m.act='idle';m.rush=1;blick(m,t.x,t.y)}}
  {const s0=BOSSE.step,a0=BOSSE.auftritt;BOSSE.step=function(m,V){return ist(m)?step(m,V):s0.apply(this,arguments)};
-  BOSSE.auftritt=function(m){if(!ist(m))return a0.apply(this,arguments);Object.assign(m,{t:'mboss',act:'rise',at:0,ma:'',wut:0,cd:60,zug:0,boss:true,da_:0});const[x,y]=platz(m.x,m.y);m.x=x;m.y=y;m.z=K3D.hAt(x,y);los(0,'bossauftritt',9);wucht(m,m.x,m.y,60,ZAHL[m.art].welt?4:1)}}
+  BOSSE.auftritt=function(m){if(!ist(m))return a0.apply(this,arguments);Object.assign(m,{t:'mboss',act:'rise',at:0,ma:'',wut:0,cd:60,zug:0,boss:true,da_:0});const[x,y]=platz(m.x,m.y);m.x=x;m.y=y;m.z=K3D.hAt(x,y);los(0,'bossauftritt',9);wucht(m,m.x,m.y,60,ZAHL[m.art].wu??(ZAHL[m.art].welt?4:1))}}
  // Einfrieren und Betaeuben bremst die starken Bosse nur (sonst liefen Schlag und Bild auseinander). Und: sie zerfallen TOT Schritte lang, survival.js raeumte sie nach 30 weg
  {const a0=updAllies;updAllies=function(){const V=Wv;if(V&&V.srv&&V.al.length===1&&ist(V.al[0])){const m=V.al[0];if(m.act==='die'){if(m.at<TOT){m.at++;return}}else if(m.frz>0||m.stun>0){m.slow=Math.max(m.slow|0,60);m.frz=m.stun=0}}return a0.apply(this,arguments)}}
  {const w0=H3.world;H3.world=function(){const r=w0.apply(this,arguments),V=typeof Wv!=='undefined'&&Wv;if(V&&V.srv)for(const m of V.al)if(m.fl_&&m.act!=='die'){m.x=m.fl_[0];m.y=m.fl_[1];m.z=K3D.hAt(m.x,m.y);m.bk=0}return r}}
  // Grosser Tod: drei Schlaege, dann der letzte. BOSSE ruft K.eigen nicht, darum hier. m.weg_ haelt den Kraken-Tod aus survival_bosse.js zurueck
- {const h0=hitArena;hitArena=function(p,m,...r){if(ist(m)&&m.act!=='die')m.weg_=1;const d=h0(p,m,...r);if(ist(m)&&m.act==='die'&&!m.weg2){m.weg2=1;m.ma='';m.fl_=null;const W=ZAHL[m.art].welt;m.z=K3D.hAt(m.x,m.y);const knall=()=>{los(0,'waechtertod',12);wucht(m,m.x,m.y,m.r+70,W?4:1)};if(typeof SCHLAG!=='undefined')SCHLAG.spaeter(m,knall);else knall();for(const q of Wv.proj)if(q.mid===m.id&&(q.t==='a_mbk'||q.t==='a_mbl'||q.t==='a_mbf'||q.t==='a_mbh'||q.t==='a_mbq'||q.t==='a_mbo'||q.t==='a_mbs'))q.dead=true}return d}}
+ {const h0=hitArena;hitArena=function(p,m,...r){if(ist(m)&&m.act!=='die')m.weg_=1;const d=h0(p,m,...r);if(ist(m)&&m.act==='die'&&!m.weg2){m.weg2=1;m.ma='';m.fl_=null;const W=ZAHL[m.art];m.z=K3D.hAt(m.x,m.y);const knall=()=>{los(0,'waechtertod',12);wucht(m,m.x,m.y,m.r+70,W.wu??(W.welt?4:1))};if(typeof SCHLAG!=='undefined')SCHLAG.spaeter(m,knall);else knall();for(const q of Wv.proj)if(q.mid===m.id&&(q.t==='a_mbk'||q.t==='a_mbl'||q.t==='a_mbf'||q.t==='a_mbh'||q.t==='a_mbq'||q.t==='a_mbo'||q.t==='a_mbs'))q.dead=true}return d}}
 
  // =====================================================================================
  // ZEICHEN UND FLAECHEN. UPD nur beim Host. BILD: b am Boden, h flache Tafel ohne 3D

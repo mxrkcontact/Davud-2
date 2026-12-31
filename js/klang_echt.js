@@ -39,7 +39,7 @@ const AUFNAHME=(()=>{const V='1';   // hochzaehlen, wenn sich Dateien in ton/ ae
   bett0:[204.2182,7],bett1:[211.6782,7],bett2:[219.1382,7],bett3:[226.5982,7]};
  // Lied: Laenge der Schleife in s. Hinter der Schleife steht der Anfang noch einmal, darum ist die Naht nicht zu hoeren
  const LIED={atlantis:134.4,aschenreich:110.07501,eiskrone:142.2217,totenwald:88.97127,boss:123.429,finale:108,thron:92.05478,menue:67.2,
-  srv_atlantis_a:109.09091,srv_atlantis_b:104.34782,srv_magma_a:112.5,srv_magma_b:109.09091,srv_boss_atlantis:96,srv_boss_magma:96};   // eigene Stuecke fuer SURVIVAL, wann welches laeuft: survival_musik.js
+  srv_atlantis_a:109.09091,srv_atlantis_b:104.34782,srv_magma_a:112.5,srv_magma_b:109.09091,srv_boss_atlantis:96,srv_boss_magma:96,srv_totenwald_a:107.46268,srv_totenwald_b:102.85714,srv_boss_totenwald:88.42104};   // eigene Stuecke fuer SURVIVAL, wann welches laeuft: survival_musik.js
  const LAUT=.68;   // alle Geraeusche gegen die Musik, gemessen: im Kampf rund 5 dB darueber
  let B=null,off=0,laeuft=false;const zuletzt={};
  const hol=async n=>{const r=await fetch('ton/'+n+'.m4a?v='+V);if(!r.ok)throw Error(n+' '+r.status);return r.arrayBuffer()};

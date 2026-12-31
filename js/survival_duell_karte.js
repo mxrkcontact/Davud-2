@@ -47,7 +47,7 @@ const SDKARTE=(()=>{
  {const s0=stepArena;stepArena=function(){try{if(D.da())step()}catch(e){console.error('LIVE-KARTE',e)}s0()}}   // vor allen anderen, mit dem ganzen Wv
  {const e0=arEvoHit;arEvoHit=function(q){return D.da()&&scene==='arena'&&trifft(q)||e0(q)}}
  // ---------------------------------------------------------- BILD
- const BO=[['#1f5062','#225669','#0a1a26'],['#5e3026','#66352a','#1c0c0c']];
+ const BO=[['#1f5062','#225669','#0a1a26'],['#5e3026','#66352a','#1c0c0c'],,['#2f4a34','#35523a','#0e1612']];
  function boden(K){const M=K3D.M,C=BO[M.welt|0]||BO[0],s=z(),[x,y,w,h]=K;SPR.mal('sdk|'+M.id+'|'+s+'|'+w,x,y,w,h,()=>{ctx.fillStyle=C[2];ctx.fillRect(x,y,w,h);const G=H3.nav(),n=M.nx,rh=G.n/n,y0=s?rh-Math.round(halbH()/16):0,ny=Math.round(halbH()/16),cw=w/n,ch=h/ny;
    for(let j=0;j<ny;j++)for(let i=0;i<n;i++){const k=(j+y0)*n+i;if(!G.reach[k])continue;ctx.fillStyle=(i>>2)+(j>>2)&1?C[0]:C[1];ctx.fillRect(x+i*cw,y+j*ch,cw+.3,ch+.3)}})}
  const fleck=(x,y,r,c)=>{circ(ctx,x,y,r+1,HUDK.DUN);circ(ctx,x,y,r,c)};

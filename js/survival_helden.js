@@ -97,7 +97,7 @@ const SHELD=(()=>{
  function baue(m){const V=Wv,S=V.srv,ci=nr(m.art),s=V.du?halb(m):0,Q=messe(s),roh=m.maxhp;haken(V);
   let slot=NP+s*4;while(slot<NP+s*4+3&&V.fl.some(p=>p.slot===slot&&!p.weg))slot++;V.fl=V.fl.filter(p=>p.slot!==slot);
   m.hp=m.maxhp=Math.max(1,Math.round(Q.hp*W.teil));m.mini=1;m.el=1;m.r=9;
-  const p=mkWP(slot,ci);Object.assign(p,{team:1,bot:true,feind:1,side:s,t:'hero',isHero:true,id:9900+slot,deaths:0,cd2:0,cd2m:1,rsp:9e8,item:null,stun:0,kvx:0,kvy:0,invis:0,evo:evoVon(ci,S.hd||S.welle,s),evoQ:[],skin:90+(S.w===1?1:0),
+  const p=mkWP(slot,ci);Object.assign(p,{team:1,bot:true,feind:1,side:s,t:'hero',isHero:true,id:9900+slot,deaths:0,cd2:0,cd2m:1,rsp:9e8,item:null,stun:0,kvx:0,kvy:0,invis:0,evo:evoVon(ci,S.hd||S.welle,s),evoQ:[],skin:S.w===3?92:90+(S.w===1?1:0),
    x:m.x,y:m.y,z:m.z,f:m.f,base:m.maxhp,maxhp:m.maxhp,hp:m.hp,uc:W.uc0,inv:36,cd:70,dcd:40,un:0,geb:V.frame,
    fk:Q.dmg*W.teil/REGEL.schaden,fb:m.dm/30*W.teil,iz:m.maxhp/roh});{const g=gform(p);p.fk/=g;p.fb/=g}p.st.armor=Q.ruest*W.teil;p.st.crit=.05+Q.krit*W.teil;p.st.spd=1+Math.max(0,Q.tempo-1)*W.teil;p.st.regen=m.maxhp*Q.heil*W.teil;p.tkw=0;   // fk an Helden (hitArena rechnet dort REGEL.schaden dazu), fb an Bauten und Truppen: die wachsen mit der Welle
   H3.place(p);m.x=p.x;m.y=p.y;m.z=p.z;verb(m,p);PP[slot]=p;EP[slot]=[];V.fl.push(p);

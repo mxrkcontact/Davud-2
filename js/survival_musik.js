@@ -5,7 +5,8 @@
 // Speicher: hoechstens zwei Stuecke ausgepackt (Regel in klang_echt.js). vor() holt das naechste rechtzeitig: waehrend des Kampfs das andere Stueck, vor einer Bosswelle das Bossstueck.
 // Rechnet jedes Geraet fuer sich aus dem, was es sieht (Phase, Welle, Monster), darum braucht es online nichts Eigenes.
 const SMUS=(()=>{
- const PAAR=[['srv_atlantis_a','srv_atlantis_b'],['srv_magma_a','srv_magma_b']],BOSS=['srv_boss_atlantis','srv_boss_magma'];
+ // Platz = Nummer der Welt: 0 Atlantis, 1 Magma, 3 Totenwald. Platz 2 (Eiskrone) ist leer, dort bleibt die alte Musik
+ const PAAR=[['srv_atlantis_a','srv_atlantis_b'],['srv_magma_a','srv_magma_b'],,['srv_totenwald_a','srv_totenwald_b']],BOSS=['srv_boss_atlantis','srv_boss_magma',,'srv_boss_totenwald'];
  // PAUSE: Eckfrequenz und Lautstaerke, MENUE ebenso, DRUCK beim Mini-Boss. JEDE = so viele Wellen, dann wechselt das Stueck
  const W0={pause:[720,.8],menue:[2600,.5],kampf:[20000,1],mini:[20000,1.14],tempoMini:1.03,tempoWut:1.05,JEDE:1};
  let nr=0,V0=null,w0=-1,lage='menue',mini=false,wut=false,F=null,G=null,DUX=null,bm=null;
