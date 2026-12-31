@@ -123,7 +123,7 @@ const HAENDLER=(()=>{
  // Hinweis ueber dem Haendler, solange das Fenster zu ist
  function schild(){const H=da();if(!H||offen()||typeof A3D==='undefined'||!A3D.on)return;const s=A3D.toScreen(H.x,H.y,K3D.hAt(H.x,H.y)+78);if(!s||!(s.s>0))return;const a=.75+.25*Math.sin(tick*.12);ctx.save();ctx.globalAlpha=a;
   HUDK.platte(s.x-34,s.y-9,68,14,{f:'#3a2a10',r:7,rand:'#ffd040'});txt(TOUCH.on?'HAENDLER':'T HAENDLER',s.x,s.y-6,6,'#ffe9a0','center',null);ctx.restore()}
- {const d0=drawArena;drawArena=function(){const r=d0();if(an()&&scene==='arena'&&Wv.phase==='fight')try{schild();zeichne()}catch(e){console.error('HAENDLER zeichnen',e)}return r}}
+ {const d0=drawArena;drawArena=function(){const r=d0();if(an()&&scene==='arena'&&Wv.phase==='fight'&&!(typeof SCHLAG!=='undefined'&&SCHLAG.an()))try{schild();zeichne()}catch(e){console.error('HAENDLER zeichnen',e)}return r}}
  const ikon=(k,x,y,c,z)=>HK.ikon&&HK.ikon(k,x,y,c,z)||HANDEL.ware(k,x,y,c,z);
 
  // ---------------------------------------------------------- ONLINE: Haendler, Angebot und Waren im Schnappschuss

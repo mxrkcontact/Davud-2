@@ -261,9 +261,9 @@ const TRUPPEN=(()=>{
   const t=K.zieh?(K.ok?'LOSLASSEN = HIER AUFSTELLEN':'HIER GEHT ES NICHT'):tick-UI.t0<200?'FAHNE ZIEHEN = TRUPPEN HIERHER':'';
   if(t){const w=t.length*6.1+14,y=30;HUDK.platte(W/2-w/2,y,w,14,{f:'#0f1a26',r:7,rand:c,a:.9});txt(t,W/2,y+4,6,K.ok?'#ffe9a0':'#ffb0a0','center',null)}
   ctx.restore()}
- {const d0=drawArena;drawArena=function(){const r=d0();if(offen()&&Wv.phase==='fight'&&scene==='arena'){try{malen()}catch(e){console.error('TRUPPEN zeichnen',e)}}return r}}
+ {const d0=drawArena;drawArena=function(){const r=d0();if(offen()&&Wv.phase==='fight'&&scene==='arena'&&!(typeof SCHLAG!=='undefined'&&SCHLAG.an())){try{malen()}catch(e){console.error('TRUPPEN zeichnen',e)}}return r}}
  // Rundenstart: Bedienung leer. Lebensbalken der Truppen: eigene gruen, die der Mitspieler blau, gegen eine andere Seite (Wv.du: GEGENEINANDER, ARENA-KAMPF, Burgsturm) die der Gegner rot (Monster sind lila)
  const gegner=i=>{const D=Wv.du;return!!D&&(D.sl[i]===1)!==(D.sl[mySlot()]===1)},balkenF=a=>a.bes===mySlot()?'#5fe070':gegner(a.bes)?'#ff5a5a':'#4fa8ff';
  let hud=0;
- {const s0=startArena;startArena=function(cfg){const r=s0(cfg);zu();UI.halt=UI.tap=UI.wu=null;UI.tipp=0;MO=[];TL=[];if(Wv)Wv.tkr=[];if(!hud&&typeof HUDK!=='undefined'){hud=1;const b0=HUDK.balken;HUDK.balken=function(x,y,w,h,p,c,me){return b0(x,y,w,h,p,p&&p.trp?balkenF(p):c,me)}}return r}}
+ {const s0=startArena;startArena=function(cfg){const r=s0(cfg);zu();UI.halt=UI.tap=UI.wu=null;UI.tipp=0;MO=[];TL=[];if(Wv)Wv.tkr=[];if(!hud&&typeof HUDK!=='undefined'){hud=1;const b0=HUDK.balken;HUDK.balken=function(x,y,w,h,p,c,me){if(p&&p.trp&&typeof SCHLAG!=='undefined'&&SCHLAG.an())return;return b0(x,y,w,h,p,p&&p.trp?balkenF(p):c,me)}}return r}}
  return{W:ZA,GR,GN,MAXK,DREH,REGEN,VOR,PAAR,paar,artVon,zahl,LEB,SCH,ART,spawn,schritt,kreis,setzKreis,wunsch,wahl,zu,ziel,trifft,alle,gruppen,plaetze,naechsteStelle,vonKas,UI,balkenF,offen,bildKreis,fahne,knoepfe,unter,runter,weiter,hoch,druck,stepUI,malen}})();
