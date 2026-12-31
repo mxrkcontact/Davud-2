@@ -133,7 +133,7 @@ const SDUELL=(()=>{
   if(S.warte.length&&leb<SURV.MAX()&&--Q.spT<=0){const e=S.warte.shift(),m=SURV.spawn(e[0],e[1]%2+s*2,e[2]),f=S.warte[0];if(m&&e[2]===2&&typeof BOSSE!=='undefined'&&BOSSE.mini)BOSSE.mini(m);
    if(f&&f[3])Q.spT=4;else{if(Q.schub<=0)Q.schub=3+Math.floor(Math.random()*2+S.welle/6);Q.spT=--Q.schub>0?7+Math.random()*6:Math.max(24,62-S.welle*2)*(.8+Math.random()*.4)/DIFF[S.df].spd}}
   let kr=0;for(const q of V.proj)if(q.t==='a_dseele'&&!q.dead)kr++;S.uebrig=SURV.zahl()+S.warte.length+Q.ge.length+kr;if(Q.done||S.n<=0)return;
-  if(S.uebrig===0)geschafft(s);else if(!S.warte.length&&!Q.ge.length&&!kr&&S.uebrig<=REST&&!V.al.some(m=>SURV.lebt(m)&&(m.boss||m.mini))){if(++Q.rz>=RESTZEIT)geschafft(s)}else Q.rz=0}
+  if(S.uebrig===0)geschafft(s);else if(!S.warte.length&&!Q.ge.length&&!kr&&S.uebrig<=REST&&!V.al.some(m=>m.mon&&m.hp>0&&m.act!=='die'&&(m.boss||m.mini))){if(++Q.rz>=RESTZEIT)geschafft(s)}else Q.rz=0}
  function pause(){const V=Wv,S=V.srv;toreZu();SURV.ev({a:'pause',n:S.welle});S.phase='pause';S.pt=PAUSE+(SWEL.istBoss(S.welle)?HAENDLER.EXTRA:0);S.bb=null;S.pz=0;S.boss=null;ev({k:'sfx',s:'ult'});auf(V.P);for(const p of V.P)if(p)p.rd=0}
  const steht=s=>seite(s).some(p=>!p.gone&&!p.down);
  // ARENA-KAMPF: eine Seite faellt in ihrer Welle. Kein Lohn, ihre Monster gehen, die Helden stehen wieder auf. Gewonnen und verloren wird nur in der Arena

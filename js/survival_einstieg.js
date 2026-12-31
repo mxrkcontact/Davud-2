@@ -125,7 +125,7 @@ const EIN=(()=>{
  // ---------------------------------------------------------- KAMERA: aus der Lage des Films in die des Kampfs. Laeuft nach der Kampfkamera und vor den Bildtafeln (GLZ.hooks), darum stimmen alle Anzeigen
  const FARB={0:['#5fe8ff','#e6fbff'],1:['#ff9a30','#fff0d8'],3:['#9aff6a','#eaffd8']},FW=()=>FARB[Wv.srv.w]||FARB[0];   // je Welt: Ring beim Gebruell, Blende
  let G=null,A1=null;const D1={a:62,b:40},bildT=()=>G?tick-G.t0:99;
- function gleit(V,q,me){if(!G||G.V!==V||!me||!G.cam)return;if(!G.t0){G.t0=tick;if(G.art==='b'){const m=V.srv.boss;ev({k:'shake',v:9});ev({k:'sfx',s:m?'roar':'heavy'});if(m){m.ma='wut';m.act='attack';m.at=0;for(const r of[40,70,110])ev({k:'ring',x:m.x,y:m.y,r,c:FW()[0]})}}}
+ function gleit(V,q,me){if(!G||G.V!==V||!me||!G.cam)return;if(!G.t0){G.t0=tick;if(G.art==='b'){const m=V.srv.boss;ev({k:'shake',v:9});const nk=m&&m.kind==='tkraken';if(!nk)ev({k:'sfx',s:m?'roar':'heavy'});if(m){if(!nk){m.ma='wut';m.act='attack';m.at=0}for(const r of[40,70,110])ev({k:'ring',x:m.x,y:m.y,r,c:FW()[0]})}}}
   const t=bildT(),D=D1[G.art];if(t>=D)return;const c=G.cam,T=c.position.constructor,A=A1||(A1={r:new T(),z:new T(),o:new T()}),v=K3D.view(V,mySlot()),R=K3D.toWorld(v,1,0),F=K3D.toWorld(v,0,-1),hx=me.x,hz=me.y*YS,hy=me.z||0;
   // Kampf: Blickpunkt auf der Sehlinie, so weit wie der Held
   c.getWorldDirection(A.r);const dk=A.o.set(hx,hy,hz).sub(c.position).length();A.z.copy(c.position).addScaledVector(A.r,dk);const N={x:A.z.x,y:A.z.y,z:A.z.z,g:Math.atan2(c.position.x-A.z.x,c.position.z-A.z.z),n:Math.asin(klemm(-A.r.y,-1,1)),d:dk,r:0};
