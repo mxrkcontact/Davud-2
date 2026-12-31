@@ -65,14 +65,14 @@
  WEG.a_flut=true;PROJ.a_flut=(p,f,g,z)=>{const k=p.age,a=ri(p),n=p.col|0;for(let i=0;i<4;i++){const q=(i*7+n*5+20)%15-7,w=i*9-8+sin(k*.3+i*2+n)*3,x=p.x-cos(a)*w-sin(a)*q,y=z-sin(a)*w+cos(a)*q,h=lauf(x,g+(i%2?5*Math.abs(sin(k*.25+n)):0),y,a,k,i+n+3,1.15);if(n===0&&!i)kron.zeig(x+cos(a)*6,g+h+8.6,y+sin(a)*6,{a,s:1.1})}
   if(je(f,k)&&k%2===0)ball(p.x-cos(a)*10+rn(-6,6),g+2,z-sin(a)*10+rn(-6,6),rn(2.4,4),ERDE(),{vy:.4,l:18})};
 
- // ============================================================ 20 ZUNDER: Stichflamme, Sog, Kohleregen, Glut
+ // ============================================================ 20 ZUNDER: Stichflamme aus dem Maul des Kessels, Sog, Kohleregen, Glut am Kesselrand
  const kohl=modell(()=>{H.GL=0;H.dreh([[-1,.3,.34],[-.55,.95,.86],[.2,1.02,1],[.8,.66,.6],[1.02,.1,.1]],{c:'#2a2426',n:6});H.GL=2;for(const[x,y,z]of[[.7,.3,.45],[-.2,.5,-.75],[.3,-.4,-.72],[-.7,.1,.5],[.1,.9,.1]])H.kug(x,y,z,.3,.26,.3,'#ff7a1e',{n:5,m:3})},22,{rand:.1});
  WEG.a_flamme=true;
  PROJ.a_flamme=(p,f,g,z)=>{const k=p.age,b=p.col>5,a=b?p.col-10:p.col||0,w=W6(20).a.w,R=p.r;if(!je(f,k)||k>9)return;if(k<=1)bogen(1,p.x,g+6,z,{a,w,r0:12,r1:R,l:13,c:b?'#bfe8ff':'#ffd84a',c2:b?'#2a6aff':'#ff5a12'});
   for(let i=0;i<kn(6);i++){const c=a+rn(-.72,.72)*w,v=R/rn(9,13);feuer(p.x+cos(c)*13,g+rn(12,20),z+sin(c)*13,rn(2.6,4.4),{vx:cos(c)*v,vz:sin(c)*v,vy:rn(-.25,.35),l:rn(9,12),blau:b})}
   if(k%3===0)ball(p.x+cos(a)*R*.8,g+14,z+sin(a)*R*.8,rn(3,4.6),'#4a4248',{vy:.5,l:20,d:.9})};
  WEG.a_glut=true;
- PROJ.a_glut=(p,f,g,z)=>{const k=p.age,h=p.col|0;if(!h||!je(f,k))return;const b=h>=NEU6.HM,o=Wv.P[p.o],a=(o&&o.aim)||0;if(k%(b?3:8-h)===0){feuer(p.x-cos(a)*9+rn(-1,1),g+52,z-sin(a)*9+rn(-1,1),1.6+h*.35,{blau:b,vy:rn(.8,1.4)})}if(b&&k%6===0){const c=rn(0,TAU);feuer(p.x+cos(c)*13,g+rn(4,20),z+sin(c)*13,1.8,{blau:true})}};
+ PROJ.a_glut=(p,f,g,z)=>{const k=p.age,h=p.col|0;if(!h||!je(f,k))return;const b=h>=NEU6.HM,o=Wv.P[p.o],a=(o&&o.aim)||0;if(k%(b?3:8-h)===0){const rohr=o&&o.skin===2,c=rn(0,TAU),q=rohr?0:11;feuer(p.x-(rohr?cos(a)*9:0)+cos(c)*q+rn(-1,1),g+(rohr?52:40),z-(rohr?sin(a)*9:0)+sin(c)*q+rn(-1,1),1.6+h*.35,{blau:b,vy:rn(.8,1.4)})}if(b&&k%6===0){const c=rn(0,TAU);feuer(p.x+cos(c)*13,g+rn(4,20),z+sin(c)*13,1.8,{blau:true})}};
  BOX.a_sog=nurBoden;
  PROJ.a_sog=(p,f,g,z)=>{const k=p.age,T=W6(20).s.zug,R=p.r;if(!je(f,k))return;if(k<T){for(let i=0;i<kn(3);i++){const a=rn(0,TAU),r=R*rn(.7,1),l=rn(11,16);licht.lass(p.x+cos(a)*r,g+rn(4,26),z+sin(a)*r,{l,vx:-(cos(a)*r)/l,vz:-(sin(a)*r)/l,vy:rn(-.2,.3),c:HEISS[i%3],je(b,u){b.s=[2*(1-u*.6),1.1*(1-u*.6),1.1*(1-u*.6)]}})}if(k%7===0)bogen(1,p.x,g+1.4,z,{w:PI,r0:R,r1:R*.2,l:16,c:'#ff9a40',c2:'#6a2a10'});return}
   if(f.e||k>T+6)return;f.e=1;const q=R*.72;ring(p.x,g,z,q,'#ffffff','#ff9a40',12);ring(p.x,g,z,q*1.15,'#ff8a1e','#8a2a08',20);stern(p.x,g+16,z,56,'#ffb040',10);decke(0,p.x,g+1,z,{r:q*.85,l:60,g:4,aus:24,c:'#ff8a1e',c2:'#1a0c06'});for(let i=0;i<kn(22);i++){const a=i/22*TAU,v=q/rn(10,14);feuer(p.x+cos(a)*8,g+rn(6,18),z+sin(a)*8,rn(3,5),{vx:cos(a)*v,vz:sin(a)*v,vy:rn(0,.9),l:rn(11,15)})}brocken(p.x,g+4,z,10,'#2a2426',2.8);for(let i=0;i<kn(7);i++)ball(p.x+rn(-14,14),g+rn(10,30),z+rn(-14,14),rn(4,7),'#5a5058',{vy:.7,l:30,d:.92})};
@@ -118,6 +118,8 @@
  // Klaue und Schwanzschlag: Glutspur, dazu Krater unter dem Schwanz. Belfrieds Hammer wirbelt Staub auf
  HELD[22]=(p,s,S,art,o)=>{if(art!=='light'||!p.mv||p.act!=='light')return;const m=p.mv,k=p.at,n=p.s6||1,F=W6(22).a;if(n===3||k<m.s||S._z6===S.t0)return;S._z6=S.t0;const a=o.a,x=o.x,z=o.z,g=o.y;
   if(n===1)for(const[h,q]of[[20,-.12],[15,0],[10,.12]])bogen(1,x,g+h,z,{a:a+q,w:F.w*.8,r0:F.r*.35,r1:F.r*.95,l:11,c:'#ffb080',c2:'#ff4a12'});else{ring(x,g,z,F.r*.95,'#ffd890','#ff6a1e',14);bogen(1,x,g+10,z,{a,w:PI,r0:F.r*.5,r1:F.r,l:16,c:'#ffb040',c2:'#8a2a08'});brocken(x,g+3,z,8,STEIN(),2.2);spane(x,g+6,z,12,['#ffb040','#ffffff'],3.6)}};
+ // Zunder: beim Hieb mit der Kelle spritzt Glut im Bogen, beim Stoss (jeder zweite) kommt alles aus dem Kessel
+ HELD[20]=(p,s,S,art,o)=>{if(art!=='light'||!p.mv||p.act!=='light'||p.at<p.mv.s||S._z6===S.t0)return;S._z6=S.t0;if(S.nr%2||p.skin===2)return;const F=W6(20).a,a=o.a,b=(p.hz|0)>=NEU6.HM,x=o.x,z=o.z,g=o.y;bogen(1,x,g+27,z,{a,w:F.w*1.5,r0:F.r*.35,r1:F.r*.85,l:11,c:b?'#bfe8ff':'#ffd84a',c2:b?'#2a6aff':'#ff6a12'});for(let i=0;i<kn(5);i++){const c=a+(i/4-.5)*F.w*2.4;feuer(x+cos(c)*22,g+rn(26,34),z+sin(c)*22,rn(2,3.4),{vx:cos(c)*rn(1.4,2.4),vz:sin(c)*rn(1.4,2.4),vy:rn(-.4,.6),l:rn(10,14),blau:b})}};
  HELD[17]=(p,s,S,art,o)=>{if(art!=='light'||!p.mv||p.act!=='light'||p.at<p.mv.s||S._z6===S.t0)return;S._z6=S.t0;const F=W6(17).a,a=o.a,x=o.x+cos(a)*F.r*.6,z=o.z+sin(a)*F.r*.6;bogen(1,o.x,o.y+8,o.z,{a,w:F.w,r0:10,r1:F.r,l:12,c:'#ffe8b0',c2:GOL2});brocken(x,hg(x,z)+3,z,5,STEIN(),1.8);stern(x,hg(x,z)+6,z,24,GOL,8)};
  // Fuer den letzten Schlag und die Siegerposen (schlag3d_n6.js, bewegung3d_n6.js)
  NEU6.FX={licht,flam,feuer,ring,glocke,spieg,splitter,bild,rat,kron,lauf,kohl,kranz,GOL,GOL2,GRUEN,EIS,PINK};
