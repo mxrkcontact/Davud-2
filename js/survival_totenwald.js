@@ -125,12 +125,13 @@ const TWALD=(()=>{
   if(m.ma==='a1'){m.act='idle';if(m.at%8===4)ev({k:'dust',x:m.x,y:m.y,d:m.at%16<8?1:-1});if(m.at>=30){m.ma='sturm';m.act='walk';m.at=0;m.wo=0;m.wpf=0;m.blk=0}return}
   if(m.ma==='sturm'){m.act='walk';
    if(m.wo>0){if(--m.wo<=0){an(m,t,'a2');ev({k:'sfx',s:'dash'})}return}
-   if(d<12&&eben(m,t)||m.at>=90||m.blk>12){m.wo=14;zeichen(m,m.x,m.y,K.rad,32,'sturm a2');ev({k:'sfx',s:'roar'});return}
+   if(d<12&&eben(m,t)||m.at>=68||m.blk>12){m.wo=14;zeichen(m,m.x,m.y,K.rad,32,'sturm a2');ev({k:'sfx',s:'roar'});return}
    geh(m,t.x,t.y,tempo(m,2.3));if(Wv.frame%6===0)ev({k:'dust',x:m.x,y:m.y,d:m.f>0?-1:1});return}
   if(m.ma==='a2'){m.act='idle';if(m.at===18){grund(m,m.x,m.y,K.rad,schaden(m)*1.3,{push:5,stun:16},1.3);lege(m,'a_twerde',m.x,m.y,K.rad);ev({k:'shake',v:4});ev({k:'sfx',s:'heavy'})}if(m.at>=26){m.ma='a3';m.at=0;m.mt=40}return}
   if(m.ma==='a3'){m.act='idle';if(m.at>=(m.mt||40)){frei(m,20);m.ob=K.oben}return}
   m.ob--;if(m.ob<=0&&m.act!=='attack'&&(d>36||m.ob<-200)&&d<330){an(m,t,'a1');ev({k:'dust',x:m.x,y:m.y,d:1});return}
   nah(m,t,d,K)}
+ W.twgraeber.taucht='sturm';   // unten zielt niemand auf ihn: survival_tauchen.js (gemeinsam mit dem Hai)
  W.twgraeber.zu=m=>m.ma==='sturm'||m.ma==='a1'&&m.at>18;
  // ---------------------------------------------------------- BAUMWAECHTER: rammt die Faust in den Boden (a1, 31), Wurzeln laufen auf der angezeigten Bahn und halten fest, danach zieht er die Faust muehsam heraus (a3). Nah: stampft auf (a2, 28)
  function twwaechter(m,t,d,K){if(m.rz===undefined)m.rz=70;if(m.rz>0)m.rz--;
