@@ -61,7 +61,7 @@ const DSCHUTZ=(()=>{
   K.append(O,T,U);T.style.outline="none";T.focus({preventScroll:true})}
  // ---------------------------------------------------------- KNOPF: rechts neben dem Usernamen, unter dem kleinsten Bild bleiben 6 Bildpunkte bis VOLLBILD
  // Nur im Startbild selbst: SURVIVAL-Seiten mit Lexikon, ENTWICKLUNGEN, MODUS WAEHLEN und Mitstreiter liegen darueber (scene bleibt 'menu'), dort gehoert der Tipp ihnen. Auch HINWEIS und FRAGE warten so lange
- const X=W/2+66,Y=8,B=76,H_=16,da=()=>scene==='menu'&&!(typeof EIN!=='undefined'&&EIN.erst())&&!SMENUE.offen&&!EMENUE.offen&&!SPIELART.an()&&!SBOT.offen(),drin=()=>inR(X-3,0,B+6,31);
+ const X=W/2+66,Y=8,B=76,H_=16,da=()=>scene==='menu'&&!(typeof EIN!=='undefined'&&EIN.erst())&&!SMENUE.offen&&!(typeof MITTE_SRV!=='undefined'&&MITTE_SRV.offen)&&!EMENUE.offen&&!SPIELART.an()&&!SBOT.offen(),drin=()=>inR(X-3,0,B+6,31);
  {const d0=drawMenu;drawMenu=function(){d0();if(!da())return;const h=drin();ST.tafel(X,Y,B,H_,{bg:'rgba(5,13,23,.72)',c:h?'#ffe48a':'#2d5266',r:7});txt('DATENSCHUTZ',X+B/2,Y+5,6,h?'#fff2c0':'#b9d0dc','center')}}
  {const s0=stepMenu;stepMenu=function(){if(feld)return;if(da()&&faellig())return hinweis();if(da()&&!spaeter&&WIEDER.faellig())return frage();if(da()&&mouse.click&&drin()){mouse.click=false;sfx('select');return auf()}return s0()}}
  return{auf,offen:()=>!!feld,faellig:()=>!!feld||faellig()}})();
