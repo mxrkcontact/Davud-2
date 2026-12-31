@@ -30,9 +30,10 @@ const SWEL=(()=>{
  const liste=w=>{if(typeof MON!=='undefined'&&MON.wellen)try{const L=MON.wellen(w);if(L&&L.length)return L}catch(e){console.error('MON.wellen',e)}return PLATZ};
  const bossArt=(w,n)=>{if(typeof MON!=='undefined'&&MON.boss)try{const b=MON.boss(w,n);if(b)return b}catch(e){console.error('MON.boss',e)}return'boss'};
  const istBoss=n=>n>0&&n%BOSSALLE===0,istMini=n=>n%BOSSALLE===3&&typeof MON!=='undefined'&&!!MON.mini,W=art=>typeof MON!=='undefined'&&MON.W&&MON.W[art]||{},gr=a=>W(a).art==='wache'||!!W(a).elite;   // elite: grosse Elite-Monster anderer Welten
+ const KR=n=>typeof KRONE!=='undefined'&&KRONE.gilt(n);   // DORNENKRONEN (survival_kronen.js): gilt die Regel n?
  // Aufstellung einer Welle: [[art,tor,elite,folgt],...], gleichmaessig auf die benutzten Tore verteilt. elite 2 = Mini-Boss. folgt 1 = gehoert zum Schwarm davor (gleiches Tor, gleich danach)
  // Ein Schwarmfisch zaehlt nur halb zur Menge. Grosse Elite-Monster (art wache) hoechstens 1 + n/5 je Welle. Elite-Chance waechst je Welle, LEICHT bleibt ohne Elite
- function plan(n){const S=Wv.srv,w=S.w,D=DIFF[S.df],b=istBoss(n),mb=istMini(n),L=liste(w).filter(e=>n>=(e.ab||1)),TZ=SURV.torZahl(),nt=Math.min(TZ,1+Math.floor((n+1)/3)),t0=n%TZ,G=[],x=spaet(n),elite=D.elite?Math.min(Wv.du?.35:SPAET.elMax,Math.min(.35,D.elite+n*.004+Math.max(0,n-2)*.01)+x*SPAET.el+je('EL',n)):0;
+ function plan(n){const S=Wv.srv,w=S.w,D=DIFF[S.df],b=istBoss(n),mb=istMini(n),L=liste(w).filter(e=>n>=(e.ab||1)),TZ=SURV.torZahl(),nt=KR(1)?TZ:Math.min(TZ,1+Math.floor((n+1)/3)),t0=n%TZ,G=[],x=spaet(n),elite=D.elite?Math.min(Wv.du?.35:SPAET.elMax,Math.min(.35,D.elite+n*.004+Math.max(0,n-2)*.01)+x*SPAET.el+je('EL',n)):0;
   let rest=Math.round(menge(n)*(b?.4:mb?.85:1)),gross=1+Math.floor(n/5)-(mb?1:0)+Math.floor(x/SPAET.gr)+Math.round(je('GR',n)),i=0;
   while(rest>0){const K=L.filter(e=>!gr(e.art)||gross>0),sum=K.reduce((a,e)=>a+(e.anteil||1),0);let r=Math.random()*sum,e=K[0];for(const q of K){r-=q.anteil||1;if(r<=0){e=q;break}}
    const g=W(e.art).gruppe,t=(t0+i++%nt)%TZ;if(gr(e.art))gross--;
@@ -40,15 +41,15 @@ const SWEL=(()=>{
   for(let k=G.length-1;k>0;k--){const q=Math.floor(Math.random()*(k+1));[G[k],G[q]]=[G[q],G[k]]}
   if(b)G.splice(Math.min(3,G.length),0,[[bossArt(w,n),t0,0]]);if(mb)G.splice(Math.min(2,G.length),0,[[MON.mini(w,n),t0,2]]);
   if(!Wv.du&&typeof MON!=='undefined'&&MON.mini&&(mb&&n>=SPAET.mini2||n>=SPAET.mini&&n%BOSSALLE===1&&n!==S.hw))G.splice(Math.ceil(G.length*.6),0,[[MON.mini(w,mb?n+BOSSALLE:n),(t0+1)%TZ,2]]);   // der zweite kommt spaeter, durch ein anderes Tor und ist der andere der beiden
-  return G.flat()}
+  if(KR(4))KRONE.elite(G,L.filter(e=>!gr(e.art)&&!W(e.art).gruppe).map(e=>e.art));return G.flat()}
  // ---------------------------------------------------------- HOST: ein Schritt
  let spT=0,schub=0,rz=0;   // schub = Rest des laufenden Schubs, rz = Schritte mit hoechstens REST Nachzueglern
  function welleLos(){const V=Wv,S=V.srv;S.welle++;const alt=SURV.alle().length;S.warte=SWEL.plan(S.welle);S.tot=S.warte.length+alt;schub=0;rz=0;S.phase=istBoss(S.welle)?'boss':'kampf';S.pt=0;S.n=0;S.rd=[];S.bb=null;S.pz=0;spT=30;for(const p of V.P)if(p)p.rd=0;
   const T=new Set(S.warte.map(e=>e[1]));for(const i of T){SURV.ev({a:'tor',i});tor(i)}SURV.ev({a:S.phase==='boss'?'boss':'welle',n:S.welle});ev({k:'sfx',s:'wave'})}
  // Tore (KARTE, karten_tore.js): nur der Host ruft TORE.auf/zu, TORE schickt selbst das Ereignis an die Gaeste. i undefiniert = alle zu
  const tor=i=>{if(typeof TORE==='undefined')return;try{if(i===undefined)TORE.zu&&TORE.zu();else TORE.auf&&TORE.auf(i)}catch(f){console.error('TORE',f)}};
- function welleAus(){const V=Wv,S=V.srv;SURV.ev({a:'zu'});tor();SURV.ev({a:'pause',n:S.welle});S.phase='pause';S.pt=PAUSE;S.bb=null;S.pz=0;S.boss=null;ev({k:'sfx',s:'ult'});
-  for(const p of V.P){if(!p||p.gone)continue;if(p.down){const x=p.x,y=p.y;arRespawn(p);if(!K3D.solid(x,y)){p.x=x;p.y=y;H3.place(p)}}p.rd=0}   // K.o.-Helden stehen auf, wo sie lagen
+ function welleAus(){const V=Wv,S=V.srv;SURV.ev({a:'zu'});tor();SURV.ev({a:'pause',n:S.welle});S.phase='pause';S.pt=KR(3)?KRONE.pause(PAUSE):PAUSE;S.bb=null;S.pz=0;S.boss=null;ev({k:'sfx',s:'ult'});
+  for(const p of V.P){if(!p||p.gone)continue;if(p.down){const x=p.x,y=p.y;arRespawn(p);if(!K3D.solid(x,y)){p.x=x;p.y=y;H3.place(p)}if(KR(8))p.hp=Math.max(1,Math.round(p.maxhp*KRONE.R[7].w))}p.rd=0}   // K.o.-Helden stehen auf, wo sie lagen
   const g=Math.round((10+S.welle*4)*DIFF[S.df].coin);V.P.forEach((p,s)=>{if(p&&!p.gone)SURV.geld(s,g)})}   // Lohn fuer die geschaffte Welle
  function ende(){const V=Wv;V.phase='over';V.win=-1;V.pt=0;V.srv.phase='aus';SURV.ev({a:'zu'});tor();SURV.ev({a:'ende',n:V.srv.welle});ev({k:'sfx',s:'ko'});ev({k:'shake',v:8})}
  function step(){const V=Wv,S=V.srv;if(!S||V.phase!=='fight')return;if(typeof SFINALE!=='undefined'&&SFINALE.halt())return;   // Boss der Welle 20 besiegt: Siegesfeier (survival_finale.js)
