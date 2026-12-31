@@ -93,11 +93,12 @@ const TWBOSS=(()=>{
  if(typeof arCam==='function'){const c0=arCam;arCam=function(){const r=c0.apply(this,arguments),V=typeof Wv!=='undefined'?Wv:null;if(V&&V.sl&&V.srv&&V.proj&&V.proj.some(q=>q.dead))V.proj=V.proj.filter(q=>!q.dead);return r}}
  const strahl=m=>{const w=m.wa,L=STRAHL.l,q=m.q;q.x=m.x+cos(w)*L/2;q.y=m.y+sin(w)*L/2/YS;q.vx=cos(w)*L/2;q.vy=sin(w)*L/2/YS;m.aim=w;m.f=cos(w)>=0?1:-1};
  const wand=(m,x,y,w,l)=>bahn(m,x-cos(w)*l/2,y-sin(w)*l/2/YS,w,l,12,36,q=>{alle(p=>inBahn(q,p,12),p=>trifft(m,p,.9,{push:4,stun:14}));neu(m,'a_tbk',q.x,q.y,{vx:q.vx,vy:q.vy,r:9,sd:{}});los(0,'heavy',6)});
+ const NAHS=24+2+20;   // so weit reicht ein Seelenschaedel beim Start: 24 vor dem Lich, 2 im ersten Schritt, dazu sein Knall mit 20 (der Held zaehlt in inKreis mit 5 dazu)
  A.lichkoenig={
   a1:{da:(m,t,d)=>d<235&&eben(m,t),los(m,t){ma(m,'a1');m.wa=wz(m,t);m.aim=m.wa;m.f=cos(m.wa)>=0?1:-1;Object.assign(bahn(m,m.x,m.y,m.wa,STRAHL.l,STRAHL.b,42,()=>{m.q=neu(m,'a_tbs',m.x,m.y,{r:STRAHL.b});strahl(m);los(0,'storm',5)}),{hz:m.z||0});ev({k:'sfx',s:'ult'})}},
   a2:{da:m=>meine(m,'tote').length<5&&SURV.zahl()<SURV.MAX()-2,los(m){ma(m,'a2');const n=ph(m)?5:3,L=GRAEBER.filter(g=>Math.hypot(g[0]-m.x,(g[1]-m.y)*YS)<260).slice(-n);for(let i=L.length;i<n;i++){const w=i*TAU/n+m.zug;L.push(platz(m.x+cos(w)*72,m.y+sin(w)*72/YS))}for(const[x,y]of L)neu(m,'a_tbr',x,y,{r:15,fn:()=>ruf(m,art('toter'),x,y,'tot')});GRAEBER.length=0;ev({k:'sfx',s:'waechter'})}},
   a3:{da:(m,t,d)=>d<250&&Wv.proj.filter(q=>q.t==='a_tbk').length<2,los(m,t){ma(m,'a3');const w=wz(m,t),x=t.x+cos(w)*34,y=t.y+sin(w)*34/YS;wand(m,x,y,w+Math.PI/2,130);if(ph(m)){const s=m.zug%2?1:-1,b=w+s*Math.PI/2;wand(m,t.x+cos(b)*62-cos(w)*30,t.y+(sin(b)*62-sin(w)*30)/YS,w,110)}ev({k:'sfx',s:'heavy'})}},
-  a4:{da:(m,t,d)=>d<330,los(m){ma(m,'a4');ev({k:'sfx',s:'magic'})}},
+  a4:{da:(m,t,d)=>d<330,los(m){ma(m,'a4');kreis(m,m.x,m.y,NAHS,26,()=>{});ev({k:'sfx',s:'magic'})}},
   a5:{da:(m,t,d)=>d<190,los(m,t){ma(m,'a5');m.wa=wz(m,t);ev({k:'sfx',s:'waechter'})}}};
  LAUF.lichkoenig={
   // Strahl: dreht sich langsam mit. Wer quer laeuft, ist schneller
