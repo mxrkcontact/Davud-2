@@ -118,12 +118,14 @@ const SURV=(()=>{
  // Treffer auf ein Monster: Schaden zaehlen, Einfrieren und Rueckstoss, Ultimate laden, Kill mit Geld
  {const h0=hitArena;hitArena=function(p,m,base,o={}){if(!m||!m.mon)return h0(p,m,base,o);const hp0=m.hp,d=h0(p,m,base,o);if(!(d>0))return d;const V=Wv,S=V.srv;
    if(p&&p.isHero){p.dmg=(p.dmg||0)+Math.min(d,Math.max(0,hp0));if(typeof AU!=='undefined')AU.laden(p,Math.min(d,Math.max(0,hp0))/p.maxhp*22)}
+   else if(S&&!V.du&&!m.kh&&p&&p.o>=0&&V.P[p.o]){const k=V.P[p.o];k.dmg=(k.dmg||0)+Math.min(d,Math.max(0,hp0))}   // Schaden von Bauten, Truppen, Gift und Thronling zaehlt fuer den Besitzer mit (nur gemeinsam, nur fuer Zwischenstand und Ergebnis)
    if(o&&o.frz&&!m.boss)m.frz=Math.max(m.frz||0,Math.min(50,o.frz*.35));
    if(o&&o.kb&&!m.boss&&m.t==='mon'){const dx=m.x-(o.sx??p.x),dy=m.y-(o.sy??p.y),L=Math.hypot(dx,dy)||1;m.kvx=dx/L*o.kb*.5;m.kvy=dy/L*o.kb*.4}
    if(hp0>0&&m.hp<=0)tot(m,p);return d}}
  function tot(m,p){const V=Wv,S=V.srv;if(m.act!=='die'){m.act='die';m.at=0}if(!S)return;S.kills++;const K=W_(m.art),g=Math.max(1,Math.round((K.geld||(m.boss?120:m.t==='mons'?15:6))*(1+S.welle*.04)*DIFF[S.df].coin*(m.el?3:1)));
   const k=p&&p.isHero?p:p&&p.o!=null&&V.P[p.o]?V.P[p.o]:null;if(k){k.kills=(k.kills||0)+1;geld(k.slot,g)}if(typeof SEVO!=='undefined')SEVO.kill(m);if(V.du)SDUELL.kill(m,k);
-  if(S.boss===m)S.boss=null;evS({a:'kill',x:r1(m.x),y:r1(m.y),el:m.el,b:m.boss?1:0})}
+  if(S.boss===m)S.boss=null;evS({a:'kill',x:r1(m.x),y:r1(m.y),el:m.el,b:m.boss?1:0})
+  if(m.boss&&!m.mini&&typeof SCHLAG!=='undefined')SCHLAG.los(m,k)}   // LETZTER SCHLAG: eigene Szene des Helden (survival_schlag.js)
  // Nach dem Weltschritt: Geschosse der Monster, Boss-Bild
  {const w0=H3.world;H3.world=function(){w0();if(an()&&Wv.phase==='fight'){schuesse();if(typeof BOSSE!=='undefined'&&BOSSE.bruch)for(const m of Wv.al)if(m.boss&&m.act!=='die')try{BOSSE.bruch(m)}catch(e){}}}}
  // ---------------------------------------------------------- START DER RUNDE: cfg.srv = {w Welt, df Stufe}. Kommt auch beim Gast an (gleiche Nachricht wie 3 gegen 3)

@@ -53,7 +53,7 @@ const SWERT=(()=>{
   // Gerade gekauft: alter Wert, neuer Wert
   const d=tick-S.nt;if(S.neu.length&&d>=0&&d<SEK){const a=Math.min(1,d/8,(SEK-d)/30),n=S.neu.length;let q=X();if(u+8+n*10>120){q=x-B-4;u=y-3}ctx.globalAlpha=a;HUDK.platte(q,u+3,B,5+n*10,{f:'#0f3020',r:6,rand:GRUEN});S.neu.forEach(([g,alt,neu],i)=>{const v=u+6.5+i*10;sym(g,q+8,v+3,.8);txt(F[g][0],q+15,v+.6,5,'#c8f0d4','left',null);txt(neu,q+B-6,v,6,GRUEN,'right',null);txt(alt+' >',q+B-9-neu.length*6,v+.6,5,MATT,'right',null)})}
   ctx.restore()}
- {const d0=drawArena;drawArena=function(){const r=d0();try{malen()}catch(e){if(!malen.f){malen.f=1;console.error('WERTE-TAFEL',e)}}return r}}
+ {const d0=drawArena;drawArena=function(){const r=d0();if(typeof SCHLAG==='undefined'||!SCHLAG.an())try{malen()}catch(e){if(!malen.f){malen.f=1;console.error('WERTE-TAFEL',e)}}return r}}
  // ---------------------------------------------------------- BEDIENUNG: Tipp klappt auf und zu. Neue Runde: zu
  {const s0=stepArena;stepArena=function(){try{if(da()&&mouse.click&&triff(mouse)){mouse.click=false;auf=!auf;sfx('tick')}}catch(e){}s0()}}
  {const e0=arEvoHit;arEvoHit=function(q){return e0(q)||!!q&&triff(q)}}
