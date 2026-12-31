@@ -64,8 +64,10 @@ const H6=!HELDEN6.an||typeof H3N==='undefined'||!H3N?null:(()=>{
  const {hol,mi,auf,ab,weich,spur,OFS:O,schritt,klemm,mm}=W,LEER={H:[0,0,0],y:[-.2,.02,0],c:[-.1,.04,0],n:[0,0,0],R:[4,-5,11],L:[5,-4,-10],W:[.3,.9,.3],E:[1,-.3,0],N:[.9,.1,-.4],A:[-3,0,5,0],B:[4,0,-5,0],s:[1,0,0]};
  const STAND={},zusatz={};
  // m Masse, o.dicht < 1 = weniger Ecken auf HOCH (Dreiecks-Grenze)
- function held(ci,m,ST,_,bau){D[ci]=Object.assign({kk:1,bl:1,hh:14,ta:3,ha:12,kh:16,sh:[9,8],bm:6,oa:7,ua:7.2,hw:3.6,os:6.8,us:7,kn:2.4,ro:5,kl:1,takt:2.2,zier:false,fx:false},m,{zusatz:x=>{if(zusatz[ci])zusatz[ci](x)}});STAND[ci]=Object.assign({},LEER,ST);
-  FIG[ci]=C=>{const f=W.stand().fein,d=DICHT[ci];let a=null;if(d){a=W.stand();W.stand(Object.assign({},a,{fein:f<1?d[1]:d[0]}))}W.K=0;W.GL=0;bau(C);if(d)W.stand(Object.assign(W.stand(),{fein:f}))};bewege(ci,{});W.neu(ci);if(H3D.NEU[ci])H3D.NEU[ci].stoff=stoff6}
+ // bau darf eine Funktion mit yield sein: im SURVIVAL entstehen die Formen daraus in kleinen Stuecken (evo3d_n6.js). BAUE: der Bau je Held
+ const BAUE={};
+ function held(ci,m,ST,_,bau){BAUE[ci]=bau;D[ci]=Object.assign({kk:1,bl:1,hh:14,ta:3,ha:12,kh:16,sh:[9,8],bm:6,oa:7,ua:7.2,hw:3.6,os:6.8,us:7,kn:2.4,ro:5,kl:1,takt:2.2,zier:false,fx:false},m,{zusatz:x=>{if(zusatz[ci])zusatz[ci](x)}});STAND[ci]=Object.assign({},LEER,ST);
+  FIG[ci]=C=>{const f=W.stand().fein,d=DICHT[ci];let a=null;if(d){a=W.stand();W.stand(Object.assign({},a,{fein:f<1?d[1]:d[0]}))}W.K=0;W.GL=0;const r=bau(C);if(r&&r.next)while(!r.next().done);if(d)W.stand(Object.assign(W.stand(),{fein:f}))};bewege(ci,{});W.neu(ci);if(H3D.NEU[ci])H3D.NEU[ci].stoff=stoff6}
  const DICHT={};
  const beineL=(Z,ph,g,h,w,b,x0)=>{const l=w.v>.05?1/w.v:0,fx=l?w.vf*l:1,fz=l?w.vs*l:0,a=schritt(ph,g,h,fx,fz,w.sp),c=schritt(ph+.5,g,h,fx,fz,w.sp),r=klemm(fx*3+.4,-.6,1);Z=Z.slice();const A=O.A,B=O.B;Z[A]=a[0]+x0;Z[A+1]=a[1];Z[A+2]=b+a[2];Z[A+3]=a[3]*r;Z[B]=c[0]+x0;Z[B+1]=c[1];Z[B+2]=-b+c[2];Z[B+3]=c[3]*r;return Z};
  // P: Haltungen aus/hit (Angriff), aus2/hit2 (jeder zweite), sa/sb (Spezial), ua/ult (Ultimate), lauf (Arme beim Laufen), dash, sieg, traur. o: g Schrittweite, h Hub, b Spur, schwebt, wieg Atmen, ruettel Ultimate laeutet, stufe(p) welcher Angriff
@@ -98,4 +100,4 @@ const H6=!HELDEN6.an||typeof H3N==='undefined'||!H3N?null:(()=>{
  const hat=(p,t)=>!!(typeof Wv!=='undefined'&&Wv&&Wv.proj&&Wv.proj.some(q=>q.t===t&&q.o===p.slot));
  // Knochen b um den Punkt v (im Raum von M, Ursprung o) mit R drehen
  const gelenk=(x,b,M,o,v,R)=>{const F=mm(M,R);x.setz(b,F,W.sub(W.add(o,W.ap(M,v)),W.ap(F,v)))};
- return{schale,klotz,horn,hat,gelenk,ZUS:W.ZUS,ORB:W.ORB,W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,haut,kette,arme,beine,held,bewege,zusatz,DICHT,O,mi,klemm,rot,mm}})();
+ return{BAUE,schale,klotz,horn,hat,gelenk,ZUS:W.ZUS,ORB:W.ORB,W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,haut,kette,arme,beine,held,bewege,zusatz,DICHT,O,mi,klemm,rot,mm}})();

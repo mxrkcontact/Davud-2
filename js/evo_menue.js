@@ -34,6 +34,7 @@ const EVOM=(()=>{
    if(k&&!s.ende){if(k==='u'&&t<VOR)p.uc=100;
     if(t===VOR){i[k==='a'?'light':k==='s'?'special':'ulti']=true;s.druck=1}
     else if(k==='a'&&s.druck<(s.o.mal||4)&&t>VOR+8&&frei(p)){i.light=true;p.amo=3;s.druck++}
+    else if(k==='s'&&s.ci===21&&t===VOR+64)i.special=true;                // Finstra: der zweite Druck zuendet die Sonne
     else if(k==='u'&&p.br>0&&frei(p)&&t%4===0)i.light=true;
     const ruht=frei(p)&&!V.proj.some(q=>!q.dead)&&!(p.br>0)&&!(p.spin>0)&&s.druck>=(k==='a'?s.o.mal||4:1);if(ruht&&t>VOR+26||t>(k==='u'?330:250))if(++s.ruh>24||s.ruh!==s.ruh)s.ende=t;if(!ruht&&t<=250)s.ruh=0;s.ruh=s.ruh||0}
    if(k==='s'&&t<VOR)p.cd=0;
