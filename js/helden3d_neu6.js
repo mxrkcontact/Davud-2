@@ -1,4 +1,4 @@
-// Fallen Thrones - DIE SECHS NEUEN HELDEN (17 bis 22) IN 3D: Werkzeug, Bewegungen und der feinere Stil. Nur Bild, nie Spielregel. IM BAU, nur mit ?helden6=1
+// Fallen Thrones - DIE SECHS NEUEN HELDEN (17 bis 22) IN 3D: Werkzeug, Bewegungen und der feinere Stil. Nur Bild, nie Spielregel. aus mit ?helden6=0
 // =====================================================================================
 // Baukasten: H3N.W (Ende von helden3d_neu.js). Je Held eine Datei helden3d_n6_*.js: held(ci, Masse, Stand, {}, Figur) und bewege(ci, Haltungen). Muss vor helden3d_gefuehl.js stehen, das umhuellt alle Bewegungen
 // Haltung = flache Pose (H Huefte, y Huefte drehen/beugen/kippen, c Brust, n Kopf, R/L Haende, W Klinge, E Schneide, N Schild, A/B Fuesse, s Stauchung), fehlende Teile kommen aus dem Stand
@@ -37,28 +37,31 @@ const H6=!HELDEN6.an||typeof H3N==='undefined'||!H3N?null:(()=>{
 
  // ---------------------------------------------------------- MATERIAL im neuen Stil. Gleiche Schalter wie stoff in helden3d_neu.js (uGl Leuchten, uBl Treffer-Blitz, uRa Saum), darum passt alles, was sich dort einhaengt
  // Wechselt ein Platz zwischen altem und neuem Held, entsteht der Stoff neu: neuT=null laesst auch stoff in helden3d_neu.js neu bauen. Sonst traegt der alte Held den neuen Stil, und glanz_licht.js haengt sein Randlicht doppelt an
- function stoff6(s,o){const T=Q.T;if(!s.neu6||s.neuT6!==T||s.neuM!==s.neu6){for(const L of new Set([s.neuM,s.neu6]))if(L)for(const m of L)m.dispose();s.neuT6=T;s.neuT=null;s.uGl={value:1};s.uBl={value:0};s.uRa={value:new T.Color('#ffffff')};s.neu6=[0,1].map(t=>{const m=new T.MeshToonMaterial({vertexColors:true,gradientMap:s.mat.gradientMap,side:T.DoubleSide,...(t?{transparent:true,opacity:.5}:{})});
+ // LEICHT: 0 am Rechner, alles. 1 am Handy in Heldenwahl und Menue, ohne die feinen Muster (je Bildpunkt acht Sinus, auf dem kleinen Bild kaum zu sehen). 2 am Handy im Kampf und immer auf NIEDRIG, dazu ohne Kantenlicht.
+ // Vier Lichtstufen und Metallglanz bleiben immer. Gemessen am 31.12.2026 mit sechs Neuen im Bild: der volle Stil kostet die Grafikkarte rund 6 % mehr als der alte, Stufe 2 nichts
+ const leicht=()=>{try{return!K3D.quality()?2:K3D.handy&&K3D.handy()?scene==='arena'?2:1:0}catch(e){return 0}};
+ function stoff6(s,o){const T=Q.T;if(!s.neu6||s.neuT6!==T||s.neuM!==s.neu6||s.lt6!==leicht()){for(const L of new Set([s.neuM,s.neu6]))if(L)for(const m of L)m.dispose();s.neuT6=T;s.neuT=null;s.uGl={value:1};s.uBl={value:0};s.uRa={value:new T.Color('#ffffff')};const lt=s.lt6=leicht();s.neu6=[0,1].map(t=>{const m=new T.MeshToonMaterial({vertexColors:true,gradientMap:s.mat.gradientMap,side:T.DoubleSide,...(t?{transparent:true,opacity:.5}:{})});
    m.onBeforeCompile=q=>{q.uniforms.uGl=s.uGl;q.uniforms.uBl=s.uBl;q.uniforms.uRa=s.uRa;q.vertexShader='attribute float gl;varying float vGl;varying vec3 vOrt;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGl=gl;vOrt=position;');
     q.fragmentShader='uniform float uGl;uniform float uBl;uniform vec3 uRa;varying float vGl;varying vec3 vOrt;\n'+q.fragmentShader.replace('#include <opaque_fragment>',`
-     {vec3 V0=normalize(vViewPosition),hf=V0,fn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));if(dot(fn,normal)<0.)fn=-fn;
+     {vec3 V0=normalize(vViewPosition),hf=V0;${lt>1?'':'vec3 fn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));if(dot(fn,normal)<0.)fn=-fn;'}
      float me=clamp(vGl,0.,1.)*step(vGl,1.5),st=step(3.5,vGl)*step(vGl,4.5),fe=step(4.5,vGl)*step(vGl,5.5);
-     vec3 nn=normalize(mix(normal,fn,st>.5?.75:me>.05?.55:.2));float li=0.;
+     vec3 nn=${lt>1?'normal':'normalize(mix(normal,fn,st>.5?.75:me>.05?.55:.2))'};float li=0.;
      #if NUM_DIR_LIGHTS > 0
       hf=normalize(V0+directionalLights[0].direction);li=dot(nn,directionalLights[0].direction);
      #endif
      vec3 g=diffuseColor.rgb;
-     float mu=st>.5?.9+.16*sin(vOrt.x*2.3+sin(vOrt.y*1.7)*2.)*sin(vOrt.z*2.1+vOrt.y*1.3):fe>.5?.86+.26*sin(vOrt.x*5.+vOrt.z*5.+sin(vOrt.y*.9)*2.):me>.3?.97+.06*sin(vOrt.x*6.+vOrt.z*6.):.96+.06*sin(vOrt.y*7.5)*sin((vOrt.x+vOrt.z)*7.5);
+     ${lt?'float mu=st>.5?.92:fe>.5?.9:.97;':`float mu=st>.5?.9+.16*sin(vOrt.x*2.3+sin(vOrt.y*1.7)*2.)*sin(vOrt.z*2.1+vOrt.y*1.3):fe>.5?.86+.26*sin(vOrt.x*5.+vOrt.z*5.+sin(vOrt.y*.9)*2.):me>.3?.97+.06*sin(vOrt.x*6.+vOrt.z*6.):.96+.06*sin(vOrt.y*7.5)*sin((vOrt.x+vOrt.z)*7.5);`}
      g*=mu;
      float hell=.36*smoothstep(-.12,-.02,li)+.28*smoothstep(.22,.32,li)+.24*smoothstep(.54,.64,li)+.14*smoothstep(.84,.9,li);
      vec3 c=outgoingLight*.42+g*(vec3(.13,.15,.21)+vec3(1.02,.95,.84)*hell*.72);
      float hz=nn.y*.9+nn.x*.25,um=.5*smoothstep(-.05,.02,hz)*(1.-smoothstep(.25,.6,hz))+.7*smoothstep(.62,.78,hz);
      c+=me*um*(c*.75+vec3(.02,.03,.045));float sp=max(dot(nn,hf),0.);c+=me*(.7*smoothstep(.955,.975,sp)+.16*smoothstep(.86,.91,sp));
-     float ka=smoothstep(.25,.9,length(fwidth(normal))*2.2)*step(.05,me+st);c+=ka*(c*.5+.03);
+     ${lt>1?'':'float ka=smoothstep(.25,.9,length(fwidth(normal))*2.2)*step(.05,me+st);c+=ka*(c*.5+.03);'}
      float ra=1.-max(dot(normal,V0),0.);c+=(mix(g*1.3,uRa*.5,me)+vec3(.05,.09,.15))*smoothstep(.62,.72,ra)*smoothstep(-.15,.35,li);
      c=max(mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.24),vec3(0.));
      if(vGl>1.5&&vGl<2.5)c=diffuseColor.rgb*uGl;
      outgoingLight=mix(c,vec3(1.),uBl);}
-     #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'comic6';return m})}
+     #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'comic6'+lt;return m})}
   s.neuM=s.neu6;const m=s.neu6[o.al<1?1:0],f=s.bl||0;s.uBl.value=f;m.emissive.setRGB(o.hell||0,o.hell||0,o.hell||0);return m}
 
  // ---------------------------------------------------------- ANMELDEN UND BEWEGEN
