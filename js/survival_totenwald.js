@@ -1,6 +1,6 @@
-// Fallen Thrones - SURVIVAL, Welt TOTENWALD: Zahlen und Verhalten der zehn Monster samt Mini-Bossen (Baumwaechter, Kopfloser Ritter). Spielregel, rechnet nur der Host
+// Fallen Thrones - SURVIVAL, Welt TOTENWALD (srv.w = 3): Zahlen und Verhalten der zehn Monster samt Mini-Bossen (Baumwaechter, Kopfloser Ritter). Spielregel, rechnet nur der Host
 // =====================================================================================
-// Haengt sich in survival_monster.js ein (MON.innen, MON.W, MON.WEL[2], MON.MW[2], MON.MEIDE). Atlantis und Magma bleiben unveraendert. Figuren: monster3d_totenwald.js. Effekte in 3D: effekte3d_totenwald.js. Bosse: survival_twboss.js.
+// Haengt sich in survival_monster.js ein (MON.innen, MON.W, MON.WEL[3], MON.MW[3], MON.MEIDE). Atlantis und Magma bleiben unveraendert. Figuren: monster3d_totenwald.js. Effekte in 3D: effekte3d_totenwald.js. Bosse: survival_twboss.js.
 // Alle Zahlen sind Startwerte fuer Welle 1, angelehnt an Magma. Kein Balance-Test.
 // Die Zeitpunkte in den Haltungen (Griff zu bei 16, Flasche los bei 20 ...) gehoeren zur Figur: wer hier etwas aendert, aendert auch BEW in monster3d_totenwald.js.
 // Bodenzeichen und Geschosse heissen a_tw... und stehen mit t,x,y,vx,vy,age,r,col im Schnappschuss, Laufzeiten fest je Art (LA), darum sehen Gaeste dasselbe.
@@ -22,8 +22,8 @@ const TWALD=(()=>{
   twkopflos:{n:'KOPFLOSER RITTER',hp:430,dm:32,sp:.66,r:13,art:'twkopflos',elite:1,reich:22,ws:22,wr:16,cd:88,geld:26,tot:34,schwer:true,push:5,bau:1.4,fach:62,fw:1.05,kweit:150,an:{ab:155,min:58,v:4.5,t:34,ws:34,push:9,stun:26,cd:340}}};
  for(const k in W)W[k].fig=k;
  Object.assign(MON.W,W);
- MON.WEL[2]=[{art:'twzombie',ab:1,anteil:.11},{art:'twspinne',ab:1,anteil:.3},{art:'twirrlicht',ab:2,anteil:.08},{art:'twwolf',ab:2,anteil:.14},{art:'twschuetze',ab:3,anteil:.11},{art:'twhexe',ab:3,anteil:.1},{art:'twgraeber',ab:4,anteil:.09},{art:'twwaechter',ab:4,anteil:.035},{art:'twheiler',ab:5,anteil:.05},{art:'twkopflos',ab:6,anteil:.035}];
- MON.MW[2]=['twwaechter','twkopflos'];   // BW[2] traegt survival_twboss.js ein
+ MON.WEL[3]=[{art:'twzombie',ab:1,anteil:.11},{art:'twspinne',ab:1,anteil:.3},{art:'twirrlicht',ab:2,anteil:.08},{art:'twwolf',ab:2,anteil:.14},{art:'twschuetze',ab:3,anteil:.11},{art:'twhexe',ab:3,anteil:.1},{art:'twgraeber',ab:4,anteil:.09},{art:'twwaechter',ab:4,anteil:.035},{art:'twheiler',ab:5,anteil:.05},{art:'twkopflos',ab:6,anteil:.035}];
+ MON.MW[3]=['twwaechter','twkopflos'];   // BW[3] traegt survival_twboss.js ein
  Object.assign(MON.MEIDE||(MON.MEIDE={}),{a_twweb:1,a_twgift:1});   // Flaechen, um die Mitspieler herumgehen (survival_bots.js)
  const NETZT=20,FLASCHE=30,KOPF=48;
  Object.assign(LA,{a_twnetz:NETZT,a_twweb:210,a_twflasche:FLASCHE,a_twgift:170,a_twfluch:40,a_twblitz:24,a_twspore:80,a_twheil:46,a_twpfeil:44,a_twerde:28,a_twwurzel:62,a_twstampf:26,a_twfaecher:30,a_twkopf:KOPF,a_twruf:34});
