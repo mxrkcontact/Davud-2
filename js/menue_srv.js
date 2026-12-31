@@ -114,9 +114,13 @@ const MENUE_SRV=(()=>{
  const team=ci=>alle(ci).slice(0,2),wer=ci=>[ci,...team(ci)].join();
  function held(s,ci,lx,lz){const V0=s.V,slot=V0.P.length,p=mkWP(slot,ci);Object.assign(p,{team:0,bot:false,t:'hero',isHero:true,id:900+slot,deaths:0,cd2:0,cd2m:1,rsp:0,item:null,stun:0,kvx:0,kvy:0,invis:0,x:wx(lx),y:wy(lz)});p.base=p.maxhp=p.hp=Math.round(CHARS[ci].hp*1.4*AT.hpf(ci));p.st.crit=-1;p.evo=[-1,-1,-1,-1];p.evoQ=[];p.ka=V0.frame;p.uc=0;p.v0=AH.W[ci].v||.9;p.bl=-Math.PI/2;p.aim=-Math.PI/2;V0.P.push(p);s.H.push(p);return p}
  // Monster m und sein unsichtbarer Uebungsgegner q. hp = Treffer bis zum Fall
- const WS={fisch:16,krabbe:18,aal:22,ritter:22,kraken:34},REICH={fisch:30,krabbe:34,aal:96,ritter:38,kraken:170},TEMPO={fisch:.95,krabbe:.72,aal:.85,ritter:.7,kraken:.3},RAD={fisch:9,krabbe:12,aal:9,ritter:12,kraken:34};
- // Angriffe der Bosse: [ma, Trefferbild, Ende danach, Art des Effekts, Wucht], dazu die Dauer des Gebruells
- const ZUEGE={kraken:[['a1',34,22,'wucht',3.2],['a2',34,22,'wucht',3.2]]},WUTT={kraken:56},SCHUSS={aal:'blitz'};
+ const WS={fisch:16,krabbe:18,aal:22,ritter:22,kraken:34,tkraken:44,ktent:44},REICH={fisch:30,krabbe:34,aal:96,ritter:38,kraken:170,tkraken:190,ktent:92},TEMPO={fisch:.95,krabbe:.72,aal:.85,ritter:.7,kraken:.3,tkraken:.3,ktent:0},RAD={fisch:9,krabbe:12,aal:9,ritter:12,kraken:34,tkraken:44,ktent:13};
+ // Angriffe der Bosse: [ma, Trefferbild, Ende danach, Art des Effekts, Wucht], dazu die Dauer des Gebruells. Beim Neuen nicht a1: der lang gestreckte Arm zeigt der tiefen Filmkamera nur seine schwarze Kontur
+ const ZUEGE={kraken:[['a1',34,22,'wucht',3.2],['a2',34,22,'wucht',3.2]],tkraken:[['a7',72,56,'peitsche',4],['a2',34,28,'tinte',2.2]]},WUTT={kraken:56},SCHUSS={aal:'blitz'};
+ // Der grosse KRAKEN aus dem Spiel (survival_kraken.js, monster3d_kraken.js) mit seinen Tentakeln. Fehlt er oder ist er mit ?kraken=0 aus, spielt der alte. BG = Groesse der Bosse im Film
+ const neuK=()=>typeof KRAKEN3!=='undefined'&&!!KRAKEN3&&!!H3D.NEU.tkraken,BG={tkraken:.96};
+ // Seine Formen Stueck fuer Stueck bauen, damit das Startbild dabei nicht stockt
+ function*krakenBau(){for(const kd of['tkraken','ktent']){const C=KRAKEN3.farben(kd,0,0),FO=H3D.form;if(FO.hat(C.key)||typeof STUECK3==='undefined'||!STUECK3)continue;const j=STUECK3.neu(C.key,FO.q,STUECK3.figur(kd,C,KRAKEN3.GEN[kd](C)));let g;while(!(g=STUECK3.weiter(j,3)))yield;if(!FO.hat(C.key)){g.userData.mon3=1;FO.setz(C.key,g)}yield}}
  function monster(s,kind,lx,lz,o={}){const V0=s.V,slot=V0.P.length,q=mkWP(slot,8);Object.assign(q,{team:1,bot:false,t:'hero',isHero:true,id:900+slot,deaths:0,cd2:0,cd2m:1,rsp:0,item:null,stun:0,kvx:0,kvy:0,invis:0,x:wx(lx),y:wy(lz)});q.maxhp=q.hp=q.base=4000;q.evo=[-1,-1,-1,-1];q.evoQ=[];q.ka=V0.frame;q.gone=true;V0.P.push(q);
   const m=Object.assign({kind,art:kind,act:'weg',at:0,x:lx,z:lz,x0:lx,z0:lz,a:Math.PI/2,f:1,flash:0,hp:2,hp0:o.hp||2,maxhp:3,o:-1,mon:true,ws:WS[kind],cd:20,ab:0,kx:0,kz:0,sp:0,q,boss:!!ZUEGE[kind],nr:s.M.length,lauf:false,neu:0},o);m.hp=m.hp0;s.M.push(m);return m}
  const lebt=m=>m.act!=='weg'&&m.act!=='die'&&m.act!=='rise';
@@ -124,15 +128,19 @@ const MENUE_SRV=(()=>{
  function auf(s,m){m.act=m.lauf?'walk':'rise';m.at=0;m.x=m.x0;m.z=m.z0;m.hp=m.hp0;m.cd=16;m.kx=m.kz=0;const h=s.H[0];m.a=Math.atan2(h.y*YS-MZ-m.z,h.x-MX-m.x);if(!m.lauf)s.fx.push({k:'auf',x:m.x,z:m.z,g:m.boss?2.4:1})}
  function monSchritt(s,m){if(m.act==='weg'){if(s.t>=m.ab&&!m.aus)auf(s,m);return}m.at++;if(m.flash>0)m.flash--;
   if(m.act==='die'){if(m.at>(m.boss?96:30)){m.act='weg';m.ab=s.t+(m.neu||1e9)}return}
-  if(m.act==='rise'){if(m.at>=(m.boss?60:24)){m.act='walk';m.at=0}return}
+  if(m.act==='rise'){if(m.at>=(m.boss?60:m.tent?30:24)){m.act='walk';m.at=0}return}
   m.x+=m.kx;m.z+=m.kz;m.kx*=.8;m.kz*=.8;
   if(m.act==='hit'){if(m.at>12){m.act='walk';m.at=0}return}
-  if(m.ma==='wut'){if(m.at>=m.maT){m.ma='';m.act='idle';m.at=0;m.cd=30}return}
+  if(m.tent){tentSchritt(s,m);return}
+  if(m.ma==='wut'||m.ma==='auf'){if(m.at>=m.maT){m.ma='';m.act='idle';m.at=0;m.cd=30}return}
   const Z=s.H.map(h=>({x:h.x-MX,z:h.y*YS-MZ})),[h,d]=naechst(Z,m.x,m.z),w=Math.atan2(h.z-m.z,h.x-m.x);m.a=naeh(m.a,m.boss?Math.PI/2+kl(Math.atan2(Math.sin(w-Math.PI/2),Math.cos(w-Math.PI/2)),-.45,.45):w,m.boss?.05:.12);m.f=Math.cos(m.a)>=0?1:-1;if(m.cd>0)m.cd--;
   if(m.act==='attack'){const zg=m.boss&&(ZUEGE[m.kind].find(q=>q[0]===m.ma)||ZUEGE[m.kind][0]);if(m.at===m.ws){s.fx.push({k:zg?zg[3]:SCHUSS[m.kind]||'schlag',x:m.x,z:m.z,zx:h.x,zz:h.z});if(zg)ruck(s,zg[4])}if(m.at>m.ws+(zg?zg[2]:16)){m.act='idle';m.ma='';m.at=0;m.cd=m.boss?46:34+m.nr*7%30}return}
   if(d>REICH[m.kind]){const v=TEMPO[m.kind]*(m.sp||1);m.x+=Math.cos(w)*v;m.z+=Math.sin(w)*v;if(m.act!=='walk'){m.act='walk';m.at=0}
    for(const o of s.M)if(o!==m&&lebt(o)){const dx=m.x-o.x,dz=m.z-o.z,e=Math.hypot(dx,dz)||1,n=RAD[m.kind]+RAD[o.kind]+4;if(e<n&&!m.boss){m.x+=dx/e*.5;m.z+=dz/e*.5}}}
   else if(m.cd<=0){m.act='attack';m.at=0;if(m.boss){const Z=ZUEGE[m.kind],q=Z[m.zug=((m.zug??-1)+1)%Z.length];m.ma=q[0];m.ws=q[1]}}else if(m.act!=='idle'){m.act='idle';m.at=0}}
+ // Tentakel stehen fest, drehen sich zum naechsten Helden und schlagen lang auf den Boden
+ function tentSchritt(s,m){m.x=m.x0;m.z=m.z0;m.kx=m.kz=0;const[h,d]=naechst(s.H.map(h=>({x:h.x-MX,z:h.y*YS-MZ})),m.x,m.z);if(m.act==='attack'){if(m.at===m.ws){s.fx.push({k:'peitsche',x:m.x,z:m.z,zx:h.x,zz:h.z,w:m.a,l:78,g:.6});ruck(s,1.6)}if(m.at>m.ws+28){m.act='idle';m.ma='';m.at=0;m.cd=54+m.nr*13%30}return}
+  m.a=naeh(m.a,Math.atan2(h.z-m.z,h.x-m.x),.08);if(m.act!=='idle'){m.act='idle';m.at=0}if(--m.cd<=0&&d<REICH.ktent){m.act='attack';m.ma='a1';m.at=0}}
  function getroffen(s,m,vx,vz,k=1){if(!lebt(m)||s.t-(m.gt||-99)<9)return;m.gt=s.t;m.flash=6;s.fx.push({k:'treffer',x:m.x,z:m.z,h:m.boss?52:20,g:k});ruck(s,m.boss?1.1:1.5*k);if(m.boss)return;m.hp--;const l=Math.hypot(vx,vz)||1;m.kx=vx/l*2.2*k;m.kz=vz/l*2.2*k;
   if(m.hp<=0){m.act='die';m.at=0;ruck(s,2.2)}else if(m.act!=='attack'||m.at<m.ws-4){m.act='hit';m.at=0}}
  const ruck=(s,k)=>{s.ruck=Math.max(s.ruck,k)};
@@ -143,7 +151,7 @@ const MENUE_SRV=(()=>{
  function kampf(s){VORSCHAU.drin(s,()=>{const V0=Wv;V0.frame++;parts.length=0;for(const f of fxs)f.l--;halt(fxs);
    for(const m of s.M){const q=m.q;q.gone=!lebt(m);q.x=wx(m.x);q.y=wy(m.z);q.hp=q.maxhp;q.hpv=q.hp;q.inv=q.stun=q.flash=q.kvx=q.kvy=q.stp=0;q.frz=q.langs=q.fest=0;q.act='idle';q.down=false}
    arEnemies();
-   for(const p of s.H){let i=s.ki(p,s)||LEER();p.hp=p.maxhp;p.st.spd=s.tempo/p.v0;if(p.stun>0){p.stun--;i=LEER()}V0.M=V0.en[p.slot]||[];updWP(p,i);arCollide(p);if(p.invis>0)p.invis--;const b=s.M[0];if(b&&b.boss){const z=(MZ+b.z+62)/YS;if(p.y<z)p.y=z}}   // niemand rennt durch den Boss hindurch
+   for(const p of s.H){let i=s.ki(p,s)||LEER();p.hp=p.maxhp;p.st.spd=s.tempo/p.v0;if(p.stun>0){p.stun--;i=LEER()}V0.M=V0.en[p.slot]||[];updWP(p,i);arCollide(p);if(p.invis>0)p.invis--;const b=s.M[0];if(b&&b.boss){const z=(MZ+b.z+(b.kind==='tkraken'?76:62))/YS;if(p.y<z)p.y=z}}   // niemand rennt durch den Boss hindurch
    
    updTowers();updAllies();updWProj();V0.M=[];texts.length=0;
    for(const m of s.M){const q=m.q;if(q.hp<q.maxhp-.5||q.flash>0){const[h]=naechst(s.H.map(p=>({x:p.x-MX,z:p.y*YS-MZ})),m.x,m.z);getroffen(s,m,m.x-h.x,m.z-h.z)}}});
@@ -176,10 +184,11 @@ const MENUE_SRV=(()=>{
   {n:'tuerme',dauer:520,bauten:true,folge:0,start(s,ci){s.tempo=1.1;held(s,ci,4,18);const A0=['fisch','fisch','krabbe','fisch','aal','fisch','krabbe','fisch','fisch'];for(let i=0;i<A0.length;i++)monster(s,A0[i],(i*29%50)-25,-292,{ab:i*26,neu:70,hp:2,lauf:true,sp:1.35});s.ki=p=>kaempfe(p,s,{heim:[4,4],weit:70,spez:150});s.gitter=()=>1;s.pf=[];s.kn={kind:'knight',act:'walk',at:0,x:62,z:-100,a:-1.2,f:1,o:0,flash:0,cd:0}},
    kam:[[0,-116,10,26,-56,58,-84,44,.07],[120,-84,30,84,-40,50,-100,43,.03],[290,-8,96,176,-4,24,-96,41,0],[420,30,118,168,0,20,-100,40,-.02],[520,70,122,142,-6,20,-104,40,-.03]]},
   // 4 BOSS: das Team laeuft in einer Reihe, vor ihm steigt der Kraken auf und bruellt, dann greifen alle an
-  {n:'boss',dauer:600,folge:0,start(s,ci){s.tempo=1.05;const T4=team(ci),pl=[[0,118],[-50,140],[112,88]];[ci,...T4].forEach((c,i)=>{const p=held(s,c,pl[i][0],pl[i][1]);p.platz=[[0,2],[-56,-6],[56,-2]][i];p.i4=i});monster(s,'kraken',0,-128,{ab:46});
+  {n:'boss',dauer:600,folge:0,start(s,ci){s.tempo=1.05;const T4=team(ci),pl=[[0,118],[-50,140],[112,88]];[ci,...T4].forEach((c,i)=>{const p=held(s,c,pl[i][0],pl[i][1]);p.platz=[[0,2],[-56,-6],[56,-2]][i];p.i4=i});const nk=neuK();monster(s,nk?'tkraken':'kraken',0,-128,nk?{ab:46,hp:9,maxhp:9}:{ab:46});if(nk){monster(s,'ktent',-98,-62,{ab:196,tent:1,hp:7,maxhp:7,ws:44,cd:30});monster(s,'ktent',104,-54,{ab:212,tent:1,hp:7,maxhp:7,ws:44,cd:52})}
     s.ki=p=>{const z=zu(p,p.platz[0],p.platz[1],5);p.schau=-Math.PI/2;if(s.t<250||z.L>40&&s.t<300)return z.L>5?{ax:z.ax,ay:z.ay}:LEER();return kaempfe(p,s,{heim:p.platz,weit:200,spez:270+p.i4*26,ulti:p.i4===0||p.i4===2?330+p.i4*50:0,takt:22+p.i4*3})};s.gitter=()=>1},
-   schritt(s){const k=s.M[0];if(s.t>14&&s.t<46)ruck(s,.4+s.t*.024);if(k.act==='rise'&&(k.at===2||k.at===20||k.at===38)){s.fx.push({k:'auf',x:k.x,z:k.z,g:3.2});ruck(s,3)}if(k.act==='walk'&&!k.bruell){k.bruell=1;k.act='attack';k.ma='wut';k.maT=WUTT[k.kind]||50;k.at=0;s.fx.push({k:'bruell',x:k.x,z:k.z})}if(k.ma==='wut'&&k.at>10&&k.at<44){ruck(s,2.6);if(k.at%14===0)s.fx.push({k:'bruell',x:k.x,z:k.z})}},
-   kam:[[0,74,18,22,0,28,120,38,-.05],[95,40,20,156,0,44,-40,42,.03],[200,-26,13,100,0,76,-128,52,-.055],[320,-76,46,178,-4,54,-90,46,-.02],[450,-50,62,216,0,54,-96,44,0],[600,30,56,236,0,58,-96,43,.015]]}];
+   schritt(s){const k=s.M[0];if(s.t>14&&s.t<46)ruck(s,.4+s.t*.024);if(k.act==='rise'&&(k.at===2||k.at===20||k.at===38)){s.fx.push({k:'auf',x:k.x,z:k.z,g:3.2});ruck(s,3)}if(k.act==='walk'&&!k.bruell){k.bruell=1;k.act='attack';k.ma=k.kind==='tkraken'?'auf':'wut';k.maT=k.kind==='tkraken'?150:WUTT[k.kind]||50;k.at=0;s.fx.push({k:'bruell',x:k.x,z:k.z})}if((k.ma==='wut'||k.ma==='auf')&&k.at>10&&k.at<(k.ma==='auf'?58:44)){ruck(s,2.6);if(k.at%14===0)s.fx.push({k:'bruell',x:k.x,z:k.z})}},
+   kam:[[0,74,18,22,0,28,120,38,-.05],[95,40,20,156,0,44,-40,42,.03],[200,-26,13,100,0,76,-128,52,-.055],[320,-76,46,178,-4,54,-90,46,-.02],[450,-50,62,216,0,54,-96,44,0],[600,30,56,236,0,58,-96,43,.015]],
+   kamN:[[0,74,18,22,0,28,120,38,-.05],[95,42,18,176,0,68,-60,52,.03],[150,8,14,160,0,80,-110,57,-.01],[205,-26,12,150,0,80,-128,55,-.05],[320,-76,42,198,-4,78,-100,54,-.02],[450,-50,56,226,0,74,-100,50,0],[600,30,54,238,0,72,-100,48,.015]]}];   // kamN: der neue Kraken ist hoeher, die Kamera steht weiter weg
 
  // ---------------------------------------------------------- DIE WELTEN. platz(q) baut, licht wie LICHTART dazu Nebel und Lichtwelt, arten zum Vorzeichnen, leben(P,s,X) bewegt den Platz je Bild, farb = Farben der Effekte
  const WE=[{platz,FILME:FILM0,BAU:BAU0,licht:Object.assign(LICHTART,{welt:0,nebel:'#17606e',nah:380,fern:1500}),arten:['fisch','krabbe','aal','kraken'],farb:{auf:['#c8fff0','#2ab8c8','#bff4ee'],schlag:['#ffffff','#9fe8ff'],wucht:['#c8fbff','#2a8ac8','#6fa3a8','#d8ece4'],bruell:['#9ff4ff','#ffffff','#2a9ac8','#1a5a8a']},
@@ -213,6 +222,8 @@ const MENUE_SRV=(()=>{
    else if(e.k==='auf'){W.bogen(1,x,1.4,z,{w:3.1416,r0:3,r1:32*g,l:18,c:C.auf[0],c2:C.auf[1]});for(let i=0;i<8*g;i++){const a=i/(8*g)*6.28;W.ball(x+Math.cos(a)*7*g,3,z+Math.sin(a)*7*g,rn(2,4)*g,C.auf[2],{vx:Math.cos(a)*.9*g,vz:Math.sin(a)*.9*g,vy:rn(.5,1.2)*g,l:26})}}
    else if(e.k==='schlag')W.spane(MX+e.zx,18,MZ+e.zz,4,C.schlag,2.4);
    else if(e.k==='blitz'){const n=9;for(let i=0;i<=n;i++){const u=i/n;W.stern(lerp1(x,MX+e.zx,u)+rn(-4,4),20+rn(-5,5),lerp1(z,MZ+e.zz,u)+rn(-4,4),i%2?8:12,'#7af0ff',7+i*.5)}W.stern(MX+e.zx,20,MZ+e.zz,24,'#c8fbff',10)}
+   else if(e.k==='peitsche'){const w=e.w??Math.atan2(e.zz-e.z,e.zx-e.x),l=e.l||168;for(let j=1;j<4;j++){const u=l*j/3,a=x+Math.cos(w)*u,b=z+Math.sin(w)*u;W.bogen(1,a,1.4,b,{w:3.1416,r0:4,r1:(20+j*12)*g,l:16+j*3,c:C.wucht[0],c2:C.wucht[1]});for(let i=0;i<5;i++){const c=i/5*6.28+j;W.ball(a+Math.cos(c)*8*g,3,b+Math.sin(c)*8*g,rn(3,6)*g,C.wucht[3],{vx:Math.cos(c)*1.5*g,vz:Math.sin(c)*1.5*g,vy:rn(.5,1.4)*g,l:28})}}W.brocken(x+Math.cos(w)*l*.8,3,z+Math.sin(w)*l*.8,7,C.wucht[2],1.6*g)}
+   else if(e.k==='tinte'){const a=MX+e.zx,b=MZ+e.zz;W.bogen(1,a,1.4,b,{w:3.1416,r0:4,r1:52,l:22,c:'#b48aff',c2:'#3a1450'});for(let i=0;i<12;i++){const c=i/12*6.28;W.ball(a+Math.cos(c)*9,8,b+Math.sin(c)*9,rn(5,9),i%2?'#2a1438':'#4a2468',{vx:Math.cos(c)*rn(.8,1.8),vz:Math.sin(c)*rn(.8,1.8),vy:rn(.4,1.2),l:36})}}
    else if(e.k==='wucht'){const w=Math.atan2(e.zz-e.z,e.zx-e.x),a=x+Math.cos(w)*48,b=z+Math.sin(w)*48;W.bogen(1,a,1.4,b,{w:3.1416,r0:6,r1:74,l:22,c:C.wucht[0],c2:C.wucht[1]});W.brocken(a,3,b,9,C.wucht[2],1.7);for(let i=0;i<9;i++){const c=i/9*6.28;W.ball(a+Math.cos(c)*12,3,b+Math.sin(c)*12,rn(4,7),C.wucht[3],{vx:Math.cos(c)*1.7,vz:Math.sin(c)*1.7,vy:.5,l:30})}}
    else if(e.k==='bruell'){for(const[r,l,c]of[[120,34,C.bruell[0]],[80,26,C.bruell[1]],[170,46,C.bruell[2]]])W.bogen(1,x,30,z,{w:3.1416,r0:14,r1:r,l,c,c2:C.bruell[3]})}
    else if(e.k==='schuss'){W.stern(x,e.y,z,12*g,'#ffe9a0',6);if(g>1)for(let i=0;i<4;i++)W.ball(x,e.y,z,rn(3,5),'#d8dce0',{vx:rn(-.5,.5),vz:rn(-.5,.5),vy:.6,l:24})}
@@ -224,7 +235,7 @@ const MENUE_SRV=(()=>{
  // Die Trefferreaktion der Figuren (helden3d_gefuehl.js) rechnet mit dem Leben. Der Knechte-Weg gibt keins weiter, dann entstehen ungueltige Zahlen und die Figur fehlt im Bild des Treffers: hier ein festes mitgeben
  function zeigM(m,id,gr){const M=H3D.NEU[m.kind]&&H3D.NEU[m.kind].kn,h0=M&&M.h;if(h0)M.h=(a,h)=>{h0(a,h);h.hp=h.maxhp=1};try{H3D.ally(m,id,MX+m.x,0,MZ+m.z,m.a,null,AH.BILD/.82*gr)}finally{if(h0)M.h=h0}}
  function figuren(s){for(const p of s.H)if(!p.gone)H3D.hero(p,p.x,p.lh||0,p.y*YS,p.bl,p.invis>0?.3:1,null,AH.BILD);
-  for(const m of s.M)if(m.act!=='weg')zeigM(m,'m'+m.kind+m.nr,m.boss?1.22:1);
+  for(const m of s.M)if(m.act!=='weg')zeigM(m,'m'+m.kind+m.nr,BG[m.kind]||(m.boss?1.22:1));
   if(s.kn)zeigM(s.kn,'mk',1);
   // Malachars Knechte aus dem echten Kampf
   s.k3.clear();const L=s.V.al;if(L.length){const N=H3D.knechte(L);L.forEach((a,i)=>{const k=N[i];if(!k)return;const[z]=naechst(s.M.filter(lebt),a.x-MX,a.y*YS-MZ),w=z?Math.atan2(z.z+MZ-a.y*YS,z.x+MX-a.x):a.f>0?0:Math.PI,w0=k.neu||!KB.has(k.n)?w:KB.get(k.n),n=naeh(w0,w,.2);KB.set(k.n,n);if(H3D.ally(a,k.n,a.x,0,a.y*YS,n))s.k3.add(a)})}}
@@ -232,7 +243,7 @@ const MENUE_SRV=(()=>{
  // ---------------------------------------------------------- VORBEREITEN: Platz bauen, dann je Bild eine Figur, zuletzt die Shader. Solange zeigt das Menue das Foto der Karte
  let fertig=false,gq=-1,gS=null;
  function*vorbereiten(X,w,b){const{L,cam,tausch}=X,s3=L.scene,vor=new Set(s3.children),d=WE[w];T=L.T;LOOK=A3D.LOOK;B0=null;const p=b.P=d.platz(L.q);p.g.visible=false;s3.add(p.g);yield;bauten(p,d.BAU,L.q);s3.add(p.bauten.G);yield;
-  const ci=X.ci,s=stand(d.FILME[1],ci),fig=[()=>H3D.hero(s.H[0],MX,0,MZ,0,1,null,AH.BILD)];for(const k of[...d.arten,'knight'])if(H3D.NEU[k])fig.push(()=>zeigM({kind:k,art:k,act:'idle',at:3,x:0,z:0,a:0,f:1,o:-1,hp:3,maxhp:3,boss:!!ZUEGE[k],flash:0,ws:14},'v'+k,1));
+  const ci=X.ci,s=stand(d.FILME[1],ci),fig=[()=>H3D.hero(s.H[0],MX,0,MZ,0,1,null,AH.BILD)];if(d.arten.includes('kraken')&&neuK())yield*krakenBau();for(const k of[...d.arten.flatMap(k=>k==='kraken'&&neuK()?['tkraken','ktent']:k),'knight'])if(H3D.NEU[k])fig.push(()=>zeigM({kind:k,art:k,act:'idle',at:3,x:0,z:0,a:0,f:1,o:-1,hp:3,maxhp:3,boss:!!ZUEGE[k],flash:0,ws:14},'v'+k,1));
   for(const c of team(ci))fig.push(()=>{const q={V:s.V,H:[]},p=held(q,c,0,0);s.V.P.pop();H3D.hero(p,MX,0,MZ,0,1,null,AH.BILD)});
   for(const f of fig){tausch(()=>{H3D.begin(T,s3,L.q);try{Wv=s.V;f();Wv=s.V}finally{H3D.end()}});yield}
   const neue=s3.children.filter(o=>!vor.has(o)&&!o.isLight);let offen=neue.length;const an=j=>{p.g.visible=p.bauten.G.visible=j};an(true);for(const o of neue)A3D.uebersetze(L.R,o,cam,s3).then(()=>{offen--},()=>{offen--});an(false);let n=0;while(offen>0&&n++<240)yield}
@@ -254,7 +265,7 @@ const MENUE_SRV=(()=>{
   letzt=tick;let n=Math.min(4,Math.max(0,tick-LT));LT=tick;while(n-->0)schritt(S);
   const s=S,F=s.F,t=Math.max(0,s.t-1+sf);A.sicht(true);
   // Kamera
-  const k=fahrt(F.kam,Math.min(t,F.dauer)),fo=F.folge?[lerp1(s.fk.x0,s.fk.x,sf),lerp1(s.fk.z0,s.fk.z,sf)]:[0,0],bx=k[3]+fo[0],bz=k[5]+fo[1];const hoch=F.n==='lauf'?HOCH[X.ci]||1:1;if(hoch>1)k[4]+=22*(hoch-1);let dx=(k[0]-k[3])*hoch,dy=(k[1]-k[4])*hoch,dz=(k[2]-k[5])*hoch;
+  const k=fahrt(F.kamN&&neuK()?F.kamN:F.kam,Math.min(t,F.dauer)),fo=F.folge?[lerp1(s.fk.x0,s.fk.x,sf),lerp1(s.fk.z0,s.fk.z,sf)]:[0,0],bx=k[3]+fo[0],bz=k[5]+fo[1];const hoch=F.n==='lauf'?HOCH[X.ci]||1:1;if(hoch>1)k[4]+=22*(hoch-1);let dx=(k[0]-k[3])*hoch,dy=(k[1]-k[4])*hoch,dz=(k[2]-k[5])*hoch;
   const w=.55*Math.sin(X.dreh||0)+(TOUCH.on?Math.sin(tF*.006)*.5:kl((mouse.x-240)/300,-1,1))*.03,c=Math.cos(w),e=Math.sin(w),ha=still?0:1,ru=still?0:Math.min(3.4,s.ruck);
   const wa=(a,b)=>ha*(Math.sin(tF*.021*a+b)+.5*Math.sin(tF*.047*a+b*2)),sx=wa(1,0)*.9+ru*Math.sin(tF*1.9),sy=wa(1.2,2)*.7+ru*Math.sin(tF*2.3+1);
   let px=kl(bx+dx*c+dz*e,-RX+14,RX-14)+sx,py=Math.max(7,k[4]+dy+sy),pz=kl(bz-dx*e+dz*c,-RZ+14,RZ-12)+wa(.9,4)*.8;
@@ -268,7 +279,7 @@ const MENUE_SRV=(()=>{
    for(const[N,mo]of[[P.pf,false],[P.kg,true]]){const Q=s.pf.filter(f=>f.mo===mo);N.forEach((m,i)=>{const f=Q[i];m.visible=!!f;if(!f)return;const u=kl((f.t-1+sf)/f.T),b=mo?70:4,at=q=>[lerp1(f.x0,f.zx,q),lerp1(f.y0,mo?4:16,q)+b*4*q*(1-q),lerp1(f.z0,f.zz,q)],a=at(u),e=at(u+.03),h=Math.hypot(e[0]-a[0],e[2]-a[2]);m.position.set(MX+a[0],a[1],MZ+a[2]);m.rotation.set(0,-Math.atan2(e[2]-a[2],e[0]-a[0]),Math.atan2(e[1]-a[1],h),'YZX')})}}
   tausch(()=>{Wv=s.V;H3D.begin(T,S3,L.q);H3D.glatt=true;try{figuren(s);effekte(s)}finally{H3D.glatt=false}Wv=s.V;H3D.end()});
   L.R.render(S3,cam);
-  if(EI()&&EIN.will()){foto(L,1);sbT=-99;const c=document.createElement('canvas');c.width=SB.width;c.height=SB.height;c.getContext('2d').drawImage(SB,0,0);const o=e=>({x:e.x,z:e.z}),B=s.M.find(m=>m.boss);EIN.nimm({bild:c,film:F.n,c:[s.H[0].ci,...alle(X.ci)],helden:s.H.filter(p=>!p.feind).map(p=>({x:p.x-MX,z:p.y*YS-MZ})),boss:B?o(B):null,mon:s.M.filter(m=>!m.boss&&lebt(m)).map(m=>({art:m.art,...o(m)})),bau:F.bauten&&P.bauten?P.bauten.L.map(b=>({ty:b.ty,...o(b)})):[],kam:[px,py,pz,bx,k[4],bz,k[6],k[7]]});return}
+  if(EI()&&EIN.will()){foto(L,1);sbT=-99;const c=document.createElement('canvas');c.width=SB.width;c.height=SB.height;c.getContext('2d').drawImage(SB,0,0);const o=e=>({x:e.x,z:e.z}),B=s.M.find(m=>m.boss);EIN.nimm({bild:c,film:F.n,c:[s.H[0].ci,...alle(X.ci)],helden:s.H.filter(p=>!p.feind).map(p=>({x:p.x-MX,z:p.y*YS-MZ})),boss:B?o(B):null,mon:s.M.filter(m=>!m.boss&&!m.tent&&lebt(m)).map(m=>({art:m.art,...o(m)})),bau:F.bauten&&P.bauten?P.bauten.L.map(b=>({ty:b.ty,...o(b)})):[],kam:[px,py,pz,bx,k[4],bz,k[6],k[7]]});return}
   if(s.t>=F.dauer){foto(L,46);const w=EI()&&EIN.wartet();if(erste()||w&&nr===3)bossAb(X.ci,w?250:0);else if(w)neu(nr,X.ci);else if(halte||A.fest)neu(anfang(X.ci),X.ci);else neu(nr<KREIS?(nr+1)%KREIS:0,X.ci);runde++;return}};
  // Festgehaltener Film. Fehlt er in dieser Welt oder sind seine Figuren noch nicht gebaut, laeuft solange ein passender von den vier ersten. ERSATZ: welcher
  const KREIS=4,ERSATZ={evo:'kampf',boss2:'boss',sturm:'tuerme',helden:'kampf'};let halte=null,VB=null;
