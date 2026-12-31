@@ -16,7 +16,12 @@ function openLobby(ctrl,keep){
  if(k3an()&&K3D.webgl()&&NET.role!=='guest'){sel.v3=store.get('davud_ar3d')!=='0'}   // die Karte gehoert zur Welt, ein alter Wert in davud_armp zaehlt nicht mehr
  if(NET.role==='host')broadcastLobby();if(NET.role==='guest')sendHost({t:'rec',r:REC});
 }
-const NCH=()=>HWAHL.liste().length,KS=()=>Math.min(1,(W-10)/(NCH()*39)),PX=i=>Math.max(6,(W-NCH()*39*KS())/2)+HWAHL.platz(i)*39*KS();   // KS: Kacheln schrumpfen, wenn mehr als zwoelf Helden in die Reihe muessen
+const NCH=()=>HWAHL.liste().length;
+// HELDENREIHE. Bis 14 Helden eine Reihe in der Mitte, die Kacheln schrumpfen, wenn sie nicht reicht. Ab 15 zwei Reihen: die erste nutzt die ganze Breite, der Rest steht darunter links neben der Tafel. So bleiben die Kacheln am Handy gross genug
+// k Groesse, x linker Rand, m so viele in der ersten Reihe. KS, PX und PY fragen hier nach, gemerkt je Anzahl und Bildbreite
+const KREIHE=(()=>{let a='',R=null;return()=>{const n=NCH(),s=n+'|'+OX+'|'+RANDX+'|'+RANDR;if(s===a)return R;a=s;const k=Math.min(1,(W-10)/(n*39));if(n<=14)return R={k,x:Math.max(6,(W-n*39*k)/2),m:n};
+ const x=-OX+Math.max(6,RANDX+2),r=W+OX-Math.max(6,RANDR+2);let q=1,m=n;for(;q>.5;q-=.01){m=Math.min(n,Math.floor((r-x)/(39*q)));if((n-m)*39*q<=RX-6-x)break}return R={k:q,x,m}}})();
+const KS=()=>KREIHE().k,PX=i=>{const R=KREIHE();return R.x+HWAHL.platz(i)%R.m*39*R.k},PY=i=>{const R=KREIHE();return 16+(HWAHL.platz(i)/R.m|0)*45*R.k};
 const RAUS_T='DIE RUNDE LAEUFT NOCH. BITTE WARTEN';   // Gast, der vor dem Ende zurueckgegangen ist (NET.raus)
 function lobbySlots(){return sel.ctrl==='solo'||sel.ctrl==='bots'?[0]:sel.ctrl==='online'?PLAETZE.slice(0,maxPl()):[0,1]}
 function slotLabel(s){if(s&&sel.ctrl==='cpu')return'CPU';if(s&&sel.ctrl==='local')return'SPIELER 2';return NAME.von(s)}
@@ -289,7 +294,7 @@ function stepSelect(){
   const ok=set==='p1'?['KeyF','Space']:['Comma','Numpad1'];if(sel.ctrl!=='local')ok.push('Enter');else if(set==='p2')ok.push('Enter');
   if(anyP(ok)){if(!sel.lock[side])lockCur(side);else if(online&&NET.role==='host'&&side===0&&canStart())goStart()}}
  const mside=pickerSide();stepEvoPick(mside);const kw=KWAHL.step(mside);if(!kw)AEVO.step(mside);if(sel.gm==='arena'&&sel.v3&&!sel.pre3&&A3D.preload){sel.pre3=1;A3D.preload()}if(!stageMode()&&!kw)stepAtt();
- for(const i of HWAHL.liste()){if(inR(PX(i),16,37*KS(),42*KS())){if(mouse.moved&&!sel.lock[mside])sel.desc=i;if(mouse.click){if(sel.c[mside]===i&&!sel.lock[mside])lockCur(mside);else{setCur(mside,i);sel.desc=i}}}}
+ for(const i of HWAHL.liste()){if(inR(PX(i),PY(i),37*KS(),42*KS())){if(mouse.moved&&!sel.lock[mside])sel.desc=i;if(mouse.click){if(sel.c[mside]===i&&!sel.lock[mside])lockCur(mside);else{setCur(mside,i);sel.desc=i}}}}
  if(clickR(6,248,80,22)||anyP(['Escape'])){if(online){quitToMenu();return}
   if(sel.lock[1]&&sel.ctrl==='local')lockCur(1,false);else if(sel.lock[0])sel.lock=keiner();else{scene='menu';return}}
  if(online&&NET.role==='host'&&stageMode()&&clickR(92,248,110,22))spielWeiter();
@@ -397,7 +402,7 @@ function drawSelect(){   // im 3 gegen 3 und Showdown gehoert der Bildschirm nac
  txt(title,6,3,8,'#f0d080');
  if(online){txt('CODE: '+NET.code,300,3,8,'#fff2c0','right');btn(306,0,66,15,'TEILEN',false);txt({waves:'WELLEN',duel:'DUELL',arena:'3 GEGEN 3'}[sel.gm],112,3,8,'#9fe8ff')}
  if(sel.gm==='waves'&&!online){const r=REC[sel.diff];txt('REKORD '+DIFF[sel.diff].n+': '+recTxt(r),474,3,8,'#ffd040','right')}
- const ks=KS();for(const i of HWAHL.liste()){const x=PX(i),y=16,C=CHARS[i],front=i===sel.c[ps],F=B3D.foto(i,'kopf'),leer=!F&&dreiWartet(),an=i===sel.desc;ctx.save();if(ks<1){ctx.translate(x,y);ctx.scale(ks,ks);ctx.translate(-x,-y)}
+ const ks=KS();for(const i of HWAHL.liste()){const x=PX(i),y=PY(i),C=CHARS[i],front=i===sel.c[ps],F=B3D.foto(i,'kopf'),leer=!F&&dreiWartet(),an=i===sel.desc;ctx.save();if(ks<1){ctx.translate(x,y);ctx.scale(ks,ks);ctx.translate(-x,-y)}
   if(F){ctx.fillStyle=ST.F.tinte;ST.rund(x-1,y-1,39,45,5);ctx.fill();const g=ctx.createLinearGradient(0,y,0,y+42);g.addColorStop(0,front?'#ffb648':an?'#3a86a8':'#24506a');g.addColorStop(1,front?'#8a3a10':'#0c2030');ctx.fillStyle=g;ST.rund(x,y,37,42,4);ctx.fill();ctx.save();ST.rund(x,y,37,42,4);ctx.clip();const nod=front?Math.sin(clamp((tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1)-(sel.ct||0))/18,0,1)*Math.PI)*3:0,k=front?48:44;ctx.drawImage(F,x+18.5-k/2,y+43-k+nod*.5,k,k);ctx.restore()}
   else if(leer){ctx.fillStyle='#0c2030';ST.rund(x,y,37,42,4);ctx.fill()}   // das 3D-Bild kommt gleich, kein 2D-Kopf dazwischen
   else if(front||ks<1||!KOEPFE.hol(i,x,y)){const g=ctx.createLinearGradient(0,y,0,y+42);g.addColorStop(0,front?'#1a5a74':'#0e3a50');g.addColorStop(1,'#04121c');ctx.fillStyle=g;ctx.fillRect(x,y,37,42);
