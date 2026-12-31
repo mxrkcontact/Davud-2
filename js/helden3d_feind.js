@@ -35,7 +35,7 @@ const STUECK3=(()=>{
 // =====================================================================================
 const FEIND3=(()=>{
  if(typeof NEULOOK==='undefined'||!NEULOOK||typeof H3N==='undefined'||!H3N)return{an:()=>false};
- const N=NEULOOK,W=H3N.W,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,SHD,Q,orte,FIG}=W,BK=N.BK,{kug,rohr,dreh,zacke,blatt,platte,an,fein}=BK,cos=Math.cos,sin=Math.sin,TAU=6.28318,S2=[-1,1],ATL=90,MAG=91,TOT=92,NRN=[ATL,MAG,TOT],weltNr=w=>NRN[w]||ATL;   // Platz in NRN = Welt = Platz in LOOK und TEILE
+ const N=NEULOOK,W=H3N.W,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,SHD,Q,orte,FIG}=W,BK=N.BK,{kug,rohr,dreh,zacke,blatt,platte,an,fein}=BK,cos=Math.cos,sin=Math.sin,TAU=6.28318,S2=[-1,1],ATL=90,MAG=91,TOT=92,NRN=[ATL,MAG,TOT],weltNr=w=>w===1?MAG:w===3?TOT:ATL;   // Welt 1 Magma, 3 Totenwald, sonst Atlantis. Platz in NRN = Platz in LOOK und TEILE
 
  // ---------------------------------------------------------- FARBEN: jede Farbe der Grundfigur gehoert zu einer Klasse und wandert ein Stueck auf ihre neue Farbe zu. Hell und dunkel bleiben, darum bleibt die Figur dieselbe
  // m Metall und Grau, g Gold, r Rot (Umhang, Schild), h Haut, Leder, Holz, b Blau und Violett, k Gruen, l leuchtet. Je [Farbe, Anteil, Helligkeit]
