@@ -1,5 +1,6 @@
 // Fallen Thrones - SURVIVAL: FILM ZUM REINSPRINGEN (420). Ein Tipp ins Startbild macht aus der Szene, die gerade laeuft, eine echte Runde: gleicher Held, dieselben Mitspieler (nur die eingeschalteten, SBOT.dabei), Monster und Bauten etwa da, wo der Film sie zeigt.
-// Vier Einstiege (Wunsch des Nutzers, SZ): LAUF = Welle 1 von vorn, KAMPF = mitten in Welle 3, TUERME = mitten in Welle 4 mit drei Bauten, BOSS = Welle 5 gegen den angeschlagenen Boss der Welt (Kraken oder Vulkantitan). Muenzen und Ausbau stehen so, als haette man die Wellen davor gespielt.
+// Acht Einstiege (SZ), gewaehlt auf der Seite MITTENDRIN (survival_mittendrin.js): Welle 1, 3, 5, 7, 10, 12, 14, 16. Muenzen, Bauten und Waren stehen so, als haette man die Wellen davor gespielt. Welle 5 geht aus dem Film direkt in den Bosskampf (angeschlagener Boss), alle anderen beginnen mit einer Pause: umsehen, bauen, kaufen und die faelligen Entwicklungen selbst waehlen.
+// Ein Tipp ins Bild startet nur noch beim allerersten Start (Wunsch des Nutzers 31.12.2026: Film ohne Reinklicken).
 // Dazu der allererste Start ohne Namensfrage: nur der Bossfilm, zwei Pfeile fuer den Helden, ein Tipp startet. Der Name kommt nach der ersten Runde oder bei MENUE.
 // =====================================================================================
 // Ablauf: takt() baut hinter dem Film die Karte in kleinen Stuecken (A3D.vorbau). tipp() merkt den Wunsch, ein zu frueher Bossfilm springt zum Bruellen vor. Direkt nach einem Filmbild holt nimm() Standbild, Plaetze und Kamera ab, der naechste Schritt startet die Runde (los).
@@ -10,12 +11,16 @@ const EIN=(()=>{
  const YS=1.25;
  // Startwerte, kein Balance-Test. leben Anteil am Leben des Kraken, hieb sein Schaden mal, inv Bilder ohne Schaden, ult Ladung der Ultimate
  const W0={leben:.6,hieb:.75,inv:80,ult:60},GEDULD=900;
- // vor geschaffte Wellen davor, kauf [Art, Welle des Kaufs, nach vorn, nach rechts (vom Helden aus), Ausbau], mon Monster ohne Film [Art, nach rechts, nach vorn]
- const SZ={lauf:{vor:0,kauf:[],mon:[]},kampf:{vor:2,kauf:[['arrow',1,-70,60]],mon:[['fisch',64,44],['krabbe',-74,50],['fisch',-20,-76],['aal',88,-44]]},
-  tuerme:{vor:3,kauf:[['arrow',1,60,-70],['mortar',2,0,80],['spawn',3,-20,-90]],mon:[['fisch',-10,120],['fisch',14,170],['krabbe',-20,215],['fisch',10,250]]},
-  boss:{vor:4,kauf:[['arrow',1,-10,90,'schnell'],['mortar',3,-50,-70]],mon:[]}};
- // Monster ohne Film je Welt (0 = SZ). ERS: kennt das Regelwerk eine Art nicht, kommt die passende aus Atlantis, nie eine leere Szene
- const MONW=[null,{kampf:[['glutling',64,44],['schlacker',-74,50],['glutling',-20,-76],['glutling',40,-60],['schamane',88,-44]],tuerme:[['glutling',-10,120],['glutling',14,170],['schlacker',-20,215],['kettenhund',10,250]]}];
+ // vor geschaffte Wellen davor. kauf der Reihe nach, zu echten Preisen: [Bau, Welle des Kaufs, nach vorn, nach rechts (vom Helden aus)], ['+', Welle, der wievielte Bau, Weg], ['ware', Welle, Ware].
+ // Gekauft wird nur, solange mindestens der Anteil rest vom Verdienten uebrig bleibt: damit entscheidet der Spieler selbst. held = Helden-Welle erzwingen (die erste war Welle 9)
+ // w1 bis w16 sind die acht Stationen der Seite MITTENDRIN (survival_mittendrin.js), lauf und boss dieselben wie w1 und w5 (allererster Start)
+ const K7=[['arrow',1,60,-70],['mortar',2,0,84],['+',3,0,'schnell'],['spawn',4,-30,-96],['ware',5,'komet'],['+',6,1,'feuer']],K10=[...K7.slice(0,4),['ware',5,'komet'],['+',6,1,'feuer'],['ware',6,'flamme'],['+',7,2,'ritter'],['ware',8,'stiefel'],['arrow',8,-60,104],['+',9,0,'salve']],
+  K12=[...K10,['ware',10,'quell'],['+',10,3,'schwer'],['+',11,1,'doppel']],K14=[...K12,['ware',12,'frost'],['+',12,2,'schuetze'],['mortar',13,70,10],['ware',13,'hammer']],K16=[...K14,['+',14,4,'flamme'],['ware',14,'flamme'],['+',15,3,'sturm'],['ware',15,'spiegel']];
+ const SZ={lauf:{vor:0,kauf:[]},boss:{vor:4,rest:.2,kauf:[['arrow',1,-10,90],['+',2,0,'schnell'],['mortar',3,-50,-70]]},
+  w3:{vor:2,rest:.3,kauf:[['arrow',1,60,-70]]},w7:{vor:6,rest:.3,kauf:K7},w10:{vor:9,rest:.3,kauf:K10},w12:{vor:11,rest:.3,kauf:K12},w14:{vor:13,rest:.3,kauf:K14},w16:{vor:15,rest:.3,kauf:K16,held:16}};SZ.w1=SZ.lauf;SZ.w5=SZ.boss;
+ // Zeit zum Umsehen vor der ersten Welle (Bilder). Sie ruht, solange noch eine Entwicklung zu waehlen ist (haelt)
+ const UMSEHEN=30*60;
+ // ERS: kennt das Regelwerk eine Art nicht, kommt die passende aus Atlantis, nie eine leere Szene
  const ERS={glutling:'fisch',schlacker:'krabbe',kettenhund:'krabbe',schamane:'aal',golem:'ritter',titan:'kraken'},artVon=a=>typeof MON!=='undefined'&&MON.W&&!MON.W[a]&&ERS[a]||a;
  let va='a';try{const u=new URLSearchParams(location.search).get('j1');if(u==='a'||u==='b')va=u}catch(e){}
  const klemm=(v,a,b)=>v<a?a:v>b?b:v,sanft=u=>{u=klemm(u,0,1);return u*u*(3-2*u)};
@@ -38,17 +43,19 @@ const EIN=(()=>{
 
  // ---------------------------------------------------------- WUNSCH: getippt, wartet auf den Bossfilm und die Karte
  let wunsch=null,gabe=null;
- function tipp(){if(wunsch)return true;if(!filmDa())return false;sfx('select');const I=MENUE_SRV.info(),da=I.film!=='boss'||I.t>=225;if(!da)MENUE_SRV.boss(250);wunsch={t:tick,ab:tick+(da?0:32)};gabe=null;return true}
+ function tipp(sz){if(wunsch)return true;if(!filmDa())return false;sfx('select');const I=MENUE_SRV.info(),da=I.film!=='boss'||I.t>=225;if(!da)MENUE_SRV.boss(250);wunsch={t:tick,ab:tick+(da?0:32),sz};gabe=null;return true}
+ // Von der Seite MITTENDRIN: Station sz spielen. Laeuft dahinter kein Film (3D laedt noch oder ist aus), geht es ueber das gewohnte Ladebild
+ function start(sz){if(!SZ[sz]||NET.role!=='none'||!srv3())return false;if(filmDa())return tipp(sz);sfx('select');ab();los({sz,c:team()});return true}
  const ab=()=>{wunsch=gabe=null};
  // Nach einem Filmbild: ist alles bereit, Standbild und Lage abholen
  const will=()=>!!wunsch&&!gabe&&tick>=wunsch.ab&&(fertig()||aus>2||tick-wunsch.t>GEDULD);
  const nimm=g=>{gabe=g};
  // Aus dem Schritt des Menues. true = die Runde laeuft
- function schritt(){if(!wunsch)return false;if(!filmDa()&&!gabe){if(tick-wunsch.t>30&&!B3D.an)ab();return false}if(!gabe)return false;const g=gabe;ab();los(g);return true}
- function los(g){const df=erst?0:ZULETZT.da().df,l=A3D.leihe(true),cam=l&&l.cam,cfg=cfgVon(g.c,df,erst,g.film);film=g;startArena(cfg);film=null;neuWurf();
+ function schritt(){if(!wunsch)return false;if(!filmDa()&&!gabe){if(tick-wunsch.t>30&&!B3D.an)ab();return false}if(!gabe)return false;const g=gabe;g.sz=wunsch.sz||(erst?'boss':g.film);ab();los(g);return true}
+ function los(g){const df=erst?0:ZULETZT.da().df,l=A3D.leihe(true),cam=l&&l.cam,cfg=cfgVon(g.c,df,erst,g.sz);film=g;startArena(cfg);film=null;neuWurf();
   if(pre&&pre.tz!==undefined)Wv.tz=pre.tz;   // die Tageszeit steckt schon in der gebauten Karte
   B3D.uebergabe();const ok=A3D.uebernehmen(Wv);pre=null;vz=0;if(!ok)Wv.phase='intro';   // Karte noch nicht fertig: gewohntes Ladebild, der Kampf beginnt danach
-  if(typeof WECHSEL!=='undefined')WECHSEL.ohne();G={V:Wv,cam,g,t0:0,art:va,ok};erst&&(erst=2)}
+  if(typeof MITTE_SRV!=='undefined')MITTE_SRV.zu(true);if(typeof WECHSEL!=='undefined')WECHSEL.ohne();G={V:Wv,cam,g,t0:0,art:va,ok};erst&&(erst=2)}
 
  // ---------------------------------------------------------- PLAETZE auf der geladenen Karte. r nach rechts, v nach vorn in Bildrichtung (wie im Film), alle Zahlen ab dem Helden
  const NORM=[[0,0],[-56,6],[56,2]],VIER=[8,-54];   // ohne Film: die drei Helden (VIER: ein vierter dahinter), der Boss steht 128 vor dem ersten
@@ -65,31 +72,48 @@ const EIN=(()=>{
    if(w>=bw)continue;for(const t of T)if(Math.hypot(t.x-(B||[x])[0],(t.y-(B||[x,y])[1])*YS)<90)w+=120;if(w<bw){bw=w;b={boss:B,helden:H}}}
   return b}
  // Lage aus dem Film, begrenzt: niemand steht im Kraken, niemand weit draussen
- const LG=g=>{if(!g)return null;const h=g.helden[0],q=o=>[klemm(o.x-h.x,-125,125),h.z-o.z];return{h:g.helden.length>1?g.helden.map(q).map(([r,v])=>[r,klemm(v,-70,70)]):NORM,boss:g.boss&&[klemm(g.boss.x-h.x,-70,70),klemm(h.z-g.boss.z,86,190)],mon:g.mon.map(m=>[m.art,...q(m)]),bau:g.bau.map(b=>[b.ty,...q(b)])}};
+ const LG=g=>{if(!g||!g.helden)return null;const h=g.helden[0],q=o=>[klemm(o.x-h.x,-125,125),h.z-o.z];return{h:g.helden.length>1?g.helden.map(q).map(([r,v])=>[r,klemm(v,-70,70)]):NORM,boss:g.boss&&[klemm(g.boss.x-h.x,-70,70),klemm(h.z-g.boss.z,86,190)],mon:g.mon.map(m=>[m.art,...q(m)]),bau:g.bau.map(b=>[b.ty,...q(b)])}};
 
  // ---------------------------------------------------------- STAND WIE NACH VIER WELLEN: Lohn je Welle und Geld je Monster aus denselben Tabellen wie im Spiel, davon stehen schon Bauten
- function verdient(n,df){const V=Wv,S=V.srv,w1=S.welle,D=DIFF[df],n1=V.P.filter(Boolean).length;   // auch der Lohn der Mitspieler geht an den Menschen (SBOT.geld)
+ // Gemerkt je Lage: die Seite MITTENDRIN nennt dieselbe Zahl, die danach in der Runde liegt
+ const VM=new Map();
+ function verdient(n,df){const V=Wv,S=V.srv,n1=V.P.filter(Boolean).length,k=[n,df,S.w,n1].join();if(VM.has(k))return VM.get(k);const se=SURV.ev,h=[S.welle,S.hw,S.hk,S.hv,S.hh,S.hs,S.hd,S.hz,S.df];SURV.ev=()=>{};S.df=df;try{const g=zaehle(n,df,n1);VM.set(k,g);return g}finally{SURV.ev=se;[S.welle,S.hw,S.hk,S.hv,S.hh,S.hs,S.hd,S.hz,S.df]=h}}
+ function zaehle(n,df,n1){const S=Wv.srv,D=DIFF[df];   // auch der Lohn der Mitspieler geht an den Menschen (SBOT.geld)
   // Geld je Monster wie in SURV.tot (Elite und Mini-Boss dreifach), gemittelt ueber 12 echte Aufstellungen je Welle: so zaehlen auch Schwarm und Mini-Boss richtig
   let g=0;for(let w=1;w<=n;w++){S.welle=w;let m=0;for(let k=0;k<12;k++)for(const[art,,el]of SWEL.plan(w)){const K=SURV.W(art);m+=Math.max(1,Math.round((K.geld||(K.boss?120:K.schwer?15:6))*(1+w*.04)*D.coin*(el?3:1)))}
    g+=m/12+Math.round((10+w*4)*D.coin)*n1}
-  S.welle=w1;return Math.round(g)}
- // Einkauf wie in den Pausen, mit den Preisen von damals und ueber den echten Weg (BAU.bauen, BAU.ausbau): es wird nichts geschenkt. Bauten aus dem Film stehen etwa an ihrem Platz
- function einkauf(s,Z,F){const V=Wv,S=V.srv;if(typeof BAU==='undefined')return;const p=V.P[s],{ort}=karte();S.phase='pause';
-  for(const[ty,w,v,r,weg]of Z.kauf)try{S.welle=w;const f=F&&F.bau.find(b=>b[0]===ty),[x,y]=ort([p.x,p.y],f?f[1]:r,f?f[2]:v),a=BAU.sucheFrei(Math.round(x),Math.round(y),240);if(!a||!BAU.bauen(s,a[0],a[1],ty))continue;if(weg){S.welle=w+1;BAU.ausbau(s,V.bau[V.bau.length-1].id,weg)}}catch(e){console.error('Einstieg: Bauten',e)}
-  for(const q of V.bau||[])q.bl=0}
+  return Math.round(g)}
+ // Einkauf wie in den Pausen, mit den Preisen von damals und ueber den echten Weg (BAU.bauen, BAU.ausbau, Waren wie HAENDLER.kauf): es wird nichts geschenkt. Bauten aus dem Film stehen etwa an ihrem Platz
+ const wi=k=>HAENDLER.KAT.findIndex(D=>D.k===k);
+ function preis(e,L,p){if(e[0]==='ware')return HAENDLER.preis(p,wi(e[2]));if(e[0]!=='+')return BAU.preis(e[0]);const b=L[e[2]];return b?rund(BAU.TYP[b[0]].c*PREIS.stufe[b[1]]*PREIS.bau(Math.max(1,Wv.srv.welle))):1e9}
+ function ware(p,k){const D=HAENDLER.KAT[wi(k)];p.it=p.it||{};p.it[k]=(p.it[k]|0)+1;if(k==='feder')p.st.phoenix=(p.st.phoenix||0)+1;HAENDLER.rechne(p);if(HAENDLER.HK.gekauft)HAENDLER.HK.gekauft(p,D)}
+ // nur = true: nichts anfassen, nur ausrechnen, was dabei herauskommt (fuer die Seite MITTENDRIN)
+ function einkauf(s,Z,F,nur){const V=Wv,S=V.srv,p=V.P[s],R={geld:S.geld[s],bauten:0,ausbau:0,waren:0},L=[],B=[],r0=R.geld*(Z.rest||0),it=p.it;if(typeof BAU==='undefined'||!Z.kauf.length)return R;const O=nur?null:karte().ort;
+  if(nur)p.it=Object.assign({},it);else S.phase='pause';
+  try{for(const e of Z.kauf)try{S.welle=e[1];const c=preis(e,L,p);if(R.geld-c<r0)continue;
+    if(e[0]==='ware'){if(nur)p.it[e[2]]=(p.it[e[2]]|0)+1;else{S.geld[s]-=c;ware(p,e[2])}R.waren++}
+    else if(e[0]==='+'){if(!nur&&!BAU.ausbau(s,B[e[2]],e[3]))continue;L[e[2]][1]++;R.ausbau++}
+    else{let id=0;if(!nur){const f=F&&!L.some(b=>b&&b[0]===e[0])&&F.bau.find(b=>b[0]===e[0]),[x,y]=O([p.x,p.y],f?f[1]:e[3],f?f[2]:e[2]),a=BAU.sucheFrei(Math.round(x),Math.round(y),240);if(!a||!BAU.bauen(s,a[0],a[1],e[0])){L.push(null);B.push(0);continue}id=V.bau[V.bau.length-1].id}L.push([e[0],1]);B.push(id);R.bauten++}
+    R.geld-=c}catch(f){console.error('Einstieg: Einkauf',e,f)}}finally{if(nur)p.it=it}
+  if(!nur)for(const q of V.bau||[])q.bl=0;return R}
+ // Was liegt bei Station sz bereit? {geld, bauten, ausbau, waren, evo} oder null, solange die Karte dafuer noch nicht vorbereitet ist
+ const KM=new Map();
+ function kasse(sz){const Z=SZ[sz],df=ZULETZT.da().df;if(!Z)return null;if(!pre||pre.srv.w!==ZULETZT.da().sw)return KM.get(KK(sz,df))||null;const k=KK(sz,df);if(KM.has(k))return KM.get(k);
+  const W0=Wv,S=pre.srv,h=[S.welle,S.df,S.geld,S.phase];let r=null;Wv=pre;try{S.df=df;S.geld=[verdient(Z.vor,df)];r=einkauf(0,Z,null,true);r.evo=evoZahl(Z.vor)}catch(e){console.warn('Einstieg: Kasse',e)}finally{[S.welle,S.df,S.geld,S.phase]=h;Wv=W0}KM.set(k,r);return r}
+ const KK=(sz,df)=>[sz,df,ZULETZT.da().sw,team().length].join(),evoZahl=vor=>typeof SEVO==='undefined'?0:SEVO.AB.filter(a=>vor>=a).length;
+ // Erste Pause nach dem Einstieg: die Uhr ruht, bis jeder Mensch seine faelligen Entwicklungen gewaehlt hat. Wer BEREIT drueckt, will ohne los
+ const haelt=()=>{const V=Wv,S=V&&V.srv;return!!S&&S.ein>0&&S.welle===S.ein&&typeof SEVO!=='undefined'&&V.P.some(p=>p&&!p.bot&&!p.gone&&!p.rd&&(p.ew||SEVO.kann(p)))};
  let film=null;
  function richte(cfg){const V=Wv,S=V.srv,Z=SZ[cfg.srv.sz]||SZ.boss,bo=Z===SZ.boss,F=LG(film),nb=bo?[0,128]:null,np=V.P.filter(Boolean).length,L4=h=>[...h,...NORM.slice(h.length),VIER].slice(0,np);let P=plaetze(L4(F?F.h:NORM),bo?F&&F.boss||nb:null)||plaetze(L4(NORM),nb);
   if(!P){const s=SURV.start(),{ort}=karte();P={boss:bo?ort(s[0],0,130):null,helden:[0,1,2,3].map(i=>s[i%s.length])}}
-  const tore=new Set();
   still(()=>{const b=P.boss||ortVor(P.helden[0]);V.P.forEach((p,i)=>{if(!p)return;const q=P.helden[i];if(q){p.x=q[0];p.y=q[1];p.f=b[0]>=p.x?1:-1;H3.place(p);p.aim=p.la=Math.atan2((b[1]-p.y)*YS,b[0]-p.x)}p.inv=W0.inv;p.uc=Z.vor?W0.ult:0;p.act='idle';p.at=0});
    S.ein=Z.vor;S.geld[0]=S.verdient=verdient(S.ein,S.df);V.phase='fight';V.pt=0;V.banner=V.bsub='';einkauf(0,Z,F);S.rd=[];S.warte=[];S.n=0;S.pt=0;
    if(!Z.vor){S.welle=0;S.phase='pause';S.pt=70;return}   // LAUF: gleich geht das Tor zu Welle 1 auf
-   S.welle=S.ein+1;S.phase=bo?'boss':'kampf';const stell=(art,x,y)=>{const m=SURV.spawn(artVon(art),0,0);if(!m)return null;m.x=x;m.y=y;m.z=K3D.hAt(x,y);m.act='walk';m.at=0;m.cd=W0.inv+10+(Math.random()*40|0);m.f=V.P[0].x>=x?1:-1;return m};
-   if(bo){let a='kraken';try{a=MON.boss(S.w)||a}catch(e){}const m=stell(a,P.boss[0],P.boss[1]);if(m){m.hp=Math.round(m.maxhp*W0.leben);m.dm*=W0.hieb}}
-   else{const{ort,nah}=karte(),K=P.helden.map(q=>[q[0],q[1],34]);const L=F&&F.mon.length?F.mon:MONW[S.w]&&MONW[S.w][cfg.srv.sz]||Z.mon;for(const[art,r,v]of L){const[x,y]=ort(P.helden[0],r,v),q=nah(x,y,null,90,K);if(!q)continue;if(stell(art,q[0],q[1]))K.push([q[0],q[1],20])}
-    S.warte=SWEL.plan(S.welle).slice(S.n);for(const e of S.warte)tore.add(e[1])}   // der Rest der Welle kommt wie immer aus den Toren
+   if(Z.vor>=9){S.hk=1;S.hw=null;SHELD.stand();S.hk=1;if(Z.held)S.hw=Z.held;else while(S.hw<=Z.vor||S.hw<16)S.hw=SHELD.frei(16+(Math.random()*4|0))}   // die erste Helden-Welle (9) ist schon vorbei
+   if(!bo){S.welle=Z.vor;S.phase='pause';S.pt=UMSEHEN;S.tot=S.uebrig=0;return}   // Pause wie nach jeder Welle: umsehen, bauen, kaufen, Entwicklung waehlen, BEREIT
+   S.welle=S.ein+1;S.phase='boss';const stell=(art,x,y)=>{const m=SURV.spawn(artVon(art),0,0);if(!m)return null;m.x=x;m.y=y;m.z=K3D.hAt(x,y);m.act='walk';m.at=0;m.cd=W0.inv+10+(Math.random()*40|0);m.f=V.P[0].x>=x?1:-1;return m};
+   {let a='kraken';try{a=MON.boss(S.w,S.welle)||a}catch(e){}const m=stell(a,P.boss[0],P.boss[1]);if(m){m.hp=Math.round(m.maxhp*W0.leben);m.dm*=W0.hieb}}
    S.tot=S.n+S.warte.length;S.uebrig=S.tot});
-  for(const i of tore)try{if(typeof TORE!=='undefined'&&TORE.auf)TORE.auf(i)}catch(e){}
   if(cfg.srv.erst)LE={V,n:0,t:0,z:0};   // die Knoepfe leuchten nacheinander auf
   const me=V.P[mySlot()];CAM.x=me.x;CAM.y=me.y}
  const ortVor=q=>karte().ort(q,0,60);
@@ -142,5 +166,5 @@ const EIN=(()=>{
   const t=MDREH.tipp();if(t||anyP(['Enter','Space','KeyF']))tipp();return true}
  function malErst(){if(!erst)return false;ST.schleier('u',112,.84);ST.schleier('o',40,.45);drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));SDOCK.mal(SDOCK.punkte(),k=>!TOUCH.on&&fok===k);
   ST.knopf(...MK(),'MENUE',{g:7});if(!filmDa())txt('LAEDT'+'.'.repeat((tick/20|0)%4),W/2-20,190,8,'#d8e8ee');return true}
- return{takt,tipp,will,nimm,schritt,ab,filmDa,beginn,stepErst,malErst,plaetze,NORM,SZ,verdient,cfgVon,erst:()=>erst,wartet:()=>!!wunsch,frisch,bereit:fertig,W0,art:v=>{if(v==='a'||v==='b')va=v;return va},info:()=>({vz,aus,wunsch:!!wunsch,gabe:!!gabe,g:G&&{t:bildT(),art:G.art,ok:G.ok},le:LE&&LE.n,erst})}})();
+ return{takt,tipp,start,kasse,haelt,UMSEHEN,will,nimm,schritt,ab,filmDa,beginn,stepErst,malErst,plaetze,NORM,SZ,verdient,cfgVon,erst:()=>erst,wartet:()=>!!wunsch,frisch,bereit:fertig,W0,art:v=>{if(v==='a'||v==='b')va=v;return va},info:()=>({vz,aus,wunsch:!!wunsch,gabe:!!gabe,g:G&&{t:bildT(),art:G.art,ok:G.ok},le:LE&&LE.n,erst})}})();
 EIN.beginn();   // kein Name: Film statt Namensfrage

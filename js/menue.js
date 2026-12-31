@@ -149,6 +149,7 @@ function symbol(k,x,y,c,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.li
  case'schluessel':ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(-4,0,3,0,7);ctx.stroke();l([[-1,0],[7,0],[7,3.4]],2);l([[4,0],[4,2.8]],1.8);break;
  case'note':{l([[-2,4],[-2,-6],[5,-7.5],[5,2.5]],1.6);ell(ctx,-4,4.2,2.6,2,c);ell(ctx,3,2.8,2.6,2,c);break}
  case'voll':for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])l([[a*6,b*2.2],[a*6,b*5.4],[a*2.4,b*5.4]],1.7);break;
+ case'mitte':{ctx.strokeStyle=c;ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();for(const y of[4,8]){ctx.moveTo(-9,y);for(let i=0;i<3;i++)ctx.quadraticCurveTo(-7.5+i*6,y-(y<6?3.4:2.6),-6+i*6,y),ctx.quadraticCurveTo(-4.5+i*6,y+(y<6?2.2:1.8),-3+i*6,y)}ctx.stroke();l([[-7,-6.5],[-1.5,-8],[2.4,-4.6],[2.6,-1]],2.2);poly(ctx,[{x:-1.6,y:-2.2},{x:6.6,y:-2.2},{x:2.6,y:2.6}],c);break}   // Pfeil springt in die Welle
  case'wuerfel':ctx.rotate(Math.sin(tick*.07)*.22);ctx.fillStyle=c;ctx.fillRect(-6,-6,12,12);for(const[a,b]of[[-3,-3],[3,-3],[0,0],[-3,3],[3,3]])circ(ctx,a,b,1.25,'#1a1004');break}
  ctx.restore()}
 
@@ -202,8 +203,8 @@ function menuKacheln(l,A,S){const h2=MKB/2-2,r=(typeof SREK!=='undefined'?SREK.w
  return[{k:'bots',x:G[0][0],y:G[0][1],w:G[0][2],h:G[0][3],n:'3 GEGEN 3',d:AMODES[A.a].n},{k:'srv',x:G[1][0],y:G[1][1],w:G[1][2],h:G[1][3],n:'SURVIVAL',d:srv3()?sd:'NUR IN 3D',aus:!srv3()},
   {k:'solo',x:l,y:G[2],w:h2,h:G[3],n:'WELLEN',d:S?'WELLE '+S.wave:'MONSTER'},{k:'duell',x:l+MKB/2+2,y:G[2],w:h2,h:G[3],n:'DUELL',d:'1 GEGEN 1'},{k:'online',x:l,y:G[4],w:MKB,h:G[5],n:'ONLINE',d:A.m==='srv'?'SURVIVAL: BIS '+srvMax()+' SPIELER':'MIT BIS ZU 5 FREUNDEN'}]}
 function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),m=menuModus(),A=ZULETZT.da(),L=[...menuKacheln(l,A,S),
-  {k:'name',x:W/2-60,y:6,w:120,h:20},...(m==='srv'?SDOCK.punkte():[{k:'held',x:W/2-56,y:240,w:112,h:20}]),{k:'spiel',x:r,y:206,w:MKB,h:56}];
- menuEinst().forEach((e,i,E)=>L.push(E.length>3?{k:'e_'+e[0],x:r,y:86+i*29.5,w:MKB,h:27,e}:{k:'e_'+e[0],x:r,y:88+(i+(m==='srv'?3-E.length:0))*37,w:MKB,h:33,e}));   // SURVIVAL: die Zeilen stehen unten beim grossen Knopf; sind es vier, werden sie flacher, damit die Karte HEUTE frei bleibt
+  {k:'name',x:W/2-60,y:6,w:120,h:20},...(m==='srv'?SDOCK.punkte():[{k:'held',x:W/2-56,y:240,w:112,h:20}]),...(m==='srv'&&typeof MITTE_SRV!=='undefined'&&srv3()?[{k:'spiel',x:r,y:184,w:MKB,h:50},{k:'mitte',x:r,y:239,w:MKB,h:25}]:[{k:'spiel',x:r,y:206,w:MKB,h:56}])],eng=L.some(q=>q.k==='mitte');
+ menuEinst().forEach((e,i,E)=>L.push(eng?{k:'e_'+e[0],x:r,y:E.length>3?85+i*24.5:86+(i+3-E.length)*32.3,w:MKB,h:E.length>3?23:29,e}:E.length>3?{k:'e_'+e[0],x:r,y:86+i*29.5,w:MKB,h:27,e}:{k:'e_'+e[0],x:r,y:88+(i+(m==='srv'?3-E.length:0))*37,w:MKB,h:33,e}));   // SURVIVAL: die Zeilen stehen unten beim grossen Knopf; sind es vier, werden sie flacher, damit die Karte HEUTE frei bleibt
  if(S&&m==='solo')L.push({k:'weiter',x:r,y:163,w:MKB,h:36,S});const e=W+OX-8;L.push({k:'mus',x:e-24,y:6,w:24,h:22});L.push({k:'tasten',x:e-52,y:6,w:24,h:22});if(vollDa())L.push({k:'voll',x:e-80,y:6,w:24,h:22});return L}   // VOLLBILD kommt erst mit dem ersten Fingertipp dazu und darf dabei keinen Knopf verschieben
 // SURVIVAL: Leiste unter dem Film. In der Mitte der runde Knopf HELD mit seinem Bild, links und rechts die Welten als Bilder, darueber gross TIPPE INS BILD. Gleiche Form beim allerersten Start (survival_einstieg.js)
 const SDOCK=(()=>{const Y=212,erst=()=>typeof EIN!=='undefined'&&!!EIN.erst(),wahl=()=>WORLDS.map((w,i)=>i).filter(srvHat),NAMEN=['ATLANTIS','MAGMA'],name=w=>NAMEN[w]||WORLDS[w].n,da=()=>{const A=ZULETZT.da();if(!srvHat(A.sw))ZULETZT.setz({sw:0});return ZULETZT.da()};
@@ -220,7 +221,7 @@ const SDOCK=(()=>{const Y=212,erst=()=>typeof EIN!=='undefined'&&!!EIN.erst(),wa
  function held(q,an){const ci=ZULETZT.da().h,x=q.x+q.w/2,y=q.y+25,g=48,z=1+(an?.05:0)+.012*Math.sin(tick*.07);ctx.save();ctx.translate(x,y);ctx.scale(z,z);ctx.fillStyle=ST2.tinte;ctx.beginPath();ctx.arc(0,1.5,g/2+3.5,0,7);ctx.fill();ctx.fillStyle='#a8761c';ctx.beginPath();ctx.arc(0,1.5,g/2+1.8,0,7);ctx.fill();if(typeof SBOT!=='undefined')SBOT.kopf(ci,0,0,g);ctx.strokeStyle=an?'#fff6d8':'#ffd86a';ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(0,0,g/2,0,7);ctx.stroke();
   ctx.restore();ST.knopf(x-23,q.y+41,46,14,'HELD',{hi:an,g:8})}
  // Filmtitel: kommt gross herein, atmet, ein Glanz laeuft darueber. Dazu Ringe im Bild, da, wo man tippen soll
- function titel(){const wart=typeof EIN!=='undefined'&&EIN.wartet(),I=typeof EIN!=='undefined'&&EIN.filmDa();if(!I)return;const t=mTF();if(tick-ab1>20||tick<ab1)ab0=tick;ab1=tick;const e=ease(clamp((t-ab0)/26,0,1)),b=breit(),ein=erst()&&b>470;
+ function titel(){const wart=typeof EIN!=='undefined'&&EIN.wartet(),I=typeof EIN!=='undefined'&&EIN.filmDa();if(!I||!erst()&&!wart)return;const t=mTF();if(tick-ab1>20||tick<ab1)ab0=tick;ab1=tick;const e=ease(clamp((t-ab0)/26,0,1)),b=breit(),ein=erst()&&b>470;
   const Z=wart?['GLEICH GEHT','ES LOS']:ein?['TIPPE INS BILD UND SPIELE MIT']:['TIPPE INS BILD','UND SPIELE MIT'],g=ein&&!wart?Math.min(17,b/31):Math.min(16,b/16.5),h=g*1.32,y0=Y-9-h*Z.length,z=(1+.02*Math.sin(t*.075))*(1.3-.3*e);
   if(!wart){const q=(t%110)/110;for(const o of[0,.16]){const u=(q-o)/.5;if(u>0&&u<1){ctx.save();ctx.globalAlpha=(1-u)*.55*e;ctx.strokeStyle='#fff2c0';ctx.lineWidth=2.4*(1-u)+.6;ctx.beginPath();ctx.ellipse(W/2,118,10+u*44,(10+u*44)*.8,0,0,7);ctx.stroke();ctx.restore()}}}
   ctx.save();ctx.globalAlpha*=e;ctx.translate(W/2,y0+h*Z.length/2);ctx.scale(z,z);const mal=c=>Z.forEach((s,i)=>ST.gross(s,0,-h*Z.length/2+i*h,g,c));mal(wart?'#ffe48a':'#fff6d8');
@@ -237,14 +238,14 @@ function menuStell(k){const A=ZULETZT.da();if(k==='mit')return SBOT.stell(menuPu
  sfx('tick');if(k==='welt'){MW0=null;ZULETZT.setz({w:A.w>=3?-1:A.w+1});mMT=tick}else if(k==='stufe')ZULETZT.setz({df:(A.df+1)%3});else if(k==='gegen'){ZULETZT.setz({m:A.m==='cpu'?'local':'cpu'});mMT=tick}else if(k==='evo')ZULETZT.setz({ev:A.ev?0:1,es:A.es||2})}
 // HELD WECHSELN: Heldenwahl im Look des Modus. Nach BEREIT geht es zurueck aufs Startbild (sel.zum)
 function heldWahl(){sfx('select');if(typeof EIN!=='undefined')EIN.ab();openLobby(ctrlVon(ZULETZT.da().m));ZULETZT.fuelle();sel.zum='menu'}
-function menuLos(k){if(k==='mus')return toggleMusic();if(k==='voll')return goFull();if(k==='name'){sfx('tick');return NAME.frage()}if(k==='spiel'){sfx('select');return ZULETZT.los()}if(k==='weiter'){sfx('select');return RUNDE.laden()}if(k==='held')return heldWahl();if(k[0]==='w'&&k.length===2)return SDOCK.welt(+k[1]);
+function menuLos(k){if(k==='mus')return toggleMusic();if(k==='voll')return goFull();if(k==='name'){sfx('tick');return NAME.frage()}if(k==='spiel'){sfx('select');return ZULETZT.los()}if(k==='mitte')return MITTE_SRV.auf();if(k==='weiter'){sfx('select');return RUNDE.laden()}if(k==='held')return heldWahl();if(k[0]==='w'&&k.length===2)return SDOCK.welt(+k[1]);
  if(k==='tasten'){sfx('select');ci_=TOUCH.on?3:{solo:0,bots:1,duell:2,srv:1}[menuModus()];scene='controls';return}if(k==='online'){sfx('select');scene='online';oi=0;return}if(k.startsWith('e_'))return menuStell(k.slice(2));menuWahl(k)}
 // Pfeile springen zum naechsten Knopf in dieser Richtung
 function richtung(L,a,dx,dy){let b=null,bd=1e9;const ax=a.x+a.w/2,ay=a.y+a.h/2;for(const q of L){if(q===a)continue;const x=q.x+q.w/2-ax,y=q.y+q.h/2-ay,v=x*dx+y*dy,s=Math.abs(x*dy)+Math.abs(y*dx);if(v<=4||s>v*2.2+14)continue;const d=v+s*1.8;if(d<bd){bd=d;b=q}}return b}
-function stepMenu(){if(typeof EIN!=='undefined'){if(EIN.schritt()||EIN.stepErst())return;if(mouse.click&&EIN.wartet()&&!mouseFrei())EIN.ab()}const L=menuPunkte(),S=L.some(q=>q.k==='weiter');if(S&&!mfS&&(!mFok||mFok==='spiel'))mFok='weiter';mfS=S;let a=L.find(q=>q.k===mFok);if(!a){mFok=S?'weiter':'spiel';a=L.find(q=>q.k===mFok)}
+function stepMenu(){if(typeof EIN!=='undefined'){if(EIN.schritt()||EIN.stepErst())return;if(typeof MITTE_SRV!=='undefined'&&MITTE_SRV.offen)return MITTE_SRV.schritt();if(mouse.click&&EIN.wartet()&&!mouseFrei())EIN.ab()}const L=menuPunkte(),S=L.some(q=>q.k==='weiter');if(S&&!mfS&&(!mFok||mFok==='spiel'))mFok='weiter';mfS=S;let a=L.find(q=>q.k===mFok);if(!a){mFok=S?'weiter':'spiel';a=L.find(q=>q.k===mFok)}
  for(const[K,x,y]of[[['KeyW','ArrowUp'],0,-1],[['KeyS','ArrowDown'],0,1],[['KeyA','ArrowLeft'],-1,0],[['KeyD','ArrowRight'],1,0]])if(anyP(K)){const b=richtung(L,a,x,y);if(b){mFok=b.k;a=b;sfx('tick')}}
  for(const q of L)if(inR(q.x-2,q.y-2,q.w+4,q.h+4)){if(mouse.moved&&mFok!==q.k){mFok=q.k;sfx('tick')}if(mouse.click){mFok=q.k;return menuLos(q.k)}}
- if(MDREH.tipp()){if(menuModus()==='srv'&&typeof EIN!=='undefined'){EIN.tipp();return}return heldWahl()}   // auch der Held selbst laesst sich antippen. SURVIVAL: der Tipp springt in den Bossfilm (survival_einstieg.js)
+ if(MDREH.tipp()&&menuModus()!=='srv')return heldWahl();   // auch der Held selbst laesst sich antippen. SURVIVAL: dahinter laeuft nur noch der Film, ein Tipp startet nichts (Wunsch des Nutzers 31.12.2026)
  if(anyP(['Enter','Space','KeyF','Comma']))menuLos(mFok)}
 // Liegt der Klick neben allen Knoepfen? (Tipp ins Bild)
 const mouseFrei=()=>!menuPunkte().some(q=>inR(q.x-2,q.y-2,q.w+4,q.h+4));
@@ -315,7 +316,7 @@ function menuZeile(q,an){const{x,y,w,h,e}=q,[k,l,v,c,fenster]=e;ST.tafel(x,y,w,h
 const MDREH=(()=>{const D={w:0,z:0,v:0,an:null,t:-999,lt:performance.now()};   // z Ziel, w gezeigte Drehung (klebt am Finger, laeuft nach dem Loslassen weich nach)
  // SURVIVAL: die ganze freie Szene zwischen den Knoepfen dreht die Kamera und nimmt den Tipp zum Reinspringen, sonst nur der Held in der Mitte
  const weit=()=>menuModus()==='srv'&&typeof EIN!=='undefined',feld=(p,b)=>weit()?p.x>(EIN.erst()?-OX:MLX()+MKB+8)&&p.x<(EIN.erst()?W+OX:MRX()-8):Math.abs(p.x-W/2)<b;
- const drin=p=>scene==='menu'&&!SPIELART.an()&&feld(p,64)&&p.y>32&&p.y<(weit()?SDOCK.Y-4:236);   // SURVIVAL: unten beginnt die Leiste mit Welten und Held. Liegt MODUS WAEHLEN darueber, gehoert der Finger der Karte, nicht dem Helden dahinter
+ const drin=p=>scene==='menu'&&!SPIELART.an()&&!(typeof MITTE_SRV!=='undefined'&&MITTE_SRV.offen)&&feld(p,64)&&p.y>32&&p.y<(weit()?SDOCK.Y-4:236);   // SURVIVAL: unten beginnt die Leiste mit Welten und Held. Liegt MODUS WAEHLEN darueber, gehoert der Finger der Karte, nicht dem Helden dahinter
  cv.addEventListener('pointerdown',e=>{const p=cpos(e);D.tap=0;if(drin(p)){D.an={x:p.x,y:p.y,id:e.pointerId,weg:0};D.v=0}});
  cv.addEventListener('pointermove',e=>{if(!D.an||e.pointerId!==D.an.id)return;const p=cpos(e),d=p.x-D.an.x;D.an.x=p.x;D.an.weg+=Math.abs(d);if(D.an.weg<6)return;D.z+=d*.03;D.v=d*.03;D.t=tick});
  const los=e=>{if(D.an&&e.pointerId===D.an.id){const p=cpos(e);if(e.type==='pointerup'&&D.an.weg<6&&scene==='menu'&&feld(p,52)&&p.y>(weit()?32:62)&&p.y<234)D.tap=tick+1;D.an=null}};   // Tipp auf den Helden (ohne Ziehen) oeffnet die Heldenwahl erst beim Loslassen
@@ -328,6 +329,7 @@ function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModu
  // Hinter der Szene steht schon versteckt der Thronsaal von 3 GEGEN 3 bereit: beim Wechsel ist er sofort da
  const drei=dreiD()&&B3D.zeige({welt:sz?(Z.w<0?zufallWelt():Z.w):w,szene:sz,dreh,helden:[{id:'ich',ci:Z.h,a:B3D.blick(Z.h)+dreh,sofort:true,...(typeof BWL!=='undefined'&&BWL&&BWL.gesten(Z.h)?{}:menuGeste(Z.h))}],kam:{d:Math.max(268,4.15*B3D.hoch('ich')),hh:33,pitch:.035,sx:240,sy:172}});
  if(!drei||B3D.da<1){ctx.save();if(drei)ctx.globalAlpha=1-B3D.da;MSZ(w,!drei);ctx.restore()}
+ if(typeof MITTE_SRV!=='undefined'&&MITTE_SRV.offen&&mo==='srv'){MITTE_SRV.mal(!!sz&&drei&&B3D.da>=1);return meldung(120,true)}
  if(typeof EIN!=='undefined'&&EIN.malErst())return meldung(120,true);   // allererster Start: nur Film, Held und MENUE
  {const q=(mTF()-mMT)/10;if(q>=0&&q<1){ctx.fillStyle=`rgba(3,7,14,${.9*(1-q)*(1-q)})`;ctx.fillRect(-OX,0,CW,H)}}   // Moduswechsel: kurz dunkel, dann steht das neue Bild
  const b=CW*.42;ST.schleier('l',b,sz?.62:.8);ST.schleier('r',b,sz?.56:.72);ST.schleier('u',mo==='srv'?104:70,mo==='srv'?.82:.7);ST.schleier('o',46,.5);
@@ -342,7 +344,8 @@ function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModu
  // Der grosse Knopf atmet leicht
  const z=1+.012*Math.sin(mTF()*.08)+(an('spiel')?.02:0);ctx.save();ctx.translate(s.x+s.w/2,s.y+s.h/2);ctx.scale(z,z);ctx.translate(-s.w/2,-s.h/2);ST.form(0,0,s.w,s.h,{art:'gold',r:9,lippe:6});if(an('spiel'))ST.rahmen(0,0,s.w,s.h,9);
  const gl=(mTF()%210)/34;if(gl<1){ctx.save();ST.rund(0,0,s.w,s.h-6,9);ctx.clip();ctx.fillStyle='rgba(255,255,255,.35)';const X=-40+gl*(s.w+60);poly(ctx,[{x:X,y:0},{x:X+16,y:0},{x:X-6,y:s.h},{x:X-22,y:s.h}],'rgba(255,255,255,.35)');ctx.restore()}
- txt(q?'NEU STARTEN':'SPIELEN',s.w/2,q?14:11,q?12:16,'#2a1400','center','rgba(255,246,200,.8)');ANZ.zeile(ZULETZT.name(),s.w/2,31,s.w-14,'#5a2c00','center');txt(ZULETZT.klein(),s.w/2,41,6,'#6a3a08','center',null);ctx.restore();
+ {const v=s.h<54?3.5:0;txt(q?'NEU STARTEN':'SPIELEN',s.w/2,(q?14:11)-v,q?12:16,'#2a1400','center','rgba(255,246,200,.8)');ANZ.zeile(ZULETZT.name(),s.w/2,31-v*1.5,s.w-14,'#5a2c00','center');txt(ZULETZT.klein(),s.w/2,41-v*1.7,6,'#6a3a08','center',null)}ctx.restore();
+ {const m=p('mitte');if(m)MITTE_SRV.knopf(m,an('mitte'))}
  ctx.restore();
  const C=CHARS[Z.h];if(mo==='duell'){const x=46+Math.min(22,OX*.3),g=CHARS[ZULETZT.gegner()];ST.gross('VS',W/2,150,16,GOLDF);ANZ.zeile(C.short,W/2-x,222,76,PCOL[0]);ANZ.zeile(g.short,W/2+x,222,76,PCOL[1])}else if(mo!=='srv')ST.gross(C.short,W/2,217,16,'#fff6d8');
  if(mo==='srv')SDOCK.mal(L,an);else{const h=p('held');ST.knopf(h.x,h.y,h.w,h.h,Z.m==='local'?'HELDEN WAEHLEN':'HELD WECHSELN',{hi:an('held'),g:8})}

@@ -76,10 +76,9 @@ const SEVO=(()=>{
  {const h0=hitArena;hitArena=function(p,m,base,o){const H=m&&(m.mon||p&&p.feind&&m.isHero)&&!(o&&o.evo)?da(p):null;if(!H||!H.treffer)return h0(p,m,base,o);const q=PJ,d=h0(p,m,base,o);if(d>0)sicher('t'+p.ci,()=>{},()=>H.treffer(p,m,d,o||{},E(p),q));return d}}
  {const h0=H3.hero;H3.hero=function(p,i){const r=h0(p,i),H=da(p);if(H&&H.schritt&&!p.down&&!p.gone&&Wv.phase==='fight')sicher('r'+p.ci,()=>{},()=>H.schritt(p,E(p)));return r}}
 
- // ---------------------------------------------------------- START: alle beginnen in der Grundform. Der Einstieg aus dem Film bringt die Stufe mit, die nach so vielen Wellen passt
- const VOR={lauf:0,kampf:2,tuerme:3,boss:4};
- {const s0=startArena;startArena=function(c){const r=s0(c),V=Wv;zu();ANS=null;autoK='';if(V&&V.srv){const v=c&&c.srv&&VOR[c.srv.sz]||0;V.ex=[v,v];
-   for(const p of V.P)if(p){const w=p.evo&&p.evo[0]===1?1:0;p.evo=[v>=AB[0]&&EVOS.da(p.ci)?w:-1,-1,-1,-1];p.evoQ=[];p.ef=null;p.ew=null;p.evq=null;p.evB=0;p.uF=0;if(!gast())werte(p),p.hp=p.maxhp}}return r}}
+ // ---------------------------------------------------------- START: alle beginnen in der Grundform. Wer spaeter einsteigt (EIN.SZ), bringt nur die Erfahrung mit und waehlt die faelligen Stufen selbst
+ {const s0=startArena;startArena=function(c){const r=s0(c),V=Wv;zu();ANS=null;autoK='';if(V&&V.srv){const v=c&&c.srv&&typeof EIN!=='undefined'&&EIN.SZ[c.srv.sz]?EIN.SZ[c.srv.sz].vor:0;V.ex=[v,v];
+   for(const p of V.P)if(p){p.evo=[-1,-1,-1,-1];p.evoQ=[];p.ef=null;p.ew=null;p.evq=null;p.evB=0;p.uF=0;if(!gast())werte(p),p.hp=p.maxhp}}return r}}
  // ---------------------------------------------------------- ONLINE: se = Erfahrung je Seite (mal 100), wer sich gerade verwandelt, Vorsprung je Platz
  {const a0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&an()&&Wv.ex)o.se=[Math.round(Wv.ex[0]*100),Math.round(Wv.ex[1]*100),Wv.P.reduce((n,p,i)=>p&&p.ew?n|1<<i:n,0),Wv.P.map(p=>p&&p.evB?Math.round(p.evB*100):0)];return a0(o)}}
  {const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);if(d&&d.se&&Wv){Wv.ex=[d.se[0]/100,d.se[1]/100];Wv.P.forEach((p,i)=>{if(p){p.ew=d.se[2]>>i&1?{t:0}:null;p.evB=d.se[3]&&d.se[3][i]/100||0}})}}}
