@@ -65,9 +65,11 @@ const TWBOSS=(()=>{
  const SF=[[74,0],[132,66],[104,0]];
  // Boden bricht auf: 60 Schritte Warnung, damit auch der langsamste Held zu Fuss herauskommt. Der naechste Aufbruch zeigt sich erst, wenn der vorige vorbei ist
  const WALD={ab:8,la:60,frei:78,je:64,ende:8+2*64+60+40};
- // Die Kreise eines Aufbruchs: einer unter jedem Helden, auch in der Ecke (stehen zwei auf einem Fleck, nur einer), dazu zwei Ringe um den Riesen. Ein Ringkreis, der einem Helden den Weg hinaus versperrt, faellt weg
- const aufbruch=(m,hs,i)=>{const L=[],geht=(x,y)=>x>=24&&y>=20&&x<=K3D.M.w-24&&y<=K3D.M.h-20,nah=(A,x,y,r)=>A.some(q=>Math.hypot(q[0]-x,(q[1]-y)*YS)<r);for(const h of hs)if(abst(m,h)<330&&!nah(L,h.x,h.y,27))L.push([h.x,h.y]);
-  const N=L.slice();for(const[r,n]of[[72,5],[142,8]])for(let j=0;j<n;j++){const w=j*TAU/n+i*TAU/n/3+r,x=m.x+cos(w)*r,y=m.y+sin(w)*r/YS;if(geht(x,y)&&!nah(N,x,y,WALD.frei))L.push([x,y])}return L};
+ // Die Kreise eines Aufbruchs: einer unter jedem Helden, auch in der Ecke, dazu zwei Ringe um den Riesen. Stehen Helden dicht beisammen, bekommt nur der einen, der naeher am Rand steht: Kreise, die sich ueberdecken, wuerden sie an der Wand einsperren.
+ // Ein Ringkreis, der einem Helden den Weg hinaus versperrt, faellt weg
+ const aufbruch=(m,hs,i)=>{const L=[],M=K3D.M,nah=(A,x,y,r)=>A.some(q=>Math.hypot(q[0]-x,(q[1]-y)*YS)<r),rand=h=>Math.min(h.x,M.w-h.x,h.y*YS,(M.h-h.y)*YS),H=hs.filter(h=>abst(m,h)<330).sort((a,b)=>rand(a)-rand(b));
+  for(const h of H)if(!nah(L,h.x,h.y,60))L.push([h.x,h.y]);
+  const N=H.map(h=>[h.x,h.y]);for(const[r,n]of[[72,5],[142,8]])for(let j=0;j<n;j++){const w=j*TAU/n+i*TAU/n/3+r,x=m.x+cos(w)*r,y=m.y+sin(w)*r/YS;if(x>=24&&y>=20&&x<=M.w-24&&y<=M.h-20&&!nah(N,x,y,WALD.frei))L.push([x,y])}return L};
  A.baumriese={
   a1:{da:(m,t,d)=>d<235&&eben(m,t),los(m,t){ma(m,'a1');m.hs=[];const w=wz(m,t);m.wa=w;for(const v of[[0],[-.5,0,.5],[-.9,-.45,0,.45,.9]][ph(m)])reihe(m,w+v,42);ev({k:'sfx',s:'heavy'})}},
   a2:{da:(m,t,d)=>d<150&&eben(m,t),los(m){ma(m,'a2');ev({k:'sfx',s:'waechter'})}},
