@@ -31,7 +31,7 @@ const SLEX=(()=>{
  function gegner(){return welten().map(w=>{const E=(k,r)=>({id:'m'+w+k,k,r,w,n:MON.W[k].n,d:SATZ[k]||''}),R=[[],[],[],[]],b=MON.boss(w);if(MON.W[b])for(const k of[b].concat(typeof BOSS2!=='undefined'?BOSS2.NAMEN[w===1?1:0].filter(k=>k):[]))R[0].push(E(k,0));
    for(const e of MON.wellen(w).slice().sort((a,b)=>a.ab-b.ab)){const M=MON.W[e.art];if(!M)continue;const r=M.schwer?1:M.hp>=MITTEL?2:3;R[r].push(E(e.art,r))}
    for(const r of R)r.sort((a,b)=>MON.W[b.k].hp-MON.W[a.k].hp).forEach((e,i)=>e.p=i);if(typeof SHELD!=='undefined')R[1].push({id:'m'+w+'held0',k:'held0',r:1,w,n:'HELDEN',d:SATZ.held0,ci:0,p:R[1].length});   // der Staerkste einer Reihe steht in der Mitte
-   return{id:'g'+w,g:'gegner',w,n:SDOCK.name(w),c:w===1?'#ff9a50':'#5fd8ff',R,alle:R.flat()}})}
+   return{id:'g'+w,g:'gegner',w,n:SDOCK.name(w),c:w===3?'#a8ec5a':w===1?'#ff9a50':'#5fd8ff',R,alle:R.flat()}})}
  const BF={arrow:'#7fc8ff',mortar:'#ffb060',spawn:'#7dff9a'};
  function bauen(){const L=[];for(const ty of BAU.TK){const T=BAU.TYP[ty],[a,B]=SUPG.BAUM[ty],W=SUPG.W;L.push({id:'b'+ty,g:'bauen',k:ty,ty,lv:1,w1:'',w2:'',n:T.n,u:'STUFE 1',d:SATZ[ty]||T.d,c:BF[ty]||'#ffd040'});
    for(const w of a)L.push({id:'b'+ty+w,g:'bauen',k:w,ty,lv:2,w1:w,w2:'',n:W[w].n,u:T.n+' STUFE 2',d:W[w].d,c:W[w].c});
