@@ -11,7 +11,7 @@ const TWALD=(()=>{
  // Kahler krummer Baum: Stamm mit Knick, Aeste mit Zweigen. s = Zufall, n Aeste. Gibt die Spitze des ersten Astes zurueck (dort haengt eine Laterne)
  function baum(K,B,x,y,z,h,r,s,n,arm){const c0=K.colL('#1c1622'),c1=K.colL('#57485e'),f=i=>K.hs(s,i),w=f(1)*6.28,P=[[x,y-3,z,r*1.5],[x+Math.cos(w)*h*.03,y+h*.12,z+Math.sin(w)*h*.03,r]];let k=w;for(let i=1;i<=4;i++){k+=(f(i+4)-.5)*2.6;const q=P[P.length-1];P.push([q[0]+Math.cos(k)*h*.09,y+h*(.12+i*.19),q[2]+Math.sin(k)*h*.09,r*(1-i*.2)])}rohr(K,B,P,c0,c1,6);
   for(let i=0;i<5;i++){const a=i/5*6.28+f(20),R=r*(2.1+f(i+21));rohr(K,B,[[x,y+r*1.6,z,r*.6],[x+Math.cos(a)*R*.7,y+r*.4,z+Math.sin(a)*R*.7,r*.42],[x+Math.cos(a)*R*1.3,y-2,z+Math.sin(a)*R*1.3,r*.12]],c0,c0,4)}
-  let T=null;for(let i=0;i<n;i++){const q=P[2+i%4],a=i===0&&arm!=null?arm:f(i+30)*1.2+i*2.4,l=h*(.26+f(i+40)*.2),x1=q[0]+Math.cos(a)*l*.55,z1=q[2]+Math.sin(a)*l*.55,y1=q[1]+l*(.1+f(i+50)*.3),x2=q[0]+Math.cos(a+.3)*l,z2=q[2]+Math.sin(a+.3)*l,y2=y1+l*(i===0&&arm!=null?-.02:.3-f(i+60)*.3),b=q[3]*.55;
+  let T=null;for(let i=0;i<n;i++){const q=P[i===0&&arm!=null?4:2+i%4],a=i===0&&arm!=null?arm:f(i+30)*1.2+i*2.4,l=i===0&&arm!=null?30:h*(.26+f(i+40)*.2),x1=q[0]+Math.cos(a)*l*.55,z1=q[2]+Math.sin(a)*l*.55,y1=q[1]+l*(.1+f(i+50)*.3),x2=q[0]+Math.cos(a+.3)*l,z2=q[2]+Math.sin(a+.3)*l,y2=y1+l*(i===0&&arm!=null?-.02:.3-f(i+60)*.3),b=q[3]*.55;
    rohr(K,B,[[q[0],q[1],q[2],b],[x1,y1,z1,b*.65],[x2,y2,z2,b*.22]],c0,c1,4);if(!T)T=[x2,y2,z2];
    if(K.q)for(let j=0;j<2;j++){const g=a+(j?1:-1)*(.7+f(i*2+j+70)*.6),m=l*(.24+f(i+80)*.2);rohr(K,B,[[x1,y1,z1,b*.4],[x1+Math.cos(g)*m,y1+m*(.5+f(i+j+90)*.5),z1+Math.sin(g)*m,b*.1]],c1,c1,3)}}return T}
  // Grabsteine, lokal: x breit, z nach vorn. a 0 Bogen, 1 Kreuz, 2 abgebrochen, 3 spitz
@@ -57,21 +57,28 @@ const TWALD=(()=>{
  const oben=(x,y)=>{let h=K3D.hAt(x,y);for(const r of[...K3D.M.walls,...K3D.M.rand])if(Math.abs(x-r.x)<r.w/2&&Math.abs(y-r.y)<r.h/2)h=Math.max(h,K3D.hAt(r.x,r.y)+r.ht);return h};
  let LA=[],LU=[];   // LA Laternen [x,y,z des Lichts], LU Ecken des Lichtnetzes
  // Laterne: Kaefig aus Eisen an einer Kette
- function laterne(K,B,T,l){const c=K.colL('#4a4452'),d=K.colL('#18141e'),g=K.colL('#c8a040'),[x,y,z]=[T[0],T[1]-l-9,T[2]];rohr(K,B,[[T[0],T[1]+1,T[2],.6],[x,y+9,z,.6]],d,c,4);K.prism(B,x,z,y+6,y+10,6.6,1,6,c,g);K.prism(B,x,z,y-8.6,y-6.6,4.4,6,6,d,c);K.prism(B,x,z,y-11,y-8.6,.6,3,6,g,d);
-  for(let i=0;i<6;i++){const a=i/6*6.2832+.26;K.box(B,x+Math.cos(a)*5.4-.5,x+Math.cos(a)*5.4+.5,y-7,y+7,z+Math.sin(a)*5.4-.5,z+Math.sin(a)*5.4+.5,c,c,d)}LA.push([x,y,z])}
+ function laterne(K,B,T,l){const c=K.colL('#4a4452'),d=K.colL('#18141e'),g=K.colL('#c8a040'),k=1.5,[x,y,z]=[T[0],T[1]-l-15,T[2]];rohr(K,B,[[T[0],T[1]+1,T[2],.8],[x,y+14,z,.8]],d,c,4);K.prism(B,x,z,y+9,y+15,10,1.4,6,c,g);K.prism(B,x,z,y-13,y-10,6.6,9,6,d,c);K.prism(B,x,z,y-17,y-13,.8,4.4,6,g,d);
+  for(let i=0;i<6;i++){const a=i/6*6.2832+.26;K.box(B,x+Math.cos(a)*5.4*k-.6,x+Math.cos(a)*5.4*k+.6,y-10.5,y+10.5,z+Math.sin(a)*5.4*k-.6,z+Math.sin(a)*5.4*k+.6,c,c,d)}LA.push([x,y,z])}
  function mast(K,B,x,y,z,h,arm){const c=K.colL('#3e3848'),d=K.colL('#17131e'),X=x+Math.cos(arm)*17,Z=z+Math.sin(arm)*17;K.prism(B,x,z,y,y+3,4.6,3.6,6,c,c);rohr(K,B,[[x,y+2,z,2.2],[x,y+h*.6,z,1.7],[x,y+h,z,1.5],[x+(X-x)*.4,y+h+5,z+(Z-z)*.4,1.3],[X,y+h+2,Z,1]],d,c,5);rohr(K,B,[[x,y+h*.72,z,.8],[x+(X-x)*.62,y+h+4,z+(Z-z)*.62,.8]],c,c,4);return[X,y+h+2,Z]}
  function boden(K,B,G,D){LA=[];LU=[];if(!an())return;const M=K3D.M,hs=K.hs,WX=M.w,WZ=M.h*YS,du=!!M.duell;
-  for(const r of M.rand)if(r.ht===GRAB)grab(K,B,G,r);if(!du)kapelle(K,B,G);
+  for(const r of M.rand)if(r.ht===GRAB)grab(K,B,G,r);if(!du)kapelle(K,B,G);pflaster(K,B);
   (M.seelen||[]).forEach((o,i)=>{const h=oben(o[0],o[1]),x=o[0],z=o[1]*YS,wand=M.walls.some(w=>Math.abs(w.x-x)<8&&Math.abs(w.y-o[1])<8),arm=du&&o[1]>M.h/2?-2.2:o[1]>M.h*.66?-2.4:2.4;
-   const T=wand?baum(K,B,x,h-2,z,i===3?112:84,i===3?8.5:5.6,i*7+3,i===3?8:5,arm):mast(K,B,x,h,z,34,arm);laterne(K,B,T,wand?7:4);licht(K,i,o)});
+   const T=wand?baum(K,B,x,h-2,z,i===3?112:84,i===3?8.5:5.6,i*7+3,i===3?8:5,arm):mast(K,B,x,h,z,46,arm);laterne(K,B,T,wand?7:4);licht(K,i,o)});
   // Baeume draussen hinter der Mauer: schwarze Aeste vor dem Himmel, dazu kleine Steine und Kreuze an der Innenkante der Mauer
   const n=K.q?22:9;for(let i=0;i<n;i++){const s=i%3,a=(i+.3+hs(i,2)*.5)/n,x=s===0?WX+34+hs(i,3)*30:a*WX,z=s===0?a*WZ:s===1?-34-hs(i,3)*26:WZ+34+hs(i,3)*26;baum(K,B,x,-34,z,150+hs(i,5)*50,8+hs(i,6)*3,i*11+5,K.q?6:4)}
   const frei=(x,y)=>{if(!K3D.inside(x,y))return false;const k=K3D.idx(x,y);return!(M.sol[k]||M.rp[k]>=0||M.lv[k]||M.tore.some(t=>Math.hypot(t.x-x,t.y-y)<64)||M.haendler&&Math.hypot(M.haendler[0]-x,M.haendler[1]-y)<50)};
   for(let i=0,m=K.q?44:18;i<m;i++){const s=i%2,x=(i+.2+hs(i,12)*.6)/m*WX,y=s?M.h-5:5;if(!frei(x,y))continue;stein(K,B,x,0,y*YS,s?3.1416:0,(hs(i,14)*4)|0,.8+hs(i,15)*.4,i);if(hs(i,16)<.4)kerze(K,B,G,x+8,0,y*YS+(s?-4:4),hs(i,17))}
   for(let i=0,m=K.q?14:6;i<m;i++){const y=(i+.5)/m*M.h,x=WX-5;if(frei(x,y))stein(K,B,x,0,y*YS,-1.5708,(hs(i,24)*4)|0,.9+hs(i,25)*.4,i+3)}}
+ // Alter Pflasterweg: lose flache Platten vom Haendler zum Gitter und von den hinteren zu den vorderen Toren, dazu welkes Laub. Einzelne Steine statt einer gemalten Flaeche
+ const WEGE=[[[60,320],[300,336],[640,336],[960,320]],[[240,40],[262,200],[290,336],[330,430]],[[840,40],[850,200],[830,330],[720,470],[660,600]],[[880,600],[850,460],[820,330]]];
+ function pflaster(K,B){const M=K3D.M,hs=K.hs,du=!!M.duell,c=['#80828e','#6e6f7e','#8c9092','#74786c'].map(h=>K.mul(K.colL(h),.62)),L=du?[[[60,176],[400,190],[760,176]],[[60,704],[400,690],[760,704]]]:WEGE;let n=0;
+  const platte=(x,z,r,s,col)=>{const h=K3D.hAt(x,z/YS)+.4+(s%7)*.07,k=5+(s%2),P=[];for(let i=0;i<k;i++){const a=i/k*6.2832+hs(s,1)*6,q=r*(.75+hs(s,i+2)*.4);P.push([x+Math.cos(a)*q,h,z+Math.sin(a)*q])}for(let i=1;i<k-1;i+=2){const e=P[Math.min(i+2,k-1)];K.quad(B,P[0],e,P[i+1],P[i],col)}};
+  const gut=(x,y)=>{if(!K3D.inside(x,y))return false;for(const[a,b]of[[0,0],[7,0],[-7,0],[0,6],[0,-6]]){if(!K3D.inside(x+a,y+b))return false;const k=K3D.idx(x+a,y+b);if(M.sol[k]||M.rp[k]>=0||K3D.hAt(x+a,y+b)!==K3D.hAt(x,y))return false}return true};
+  for(const W of L)for(let j=0;j<W.length-1;j++){const[a,b]=W[j],[e,f]=W[j+1],l=Math.hypot(e-a,(f-b)*YS),m=Math.round(l/(K.q?8.5:17));for(let i=0;i<m;i++){n++;const t=i/m,o=(hs(n,31)-.5)*44,u=[-(f-b)*YS/l,(e-a)/l],x=a+(e-a)*t+u[0]*o,y=b+(f-b)*t+u[1]*o/YS;if(hs(n,33)<.16||!gut(x,y))continue;platte(x,y*YS,4.4+hs(n,34)*3.6,n,c[n%4])}}
+  const la=['#6a4a2c','#7a3f34','#5a5230','#55406a'].map(h=>K.mul(K.colL(h),.8));for(let i=0,m=K.q?150:50;i<m;i++){const x=hs(i,51)*M.w,y=hs(i,52)*M.h;if(gut(x,y))for(let j=0;j<2;j++)platte(x+hs(i,j+53)*14-7,y*YS+hs(i,j+55)*14-7,1.6+hs(i,57)*1.2,i*3+j,la[(i+j)%4])}}
  // Licht einer Laterne: Kern, zwei gekreuzte Scheine, Ring aus SOLL Stuecken am Boden. Je Ecke [x,y,z, r,g,b,a, Laterne, Art: -1 Schein, 0.. Stueck des Rings]
  function licht(K,i,o){const S=SEELEN.SOLL,[x,y,z]=LA[LA.length-1],a=K.colL('#b8ff7a'),b=K.colL('#58e84a'),E=(X,Y,Z,c,al,q)=>LU.push(X,Y,Z,c[0],c[1],c[2],al,i,q),T=(A,B,C)=>{E(...A);E(...B);E(...C)};
-  for(const[dx,dz]of[[1,0],[0,1]])for(let j=0;j<10;j++){const u=j/10*6.2832,w=(j+1)/10*6.2832,f=(t,r)=>[x+dx*Math.cos(t)*r,y+Math.sin(t)*r,z+dz*Math.cos(t)*r];T([x,y,z,a,.95,-1],[...f(u,7),b,.6,-1],[...f(w,7),b,.6,-1]);T([x,y,z,b,.5,-1],[...f(u,34),b,0,-1],[...f(w,34),b,0,-1])}
+  for(const[dx,dz]of[[1,0],[0,1]])for(let j=0;j<10;j++){const u=j/10*6.2832,w=(j+1)/10*6.2832,f=(t,r)=>[x+dx*Math.cos(t)*r,y+Math.sin(t)*r,z+dz*Math.cos(t)*r];T([x,y,z,a,.95,-1],[...f(u,9),b,.6,-1],[...f(w,9),b,.6,-1]);T([x,y,z,b,.55,-1],[...f(u,46),b,0,-1],[...f(w,46),b,0,-1])}
   const h=(X,Z)=>(K3D.inside(X,Z/YS)?K3D.hAt(X,Z/YS):0)+.9,X0=o[0],Z0=o[1]*YS;for(let s=0;s<S;s++)for(let j=0;j<4;j++){const g=.06,u=(s+g+j/4*(1-2*g))/S*6.2832-1.5708,w=(s+g+(j+1)/4*(1-2*g))/S*6.2832-1.5708,f=(t,r)=>{const X=X0+Math.cos(t)*r,Z=Z0+Math.sin(t)*r;return[X,h(X,Z),Z]};
     T([...f(u,35),b,1,s],[...f(w,35),b,1,s],[...f(w,40),a,1,s]);T([...f(u,35),b,1,s],[...f(w,40),a,1,s],[...f(u,40),a,1,s])}}
  const lMat=T=>new T.ShaderMaterial({uniforms:{uT:{value:0},uF:{value:[0,0,0,0,0]},uL:{value:[1,1,1,1,1]}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,

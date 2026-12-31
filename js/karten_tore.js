@@ -32,13 +32,13 @@ const TORE=(()=>{
  const ins=(K,B,Q,s,u,y)=>{const p=W3(s,u,y||0,0);K.an(B,Q,p[0],p[1],p[2],1,SEITE[s].ry)};
  // ---------------------------------------------------------- FARBEN (K5a NACHT) je Karte (Karte 8 + Welt): Atlantis, Magma
  // fl Flammen, gl Schein, gi/ho/ri Licht aus Gitter, Hoehle, Riss, ne Bodennebel, al/am/ah Bewuchs (Magma: Russ), mo Moos, rk Fels der Hoehle, sp Splitter am Riss, dk Grundton der ganzen Karte, li Licht, ra Rauch
- // wa: Mauern heller als der Weltstein, tu: Tunnel hinter den Toren (vorn, Tiefe)
+ // wa: Mauern heller als der Weltstein, st: eigener Mauerstein statt dem der Welt [hell, dunkel, Zier], tu: Tunnel hinter den Toren (vorn, Tiefe)
  // fluss: Rinnsal am Rand [Mitte, Mauer, Kante], Deckkraft dazu. lava: gluehende Adern statt Algen
  const FARBE=[
   {fl:['#ff7a1c','#ffd070'],gl:'#ffa040',gi:'#ff9a40',ho:'#7cff9a',ri:'#ff4a1a',ne:'#9cb8d8',al:'#1e4a3a',am:'#2c6a4a',ah:'#3c8a5a',mo:'#3c7a52',rk:['#6a7a84','#55646e','#7e8c94'],sp:['#262a2e','#3c4246'],kn:'#d8d0bc',la:'#ffc860',dk:[.7,.74,.84],li:'#b4c4ff',ra:'#7a8590',fluss:['#1c86b8','#0c4a78','#bff0ff'],fa:[.5,.72,.55],tu:['#141c22','#010203']},
   {fl:['#ff6a14','#ffd060'],gl:'#ff8a34',gi:'#ff9a40',ho:'#ffc040',ri:'#ff3a10',ne:'#b8705a',al:'#1c1210',am:'#33201a',ah:'#4a2c22',mo:'#4a2a20',rk:['#5a4640','#46342e','#6e564c'],sp:['#241c1a','#3e302c'],kn:'#d8c8b0',la:'#ffc860',dk:[.8,.67,.66],wa:1.55,li:'#ffd0bc',ra:'#7c6258',fluss:['#ff6a14','#ffb838','#ffe48a'],fa:[.92,.98,.8],tu:['#2a120a','#0a0302'],lava:1},,
   // 3 TOTENWALD: gruenes Feuer, violette Hoehlen und Risse, Moorwasser am Rand. 2 (EISKRONE) hat noch keine Arena
-  {fl:['#2ec84a','#c8ff8a'],gl:'#7cf060',gi:'#a0ff70',ho:'#a85aff',ri:'#8a3aff',ne:'#90b498',al:'#1a3420',am:'#2a5228',ah:'#4c8038',mo:'#3c5a34',rk:['#565864','#42434e','#6c6e7a'],sp:['#1e1a28','#383246'],kn:'#d0d2be',la:'#ffc860',dk:[.66,.68,.78],li:'#bcc6ea',ra:'#66786c',fluss:['#23402a','#0e1c16','#8ad86a'],fa:[.62,.8,.3],tu:['#14141c','#020204']}];
+  {fl:['#2ec84a','#c8ff8a'],gl:'#7cf060',gi:'#a0ff70',ho:'#a85aff',ri:'#8a3aff',ne:'#90b498',al:'#1a3420',am:'#2a5228',ah:'#4c8038',mo:'#3c5a34',rk:['#565864','#42434e','#6c6e7a'],sp:['#1e1a28','#383246'],kn:'#d0d2be',la:'#ffc860',dk:[.55,.51,.66],st:['#6a6c7a','#3c3d49','#8c94a0'],li:'#c4c8ea',ra:'#66786c',fluss:['#23402a','#0e1c16','#8ad86a'],fa:[.62,.8,.3],tu:['#14141c','#020204']}];
  const F=()=>FARBE[K3D.M.welt??K3D.M.i-8]||FARBE[0];
  // ---------------------------------------------------------- FESTE TEILE
  // Leuchten fuer das Leucht-Netz: [x,y,z, r,g,b,a, tor (-1 = Fackel), Grundanteil geschlossen]
@@ -121,7 +121,7 @@ const TORE=(()=>{
  // Goldenes Zeichen am Boden jeder Verschanz-Stelle: hier lohnt sich eine Festung (nur Bild)
  function zeichen(K,D){if(typeof SRVK==='undefined')return;for(const s of SRVK.spots()){const c=K.colL('#e8c060');K.ring(D,s.x,s.y,21,22.4,c,.5,32);K.ring(D,s.x,s.y,25,25.8,c,.3,32);const h=K3D.hAt(s.x,s.y)+.7,z=s.y*K3D.YS,a=K.wa(c,.5);for(let i=0;i<4;i++){const t=i*1.5708,C=Math.cos(t),N=Math.sin(t),p=(u,v)=>[s.x+C*u-N*v,h,z+N*u+C*v];K.quad(D,p(12,3.4),p(19,0),p(12,-3.4),p(8,0),a)}}}
  // ---------------------------------------------------------- AUFBAU (feste Netze B beleuchtet, G leuchtend, D durchsichtig)
- function boden(K,B,G,D){LU=[];RA=[];ZT=[];if(!an())return;const f=F();if(f.wa)K=Object.assign({},K,{WC:K.mul(K.WC,f.wa),WD:K.mul(K.WD,f.wa)});const M=K3D.M,q=K.q,WX=M.w,WZ=M.h*K3D.YS,M0=K.mul(K.WC,.78),MD=K.mul(K.WD,.85),MH=K.mul(K.WC,.95),TR=K.TR,al=K.colL(f.al),hs=K.hs;
+ function boden(K,B,G,D){LU=[];RA=[];ZT=[];if(!an())return;const f=F();if(f.wa)K=Object.assign({},K,{WC:K.mul(K.WC,f.wa),WD:K.mul(K.WD,f.wa)});if(f.st)K=Object.assign({},K,{WC:K.colL(f.st[0]),WD:K.colL(f.st[1]),TR:K.colL(f.st[2])});const M=K3D.M,q=K.q,WX=M.w,WZ=M.h*K3D.YS,M0=K.mul(K.WC,.78),MD=K.mul(K.WD,.85),MH=K.mul(K.WC,.95),TR=K.TR,al=K.colL(f.al),hs=K.hs;
   // Grundton der ganzen Karte (Boden, Klippen, Statuen) dunkler und kuehler, bevor die Arena dazukommt
   for(let i=0;i<B.c.length;i+=3){B.c[i]*=f.dk[0];B.c[i+1]*=f.dk[1];B.c[i+2]*=f.dk[2]}
   // Oeffnungen je Seite: Tore und Nische
@@ -152,8 +152,8 @@ const TORE=(()=>{
    else{const[R,L]=nische(K,B,G,w);ins(K,B,R,s,um);ins(K,G,L,s,um)}}
   // Randmauern (M.rand): Mauerwerk mit Feuerschale
   for(const r of M.rand){if(r.ht<4)continue;if(r.ht===22)continue;if(r.ht<40){niedrig(K,B,G,r);continue}   // 22: Graeberfeld (karten_totenwald.js)
-   const x0=r.x-r.w/2,x1=r.x+r.w/2,z0=(r.y-r.h/2)*K3D.YS,z1=(r.y+r.h/2)*K3D.YS,h=r.ht+6;K.box(B,x0,x1,-6,h,z0,z1,K.mul(MH,.9),M0,MD);K.box(B,x0-1.2,x1+1.2,h-4,h-1,z0-1.2,z1+1.2,K.mul(TR,.7),K.mul(TR,.55));
-   for(const[a,b]of[[x0,z0],[x1-5,z0],[x0,z1-5],[x1-5,z1-5]])K.box(B,a,a+5,h,h+5,b,b+5,MH,M0);for(let y=6;y<h-6;y+=10)K.box(B,x0-.4,x1+.4,y,y+.8,z0-.4,z1+.4,MD);
+   const x0=r.x-r.w/2,x1=r.x+r.w/2,z0=(r.y-r.h/2)*K3D.YS,z1=(r.y+r.h/2)*K3D.YS,g0=K3D.hAt(r.x,r.y),h=g0+r.ht+6;K.box(B,x0,x1,g0-6,h,z0,z1,K.mul(MH,.9),M0,MD);K.box(B,x0-1.2,x1+1.2,h-4,h-1,z0-1.2,z1+1.2,K.mul(TR,.7),K.mul(TR,.55));
+   for(const[a,b]of[[x0,z0],[x1-5,z0],[x0,z1-5],[x1-5,z1-5]])K.box(B,a,a+5,h,h+5,b,b+5,MH,M0);for(let y=g0+6;y<h-6;y+=10)K.box(B,x0-.4,x1+.4,y,y+.8,z0-.4,z1+.4,MD);
    const cx=(x0+x1)/2,cz=(z0+z1)/2;K.prism(B,cx,cz,h,h+3,3,6,8,K.colL('#2c2420'),K.colL('#4a3c30'));K.prism(G,cx,cz,h+2,h+9,4.5,0,6,K.colL(f.fl[0]),K.colL(f.fl[1]),.3);K.prism(G,cx,cz,h+3,h+12,2.4,0,5,K.colL(f.fl[1]),[1,1,1],1);halo(K,cx,h+8,cz,q?11:8,f.gl,.45,-1,1)}
   if(f.lava)klippen(K,G,D);wasser(K,D);zeichen(K,D);
   // Boden: Knochen, Algenflecken, Nebel (flach, nie ein Hindernis)
