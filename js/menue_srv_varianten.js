@@ -1,6 +1,6 @@
 // Fallen Thrones - Hintergrund des SURVIVAL-Felds im Hauptmenue: drei Vorschlaege. H1 ist der Film (Standard). ?hg=2 LAGER, ?hg=3 WELLEN-WEG. Waehlt der Nutzer, bleibt einer, der Rest dieser Datei kann weg.
 // =====================================================================================
-// H2 LAGER: der eigene Held und sein Team stehen nachts an der Feuerschale, niemand kaempft, die Kamera zieht langsam vorbei. Dieselbe Halle wie im Film, aber keine Monster, keine Bauten, keine Treffer.
+// H2 LAGER: der eigene Held und sein Team stehen nachts an der Feuerschale, niemand kaempft, die Kamera steht vor dem Feuer und zieht langsam von links nach rechts. Dieselbe Halle wie im Film, aber keine Monster, keine Bauten, keine Treffer.
 // H3 WELLEN-WEG: kein 3D. Das Bild der Karte, darueber der Weg der Wellen 1 bis 20 mit Bossen, eigener Fahne am Rekord und dem Kopf des Helden daneben. Am sparsamsten fuer alte Handys.
 // Die Seite MITTENDRIN zeigt immer die Filme, auch bei H3 (dort laedt der Film dann erst beim Oeffnen).
 // =====================================================================================
@@ -9,8 +9,8 @@ const HGV=(()=>{
  // ---------------------------------------------------------- H2
  if(typeof MENUE_SRV!=='undefined'&&MENUE_SRV.K){const{held,zu,team,LEER,MX,MZ,YS}=MENUE_SRV.K;
   for(const[w,s]of[[0,1],[1,-1],[3,1]]){const F=MENUE_SRV.filme(w);if(!F)continue;const X=125*s,Z=-150,m=k=>[k[0],X+k[1]*s,k[2],Z+k[3],X+k[4]*s,k[5],Z+k[6],k[7],k[8]*s];
-   F.push({n:'lager',dauer:1500,folge:0,ruhig:1,start(q,ci){q.tempo=.8;const P=[[-34,40,-.72],[-56,-6,.12],[6,50,-1.55]];[ci,...team(ci)].forEach((c,i)=>{const[a,b,r]=P[i],p=held(q,c,X+a*s,Z+b);p.schau=Math.atan2(-b,-a*s);p.bl=p.aim=p.schau});q.ki=()=>LEER();q.gitter=()=>0},
-    kam:[[0,-96,34,118,-22,30,16,37,.02],[380,-128,26,74,-24,30,14,36,.01],[760,-84,40,132,-22,29,18,37,-.01],[1140,-40,30,140,-22,30,18,36,-.02],[1500,-96,34,118,-22,30,16,37,.02]].map(m)})}
+   F.push({n:'lager',dauer:1500,folge:0,ruhig:1,start(q,ci){q.tempo=.8;const P=[[-32,-8],[30,-20],[-64,-36]];[ci,...team(ci)].forEach((c,i)=>{const[a,b]=P[i],p=held(q,c,X+a*s,Z+b);p.schau=Math.atan2(56-b,(-8-a)*s);p.bl=p.aim=p.schau});q.ki=()=>LEER();q.gitter=()=>0},
+    kam:[[0,-62,38,140,-14,29,-16,38,.015],[380,-24,34,154,-13,28,-16,37,.005],[760,26,38,146,-13,29,-16,37,-.01],[1140,0,46,162,-14,28,-16,37,-.005],[1500,-62,38,140,-14,29,-16,38,.015]].map(m)})}
   if(nr===2)MENUE_SRV.fest='lager'}
  // ---------------------------------------------------------- H3
  const BI={},bild=w=>{const n={1:'magma',3:'totenwald'}[w]||'atlantis';if(!BI[n]){BI[n]=new Image();BI[n].src='karten/srv_'+n+'.webp'}return BI[n].complete&&BI[n].naturalWidth?BI[n]:null};
