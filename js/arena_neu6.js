@@ -36,12 +36,12 @@ const NEU6=!HELDEN6.an?null:(()=>{
  const W=ci=>AH.W[ci];
 
  // ======================================================== 17 BELFRIED: jeder Schlag hallt kurz danach am selben Ort noch einmal
- A[17]=(p,F,w)=>{hieb(p,F,w.d*(1-F.ech),{kb:1,st:3},'#ffd890');ev({k:'ring',x:r1(p.x),y:r1(p.y),r:F.r*.7,c:'#ffd890'});stelle(p,'echo',p.x,p.y,F.r*p.st.range,{col:r2(p.aim),d:w.d*F.ech,w:F.w,T:F.nach});ton(p,'block',1)};
+ A[17]=(p,F,w)=>{hieb(p,F,w.d*(1-F.ech),{kb:1,st:3},'#ffd890');ev({k:'ring',x:r1(p.x),y:r1(p.y),r:F.r*.7,c:'#ffd890'});stelle(p,'echo',p.x,p.y,F.r*p.st.range,{col:r2(p.aim),d:w.d*F.ech,w:F.w,T:F.nach});ton(p,'n6_echo',1)};
  UPD.a_echo=(q,o,k)=>{if(k===q.T){let n=0;for(const m of Wv.M){if(!lebt(m)||dist(q,m)>q.r+MT[m.t].r||Math.abs(dreh(winkel(q,m),q.col))>q.w&&dist(q,m)>18||zu(q,m))continue;n+=tr(o,m,q.d,{kb:2,st:2,sx:q.x,sy:q.y})}
-   if(n&&q.aid===o.aid)o.hitC=true;ev({k:'ring',x:r1(q.x),y:r1(q.y),r:q.r,c:'#ffe8b0'});ton(q,'block')}if(k>q.T+14)q.dead=true};
+   if(n&&q.aid===o.aid)o.hitC=true;ev({k:'ring',x:r1(q.x),y:r1(q.y),r:q.r,c:'#ffe8b0'});ton(q,'n6_nachhall')}if(k>q.T+14)q.dead=true};
  // Glocke: faellt GF Bilder, dann sitzen Gegner darunter fest. Niemand kann ihnen etwas tun, sie selbst auch nicht: ihr Schlag laesst die Glocke droehnen. Freunde darunter sind geschuetzt
  const GF=24;
- S[17]=(p,F)=>{const z=punkt(p);stelle(p,'glocke',z.x,z.y,F.k,{d:F.d,la:F.la,fang:[]});ton(p,'swing')};
+ S[17]=(p,F)=>{const z=punkt(p);stelle(p,'glocke',z.x,z.y,F.k,{d:F.d,la:F.la,fang:[]});ton(p,'n6_glocke')};
  UPD.a_glocke=(q,o,k)=>{if(k<GF)return;
   if(k===GF){alle(q,q.r,m=>{if(zu(q,m)||fest(m))return;tr(o,m,q.d,{kb:0,ur:'s1',sx:q.x,sy:q.y});if(m.down||m.boss)return;if(m.isHero){q.fang.push(m);m.dash=0;m.rush=null;m.stu=null;m.wi=0}else if(m.mon)m.stun=Math.max(m.stun|0,Math.round(q.la*.8))});
    q.leer=!q.fang.length&&!Wv.P.some(f=>f&&lebt(f)&&(f===o||arFriend(o,f))&&dist(q,f)<q.r);wumm(q,q.r,'#ffd890',5);eis(q.x,q.y,q.r*.6);if(q.fang.length)ruf(q.fang[0],'GEFANGEN!','#ffd890')}
@@ -50,18 +50,18 @@ const NEU6=!HELDEN6.an?null:(()=>{
   if(k>GF+(q.leer?26:q.la)){q.dead=true;ev({k:'puff',x:r1(q.x),y:r1(q.y-20),c:'#c89a48',n:12});ton(q,'block')}};
  const drin=m=>!!m&&m.glkF>=Wv.frame-2&&m.glkF<=Wv.frame,gefangen=m=>drin(m)&&!!m.glk&&!m.glk.dead&&m.glk.fang.includes(m);
  function droehn(p){const q=p.glk,o=Wv.P[q.o];if(!o)return;q.la-=16;const M=Wv.M;Wv.M=Wv.en&&Wv.en[o.slot]||[];try{alle(q,q.r+38,m=>{if(!q.fang.includes(m)&&!fest(m))tr(o,m,24,{kb:4,st:3,ur:'s1',sx:q.x,sy:q.y})})}finally{Wv.M=M}
-  ev({k:'ring',x:r1(q.x),y:r1(q.y),r:q.r+38,c:'#ffe8b0'});ton(q,'block',3)}
+  ev({k:'ring',x:r1(q.x),y:r1(q.y),r:q.r+38,c:'#ffe8b0'});ton(q,'n6_gong',3)}
  {const d0=doStrike;doStrike=function(p,kind){if(an()&&p&&p.isHero&&gefangen(p))return droehn(p);return d0.apply(this,arguments)}}
  // Totenglocke: drei Ringe, jeder groesser, der dritte betaeubt. Laeuft mit Belfried mit
  const TG=[[14,.45],[44,.72],[74,1]];
  UPD.a_totengl=(q,o,k)=>{if(o.down||k>98){q.dead=true;return}q.x=o.x;q.y=o.y;const F=W(17).u;TG.forEach(([t,f],i)=>{if(k!==t)return;const R=q.r*f;
-   alle(q,R,m=>{if(zu(q,m))return;AU.hau(o,q,m,F.d,{kb:2+i,sx:q.x,sy:q.y,col:'#ffd890'});if(i===2&&m.isHero&&!m.down){m.stun=Math.max(m.stun||0,F.st);m.dash=0;m.rush=null}});wumm(q,R,'#ffd890',4+i*2)})};
+   alle(q,R,m=>{if(zu(q,m))return;AU.hau(o,q,m,F.d,{kb:2+i,sx:q.x,sy:q.y,col:'#ffd890'});if(i===2&&m.isHero&&!m.down){m.stun=Math.max(m.stun||0,F.st);m.dash=0;m.rush=null}});wumm(q,R,'#ffd890',4+i*2);ton(q,'n6_gong')})};
 
  // ======================================================== 18 MIRELLA: Scherben prallen von Waenden ab und werden dabei staerker
  // Mauer voraus? Schaut wie AA.wand mindestens 13 Punkte weit
  const frei=(q,vx,vy)=>{const v=Math.max(2,13/(Math.hypot(vx,vy*YS)||1)),x=q.x+vx*v,y=q.y+vy*v,s=arSz();if(x<8||y<8||x>s.w-8||y>s.h-8)return false;return Wv.v3?H3.los(q.x,q.y,K3D.hAt(q.x,q.y),x,y):!APIL.some(([a,b])=>Math.hypot(a-x,b-y)<15)};
  const scherbe=(p,x,y,a,F,d,o)=>stelle(p,'scherbe',x+cos(a)*9,y+sin(a)*9/YS,F.b,Object.assign({vx:cos(a)*F.v,vy:sin(a)*F.v/YS,d,n:Math.round(F.r/F.v),pr:F.pr,plus:F.plus},o));
- A[18]=(p,F,w)=>{const mul=konter(p);scherbe(p,p.x,p.y,p.aim,F,w.d,{mul});ton(p,'freeze');
+ A[18]=(p,F,w)=>{const mul=konter(p);scherbe(p,p.x,p.y,p.aim,F,w.d,{mul});ton(p,'n6_scherbe');
   const L=Wv.proj.filter(q=>q.t==='a_bild'&&q.o===p.slot&&!q.dead);if(!L.length)return;const z=p.zM&&lebt(p.zM)?p.zM:{x:p.x+cos(p.aim)*130,y:p.y+sin(p.aim)*130/YS};for(const b of L)scherbe(p,b.x,b.y,winkel(b,z),F,w.d*W(18).u.teil,{S:p.uS||(p.uS=[])})};
  // col = wie oft schon abgeprallt (0, 1, 2). S = Scherbe eines Spiegelbilds, zaehlt als Ultimate (Obergrenze in AU.hau)
  UPD.a_scherbe=(q,o,k)=>{if(k>q.n){aus(q,'#d8ecff');return}
@@ -70,19 +70,19 @@ const NEU6=!HELDEN6.an?null:(()=>{
   q.x+=q.vx;q.y+=q.vy;const d=q.d*q.plus[q.col];
   for(const m of Wv.M){if(!lebt(m)||dist(q,m)>=q.r+MT[m.t].r||zu(q,m))continue;const O={sx:q.x-q.vx*4,sy:q.y-q.vy*4,kb:1.4+q.col,st:2+q.col,mul:q.mul||1},n=q.S?AU.hau(o,q,m,d,O):tr(o,m,d,O);if(n&&q.aid===o.aid)o.hitC=true;if(n)ev({k:'spark',x:r1(m.x),y:r1(m.y-18),c:'#d8ecff'});aus(q,'#d8ecff',5);return}};
  let SNR=0;
- S[18]=(p,F)=>{const z=punkt(p),L=Wv.proj.filter(q=>q.t==='a_spiegel'&&q.o===p.slot&&!q.dead);while(L.length>=(evo(p,1)?2:1))L.shift().dead=true;stelle(p,'spiegel',z.x,z.y,F.k,{col:r2(p.aim),la:F.la,nr:++SNR});ton(z,'freeze');ev({k:'puff',x:r1(z.x),y:r1(z.y-16),c:'#d8ecff',n:10})};
+ S[18]=(p,F)=>{const z=punkt(p),L=Wv.proj.filter(q=>q.t==='a_spiegel'&&q.o===p.slot&&!q.dead);while(L.length>=(evo(p,1)?2:1))L.shift().dead=true;stelle(p,'spiegel',z.x,z.y,F.k,{col:r2(p.aim),la:F.la,nr:++SNR});ton(z,'n6_spiegel');ev({k:'puff',x:r1(z.x),y:r1(z.y-16),c:'#d8ecff',n:10})};
  UPD.a_spiegel=(q,o,k)=>{if(o.down||k>q.la)aus(q,'#d8ecff',16)};
  // Eigene Scherbe: hindurch und zu dreien. Fremder gerader Schuss: zurueck, gehoert jetzt Mirella
  function spiegeln(V){for(const q of V.proj){if(q.t!=='a_spiegel'||q.dead||q.age<8)continue;const o=V.P[q.o];if(!o)continue;const nx=cos(q.col),ny=sin(q.col);
    for(const g of V.proj.slice()){if(g.dead||!(g.t==='a_scherbe'||g.gerade)||g.spg===q.nr)continue;const e=V.P[g.o];if(!e)continue;const eig=g.o===q.o&&g.t==='a_scherbe';if(!eig&&(e===o||arFriend(o,e)))continue;
     const dx=g.x-q.x,dy=(g.y-q.y)*YS,h=dx*nx+dy*ny,l=dy*nx-dx*ny,s=g.vx*nx+g.vy*YS*ny;if(Math.abs(l)>q.r+4||h*(h+s)>0&&Math.abs(h)>4)continue;g.spg=q.nr;ev({k:'spark',x:r1(g.x),y:r1(g.y-18),c:'#ffffff'});
-    if(eig){if(g.teil)continue;g.teil=1;g.d*=.7;const a=Math.atan2(g.vy*YS,g.vx),v=Math.hypot(g.vx,g.vy*YS);for(const w of[-.27,.27])V.proj.push(Object.assign({},g,{vx:cos(a+w)*v,vy:sin(a+w)*v/YS,hs:[]}));ton(q,'freeze')}
-    else{g.vx-=2*s*nx;g.vy-=2*s*ny/YS;g.o=q.o;g.aid=-1;g.hs=[];g.age=0;g.nach=g.ende=null;g.durch=0;g.z2=null;g.col=g.t==='a_scherbe'?g.col:g.col;ruf(q,'ZURUECK!','#d8ecff');ton(q,'block',2)}}}}
+    if(eig){if(g.teil)continue;g.teil=1;g.d*=.7;const a=Math.atan2(g.vy*YS,g.vx),v=Math.hypot(g.vx,g.vy*YS);for(const w of[-.27,.27])V.proj.push(Object.assign({},g,{vx:cos(a+w)*v,vy:sin(a+w)*v/YS,hs:[]}));ton(q,'n6_prall')}
+    else{g.vx-=2*s*nx;g.vy-=2*s*ny/YS;g.o=q.o;g.aid=-1;g.hs=[];g.age=0;g.nach=g.ende=null;g.durch=0;g.z2=null;g.col=g.t==='a_scherbe'?g.col:g.col;ruf(q,'ZURUECK!','#d8ecff');ton(q,'n6_prall',2)}}}}
  UPD.a_bild=(q,o,k)=>{if(o.down||k>q.la){aus(q,'#d8ecff',14);return}const a=q.col*TAU/3+k*.012;q.x=o.x+cos(a)*36;q.y=o.y+sin(a)*36/YS};
 
  // ======================================================== 19 RATTMAR: Ratten laufen am Boden um Ecken und suchen den Gegner selbst
  // Voll aufgeladen drei Ratten mit je einem Drittel (angriff_halt.js legt den Zuschlag fuers Laden obendrauf)
- A[19]=(p,F,w)=>{const n=p.ldK>=.95?3:1,mul=konter(p);for(let i=0;i<n;i++){const a=p.aim+(i-(n-1)/2)*.4;stelle(p,'ratte',p.x+cos(a)*10,p.y+sin(a)*8,F.b,{vx:cos(a)*F.v,vy:sin(a)*F.v/YS,d:w.d/n,n:Math.round(F.r*1.25/F.v),v:F.v,a,mul})}ton(p,'dash')};
+ A[19]=(p,F,w)=>{const n=p.ldK>=.95?3:1,mul=konter(p);for(let i=0;i<n;i++){const a=p.aim+(i-(n-1)/2)*.4;stelle(p,'ratte',p.x+cos(a)*10,p.y+sin(a)*8,F.b,{vx:cos(a)*F.v,vy:sin(a)*F.v/YS,d:w.d/n,n:Math.round(F.r*1.25/F.v),v:F.v,a,mul})}ton(p,'n6_ratte')};
  const sieht=(o,m)=>!(m.isHero&&(m.invis>0||m.hm>>o.slot&1));
  UPD.a_ratte=(q,o,k)=>{if(k>q.n){aus(q,'#6a5a50',5);return}
   if(k>7&&(k%8===0||q.zi&&!lebt(q.zi))){let b=null,bd=185;for(const m of Wv.M)if(lebt(m)&&!fest(m)&&sieht(o,m)){const d=dist(q,m)+Math.abs(dreh(winkel(q,m),q.a))*26;if(d<bd){bd=d;b=m}}q.zi=b;q.wp=null;
@@ -91,11 +91,11 @@ const NEU6=!HELDEN6.an?null:(()=>{
   let x=q.x+q.vx,y=q.y+q.vy;const s=arSz(),zuB=(x,y)=>x<10||y<10||x>s.w-10||y>s.h-10||(Wv.v3?H3.bl(x,y,K3D.hAt(q.x,q.y)):APIL.some(([a,b])=>Math.hypot(a-x,b-y)<13));
   if(zuB(x,y)){if(!zuB(q.x+q.vx,q.y)){y=q.y}else if(!zuB(q.x,q.y+q.vy)){x=q.x}else{x=q.x;y=q.y;q.a+=.5}if(q.zi==null||(q.fe=(q.fe|0)+1)>26){aus(q,'#6a5a50',5);return}}q.x=x;q.y=y;
   for(const m of Wv.M){if(!lebt(m)||dist(q,m)>=q.r+MT[m.t].r||zu(q,m))continue;const n=tr(o,m,q.d,{kb:1,st:2,sx:q.x-q.vx*4,sy:q.y-q.vy*4,mul:q.mul});if(n&&q.aid===o.aid)o.hitC=true;aus(q,'#c8a890',6);return}};
- S[19]=(p,F)=>{p.rudel=F.la;p.dash=0;stelle(p,'rudel',p.x,p.y,F.k,{d:F.d,la:F.la});ev({k:'puff',x:r1(p.x),y:r1(p.y-14),c:'#5c5048',n:18});ton(p,'dash')};
+ S[19]=(p,F)=>{p.rudel=F.la;p.dash=0;stelle(p,'rudel',p.x,p.y,F.k,{d:F.d,la:F.la});ev({k:'puff',x:r1(p.x),y:r1(p.y-14),c:'#5c5048',n:18});ton(p,'n6_rudel')};
  UPD.a_rudel=(q,o,k)=>{q.x=o.x;q.y=o.y;if(o.down||!(o.rudel>0)||k>q.la+4){q.dead=true;o.rudel=0;ev({k:'puff',x:r1(q.x),y:r1(q.y-14),c:'#5c5048',n:14});return}
   alle(q,q.r,m=>{const id=m.wl||m;if(q.hs.includes(id)||fest(m)||zu(q,m))return;q.hs.push(id);if(tr(o,m,q.d,{kb:1,st:2,ur:'s1',sx:q.x,sy:q.y})){if(m.isHero)m.langs=Math.max(m.langs|0,60);if(evo(o,1)){o.hp=Math.min(o.maxhp,o.hp+o.maxhp*(m.isHero?.07:.015));ev({k:'heal',x:r1(o.x),y:r1(o.y-30),c:'#c8a850'})}}})};
  // Rattenflut: fuenf Stuecke nebeneinander, jedes endet fuer sich an der Mauer. Wer erfasst ist, wird mitgerissen und am Ende noch einmal gebissen
- const ultiR=p=>{const F=W(19).u,a=p.aim,hs=[],S6=p.uS||(p.uS=[]);for(let i=-2;i<=2;i++){const u=i*F.b/2.5;stelle(p,'flut',p.x+cos(a)*12-sin(a)*u,p.y+(sin(a)*12+cos(a)*u)/YS,15,{vx:cos(a)*F.v,vy:sin(a)*F.v/YS,n:Math.round(F.r/F.v),S:S6,mit:hs,zg:[],col:i})}ton(p,'summon',6)};
+ const ultiR=p=>{const F=W(19).u,a=p.aim,hs=[],S6=p.uS||(p.uS=[]);for(let i=-2;i<=2;i++){const u=i*F.b/2.5;stelle(p,'flut',p.x+cos(a)*12-sin(a)*u,p.y+(sin(a)*12+cos(a)*u)/YS,15,{vx:cos(a)*F.v,vy:sin(a)*F.v/YS,n:Math.round(F.r/F.v),S:S6,mit:hs,zg:[],col:i})}ton(p,'n6_flut',6)};
  UPD.a_flut=(q,o,k)=>{const F=W(19).u,m1=k>=q.n||!frei(q,q.vx,q.vy);if(m1){for(const m of q.zg)if(lebt(m))AU.hau(o,q,m,F.ende,{kb:3,sx:q.x-q.vx*4,sy:q.y-q.vy*4,col:'#c8a890'});aus(q,'#5c5048',10);return}
   q.x+=q.vx;q.y+=q.vy;alle(q,q.r+3,m=>{if(fest(m)||zu(q,m))return;if(!q.mit.includes(m)){q.mit.push(m);AU.hau(o,q,m,F.d,{kb:0,st:3,col:'#c8a890'})}if(!m.down&&!m.boss&&!drin(m)){m.kvx=q.vx*(m.el?.5:1);m.kvy=q.vy*(m.el?.5:1);if(m.rush)m.rush.t=0;if(!q.zg.includes(m))q.zg.push(m)}});if(k%8===0)ev({k:'dust',x:r1(q.x),y:r1(q.y),d:q.vx>0?-1:1})};
 
@@ -104,13 +104,13 @@ const NEU6=!HELDEN6.an?null:(()=>{
  const heiz=(p,n,pause)=>{const f=Wv.frame;if(f-(p.hzN??-99)<pause)return;p.hzN=f;p.hzF=f;const a=p.hz|0;p.hz=Math.min(HM,a+n);if(a<HM&&p.hz===HM)ruf(p,'GLUEHT BLAU!','#8ad0ff')};
  {const F0=AH.form,C=[];AH.form=function(p,k){const F=F0(p,k);if(k!=='light'||!p||p.ci!==20)return F;const h=glut(p);return h?C[h]||(C[h]=Object.assign({},F,{r:F.r*(1+F.plus*h)})):F};AH.reich=(p,k)=>{const F=AH.form(p,k);return F.r||F.k}}
  A[20]=(p,F,w)=>{const l=p.ldK>0?1+.25*p.ldK:1,G=l>1?Object.assign({},F,{r:F.r*l}):F,b=(p.hz|0)>=HM,T=Wv.M,hp=b?T.filter(m=>m.isHero).map(m=>[m,m.hp]):0;hieb(p,G,w.d,{kb:1.8,st:2},b?'#8ad0ff':'#ff9a40');
-  if(b)for(const[m,h]of hp)if(m.hp<h&&!m.down)m.gf={o:p.slot,t:0,n:2};stelle(p,'flamme',p.x,p.y,G.r*p.st.range,{col:r2(p.aim+(b?10:0))});ton(p,'zap')};
+  if(b)for(const[m,h]of hp)if(m.hp<h&&!m.down)m.gf={o:p.slot,t:0,n:2};stelle(p,'flamme',p.x,p.y,G.r*p.st.range,{col:r2(p.aim+(b?10:0))});ton(p,'n6_flamme')};
  UPD.a_flamme=(q,o,k)=>{q.x=o.x;q.y=o.y;if(k>14||o.down)q.dead=true};
  UPD.a_glut=(q,o,k)=>{q.x=o.x;q.y=o.y;q.col=o.hz|0;if(o.down||!(o.hz>0))q.dead=true};
  S[20]=(p,F)=>{stelle(p,'sog',p.x,p.y,F.k,{d:F.d,T:F.zug});ton(p,'dash',2)};
  UPD.a_sog=(q,o,k)=>{if(o.down){q.dead=true;return}q.x=o.x;q.y=o.y;if(k<q.T)for(const m of Wv.M){if(lebt(m)&&dist(q,m)<q.r+6&&!zu(q,m)&&!drin(m)){zieh(m,q.x,q.y,3.1,20);if(m.rush)m.rush.t=0}}
   if(k===q.T){let n=0;alle(q,q.r*.72,m=>{if(!zu(q,m))n+=tr(o,m,q.d,{kb:9,st:4,ur:'s1',sx:q.x,sy:q.y})});o.hz=evo(o,1)?HM:Math.min(HM,(o.hz|0)+(n?2:0));o.hzF=Wv.frame;wumm(q,q.r*.72,'#ff9a40',6)}if(k>q.T+14)q.dead=true};
- const ultiZ=p=>{const F=W(20).u,z=punkt(p);stelle(p,'kregen',z.x,z.y,F.k,{S:p.uS||(p.uS=[])});ton(p,'summon',4)};
+ const ultiZ=p=>{const F=W(20).u,z=punkt(p);stelle(p,'kregen',z.x,z.y,F.k,{S:p.uS||(p.uS=[])});ton(p,'n6_kohle',4)};
  UPD.a_kregen=(q,o,k)=>{const F=W(20).u,i=Math.floor(k/8);if(k%8===4&&i<F.n){const L=i%3===0?Wv.M.filter(m=>m.isHero&&lebt(m)&&dist(q,m)<q.r):[],m=L[Math.random()*L.length|0],a=Math.random()*TAU,d=Math.sqrt(Math.random())*q.r*.85;stelle(o,'kohle',m?m.x:q.x+cos(a)*d,m?m.y:q.y+sin(a)*d/YS,26,{S:q.S})}if(k>F.n*8+30)q.dead=true};
  const KF6=28;
  UPD.a_kohle=(q,o,k)=>{if(k===KF6){const F=W(20).u;alle(q,q.r,m=>AU.hau(o,q,m,F.d,{kb:2,sx:q.x,sy:q.y,col:'#ffb060'}));wumm(q,q.r,'#ff8030',3);eis(q.x,q.y,q.r);brand(o,q.x,q.y,24,F.la,F.gl,q.S)}if(k>KF6+8)q.dead=true};
@@ -125,32 +125,32 @@ const NEU6=!HELDEN6.an?null:(()=>{
   const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);if(d&&d.s6&&Wv&&Wv.P)Wv.P.forEach((p,i)=>{if(p)p.s6=d.s6[i]|0})}}
 
  // ======================================================== 21 FINSTRA: ein Stern, zwei Sterne, dann eine schwarze Sonne, die platzt
- A[21]=(p,F,w)=>{const n=p.s6||1,o1={mul:konter(p)};if(n===3){const q=schuss(p,'ssonne',p.aim,F.r,F.v*.72,13,0,{d:w.d*1.2,o1:{}});q.mul=o1.mul;ton(p,'magic',2);return}
-  if(n===2){for(const s of[-1,1]){const q=schuss(p,'stern',p.aim,F.r,F.v,F.b,w.d*.58,{o1});q.x-=sin(p.aim)*s*9;q.y+=cos(p.aim)*s*9/YS}}else schuss(p,'stern',p.aim,F.r,F.v,F.b,w.d,{o1});ton(p,'magic')};
+ A[21]=(p,F,w)=>{const n=p.s6||1,o1={mul:konter(p)};if(n===3){const q=schuss(p,'ssonne',p.aim,F.r,F.v*.72,13,0,{d:w.d*1.2,o1:{}});q.mul=o1.mul;ton(p,'n6_ssonne',2);return}
+  if(n===2){for(const s of[-1,1]){const q=schuss(p,'stern',p.aim,F.r,F.v,F.b,w.d*.58,{o1});q.x-=sin(p.aim)*s*9;q.y+=cos(p.aim)*s*9/YS}}else schuss(p,'stern',p.aim,F.r,F.v,F.b,w.d,{o1});ton(p,'n6_stern')};
  UPD.a_stern=(q,o)=>{AA.flieg(q,o,'#ffb040')};
  UPD.a_ssonne=(q,o,k)=>{q.x+=q.vx;q.y+=q.vy;let p1=k>=q.n;for(const m of Wv.M)if(!p1&&lebt(m)&&dist(q,m)<q.r+MT[m.t].r&&!zu(q,m))p1=true;if(!p1)return;
   const n=alle(q,38,m=>{if(!zu(q,m))tr(o,m,q.d,{kb:3,st:4,sx:q.x,sy:q.y,mul:q.mul})});if(n&&q.aid===o.aid)o.hitC=true;wumm(q,38,'#ffb040',4);eis(q.x,q.y,24);q.dead=true};
  // Schwarze Sonne: erster Druck setzt sie (zieht Gegner an), zweiter Druck zuendet. Von selbst verglueht sie nur
  const SV=16;
- S[21]=(p,F)=>{const t=eigen(p,'a_sonne');if(t){if(t.age>SV)t.los=1;ruhe(p,.75);return}const z=punkt(p);stelle(p,'sonne',z.x,z.y,F.k,{d:F.d,la:F.la});p.cd=Math.min(p.cd||0,24);ton(z,'magic',2)};
+ S[21]=(p,F)=>{const t=eigen(p,'a_sonne');if(t){if(t.age>SV)t.los=1;ruhe(p,.75);return}const z=punkt(p);stelle(p,'sonne',z.x,z.y,F.k,{d:F.d,la:F.la});p.cd=Math.min(p.cd||0,24);ton(z,'n6_sonne',2)};
  UPD.a_sonne=(q,o,k)=>{const knall=(d,R)=>{alle(q,R,m=>{if(!zu(q,m))tr(o,m,d,{kb:6,st:4,ur:'s1',sx:q.x,sy:q.y})});wumm(q,R,'#ffb040',7);eis(q.x,q.y,R*.6)};
   if(q.col===2){if(k===26)knall(q.d*.5,q.r);if(k>34)q.dead=true;return}
   if(o.down||k>q.la){aus(q,'#6a3a8a',18);if(!o.down)ruhe(o,.6);return}if(k<SV)return;
   if(q.los){knall(q.d,q.r);if(evo(o,1)){q.col=2;q.age=0}else q.dead=true;return}
   for(const m of Wv.M)if(lebt(m)&&dist(q,m)<q.r+4&&!zu(q,m)&&!drin(m))zieh(m,q.x,q.y,1.15,12)};
  // Finsternis: ein Lichtstrahl wandert einmal im Kreis. Hinter Mauern ist man sicher
- const ultiF=p=>{const F=W(21).u;stelle(p,'finster',p.x,p.y,F.k,{S:p.uS||(p.uS=[]),a0:p.aim-.5,col:r2(p.aim-.5)});ton(p,'ult',6)};
+ const ultiF=p=>{const F=W(21).u;stelle(p,'finster',p.x,p.y,F.k,{S:p.uS||(p.uS=[]),a0:p.aim-.5,col:r2(p.aim-.5)});ton(p,'n6_finster',6)};
  UPD.a_finster=(q,o,k)=>{const F=W(21).u;if(k>F.vor+F.T+20){q.dead=true;return}if(k<F.vor||k>F.vor+F.T)return;const a=q.a0+TAU*(k-F.vor)/F.T;q.col=r2(a);
   for(const m of Wv.M){if(!lebt(m)||fest(m)||q.hs.includes(m)||dist(q,m)>q.r+MT[m.t].r||Math.abs(dreh(winkel(q,m),a))>F.w+8/Math.max(20,dist(q,m))||zu(q,m))continue;q.hs.push(m);if(AU.hau(o,q,m,F.d,{kb:2,st:4,sx:q.x,sy:q.y,col:'#ffe080'})&&m.isHero)m.langs=Math.max(m.langs|0,90)}};
 
  // ======================================================== 22 ZORNAK: Klaue, Schwanz rundum, Feueratem
  A[22]=(p,F,w)=>{const n=p.s6||1;if(n===1){hieb(p,F,w.d*.9,{kb:2.2,st:3},'#ff8a60');return}
-  if(n===2){hieb(p,{r:F.r*.95,w:PI},w.d*.85,{kb:5,st:4},'#ffb080');ev({k:'ring',x:r1(p.x),y:r1(p.y),r:F.r*.95,c:'#ffb080'});ton(p,'heavy',2);return}
-  schuss(p,'odem',p.aim,F.feuer,4.6,17,w.d*1.25,{durch:1,o1:{mul:konter(p),kb:2,st:3}});ton(p,'zap',3)};
+  if(n===2){hieb(p,{r:F.r*.95,w:PI},w.d*.85,{kb:5,st:4},'#ffb080');ev({k:'ring',x:r1(p.x),y:r1(p.y),r:F.r*.95,c:'#ffb080'});ton(p,'n6_kralle',2);return}
+  schuss(p,'odem',p.aim,F.feuer,4.6,17,w.d*1.25,{durch:1,o1:{mul:konter(p),kb:2,st:3}});ton(p,'n6_odem',3)};
  UPD.a_odem=(q,o)=>{AA.flieg(q,o,'#ff8030')};
  // Aufschwingen: er fliegt frei ueber Mauern (nichts trifft ihn), der zweite Druck laesst ihn herabstossen. Die Uhr des Spezials laeuft erst nach der Landung
  const HOCH=46;
- S[22]=(p,F)=>{Object.assign(p,{luft:true,lu:{fl6:1,t:0,T:F.la,h:HOCH,x:p.x,y:p.y,zb:Wv.v3?H3.hz(p):0,F},dash:0,rush:null,stu:null,mv:null,act:'dash',at:0,dashD:1,kvx:0,kvy:0,stun:0,lh:0,buf:null,cd:0});stelle(p,'schwinge',p.x,p.y,F.k,{la:F.la});ev({k:'dust',x:r1(p.x),y:r1(p.y),d:1});ev({k:'dust',x:r1(p.x),y:r1(p.y),d:-1});ton(p,'dash',2)};
+ S[22]=(p,F)=>{Object.assign(p,{luft:true,lu:{fl6:1,t:0,T:F.la,h:HOCH,x:p.x,y:p.y,zb:Wv.v3?H3.hz(p):0,F},dash:0,rush:null,stu:null,mv:null,act:'dash',at:0,dashD:1,kvx:0,kvy:0,stun:0,lh:0,buf:null,cd:0});stelle(p,'schwinge',p.x,p.y,F.k,{la:F.la});ev({k:'dust',x:r1(p.x),y:r1(p.y),d:1});ev({k:'dust',x:r1(p.x),y:r1(p.y),d:-1});ton(p,'n6_schwinge',2)};
  UPD.a_schwinge=(q,o,k)=>{q.x=o.x;q.y=o.y;if(!o.luft||o.down||k>q.la+30)q.dead=true};
  function fliegt(p,inp){const l=p.lu,F=l.F,t=++l.t;for(const k of['flash','inv','dcd','kt','shield'])if(p[k]>0)p[k]--;p.cd=0;p.amo=Math.min(STEUER.N,(p.amo??STEUER.N)+STEUER.nachladen(p));p.act='dash';p.at++;p.stun=0;p.kvx=p.kvy=0;
   let x=inp&&inp.ax||0,y=inp&&inp.ay||0,los=!!(inp&&(inp.special||inp.light||inp.heavy));
@@ -160,13 +160,13 @@ const NEU6=!HELDEN6.an?null:(()=>{
   if(!(los&&t>14)&&t<l.T)return;
   sprung(p,p.x,p.y,10,0,q=>{q.buf=null;alle(q,F.k,m=>{if(!zu(q,m))tr(q,m,F.d*(los?1:.6),{ur:'s1',kb:5,st:4,sx:q.x,sy:q.y})});wumm(q,F.k,'#ff8a40',7);eis(q.x,q.y,F.k*.7);if(evo(q,1))for(const i of[0,1,2])brand(q,q.x+cos(i*2.1)*20,q.y+sin(i*2.1)*16,24,130,8);ruhe(q,1)})}
  // Drachenflug: sein Schatten zieht ueber die Arena, auch ueber Mauern. Wer darunter steht, verbrennt, und das Feuer bleibt liegen
- const ultiD=p=>{const F=W(22).u,a=p.aim;stelle(p,'dflug',p.x-cos(a)*70,p.y-sin(a)*70/YS,F.b,{vx:cos(a)*F.v,vy:sin(a)*F.v/YS,n:Math.round((F.r+70)/F.v),S:p.uS||(p.uS=[])});ton(p,'ult',7)};
+ const ultiD=p=>{const F=W(22).u,a=p.aim;stelle(p,'dflug',p.x-cos(a)*70,p.y-sin(a)*70/YS,F.b,{vx:cos(a)*F.v,vy:sin(a)*F.v/YS,n:Math.round((F.r+70)/F.v),S:p.uS||(p.uS=[])});ton(p,'n6_drache',7)};
  UPD.a_dflug=(q,o,k)=>{const F=W(22).u;if(k<14)return;if(k>14+q.n){q.dead=true;return}q.x+=q.vx;q.y+=q.vy;const s=arSz();if(q.x<14||q.y<14||q.x>s.w-14||q.y>s.h-14)return;
-  alle(q,q.r,m=>{if(q.hs.includes(m)||fest(m))return;q.hs.push(m);AU.hau(o,q,m,F.d,{kb:3,st:4,sx:q.x-q.vx*4,sy:q.y-q.vy*4,col:'#ffa050'})});if(k%6===0){brand(o,q.x,q.y,27,F.la,F.gl,q.S);if(k%12===0)ton(q,'heavy',3)}};
+  alle(q,q.r,m=>{if(q.hs.includes(m)||fest(m))return;q.hs.push(m);AU.hau(o,q,m,F.d,{kb:3,st:4,sx:q.x-q.vx*4,sy:q.y-q.vy*4,col:'#ffa050'})});if(k%6===0){brand(o,q.x,q.y,27,F.la,F.gl,q.S);if(k%12===0)ton(q,'n6_brand',3)}};
 
  // ======================================================== ULTIMATES (R = Reichweite, in der Bots sie einsetzen)
  AU.U[17]={n:'TOTENGLOCKE',R:85,f:p=>{stelle(p,'totengl',p.x,p.y,W(17).u.k,{S:p.uS||(p.uS=[])})}};
- AU.U[18]={n:'SPIEGELSAAL',R:190,f:p=>{for(let i=0;i<3;i++)stelle(p,'bild',p.x,p.y,10,{col:i,la:W(18).u.la});ton(p,'freeze',4)}};
+ AU.U[18]={n:'SPIEGELSAAL',R:190,f:p=>{for(let i=0;i<3;i++)stelle(p,'bild',p.x,p.y,10,{col:i,la:W(18).u.la});ton(p,'n6_saal',4)}};
  AU.U[19]={n:'RATTENFLUT',R:170,weg:1,f:ultiR};AU.U[20]={n:'KOHLEREGEN',R:160,f:ultiZ};AU.U[21]={n:'FINSTERNIS',R:170,weg:1,f:ultiF};AU.U[22]={n:'DRACHENFLUG',R:210,f:ultiD};
 
  // ======================================================== ZUSTAENDE
