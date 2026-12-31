@@ -100,7 +100,7 @@ const EIN=(()=>{
  const KM=new Map();
  function kasse(sz){const Z=SZ[sz],df=ZULETZT.da().df;if(!Z)return null;if(!pre||pre.srv.w!==ZULETZT.da().sw)return KM.get(KK(sz,df))||null;const k=KK(sz,df);if(KM.has(k))return KM.get(k);
   const W0=Wv,S=pre.srv,h=[S.welle,S.df,S.geld,S.phase];let r=null;Wv=pre;try{S.df=df;S.geld=[verdient(Z.vor,df)];r=einkauf(0,Z,null,true);r.evo=evoZahl(Z.vor)}catch(e){console.warn('Einstieg: Kasse',e)}finally{[S.welle,S.df,S.geld,S.phase]=h;Wv=W0}KM.set(k,r);return r}
- const KK=(sz,df)=>[sz,df,ZULETZT.da().sw,team().length].join(),evoZahl=vor=>typeof SEVO==='undefined'?0:SEVO.AB.filter(a=>vor>=a).length;
+ const KK=(sz,df)=>[sz,df,ZULETZT.da().sw,ZULETZT.da().h,team().length].join(),evoZahl=vor=>typeof SEVO==='undefined'||!EVOS.da(ZULETZT.da().h)?0:SEVO.AB.filter(a=>vor>=a).length;
  // Erste Pause nach dem Einstieg: die Uhr ruht, bis jeder Mensch seine faelligen Entwicklungen gewaehlt hat. Wer BEREIT drueckt, will ohne los
  const haelt=()=>{const V=Wv,S=V&&V.srv;return!!S&&S.ein>0&&S.welle===S.ein&&typeof SEVO!=='undefined'&&V.P.some(p=>p&&!p.bot&&!p.gone&&!p.rd&&(p.ew||SEVO.kann(p)))};
  let film=null;
