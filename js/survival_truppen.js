@@ -211,7 +211,7 @@ const TRUPPEN=(()=>{
  const bild=(x,y,z)=>{const q=A3D.toScreen(x,y,z);return q&&q.s>0?q:null};
  const hudBei=q=>{if(typeof SHUD==='undefined'||!SHUD.knopfDa)return false;const mx=mouse.x,my=mouse.y;mouse.x=q.x;mouse.y=q.y;try{return!!SHUD.knopfDa()}finally{mouse.x=mx;mouse.y=my}};
  // Eigene Gruppe unter einem Bildpunkt oder null. Mit der Maus gewinnt der Angriff, wenn ein Monster nahe am Helden oder unter dem Zeiger ist (Taste C geht immer)
- function unter(q){if(!darf()||hudBei(q))return null;const V=Wv,s=mySlot();let b=null,bd=1;const pr=(x,y,z,R,k,id)=>{const p=bild(x,y,z);if(!p)return;const d=Math.hypot(q.x-p.x,(q.y-p.y)*.8)/Math.max(R,k*p.s);if(d<bd){bd=d;b=id}};
+ function unter(q){if(!darf()||hudBei(q)||typeof SEVO!=='undefined'&&SEVO.ueber(q))return null;const V=Wv,s=mySlot();let b=null,bd=1;const pr=(x,y,z,R,k,id)=>{const p=bild(x,y,z);if(!p)return;const d=Math.hypot(q.x-p.x,(q.y-p.y)*.8)/Math.max(R,k*p.s);if(d<bd){bd=d;b=id}};
   for(const a of V.al)if(lebtT(a)&&a.bes===s)pr(a.x,a.y,K3D.hAt(a.x,a.y)+14,11,15,a.kas);for(const k of V.bau||[])if(k.ty==='spawn'&&k.o===s&&BAU.lebt(k))pr(k.x,k.y,k.z+16,16,24,k.id);
   if(b!=null&&!TOUCH.on)for(const m of V.al)if(lebtM(m)){if(ab(ich(),m)<95)return null;const p=bild(m.x,m.y,K3D.hAt(m.x,m.y)+14);if(p&&Math.hypot(q.x-p.x,(q.y-p.y)*.8)<16*p.s)return null}return b}
  function wahl(id){if(id==null||UI.id===id)return zu();const C=kreis(id);if(!C)return zu();UI.id=id;UI.t0=UI.tl=tick;UI.x=C.x;UI.y=C.y;UI.zieh=null;sfx('select')}

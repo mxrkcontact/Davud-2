@@ -22,7 +22,7 @@ const BSBILD=(()=>{
  function kugel(K,R){for(let i=0;i<4;i++){const y=[-7,-3,3,7],r=[2,6.6,6.6,2];if(i<3)K.prism(R,0,0,y[i],y[i+1],r[i],r[i+1],8,K.mul(K.colL('#8a8e96'),.7+i*.15),K.mul(K.colL('#a0a4ac'),.8+i*.15))}}
  function pfuetze(K,D){const a=[.16,.07,.03,.92],m=[.95,.38,.06,.85],o=[.2,.08,.02,0];for(const[x,z,r]of[[40,0,46],[22,-34,30],[26,36,32],[66,-16,28],[62,26,26]])for(let i=0;i<14;i++){const p=j=>r*(.86+.18*Math.sin(j*2.3+x)),u=i/14*TAU,v=(i+1)/14*TAU,P=(t,q)=>[x+Math.cos(t)*q,0,z+Math.sin(t)*q];K.quad(D,[x,0,z],P(v,p(i+1)*.8),P(u,p(i)*.8),P(u,p(i)*.8),a,a,a);K.quad(D,P(u,p(i)*.8),P(v,p(i+1)*.8),P(v,p(i+1)),P(u,p(i)),m,m,o,o)}}
  // ---------------------------------------------------------- AUFBAU
- function netze(K,r){const T=K.T,g=new T.Group(),lam=K.LOOK.stoff({satt:1.15}),glu=new T.MeshBasicMaterial({vertexColors:true}),dur=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}),X=r.burg={g,mats:[lam,glu,dur],K,st:''};
+ function netze(K,r,feld='burg'){const T=K.T,g=new T.Group(),lam=K.LOOK.stoff({satt:1.15}),glu=new T.MeshBasicMaterial({vertexColors:true}),dur=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}),X=r[feld]={g,mats:[lam,glu,dur],K,st:''};
   const teil=(fn,n=1)=>{const R=K.mkB(),G=K.mkB(),o=new T.Group();fn(K,R,G);const a=K.mesh(R,lam),b=K.mesh(G,glu);if(a){a.castShadow=a.receiveShadow=K.q>0;o.add(a)}if(b)o.add(b);return o};
   X.pf=teil((k,R,G)=>{torpfeiler(k,R,G);zinnen(k,R)});X.tor=new T.Group();X.fl=[1,-1].map(s=>{const H=new T.Group(),m=teil(fluegel);H.add(m);H.position.z=-s*39;m.scale.z=s;if(s<0)m.children[0].material=(X.mats.push(X.lam2=K.LOOK.stoff({satt:1.15})),X.lam2.side=T.DoubleSide,X.lam2);X.tor.add(H);return H});
   X.thron=teil(thron);X.stein=[0,1].map(()=>{const o=teil(steinfuss),k=teil((q,R,G)=>kristall(q,G));o.add(k);o.kr=k;return o});X.kessel=teil(kessel);X.kata=teil(gestell);X.arm=teil(arm);pl(X.arm,0,29,0);X.kata.add(X.arm);X.kugel=teil(kugel);
@@ -43,14 +43,14 @@ const BSBILD=(()=>{
  function sicht(X,r,frei){if(frei&&!X.sicht)sortiere(X,r.g.parent&&!r.g.parent.isScene?r.g.parent:r.g);if(frei&&r.srv)for(const P of r.srv.T)if(P.a.s==='E')P.G.visible=false;if(!!X.frei===frei)return;X.frei=frei;X.stumpf.visible=frei;for(const[G,n]of X.sicht||[])G.setDrawRange(0,frei?n:Infinity)}
  // ---------------------------------------------------------- LEBEN je Bild
  const wackel=o=>o.fl>0?(tick%2?1.4:-1.4):0;
- function lebe(X,r){const K=B.ka();sicht(X,r,!!K&&K.an===SDUELL.ich());if(!K||!K.ob){X.g.visible=false;return}X.g.visible=true;const h=(x,y)=>K3D.hAt(x,y),m=B.mitteY(K.ab),z=m*YS,ich=SDUELL.ich(),t=K.tor,g0=h(B.LINIE,m);
+ function lebe(X,r,B=BSTURM,ich=SDUELL.ich()){const K=B.ka();sicht(X,r,!!K&&K.an===ich);if(!K||!K.ob){X.g.visible=false;return}X.g.visible=true;const h=(x,y)=>K3D.hAt(x,y),m=B.mitteY(K.ab),z=m*YS,t=K.tor,g0=h(B.LINIE,m);
   pl(X.pf,B.LINIE,g0,z);pl(X.tor,B.LINIE+wackel(t),g0,z);{const f=X.fallT=B.lebt(t)?0:Math.min(1,(X.fallT||0)+.05),sch=1-t.hp/t.maxhp;X.fl.forEach((H,i)=>{H.rotation.z=f*f*1.5;H.rotation.y=B.lebt(t)?(i?1:-1)*sch*.16:0;H.position.y=f*2})}
   const th=K.thron,tl=B.lebt(th);pl(X.thron,th.x+wackel(th),th.z-(tl?0:6),th.y*YS);X.thron.rotation.z=tl?0:.5;X.thron.rotation.x=tl?0:.35;
   let n=0;for(const q of X.stein)q.visible=B.hat('steine');K.ob.filter(o=>o.burg==='stein').forEach((o,i)=>{const q=X.stein[i],l=B.lebt(o);if(l)n++;pl(q,o.x+wackel(o),o.z,o.y*YS);q.kr.visible=l;q.kr.position.y=36+Math.sin(tick*.05+i)*2;q.kr.rotation.y=tick*.02});
   X.kuppel.visible=tl&&n>0;if(n){pl(X.kuppel,th.x,th.z,th.y*YS);X.kuM.opacity=(n>1?.2:.1)+.03*Math.sin(tick*.08)+(th.fl>0?.18:0)}
   const ke=K.kessel,ka=K.kata;pl(X.kessel,ke.x-26,h(ke.x-26,ke.y),ke.y*YS);X.kessel.visible=B.hat('pech');X.kessel.rotation.z=ke.pech>B.WERTE.PECH-40?-.5:0;
   X.pech.visible=ke.pech>0;if(ke.pech>0){const u=Math.min(1,(B.WERTE.PECH-ke.pech)/18);pl(X.pech,B.LINIE+4,g0+1.2,z);X.pech.scale.set(u*Math.min(1,ke.pech/30+.2),1,u)}
-  const kx=ka.x+30;pl(X.kata,kx,h(kx,ka.y),ka.y*YS);X.kata.visible=B.hat('katapult');const seit=ka.schuss?Wv.frame-ka.schuss:999;X.arm.rotation.z=seit<8?-1.15+seit/8*1.75:Math.max(-1.15,.6-(seit-8)/(B.WERTE.KATA_RUHE-60)*1.75);   // zurueckgezogen (nach +x), schnellt nach vorn, wird langsam wieder gespannt
+  const kx=ka.x+30;pl(X.kata,kx,h(kx,ka.y),ka.y*YS);X.kata.visible=B.hat('katapult');const seit=ka.sa??(ka.schuss?Wv.frame-ka.schuss:999);X.arm.rotation.z=seit<8?-1.15+seit/8*1.75:Math.max(-1.15,.6-(seit-8)/(B.WERTE.KATA_RUHE-60)*1.75);   // zurueckgezogen (nach +x), schnellt nach vorn, wird langsam wieder gespannt
   const f=ka.flug;X.kugel.visible=!!f;if(f){const u=f.t/B.WERTE.KATA_FLUG;pl(X.kugel,f.x0+(f.x1-f.x0)*u,f.z0+30+(f.z1-f.z0-20)*u+Math.sin(u*Math.PI)*110,(f.y0+(f.y1-f.y0)*u)*YS);X.kugel.rotation.x=f.t*.2;X.kugel.rotation.z=f.t*.14}
   for(const k of X.kr){const q=K[k.n],s=k.n==='kata'?K.an:K.ab,mein=s===ich,bereit=k.n==='flick'?B.lebt(t)&&t.hp<t.maxhp&&q.rest>0:!(q.ruhe>0);k.o.visible=B.hat(k.k)&&(k.n!=='flick'||B.lebt(t));pl(k.o,q.x,h(q.x,q.y)+1.4,q.y*YS);k.m.color.set(bereit?mein?BLAU:ROT:GRAU);k.m.opacity=bereit?mein?.7+.3*Math.sin(tick*.12):.45:.35;const u=k.n==='flick'?(q.an?.5+.5*Math.sin(tick*.2):0):q.drin/B.WERTE.DRIN;k.F.visible=u>.02;k.F.scale.set(Math.max(.02,u),1,Math.max(.02,u));k.f.color.set(mein?'#a8e0ff':'#ffb0a0')}}
  if(typeof KBILD!=='undefined'){const n0=KBILD.netze,l0=KBILD.lebe;
@@ -58,4 +58,4 @@ const BSBILD=(()=>{
   const soll=()=>B.gilt()&&!!Wv&&!!Wv.du&&!!Wv.du.ar&&!!K3D.M.nischen,baue=r=>{if(r.burg||r.burgK.f||!soll())return;try{netze(r.burgK.K,r)}catch(e){r.burgK.f=1;console.error('BURG netze',e)}};
   KBILD.netze=function(K,V,g){const r=n0(K,V,g);r.burgK={K};baue(r);return r};
   KBILD.lebe=function(r,V,me){l0(r,V,me);if(!r.burg&&r.burgK)baue(r);if(r.burg)try{lebe(r.burg,r)}catch(e){console.error('BURG lebe',e)}}}
- return{}})();
+ return{netze,lebe}})();   // auch fuer die Spielart BURG GEGEN BURG im 3 gegen 3 (burg_3g3_bild.js), dort mit eigenem B

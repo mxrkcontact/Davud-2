@@ -56,7 +56,7 @@ const SWEL=(()=>{
   const P=V.P.filter(p=>p&&!p.gone);
   if(P.length&&P.every(p=>p.down)&&!(typeof SCHLAG!=='undefined'&&SCHLAG.an&&SCHLAG.an())){ende();return}   // Boss und letzter Held fallen zugleich: der Boss zaehlt zuerst (LETZTER SCHLAG, survival_schlag.js)
   const lebend=SURV.alle().length;S.uebrig=lebend+S.warte.length;
-  if(S.phase==='pause'){botsBereit();if(alleBereit())S.pt=Math.min(S.pt,60);if(--S.pt<=0)welleLos();return}
+  if(S.phase==='pause'){botsBereit();if(alleBereit())S.pt=Math.min(S.pt,60);if(typeof EIN!=='undefined'&&EIN.haelt()){S.ruh=(S.ruh|0)+1;return}if(--S.pt<=0)welleLos();return}   // haelt: nach dem Einstieg mittendrin erst die Entwicklung waehlen
   if(S.warte.length&&lebend<SURV.MAX()&&--spT<=0){const e=S.warte.shift(),m=SURV.spawn(e[0],e[1],e[2]),w=S.welle,f=S.warte[0];if(m&&e[2]===2&&typeof BOSSE!=='undefined'&&BOSSE.mini)BOSSE.mini(m);
    if(f&&f[3])spT=4;else{if(schub<=0)schub=3+Math.floor(Math.random()*2+w/6);spT=--schub>0?7+Math.random()*6:Math.max(24,62-w*2)*Math.max(SPAET.luftMin,1-spaet(w)*SPAET.luft)*je('LU',w)*(.8+Math.random()*.4)/DIFF[S.df].spd}}   // Schuebe zu 3 bis 4 (spaeter mehr) dicht hintereinander, dann Luft
   S.uebrig=SURV.alle().length+S.warte.length;if(S.uebrig===0&&S.n>0){welleAus();return}

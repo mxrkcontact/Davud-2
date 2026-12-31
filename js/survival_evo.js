@@ -78,14 +78,13 @@ const SEVO=(()=>{
  {const h0=hitArena;hitArena=function(p,m,base,o){const H=m&&(m.mon||p&&p.feind&&m.isHero)&&!(o&&o.evo)?da(p):null;if(!H||!H.treffer)return h0(p,m,base,o);const q=PJ,d=h0(p,m,base,o);if(d>0)sicher('t'+p.ci,()=>{},()=>H.treffer(p,m,d,o||{},E(p),q));return d}}
  {const h0=H3.hero;H3.hero=function(p,i){const r=h0(p,i),H=da(p);if(H&&H.schritt&&!p.down&&!p.gone&&Wv.phase==='fight')sicher('r'+p.ci,()=>{},()=>H.schritt(p,E(p)));return r}}
 
- // ---------------------------------------------------------- START: alle beginnen in der Grundform. Der Einstieg aus dem Film bringt die Stufe mit, die nach so vielen Wellen passt
- const VOR={lauf:0,kampf:2,tuerme:3,boss:4};
- {const s0=startArena;startArena=function(c){const r=s0(c),V=Wv;zu();ANS=null;autoK='';if(V&&V.srv){const v=c&&c.srv&&VOR[c.srv.sz]||0;V.ex=[v,v];
-   for(const p of V.P)if(p){const w=p.evo&&p.evo[0]===1?1:0;p.evo=[v>=AB[0]&&EVOS.da(p.ci)?w:-1,-1,-1,-1];p.evoQ=[];p.ef=null;p.ew=null;p.evq=null;p.evB=0;p.uF=0;if(!gast())werte(p),p.hp=p.maxhp}}return r}}
+ // ---------------------------------------------------------- START: alle beginnen in der Grundform. Wer spaeter einsteigt (EIN.SZ), bringt nur die Erfahrung mit und waehlt die faelligen Stufen selbst
+ {const s0=startArena;startArena=function(c){const r=s0(c),V=Wv;zu();ANS=null;autoK='';if(V&&V.srv){const v=c&&c.srv&&typeof EIN!=='undefined'&&EIN.SZ[c.srv.sz]?EIN.SZ[c.srv.sz].vor:0;V.ex=[v,v];
+   for(const p of V.P)if(p){p.evo=[-1,-1,-1,-1];p.evoQ=[];p.ef=null;p.ew=null;p.evq=null;p.evB=0;p.evs=0;p.uF=0;if(!gast())werte(p),p.hp=p.maxhp}}return r}}
  // ---------------------------------------------------------- ONLINE: se = Erfahrung je Seite (mal 100), wer sich gerade verwandelt, Vorsprung je Platz
  {const a0=sendAll;sendAll=function(o){if(o&&o.t==='as'&&an()&&Wv.ex)o.se=[Math.round(Wv.ex[0]*100),Math.round(Wv.ex[1]*100),Wv.P.reduce((n,p,i)=>p&&p.ew?n|1<<i:n,0),Wv.P.map(p=>p&&p.evB?Math.round(p.evB*100):0)];return a0(o)}}
  {const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);if(d&&d.se&&Wv){Wv.ex=[d.se[0]/100,d.se[1]/100];Wv.P.forEach((p,i)=>{if(p){p.ew=d.se[2]>>i&1?{t:0}:null;p.evB=d.se[3]&&d.se[3][i]/100||0}})}}}
- {const h0=onHostData;onHostData=function(slot,d){if(d&&d.t==='sev'){if(an()&&Wv.phase==='fight'){const p=Wv.P[slot];if(p&&!p.bot&&kann(p))wandle(p,d.w===1?1:0)}return}h0(slot,d)}}
+ {const h0=onHostData;onHostData=function(slot,d){if(d&&d.t==='sev'){if(an()&&Wv.phase==='fight'){const p=Wv.P[slot];if(p&&d.w===-1)p.evs=1;else if(p&&!p.bot&&kann(p))wandle(p,d.w===1?1:0)}return}h0(slot,d)}}
 
  // ---------------------------------------------------------- AUSWAHL
  let offen=false,t0=0,autoK='',warte=-99,ANS=null;
@@ -99,14 +98,17 @@ const SEVO=(()=>{
  const KN=()=>TOUCH.on?[W/2-56,210,112,30]:[W/2-116,205,112,24];        // unten in der Mitte: links steuert der Daumen, rechts liegen die Kampfknoepfe, oben stehen Welle und BEREIT
  const SP=()=>[W/2-40,KY+KH+5,80,19];                                 // SPAETER, unter den Karten
  function waehle(i){offen=false;warte=tick;sfx('select');if(gast())sendHost({t:'sev',w:i});else wandle(me(),i)}
+ // SPAETER: nach dem Einstieg mittendrin ruht die Uhr dann nicht mehr auf diesen Spieler (EIN.haelt)
+ const spaet=()=>{const p=me();if(p)p.evs=1;if(gast())sendHost({t:'sev',w:-1});zu()};
  function bedienen(){if(!an()||scene!=='arena')return;if(offen&&!frei())zu();if(!frei())return;const S=Wv.srv,k=S.welle+':'+EVOS.stufe(me().evo);
   if(S.phase==='pause'&&autoK!==k&&!offen&&!belegt()&&!live()){if(autoK!==k+'w'){autoK=k+'w';auf.n=tick}else if(tick-auf.n>50){autoK=k;auf();return}}
   if(belegt()){zu();return}
   const eins=pressed.has('Digit1'),zwei=pressed.has('Digit2');
   if(!offen){if(eins||zwei&&!live()){pressed.delete('Digit1');pressed.delete('Digit2');auf()}else if(mouse.click&&clickR(...KN())){mouse.click=false;auf()}return}
   if(tick-t0>8&&(eins||zwei)){pressed.delete('Digit1');pressed.delete('Digit2');return waehle(zwei?1:0)}
-  if(pressed.has('Escape')){pressed.delete('Escape');return zu()}
-  if(mouse.click){for(const i of[0,1])if(clickR(...karte(i))){mouse.click=false;if(tick-t0>8)waehle(i);return}if(clickR(...SP())){mouse.click=false;zu()}}}
+  if(pressed.has('Escape')){pressed.delete('Escape');return spaet()}
+  if(mouse.click){for(const i of[0,1])if(clickR(...karte(i))){mouse.click=false;if(tick-t0>8)waehle(i);return}if(clickR(...SP())){mouse.click=false;spaet()}}}
+ // Auch Bauten und Truppen fragen hier nach (survival_upgrade.js, survival_truppen.js): ein Tipp auf die Karte darf nicht den Turm dahinter treffen
  const ueber=q=>{if(!q||!frei())return false;const in_=r=>q.x>=r[0]&&q.x<=r[0]+r[2]&&q.y>=r[1]&&q.y<=r[1]+r[3];return offen?in_(SP())||in_(karte(0))||in_(karte(1)):in_(KN())};
  {const s0=stepArena;stepArena=function(){try{bedienen()}catch(e){if(!bedienen.f){bedienen.f=1;console.error('ENTWICKELN',e)}}s0();if(an()&&!gast())try{rechne()}catch(e){if(!rechne.f){rechne.f=1;console.error('ENTWICKLUNG',e)}}}}
  {const e0=arEvoHit;arEvoHit=function(q){return e0(q)||ueber(q)}}
@@ -139,7 +141,7 @@ const SEVO=(()=>{
  if(typeof SURV!=='undefined'&&SURV.hoer)SURV.hoer(hoer);
  {const d0=drawArena;drawArena=function(){balkenHaken();const r=d0();try{malen()}catch(e){if(!malen.f){malen.f=1;console.error('ENTWICKELN-BILD',e)}}return r}}
 
- return{AB,ABD,LT,RT,WU,WS,FX,WT,WM,kill,werte,roh,wandle,kann,reif,ex,fxVon,karte,KN,auf,zu,sicht,nachher,E,get offen(){return offen},bereit:()=>an()&&frei()&&!offen&&!belegt(),hoer}})();
+ return{ueber,AB,ABD,LT,RT,WU,WS,FX,WT,WM,kill,werte,roh,wandle,kann,reif,ex,fxVon,karte,KN,auf,zu,sicht,nachher,E,get offen(){return offen},bereit:()=>an()&&frei()&&!offen&&!belegt(),hoer}})();
 
 // =====================================================================================
 // EK: BAUKASTEN fuer neue Wirkungen. Alles sind Geschosse a_e..., stehen also im Schnappschuss (Gaeste sehen sie) und treffen ueber AA.tr. Farbe = col als Zahl. Schaden d in Prozent wie in AH.W.

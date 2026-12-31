@@ -23,7 +23,7 @@ const BSHUD=(()=>{
   else if(a==='welle')sag('DER THRON SCHLAEGT ZURUECK!',GOLD);
   else if(a==='fertig'){const w=x.w;NACH={t:tick,s:w<0?'UNENTSCHIEDEN - KEIN SIEG':w===SDUELL.ich()?'BURGSTURM GEWONNEN!':'BURGSTURM VERLOREN',c:w<0?'#c8dce6':w===SDUELL.ich()?GR:ROT}}});
  // ---------------------------------------------------------- NAMEN UND LEBEN an den Dingen selbst
- function schild(x,y,z,s,c,f,g=5,oben=0){const q=A3D.on?A3D.toScreen(x,y,z):null;if(!q||q.x<-OX+20||q.x>W+OX-20||q.y>H-14)return;const u=B.ka().st?80:72;if(q.y<u){if(!oben||q.y<u-oben)return;q.y=u}   // Tor und Thron: ragt das Schild unter die Tafel oben, rutscht es darunter
+ function schild(x,y,z,s,c,f,g=5,oben=0,u=B.ka().st?80:72){const q=A3D.on?A3D.toScreen(x,y,z):null;if(!q||q.x<-OX+20||q.x>W+OX-20||q.y>H-14)return;if(q.y<u){if(!oben||q.y<u-oben)return;q.y=u}   // Tor und Thron: ragt das Schild unter die Tafel oben, rutscht es darunter
   const b=Math.max(34,s.length*g+8),h=f==null?g+5:g+11;HUDK.platte(q.x-b/2,q.y-h,b,h,{f:'#0c1824',r:4,a:.8});txt(s,q.x,q.y-h+2.4,g,c,'center',null);if(f!=null)balken(q.x-b/2+4,q.y-6,b-8,3.4,f,f<.35?ROT:c)}
  function dinge(K){if(K.ph==='ende')return;const an=stuermt(K),hc=an?'#ffb0a0':'#a8d8ff';
   for(const o of K.ob)if(B.lebt(o))schild(o.x,o.y,o.z+(o.burg==='thron'?86:o.burg==='tor'?66:62),o.name,o.burg==='thron'?GOLD:hc,o.hp/o.maxhp,5,o.burg==='stein'?0:60);
@@ -36,8 +36,8 @@ const BSHUD=(()=>{
  function figur(x,y,c,r){circ(ctx,x,y-12,4.4,HUDK.DUN);circ(ctx,x,y-12,3.5,'#f0c8a0');vieleck([[x-5.4,y+1],[x-4,y-8.4],[x+4,y-8.4],[x+5.4,y+1]],HUDK.DUN);vieleck([[x-4.2,y],[x-3.2,y-7.6],[x+3.2,y-7.6],[x+4.2,y]],c);Lp(ctx,{x:x+r*4,y:y-4},{x:x+r*11,y:y-12},2.6,HUDK.DUN);Lp(ctx,{x:x+r*4,y:y-4},{x:x+r*11,y:y-12},1.4,'#f0f6fa')}
  function pfeil(x,y,b,c){const d=Math.sin(tick*.14)*2;vieleck([[x+d,y],[x+9+d,y-8],[x+9+d,y-3.4],[x+b+d,y-3.4],[x+b+d,y+3.4],[x+9+d,y+3.4],[x+9+d,y+8]],c)}
  // Von der Seite: links der Thron unter der Kuppel, Turm, Mauer mit Tor, rechts die Angreifer mit Pfeil
- function bild(x,y,w,h,an){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#1c3a5c');g.addColorStop(1,'#3a6a84');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);const b=y+h-10;re(x,b,w,10,'#4a5a44');re(x,b,w,2,'#6a8058');
-  const tx=x+46;if(B.hat('steine')){ctx.globalAlpha=.3;ctx.fillStyle='#8fe0ff';ctx.beginPath();ctx.arc(tx,b,33,Math.PI,0);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#bff0ff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(tx,b,33,Math.PI,0);ctx.stroke()}
+ function bild(x,y,w,h,an,hat=B.hat){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#1c3a5c');g.addColorStop(1,'#3a6a84');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);const b=y+h-10;re(x,b,w,10,'#4a5a44');re(x,b,w,2,'#6a8058');
+  const tx=x+46;if(hat('steine')){ctx.globalAlpha=.3;ctx.fillStyle='#8fe0ff';ctx.beginPath();ctx.arc(tx,b,33,Math.PI,0);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#bff0ff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(tx,b,33,Math.PI,0);ctx.stroke()}
   re(tx-12,b-4,24,4,'#6c727c');re(tx-9,b-28,6,25,'#f0c040');re(tx-9,b-14,17,4,'#b02838');re(tx+5,b-14,3,11,'#f0c040');vieleck([[tx-10,b-28],[tx-10,b-35],[tx-7.5,b-31],[tx-6,b-37],[tx-4.5,b-31],[tx-2,b-35],[tx-2,b-28]],'#ffe070');
   for(const u of[92,-0])if(u){re(x+u,b-34,16,34,'#8a909a');for(const v of[0,6,12])re(x+u+v-.5,b-39,4.5,5,'#a4a8ae');re(x+u+6,b-26,4,8,'#22303c')}
   figur(x+126,b,an?ROT:BLAU,1);figur(x+142,b,an?ROT:BLAU,1);
@@ -68,4 +68,4 @@ const BSHUD=(()=>{
   {const k0=HUDKO.ko;HUDKO.ko=function(o){const K=B.ka(),me=K&&SDUELL.alleP()[mySlot()];if(me&&me.down&&me.bgR>0)o=Object.assign({},o,{name:'GLEICH ZURUECK',unten:me.side===K.an?'AM TOR':'AM THRON',sek:Math.max(1,sek(me.rsp)),q:clamp(me.rsp/me.bgR,0,1)});return k0(o)}}
   {const s0=startArena;startArena=function(c){AN=NACH=null;return s0(c)}}
  }
- return{KN,imKnopf}})();
+ return{KN,imKnopf,balken,schild,bild,gross}})();   // balken, schild, bild, gross auch fuer burg_3g3_bild.js
