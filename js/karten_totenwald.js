@@ -92,4 +92,6 @@ const TWALD=(()=>{
  function seele(i,x,y){if(!X||!X.LA[i])return;const a=X.g.attributes,l=X.LA[i],k=ix++%MAX;a.position.setXYZ(k,x,K3D.hAt(x,y)+14,y*YS);a.ziel.setXYZ(k,l[0],l[1],l[2]);a.z0.setXY(k,tick,k*1.7);for(const n of['position','ziel','z0'])a[n].needsUpdate=true;X.bis=tick+DAU+2}
  {const b0=KBILD.boden,n0=KBILD.netze,l0=KBILD.lebe;KBILD.boden=function(K,B,G,D,V){b0(K,B,G,D,V);try{boden(K,B,G,D)}catch(e){console.error('TWALD boden',e)}};
   KBILD.netze=function(K,V,g){const r=n0(K,V,g);try{netze(K,V,r)}catch(e){console.error('TWALD netze',e)}return r};KBILD.lebe=function(r,V,me){l0(r,V,me);if(r.twald)lebe(r)}}
+ // Nebel beginnt naeher als auf den anderen Karten (dort DIST+260 bis DIST+1150): die Ferne versinkt, die Umgebung des Helden bleibt klar. Kostet nichts
+ {const L=A3D.LOOK,b0=L.beleuchte;L.beleuchte=function(wd,q,u=0){b0.call(this,wd,q,u);if(scene!=='arena'||!an())return;const A=A3D.teile(),f=A.scene&&A.scene.fog;if(f&&f.near!=null){f.near=A.DIST+170;f.far=A.DIST+930}}}
  return{GRAB,seele,blitz:i=>{if(X&&X.bl[i]!=null)X.bl[i]=tick},baum,stein,rohr,laterne,mast,kerze,grab,zaun}})();

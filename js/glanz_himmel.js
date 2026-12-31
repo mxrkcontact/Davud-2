@@ -12,14 +12,16 @@ const GLZH=(()=>{
  const TZ=[null,
   {n:'MORGEN',amb:'#ffe6f2',ai:.97,sun:'#ffe2bc',si:1,fog:['#ffc8b4',.3],ton:['#ffb48a',.4,.24],wo:'#fff0ea',sm:'#ffd8a0'},
   {n:'ABEND',amb:'#ecd6f2',ai:.9,sun:'#ffb478',si:1.04,fog:['#ff8a5c',.36],ton:['#ff7a3a',.5,.3],wo:'#ffc0a0',sm:'#ff9040'},
-  {n:'NACHT',amb:'#a4b8ff',ai:.8,sun:'#c4d4ff',si:.62,fog:['#1c2c54',.55],ton:['#3050c0',.5,.26],wo:'#7c90c0',sm:'#e8f0ff'}];
+  {n:'NACHT',amb:'#a4b8ff',ai:.8,sun:'#c4d4ff',si:.62,fog:['#1c2c54',.55],ton:['#3050c0',.5,.26],wo:'#7c90c0',sm:'#e8f0ff'},
+  // nur Arena TOTENWALD (karten_tore.js setzt V.tz=4): Schatten violett, Mondlicht giftgruen, Nebel wie Moor. Nie im Zufall
+  {n:'MOORNACHT',amb:'#b8a6f0',ai:.86,sun:'#c4f4b4',si:.74,fog:['#24403a',.62],ton:['#4a8a5a',.42,.22],wo:'#8fa898',sm:'#e6ffd4'}];
  let fest=0;const zufall=()=>fest||1+Math.floor(Math.random()*3);   // fest: zum Pruefen eine Tageszeit erzwingen (GLZH.fest(n))
  // Online: der Host legt sie fest (wie die Kamera in kamera_nah.js). Allein: zufaellig
  {const cf0=arCfg;arCfg=function(){const c=cf0();c.tz=GLZ.v(6)==='o'?0:zufall();return c}
   const sa0=startArena;startArena=function(cfg){const r=sa0.apply(this,arguments);if(Wv&&Wv.arena)Wv.tz=cfg&&cfg.tz!=null?cfg.tz|0:GLZ.v(6)==='o'?0:zufall();return r}}
  let cur=null;   // {V, tz, wd, bg (Grundfarbe des Abgrunds)}
  const tzV=V=>{if(!V||!V.arena||!V.v3||!A3D.q||!A3D.q())return null;   // NIEDRIG: keine Tageszeit (364)
- const t=V.tz|0;return t>=1&&t<=3&&GLZ.v(6)!=='o'?TZ[t]:null};
+ const t=V.tz|0;return t>=1&&t<=4&&GLZ.v(6)!=='o'?TZ[t]:null};
  const C3=(T,h)=>new T.Color(h);
  {const L=A3D.LOOK,b0=L.beleuchte;L.beleuchte=function(wd,q,u=0){b0.call(this,wd,q,u);const V=Wv;if(scene!=='arena'||!cur||cur.V!==V)return;const z=tzV(V);if(!z)return;
   const{T,hemi,sun,scene:S}=A3D.teile();hemi.color.multiply(C3(T,z.amb));hemi.intensity*=z.ai;sun.color.multiply(C3(T,z.sun));sun.intensity*=z.si;
