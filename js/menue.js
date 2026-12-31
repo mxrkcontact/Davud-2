@@ -336,6 +336,7 @@ function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModu
  if(typeof MITTE_SRV!=='undefined'&&MITTE_SRV.offen&&mo==='srv'){MITTE_SRV.mal(!!sz&&drei&&B3D.da>=1);return meldung(120,true)}
  if(typeof EIN!=='undefined'&&EIN.malErst())return meldung(120,true);   // allererster Start: nur Film, Held und MENUE
  {const q=(mTF()-mMT)/10;if(q>=0&&q<1){ctx.fillStyle=`rgba(3,7,14,${.9*(1-q)*(1-q)})`;ctx.fillRect(-OX,0,CW,H)}}   // Moduswechsel: kurz dunkel, dann steht das neue Bild
+ if(typeof MENEU!=='undefined'&&MENEU.e&&mo==='srv'){MENEU.mal(L);return meldung(120,true)}
  const b=CW*.42;ST.schleier('l',b,sz?.62:.8);ST.schleier('r',b,sz?.56:.72);ST.schleier('u',mo==='srv'?104:70,mo==='srv'?.82:.7);ST.schleier('o',46,.5);
  // Logo klein oben links
  drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));

@@ -269,7 +269,7 @@ const MENUE_SRV=(()=>{
   const w=.55*Math.sin(X.dreh||0)+(TOUCH.on?Math.sin(tF*.006)*.5:kl((mouse.x-240)/300,-1,1))*.03,c=Math.cos(w),e=Math.sin(w),ha=still?0:1,ru=still?0:Math.min(3.4,s.ruck);
   const wa=(a,b)=>ha*(Math.sin(tF*.021*a+b)+.5*Math.sin(tF*.047*a+b*2)),sx=wa(1,0)*.9+ru*Math.sin(tF*1.9),sy=wa(1.2,2)*.7+ru*Math.sin(tF*2.3+1);
   let px=kl(bx+dx*c+dz*e,-RX+14,RX-14)+sx,py=Math.max(7,k[4]+dy+sy),pz=kl(bz-dx*e+dz*c,-RZ+14,RZ-12)+wa(.9,4)*.8;
-  cam.aspect=CW/H;cam.fov=k[6]-(ha?ru*.35:0);cam.position.set(MX+px,py,MZ+pz);cam.lookAt(MX+bx+sx*.4,k[4]+sy*.4,MZ+bz);cam.rotateZ(k[7]+ru*.0022*Math.sin(tF*1.4));cam.setViewOffset(CW,H,0,0,CW,H);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  cam.aspect=CW/H;cam.fov=k[6]-(ha?ru*.35:0);cam.position.set(MX+px,py,MZ+pz);cam.lookAt(MX+bx+sx*.4,k[4]+sy*.4,MZ+bz);cam.rotateZ(k[7]+ru*.0022*Math.sin(tF*1.4));{const o=F.n==='lager'&&A.versatz?A.versatz():[0,0,1];cam.fov*=o[2];cam.setViewOffset(CW,H,-o[0],-o[1],CW,H)};cam.updateProjectionMatrix();cam.updateMatrixWorld();
   // Licht: Mondlicht wie auf der Survival-Karte, das Feuer ist in den Platz hineingerechnet
   A3D.LOOK.beleuchte(v.welt,L.q);if(!ton)ton=new T.Color();L.hemi.color.multiply(ton.set(v.ton));L.hemi.intensity*=v.hemi;L.sun.intensity*=v.sonne;L.sun.color.multiply(ton);const su=L.sun,lx=MX+lerp1(bx,px,.2),lz=MZ+lerp1(bz,pz,.2);su.position.set(lx+130,260,lz+190);su.target.position.set(lx,10,lz-40);su.target.updateMatrixWorld();
   const S3=L.scene;if(!neb){neb=new T.Color();neb2=new T.Color()}S3.background=null;S3.fog.color.copy(neb.set(v.nebel)).multiplyScalar(v.sterne);S3.fog.near=v.nah;S3.fog.far=v.fern;
@@ -297,7 +297,7 @@ const MENUE_SRV=(()=>{
  // Standbild des letzten Bildes: liegt ueber dem naechsten Film und blendet weich aus
  function foto(L,l){try{const g=L.gl,f=TOUCH.on?.6:1;SB=SB||document.createElement('canvas');const w=Math.max(2,Math.round(g.width*f)),h=Math.max(2,Math.round(g.height*f));if(SB.width!==w||SB.height!==h){SB.width=w;SB.height=h}const x=SB.getContext('2d');x.globalAlpha=1;x.drawImage(g,0,0,w,h);sbT=tick;sbL=l}catch(e){sbT=-99}}
  // 2D-Ebene: Funken und Bodenbilder des echten Kampfs, darueber das ausblendende Standbild. Laeuft auch in Bildern ohne neues 3D-Bild
- A.nach=X=>{if(!S||!fertig)return;if(S.t>1)VORSCHAU.bild3(S,(x,y,z)=>{const e=X.cam.matrixWorldInverse.elements;return e[2]*x+e[6]*y+e[10]*z+e[14]>-14?{x:-9999,y:-9999}:X.punkt(x,y,z)});
+ A.nach=X=>{if(!S||!fertig)return;A.orte=S.F.n==='lager'?S.H.map(p=>({ci:p.ci,o:X.punkt(p.x,CHARS[p.ci].scale*50+8,p.y*YS),u:X.punkt(p.x,0,p.y*YS)})):[];A.ort=(x,y,z)=>X.punkt(MX+x,y,MZ+z);if(S.t>1)VORSCHAU.bild3(S,(x,y,z)=>{const e=X.cam.matrixWorldInverse.elements;return e[2]*x+e[6]*y+e[10]*z+e[14]>-14?{x:-9999,y:-9999}:X.punkt(x,y,z)});
   const q=1-(tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1)-sbT)/sbL;if(q>0&&SB){ctx.save();ctx.globalAlpha=sanft(Math.min(1,q));ctx.drawImage(SB,-OX,0,CW,H);ctx.restore()}};
  A.info=()=>({halte,baut:!!VB,film:S&&S.F.n,t:S&&S.t,fertig:fertig&&ziel===zeigt,runde,welt:zeigt});
  A.K={get T(){return T},get LOOK(){return LOOK},col,mul,mix,mkB,quad,box,prism,an,mesh,warmVon,scheinIn,punkteIn,flammen,sanft,kl,lerp1,naeh,held,monster,kaempfe,zu,frei,team,ruck,zeigM,wx,wy,auf,LEER,lebt,naechst,getroffen,WS,REICH,TEMPO,RAD,ZUEGE,WUTT,SCHUSS,MX,MZ,RX,RZ,BREIT,YS,LICHT,FILM0};
