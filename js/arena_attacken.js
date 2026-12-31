@@ -185,7 +185,7 @@ const AA=(()=>{
  function hoch(q){const b=BILD[q.t];if(b&&b.h)b.h(q,q.age)}
  const einschlag=q=>{if(!WURF.has(q.t)||q.age>=FLUG)return null;const[x,y]=ziel(q,q.age);return{x,y,f:()=>warn(x,y,q.r,q.age/FLUG*.6,q)}};
  const box=q=>{const b=BILD[q.t];return b?{f:zv(b.B,q)||0,h:zv(b.H,q)||null}:{f:0,h:null}};
- const b0=drawArenaBG;drawArenaBG=function(){b0();if(A3D.on)return;for(const q of Wv.proj)if(ist(q)){const e=einschlag(q);if(e)withP(e.x,e.y,e.f);withP(q.x,q.y,()=>boden(q))}};
+ const b0=drawArenaBG;drawArenaBG=function(){b0();if(A3D.on)return;for(const q of Wv.proj)if(ist(q)){const e=AA.einschlag(q);if(e)withP(e.x,e.y,e.f);withP(q.x,q.y,()=>boden(q))}};
  const z0=drawWProj;drawWProj=function(q){if(ist(q))return hoch(q);return z0(q)};
  // Am Helden: Hoehe im Sprung (2D), Bremse und Wurzeln
  const zeichen=p=>!p.down&&(p.langs>0||p.fest>0);
