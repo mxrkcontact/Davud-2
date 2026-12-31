@@ -19,7 +19,7 @@ const TWBOSS=(()=>{
  // Kleine Spinne und Untoter kommen von survival_totenwald.js. Fehlen sie, springen zwei alte Arten ein
  const ART={spinne:'twspinne',toter:'twzombie'},ERSATZ={spinne:'graete',toter:'glutling'},art=k=>MON.W[ART[k]]?ART[k]:ERSATZ[k];
  const EI={hp:85,zeit:300,reif:80,max:6},GRAB=50,WAND=250,STRAHL={l:250,b:13},ROLL={v:6.2,b:21,max:250};
- // Einmaliges Bild (a_tbe): col 0 Wurzeln brechen aus dem Kreis, 1 Knochen, 2 Seelenfeuer, 3 Seide
+ // Einmaliges Bild (a_tbe): col 0 Wurzeln brechen aus dem Kreis, 1 Knochen, 2 Seelenfeuer, 3 Seide, 4 Wurzeln, die schnell wieder versinken
  const zeig=(m,x,y,r,col)=>neu(m,'a_tbe',x,y,{r,col});
  // Festhalten (p.fest) und bremsen (p.langs) wie bei den Helden-Attacken, nur echte Helden
  const halte=(p,n)=>{if(!p||p.bau||p.trp||p.down||p.luft)return;p.fest=Math.max(p.fest||0,n);p.dash=0};
@@ -63,6 +63,11 @@ const TWBOSS=(()=>{
  const ROW=236,reihe=(m,w,la)=>Object.assign(bahn(m,m.x+cos(w)*20,m.y+sin(w)*20/YS,w,ROW,16,la,q=>{alle(p=>inBahn(q,p,16),p=>{trifft(m,p,1,{stun:14});halte(p,24)},m.hs);neu(m,'a_tbw',q.x,q.y,{vx:q.vx,vy:q.vy,r:16});los(0,'heavy',4)}),{hz:m.z||0});
  const stamm=(m,t)=>{const w=wz(m,t),l=Math.max(54,weit(m,w,ROLL.max));m.wa=w;m.aim=w;m.f=cos(w)>=0?1:-1;bahn(m,m.x,m.y,w,l,ROLL.b,42,()=>{neu(m,'a_tbl',m.x+cos(w)*26,m.y+sin(w)*26/YS,{vx:cos(w)*ROLL.v,vy:sin(w)*ROLL.v/YS,r:ROLL.b,col:R((l-26)/ROLL.v)});los(0,'heavy',6)});ev({k:'sfx',s:'roar'})};
  const SF=[[74,0],[132,66],[104,0]];
+ // Boden bricht auf: 60 Schritte Warnung, damit auch der langsamste Held zu Fuss herauskommt. Der naechste Aufbruch zeigt sich erst, wenn der vorige vorbei ist
+ const WALD={ab:8,la:60,frei:78,je:64,ende:8+2*64+60+40};
+ // Die Kreise eines Aufbruchs: einer unter jedem Helden, auch in der Ecke (stehen zwei auf einem Fleck, nur einer), dazu zwei Ringe um den Riesen. Ein Ringkreis, der einem Helden den Weg hinaus versperrt, faellt weg
+ const aufbruch=(m,hs,i)=>{const L=[],geht=(x,y)=>x>=24&&y>=20&&x<=K3D.M.w-24&&y<=K3D.M.h-20,nah=(A,x,y,r)=>A.some(q=>Math.hypot(q[0]-x,(q[1]-y)*YS)<r);for(const h of hs)if(abst(m,h)<330&&!nah(L,h.x,h.y,27))L.push([h.x,h.y]);
+  const N=L.slice();for(const[r,n]of[[72,5],[142,8]])for(let j=0;j<n;j++){const w=j*TAU/n+i*TAU/n/3+r,x=m.x+cos(w)*r,y=m.y+sin(w)*r/YS;if(geht(x,y)&&!nah(N,x,y,WALD.frei))L.push([x,y])}return L};
  A.baumriese={
   a1:{da:(m,t,d)=>d<235&&eben(m,t),los(m,t){ma(m,'a1');m.hs=[];const w=wz(m,t);m.wa=w;for(const v of[[0],[-.5,0,.5],[-.9,-.45,0,.45,.9]][ph(m)])reihe(m,w+v,42);ev({k:'sfx',s:'heavy'})}},
   a2:{da:(m,t,d)=>d<150&&eben(m,t),los(m){ma(m,'a2');ev({k:'sfx',s:'waechter'})}},
@@ -78,8 +83,8 @@ const TWBOSS=(()=>{
   a4:(m,t,k)=>k>=72,
   // Wurzelkaefig: erst greifen die Wurzeln, dann schlaegt derselbe Kreis zu
   a5(m,t,k){if(k===6)for(const h of SURV.helden())if(abst(m,h)<330){const x=h.x,y=h.y;kreis(m,x,y,44,44,q=>{rund(m,q,.45,{});alle(p=>Math.hypot(p.x-x,(p.y-y)*YS)<46&&Math.abs((p.z||0)-K3D.hAt(x,y))<18,p=>halte(p,32));zeig(m,x,y,44,0);los(0,'heavy',5);kreis(m,x,y,44,62,e=>{rund(m,e,1.15,{push:3,stun:20});wucht(m,x,y,44,17);los(0,'heavy',7)})})}return k>=118},
-  // Der Wald erwacht: dreimal bricht ueberall der Boden auf, dazwischen bleiben Gassen
-  a6(m,t,k){for(let i=0;i<3;i++)if(k===8+i*40){const g=(x,y)=>{if(x<24||y<20||x>K3D.M.w-24||y>K3D.M.h-20)return;kreis(m,x,y,27,44,q=>{rund(m,q,.9,{stun:14});zeig(m,q.x,q.y,27,0);if(x===m.x)los(0,'heavy',6)})};for(const h of SURV.helden())if(abst(m,h)<330)g(h.x,h.y);for(const[r,n]of[[72,5],[142,8]])for(let j=0;j<n;j++){const w=j*TAU/n+i*TAU/n/3+r;g(m.x+cos(w)*r,m.y+sin(w)*r/YS)}los(0,'storm',4)}return k>=172}};
+  // Der Wald erwacht: dreimal bricht ueberall der Boden auf, dazwischen bleiben Gassen. Zeiten in WALD, die Haltung in monster3d_twboss.js nimmt dieselben
+  a6(m,t,k){for(let i=0;i<3;i++)if(k===WALD.ab+i*WALD.je){aufbruch(m,SURV.helden(),i).forEach(([x,y],j)=>kreis(m,x,y,27,WALD.la,q=>{rund(m,q,.9,{stun:14});zeig(m,q.x,q.y,27,4);if(!j)los(0,'heavy',6)}));los(0,'storm',4)}return k>=WALD.ende}};
 
  // =====================================================================================
  // LICHKOENIG
@@ -136,7 +141,7 @@ const TWBOSS=(()=>{
   BILD.a_tbn={B:0,H:q=>[14,14,120,4],h:(q,k)=>{const u=k/Math.max(1,q.r);spinnetz(q.x,q.y-90*4*u*(1-u)*.6-10,6+8*u,1)}};
   BILD.a_tbd={B:0,H:q=>[8,8,150,4],h:(q,k)=>{const u=k/Math.max(1,q.r),y=q.y-20-110*4*u*(1-u)*.7;ctx.fillStyle='#7aff4a';ctx.beginPath();ctx.arc(q.x,y,4.5,0,TAU);ctx.fill()}};
   BILD.a_tbw={B:lang,H:null,b:(q,k)=>lin(q,q.r*1.2,'#3a2620',.6*auf(k,LA.a_tbw,3,16))};
-  BILD.a_tbe={B:q=>q.r+3,H:null,b:(q,k)=>{const a=auf(k,LA.a_tbe,3,20);oval(q.x,q.y,q.r,['#2c1c18','#1c2c24','#1c4a1e','#cfc4f0'][q.col]||'#2c1c18',null,.55*a)}};
+  BILD.a_tbe={B:q=>q.r+3,H:null,b:(q,k)=>{const a=auf(k,q.col===4?24:LA.a_tbe,3,20);oval(q.x,q.y,q.r,['#2c1c18','#1c2c24','#1c4a1e','#cfc4f0'][q.col]||'#2c1c18',null,.55*a)}};
   BILD.a_tbl={B:0,H:q=>[24,24,34,4],h:(q,k)=>{ctx.save();ctx.translate(q.x,q.y-10);ctx.rotate(Math.atan2(q.vx,-q.vy));ctx.fillStyle='#7a5a42';ctx.fillRect(-19,-7,38,14);ctx.fillStyle='#d8b88a';ctx.fillRect(-20,-6,3,12);ctx.fillRect(17,-6,3,12);ctx.restore()}};
   BILD.a_tbs={B:lang,H:null,b:(q,k)=>{const a=auf(k,LA.a_tbs,4,8);lin(q,q.r*2,'#ff3040',.85*a);lin(q,q.r*2-7,'#16331a',.9*a);lin(q,q.r*.9,'#3adf40',.35*a)}};
   BILD.a_tbr={B:q=>q.r+5,H:null,b:(q,k)=>{const u=k/LA.a_tbr;oval(q.x,q.y,q.r,'#140c20','#ff4050',.8*Math.min(1,k/8),2);oval(q.x,q.y,q.r*(.2+.7*u),'#3ad83f',null,.5+.2*sin(k*.4))}};
@@ -153,4 +158,4 @@ const TWBOSS=(()=>{
    if(q.t==='a_tbl'||q.t==='a_tbo'){const l=Math.hypot(q.vx,q.vy*YS)||1,ux=q.vx/l,uy=q.vy*YS/l,s=X*ux+Y*uy,n=-X*uy+Y*ux,b=q.r+14;return s<-10||s>(q.t==='a_tbl'?130:54)||Math.abs(n)>b?null:[Math.atan2(uy,ux)+(n>=0?1:-1)*Math.PI/2,b-Math.abs(n)]}return null};
   TB.weich=function(p,o,G){w0(p,o,G);if(!G||G.aw||!Wv.srv||p.feind||p.luft||p.stun>0||p.fest>0||p.rush||p.dash>0)return;for(const q of Wv.proj){if(q.dead||!q.t.startsWith('a_tb')||!klug(q,p))continue;const g=weg(q,p);if(!g)continue;
    for(const w of[0,.5,-.5,1,-1,1.6,-1.6]){const x=cos(g[0]+w),y=sin(g[0]+w);if(!SURV.frei(p.x+x*18,p.y+y*15,p.z||0))continue;G.aw={x,y,t:Math.min(34,Math.ceil(g[1]/1.5+4))};o.ax=x;o.ay=y;return}}}}
- return{NEU,ART,EI,GRAEBER,LEBT:lebt,ruf,art,WAND,GRAB}})();
+ return{NEU,ART,EI,WALD,aufbruch,GRAEBER,LEBT:lebt,ruf,art,WAND,GRAB}})();
