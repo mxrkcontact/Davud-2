@@ -19,6 +19,7 @@
   // Klinge der Seelensense, Schneide nach vorn (+x von der Mitte weg)
   klinge=modell(()=>{H.GL=2;const o=[],i=[];for(let k=0;k<=8;k++){const u=k/8,w=-.55+u*1.05;o.push([cos(w)*170,16+6*u,sin(w)*170]);i.push([cos(w)*(168-52*sin(u*PI)*.8-10*(1-u)),16+6*u,sin(w)*(168-40*sin(u*PI)*.8)])}for(let k=0;k<8;k++){H.dr(o[k],o[k+1],i[k+1],[.5,1,.75],[.5,1,.75],[.95,1,1]);H.dr(o[k],i[k+1],i[k],[.5,1,.75],[.95,1,1],[.95,1,1]);H.dr(o[k+1],o[k],i[k+1],[.3,.8,.5],[.3,.8,.5],[.8,1,.9]);H.dr(i[k+1],o[k],i[k],[.8,1,.9],[.3,.8,.5],[.8,1,.9])}},8,{rand:0,schatten:false});
  const lohe=(x,y,z,s,c,o)=>flamme.lass(x,y,z,Object.assign({l:rn(14,24),vy:rn(.5,1.2),c,s,s0:s,a:rn(0,TAU),n:rn(-.25,.25),je(b,u){const w=b.s0*(1-u*u);b.s=[w*(1-.4*u),w*(1+.6*u),w*(1-.4*u)]}},o));
+ const GB=BOSS3.GR.baumriese/1.36,GL=BOSS3.GR.lichkoenig/1.36;   // Effekte an der Figur (Kopf, Haende, Stab) folgen ihrer Groesse, eingestellt sind sie fuer 1,36. Was am Boden trifft, bleibt gleich
  const auf=(k,la,n,m)=>klemm(Math.min(k/n,(la-k)/m),0,1),fest=(x,y,i=0)=>{const v=sin(x*12.9+y*78.2+i*37.7)*43758.5;return v-Math.floor(v)};   // fester Zufall: jedes Bild und jeder Gast gleich
  for(const t of['a_tbu','a_tbg','a_tbp','a_tbe','a_tbr','a_tbo','a_tbk'])BOX[t]=(p,b)=>({f:b.f,h:null});
  for(const t of['a_tbn','a_tbd','a_tbl','a_tbh'])WEG[t]=true;
@@ -52,15 +53,15 @@
   if(f.e)return;f.e=1;if(k>12)return;if(c===0){brocken(p.x,g+3,z,8,'#7a5c46',2.4);dunst(p.x,g+3,z,5,R*.7,ERD)}if(c===1){brocken(p.x,g+3,z,8,'#5a4a58',2.2);for(let i=0;i<4;i++)lohe(p.x+rn(-8,8),g+1,z+rn(-8,8),rn(1.4,2.2),SEE[i%3]);bogen(1,p.x,g+1.6,z,{w:PI,r0:4,r1:28,l:18,c:'#8aff8e',c2:'#1f8a23'})}if(c===3){spritz(p.x,g+5,z,9,1.5,SEI);bogen(1,p.x,g+1.6,z,{w:PI,r0:4,r1:R,l:14,c:'#f2ecff',c2:'#8a6ad8'})}};
  PROJ.a_tbl=(p,f,g,z)=>{const k=p.age,w=Math.atan2(p.vy*YS,p.vx),y=g+9+(k<10?30*(1-k/10)*(1-k/10):3*Math.abs(sin(k*.35)));stamm.zeig(p.x,y,z,{a:w+PI/2,r:-k*.42,s:1.05});if(je(f,k)&&k%2===0){ball(p.x-cos(w)*12+rn(-16,16)*sin(w),g+3,z-sin(w)*12+rn(-16,16)*cos(w),rn(4,7),ERD[1],{vy:.5,l:22});if(k%4===0)brocken(p.x,g+3,z,2,'#7a5c46',1.8)}};
  const laub=(x,y,z,n,c)=>{for(let i=0;i<n;i++)tropfen.lass(x+rn(-26,26),y+rn(-6,10),z+rn(-26,26),{l:rn(40,64),vy:rn(-.9,-.5),vx:rn(-.4,.4),vz:rn(-.4,.4),s:[1.6,.5,1.1],a:rn(0,TAU),c:c[i%c.length],je(b,u){b.a+=.08;b.n=sin(b.t*.12)*.8;const q=1-u*u;b.s=[1.8*q,.5*q,1.2*q]}})},BLA=['#7ab04a','#a05aff','#c8e06a'];
- SPUR.baumriese=(a,f,x,y,z,w,t)=>{bruell(a,f,x,y,z,w,GIF,70,30);const c=cos(w),n=sin(w);
+ SPUR.baumriese=(a,f,x,y,z,w,t)=>{bruell(a,f,x,y,z,w,GIF,70*GB,30*GB);const c=cos(w),n=sin(w);
   if(a.act==='rise'){if(t%3===0){const b=rn(0,TAU),r=rn(16,48);brocken(x+cos(b)*r,y+3,z+sin(b)*r,2,'#6a5040',2);ball(x+cos(b)*r,y+3,z+sin(b)*r,rn(4,8),ERD[1],{vy:.8,l:30})}if(bei(a,f,30)||bei(a,f,48))schlag(x,y,z,62,17)}
-  if(a.act==='walk'&&t%30===0){const s=t%60?1:-1;ball(x-n*s*22,y+2,z+c*s*22,7,ERD[1],{l:22});laub(x,y+112,z,2,BLA)}
-  if((a.ma==='bruell'||a.ma==='wut')&&t%4===0)laub(x,y+120,z,3,BLA);
-  if(a.ma==='a1'&&bei(a,f,42)){const[X,Z]=vorn(x,z,w,48);schlag(X,y,Z,34,7)}
-  if(a.ma==='a3'&&a.at%58>6&&a.at%58<18&&t%3===0){const[X,Z]=vorn(x,z,w,34);brocken(X,y+3,Z,2,'#7a5c46',2);dunst(X,y+3,Z,1,24,ERD)}
-  if(a.ma==='a4'&&a.at>30&&a.at<52){for(let i=0;i<2;i++){const b=w+.8-(a.at-30)/20*TAU*(1-.5*(1-(a.at-30)/20))+i*PI,r=rn(60,92);ball(x+cos(b)*r,y+rn(8,20),z+sin(b)*r,rn(4,7),ERD[1],{l:16,vy:.3});laub(x+cos(b)*r*.5,y+30,z+sin(b)*r*.5,1,BLA)}}
-  if((a.ma==='a5'||a.ma==='a6')&&t%4===0){const b=rn(0,TAU),r=rn(20,56);lohe(x+cos(b)*r,y+1,z+sin(b)*r,rn(1,1.9),a.ma==='a6'?['#ffd070','#ff9a3a','#ff6a2a'][t%3]:GIF[t%3]);if(t%8===0)laub(x,y+120,z,2,BLA)}
-  if(a.wut&&t%6===0){const[X,Z]=vorn(x,z,w,rn(-8,16));lohe(X+rn(-9,9),y+rn(98,108),Z+rn(-9,9),rn(1.2,2.2),a.hp<a.maxhp*.34?['#ffd070','#ff9a3a'][t%2]:GIF[t%3],{l:22})}else if(t%50===0)laub(x,y+116,z,1,BLA)};
+  if(a.act==='walk'&&t%30===0){const s=t%60?1:-1;ball(x-n*s*22*GB,y+2,z+c*s*22*GB,7,ERD[1],{l:22});laub(x,y+112*GB,z,2,BLA)}
+  if((a.ma==='bruell'||a.ma==='wut')&&t%4===0)laub(x,y+120*GB,z,3,BLA);
+  if(a.ma==='a1'&&bei(a,f,42)){const[X,Z]=vorn(x,z,w,48*GB);schlag(X,y,Z,34,7)}
+  if(a.ma==='a3'&&a.at%58>6&&a.at%58<18&&t%3===0){const[X,Z]=vorn(x,z,w,34*GB);brocken(X,y+3,Z,2,'#7a5c46',2);dunst(X,y+3,Z,1,24,ERD)}
+  if(a.ma==='a4'&&a.at>30&&a.at<52){for(let i=0;i<2;i++){const b=w+.8-(a.at-30)/20*TAU*(1-.5*(1-(a.at-30)/20))+i*PI,r=rn(60,92);ball(x+cos(b)*r,y+rn(8,20),z+sin(b)*r,rn(4,7),ERD[1],{l:16,vy:.3});laub(x+cos(b)*r*.5,y+30*GB,z+sin(b)*r*.5,1,BLA)}}
+  if((a.ma==='a5'||a.ma==='a6')&&t%4===0){const b=rn(0,TAU),r=rn(20,56);lohe(x+cos(b)*r,y+1,z+sin(b)*r,rn(1,1.9),a.ma==='a6'?['#ffd070','#ff9a3a','#ff6a2a'][t%3]:GIF[t%3]);if(t%8===0)laub(x,y+120*GB,z,2,BLA)}
+  if(a.wut&&t%6===0){const[X,Z]=vorn(x,z,w,rn(-8,16)*GB);lohe(X+rn(-9,9),y+rn(98,108)*GB,Z+rn(-9,9),rn(1.2,2.2),a.hp<a.maxhp*.34?['#ffd070','#ff9a3a'][t%2]:GIF[t%3],{l:22})}else if(t%50===0)laub(x,y+116*GB,z,1,BLA)};
 
  // ============================================================ LICHKOENIG
  PROJ.a_tbs=(p,f,g,z)=>{const k=p.age,l=Math.hypot(p.vx,p.vy*YS)||1,cx=p.vx/l,cz=p.vy*YS/l,a=Math.atan2(cz,cx),q=Math.min(1,(k+1)/4),v=17,L=l-v,mx=p.x+cx*v,mz=z+cz*v,y0=g+26,w=1+.12*sin(k*1.4);
@@ -71,23 +72,23 @@
   if(!f.e){f.e=1;if(k<12)for(let i=0;i<n;i+=2){const u=(i+.5)/n*2-1,x=p.x+p.vx*u,zz=z+p.vy*YS*u;brocken(x,g+3,zz,2,'#5a4a58',2);dunst(x,g+2,zz,1,20,LIL)}}if(je(f,k)&&k%9===0){const u=rn(-1,1);lohe(p.x+p.vx*u,g+2,z+p.vy*YS*u,rn(.8,1.3),SEE[k%3])}};
  PROJ.a_tbo=(p,f,g,z)=>{const k=p.age,w=Math.atan2(p.vy*YS,p.vx),y=g+20+2.4*sin(k*.2),u=Math.min(1,k/8)*Math.min(1,(LA.a_tbo-k)/14);if(u<=0)return;kopf.zeig(p.x,y,z,{a:w,n:.12*sin(k*.3),s:u*1.25});if(je(f,k)){lohe(p.x-cos(w)*7,y-3,z-sin(w)*7,rn(1.3,2),SEE[k%3],{l:18,vx:-cos(w)*.6,vz:-sin(w)*.6,vy:.3})}};
  PROJ.a_tbh=(p,f,g,z)=>{const u=klemm(p.age/12,0,1),w=Math.atan2(p.vy,p.vx),q=p.age>14?klemm((LA.a_tbh-p.age)/8,0,1):1;if(q>0)klinge.zeig(p.x,g-4,z,{a:w-.5+.9*u,s:[p.r/174,q,p.r/174]});if(je(f,p.age)&&p.age<13)for(let i=0;i<2;i++){const b=w-.4+.8*u,r=rn(60,p.r);lohe(p.x+cos(b)*r,g+rn(2,14),z+sin(b)*r,rn(1,1.8),SEE[i],{l:18})}};
- SPUR.lichkoenig=(a,f,x,y,z,w,t)=>{bruell(a,f,x,y,z,w,SEE,78,14);const c=cos(w),n=sin(w);
-  if(a.act==='rise'){if(t%2===0){const b=t*.4,r=34*(1-a.at/80);lohe(x+cos(b)*r,y+1,z+sin(b)*r,rn(1.4,2.4),SEE[t%3])}if(bei(a,f,42))schlag(x,y,z,54,18)}
+ SPUR.lichkoenig=(a,f,x,y,z,w,t)=>{bruell(a,f,x,y,z,w,SEE,78*GL,14*GL);const c=cos(w),n=sin(w);
+  if(a.act==='rise'){if(t%2===0){const b=t*.4,r=34*GL*(1-a.at/80);lohe(x+cos(b)*r,y+1,z+sin(b)*r,rn(1.4,2.4),SEE[t%3])}if(bei(a,f,42))schlag(x,y,z,54,18)}
   if(t%7===0){const b=rn(0,TAU),r=rn(6,22);lohe(x+cos(b)*r,y+rn(2,8),z+sin(b)*r,rn(.8,1.4),a.wut?['#ff8ab8','#ff4a8a'][t%2]:SEE[t%3])}
   if(a.act==='walk'&&t%12===0)dunst(x,y+2,z,1,34,LIL);
-  if(a.ma==='a1'&&a.at<42&&t%2===0){const[X,Z]=vorn(x,z,w,46),b=rn(0,TAU),r=rn(14,26);tropfen.lass(X+cos(b)*r,y+40+sin(b)*r*.6,Z+sin(b)*r,{l:12,vx:-cos(b)*r/12,vz:-sin(b)*r/12,vy:-sin(b)*r*.05,c:SEE[t%3],s:1.5,s0:1.5});if(a.at>30)stern(X,y+40,Z,14,'#8aff8e',6)}
-  if(a.ma==='a2'){if(bei(a,f,50)){bogen(1,x,y+3,z,{w:PI,r0:10,r1:120,l:26,c:'#8aff8e',c2:'#1f8a23'});stern(x,y+90,z,30,'#8aff8e',12)}if(a.at>14&&a.at<56&&t%3===0){const b=rn(0,TAU);lohe(x+cos(b)*30,y+rn(4,60),z+sin(b)*30,rn(1,1.8),SEE[t%3],{vy:2})}}
-  if(a.ma==='a3'&&bei(a,f,35))schlag(x+c*22,y,z+n*22,34,8);
-  if(a.ma==='a4'&&a.at>=26&&(a.at-26)%12===0&&a.at<88)stern(x+c*20,y+56,z+n*20,18,'#8aff8e',8);
-  if(a.ma==='a5'&&a.at%52<40&&t%3===0){const b=w+(a.at%52)*.05;lohe(x+cos(b)*36,y+rn(30,70),z+sin(b)*36,rn(1.2,2),SEE[t%3])}};
+  if(a.ma==='a1'&&a.at<42&&t%2===0){const[X,Z]=vorn(x,z,w,46*GL),b=rn(0,TAU),r=rn(14,26);tropfen.lass(X+cos(b)*r,y+40*GL+sin(b)*r*.6,Z+sin(b)*r,{l:12,vx:-cos(b)*r/12,vz:-sin(b)*r/12,vy:-sin(b)*r*.05,c:SEE[t%3],s:1.5,s0:1.5});if(a.at>30)stern(X,y+40*GL,Z,14,'#8aff8e',6)}
+  if(a.ma==='a2'){if(bei(a,f,50)){bogen(1,x,y+3,z,{w:PI,r0:10,r1:120,l:26,c:'#8aff8e',c2:'#1f8a23'});stern(x,y+90*GL,z,30,'#8aff8e',12)}if(a.at>14&&a.at<56&&t%3===0){const b=rn(0,TAU);lohe(x+cos(b)*30*GL,y+rn(4,60)*GL,z+sin(b)*30*GL,rn(1,1.8),SEE[t%3],{vy:2})}}
+  if(a.ma==='a3'&&bei(a,f,35))schlag(x+c*22*GL,y,z+n*22*GL,34,8);
+  if(a.ma==='a4'&&a.at>=26&&(a.at-26)%12===0&&a.at<88)stern(x+c*20*GL,y+56*GL,z+n*20*GL,18,'#8aff8e',8);
+  if(a.ma==='a5'&&a.at%52<40&&t%3===0){const b=w+(a.at%52)*.05;lohe(x+cos(b)*36*GL,y+rn(30,70)*GL,z+sin(b)*36*GL,rn(1.2,2),SEE[t%3])}};
 
  // ============================================================ TOD. Der letzte Schlag (Bild 58) steht auch in SCHLAG.GROSS
  const zucken=(a,f,x,y,z,art,h)=>{for(const n of[10,24,38])if(bei(a,f,n)){const b=rn(0,TAU);schlag(x+cos(b)*20,y+rn(10,h),z+sin(b)*20,30,art)}};
  TOD.spinnkoenigin=(a,f,x,y,z,t)=>{zucken(a,f,x,y,z,6,44);if(bei(a,f,58)){schlag(x,y,z,100,16);kranz(x,y,z,50,16,GIF,1.7);spritz(x,y+20,z,26,3.2,GIF,1.5);for(let i=0;i<10;i++){const b=i/10*TAU,v=rn(1.8,3);knaeuel.lass(x,y+26,z,{l:54,vx:cos(b)*v,vz:sin(b)*v,vy:rn(2.4,4),schwer:.15,s:.8,c:SEI[i%3],je(q,u){q.s=.8*(1-u*u);q.a=q.t*.3}})}}
   if(a.at>60&&a.at<124&&t%3===0){const b=rn(0,TAU),r=rn(0,44);ball(x+cos(b)*r,y+rn(2,22),z+sin(b)*r,rn(3,6),['#8ae05a','#c07aff','#5aa04a'][t%3],{vy:rn(.8,1.8),l:32})}if(bei(a,f,112)){stern(x,y+20,z,70,'#a8ff5a',16);spritz(x,y+10,z,26,3.2,GIF,1.6);bogen(1,x,y+2,z,{w:PI,r0:10,r1:150,l:30,c:GIF[0],c2:GIF[2]})}};
- TOD.baumriese=(a,f,x,y,z,t,w)=>{zucken(a,f,x,y,z,7,90);if(a.at<58&&t%3===0)laub(x,y+110,z,2,BLA);if(bei(a,f,60)){const[X,Z]=vorn(x,z,w||0,34);schlag(X,y,Z,112,17);schlag(x,y,z,70,7);brocken(X,y+8,Z,26,'#8a6c54',3.6);laub(X,y+60,Z,14,BLA)}
+ TOD.baumriese=(a,f,x,y,z,t,w)=>{zucken(a,f,x,y,z,7,90*GB);if(a.at<58&&t%3===0)laub(x,y+110*GB,z,2,BLA);if(bei(a,f,60)){const[X,Z]=vorn(x,z,w||0,34*GB);schlag(X,y,Z,112,17);schlag(x,y,z,70,7);brocken(X,y+8,Z,26,'#8a6c54',3.6);laub(X,y+60,Z,14,BLA)}
   if(a.at>62&&a.at<124&&t%3===0){const b=rn(0,TAU),r=rn(0,52);lohe(x+cos(b)*r,y+rn(2,24),z+sin(b)*r,rn(1.4,2.6),GIF[t%3],{l:26,vy:rn(.8,1.8)});if(t%6===0)laub(x,y+50,z,1,BLA)}if(bei(a,f,112)){stern(x,y+24,z,76,'#c8ff6a',16);for(let i=0;i<14;i++)lohe(x+rn(-40,40),y+rn(2,20),z+rn(-40,40),rn(2,3),GIF[i%3],{vy:rn(2,4),l:40});bogen(1,x,y+2,z,{w:PI,r0:10,r1:160,l:32,c:GIF[0],c2:GIF[2]})}};
- TOD.lichkoenig=(a,f,x,y,z,t)=>{zucken(a,f,x,y,z,8,70);if(a.at<58&&t%4===0){const b=rn(0,TAU);lohe(x+cos(b)*22,y+rn(20,70),z+sin(b)*22,rn(1.2,2),SEE[t%3],{vy:2})}if(bei(a,f,60)){schlag(x,y,z,100,18);kranz(x,y,z,46,16,SEE,1.8);for(let i=0;i<8;i++){const b=i/8*TAU+.2,v=rn(1.6,2.6);kopf.lass(x,y+30,z,{l:60,a:b,vx:cos(b)*v,vz:sin(b)*v,vy:rn(2.4,3.8),schwer:.14,s:.8,je(q,u){q.n=q.t*.2;q.s=.85*(1-u*u*u)}})}}
+ TOD.lichkoenig=(a,f,x,y,z,t)=>{zucken(a,f,x,y,z,8,70*GL);if(a.at<58&&t%4===0){const b=rn(0,TAU);lohe(x+cos(b)*22*GL,y+rn(20,70)*GL,z+sin(b)*22*GL,rn(1.2,2),SEE[t%3],{vy:2})}if(bei(a,f,60)){schlag(x,y,z,100,18);kranz(x,y,z,46,16,SEE,1.8);for(let i=0;i<8;i++){const b=i/8*TAU+.2,v=rn(1.6,2.6);kopf.lass(x,y+30*GL,z,{l:60,a:b,vx:cos(b)*v,vz:sin(b)*v,vy:rn(2.4,3.8),schwer:.14,s:.8,je(q,u){q.n=q.t*.2;q.s=.85*(1-u*u*u)}})}}
   // Die Seelen steigen auf
   if(a.at>62&&a.at<124&&t%4===0){const b=rn(0,TAU),r=rn(4,48);kopf.lass(x+cos(b)*r,y+2,z+sin(b)*r,{l:46,a:b,vy:1.6,s:.5,c:'#8aff8e',je(q,u){q.a+=.06;q.s=.62*sin(Math.min(1,u*1.1)*PI)}});lohe(x+cos(b)*r,y+2,z+sin(b)*r,rn(1.4,2.2),SEE[t%3],{vy:1.8})}if(bei(a,f,112)){stern(x,y+30,z,76,'#8aff8e',16);spritz(x,y+12,z,26,3.4,SEE,1.7);bogen(1,x,y+2,z,{w:PI,r0:10,r1:160,l:32,c:SEE[0],c2:SEE[2]})}};
  TWBOSS.FX={schlag,lohe,laub}})();

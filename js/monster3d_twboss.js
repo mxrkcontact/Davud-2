@@ -188,8 +188,8 @@ const TWBOSS3=(()=>{
   lichkoenig:{haut:'#f2e8cc',haut2:'#c8b894',bauch:'#3a2a58',m:'#ffd04a',m2:'#b07a30',a:'#a862ff',a2:'#7a3ed0',z:'#fffaf0',g:'#4aff50',g2:'#c8ffca',tief:'#1a1030',f:'#6e44c4',f2:'#4a2e92',holz:'#5a4660'},
   spinnenei:{f:'#ece6fa',g:'#7aff4a',tief:'#2a1240'}});
  Object.assign(BOSS3.WUT,{spinnkoenigin:[{},{g:'#ff4a9a',g2:'#fff07a',f2:'#ff5ac8'}],baumriese:[{},{g:'#d0ff3a',g2:'#fff27a',g3:'#a0f03a'},{g:'#ff9a2a',g2:'#fff0a0',g3:'#ff6a2a',f2:'#ff5a8a'}],lichkoenig:[{},{g:'#ff4a8a',g2:'#ffe0ec',a:'#ff6ab0'}],spinnenei:[{}]});
- Object.assign(BOSS3.GR,{spinnkoenigin:1.22,baumriese:1.36,lichkoenig:1.36,spinnenei:1});
- Object.assign(BOSS3.BALK,{spinnkoenigin:1.1,baumriese:1.35,lichkoenig:1.2,spinnenei:.6});
+ Object.assign(BOSS3.GR,{spinnkoenigin:1.22,baumriese:1.1,lichkoenig:1.1,spinnenei:1});
+ Object.assign(BOSS3.BALK,{spinnkoenigin:1.1,baumriese:1.1,lichkoenig:.97,spinnenei:.6});
  for(const kd in TWBOSS.NEU)BOSS3.melde(kd);
  BOSS3.melde('spinnenei');
  return{schaedel}})();
