@@ -11,6 +11,8 @@
  // ---------------------------------------------------------- LEXIKON. Kurz, ohne Zahlen, ohne Umlaute
  if(typeof SLEX!=='undefined'&&SLEX.SATZ){Object.assign(SLEX.SATZ,{nixe:'Ihr Lied macht andere stark. Besieg sie zuerst!',kugler:'Blaeht sich auf und schiesst Stacheln. Stell dich zwischen die Pfeile!'});
   if(ATLANTIS.an)Object.assign(SLEX.SATZ,{krabbe:'Rennt seitwaerts los. An der Wand faellt sie um!',aal:'Laedt sich auf und schiesst einen Blitz. Runter von der Linie!',ritter:'Drei Wassersaeulen kommen aus dem Boden. Weich zur Seite aus!',hai:'Taucht ab und springt aus dem Boden. Danach ist er muede.'})}
+ // Gruppenbild: vorn in der Mitte steht der kleine Graetenfisch, sonst verdeckt die Sirene die Riesenkrabbe auf der Stufe dahinter
+ if(typeof SLEX!=='undefined'&&SLEX.liste){const l0=SLEX.liste;SLEX.liste=g=>{const L=l0(g);if(g==='gegner')for(const e of L){const R=e.w===0&&e.R&&e.R[3];if(!R)continue;const m=R.find(q=>q.p===0),k=R.find(q=>q.k==='graete');if(m&&k&&m!==k&&m.k==='nixe'){m.p=k.p;k.p=0;R.sort((a,b)=>a.p-b.p)}}return L}}
  // ---------------------------------------------------------- MITSPIELER: nehmen eine singende Sirene zuerst und laufen vor den Stacheln in eine Luecke
  if(!ATLANTIS.an||typeof SPIEL==='undefined'||typeof TB==='undefined'||!SPIEL.ziel||!TB.weich)return;
  const mit=p=>!!p&&p.bot&&!p.feind&&typeof Wv!=='undefined'&&Wv&&Wv.srv,HU=new WeakMap(),huelle=m=>{let h=HU.get(m);if(!h)HU.set(m,h=Object.create(m,{isHero:{value:true}}));return h},ab=(a,b)=>Math.hypot(b.x-a.x,(b.y-a.y)*YS);
