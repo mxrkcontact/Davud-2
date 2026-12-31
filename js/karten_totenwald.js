@@ -2,7 +2,7 @@
 // =====================================================================================
 // Haengt sich hinter karten_tore.js an KBILD. Alles Feste liegt in den vorhandenen Netzen der Karte (kein eigener Zeichenaufruf). Dazu ein Netz fuer das Licht der Laternen und eins fuer die Seelen.
 // Graeberfelder: rand mit Hoehe GRAB (22), fest wie die niedrigen Mauern, gezeichnet hier statt in karten_tore.js. Pfeiler der Kapelle: rand mit Hoehe 60 (karten_tore.js).
-const TWALD=(()=>{
+const KTWALD=(()=>{
  const GRAB=22,an=()=>!!(K3D.M&&K3D.M.srv&&(K3D.M.id==='srv_totenwald'||K3D.M.welt===3)),YS=1.25;
  // Ast oder Stamm: Rohr entlang der Punkte P [[x,y,z,r],...], n Ecken
  function rohr(K,B,P,c0,c1,n=5){for(let j=0;j<P.length-1;j++){const a=P[j],b=P[j+1],d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d)||1,u=d.map(v=>v/l),h=Math.abs(u[1])>.9?[1,0,0]:[0,1,0];
@@ -96,7 +96,7 @@ const TWALD=(()=>{
   for(let i=0;i<P.length;i+=3){if(N[i+1]<.9)continue;const x=P[i],y=P[i+1],z=P[i+2];if(x<0||z<0||x>W1||z>H1||y<-.5||y>2*K.LV+1.2)continue;const f=(y+.01)%K.LV,t0=i-i%9,mx=(P[t0]+P[t0+3]+P[t0+6])/3,my=(P[t0+2]+P[t0+5]+P[t0+8])/3/YS,trep=K3D.inside(mx,my)&&M.rp[K3D.idx(mx,my)]>=0,gras=C[i+1]>C[i+2]*1.25&&C[i+1]>C[i]*.95;let art=0;if(trep)art=1;else if(f>.39&&f<K.LV-.6){if(f>1.1||!gras)continue;art=1}
    const a=ra(x/70,z/70,1)*.65+ra(x/26,z/26,2)*.35,b=ra(x/88,z/88,3)*.7+ra(x/30,z/30,4)*.3,m=kl((a-.42)*4),v=kl((b-.52)*4.5);let c=[0,1,2].map(j=>{const e=ER[j]+(MO[j]-ER[j])*m;return e+(VI[j]-e)*v*.85});const s=Math.max(.72,Math.min(1.35,lum([C[i],C[i+1],C[i+2]])/g0));c=c.map((q,j)=>(art?q*.45+ST[j]*.55:q)*s);
    for(const[X,Z,r,q,k]of li){const d=Math.hypot(X-x,Z-z)/r;if(d<1){const t=(1-d)*(1-d)*k*1.6;c=c.map((e,j)=>e+q[j]*t)}}for(let j=0;j<3;j++)C[i+j]=c[j]}}
- {const f0=KLOOK.fertig;KLOOK.fertig=function(K,B){f0(K,B);if(an())try{faerbe(K,B)}catch(e){console.error('TWALD Boden',e)}}}
+ {const f0=KLOOK.fertig;KLOOK.fertig=function(K,B){f0(K,B);if(an())try{faerbe(K,B)}catch(e){console.error('KTWALD Boden',e)}}}
  // Licht einer Laterne: Kern, zwei gekreuzte Scheine, Ring aus SOLL Stuecken am Boden. Je Ecke [x,y,z, r,g,b,a, Laterne, Art: -1 Schein, 0.. Stueck des Rings]
  function licht(K,i,o){const S=SEELEN.SOLL,[x,y,z]=LA[LA.length-1],a=K.colL('#b8ff7a'),b=K.colL('#58e84a'),E=(X,Y,Z,c,al,q)=>LU.push(X,Y,Z,c[0],c[1],c[2],al,i,q),T=(A,B,C)=>{E(...A);E(...B);E(...C)};
   for(const[dx,dz]of[[1,0],[0,1]])for(let j=0;j<10;j++){const u=j/10*6.2832,w=(j+1)/10*6.2832,f=(t,r)=>[x+dx*Math.cos(t)*r,y+Math.sin(t)*r,z+dz*Math.cos(t)*r];T([x,y,z,a,.95,-1],[...f(u,9),b,.6,-1],[...f(w,9),b,.6,-1]);T([x,y,z,b,.55,-1],[...f(u,46),b,0,-1],[...f(w,46),b,0,-1])}
@@ -121,8 +121,8 @@ const TWALD=(()=>{
  function lebe(R){X=R.twald;if(!X)return;const U=X.m.uniforms,A=A3D.teile();U.uT.value=tick;X.LA.forEach((l,i)=>{const z=SEELEN.stand(i),b=tick-X.bl[i],soll=z===10?.1:z===9?1.5+.6*Math.sin(tick*.6):.5+z/SEELEN.SOLL*.6;X.h[i]+=(soll-X.h[i])*.12;U.uF.value[i]=z===9?SEELEN.SOLL:z===10?0:z;U.uL.value[i]=X.h[i]+(b<40?3*(1-b/40):0)});
   X.S.visible=tick<X.bis;if(X.S.visible){X.s.uniforms.uT.value=tick;X.s.uniforms.uP.value=A.KS*A.gl.height*A.KM/H}}
  function seele(i,x,y){if(!X||!X.LA[i])return;const a=X.g.attributes,l=X.LA[i],k=ix++%MAX;a.position.setXYZ(k,x,K3D.hAt(x,y)+14,y*YS);a.ziel.setXYZ(k,l[0],l[1],l[2]);a.z0.setXY(k,tick,k*1.7);for(const n of['position','ziel','z0'])a[n].needsUpdate=true;X.bis=tick+DAU+2}
- {const b0=KBILD.boden,n0=KBILD.netze,l0=KBILD.lebe;KBILD.boden=function(K,B,G,D,V){b0(K,B,G,D,V);try{boden(K,B,G,D)}catch(e){console.error('TWALD boden',e)}};
-  KBILD.netze=function(K,V,g){const r=n0(K,V,g);try{netze(K,V,r)}catch(e){console.error('TWALD netze',e)}return r};KBILD.lebe=function(r,V,me){l0(r,V,me);if(r.twald)lebe(r)}}
+ {const b0=KBILD.boden,n0=KBILD.netze,l0=KBILD.lebe;KBILD.boden=function(K,B,G,D,V){b0(K,B,G,D,V);try{boden(K,B,G,D)}catch(e){console.error('KTWALD boden',e)}};
+  KBILD.netze=function(K,V,g){const r=n0(K,V,g);try{netze(K,V,r)}catch(e){console.error('KTWALD netze',e)}return r};KBILD.lebe=function(r,V,me){l0(r,V,me);if(r.twald)lebe(r)}}
  // Nebel beginnt naeher als auf den anderen Karten (dort DIST+260 bis DIST+1150): die Ferne versinkt, die Umgebung des Helden bleibt klar. Kostet nichts
  {const L=A3D.LOOK,b0=L.beleuchte;L.beleuchte=function(wd,q,u=0){b0.call(this,wd,q,u);if(scene!=='arena'||!an())return;const A=A3D.teile(),f=A.scene&&A.scene.fog;if(f&&f.near!=null){f.near=A.DIST+170;f.far=A.DIST+930}}}
  return{GRAB,seele,blitz:i=>{if(X&&X.bl[i]!=null)X.bl[i]=tick},baum,stein,rohr,laterne,mast,kerze,grab,zaun}})();
