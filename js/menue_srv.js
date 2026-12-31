@@ -269,15 +269,15 @@ const MENUE_SRV=(()=>{
   tausch(()=>{Wv=s.V;H3D.begin(T,S3,L.q);H3D.glatt=true;try{figuren(s);effekte(s)}finally{H3D.glatt=false}Wv=s.V;H3D.end()});
   L.R.render(S3,cam);
   if(EI()&&EIN.will()){foto(L,1);sbT=-99;const c=document.createElement('canvas');c.width=SB.width;c.height=SB.height;c.getContext('2d').drawImage(SB,0,0);const o=e=>({x:e.x,z:e.z}),B=s.M.find(m=>m.boss);EIN.nimm({bild:c,film:F.n,c:[s.H[0].ci,...alle(X.ci)],helden:s.H.filter(p=>!p.feind).map(p=>({x:p.x-MX,z:p.y*YS-MZ})),boss:B?o(B):null,mon:s.M.filter(m=>!m.boss&&lebt(m)).map(m=>({art:m.art,...o(m)})),bau:F.bauten&&P.bauten?P.bauten.L.map(b=>({ty:b.ty,...o(b)})):[],kam:[px,py,pz,bx,k[4],bz,k[6],k[7]]});return}
-  if(s.t>=F.dauer){foto(L,46);const w=EI()&&EIN.wartet();if(erste()||w&&nr===3)bossAb(X.ci,w?250:0);else if(w)neu(nr,X.ci);else if(halte)neu(anfang(X.ci),X.ci);else neu(nr<KREIS?(nr+1)%KREIS:0,X.ci);runde++;return}};
+  if(s.t>=F.dauer){foto(L,46);const w=EI()&&EIN.wartet();if(erste()||w&&nr===3)bossAb(X.ci,w?250:0);else if(w)neu(nr,X.ci);else if(halte||A.fest)neu(anfang(X.ci),X.ci);else neu(nr<KREIS?(nr+1)%KREIS:0,X.ci);runde++;return}};
  // Festgehaltener Film. Fehlt er in dieser Welt oder sind seine Figuren noch nicht gebaut, laeuft solange ein passender von den vier ersten. ERSATZ: welcher
  const KREIS=4,ERSATZ={evo:'kampf',boss2:'boss',sturm:'tuerme',helden:'kampf'};let halte=null,VB=null;
  const film=n=>FILME.findIndex(f=>f.n===n),ersatz=n=>{let i=film(ERSATZ[n]||n);return i<0||i>=KREIS?0:i},steht=(F,ci)=>!F.vor||!!F.da&&F.da(ci);
- const anfang=ci=>{if(!halte||erste())return erste();const i=film(halte);return i>=0&&steht(FILME[i],ci)?i:ersatz(halte)};
+ const anfang=ci=>{if(!halte&&A.fest&&!erste())return Math.max(0,film(A.fest));if(!halte||erste())return erste();const i=film(halte);return i>=0&&steht(FILME[i],ci)?i:ersatz(halte)};
  // F.vor(ci,X) ist ein Generator: baut Figuren, je Aufruf ein Stueck. F.da(ci) = alles da
  function halteSchritt(X){if(EI()&&EIN.wartet()||erste())return;let i=film(halte);const F=FILME[i];if(F&&!steht(F,X.ci)){const k=F.n+zeigt+wer(X.ci);if(!VB||VB.k!==k)VB={k,g:F.vor(X.ci,X),n:0};let a=true;try{a=!!VB.g.next().done}catch(e){console.warn('Film '+F.n,e);VB=null;F.vor=null;FILME=WE[zeigt].FILME=FILME.filter(f=>f!==F);return}if(a||VB.n++>1200)VB=null;i=ersatz(halte)}
   if(i<0)i=ersatz(halte);if(i!==nr){foto(X.L,26);neu(i,X.ci);LT=tick-1}}
- A.zeig=n=>{n=n||null;if(n===halte)return;const war=halte;halte=n;VB=null;if(!n&&war&&fertig&&LX&&nr>=KREIS&&!(EI()&&EIN.wartet())){foto(LX,30);neu(0,ciX);LT=tick}};
+ A.zeig=n=>{n=n||null;if(n===halte)return;const war=halte;halte=n;VB=null;if(!n&&war&&fertig&&LX&&nr>=KREIS&&!(EI()&&EIN.wartet())){foto(LX,30);neu(anfang(ciX),ciX);LT=tick}};
  A.filme=w=>WE[w]?WE[w].FILME:null;
  // Reinspringen (survival_einstieg.js): wer getippt hat und noch auf die Karte wartet, bleibt in seinem Film. Erster Start = nur der Bossfilm. bossAb(ci,t) stellt den Bossfilm mitten hinein, ohne die Schritte davor zu rechnen
  let ciX=0,LX=null;const EI=()=>typeof EIN!=='undefined',erste=()=>EI()&&EIN.erst()?3:0;
