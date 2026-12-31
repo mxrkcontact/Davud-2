@@ -106,6 +106,7 @@ const SEVO=(()=>{
   if(tick-t0>8&&(eins||zwei)){pressed.delete('Digit1');pressed.delete('Digit2');return waehle(zwei?1:0)}
   if(pressed.has('Escape')){pressed.delete('Escape');return spaet()}
   if(mouse.click){for(const i of[0,1])if(clickR(...karte(i))){mouse.click=false;if(tick-t0>8)waehle(i);return}if(clickR(...SP())){mouse.click=false;spaet()}}}
+ // Auch Bauten und Truppen fragen hier nach (survival_upgrade.js, survival_truppen.js): ein Tipp auf die Karte darf nicht den Turm dahinter treffen
  const ueber=q=>{if(!q||!frei())return false;const in_=r=>q.x>=r[0]&&q.x<=r[0]+r[2]&&q.y>=r[1]&&q.y<=r[1]+r[3];return offen?in_(SP())||in_(karte(0))||in_(karte(1)):in_(KN())};
  {const s0=stepArena;stepArena=function(){try{bedienen()}catch(e){if(!bedienen.f){bedienen.f=1;console.error('ENTWICKELN',e)}}s0();if(an()&&!gast())try{rechne()}catch(e){if(!rechne.f){rechne.f=1;console.error('ENTWICKLUNG',e)}}}}
  {const e0=arEvoHit;arEvoHit=function(q){return e0(q)||ueber(q)}}
@@ -138,7 +139,7 @@ const SEVO=(()=>{
  if(typeof SURV!=='undefined'&&SURV.hoer)SURV.hoer(hoer);
  {const d0=drawArena;drawArena=function(){balkenHaken();const r=d0();try{malen()}catch(e){if(!malen.f){malen.f=1;console.error('ENTWICKELN-BILD',e)}}return r}}
 
- return{AB,ABD,LT,RT,WU,WS,FX,WT,WM,kill,werte,roh,wandle,kann,reif,ex,fxVon,karte,KN,auf,zu,sicht,nachher,E,get offen(){return offen},bereit:()=>an()&&frei()&&!offen&&!belegt(),hoer}})();
+ return{ueber,AB,ABD,LT,RT,WU,WS,FX,WT,WM,kill,werte,roh,wandle,kann,reif,ex,fxVon,karte,KN,auf,zu,sicht,nachher,E,get offen(){return offen},bereit:()=>an()&&frei()&&!offen&&!belegt(),hoer}})();
 
 // =====================================================================================
 // EK: BAUKASTEN fuer neue Wirkungen. Alles sind Geschosse a_e..., stehen also im Schnappschuss (Gaeste sehen sie) und treffen ueber AA.tr. Farbe = col als Zahl. Schaden d in Prozent wie in AH.W.

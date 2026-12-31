@@ -47,7 +47,7 @@ if(typeof MENUE_SRV!=='undefined'&&MENUE_SRV.K)(()=>{
     schritt(s){const k=s.M[0];if(s.t<78)ruck(s,1.2);if(k.act==='rise'&&k.at%16===2){s.fx.push({k:'auf',x:k.x,z:k.z,g:3.4});ruck(s,3)}if(k.act==='walk'&&!k.bruell){k.bruell=1;k.act='attack';k.ma='wut';k.maT=WUTT[b];k.at=0}
      if(k.ma==='wut'&&k.at>10&&k.at<46){ruck(s,2.8);if(k.at%12===0)s.fx.push({k:'bruell',x:k.x,z:k.z})}
      if(o.atem&&k.act==='attack'&&k.ma===o.atem&&k.at>=30&&k.at<62&&k.at%6===0){const h=s.held,u=(k.at-46)*5;s.fx.push({k:'feuer',x:k.x,z:k.z+30,zx:h.x-MX+u,zz:h.y*YS-MZ+6})}},
-    kam:mal([[0,-120,14,-20,0,46,-120,44,.06],[86,-70,14,24,0,66,-122,50,.05],[176,34,40,118,0,62,-122,48,-.04],[270,96,62,176,0,52,-88,46,-.03],[430,10,60,218,0,52,-86,45,0],[620,-70,54,214,0,54,-90,44,.02]],s1)})}
+    kam:mal([[0,-126,18,-20,0,46,-120,44,.06],[60,-132,40,26,0,62,-122,47,.05],[110,-104,58,118,0,62,-120,48,.02],[176,-10,60,162,0,60,-110,47,-.03],[270,96,62,176,0,52,-88,46,-.03],[430,10,60,218,0,52,-86,45,0],[620,-70,54,214,0,54,-90,44,.02]],s1)})}
   // ANSTURM: das Tor steht offen, eine ganze Meute rennt auf die Kamera und das Team zu
   L.push({n:'sturm',dauer:560,folge:0,da:()=>alleDa(o.horde),vor:function*(ci,X){yield*arten(o.horde,X)},
    start(s,ci){s.tempo=1.14;reihe(s,ci,[[0,64],[-60,78],[60,78]],[[0,44],[-62,50],[62,50]]);const n=o.horde.length,gr=k=>RAD[k]>13;for(let i=0;i<n;i++){const k=o.horde[i];monster(s,k,((i*37)%74)-37,-250-(i%3)*22,{ab:i*9,neu:90,hp:gr(k)?4:i%3?1:2,lauf:true,sp:gr(k)?1.7:2})}s.gitter=()=>1;

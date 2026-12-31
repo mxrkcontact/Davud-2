@@ -55,7 +55,7 @@ const SUPG=(()=>{
  function nimm(j){const b=bau();if(!b)return;const L=wege(b),z=BAU.ausZiel(b,L.length?0:1);if(L.length&&b.lv===3&&j===1){const r=BAU.ausZiel(b,1);if(!r||r.voll)sfx('block');else if(BAU.wunschAus(b))zu();return}if(L.length?!L[j]:j>0)return;if(!z||z.voll){sfx('block');return}if(BAU.wunschAus(b,L[j]))zu()}
  // Eigener Bau unter einem Bildpunkt. Steht eine eigene Truppe naeher am Finger, gehoert der Tipp ihr (survival_truppen.js), genauso Fahne und Knoepfe des Kreises
  const rIn=(q,r)=>q.x>=r[0]&&q.x<r[0]+r[2]&&q.y>=r[1]&&q.y<r[1]+r[3];
- function unter(q){if(!darf()||typeof A3D==='undefined'||!A3D.on||BAU.UI.wahl||BAU.UI.art||BAU.hudBei(q)||exitHit(q))return null;const s=mySlot();
+ function unter(q){if(!darf()||typeof A3D==='undefined'||!A3D.on||BAU.UI.wahl||BAU.UI.art||BAU.hudBei(q)||exitHit(q)||typeof SEVO!=='undefined'&&SEVO.ueber(q))return null;const s=mySlot();
   if(TOUCH.on&&!offen()&&btnLayout().some(b=>Math.hypot(q.x-b.x,q.y-b.y)<b.r+6))return null;
   if(TRUPPEN.offen()){const f=TRUPPEN.fahne();if(f&&Math.hypot(q.x-f.x,q.y-f.y)<18||TRUPPEN.knoepfe().some(k=>rIn(q,k.r)))return null}
   let b=null,bd=1;const pr=(x,y,z,R,k,o)=>{const p=BAU.bild(x,y,z);if(!p)return;const d=Math.hypot(q.x-p.x,(q.y-p.y)*.8)/Math.max(R,k*p.s);if(d<bd){bd=d;b=o}};
