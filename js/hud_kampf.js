@@ -19,7 +19,7 @@ const HUDK=(()=>{
 
  // ---------------------------------------------------------- PUNKTETAFEL (in ANZ.oben: alte Masse, wird dort verkleinert)
  function block(t){const X=W/2+(t?46:-46);platte(X-21,17,42,24,{f:TCOL[t],o:.08,u:-.42,r:6})}   // Teamfeld in Teamfarbe
- function zahl(V,t){const X=W/2+(t?46:-46),c=TCOL[t],k=pop(V,t),s=String(V.score[t]),sh=shade(c,-.72);if(k<=1.001)SPR.text(s,X,20,16,'#ffffff','center',sh);else gross(s,X,20,16,'#ffffff',k,sh)}
+ function zahl(V,t){const X=W/2+(t?46:-46),c=TCOL[t],k=pop(V,t),s=String(V.score[t]),sh=shade(c,-.72),g=s.length>2?12:16,y=28-g/2;if(k<=1.001)SPR.text(s,X,y,g,'#ffffff','center',sh);else gross(s,X,y,g,'#ffffff',k,sh)}   // drei Stellen (100 Prozent) kleiner, sonst laufen sie ueber das Feld
  function uhr(V){const s=Math.ceil(V.timer/60),knapp=V.timer<1800,k=knapp&&s<=10&&V.phase==='fight'?1+.18*Math.max(0,1-(V.timer%60)/14):1;
   gross(fmtT(V.timer),W/2,20,8,knapp?(V.timer%60<30?'#ff6a6a':'#ffb0a0'):'#eaf4f8',k,DUN)}
  function tafel(V,me){ANZ.tafel(W/2-66,17,132,24,true);

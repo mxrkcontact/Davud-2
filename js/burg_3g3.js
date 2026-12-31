@@ -118,7 +118,7 @@ const BURG3=(()=>{
   if(K.ph==='kampf'){if(V.phase!=='fight')return;sperre(K);kessel(K);kata(K);flicken(K);bauten(V);const t=K.thron,weg=!lebt(t),sch=1-Math.max(0,t.hp)/t.maxhp,e=K.erg[0];
    if(!weg&&--K.t>0&&!(K.st&&!e.weg&&sch>=e.sch+.005))return;   // im zweiten Sturm ist Schluss, sobald mehr Schaden da ist als im ersten
    K.erg.push({s:K.an,weg,zeit:K.ges-K.t,sch,rest:K.ob.reduce((n,o)=>n+(o===t?0:1-Math.max(0,o.hp)/o.maxhp),0)});K.kata.flug=null;V.proj=[];if(weg)ev({k:'shake',v:9});
-   if(K.st){K.ph='aus';K.w=BSTURM.sieger(K.erg);arCheckWin();return}
+   if(K.st){K.ph='aus';K.w=BSTURM.sieger(K.erg);if(!V.fh||Math.abs(V.fh[0]-LINIE)<150)V.fh=[420,MY,r1(K3D.hAt(420,MY))];arCheckWin();return}   // gejubelt wird mitten im Hof: am Tor verdeckt die Burgmauer die Sieger
    K.ph='ende';K.t=W_.ENDE;V.phase='pause';V.pa=null;ev({k:'sfx',s:weg?'ult':'lvl'});return}
   if(K.ph==='ende'&&--K.t<=0){K.st=1;K.an=1-K.an;aufbau(V);SPIEL.aufstellen(V);for(const p of V.P)if(p){p.langs=p.fest=0;p.ai=null;p.cd=p.dcd=0;p.down=false}const me=V.P[mySlot()];if(me){CAM.x=me.x;CAM.y=me.y}melde('wechsel');zeig(V,W_.ZEIG2)}}
  const sieg=V=>{const K=V.b3;return!K||K.ph!=='aus'?-1:K.w<0?-2:K.w};

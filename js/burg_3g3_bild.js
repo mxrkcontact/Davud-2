@@ -40,7 +40,7 @@ const BURG3B=(()=>{
   HUDK.platte(W/2-66,43,132,zi?28:20,{f:an?'#3a2a0c':'#102c48',r:7,rand:c});txt(an?'IHR STUERMT':'IHR VERTEIDIGT',W/2-60,46,5,an?'#ffe48a':'#a8d8ff','left',null);txt('STURM '+(K.st+1)+'/2',W/2+60,46,5,'#c8d8e0','right',null);
   drawCrown(W/2-54,57.5,.55);balken(W/2-44,53,104,6,f,f<.35?ROT:GOLD);txt(pro(f),W/2+8,53.6,5,'#ffffff','center',HUDK.DUN);if(zi)ANZ.zeile(kurz(K),W/2,63,122,'#ffd8a0','center',5)}
  // Namen und Leben an den Dingen selbst
- function dinge(K){if(K.ph==='ende'||!A3D.on)return;const an=stuermt(K),hc=TCOL[K.ab],u=K.st?84:76;
+ function dinge(K){if(K.ph!=='kampf'||!A3D.on)return;const an=stuermt(K),hc=TCOL[K.ab],u=K.st?84:76;
   for(const o of K.ob)if(B.lebt(o))schild(o.x,o.y,o.z+(o.burg==='thron'?86:o.burg==='tor'?66:62),o.name,o.burg==='thron'?GOLD:hc,o.hp/o.maxhp,5,o.burg==='stein'?0:60,u);
   for(const b of Wv.bau)if(B.lebt(b)&&b.hp<b.maxhp)schild(b.x,b.y,b.z+58,b.ty==='arrow'?'TURM':b.ty==='mortar'?'MOERSER':'KASERNE',hc,b.hp/b.maxhp,5,0,u);
   const kreis=(q,s,geht)=>schild(q.x+(an?22:-22),q.y,K3D.hAt(q.x,q.y),q.ruhe>0?s+' '+sek(q.ruhe):s,geht?GR:'#8fa4b0',null,5,0,u);
