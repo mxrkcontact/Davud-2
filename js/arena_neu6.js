@@ -230,4 +230,4 @@ const NEU6=!HELDEN6.an?null:(()=>{
  BILD.a_odem={B:0,H:[34,34,44,8],h:(q,k)=>{for(let i=0;i<5;i++){const x=q.x-q.vx*i*1.6,y=q.y-18-q.vy*i*1.6+Math.sin(k+i*2)*3;ctx.save();ctx.globalAlpha=.9-i*.16;circ(ctx,x,y,13-i*1.6,i%2?'#ff7020':'#ffb040');ctx.restore()}}};
  BILD.a_schwinge={B:q=>q.r+4,H:0,b:q=>warn(q.x,q.y,q.r,.4,q)};
  BILD.a_dflug={B:q=>q.r*1.6,H:0,b:(q,k)=>{const a=Math.atan2(q.vy*YS,q.vx);ctx.save();ctx.translate(q.x,q.y);ctx.scale(1,1/YS);ctx.rotate(a);ctx.globalAlpha=k<14?.2:.6;ctx.fillStyle='#1a0404';const r=q.r;ctx.beginPath();ctx.moveTo(r*1.2,0);ctx.lineTo(r*.3,r*.24);ctx.lineTo(r*.1,r*1.5);ctx.lineTo(-r*.4,r*.5);ctx.lineTo(-r*1.3,0);ctx.lineTo(-r*.4,-r*.5);ctx.lineTo(r*.1,-r*1.5);ctx.lineTo(r*.3,-r*.24);ctx.closePath();ctx.fill();ctx.restore()}};
- return{W6,E6,glut,drin,gefangen,GF,SV,KF6,HM}})();
+ return{W6,E6,glut,drin,gefangen,GF,SV,KF6,HM,TG}})();
