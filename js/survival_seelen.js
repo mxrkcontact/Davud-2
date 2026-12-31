@@ -7,7 +7,7 @@
 // Wer am Blitz stirbt, zaehlt als Kill des naechsten Helden dieser Haelfte und gibt ihm das Gold (Absicht: die Seelen hat das Team gesammelt). Sein Schaden in der Statistik bleibt unveraendert.
 // Startwerte ohne Balance-Test: ANT = Anteil am vollen Leben je Blitz (Monster, Elite, Boss).
 const SEELEN=(()=>{
- const YS=1.25,SOLL=8,R=130,LADE=45,RUHE=1200,HEIL=.2,STARR=80,ANT=[.3,.14,.03],F='#a8ff7a';
+ const YS=1.25,SOLL=8,R=130,LADE=45,RUHE=1200,HEIL=.2,STARR=80,ANT=[.3,.14,.03],F='#a4f6ff';
  const orte=()=>typeof Wv!=='undefined'&&Wv&&Wv.srv&&!Wv.ka&&K3D.M&&K3D.M.srv&&K3D.M.seelen||null,gast=()=>NET.role==='guest';
  const weit=(o,x,y)=>Math.hypot(o[0]-x,(o[1]-y)*YS);
  let V0=null,L=[];   // L je Laterne {n Seelen, p 0 fuellt 1 flackert 2 dunkel, t Bild, an dem es weitergeht}
