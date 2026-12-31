@@ -35,31 +35,33 @@ const BAUFX=(()=>{
   const w=b?BAU3D.wege(b):null;return f.w=w?w[1]||w[0]:''};
  const je=(f,k)=>{if(f.l===k)return false;f.l=k;return true};
  // Jedes Geschoss meldet sich je Bild; ist es weg, laeuft einmal sein Einschlag am letzten Ort
- const LEB=new Map();let bild=0;const hier=(p,f,o)=>{let e=LEB.get(f);if(!e)LEB.set(f,e={});Object.assign(e,o,{t:p.t,o:p.o,age:p.age,r:p.r,R:p.col,bild,tk:bt()})};
+ const LEB=new Map();let bild=0;const hier=(p,f,o)=>{let e=LEB.get(f);if(!e)LEB.set(f,e={});Object.assign(e,o,{t:p.t,o:p.o,v4:p.v4,age:p.age,r:p.r,R:p.col,bild,tk:bt()})};
  const nahM=(x,z,d)=>{for(const m of Wv.al||[])if(m.mon&&m.act!=='die'&&m.act!=='rise'&&Math.hypot(m.x-x,m.y*YS-z)<d+(m.r||9))return m;for(const m of Wv.al||[])if(m.mon&&Math.hypot(m.x-x,m.y*YS-z)<d+(m.r||9))return m;return null};
  const tropf=(x,y,z,n,v)=>{for(let i=0;i<kn(n);i++){const a=rn(0,TAU),q=v*rn(.4,1);tropfen.lass(x,y,z,{l:rn(20,32),vx:cos(a)*q,vz:sin(a)*q,vy:rn(.8,2)*v*.7,schwer:.16,je(b,u){b.s=(1-u*u)*1.1}})}};
  const eiss=(x,g,z,n,r,h=1)=>{for(let i=0;i<n;i++){const a=i*TAU/n+rn(-.3,.3),q=r*rn(.35,1);zapfen.lass(x+cos(a)*q,g-1,z+sin(a)*q,{l:rn(26,40),a:-0+a,n:-.35,je(b,u){const e=Math.min(1,b.t/5)*(u>.75?(1-u)*4:1);b.s=[e*h,e*h*(.8+.4*(i%2)),e*h]}})}};
+ // Stufe 4: stehen viele Tuerme davon, bekommt nur ein Teil der Geschosse Spur und Einschlag (STUFE4.dichte)
+ const D4=v4=>v4?STUFE4.dichte():1,los=v4=>{const d=D4(v4);return d>=1||Math.random()<d};
  // ---------------------------------------------------------- PFEILE
  WEG.a_bpfeil=true;
- PROJ.a_bpfeil=(p,f,g,z)=>{if(!da())return;const w=wegVon(p,f,'arrow'),k=p.age,t=bt(),vz=p.vy*YS,v=Math.hypot(p.vx,vz)||1,a=Math.atan2(vz,p.vx),C=cos(a),S=sin(a),z0=typeof p.z==='number'?p.z:g,c0=p.col||14,y=z0+c0+(14-c0)*kl(k/Math.max(1,p.r),0,1),n=k>p.r?0:Math.atan2((14-c0)/Math.max(1,p.r),v),neu=je(f,k),gr=w==='sturm'||p.gross;
+ PROJ.a_bpfeil=(p,f,g,z)=>{if(!da())return;const w=wegVon(p,f,'arrow'),k=p.age,t=bt(),vz=p.vy*YS,v=Math.hypot(p.vx,vz)||1,a=Math.atan2(vz,p.vx),C=cos(a),S=sin(a),z0=typeof p.z==='number'?p.z:g,c0=p.col||14,y=z0+c0+(14-c0)*kl(k/Math.max(1,p.r),0,1),n=k>p.r?0:Math.atan2((14-c0)/Math.max(1,p.r),v),neu=je(f,k),sp=neu&&los(p.v4),gr=w==='sturm'||p.gross;
   const x=p.x;hier(p,f,{w,x,y,z,g,a});
   if(gr){sturmpf.zeig(x,y,z,{a,n,r:t*.12,s:1.15});for(let i=0;i<4;i++){const d=-6-i*8,u=1.25-.17*i+.08*sin(t*.5+i);wirbel.zeig(x+C*d,y+n*d,z+S*d,{a,n,r:t*.42+i*1.7,s:[1.6,u,u],c:i%2?'#c8b8ff':W})}
-   if(neu){if(k%2===0)ball(x-C*14+rn(-4,4),y-6,z-S*14+rn(-4,4),rn(2,3.4),'#e8e2ff',{vx:-C*.5,vz:-S*.5,vy:.2,l:20});spane(x-C*8-S*rn(-7,7),y+rn(-5,5),z-S*8+C*rn(-7,7),1,STU,3,{a:a+PI,w:.05,h:.02});if(k%4===0)ball(x,g+2,z,rn(2.4,3.6),ERDE(),{vx:-S*rn(-1,1),vz:C*rn(-1,1),vy:.3,l:18})}}
-  else if(w==='schwer'){bolzen.zeig(x,y,z,{a,n,r:t*.2,s:1.1});if(neu){spane(x-C*10,y,z-S*10,1,['#ffffff','#a8b8d0'],2.2,{a:a+PI,w:.12,h:.05});if(k%3===0)ball(x-C*12,y,z-S*12,rn(1.6,2.4),'#c8ccd8',{vy:.05,l:12})}}
-  else if(w==='gift'){giftpf.zeig(x,y,z,{a,n,r:t*.2,s:1.1});if(neu){if(k%2===0)tropfen.lass(x-C*4,y-2,z-S*4,{l:22,vx:C*.5+rn(-.2,.2),vz:S*.5+rn(-.2,.2),vy:rn(-.2,.4),schwer:.1,je(b,u){b.s=(1-u)*1.1}});if(k%3===0)ball(x-C*10,y,z-S*10,rn(1.8,3),k%2?'#8fdc6a':'#5fb848',{vy:.12,l:20})}}
-  else if(w==='eis'){eispf.zeig(x,y,z,{a,n,r:t*.25,s:1.1});if(neu){ball(x-C*8,y+rn(-1,1),z-S*8,rn(1.8,3),k%2?'#e8fbff':'#a8e8ff',{vx:-C*.2,vz:-S*.2,vy:-.05,l:22});if(k%2)spane(x-C*8,y,z-S*8,1,EIS,.8,{h:.5})}}
-  else{pfeil.zeig(x,y,z,{a,n,r:t*.2,s:w==='salve'?1:w==='schnell'?1.05:1.15,c:w==='salve'?'#ffe9a8':W});if(neu&&w)spane(x-C*9,y,z-S*9,1,GOLD,w==='salve'?2.4:3,{a:a+PI,w:.04,h:.02})}
+   if(sp){if(k%2===0)ball(x-C*14+rn(-4,4),y-6,z-S*14+rn(-4,4),rn(2,3.4),'#e8e2ff',{vx:-C*.5,vz:-S*.5,vy:.2,l:20});spane(x-C*8-S*rn(-7,7),y+rn(-5,5),z-S*8+C*rn(-7,7),1,STU,3,{a:a+PI,w:.05,h:.02});if(k%4===0)ball(x,g+2,z,rn(2.4,3.6),ERDE(),{vx:-S*rn(-1,1),vz:C*rn(-1,1),vy:.3,l:18})}}
+  else if(w==='schwer'){bolzen.zeig(x,y,z,{a,n,r:t*.2,s:1.1});if(sp){spane(x-C*10,y,z-S*10,1,['#ffffff','#a8b8d0'],2.2,{a:a+PI,w:.12,h:.05});if(k%3===0)ball(x-C*12,y,z-S*12,rn(1.6,2.4),'#c8ccd8',{vy:.05,l:12})}}
+  else if(w==='gift'){giftpf.zeig(x,y,z,{a,n,r:t*.2,s:1.1});if(sp){if(k%2===0)tropfen.lass(x-C*4,y-2,z-S*4,{l:22,vx:C*.5+rn(-.2,.2),vz:S*.5+rn(-.2,.2),vy:rn(-.2,.4),schwer:.1,je(b,u){b.s=(1-u)*1.1}});if(k%3===0)ball(x-C*10,y,z-S*10,rn(1.8,3),k%2?'#8fdc6a':'#5fb848',{vy:.12,l:20})}}
+  else if(w==='eis'){eispf.zeig(x,y,z,{a,n,r:t*.25,s:1.1});if(sp){ball(x-C*8,y+rn(-1,1),z-S*8,rn(1.8,3),k%2?'#e8fbff':'#a8e8ff',{vx:-C*.2,vz:-S*.2,vy:-.05,l:22});if(k%2)spane(x-C*8,y,z-S*8,1,EIS,.8,{h:.5})}}
+  else{pfeil.zeig(x,y,z,{a,n,r:t*.2,s:w==='salve'?1:w==='schnell'?1.05:1.15,c:w==='salve'?'#ffe9a8':W});if(sp&&w)spane(x-C*9,y,z-S*9,1,GOLD,w==='salve'?2.4:3,{a:a+PI,w:.04,h:.02})}
   // Durchschlag: der schwere Bolzen fliegt weiter, jeder Durchstoss sprueht Funken
   if(neu&&(gr||w==='schwer')&&k-(f.ds||-9)>5&&(f.dn||0)<8){const m=nahM(x,z,7);if(m){f.ds=k;f.dn=(f.dn||0)+1;stern(x,y,z,gr?26:17,gr?'#b9a4ff':'#ffffff',7);spane(x,y,z,gr?10:6,gr?STU:['#ffffff','#ffd060'],3.4,{a,w:.6,h:.4})}}};
- const ENDE={a_bpfeil(e){const{x,y,z,g,a,w}=e,tr=nahM(x,z,20);if(!tr){ball(x,g+2,z,2.6,ERDE(),{l:16});spane(x,g+3,z,3,['#ffffff','#e8d8b0'],1.4);return}
+ const ENDE={a_bpfeil(e){if(!los(e.v4))return;const{x,y,z,g,a,w}=e,tr=nahM(x,z,20);if(!tr){ball(x,g+2,z,2.6,ERDE(),{l:16});spane(x,g+3,z,3,['#ffffff','#e8d8b0'],1.4);return}
    if(w==='eis'){stern(x,y,z,20,'#7fdcff',8);spane(x,y,z,10,EIS,2.8);eiss(x,g,z,kn(5),9,.9);for(let i=0;i<kn(4);i++)ball(x+rn(-5,5),y+rn(-5,3),z+rn(-5,5),rn(2.4,4),'#e8fbff',{vy:-.05,l:26})}
    else if(w==='gift'){stern(x,y,z,19,'#6ee04a',8);tropf(x,y,z,9,2);for(let i=0;i<kn(6);i++)ball(x+rn(-6,6),y+rn(-6,4),z+rn(-6,6),rn(2.8,4.8),i%2?'#8fdc6a':'#4f9a3a',{vy:.3,l:rn(26,38)})}
    else if(w==='sturm'||w==='schwer'){const s=w==='sturm';stern(x,y,z,s?34:22,s?'#b9a4ff':'#e8eef8',9);spane(x,y,z,s?16:9,s?STU:['#ffffff','#ffd060'],s?4.4:3,{a,w:1});if(s){bogen(1,x,g+1.4,z,{w:PI,r0:6,r1:40,l:15,c:'#b9a4ff',c2:W});for(let i=0;i<kn(8);i++)ball(x,g+3,z,rn(3,5),ERDE(),{vx:C(a+rn(-.8,.8))*rn(1,2.4),vz:sin(a+rn(-.8,.8))*rn(1,2.4),vy:rn(.2,.7),l:rn(20,32)})}}
    else{stern(x,y,z,w?14:12,w==='salve'?'#ffb02e':'#ffe080',7);spane(x,y,z,w?6:4,GOLD,2.2)}},
-  a_bgran(e){const{x,z,w}=e,g=e.gz,r=kl(e.R||34,20,70);if(e.age<e.r-3)return;
-   brocken(x,g+3,z,w==='splitter'?7:4,STEIN(),1.6);
-   if(w==='frost'){stern(x,g+10,z,34,'#7fdcff',9);bogen(1,x,g+1.4,z,{w:PI,r0:6,r1:r,l:15,c:'#7fdcff',c2:W});spane(x,g+8,z,16,EIS,3.8);eiss(x,g,z,kn(9),r*.6,1.3);for(let i=0;i<kn(8);i++)ball(x+rn(-10,10),g+4,z+rn(-10,10),rn(3.4,6),i%2?'#e8fbff':'#b8ecff',{vx:rn(-1,1),vz:rn(-1,1),vy:.25,l:rn(24,36)});return}
-   const heiss=w==='flamme'||w==='inferno',gross=w==='inferno';stern(x,g+12,z,gross?46:heiss?36:30,heiss?'#ff6a1a':'#ffb040',9);spane(x,g+8,z,gross?22:13,w==='splitter'?['#ffffff','#c8d4e4','#ffd060']:FEU,gross?5:3.8);
+  a_bgran(e){const{x,z,w}=e,g=e.gz,r=kl(e.R||34,20,70),d=D4(e.v4),kn=n=>FX3.W.kn(n*d),ce=n=>Math.ceil(n*d);if(e.age<e.r-3)return;
+   brocken(x,g+3,z,ce(w==='splitter'?7:4),STEIN(),1.6);
+   if(w==='frost'){stern(x,g+10,z,34,'#7fdcff',9);bogen(1,x,g+1.4,z,{w:PI,r0:6,r1:r,l:15,c:'#7fdcff',c2:W});spane(x,g+8,z,ce(16),EIS,3.8);eiss(x,g,z,kn(9),r*.6,1.3);for(let i=0;i<kn(8);i++)ball(x+rn(-10,10),g+4,z+rn(-10,10),rn(3.4,6),i%2?'#e8fbff':'#b8ecff',{vx:rn(-1,1),vz:rn(-1,1),vy:.25,l:rn(24,36)});return}
+   const heiss=w==='flamme'||w==='inferno',gross=w==='inferno';stern(x,g+12,z,gross?46:heiss?36:30,heiss?'#ff6a1a':'#ffb040',9);spane(x,g+8,z,ce(gross?22:13),w==='splitter'?['#ffffff','#c8d4e4','#ffd060']:FEU,gross?5:3.8);
    for(let i=0;i<kn(heiss?6:9);i++){const a=rn(0,TAU),v=rn(.6,1.6);ball(x+cos(a)*6,g+5,z+sin(a)*6,rn(4,7),i%3?'#6a5a5a':'#3a3030',{vx:cos(a)*v,vz:sin(a)*v,vy:rn(.4,1),l:rn(26,42)})}
    if(heiss)for(let i=0;i<kn(gross?16:9);i++){const a=rn(0,TAU),q=rn(4,r*.6);zunge.lass(x+cos(a)*q,g+1,z+sin(a)*q,{l:rn(16,28),vy:rn(.5,1.5),vx:cos(a)*.6,vz:sin(a)*.6,a,c:FEU[i%3],je(b,u){b.s=(gross?3.4:2.6)*(1-u)}})}
    if(!heiss)decke(0,x,g+1,z,{r:r*.7,l:46,g:4,c:'#ffb050',c2:'#2a1a14'})},
@@ -69,7 +71,7 @@ const BAUFX=(()=>{
  BOX.a_bgran=(p,b)=>da()?{f:b.f,h:null}:b;
  PROJ.a_bgran=(p,f,g,z)=>{if(!da())return;const w=wegVon(p,f,'mortar'),k=p.age,t=bt(),u=kl(k/Math.max(1,p.r),0,1),re=Math.max(0,p.r-k);if(f.gz===undefined)f.gz=K3D.hAt(p.x+p.vx*re,p.y+p.vy*re);
   const z0=typeof p.z==='number'?p.z:g,y=z0*(1-u)+f.gz*u+40*(1-u)+4+260*u*(1-u),x=p.x,neu=je(f,k),a=Math.atan2(p.vy*YS,p.vx),M1=w==='frost'?eisk:w==='flamme'||w==='inferno'?glutk:w==='splitter'?dornk:kugel,s=w==='inferno'?1.45:w==='doppel'?.95:w==='feuer'?.95:1.15;
-  hier(p,f,{w,x,y,z,g,gz:f.gz,a});M1.zeig(x,y,z,{a,n:-t*.16,r:t*.05,s});if(!neu)return;
+  hier(p,f,{w,x,y,z,g,gz:f.gz,a});M1.zeig(x,y,z,{a,n:-t*.16,r:t*.05,s});if(!neu||!los(p.v4))return;
   if(w==='flamme'||w==='inferno'){const n=w==='inferno'?2:1;for(let i=0;i<n;i++)zunge.lass(x+rn(-2,2),y-2,z+rn(-2,2),{l:16,vy:.5,a:rn(0,6),c:FEU[(k+i)%3],je(b,v){b.s=(n>1?2.6:2)*(1-v)}});if(k%2)ball(x,y,z,rn(2.6,4),'#5a4848',{vy:.4,l:24})}
   else if(w==='frost'){ball(x+rn(-2,2),y,z+rn(-2,2),rn(2.4,4),k%2?'#e8fbff':'#a8e8ff',{vy:-.1,l:24});if(k%2)spane(x,y,z,1,EIS,1,{h:.4})}
   else{if(k%2===0)ball(x,y,z,rn(2,3.4),'#8a8890',{vy:.25,l:20});spane(x,y+4,z,1,w==='splitter'?['#ffffff','#c8d4e4']:FEU,.9,{h:1})}};
