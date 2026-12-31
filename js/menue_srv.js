@@ -116,7 +116,7 @@ const MENUE_SRV=(()=>{
  // Monster m und sein unsichtbarer Uebungsgegner q. hp = Treffer bis zum Fall
  const WS={fisch:16,krabbe:18,aal:22,ritter:22,kraken:34,tkraken:44,ktent:44},REICH={fisch:30,krabbe:34,aal:96,ritter:38,kraken:170,tkraken:190,ktent:92},TEMPO={fisch:.95,krabbe:.72,aal:.85,ritter:.7,kraken:.3,tkraken:.3,ktent:0},RAD={fisch:9,krabbe:12,aal:9,ritter:12,kraken:34,tkraken:44,ktent:13};
  // Angriffe der Bosse: [ma, Trefferbild, Ende danach, Art des Effekts, Wucht], dazu die Dauer des Gebruells. Beim Neuen nicht a1: der lang gestreckte Arm zeigt der tiefen Filmkamera nur seine schwarze Kontur
- const ZUEGE={kraken:[['a1',34,22,'wucht',3.2],['a2',34,22,'wucht',3.2]],tkraken:[['a7',72,56,'peitsche',4],['a2',34,28,'tinte',2.2]]},WUTT={kraken:56},SCHUSS={aal:'blitz'};
+ const ZUEGE={kraken:[['a1',34,22,'wucht',3.2],['a2',34,22,'wucht',3.2]],tkraken:[['a7',98,66,'peitsche',4],['a2',34,28,'tinte',2.2]]},WUTT={kraken:56},SCHUSS={aal:'blitz'};
  // Der grosse KRAKEN aus dem Spiel (survival_kraken.js, monster3d_kraken.js) mit seinen Tentakeln. Fehlt er oder ist er mit ?kraken=0 aus, spielt der alte. BG = Groesse der Bosse im Film
  const neuK=()=>typeof KRAKEN3!=='undefined'&&!!KRAKEN3&&!!H3D.NEU.tkraken,BG={tkraken:.96};
  // Seine Formen Stueck fuer Stueck bauen, damit das Startbild dabei nicht stockt
@@ -188,7 +188,7 @@ const MENUE_SRV=(()=>{
     s.ki=p=>{const z=zu(p,p.platz[0],p.platz[1],5);p.schau=-Math.PI/2;if(s.t<250||z.L>40&&s.t<300)return z.L>5?{ax:z.ax,ay:z.ay}:LEER();return kaempfe(p,s,{heim:p.platz,weit:200,spez:270+p.i4*26,ulti:p.i4===0||p.i4===2?330+p.i4*50:0,takt:22+p.i4*3})};s.gitter=()=>1},
    schritt(s){const k=s.M[0];if(s.t>14&&s.t<46)ruck(s,.4+s.t*.024);if(k.act==='rise'&&(k.at===2||k.at===20||k.at===38)){s.fx.push({k:'auf',x:k.x,z:k.z,g:3.2});ruck(s,3)}if(k.act==='walk'&&!k.bruell){k.bruell=1;k.act='attack';k.ma=k.kind==='tkraken'?'auf':'wut';k.maT=k.kind==='tkraken'?150:WUTT[k.kind]||50;k.at=0;s.fx.push({k:'bruell',x:k.x,z:k.z})}if((k.ma==='wut'||k.ma==='auf')&&k.at>10&&k.at<(k.ma==='auf'?58:44)){ruck(s,2.6);if(k.at%14===0)s.fx.push({k:'bruell',x:k.x,z:k.z})}},
    kam:[[0,74,18,22,0,28,120,38,-.05],[95,40,20,156,0,44,-40,42,.03],[200,-26,13,100,0,76,-128,52,-.055],[320,-76,46,178,-4,54,-90,46,-.02],[450,-50,62,216,0,54,-96,44,0],[600,30,56,236,0,58,-96,43,.015]],
-   kamN:[[0,74,18,22,0,28,120,38,-.05],[95,42,18,176,0,68,-60,52,.03],[150,8,14,160,0,80,-110,57,-.01],[205,-26,12,150,0,80,-128,55,-.05],[320,-76,42,198,-4,78,-100,54,-.02],[450,-50,56,226,0,74,-100,50,0],[600,30,54,238,0,72,-100,48,.015]]}];   // kamN: der neue Kraken ist hoeher, die Kamera steht weiter weg
+   kamN:[[0,74,18,22,0,28,120,38,-.05],[95,42,18,176,0,68,-60,52,.03],[150,8,14,160,0,80,-110,57,-.01],[205,-26,12,150,0,80,-128,55,-.05],[320,-76,42,198,-4,78,-100,54,-.02],[450,-50,56,228,0,80,-100,54,0],[600,30,54,238,0,79,-100,52,.015]]}];   // kamN: der neue Kraken ist hoeher, die Kamera steht weiter weg
 
  // ---------------------------------------------------------- DIE WELTEN. platz(q) baut, licht wie LICHTART dazu Nebel und Lichtwelt, arten zum Vorzeichnen, leben(P,s,X) bewegt den Platz je Bild, farb = Farben der Effekte
  const WE=[{platz,FILME:FILM0,BAU:BAU0,licht:Object.assign(LICHTART,{welt:0,nebel:'#17606e',nah:380,fern:1500}),arten:['fisch','krabbe','aal','kraken'],farb:{auf:['#c8fff0','#2ab8c8','#bff4ee'],schlag:['#ffffff','#9fe8ff'],wucht:['#c8fbff','#2a8ac8','#6fa3a8','#d8ece4'],bruell:['#9ff4ff','#ffffff','#2a9ac8','#1a5a8a']},
