@@ -257,7 +257,7 @@ const MENUE_SRV=(()=>{
   if(fertig){if(ziel!==zeigt)baue(X,ziel);else if(!TOUCH.on&&runde>=4&&!erste())for(let w=0;w<WE.length;w++)if(WE[w]&&!(ST0[w]&&ST0[w].fertig)){baue(X,w);break}return true}   // am Computer nebenbei, wenn alle vier Filme einmal gelaufen sind. Am Handy erst auf Wunsch
   if(!baue(X,ziel))return false;umschalten(ziel);fertig=true;neu(anfang(X.ci),X.ci);letzt=-9;SB&&(sbT=-99);return true};
  A.sicht=j=>{if(P){P.g.visible=j;if(P.bauten)P.bauten.G.visible=j&&!!(S&&S.F.bauten)}};
- A.weg=()=>{fertig=false;S=null;VB=null;SB=null;sbT=-99;KB.clear();for(const k in CC)delete CC[k];P=null;gS=null;const t=(()=>{try{return LOOK.tusche()}catch(e){return null}})();for(let w=0;w<ST0.length;w++){const p=ST0[w]&&ST0[w].P,M=new Set();ST0[w]=null;if(!p)continue;for(const G of[p.g,p.bauten&&p.bauten.G])if(G){G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)M.add(o.material)});if(G.parent)G.parent.remove(G)}for(const m of M)if(m!==t)m.dispose()}};
+ A.weg=()=>{fertig=false;S=null;A.orte=[];VB=null;SB=null;sbT=-99;KB.clear();for(const k in CC)delete CC[k];P=null;gS=null;const t=(()=>{try{return LOOK.tusche()}catch(e){return null}})();for(let w=0;w<ST0.length;w++){const p=ST0[w]&&ST0[w].P,M=new Set();ST0[w]=null;if(!p)continue;for(const G of[p.g,p.bauten&&p.bauten.G])if(G){G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)M.add(o.material)});if(G.parent)G.parent.remove(G)}for(const m of M)if(m!==t)m.dispose()}};
 
  // ---------------------------------------------------------- EIN BILD. X: {L, cam, tausch, punkt, ci, dreh}
  let ton=null,neb=null,neb2=null;
@@ -302,7 +302,10 @@ const MENUE_SRV=(()=>{
  // Standbild des letzten Bildes: liegt ueber dem naechsten Film und blendet weich aus
  function foto(L,l){try{const g=L.gl,f=TOUCH.on?.6:1;SB=SB||document.createElement('canvas');const w=Math.max(2,Math.round(g.width*f)),h=Math.max(2,Math.round(g.height*f));if(SB.width!==w||SB.height!==h){SB.width=w;SB.height=h}const x=SB.getContext('2d');x.globalAlpha=1;x.drawImage(g,0,0,w,h);sbT=tick;sbL=l}catch(e){sbT=-99}}
  // 2D-Ebene: Funken und Bodenbilder des echten Kampfs, darueber das ausblendende Standbild. Laeuft auch in Bildern ohne neues 3D-Bild
- A.nach=X=>{if(!S||!fertig)return;A.orte=S.F.n==='lager'?S.H.map(p=>({ci:p.ci,o:X.punkt(p.x,CHARS[p.ci].scale*50+8,p.y*YS),u:X.punkt(p.x,0,p.y*YS)})):[];A.platz=i=>S.F.sitz?X.punkt(MX+S.F.sitz[i+1][0],14,MZ+S.F.sitz[i+1][1]):null;if(S.t>1)VORSCHAU.bild3(S,(x,y,z)=>{const e=X.cam.matrixWorldInverse.elements;return e[2]*x+e[6]*y+e[10]*z+e[14]>-14?{x:-9999,y:-9999}:X.punkt(x,y,z)});
+ let XP=null;A.orte=[];
+ // Lager: freier Platz i am Feuer im Bild (menue_neu.js). null, solange die Szene nicht steht
+ A.platz=i=>S&&XP&&S.F.sitz&&S.F.sitz[i+1]?XP(MX+S.F.sitz[i+1][0],14,MZ+S.F.sitz[i+1][1]):null;
+ A.nach=X=>{if(!S||!fertig)return;XP=X.punkt;A.orte=S.F.n==='lager'?S.H.map(p=>({ci:p.ci,o:X.punkt(p.x,CHARS[p.ci].scale*50+8,p.y*YS),u:X.punkt(p.x,0,p.y*YS)})):[];if(S.t>1)VORSCHAU.bild3(S,(x,y,z)=>{const e=X.cam.matrixWorldInverse.elements;return e[2]*x+e[6]*y+e[10]*z+e[14]>-14?{x:-9999,y:-9999}:X.punkt(x,y,z)});
   const q=1-(tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1)-sbT)/sbL;if(q>0&&SB){ctx.save();ctx.globalAlpha=sanft(Math.min(1,q));ctx.drawImage(SB,-OX,0,CW,H);ctx.restore()}};
  A.info=()=>({halte,baut:!!VB,film:S&&S.F.n,t:S&&S.t,fertig:fertig&&ziel===zeigt,runde,welt:zeigt});
  A.arten=w=>WE[w]?WE[w].arten.filter(k=>H3D.NEU[k]&&!ZUEGE[k]&&!/boss|titan|kraken/.test(k)):[];
