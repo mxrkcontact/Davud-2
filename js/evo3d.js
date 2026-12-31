@@ -35,7 +35,7 @@ const EVO3=(()=>{
  // ---------------------------------------------------------- WELCHE FORM
  // {s,w} der Figur, null = Grundfigur oder Skin
  const nackt=p=>SKINS.von(p)===SKINS.std(held(p.ci));
- // Gegnerhelden (p.feind) tragen die Form in den Farben ihrer Welt: nr = ihr Skin 90 oder 91, gefaerbt von FEIND3.faerbe (helden3d_feind.js)
+ // Gegnerhelden (p.feind) tragen die Form in den Farben ihrer Welt: nr = ihr Skin 90, 91 oder 92, gefaerbt von FEIND3.faerbe (helden3d_feind.js)
  const feindNr=p=>p.feind&&typeof FEIND3!=='undefined'&&FEIND3.faerbe&&FEIND3.LOOK[p.ci]?p.skin:0;
  const traegt=p=>{if(!EVOS.an()||!p.evo||!da(p.ci))return null;const s=EVOS.stufe(p.evo),nr=s?feindNr(p):0;return s&&(nr||nackt(p))?{s,w:EVOS.weg(p.evo,s),nr}:null};
  // Stand fuer Effekte: auch mit Skin
