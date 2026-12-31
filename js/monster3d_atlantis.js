@@ -46,7 +46,8 @@ const MON3C=(()=>{
   an(CH);dreh([[-.8,2.6,2.6],[2.4,2.5,2.8],[6,3,3.8],[8.6,2.2,3.4],[10,1.1,1.2]],{c:P.haut,n:8});an(CH,.6);dreh([[3.4,3.1,3.6],[5.6,3.8,4.2],[7.6,3,3.9]],{c:P.m,n:8,auf:1});for(const s of SEI)kug(2.6,5.8,s*1.7,1.5,1.7,1.6,P.m,{n:7,m:4});kug(3.8,4.2,0,.7,.9,.7,P.a,{n:5,m:3});
   for(const s of SEI)kug(0,8.2,s*4.2,1.9,1.5,1.8,P.m,{n:6,m:3});
   an(HD);kug(.3,4,0,3.5,4,3.3,P.haut,{n:9,m:6});for(const s of SEI){kug(3.2,4.1,s*1.45,.5,.95,.75,'#2a1040',{n:5,m:3});kug(-.6,3.6,s*3.7,.5,1.6,1.3,P.flosse,{n:4,m:3})}kug(3.4,2.1,0,.5,.45,.8,'#c0306a',{n:5,m:3});
-  an(HD,.5);for(let i=0;i<5;i++){const w=(i-2)*.52;rohr([[1.6*cos(w),7,sin(w)*2.8],[2*cos(w),9.6+(i===2?2.2:abs(i-2)===1?.8:0),sin(w)*4.2]],[.75,.08],i%2?P.flosse:P.a,4)}
+  // Krone aus Korallen, leuchtet: daran erkennt man sie von weitem
+  an(HD,2);dreh([[5.6,3.5,3.3],[6.9,3.1,3]],{c:leucht(P.m),n:9,auf:1});for(let i=0;i<5;i++){const w=(i-2)*.72,l=i===2?4.6:abs(i-2)===1?3.2:2;rohr([[2.8*cos(w),6.4,sin(w)*2.8],[(3.1+l*.3)*cos(w),6.6+l,sin(w)*(3.1+l*.3)]],[1,.08],leucht(P.m),4)}for(const s of SEI)kug(3.35,4.3,s*1.5,.35,.5,.4,'#ffffff',{n:4,m:3});
   an(ZUS+5);kug(-1.2,5,0,3.9,4,4.2,P.haar,{n:8,m:5});for(const[z,l,b]of[[0,15,1.9],[2.4,13,1.6],[-2.4,13,1.6]])rohr([[-2,6,z],[-6.4,4.4,z*1.5],[-8.4,-1.4,z*1.9],[-7.4-l*.2,-l*.62,z*2.3]],[b,b*1.15,b*.9,.1],P.haar,5);an(ZUS+5,2);for(const z of[-1.4,1.4])rohr([[-1,8.6,z],[-6.6,6.6,z*1.8],[-9.6,-.6,z*2.4]],[.3,.35,.05],leucht(P.g),3);
   for(const[a,f]of[[UAR,FAR],[UAL,FAL]]){an(a);dreh([[-.4,1.3],[5.4,1.05]],{c:P.haut,n:6});an(f);dreh([[0,1.1],[4.8,.85]],{c:P.haut,n:6,auf:1});kug(0,5.8,0,1.1,1.3,1.1,P.haut,{n:5,m:3});an(f,.6);dreh([[2.4,1.4],[4.2,1.3]],{c:P.m,n:6,auf:1});an(f);kug(-1.4,2,0,1.5,2,.3,P.flosse,{n:5,m:3})}
   const r=[3.4,3.1,2.4,1.7,1];for(let i=0;i<4;i++){const L=[6.6,6.4,6,5.6][i];an(ZUS+i,.35);kug(0,0,0,r[i],r[i],r[i],P.haut2,{n:7,m:4});dreh([[0,r[i],r[i]],[L,r[i+1],r[i+1]]],{c:i%2?P.haut2:Q.mixh(P.haut2,P.flosse,.28),n:7,auf:1});if(i<3){an(ZUS+i,.6);dreh([[L*.5,r[i]*.92+.35,r[i]*.92+.35],[L*.62,r[i]*.88+.3,r[i]*.88+.3]],{c:P.flosse,n:7,auf:1})}}
@@ -104,7 +105,7 @@ const MON3C=(()=>{
   setz(HD,mm(G,rot(.1*sin(T*.03),li?.1:-.06,0)),add(ort([0,1.6,0]),ap(G,[6.4,0,0])));
   {const s0=ort([7.4+C[3]*.3,1.4,0]),e=add(s0,ap(Mh,r3(C[0],5.2+C[3]*.4))),d=ap(Mh,nrm([cos(C[1]),sin(C[1]),0])),z=add(e,mul(d,12));seg(setz,UAR,s0,e,[0,0,1]);seg(setz,FAR,e,z,[0,0,1]);const w=C[1]+C[2]*.9;seg(setz,HAR,add(e,mul(d,5.4)),add(add(e,mul(d,5.4)),ap(Mh,nrm([cos(w),sin(w),0]))),[0,0,1])}
   {const w=.35+.3*sin(T*.07)+(a==='sturm'||a==='anlauf'?.5:0),s0=add(ort([0,.4,0]),ap(G,[4.4,0,S.kS>0?4.6:-4.6])),e=add(s0,ap(G,[4,.8+w*2,0])),d=ap(G,nrm([.8,.5+w*.4,S.kS>0?-.5:.5]));seg(setz,UAL,s0,e,[0,0,1]);seg(setz,FAL,e,add(e,d),[0,0,1]);setz(HAL,EINS.map(v0=>mul(v0,.02)),e)}
-  for(let i=0;i<6;i++){const sg=i<3?1:-1,j=i%3,f=(ph+(j===1?.5:0)+(sg<0?.25:0))*TAU,li2=ko?-.5-.35*sin(t*.7+i*1.3)*exp(-t*.02):max(0,sin(f))*.5*g+(a==='steh'?.03*sin(T*.08+i):0),vo=ko?0:cos(f)*2.3*g;
+  for(let i=0;i<6;i++){const sg=i<3?1:-1,j=i%3,f=(ph+(j===1?.5:0)+(sg<0?.25:0))*TAU,li2=ko?-1-.35*sin(t*.7+i*1.3)*exp(-t*.02):max(0,sin(f))*.5*g+(a==='steh'?.03*sin(T*.08+i):0),vo=ko?0:cos(f)*2.3*g;
    setz(ZUS+i,mm(Mh,mm(rot((sg>0?0:PI)-(j-1)*.62*sg,0,0),rot(0,-li2,0))),ort([sg*5.6+vo,-1,(j-1)*3.7]))}};
  dazu('A302','krabbe',{   // Umgeworfen an der Wand: liegt auf dem Ruecken, strampelt, kippt zurueck
   a3:X=>{const k=X.k,e=NZ.krabbe.wand,u=weich(z01(k/9))*(1-stufe(k,e-11,e-1)),Z=X.I.slice();Z[O.s+1]+=3*u;Z[O.s+2]+=8*u+9*sin(PI*z01(k/9))+7*huegel(k,e-11,e);Z[O.y]+=.2*sin(k*.4)*u;return Z}});
