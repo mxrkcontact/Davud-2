@@ -1,22 +1,25 @@
-// Fallen Thrones - SKINS von ZORNAK: DRACHENKOENIG, KNOCHENDRACHE, KRISTALLDRACHE. Nur Bild, nie Spielregel. Nur mit ?helden6=1
+// Fallen Thrones - SKINS von ZORNAK: KRIEGSDRACHE, KNOCHENDRACHE, KRISTALLDRACHE. Nur Bild, nie Spielregel. Nur mit ?helden6=1
 // =====================================================================================
 // Werkzeug: helden3d_skin_n6.js (H6.skin), Bauteile des Helden: helden3d_n6_zornak.js (H6.T). Laden vor skins.js
 // =====================================================================================
-if(H6&&H6.skin){const{W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,haut,kette,arme,beine,held,schale,klotz,horn}=H6,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,TAB,GND,rot,orte,dreh,umhang}=W,WB=W.WB,kug=H6.kugS,rohr=H6.rohrS;
+if(H6&&H6.skin){const{W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,haut,kette,arme,beine,held,schale,klotz,horn,ZUS}=H6,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,TAB,GND,rot,orte,dreh,umhang}=W,WB=W.WB,kug=H6.kugS,rohr=H6.rohrS;
  const{bauch,fluegel,fuss,kopf,krone,pranke,schwanz}=H6.T[22];
  const M={hh:15,ta:3,ha:16,kh:20,sh:[12,11],bm:7.4,oa:8.6,ua:9.2,hw:5,os:7.4,us:7.6,kn:2.8,kl:1,kk:1.04},
   ST={H:[-1,-2.4,0],y:[-.26,.14,0],c:[-.1,.16,0],n:[.12,-.1,0],R:[11,-3,12],L:[10,-6,-13],W:[.6,.6,.2],E:[1,0,0],N:[.8,.1,-.3],A:[-4,0,7,0],B:[4.6,0,-7,0]},
   PO={light:{H:[4,-3,0],y:[.4,.3,0],c:[.4,.2,0],R:[17,2,0],L:[2,-2,-15]},ult:{H:[0,1,0],c:[0,-.2,0],n:[0,-.35,0],R:[4,9,16],L:[4,9,-16],A:[-5,0,8,0],B:[4,0,-8,0]},feuer:{H:[-1,-3,0],y:[-.1,.26,0],c:[0,.24,0],n:[0,-.2,0],R:[4,-6,15],L:[4,-6,-15],A:[-6,0,8,0],B:[6,0,-8,0]}};
- // ---------- DRACHENKOENIG: Der Drachenkoenig
- H6.skin(22,1,'DRACHENKOENIG',1,M,ST,PO,C=>{
-  const sc='#8a1620',sc2='#4a0c16',ba='#e0a24a',kr='#efe2c2';
-  an(HIP);kug(0,-.4,0,7,6,7.6,sc,{n:14,m:8});schwanz({c:sc,z:'#2a0a10',z2:'#4a0c16'});an(HIP,1);reifen([0,2.2,0],null,6.9,.9,GOLD,18,0,TAU,7.5);kug(7,2,0,1.2,2.4,2.4,GOLD,{n:10,m:6});an(HIP,2);kug(8,2,0,.6,1.3,1.3,ton('#ff5a1e',1.4),{n:8,m:5});
-  an(CH);dreh([[-1.6,6.4,7.2],[3,7.8,8.8],[8.6,8.8,10.8],[12.6,6.6,8.8],[15.6,4.6,5.2],[18,4.2,4.4]],{c:sc,n:16,sh:[.8,1.1]});bauch(7,ba);for(let i=0;i<5;i++){an(CH);zacke([-7-(i===2?1:0),14-i*3.4,0],[-9.4,15.4-i*3.4,0],[-12.6,17-i*3.6,0],2-Math.abs(i-1.5)*.2,'#2a0a10',5)}
-  an(CH,2);for(const s of S2)rohr([[7.6,11.6,s*3.6],[8.2,8,s*4.8],[7,4,s*5.4]],[.2,.5,.15],ton('#ff6a1e',1.4),5);
-  for(const s of S2)fluegel(s,{c:sc2,h:'#c8341e',h2:'#6a1018',kr});
-  arme(22,{f:1.22,arm:sc,unter:sc});for(const[a,u,h,s]of AR){an(a,1);kug(0,-.8,0,5.4,4.2,5.4,GOLD,{n:12,m:6});for(let i=0;i<3;i++)zacke([(i-1)*2.4,-3,s*1.4],[(i-1)*3.2,-5.6,s*2.6],[(i-1)*3.6,-9,s*2.8],1.2,GOLD,5);an(u,1);dreh([[2,4],[6.6,3.6]],{c:GOLD,n:11,auf:1});an(u);for(let i=0;i<3;i++)zacke([-3,2+i*2,0],[-5,1+i*2,0],[-7,-1+i*2,0],1,'#2a0a10',4);pranke(h,s,1.05,sc,kr,0)}
-  beine(22,{f:1.42,hose:sc,bein:sc,knie:sc2});for(const[t,k,f]of BE)fuss(f,sc,kr,0);
-  kopf({c:sc,c2:'#c8742e',c3:sc2,au:'#ffd23a',ho:'#2c1c1c',ho2:'#5a3a30',schlund:'#ff7a1e'});krone({st:'#ff5a2a',st2:'#ffd23a'})});
+ // ---------- KRIEGSDRACHE: Der Kriegsdrache, Goldpanzer und Thron auf dem Ruecken (neuer Stil)
+ H6.skin(22,1,'KRIEGSDRACHE',1,M,ST,PO,C=>{
+  const sc='#23242e',sc2='#14151c',go='#d9a23a',go2='#8e5a1a',gl='#ff6a1e',kr='#e8dcc0',ro='#8a1a22';
+  an(HIP);kug(0,-.4,0,7,6,7.6,sc,{n:9,m:6});schwanz({c:sc,z:go,z2:go2,gz:1});for(let i=W.fein<.6?1:0;i<9;i+=W.fein<.6?1.75:1){const a=(i-4)*.52;an(HIP,.95);orte([cos(a)*7,1.4,sin(a)*7.8],rot(-a,.22,0),()=>{klotz(0,-3.6,0,.7,4.2,2,.35,{c:i%2?'#3a3c4a':'#4a4d5e'});W.GL=1;klotz(.5,-7,0,.5,.6,1.9,.15,{c:go});klotz(.6,-2,0,.35,.9,.9,.2,{c:go})})}an(HIP,1);schale([[1.2,7.4,8.2],[3.4,7.2,8]],0,TAU,{c:go2,rand:go,n:12});an(HIP,1);klotz(7.8,2.2,0,.9,2.4,2.8,.6,{c:go});an(HIP,2);klotz(8.6,2.2,0,.5,1.4,1.7,.4,{c:ton(gl,1.4)});
+  an(CH,.2);dreh([[-1.6,6.4,7.2],[3,7.8,8.8],[8.6,8.8,10.8],[12.6,6.6,8.8],[15.6,4.6,5.2],[18,4.2,4.4]],{c:sc,n:10});an(CH,.95);schale([[-1.4,7,7.8],[2,8.2,9.2],[5,9,10.4]],-1.2,1.2,{c:'#4a4d5e',rand:go,n:7,seite:1});for(const s of S2){an(CH,.95);orte([7.4,9.4,s*4.4],rot(-s*.48,-.16,s*.1),()=>{klotz(1,0,0,1.3,3.4,4,.8,{c:'#585c70'});W.GL=1;const P=[[2.5,3.2,-3.6],[2.5,3.2,3.6],[2.5,-3.2,3.6],[2.5,-3.2,-3.6],[2.5,3.2,-3.6]];rohr(P,.4,go,4)})}
+  an(CH,1);orte([10.4,8,0],null,()=>{klotz(0,0,0,.8,4.4,1.4,.4,{c:go});zacke([.4,4,0],[1.2,6,0],[.6,9,0],1.2,go,4);W.GL=2;klotz(.8,0,0,.5,2.6,.7,.2,{c:ton(gl,1.45)})});an(CH,.95);schale([[12.4,7,9.2],[15,5.4,6.4],[18.4,5,5.2]],0,TAU,{c:'#4a4d5e',rand:go,n:10});
+  for(let i=0;i<(W.fein<.6?2:4);i++)for(const s of S2){an(CH,2);orte([5.4-i*2.4,5.6+i*1.6,s*(8.6+i*.6)],rot(-s*(.9+i*.24),0,0),()=>klotz(0,0,0,.5,.35,1.7,.12,{c:ton(gl,1.4)}))}
+  // Thronlehne auf dem Ruecken
+  an(CH,.9);orte([-9.4,14,0],rot(0,-.16,0),()=>{orte([0,0,0],rot(1.5708,0,0),()=>{platte([[-5.4,-8],[5.4,-8],[6.4,6],[4.4,13],[0,17],[-4.4,13],[-6.4,6]],2.2,ro,'#6a121a')});W.GL=1;const P=[[-5.4,-8],[-6.4,6],[-4.4,13],[0,17],[4.4,13],[6.4,6],[5.4,-8]];for(const x of W.fein<.3?[1.1]:[1.1,-1.1])rohr(P.map(([z,y])=>[x,y,z]),[.9,.9,.9,1.1,.9,.9,.9],go,5);for(const[z,y,l]of[[0,17,7],[4.4,13,5.4],[-4.4,13,5.4],[6.4,6,4],[-6.4,6,4]])zacke([0,y,z],[0,y+l*.5,z*1.12],[0,y+l,z*1.2],1.3,go,4);W.GL=2;klotz(1.4,9,0,.5,1.8,1.2,.3,{c:ton(gl,1.4)})});
+  for(const s of S2){fluegel(s,{c:'#3a3c4a',h:'#7a1a1e',h2:'#2a0a10',kr:go,gk:.8});an(s>0?ZUS:ZUS+1,1);for(const[y,z,x]of[[16,10,-9.6],[21,16,-13],[25,20.5,-12]])reifen([x,y,s*z],rot(0,-.3,s*-.9),2.5,.55,go,8)}
+  arme(22,{f:1.2,arm:sc,unter:sc});for(const[a,u,h,s]of AR){an(a,.95);for(let i=0;i<3;i+=W.fein<.3?2:1)schale([[-3.6+i*2.6,3.4+i*.3,3.6+i*.3],[-1.6+i*2.6,6.6-i*.6,6.8-i*.6],[.4+i*2.6,6.9-i*.7,7.1-i*.7]],0,TAU,{c:i%2?'#4a4d5e':'#585c70',rand:go,n:8});for(let i=0;i<3;i+=W.fein<.3?2:1){an(a,1);zacke([(i-1)*3,-2.6,s*2],[(i-1)*4,-6,s*3.6],[(i-1)*4.4,-10.6,s*3.4],1.5,go,5)}an(u,.95);schale([[1,4,4],[4,5,5],[8,4.2,4.2]],0,TAU,{c:'#4a4d5e',rand:go,n:8});an(u,1);for(let i=0;i<(W.fein<.3?0:3);i++)zacke([-4,2+i*2,0],[-6.4,1+i*2,0],[-9,-1.4+i*2,0],1.1,go,4);an(u,2);klotz(4.8,4.4,0,.5,2,.5,.15,{c:ton(gl,1.4)});pranke(h,s,1.05,sc,go,.2)}
+  beine(22,{f:1.4,hose:sc,bein:sc,knie:sc2});for(const[t,k,f]of BE){an(t,.95);schale([[-1,5.4,5.6],[4.6,5,5.2]],-1.9,1.9,{c:'#4a4d5e',rand:go,n:7,seite:1});an(k,1);klotz(3.4,0,0,1.6,2.4,2.8,.7,{c:go});an(k,.95);schale([[2,4.8,4.8],[6.8,4.2,4.2]],-1.9,1.9,{c:'#585c70',rand:go,n:7,seite:1});fuss(f,sc,go,.2)}
+  kopf({c:sc,c2:'#3a3c4a',c3:go,g:.2,au:'#ffb02a',ho:'#3a2c2c',ho2:go,schlund:gl});an(HD,1);orte([6,8.4,0],rot(0,-.1,0),()=>{klotz(1,.6,0,4.6,.6,1.3,.3,{c:go})});for(const s of S2){an(HD,.95);orte([1,5,s*5.2],rot(0,0,s*.12),()=>klotz(0,0,0,2.6,2.4,.7,.3,{c:'#585c70'}));an(HD,1);kug(1,5,s*6,.8,.8,.5,go,{n:6,m:4})}krone({st:gl,st2:'#ffd23a'})});
  // ---------- KNOCHENDRACHE: Der Knochendrache
  H6.skin(22,2,'KNOCHENDRACHE',2,M,ST,PO,C=>{
   const kn='#e4dabd',kn2='#a99c78',ei='#59c8ff',du='#12202c';
@@ -38,7 +41,7 @@ if(H6&&H6.skin){const{W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reife
   an(CH,2);orte([8.8,7.6,0],null,()=>dreh([[-3,.05],[0,1.5],[3,.05]],{c:ton(k2,1.4),n:4}));for(const s of S2)for(let i=0;i<3;i++){an(CH,2);rohr([[8.4-i*.3,8-i*2,s*2],[8-i*.4,9.4-i*2,s*4.4],[6-i*.4,9-i*2,s*7]],[.35,.3,.06],ton(k1,1.3),4)}
   // Kristallruecken
   for(const[o,y,l,r,c,q]of[[[-7,13,0],[-.6,1,0],17,2.8,k1,'#f0dcff'],[[-7.6,9,4],[-.8,.9,.5],13,2.2,k2,'#e0fbff'],[[-7.6,9,-4],[-.8,.9,-.5],13,2.2,k2,'#e0fbff'],[[-8,5,1.6],[-1,.55,.2],10,2,k1,'#f0dcff'],[[-7.6,2,-2],[-1,.4,-.3],8,1.7,k2,'#e0fbff'],[[-5,14.4,3.6],[-.4,1,.6],9,1.7,k1,'#f0dcff'],[[-5,14.4,-3.6],[-.4,1,-.6],9,1.7,k1,'#f0dcff']])kristall(CH,o,y,l,r,c,q);
-  for(const s of S2){fluegel(s,{c:sc2,h:'#6a4ad0',h2:'#38c0e8',kr:k2,gh:.5});for(const[y,z,l]of[[23,17.5,7],[27,22,6],[17,12,6]])kristall(CH,[-13,y,s*z],[-.5,1,s*.3],l,1.3,z>18?k2:k1,'#ffffff')}
+  for(const s of S2){fluegel(s,{c:sc2,h:'#6a4ad0',h2:'#38c0e8',kr:k2,gh:.5});for(const[y,z,l]of[[23,17.5,7],[27,22,6],[17,12,6]])kristall(s>0?ZUS:ZUS+1,[-13,y,s*z],[-.5,1,s*.3],l,1.3,z>18?k2:k1,'#ffffff')}
   arme(22,{f:1.2,arm:sc,unter:sc});for(const[a,u,h,s]of AR){for(const[o,y,l,r,c]of[[[0,-1.6,s*1],[.1,-1,s*.7],12,2.5,k1],[[2.4,-1,s*.6],[.6,-.9,s*.5],8,1.9,k2],[[-2.4,-1,s*.6],[-.7,-.9,s*.5],8.6,1.9,k2]])kristall(a,o,y,l,r,c,'#ffffff');an(a,.9);schale([[-2.6,3,3],[-1,5,5],[2.6,5.4,5.4]],0,TAU,{c:'#5c4fa4',rand:k2,n:7});an(u,.9);schale([[1.6,3.9,3.9],[7,3.5,3.5]],0,TAU,{c:'#5c4fa4',rand:k2,n:7});kristall(u,[-3,3.4,0],[-1,-.8,0],7,1.4,k1,'#ffffff');pranke(h,s,1.02,sc,k2,.2)}
   beine(22,{f:1.4,hose:sc,bein:sc,knie:'#5c4fa4'});for(const[t,k,f]of BE){an(k,.9);schale([[-1.6,4,4],[2,4.6,4.6],[5.6,4.2,4.2]],-1.5,1.5,{c:'#5c4fa4',rand:k2,n:6,seite:1});kristall(k,[4,1,0],[.6,-1,0],5,1.3,k2,'#ffffff');fuss(f,sc,k2,.2)}
   kopf({c:sc,c2:'#5c4fa4',c3:'#5c4fa4',g:.2,au:k2,ho:k1,ho2:k2,gh:.95,schlund:k2});for(const[o,y,l,r,c]of[[[-1,10,0],[-.3,1,0],11,1.9,k2],[[-.4,9.8,2.4],[-.3,1,.4],8,1.5,k1],[[-.4,9.8,-2.4],[-.3,1,-.4],8,1.5,k1],[[-3.4,9,0],[-.8,1,0],8,1.5,k1],[[10.6,8,0],[-.3,1,0],3.4,.8,k2],[[7.6,8.8,0],[-.4,1,0],4.4,1,k1]])kristall(HD,o,y,l,r,c,'#ffffff')});

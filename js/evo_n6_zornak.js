@@ -3,7 +3,7 @@
 if(E6)EVOS.neu(22,(()=>{const{YS,cos,sin,vorn,fall,flug,ziele,mitte,schild,zurueck,puls}=E6,FE='#ff7a24',PA='#b8c0d0',ST='#ffc23a',DO='#d8304a',WB='#ff3a12',KA='#ffe08a';
  return{
  st:[[{n:'FEUERHERZ',d:'In seiner Brust brennt offenes Feuer',c:FE,sk:{a:'Klauen brennen, der Atem laesst Feuer liegen',s:'Die Landung wirft Flammen hoch',u:'Neben dem Schatten schlagen Flammen hoch'}},
-   {n:'PANZERDRACHE',d:'Noch mehr Platten, noch mehr Gold',c:PA,sk:{a:'Der Schwanz stoesst alle weg und schuetzt',s:'Die Landung gibt dir ein Schild',u:'Dein Team bekommt Schilde'},fx:{hp:1.25,dmg:1.08}}],
+   {n:'PANZERDRACHE',d:'Er traegt jetzt Platten aus Stahl',c:PA,sk:{a:'Der Schwanz stoesst alle weg und schuetzt',s:'Die Landung gibt dir ein Schild',u:'Dein Team bekommt Schilde'},fx:{hp:1.25,dmg:1.08}}],
   [{n:'STURMSCHWINGE',d:'Goldene Schwingen, jeder Schlag ein Sturm',c:ST,sk:{a:'Jeder zweite Hieb wirft zwei Windklingen',s:'Beim Landen fegen Klingen rundum',u:'Klingen aus Sturm begleiten den Flug'}},
    {n:'DORNENDRACHE',d:'Aus jeder Schuppe waechst ein Dorn',c:DO,sk:{a:'Der Schwanz laesst Dornen wachsen',s:'Beim Landen bricht ein Dornenkranz auf',u:'Dornen wachsen im Schatten des Drachen'},fx:{hp:1.5,dmg:1.28,armor:.08}}],
   [{n:'WELTENBRAND',d:'Er brennt am ganzen Leib und lacht',c:WB,sk:{a:'Feuer faellt vom Himmel, bei jedem Hieb',s:'Er schlaegt ein wie ein Komet',u:'Der ganze Himmel brennt und faellt'}},

@@ -2,10 +2,10 @@
 // 1A OFFENE GLUT  1B GUSSEISEN  |  2A HOCHOFEN  2B DAMPFKESSEL  |  3A BLAUE GLUT  3B VULKAN.  Weg A: weiter und heisser. Weg B: schwer, Druck, Lava
 if(E6)EVOS.neu(20,(()=>{const{YS,cos,sin,vorn,fall,flug,ziele,mitte,schild,zurueck,puls}=E6,FE='#ff8a30',EI='#a8b4c8',HO='#ffb82a',DA='#e8eef6',BL='#5fc0ff',LA='#ff4a1a';
  return{
- st:[[{n:'OFFENE GLUT',d:'Die Feuertuer steht jetzt weit offen',c:FE,sk:{a:'Jeder zweite Stoss schiesst Flammen weiter',s:'Nach dem Pusten brennt der Boden',u:'Zwischen den Kohlen schlagen Flammen hoch'}},
-   {n:'GUSSEISEN',d:'Dicke Platten, kaum kaputt zu kriegen',c:EI,sk:{a:'Dein Bauch stoesst Gegner weg',s:'Du bekommst ein Schild aus Eisen',u:'Eisen bricht rund um dich hervor'},fx:{hp:1.25,dmg:1.06}}],
-  [{n:'HOCHOFEN',d:'Zwei Rohre mehr, die Glut wird weiss',c:HO,sk:{a:'Gluehende Kohlen fallen auf den Gegner',s:'Das Pusten wirft Feuerbaelle rundum',u:'Drei grosse Brocken fallen dazu'}},
-   {n:'DAMPFKESSEL',d:'Er steht so unter Druck, dass er pfeift',c:DA,sk:{a:'Jeder dritte Stoss ist ein Dampfschlag',s:'Der Dampf betaeubt alle ringsum',u:'Der Kessel pfeift: vier Dampfwellen'},fx:{hp:1.5,dmg:1.25,armor:.08}}],
+ st:[[{n:'OFFENE GLUT',d:'Sein Kessel kocht ueber, alles brennt',c:FE,sk:{a:'Jeder zweite Stoss schiesst Flammen weiter',s:'Nach dem Pusten brennt der Boden',u:'Zwischen den Kohlen schlagen Flammen hoch'}},
+   {n:'GUSSEISEN',d:'Dicke Platten, kaum kaputt zu kriegen',c:EI,sk:{a:'Dein Kessel stoesst Gegner weg',s:'Du bekommst ein Schild aus Eisen',u:'Eisen bricht rund um dich hervor'},fx:{hp:1.25,dmg:1.06}}],
+  [{n:'HOCHOFEN',d:'Zwei Schlote am Kessel, weisse Glut',c:HO,sk:{a:'Gluehende Kohlen fallen auf den Gegner',s:'Das Pusten wirft Feuerbaelle rundum',u:'Drei grosse Brocken fallen dazu'}},
+   {n:'DAMPFKESSEL',d:'Sein Kessel hat Druck, bis er pfeift',c:DA,sk:{a:'Jeder dritte Stoss ist ein Dampfschlag',s:'Der Dampf betaeubt alle ringsum',u:'Der Kessel pfeift: vier Dampfwellen'},fx:{hp:1.5,dmg:1.25,armor:.08}}],
   [{n:'BLAUE GLUT',d:'Heisser geht es nicht, alles brennt blau',c:BL,sk:{a:'Drei blaue Feuerbaelle suchen ihr Ziel',s:'Eine blaue Feuersbrunst bleibt liegen',u:'Ein blauer Stern faellt vom Himmel'}},
    {n:'VULKAN',d:'Sein Kessel ist jetzt ein Berg aus Lava',c:LA,sk:{a:'Lava bricht in einer Reihe hervor',s:'Der Boden platzt in drei Ringen',u:'Der Vulkan bricht aus'},fx:{hp:1.95,dmg:1.6,armor:.1}}]],
  a(p,F,alt,e){const n=p.evA=(p.evA|0)+1,a=p.aim,[w1,w2,w3]=e.w,zwei=e.s<3||n%2===1;alt(e.s>=2?Object.assign({},F,{r:F.r*(e.s===3?1.25:1.12)}):F);
