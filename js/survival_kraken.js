@@ -65,7 +65,9 @@ const KRAKEN=(()=>{
   if(weg)V.al=V.al.filter(m=>!m.weg3);ALT.v=V;ALT.l=V.al}
  {const w0=H3.world;H3.world=function(){const r=w0.apply(this,arguments);if(srv()&&!gast()&&Wv.phase==='fight')nach();return r}}
  {const s0=MON.step;MON.step=function(m){return tent(m)?undefined:s0.apply(this,arguments)}}
- {const s0=startArena;startArena=function(){NEU=[];return s0.apply(this,arguments)}}
+ // Faellt er als Letzter, endet die Welle erst, wenn er versunken ist: vorher stand WELLE GESCHAFFT ueber seinem Tod. Haengt am Haltepunkt der Siegesfeier (survival_finale.js), den survival_wellen.js jeden Schritt fragt
+ const stirbt=()=>{const V=Wv,S=srv()?V.srv:null;if(!S||V.du||S.phase!=='boss'||S.warte.length||!V.al.some(m=>m.act==='die'&&ist(m))||SURV.alle().length)return false;S.uebrig=0;return true};let halt=false;
+ {const s0=startArena;startArena=function(){NEU=[];if(!halt&&typeof SFINALE!=='undefined'&&SFINALE.halt){halt=true;const h0=SFINALE.halt;SFINALE.halt=function(){return h0.apply(this,arguments)||stirbt()}}return s0.apply(this,arguments)}}
 
  // =====================================================================================
  // ANGRIFFE. da: geht er jetzt? los: Beginn. LAUF: Schritt k der Haltung, true = fertig
