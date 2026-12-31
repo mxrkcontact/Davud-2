@@ -41,7 +41,7 @@ const ARMEEB=(()=>{
  return{farbe,tatze,haken,regel}})();
 // ---------------------------------------------------------- WARTETAFEL: die Spielart gibt es nur in 3D. Solange die Karte baut (Gaeste, langsame Geraete), steht diese Tafel statt des flachen Bildes da.
 // me.down waehrend des Zeichnens: der Aufbau schaltet sonst nach 5 Sekunden erst um, wenn der eigene Held besiegt ist (wie in survival_netz.js)
-{const d0=drawArena;drawArena=function(){const V=Wv;if(!V||!V.ar||typeof A3D==='undefined'||A3D.on)return d0();
+{const d0=drawArena;drawArena=function(){const V=Wv;if(!V||!(V.ar||V.b3)||typeof A3D==='undefined'||A3D.on)return d0();
   const schwarz=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#06121c';ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()};
   if(A3D.state()===-1){schwarz();const g=NET.role!=='guest';ST.tafel(W/2-110,H/2-30,220,60,{c:'#88503f'});ST.gross('NUR IN 3D',W/2,H/2-22,12,'#ffe9a0');ANZ.zeile(g?'3D GEHT HIER NICHT - TIPPEN: MENUE':'3D GEHT HIER NICHT',W/2,H/2+6,200,'#ffc0a0');return}
   const me=V.P[mySlot()],dn=me&&me.down;if(me&&V.phase!=='over')me.down=true;let r;try{r=d0()}finally{if(me)me.down=dn}

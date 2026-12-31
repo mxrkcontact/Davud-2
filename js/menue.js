@@ -156,7 +156,7 @@ const ctrlVon=m=>m==='srv'?'bots':m;   // SURVIVAL oeffnet die Lobby des 3 gegen
 // ---------------------------------------------------------- ZULETZT GESPIELT: davud_zuletzt merkt Modus, Helden und Einstellungen des letzten Starts. SPIELEN beginnt genau damit
 const ZULETZT=(()=>{
  const KEY='davud_zuletzt',MOD=['solo','bots','cpu','local','srv'],duell=m=>m==='cpu'||m==='local',g=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
- function lies(){let o=null;try{o=JSON.parse(store.get(KEY))}catch(e){}if(!o||typeof o!=='object')o={};const N=CHARS.length-1,ev=a=>[0,1,2,3].map(i=>Array.isArray(a)?g(a[i],0,1,0):0),am=AMODES.findIndex(A=>A.k===o.a);
+ function lies(){let o=null;try{o=JSON.parse(store.get(KEY))}catch(e){}if(!o||typeof o!=='object')o={};const N=CHARS.length-1,ev=a=>[0,1,2,3].map(i=>Array.isArray(a)?g(a[i],0,1,0):0),am=AMODES.findIndex(A=>A.k===(o.a==='tresor'?'burg':o.a));   // TRESOR steht nicht mehr zur Wahl (arena_wahl.js)
   return{m:MOD.includes(o.m)?o.m:'bots',d:duell(o.m)?o.m:o.d==='local'?'local':'cpu',h:g(o.h,0,N,0),h2:g(o.h2,0,N,1),a:am<0?3:am,t:g(o.t,0,1,0),duo:o.duo?1:0,df:g(o.df,0,2,1),w:g(o.w,-1,3,-1),v3:o.v3!==0,ev:o.ev?1:0,eb:ev(o.eb),es:g(o.es,0,7,0),sw:g(o.sw,0,3,0)}}   // sw: Welt im SURVIVAL
  // Die Helden 12 bis 16 gibt es nur im 3 gegen 3 in 3D: in jedem anderen Modus steht wieder der erste Held da
  let Z=null;const da=()=>{const z=Z||(Z=lies());if(z.h>=12&&!(z.m==='bots'&&z.v3&&store.get('davud_ar3d')!=='0'&&k3an()||z.m==='srv'&&srv3()))z.h=0;if(!HWAHL.da(z.h))z.h=0;if(z.h2>=12||!HWAHL.da(z.h2))z.h2=1;return z};
