@@ -3,6 +3,10 @@
 // Im SURVIVAL (auch GEGENEINANDER und ARENA-KAMPF) stehen sie abgedunkelt mit BALD in der Heldenreihe, ein Tipp sagt BALD IM SURVIVAL. Mitstreiter, Computer, Startbild und ENTWICKLUNGEN nehmen sie nicht.
 // Gegnerhelden kommen aus einer festen Liste (WER in survival_helden.js), dort gibt es sie nie. Diese Datei haengt sich an HWAHL (helden_aus.js) und setCur (lobby.js)
 // =====================================================================================
+// NUR IN 3D: in WELLEN, DUELL und im flachen 3 GEGEN 3 gibt es sie nicht (NEU5.frei in arena_neu5.js). Computer ziehen sie dort nicht, und wer mit einem Neuen dorthin wechselt, liest warum
+if(typeof HELDEN6!=='undefined'&&HELDEN6.an){
+ const a0=HWAHL.alle,flach=()=>scene==='select'&&!!sel&&!NEU5.frei();HWAHL.alle=()=>flach()?a0().filter(i=>!HELDEN6.ist(i)):a0();
+ const d0=drawSelect;drawSelect=function(){if(flach()&&NET.role!=='guest'){const c=sel.c[mySlot()];if(HELDEN6.ist(c))say(CHARS[c].name+' KAEMPFT NUR IN 3D')}return d0()}}
 if(typeof HELDEN6!=='undefined'&&HELDEN6.an&&!HELDEN6.srv){
  let drin=false;   // menuModus fragt ZULETZT und das wieder HWAHL.da: beim zweiten Mal gilt nichts als gesperrt
  const dort=()=>{if(scene==='arena')return!!(Wv&&Wv.srv);if(scene==='menu'){if(drin)return false;drin=true;try{return menuModus()==='srv'}finally{drin=false}}return!!sel&&sel.gm==='arena'&&!!sel.srv};
