@@ -182,8 +182,16 @@ const BAU=(()=>{
   const kreisArt=q=>{if(kT!==tick||kW!==Wv){kT=tick;if(kW!==Wv)kV=false;kW=Wv;KP.clear();for(const p of Wv&&Wv.proj||[])if(p.t==='a_bgran')KP.set(p,KP.size);kV=KP.size>(kV?KZ:KV)}
    if(!kV)return 0;const n=KP.get(q);return n===undefined?0:n>=KR?3:q.kl?2:1};
   const eckig=(x,y,r,f,s,a,lw)=>{ctx.save();ctx.globalAlpha=clamp(a,0,1);ctx.beginPath();for(let i=0;i<NK;i++){const w=i/NK*6.2832,X=x+Math.cos(w)*r,Y=y+Math.sin(w)*r*.55;if(i)ctx.lineTo(X,Y);else ctx.moveTo(X,Y)}ctx.closePath();if(f){ctx.fillStyle=f;ctx.fill()}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw;ctx.stroke()}ctx.restore()};
-  BILD.a_bgran={B:q=>q.col+4,H:[18,18,120,8],
-   b:(q,k)=>{if(k>=q.r)return;const u=k/q.r,x=q.x+q.vx*(q.r-k),y=q.y+q.vy*(q.r-k),F=farbe(q.w,'#ff5030'),s=kreisArt(q);if(s){if(s<2)eckig(x,y,q.col,F,null,.1+.18*u);if(s<3)eckig(x,y,q.col*u,F,null,.22);eckig(x,y,q.col,null,F,.8,1.6);return}oval(x,y,q.col,F,null,.1+.18*u);oval(x,y,q.col*u,F,null,.22);oval(x,y,q.col,null,F,.8,1.6);oval(q.x,q.y,5,'#000',null,.3)},
+  // Der Kreis haengt am ZIEL (AA.einschlag, arena3d.js legt ihn dort auf den Boden), darum ist er vom Abschuss an ganz zu sehen, auch auf einer anderen Ebene als die Granate. Unter der Granate bleibt nur ihr Schattenpunkt
+  const ort=(q,k)=>[q.x+q.vx*(q.r-k),q.y+q.vy*(q.r-k)],punkt=q=>oval(q.x,q.y,5,'#000',null,.3);
+  const zielkreis=(q,k,x,y)=>{const u=k/q.r,F=farbe(q.w,'#ff5030'),s=kreisArt(q);if(s){if(s<2)eckig(x,y,q.col,F,null,.1+.18*u);if(s<3)eckig(x,y,q.col*u,F,null,.22);eckig(x,y,q.col,null,F,.8,1.6);return}oval(x,y,q.col,F,null,.1+.18*u);oval(x,y,q.col*u,F,null,.22);oval(x,y,q.col,null,F,.8,1.6)};
+  // Gast: online_weich.js schiebt den Ort weich weiter, das Alter springt in ganzen Schritten, das errechnete Ziel wackelt darum um 1 bis 2 Punkte. Der Kreis bleibt dort, wo er zuerst stand (bis 6 Punkte Abstand).
+  // Im allerersten Bild einer Granate passen Ort und Alter noch nicht zusammen, darum erscheint er erst, wenn der naechste Schritt die Stelle bestaetigt
+  const ZI=[],ruhig=(q,z)=>{if(NET.role!=='guest')return z;let b=null,bd=36;for(let i=ZI.length;i--;){const e=ZI[i];if(tick-e.t>6||tick<e.t){ZI.splice(i,1);continue}if(e.r!==q.r||e.c!==q.col||e.o!==q.o)continue;const d=(e.x-z[0])**2+(e.y-z[1])**2;if(d<bd){bd=d;b=e}}
+   if(!b)ZI.push(b={x:z[0],y:z[1],r:q.r,c:q.col,o:q.o,t0:tick});b.t=tick;return b.t0===tick?null:[b.x,b.y]};
+  {const e0=AA.einschlag;AA.einschlag=q=>{if(q.t!=='a_bgran')return e0(q);if(q.age>=q.r)return null;const k=q.age,z=ruhig(q,ort(q,k));if(!z)return null;const[x,y]=z;return{x,y,r:q.col,f:()=>zielkreis(q,k,x,y)}}}
+  BILD.a_bgran={B:q=>kreisArt(q)?0:7,H:[18,18,120,8],
+   b:(q,k)=>{if(k<q.r)punkt(q)},
    h:(q,k)=>{if(k>=q.r)return;const h=gh(q,k),x=q.x,y=q.y-h,F=farbe(q.w,'#ff8a30');if(q.w&&typeof hdGlow==='function')hdGlow(x,y,14,rgb(F),.45,1);circ(ctx,x,y,6.4,OUT);circ(ctx,x,y,5,q.w?shade(F,-.45):'#3a3a44');circ(ctx,x-1.6,y-1.8,1.8,'#9aa0b0');const s=Math.sin(k*.9)*1.4;poly(ctx,[{x:x+3,y:y-4},{x:x+5+s,y:y-11},{x:x+7,y:y-5}],F);circ(ctx,x+5,y-6,1.6,'#ffe080')}};
   BILD.a_bsplit={B:0,H:[14,14,26,6],h:(q,k)=>drehe(q,10,c=>{const F=farbe(q.w);c.globalAlpha*=Math.min(1,(q.r-k)/4+.3);sline(c,2,F,-11,0,-4,0);poly(c,[{x:8,y:0},{x:-4,y:-3.6},{x:-4,y:3.6}],OUT);poly(c,[{x:6.4,y:0},{x:-3,y:-2.2},{x:-3,y:2.2}],shade(F,.4))})};
   const sline=(c,w,f,x0,y0,x1,y1)=>{c.strokeStyle=f;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke()}}
