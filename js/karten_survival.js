@@ -88,7 +88,8 @@ const SRVK=(()=>{
  // Felder, die build() nicht kennt: M.seelen (Seelenlaternen), M.duell, M.welt (Farben), M.nischen (eine je Haelfte), M.starts (Startplaetze je Haelfte)
  for(const f of['use','daten']){const u0=K3D[f];K3D[f]=function(i){const M=u0.call(K3D,i),R=M&&DU.get(M.i),E=R||M&&KARTEN[M.i-8];if(E&&E.seelen)M.seelen=E.seelen.map(a=>a.slice());if(R){M.duell=1;M.welt=R.welt;M.nischen=R.nischen.map(a=>a.slice());M.starts=[M.start.slice(0,3),M.start.slice(3)]}return M}}
  const duellNr=welt=>DNR[welt|0]??DNR[0];
- const hat=welt=>!!KARTEN[welt|0],spots=()=>([...KARTEN,...DUELL].find(k=>k&&K3D.M&&k.id===K3D.M.id)||KARTEN[0]).spots;
+ // DIE Liste der Welten mit eigener Arena: [0,1,3]. Welt 2 (EISKRONE) ist eine Luecke. Wer im SURVIVAL ueber Welten geht, nimmt SRVK.WELTEN, nie 0 bis 3. gut(w): w, wenn es die Arena gibt, sonst 0 (alter Speicherstand, fremde Zahl)
+ const WELTEN=KARTEN.map((k,i)=>k?i:-1).filter(i=>i>=0),hat=welt=>WELTEN.includes(welt|0),gut=welt=>hat(welt)?welt|0:0,spots=()=>([...KARTEN,...DUELL].find(k=>k&&K3D.M&&k.id===K3D.M.id)||KARTEN[0]).spots;
  // Naechste Welt mit eigener Karte (Wartelobby)
  const weiter=(welt,d=1)=>{let w=welt|0;do w=(w+d+KARTEN.length)%KARTEN.length;while(!KARTEN[w]);return w};
  // Test im 3 gegen 3: ?karte=8 oder 9 (nicht SHOWDOWN)
@@ -100,4 +101,4 @@ const SRVK=(()=>{
  function ecke(m){let s=ES.get(m);if(!s||Math.hypot(m.x-s.x,m.y-s.y)>=1.5){ES.set(m,{x:m.x,y:m.y,n:0});return null}if(++s.n<EWART)return null;s.n=0;
   const X=Math.floor(m.x/K3D.CX),Y=Math.floor(m.y/K3D.CY),z=K3D.hAt(m.x,m.y);let b=null,bd=1e9;
   for(const[i,j]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const[u,v]=c(X+i,Y+j),d=Math.hypot(u-m.x,(v-m.y)*K3D.YS);if(d>2.5&&d<bd&&H3.walk(m.x,m.y,z,u,v,10)){bd=d;b=[u,v]}}return b}
- return{ecke,NIEDRIG,KARTEN,duellNr,hat,weiter,spots,c}})();
+ return{ecke,NIEDRIG,KARTEN,WELTEN,gut,duellNr,hat,weiter,spots,c}})();

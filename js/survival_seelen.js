@@ -4,6 +4,7 @@
 // und blitzt dann auf: Monster im Umkreis verlieren Leben und stehen kurz still, Helden im Umkreis werden geheilt. Danach ist sie RUHE Bilder lang dunkel und faengt von vorn an.
 // GEGENEINANDER: je Haelfte eine Laterne, gleich weit vom Tor. Burgsturm und alle anderen Karten haben keine Laternen, dort passiert hier nichts.
 // Online: Schnappschuss o.seeln = je Laterne eine Zahl (0 bis SOLL Seelen, 9 flackert, 10 dunkel). Der Blitz laeuft als Ereignis {a:'seelen',i}, die Seelen selbst liest jeder aus dem 'kill'.
+// Wer am Blitz stirbt, zaehlt als Kill des naechsten Helden dieser Haelfte und gibt ihm das Gold (Absicht: die Seelen hat das Team gesammelt). Sein Schaden in der Statistik bleibt unveraendert.
 // Startwerte ohne Balance-Test: ANT = Anteil am vollen Leben je Blitz (Monster, Elite, Boss).
 const SEELEN=(()=>{
  const YS=1.25,SOLL=8,R=130,LADE=45,RUHE=1200,HEIL=.2,STARR=80,ANT=[.3,.14,.03],F='#a8ff7a';
@@ -18,8 +19,8 @@ const SEELEN=(()=>{
   if(gast()?z>8:l.p)return;if(typeof TWALD!=='undefined'&&TWALD)TWALD.seele(i,e.x,e.y);if(gast())return;
   l.n=Math.min(SOLL,l.n+(e.el||e.b?2:1));if(l.n>=SOLL){l.p=1;l.t=Wv.frame+LADE;SURV.ev({k:'num',x:O[i][0],y:O[i][1]-70,v:'DIE LATERNE ERWACHT!',c:F,b:true});SURV.ev({k:'sfx',s:'magic'})}
   else if(l.n===1||l.n===4)SURV.ev({k:'num',x:O[i][0],y:O[i][1]-62,v:'SEELEN '+l.n+' VON '+SOLL,c:F});zeige()}
- function blitz(i,o){const V=Wv,H=V.P.filter(p=>p&&!p.gone&&!p.down).sort((a,b)=>weit(o,a.x,a.y)-weit(o,b.x,b.y)),wer=H[0];SURV.ev({a:'seelen',i});SURV.ev({k:'ring',x:o[0],y:o[1],r:R,c:F});SURV.ev({k:'sfx',s:'ult'});SURV.ev({k:'shake',v:4});
-  for(const m of V.al.slice()){if(!SURV.lebt(m)||!m.mon||m.trp||m.pet||m.act==='rise'||weit(o,m.x,m.y)>R+(m.r||9))continue;const k=m.boss?2:m.el||m.t==='mons'?1:0;
+ function blitz(i,o){const V=Wv,sd=K3D.M.duell?(o[1]>K3D.M.h/2?1:0):-1,H=V.P.filter(p=>p&&!p.gone&&!p.down&&(sd<0||(p.side|0)===sd)).sort((a,b)=>weit(o,a.x,a.y)-weit(o,b.x,b.y)),wer=H[0];SURV.ev({a:'seelen',i});SURV.ev({k:'ring',x:o[0],y:o[1],r:R,c:F});SURV.ev({k:'sfx',s:'ult'});SURV.ev({k:'shake',v:4});
+  for(const m of V.al.slice()){if(!SURV.lebt(m)||!m.mon||m.trp||m.pet||m.act==='rise'||sd>=0&&(m.y>K3D.M.h/2?1:0)!==sd||weit(o,m.x,m.y)>R+(m.r||9))continue;const k=m.boss?2:m.el||m.t==='mons'?1:0;
    if(!m.boss)m.stun=Math.max(m.stun|0,k?STARR>>1:STARR);if(wer){const s=wer.dmg;try{hitArena(wer,m,Math.max(4,m.maxhp*ANT[k]),{st:0,kb:0,dt:true,sx:o[0],sy:o[1]})}catch(f){console.error('SEELEN',f);wer.dmg=s}}}
   for(const p of H)if(weit(o,p.x,p.y)<=R&&p.hp<p.maxhp){p.hp=Math.min(p.maxhp,p.hp+p.maxhp*HEIL);ev({k:'heal',x:r1(p.x),y:r1(p.y-26),c:F})}}
  function schritt(){const O=orte();if(!O||gast()||Wv.phase!=='fight')return;neu(O);L.forEach((l,i)=>{if(!l.p||Wv.frame<l.t)return;if(l.p===1){l.p=2;l.n=0;l.t=Wv.frame+RUHE;zeige();blitz(i,O[i])}else{l.p=0;l.n=0;zeige()}})}

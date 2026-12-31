@@ -131,7 +131,7 @@ const SURV=(()=>{
  const karte=w=>{if(typeof K3D.srv==='function'){const n=K3D.srv(w);if(K3D.MAPS[n])return n}return K3D.karte(w,false)};
  let kommt=null;
  {const x0=arSpawnXY;arSpawnXY=function(p){if(!kommt&&!(Wv&&Wv.srv))return x0(p);const L=start(),i=Wv.P.filter(q=>q&&q.slot<p.slot&&!q.bot).length,q=L[i%L.length];p.x=q[0]+(i>=L.length?12:0);p.y=q[1];p.f=1}}
- {const s0=startArena;startArena=function(cfg){if(!cfg||!cfg.srv)return s0(cfg);const w=clamp(cfg.srv.w|0,0,3),df=clamp(cfg.srv.df|0,0,2),K0=K3D.karte,mp=karte(w);
+ {const s0=startArena;startArena=function(cfg){if(!cfg||!cfg.srv)return s0(cfg);const w=typeof SRVK!=='undefined'?SRVK.gut(cfg.srv.w):clamp(cfg.srv.w|0,0,3),df=clamp(cfg.srv.df|0,0,2),K0=K3D.karte,mp=karte(w);
    kommt=cfg.srv;K3D.karte=(a,g)=>g?K0(a,g):mp;let r;
    try{r=s0(Object.assign({},cfg,{am:0,v3:true,wd:w,tm:cfg.tm.map(()=>0)}))}finally{K3D.karte=K0;kommt=null}
    const V=Wv;V.P.forEach((p,s)=>{if(p&&!cfg.hum[s]&&!(cfg.srv.bt&&cfg.srv.bt[s]))V.P[s]=null});TC=null;nid=0;

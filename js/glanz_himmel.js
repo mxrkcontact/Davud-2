@@ -14,7 +14,7 @@ const GLZH=(()=>{
   {n:'ABEND',amb:'#ecd6f2',ai:.9,sun:'#ffb478',si:1.04,fog:['#ff8a5c',.36],ton:['#ff7a3a',.5,.3],wo:'#ffc0a0',sm:'#ff9040'},
   {n:'NACHT',amb:'#a4b8ff',ai:.8,sun:'#c4d4ff',si:.62,fog:['#1c2c54',.55],ton:['#3050c0',.5,.26],wo:'#7c90c0',sm:'#e8f0ff'},
   // nur Arena TOTENWALD (karten_tore.js setzt V.tz=4): Schatten violett, Mondlicht giftgruen, Nebel wie Moor. Nie im Zufall
-  {n:'MOORNACHT',amb:'#b8a6f0',ai:.86,sun:'#c4f4b4',si:.74,fog:['#24403a',.62],ton:['#4a8a5a',.42,.22],wo:'#8fa898',sm:'#e6ffd4'}];
+  {n:'MOORNACHT',amb:'#bca6ff',ai:1,sun:'#dcecd8',si:.9,fog:['#2a3a46',.62],ton:['#6a56b4',.36,.2],wo:'#8fa898',sm:'#e6ffd4'}];
  let fest=0;const zufall=()=>fest||1+Math.floor(Math.random()*3);   // fest: zum Pruefen eine Tageszeit erzwingen (GLZH.fest(n))
  // Online: der Host legt sie fest (wie die Kamera in kamera_nah.js). Allein: zufaellig
  {const cf0=arCfg;arCfg=function(){const c=cf0();c.tz=GLZ.v(6)==='o'?0:zufall();return c}
