@@ -100,4 +100,4 @@ const H6=!HELDEN6.an||typeof H3N==='undefined'||!H3N?null:(()=>{
  const hat=(p,t)=>!!(typeof Wv!=='undefined'&&Wv&&Wv.proj&&Wv.proj.some(q=>q.t===t&&q.o===p.slot));
  // Knochen b um den Punkt v (im Raum von M, Ursprung o) mit R drehen
  const gelenk=(x,b,M,o,v,R)=>{const F=mm(M,R);x.setz(b,F,W.sub(W.add(o,W.ap(M,v)),W.ap(F,v)))};
- return{BAUE,schale,klotz,horn,hat,gelenk,ZUS:W.ZUS,ORB:W.ORB,W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,haut,kette,arme,beine,held,bewege,zusatz,DICHT,O,mi,klemm,rot,mm}})();
+ return{T:{},STAND,BAUE,schale,klotz,horn,hat,gelenk,ZUS:W.ZUS,ORB:W.ORB,W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,haut,kette,arme,beine,held,bewege,zusatz,DICHT,O,mi,klemm,rot,mm}})();

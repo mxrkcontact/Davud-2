@@ -7,6 +7,7 @@ if(H6){const{W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,
  // Spiegelscheibe in der yz-Ebene, Blick nach +x
  const spiegel=(o,R,ry,rz,ra,gl)=>orte(o,R||rot(0,0,0),()=>{W.GL=1;kug(-.35,0,0,.7,ry,rz,SIL,{n:18,m:9});W.GL=2;kug(.25,0,0,.42,ry*.88,rz*.88,ton(gl||'#7fd6ee',.92),{n:18,m:9});W.GL=2;for(const[a,b,w]of[[-.35,.35,.26],[.12,.6,.1]]){W.neuesTeil();const c=ton('#ffffff',1.15),P=[[.78,-ry*.62+a*ry*.5,-rz*.5+a*rz],[.78,-ry*.62+a*ry*.5,-rz*.5+(a+w)*rz],[.78,ry*.5+a*ry*.4,rz*.05+(a+w)*rz],[.78,ry*.5+a*ry*.4,rz*.05+a*rz]].map(W.tx);W.dr(P[0],P[1],P[2],c,c,c,W.tx([-20,0,0]));W.dr(P[0],P[2],P[3],c,c,c,W.tx([-20,0,0]))}
   W.GL=1;reifen([.1,0,0],rot(0,0,1.5708).map(v=>v)&&W.mm(rot(0,-1.5708,0),W.EINS),ry*.98,ra||.7,GOLD,24,0,TAU,rz*.98)});
+ H6.T[18]={scherbe,spiegel};
  held(18,{hh:19,ta:3,ha:12,kh:20,sh:[10.4,6.4],bm:6.6,oa:7.2,ua:7.6,hw:2.8,os:9,us:9,kn:2,kl:1,kk:1.05},
   {H:[0,0,0],y:[-.3,-.04,0],c:[-.12,-.05,0],n:[.05,-.04,-.05],R:[5,3,11],L:[7,-7,-12],W:[.35,.9,.25],E:[.2,0,1],A:[-1,0,3,0],B:[1,0,-3,0]},
   {light:{y:[.4,.1,0],c:[.4,.06,0],R:[13,4,3],L:[-2,-4,-12],W:[.9,.35,-.1]},ult:{H:[0,3,0],c:[0,-.2,0],n:[0,-.2,0],R:[3,13,11],L:[3,13,-11],W:[0,1,.3]}},function*(C){

@@ -20,6 +20,7 @@ if(H6){const{W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,
  const pranke=(b,s,f,c,k,g)=>{an(b,g);kug(.4,0,0,3.3*f,3*f,3.4*f,c,{n:10,m:6});for(let i=0;i<3;i++){const z=(i-1)*2.1*f;rohr([[2*f,z,-s*.4],[4.6*f,z*1.2,-s*1.2]],[1.2*f,1.05*f],c,6);an(b,.5);rohr([[4.4*f,z*1.2,-s*1],[7*f,z*1.3,-s*2.2],[8.2*f,z*1.35,-s*5]],[1.05*f,.8*f,.05],k,6);an(b,g)}an(b,.5);rohr([[0,2.6*f,-s*1.4],[1.6*f,4*f,-s*3],[2.6*f,3.6*f,-s*5.6]],[1.1*f,.8*f,.05],k,5)};
  const fuss=(f,c,k,g)=>{an(f,g);kug(1.2,-.8,0,5,2.1,3.8,c,{n:11,m:6});for(let i=-1;i<=1;i++){an(f,g);kug(4.8,-1.2,i*2.3,2.2,1.5,1.4,c,{n:8,m:5});an(f,.5);zacke([6.2,-1,i*2.5],[8.4,-.6,i*2.8],[10,-2.4,i*3],1,k,5)}};
  const bauch=(n,c,o={})=>{for(let i=0;i<n;i++){const u=i/(n-1),y=-2+u*15;an(CH,o.g||0);orte([5.6+Math.sin(u*2.4+.3)*2.6,y,0],rot(0,.35-u*.8,0),()=>kug(0,0,0,1.6,1.5,4+Math.sin(u*2.6)*1.6,i%2?c:ton(c,.88),{n:9,m:5,e:.8}))}};
+ H6.T[22]={bauch,fluegel,fuss,kopf,krone,pranke,schwanz};
  DICHT[22]=[.72,.36];
  held(22,M,ST,PO,function*(C){
   const sc='#23242e',sc2='#14151c',go='#d9a23a',go2='#8e5a1a',gl='#ff6a1e',kr='#e8dcc0',ro='#8a1a22';
@@ -41,10 +42,10 @@ if(H6){const{W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,
   flug:{H:[2,5,0],y:[0,.55,0],c:[0,.1,0],n:[0,-.5,0],R:[2,-6,14],L:[2,-6,-14],A:[-9,7,5,.9],B:[-12,5,-5,.9]},ua:{H:[0,-5,0],y:[0,.3,0],c:[0,.24,0],n:[0,.1,0],R:[8,-7,9],L:[8,-7,-9],s:[.88,0,0]},ult:{H:[0,1,0],c:[0,-.24,0],n:[0,-.36,0],R:[3,8,17],L:[3,8,-17],A:[-5,0,8,0],B:[4,0,-8,0],s:[1.06,0,0]},
   dash:{H:[4,-4,0],y:[-.1,.5,0],n:[0,-.4,0],R:[-6,-2,14],L:[-6,-2,-14]},k3:{H:[-2,1,0],y:[.1,0,.1],n:[.5,-.1,.1],R:[-2,-2,16],L:[0,0,-16],s:[1,1.5,7]}},{g:7.8,h:4.2,b:6,watschel:.06,takt:.045,stufe:p=>p.s6||1,dreh:2});
  // eng: im Kampf liegen die Fluegel an, sonst verdecken sie dem Spieler den Gegner. Ganz offen sind sie beim Fliegen, beim Ultimate, beim Sieg und in der Heldenwahl
- zusatz[22]=x=>{const eng=typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&Wv.phase==='fight'&&scene==='arena',S=x.S,a=x.art,t=x.tk,p=x.p,m=p.mv||{s:6,a:4,r:11},n=p.s6||1,flug=a==='flug',feuer=a==='light'&&n===3&&p.at>m.s-1&&p.at<m.s+m.a+8,bruell=a==='ult'&&p.at>5||a==='sieg'||feuer;
-  const zf=flug?.35+.75*sin(t*.32):a==='ult'||a==='sieg'?.55+.12*sin(t*.2):a==='dash'||a==='sturm'?-.75:a==='ko'?-.5:a==='special'?.7:eng?-.72+.04*sin(t*.05):a==='light'&&n===2?.35:.07*sin(t*.05),zk=bruell?.5:a==='hit'||a==='ko'?.35:a==='light'?.22:.05+.04*sin(t*.05),k=1-Math.pow(flug?.55:.8,x.dt||0);
+ zusatz[22]=x=>{const eng=typeof Wv!=='undefined'&&!!Wv&&!!Wv.arena&&Wv.phase==='fight'&&scene==='arena',S=x.S,a=x.art,t=x.tk,p=x.p,m=p.mv||{s:6,a:4,r:11},n=p.s6||1,flug=a==='flug'||S.slg&&S.flug6===1,feuer=a==='light'&&n===3&&p.at>m.s-1&&p.at<m.s+m.a+8,bruell=a==='ult'&&p.at>5||a==='sieg'||feuer||S.slg&&S.flug6===2;
+  const zf=flug?.35+.75*sin(t*.32):a==='ult'||a==='sieg'||S.slg&&S.flug6===2?.55+.12*sin(t*.2):a==='dash'||a==='sturm'?-.75:a==='ko'?-.5:a==='special'?.7:eng?-.72+.04*sin(t*.05):a==='light'&&n===2?.35:.07*sin(t*.05),zk=bruell?.5:a==='hit'||a==='ko'?.35:a==='light'?.22:.05+.04*sin(t*.05),k=1-Math.pow(flug?.55:.8,x.dt||0);
   S.fw6=(S.fw6||0)+(zf-(S.fw6||0))*k;S.ki6=(S.ki6||0)+(zk-(S.ki6||0))*k;const zs=a==='light'&&n===2?(p.at<m.s?.8:-.7):klemm(-x.vs*.2,-.5,.5)+.16*sin(t*.045);S.sw6=(S.sw6||0)+(zs-(S.sw6||0))*k;
   const f=S.fw6,s=S.sw6,an2=a==='dash'?-.3:0;for(const q of S2)gelenk(x,q>0?ZUS:ZUS+1,x.Mc,x.cb,[-6,11,4.5*q],rot(q*an2-q*Math.max(0,-f)*1.35,0,q*-f));
-  const v0=[-4,-1,0],v1=[-19,-10,1],h=flug?.5:0,R=rot(s,h+.05*sin(t*.05),0),F=W.mm(x.Mh,R),o=W.sub(W.add(x.hp,W.ap(x.Mh,v0)),W.ap(F,v0));x.setz(ZUS+2,F,o);gelenk(x,ZUS+3,F,o,v1,rot(s*.9+.14*sin(t*.045-.9),h*.4,0));
+  const v0=[-4,-1,0],v1=[-19,-10,1],h=S.hk6=(S.hk6||0)+((a==='ko'?1.15:flug?.5:0)-(S.hk6||0))*(a==='ko'?k*.5:1),R=rot(s,h+.05*sin(t*.05),0),F=W.mm(x.Mh,R),o=W.sub(W.add(x.hp,W.ap(x.Mh,v0)),W.ap(F,v0));x.setz(ZUS+2,F,o);gelenk(x,ZUS+3,F,o,v1,rot(s*.9+.14*sin(t*.045-.9),h*.4,0));
   gelenk(x,ZUS+4,x.Mk,x.ko,[1.4,2.6,0],rot(0,S.ki6,0))};
 }

@@ -8,6 +8,7 @@ if(H6){const{W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,
  const arm2=(s,A,E,H,r,c,cu,ch,g=0)=>{an(CH,g);rohr([A,[(A[0]+E[0])/2,(A[1]+E[1])/2,(A[2]+E[2])/2],E],[r*1.1,r*1.05,r*.85],c,9);an(CH,g);kug(...E,r*.9,r*.9,r*.9,cu,{n:8,m:4});rohr([E,[(E[0]*.6+H[0]*.4),(E[1]*.6+H[1]*.4),(E[2]*.6+H[2]*.4)],H],[r*.85,r*1.05,r*.7],cu,9);an(CH,g);kug(...H,r*.95,r*.95,r*.95,ch,{n:8,m:5});for(let i=0;i<3;i++)rohr([H,[H[0]+r*.8,H[1]+r*1,H[2]+(i-1)*r*.8],[H[0]+r*.6,H[1]+r*2,H[2]+(i-1)*r*1]],[r*.4,r*.36,r*.1],ch,5)};
  const kugelsonne=(b,x,y,z,r,c)=>{an(b,2);kug(x,y,z,r,r,r,ton(c||LI,1.4),{n:10,m:7});an(b,2);kug(x+r*.28,y+r*.2,z,r*.78,r*.74,r*.74,ton(c?'#e6c8ff':HEI,1.5),{n:9,m:6});an(b,2);reifen([x,y,z],rot(.4,.5,.3),r*1.5,r*.13,ton(c||LI,1.4),14)};
  const M={hh:22,ta:2.6,ha:12.2,kh:20,sh:[10.6,7.4],bm:6.6,oa:7.6,ua:8,hw:2.4,os:9,us:9,kn:2,kl:1,kk:1};
+ H6.T[21]={arm2,kugelsonne,sonne};
  DICHT[21]=[.92,.46];
  held(21,Object.assign({},M,{tuch:{x:-4.8,y:11,b:6.8,w:1.5,l:7.6,d:6}}),{H:[0,2,0],y:[-.24,-.02,0],c:[-.08,-.02,0],n:[0,0,0],R:[7,3,14],L:[7,-3,-14],W:[.1,1,.1],E:[1,0,0],A:[-1,8,2,1],B:[1,8,-2,1]},{light:{y:[.3,.1,0],c:[.3,.08,0],R:[17,6,6],L:[6,0,-14],W:[.3,.95,.1]},ult:{H:[0,6,0],c:[0,-.2,0],n:[0,-.1,0],R:[4,15,17],L:[4,15,-17],W:[0,1,.2]}},function*(C){
   const we='#efe6d8',we2='#b9a88e',ro='#7a1f3a';

@@ -4,6 +4,7 @@ if(H6){const{W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,
  const flamme=(x,y,z,h,r,c)=>{const g=W.GL;W.GL=2;dreh([[y,r*.5,r*.5,x,z],[y+h*.25,r,r,x-.2,z],[y+h*.6,r*.55,r*.55,x-h*.08,z],[y+h,.05,.05,x-h*.2,z]],{c:ton(c,1.35),n:7,sh:[1,1]});W.GL=g};
  const kohle=(x,y,z,r,g)=>{W.GL=0;kug(x,y,z,r,r*.85,r*.95,'#2a2426',{n:6,m:4,e:.8});if(g){W.GL=2;kug(x+r*.45,y+r*.3,z,r*.6,r*.5,r*.6,ton(G3,1.2),{n:5,m:3})}W.GL=0};
  const rauch=(b,x,y,z,f)=>{an(b);for(const[i,r]of[[0,1.7],[1,2.4],[2,3]])kug(x-i*1.4*f,y+i*3.4*f,z+(i%2)*1.2*f,r*f,r*.9*f,r*f,ton('#8c8894',1-.08*i),{n:8,m:5})};
+ H6.T[20]={flamme,kohle,rauch};
  DICHT[20]=[.92,.46];
  held(20,{hh:10.4,ta:1,ha:20,kh:12,sh:[13,11],bm:8.6,oa:7.6,ua:8.4,hw:5,os:4.8,us:5,kn:2.6,kl:1,kk:1},
   {H:[0,0,0],y:[-.26,.02,0],c:[-.1,.02,0],n:[0,0,0],R:[9,-3,13],L:[8,-5,-13],W:[.3,.92,.3],E:[1,0,0],A:[-3,0,5.6,0],B:[3.6,0,-5.6,0]},
