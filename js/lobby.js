@@ -51,7 +51,7 @@ function backToLobby(){if(NET.role==='host'){sendAll({t:'sel'});openLobby('onlin
 function stepPrev(p){p.at++;
  if(p.act==='idle'&&p.at>45){const seq=['light','heavy','special'];p.mv=getMove(p.ci,seq[p.demo++%3]);p.act=p.mv.kind;p.at=0}
  else if(p.mv&&p.at>=p.mv.s+Math.min(p.mv.a,30)+p.mv.r+10){p.act='idle';p.mv=null;p.at=0}}
-function shareRoom(){const url=location.origin+location.pathname+'?raum='+NET.code;
+function shareRoom(){const url=location.origin+location.pathname+'?raum='+NET.code+HELDEN6.link;
  if(navigator.share)navigator.share({title:'Fallen Thrones',text:'Komm in meine Fallen-Thrones-Party! Code: '+NET.code,url}).catch(()=>{});
  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>say('Link kopiert!')).catch(()=>say('Code: '+NET.code));}
 // --- Daten fuer die Heldenvorschau

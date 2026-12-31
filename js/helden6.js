@@ -5,9 +5,9 @@
 // Gespeicherte WELLEN-Runden bleiben gueltig (NH in pause.js). SURVIVAL gesperrt: helden6_sperre.js
 // =====================================================================================
 const HELDEN6=(()=>{
- // FREISCHALTEN: arena = 3 GEGEN 3 (alle Spielarten) und SHOWDOWN, srv = SURVIVAL (braucht arena). Zum Testen in der Adresse: ?helden6=1 alles, ?helden6=3 nur 3 GEGEN 3 und SHOWDOWN
+ // FREISCHALTEN: arena = 3 GEGEN 3 (alle Spielarten) und SHOWDOWN, srv = SURVIVAL (braucht arena). Zum Testen in der Adresse: ?helden6=1 alles, ?helden6=3 nur 3 GEGEN 3 und SHOWDOWN, ?helden6=0 aus. Ohne Schalter laedt index.html die uebrigen 40 Skripte gar nicht erst
  const FREI={arena:false,srv:false};let q='';try{q=new URLSearchParams(location.search).get('helden6')||''}catch(e){}
- let an=FREI.arena||q==='1'||q==='3';const srv=q==='3'?false:q==='1'||FREI.srv;
+ let an=q!=='0'&&(FREI.arena||q==='1'||q==='3');const srv=q==='3'?false:q==='1'||FREI.srv;
  const ERST=17,L=[
   [1,{name:'BELFRIED',short:'BELFRI.',title:'Der letzte Gloeckner',origin:'Glockenturm von Morn',sex:'m',kit:'',weapon:'hammer',cape:null,col:'#5a5048',leg:'#3a342e',acc:'#c89a48',
     sname:'Glocke drueber',uname:'TOTENGLOCKE',passive:'Echo',lore:'Er laeutete fuer jeden gefallenen Koenig, bis nur noch die Glocke uebrig war.'}],
@@ -23,4 +23,5 @@ const HELDEN6=(()=>{
     sname:'Aufschwingen',uname:'DRACHENFLUG',passive:'Drachenblut',lore:'Der letzte Drache wollte keinen Schatz. Er wollte den Thron.'}]];
  if(CHARS.length!==ERST)an=false;                                     // die Nummern muessen genau passen
  if(an)for(const[b,o]of L)CHARS.push(Object.assign({},CHARS[b],{basis:b,ranged:[7,5,8].includes(b)},o));
- return{an,srv:an&&srv,ERST,ist:ci=>an&&ci>=ERST&&ci<ERST+L.length,legendaer:ci=>!!(CHARS[ci]&&CHARS[ci].legendaer)}})();
+ return{an,srv:an&&srv,link:an&&q?'&helden6='+q:'',   // link: wandert in den geteilten Raum-Link mit (lobby.js), Online-Raum: helden6_netz.js
+  ERST,ist:ci=>an&&ci>=ERST&&ci<ERST+L.length,legendaer:ci=>!!(CHARS[ci]&&CHARS[ci].legendaer)}})();

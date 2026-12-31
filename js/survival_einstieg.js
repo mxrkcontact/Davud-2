@@ -125,7 +125,7 @@ const EIN=(()=>{
  // ---------------------------------------------------------- KAMERA: aus der Lage des Films in die des Kampfs. Laeuft nach der Kampfkamera und vor den Bildtafeln (GLZ.hooks), darum stimmen alle Anzeigen
  const FARB={0:['#5fe8ff','#e6fbff'],1:['#ff9a30','#fff0d8'],3:['#9aff6a','#eaffd8']},FW=()=>FARB[Wv.srv.w]||FARB[0];   // je Welt: Ring beim Gebruell, Blende
  let G=null,A1=null;const D1={a:62,b:40},bildT=()=>G?tick-G.t0:99;
- function gleit(V,q,me){if(!G||G.V!==V||!me||!G.cam)return;if(!G.t0){G.t0=tick;if(G.art==='b'){const m=V.srv.boss;ev({k:'shake',v:9});ev({k:'sfx',s:m?'roar':'heavy'});if(m){m.ma='wut';m.act='attack';m.at=0;for(const r of[40,70,110])ev({k:'ring',x:m.x,y:m.y,r,c:FW()[0]})}}}
+ function gleit(V,q,me){if(!G||G.V!==V||!me||!G.cam)return;if(!G.t0){G.t0=tick;if(G.art==='b'){const m=V.srv.boss;ev({k:'shake',v:9});const nk=m&&m.kind==='tkraken';if(!nk)ev({k:'sfx',s:m?'roar':'heavy'});if(m){if(!nk){m.ma='wut';m.act='attack';m.at=0}for(const r of[40,70,110])ev({k:'ring',x:m.x,y:m.y,r,c:FW()[0]})}}}
   const t=bildT(),D=D1[G.art];if(t>=D)return;const c=G.cam,T=c.position.constructor,A=A1||(A1={r:new T(),z:new T(),o:new T()}),v=K3D.view(V,mySlot()),R=K3D.toWorld(v,1,0),F=K3D.toWorld(v,0,-1),hx=me.x,hz=me.y*YS,hy=me.z||0;
   // Kampf: Blickpunkt auf der Sehlinie, so weit wie der Held
   c.getWorldDirection(A.r);const dk=A.o.set(hx,hy,hz).sub(c.position).length();A.z.copy(c.position).addScaledVector(A.r,dk);const N={x:A.z.x,y:A.z.y,z:A.z.z,g:Math.atan2(c.position.x-A.z.x,c.position.z-A.z.z),n:Math.asin(klemm(-A.r.y,-1,1)),d:dk,r:0};
@@ -147,13 +147,14 @@ const EIN=(()=>{
 
  // ---------------------------------------------------------- ERSTE RUNDE: erst leuchtet nur ANGRIFF, dann kommen DASH, SPEZIAL und ULTIMATE dazu. Die Knoepfe gehen von Anfang an, sie sind nur noch blass
  let LE=null;const FOLGE=['light','dash','special','ulti'],WORT={light:['TIPPE AUF ANGRIFF','ANGRIFF: F ODER MAUSKLICK'],dash:['DASH: SCHNELL AUSWEICHEN','LEERTASTE: AUSWEICHEN'],special:['SPEZIAL: DEINE STARKE ATTACKE','H: DEINE STARKE ATTACKE'],ulti:['ULTIMATE: WENN SIE VOLL IST','R: ULTIMATE, WENN SIE VOLL IST']};
- const karten=()=>typeof SEVO!=='undefined'&&SEVO.offen;   // solange die Entwicklungskarten offen sind, ruht die Hilfe und zaehlt nicht weiter
- function lehrSchritt(){const V=LE.V;if(V!==Wv||V.phase!=='fight'){if(V.phase==='over'||V!==Wv)LE=null;return}if(frisch()||karten())return;const p=V.P[mySlot()];if(!p)return;LE.t++;const k=FOLGE[LE.n],an=k==='light'?p.act==='light'&&LE.a!=='light':k==='dash'?p.act==='dash'&&LE.a!=='dash':k==='special'?p.cd>(LE.cd||0):(p.uc||0)<(LE.uc||0)-20;LE.a=p.act;LE.cd=p.cd;LE.uc=p.uc;
+ // Entwicklungskarten, Haendler, Bauen, Tafeln, Pause und LETZTER SCHLAG gehen vor: solange kein Text, kein Ring, keine blassen Knoepfe, und die Uhr der Hilfe steht
+ const lehrRuht=()=>!!overlayUp()||typeof SEVO!=='undefined'&&SEVO.offen||typeof BAU!=='undefined'&&BAU.offen()||typeof SCHLAG!=='undefined'&&SCHLAG.an();
+ function lehrSchritt(){const V=LE.V;if(V!==Wv||V.phase!=='fight'){if(V.phase==='over'||V!==Wv)LE=null;return}if(frisch())return;const p=V.P[mySlot()];if(!p)return;if(lehrRuht()){LE.a=p.act;LE.cd=p.cd;LE.uc=p.uc;return}LE.t++;const k=FOLGE[LE.n],an=k==='light'?p.act==='light'&&LE.a!=='light':k==='dash'?p.act==='dash'&&LE.a!=='dash':k==='special'?p.cd>(LE.cd||0):(p.uc||0)<(LE.uc||0)-20;LE.a=p.act;LE.cd=p.cd;LE.uc=p.uc;
   if(an)LE.z++;if(LE.z>=(k==='light'?3:1)&&LE.t>50||LE.t>(k==='ulti'?600:330)){LE.n++;LE.z=LE.t=0;if(LE.n<FOLGE.length)sfx('tick');else LE=null}}
- function lehrBild(){if(frisch()||karten()||Wv.phase!=='fight'||overlayUp())return;const me=Wv.P[mySlot()];if(!me||me.down)return;const k=FOLGE[LE.n];if(!k)return;const b=TOUCH.on&&btnLayout().find(b=>b.id===k),q=(tick%50)/50;
+ function lehrBild(){if(frisch()||Wv.phase!=='fight'||lehrRuht())return;const me=Wv.P[mySlot()];if(!me||me.down)return;const k=FOLGE[LE.n];if(!k)return;const b=TOUCH.on&&btnLayout().find(b=>b.id===k),q=(tick%50)/50;
   if(b){ctx.save();ctx.globalAlpha=(1-q)*.9;ctx.strokeStyle='#ffe48a';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(b.x,b.y,b.r+3+q*12,0,7);ctx.stroke();ctx.restore()}
   const s=WORT[k][TOUCH.on?0:1],w=s.length*6+18,a=klemm(LE.t/14,0,1);ctx.save();ctx.globalAlpha*=a;HUDK.platte(W/2-w/2,66,w,16,{f:'#3a2a08',r:7,rand:'#ffd040'});txt(s,W/2,71,6,'#fff2c0','center',null);ctx.restore()}
- {const k0=ANZ.knopf;ANZ.knopf=function(b,q,g){if(!LE||scene!=='arena'||Wv!==LE.V)return k0(b,q,g);const i=FOLGE.indexOf(b.id);if(i<0||i<=LE.n||g)return k0(b,q,g);ctx.save();ctx.globalAlpha*=.3;circ(ctx,b.x,b.y,b.r,'rgba(8,24,36,.8)');ctx.strokeStyle='#a8c4d0';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(b.x,b.y,b.r-1,0,7);ctx.stroke();ctx.restore();return true}}
+ {const k0=ANZ.knopf;ANZ.knopf=function(b,q,g){if(!LE||scene!=='arena'||Wv!==LE.V)return k0(b,q,g);const i=FOLGE.indexOf(b.id);if(i<0||i<=LE.n||g||lehrRuht())return k0(b,q,g);ctx.save();ctx.globalAlpha*=.3;circ(ctx,b.x,b.y,b.r,'rgba(8,24,36,.8)');ctx.strokeStyle='#a8c4d0';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(b.x,b.y,b.r-1,0,7);ctx.stroke();ctx.restore();return true}}
 
  // ---------------------------------------------------------- ALLERERSTER START: kein Name. 1 = Startbild mit Film, 2 = erste Runde laeuft, 0 = gewohntes Menue. Ohne 3D fragt NAME wie bisher sofort
  let erst=0;const raum=/[?&]raum=/.test(location.search);
@@ -169,5 +170,5 @@ const EIN=(()=>{
   const t=MDREH.tipp();if(t||anyP(['Enter','Space','KeyF']))tipp();return true}
  function malErst(){if(!erst)return false;ST.schleier('u',112,.84);ST.schleier('o',40,.45);drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));SDOCK.mal(SDOCK.punkte(),k=>!TOUCH.on&&fok===k);
   ST.knopf(...MK(),'MENUE',{g:7});if(!filmDa())txt('LAEDT'+'.'.repeat((tick/20|0)%4),W/2-20,190,8,'#d8e8ee');return true}
- return{takt,tipp,start,kasse,haelt,RUHE,UMSEHEN,will,nimm,schritt,ab,filmDa,beginn,stepErst,malErst,plaetze,NORM,SZ,verdient,cfgVon,erst:()=>erst,wartet:()=>!!wunsch,frisch,bereit:fertig,W0,art:v=>{if(v==='a'||v==='b')va=v;return va},info:()=>({vz,aus,wunsch:!!wunsch,gabe:!!gabe,g:G&&{t:bildT(),art:G.art,ok:G.ok},le:LE&&LE.n,erst})}})();
+ return{takt,tipp,start,kasse,haelt,RUHE,UMSEHEN,will,nimm,schritt,ab,filmDa,beginn,stepErst,malErst,plaetze,NORM,SZ,verdient,cfgVon,erst:()=>erst,wartet:()=>!!wunsch,frisch,bereit:fertig,W0,art:v=>{if(v==='a'||v==='b')va=v;return va},info:()=>({vz,aus,wunsch:!!wunsch,gabe:!!gabe,g:G&&{t:bildT(),art:G.art,ok:G.ok},le:LE&&LE.n,lt:LE&&LE.t,erst})}})();
 EIN.beginn();   // kein Name: Film statt Namensfrage
