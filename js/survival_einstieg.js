@@ -9,7 +9,7 @@
 // Uebergang: J1a WEICH (Standbild blendet aus, die Kamera gleitet aus dem Film in die Kampfkamera, dann kommen die Knoepfe) oder J1b SCHLAG (Blitz, Kraken bruellt, Kamera reisst zurueck). ?j1=a|b
 const EIN=(()=>{
  const YS=1.25;
- // Startwerte, kein Balance-Test. leben Anteil am Leben des Kraken, hieb sein Schaden mal, inv Bilder ohne Schaden, ult Ladung der Ultimate
+ // Startwerte, kein Balance-Test. Nur beim allerersten Start: leben Anteil am Leben des Bosses, hieb sein Schaden mal. Immer: inv Bilder ohne Schaden, ult Ladung der Ultimate
  const W0={leben:.6,hieb:.75,inv:80,ult:60},GEDULD=900;
  // vor geschaffte Wellen davor. kauf der Reihe nach, zu echten Preisen: [Bau, Welle des Kaufs, nach vorn, nach rechts (vom Helden aus)], ['+', Welle, der wievielte Bau, Weg], ['ware', Welle, Ware].
  // Gekauft wird nur, solange mindestens der Anteil rest vom Verdienten uebrig bleibt: damit entscheidet der Spieler selbst. held = Helden-Welle erzwingen (die erste war Welle 9)
@@ -113,7 +113,7 @@ const EIN=(()=>{
    if(Z.vor>=9){S.hk=1;S.hw=null;SHELD.stand();S.hk=1;if(Z.held)S.hw=Z.held;else while(S.hw<=Z.vor||S.hw<16)S.hw=SHELD.frei(16+(Math.random()*4|0))}   // die erste Helden-Welle (9) ist schon vorbei
    if(!bo){S.welle=Z.vor;S.phase='pause';S.pt=UMSEHEN;S.tot=S.uebrig=0;return}   // Pause wie nach jeder Welle: umsehen, bauen, kaufen, Entwicklung waehlen, BEREIT
    S.welle=S.ein+1;S.phase='boss';const stell=(art,x,y)=>{const m=SURV.spawn(artVon(art),0,0);if(!m)return null;m.x=x;m.y=y;m.z=K3D.hAt(x,y);m.act='walk';m.at=0;m.cd=W0.inv+10+(Math.random()*40|0);m.f=V.P[0].x>=x?1:-1;return m};
-   {let a='kraken';try{a=MON.boss(S.w,S.welle)||a}catch(e){}const m=stell(a,P.boss[0],P.boss[1]);if(m){m.hp=Math.round(m.maxhp*W0.leben);m.dm*=W0.hieb}}
+   {let a='kraken';try{a=MON.boss(S.w,S.welle)||a}catch(e){}const m=stell(a,P.boss[0],P.boss[1]);if(m&&cfg.srv.erst){m.hp=Math.round(m.maxhp*W0.leben);m.dm*=W0.hieb}}   // leichter nur beim allerersten Start, Station 5 hat den echten Boss
    S.tot=S.n+S.warte.length;S.uebrig=S.tot});
   if(cfg.srv.erst)LE={V,n:0,t:0,z:0};   // die Knoepfe leuchten nacheinander auf
   const me=V.P[mySlot()];CAM.x=me.x;CAM.y=me.y}
