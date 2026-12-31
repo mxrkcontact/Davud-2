@@ -265,7 +265,7 @@ const MENUE_SRV=(()=>{
   letzt=tick;let n=Math.min(4,Math.max(0,tick-LT));LT=tick;while(n-->0)schritt(S);
   const s=S,F=s.F,t=Math.max(0,s.t-1+sf);A.sicht(true);
   // Kamera
-  const k=fahrt(F.kamN&&neuK()?F.kamN:F.kam,Math.min(t,F.dauer)),fo=F.folge?[lerp1(s.fk.x0,s.fk.x,sf),lerp1(s.fk.z0,s.fk.z,sf)]:[0,0],bx=k[3]+fo[0],bz=k[5]+fo[1];const hoch=F.n==='lauf'?HOCH[X.ci]||1:1;if(hoch>1)k[4]+=22*(hoch-1);let dx=(k[0]-k[3])*hoch,dy=(k[1]-k[4])*hoch,dz=(k[2]-k[5])*hoch;
+  const k=fahrt(F.kamN&&neuK()?F.kamN:F.kam,Math.min(t,F.dauer)),fo=F.folge?[lerp1(s.fk.x0,s.fk.x,sf),lerp1(s.fk.z0,s.fk.z,sf)]:[0,0],bx=k[3]+fo[0],bz=k[5]+fo[1];const hoch=F.n==='lauf'?HOCH[X.ci]||1:F.n==='lager'?1+.3*kl((580-CW)/100):1;if(hoch>1&&F.n==='lauf')k[4]+=22*(hoch-1);let dx=(k[0]-k[3])*hoch,dy=(k[1]-k[4])*hoch,dz=(k[2]-k[5])*hoch;
   const w=.55*Math.sin(X.dreh||0)+(TOUCH.on?Math.sin(tF*.006)*.5:kl((mouse.x-240)/300,-1,1))*.03,c=Math.cos(w),e=Math.sin(w),ha=still?0:1,ru=still?0:Math.min(3.4,s.ruck);
   const wa=(a,b)=>ha*(Math.sin(tF*.021*a+b)+.5*Math.sin(tF*.047*a+b*2)),sx=wa(1,0)*.9+ru*Math.sin(tF*1.9),sy=wa(1.2,2)*.7+ru*Math.sin(tF*2.3+1);
   let px=kl(bx+dx*c+dz*e,-RX+14,RX-14)+sx,py=Math.max(7,k[4]+dy+sy),pz=kl(bz-dx*e+dz*c,-RZ+14,RZ-12)+wa(.9,4)*.8;
