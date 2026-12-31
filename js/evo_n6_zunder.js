@@ -1,4 +1,4 @@
-// Fallen Thrones - ENTWICKLUNGEN ZUNDER (20), Regeln. Werkzeug: evo_n6.js. Bild: evo3d_n6_zunder.js. Nur mit ?helden6=1
+// Fallen Thrones - ENTWICKLUNGEN ZUNDER (20), Regeln. Werkzeug: evo_n6.js. Bild: evo3d_n6_zunder.js. Aus mit ?helden6=0
 // 1A OFFENE GLUT  1B GUSSEISEN  |  2A HOCHOFEN  2B DAMPFKESSEL  |  3A BLAUE GLUT  3B VULKAN.  Weg A: weiter und heisser. Weg B: schwer, Druck, Lava
 if(E6)EVOS.neu(20,(()=>{const{YS,cos,sin,vorn,fall,flug,ziele,mitte,schild,zurueck,puls}=E6,FE='#ff8a30',EI='#a8b4c8',HO='#ffb82a',DA='#e8eef6',BL='#5fc0ff',LA='#ff4a1a';
  return{

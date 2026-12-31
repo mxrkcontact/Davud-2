@@ -1,4 +1,4 @@
-// Fallen Thrones - LETZTER SCHLAG in 3D fuer die sechs neuen Helden: 17 Belfried, 18 Mirella, 19 Rattmar, 20 Zunder, 21 Finstra, 22 Zornak. Aufbau einer Szene: Kopf von schlag3d.js. Nur mit ?helden6=1
+// Fallen Thrones - LETZTER SCHLAG in 3D fuer die sechs neuen Helden: 17 Belfried, 18 Mirella, 19 Rattmar, 20 Zunder, 21 Finstra, 22 Zornak. Aufbau einer Szene: Kopf von schlag3d.js. Aus mit ?helden6=0
 // =====================================================================================
 if(H6&&typeof SCHLAG3D!=='undefined'&&SCHLAG3D.geht()&&typeof NEU6!=='undefined'&&NEU6.FX)(()=>{
  const{HELD,stelle,welt,ton,beben,knall,einmal,M,WS,KAM}=SCHLAG3D,{st}=SCHLAG,{ball,spane,brocken,bogen,stern,decke,rn,ERDE,STEIN}=FX3.W,{bahn,plus}=BWG,F=NEU6.FX,TAU=Math.PI*2,PI=Math.PI,sin=Math.sin,cos=Math.cos;

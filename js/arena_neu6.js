@@ -1,6 +1,6 @@
 // Fallen Thrones - DIE SECHS NEUEN HELDEN (17 Belfried, 18 Mirella, 19 Rattmar, 20 Zunder, 21 Finstra, 22 Zornak): Werte, Angriff, Spezial, Ultimate, Zustaende, Bots, Texte
 // =====================================================================================
-// IM BAU, nur mit ?helden6=1 (helden6.js). Rechnet nur der Host. Zahlen sind gerechnete Startwerte, nicht gemessen. Muss direkt nach arena_neu5.js stehen
+// aus mit ?helden6=0 (helden6.js). Rechnet nur der Host. Zahlen sind gerechnete Startwerte, nicht gemessen. Muss direkt nach arena_neu5.js stehen
 // Alles Sichtbare sind Geschosse a_... (t,x,y,vx,vy,age,r,col,o stehen im Schnappschuss, Gaeste sehen alles). col traegt Zustand oder Winkel
 // In 3D rechnet H3 jedes Geschoss einzeln: in UPD steht nur das eigene in Wv.proj. Wer andere Geschosse braucht (Spiegel), arbeitet darum in arEnemies, dort ist die Liste ganz
 // Felder am Helden (nur Host): glk/glkF unter der Glocke, rudel Bilder als Rudel, hz/hzF Hitze 0..5. Im Schnappschuss: s6 = welcher Schlag der Dreierfolge (Finstra, Zornak)

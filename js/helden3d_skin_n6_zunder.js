@@ -1,4 +1,4 @@
-// Fallen Thrones - SKINS von ZUNDER: KOHLENKOENIG, KESSELKOBOLD, HOCHOFENRITTER. Nur Bild, nie Spielregel. Nur mit ?helden6=1
+// Fallen Thrones - SKINS von ZUNDER: KOHLENKOENIG, KESSELKOBOLD, HOCHOFENRITTER. Nur Bild, nie Spielregel. Aus mit ?helden6=0
 // =====================================================================================
 // Werkzeug: helden3d_skin_n6.js (H6.skin), Bauteile des Helden: helden3d_n6_zunder.js (H6.T). Laden vor skins.js
 // =====================================================================================

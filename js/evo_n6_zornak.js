@@ -1,4 +1,4 @@
-// Fallen Thrones - ENTWICKLUNGEN ZORNAK (22, legendaer), Regeln. Werkzeug: evo_n6.js. Bild: evo3d_n6_zornak.js. Nur mit ?helden6=1
+// Fallen Thrones - ENTWICKLUNGEN ZORNAK (22, legendaer), Regeln. Werkzeug: evo_n6.js. Bild: evo3d_n6_zornak.js. Aus mit ?helden6=0
 // 1A FEUERHERZ  1B PANZERDRACHE  |  2A STURMSCHWINGE  2B DORNENDRACHE  |  3A WELTENBRAND  3B DRACHENKAISER.  Weg A: Feuer und Flug. Weg B: Panzer, Dornen, seine Ahnen kaempfen mit
 if(E6)EVOS.neu(22,(()=>{const{YS,cos,sin,vorn,fall,flug,ziele,mitte,schild,zurueck,puls}=E6,FE='#ff7a24',PA='#b8c0d0',ST='#ffc23a',DO='#d8304a',WB='#ff3a12',KA='#ffe08a';
  return{

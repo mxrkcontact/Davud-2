@@ -1,4 +1,4 @@
-// Fallen Thrones - ENTWICKLUNGEN BELFRIED (17), Bild. Werkzeug: evo3d_n6.js. Regeln: evo_n6_belfried.js. Nur mit ?helden6=1
+// Fallen Thrones - ENTWICKLUNGEN BELFRIED (17), Bild. Werkzeug: evo3d_n6.js. Regeln: evo_n6_belfried.js. Aus mit ?helden6=0
 if(EVO6){const{W,TAU,cos,sin,S2,an,ton,zacke,reifen,platte,klotz,GOLD,GOLD2}=H6,{HIP,CH,HD,WPN,ORB,rot,orte,dreh,kug,rohr}=W,{schein,schwingen,krone,dornen,stein,kreisel,glocke}=EVO6;
  // Zinnen um eine Plattform: Halbmesser r, Hoehe y, n Stueck. Auf der Brust vorn keine, sonst sind die Augen verdeckt
  const zinnen=(b,y,r,n,c,h=3)=>{an(b,4);for(let i=0;i<n;i++){const a=(i+.5)/n*TAU;if(b===CH&&cos(a)>.3)continue;orte([cos(a)*r,y,sin(a)*r],rot(-a,0,0),()=>klotz(0,0,0,1.1,h,1.7,.25,{c}))}};

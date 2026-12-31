@@ -1,4 +1,4 @@
-// Fallen Thrones - ENTWICKLUNGEN FINSTRA (21, legendaer), Bild. Werkzeug: evo3d_n6.js. Regeln: evo_n6_finstra.js. Nur mit ?helden6=1
+// Fallen Thrones - ENTWICKLUNGEN FINSTRA (21, legendaer), Bild. Werkzeug: evo3d_n6.js. Regeln: evo_n6_finstra.js. Aus mit ?helden6=0
 if(EVO6){const{W,TAU,cos,sin,S2,an,ton,zacke,reifen,platte,klotz,schale,GOLD,GOLD2}=H6,{HIP,CH,HD,HAR,HAL,WPN,ORB,rot,orte,dreh,kug,rohr,mm}=W,{schein,strahl,schwingen,krone,dornen,stein,flamme,kreisel}=EVO6,QU=rot(1.5708,0,0),ME=[-1.6,8,0];
  const STERN=(r)=>Array.from({length:10},(_,i)=>{const a=i/10*TAU,q=i%2?r*.42:r;return[sin(a)*q,cos(a)*q]});
  const stern=(b,o,r,c,R)=>{an(b,2);orte(o,R||QU,()=>platte(STERN(r),r*.2,ton(c,1.4),ton(c,1.1)))};

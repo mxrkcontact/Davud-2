@@ -1,4 +1,4 @@
-// Fallen Thrones - Finstra 5b, Die Verfinsterte: Figur und Bewegungen. Werkzeug: helden3d_neu6.js. Nur Bild, nie Spielregel. IM BAU, nur mit ?helden6=1
+// Fallen Thrones - Finstra 5b, Die Verfinsterte: Figur und Bewegungen. Werkzeug: helden3d_neu6.js. Nur Bild, nie Spielregel. aus mit ?helden6=0
 if(H6){const{W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,haut,kette,arme,beine,held,schale,klotz,horn,bewege,zusatz,DICHT,hat,gelenk,klemm,mi,O,ZUS,ORB}=H6,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,TAB,GND,rot,orte,dreh,kug,rohr,umhang}=W,WB=W.WB;
  const LI='#ffd45a',VI='#a04aff',HEI='#fff2c0';
  // schwarze Sonne: Scheibe in der yz-Ebene, Halbmesser r, n Strahlen

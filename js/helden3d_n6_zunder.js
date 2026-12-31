@@ -1,4 +1,4 @@
-// Fallen Thrones - Zunder 4a, Der Kanonenofen: Figur und Bewegungen. Werkzeug: helden3d_neu6.js. Nur Bild, nie Spielregel. IM BAU, nur mit ?helden6=1
+// Fallen Thrones - Zunder 4a, Der Kanonenofen: Figur und Bewegungen. Werkzeug: helden3d_neu6.js. Nur Bild, nie Spielregel. aus mit ?helden6=0
 if(H6){const{W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,haut,kette,arme,beine,held,schale,klotz,horn,bewege,zusatz,DICHT,hat,gelenk,klemm,mi,O,ZUS,ORB}=H6,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,TAB,GND,rot,orte,dreh,kug,rohr,umhang}=W,WB=W.WB;
  const G1='#ff8a1e',G2='#ffd84a',G3='#ff4a12';
  const flamme=(x,y,z,h,r,c)=>{const g=W.GL;W.GL=2;dreh([[y,r*.5,r*.5,x,z],[y+h*.25,r,r,x-.2,z],[y+h*.6,r*.55,r*.55,x-h*.08,z],[y+h,.05,.05,x-h*.2,z]],{c:ton(c,1.35),n:7,sh:[1,1]});W.GL=g};

@@ -1,4 +1,4 @@
-// Fallen Thrones - ENTWICKLUNGEN ZUNDER (20), Bild. Werkzeug: evo3d_n6.js. Regeln: evo_n6_zunder.js. Nur mit ?helden6=1
+// Fallen Thrones - ENTWICKLUNGEN ZUNDER (20), Bild. Werkzeug: evo3d_n6.js. Regeln: evo_n6_zunder.js. Aus mit ?helden6=0
 if(EVO6){const{W,TAU,cos,sin,S2,an,ton,zacke,reifen,platte,klotz,schale,horn,GOLD,GOLD2}=H6,{HIP,CH,HD,WPN,ORB,rot,orte,dreh,kug,rohr,mm}=W,{schein,schwingen,krone,dornen,stein,flamme,kreisel}=EVO6;
  const rohre=(x,z,h,r,c,f)=>{an(CH,.85);dreh([[14,r,r,x,z],[14+h,r*.92,r*.92,x,z],[15+h,r*1.25,r*1.25,x,z],[17+h,r*1.25,r*1.25,x,z]],{c,n:8});if(f)flamme(CH,x,16+h,z,h*.8,r*1.1,f)};
  const dampf=(x,y,z,f)=>{an(CH);for(let i=0;i<3;i++)kug(x-i*1.6*f,y+i*3.6*f,z*(1+i*.1),(1.8+i*.7)*f,(1.6+i*.6)*f,(1.8+i*.7)*f,i?'#e8eef6':'#ffffff',{n:7,m:5})};

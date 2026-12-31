@@ -1,4 +1,4 @@
-// Fallen Thrones - ENTWICKLUNGEN MIRELLA (18), Bild. Werkzeug: evo3d_n6.js. Regeln: evo_n6_mirella.js. Nur mit ?helden6=1
+// Fallen Thrones - ENTWICKLUNGEN MIRELLA (18), Bild. Werkzeug: evo3d_n6.js. Regeln: evo_n6_mirella.js. Aus mit ?helden6=0
 if(EVO6){const{W,TAU,cos,sin,S2,an,ton,zacke,reifen,platte,klotz,schale,GOLD,GOLD2}=H6,{HIP,CH,HD,WPN,ORB,rot,orte,dreh,kug,rohr,mm}=W,{schein,strahl,schwingen,krone,dornen,stein,kreisel}=EVO6,QU=rot(1.5708,0,0);
  // Scherbe steht in der yz-Ebene und zeigt zum Winkel a
  const sch=(b,o,a,l,br,c,c2,nei=0)=>{an(b);orte(o,mm(rot(0,nei,0),mm(rot(0,0,a),QU)),()=>scherbe6(l,br,{c,c2}))};

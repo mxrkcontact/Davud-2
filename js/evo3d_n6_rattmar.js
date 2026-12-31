@@ -1,4 +1,4 @@
-// Fallen Thrones - ENTWICKLUNGEN RATTMAR (19), Bild. Werkzeug: evo3d_n6.js. Regeln: evo_n6_rattmar.js. Nur mit ?helden6=1
+// Fallen Thrones - ENTWICKLUNGEN RATTMAR (19), Bild. Werkzeug: evo3d_n6.js. Regeln: evo_n6_rattmar.js. Aus mit ?helden6=0
 if(EVO6){const{W,TAU,cos,sin,S2,an,ton,zacke,reifen,platte,klotz,kette,GOLD,GOLD2}=H6,{HIP,CH,HD,WPN,ORB,rot,orte,dreh,kug,rohr,mm}=W,{schein,krone,dornen,stein,flamme,kreisel}=EVO6;
  const ratte=(b,o,R,f,op)=>{an(b);orte(o,R,()=>EVO6.ratte(f,op))};
  const kaese=(b,o,R,f)=>{an(b);orte(o,R,()=>EVO6.kaese(f))};

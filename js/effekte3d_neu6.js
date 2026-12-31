@@ -1,4 +1,4 @@
-// Fallen Thrones - EFFEKTE IN 3D fuer die Helden 17 bis 22 (Belfried, Mirella, Rattmar, Zunder, Finstra, Zornak). Nur Bild, nie Spielregel. IM BAU, nur mit ?helden6=1
+// Fallen Thrones - EFFEKTE IN 3D fuer die Helden 17 bis 22 (Belfried, Mirella, Rattmar, Zunder, Finstra, Zornak). Nur Bild, nie Spielregel. aus mit ?helden6=0
 // =====================================================================================
 // Aufbau wie effekte3d_neu5.js: PROJ zeichnet je Geschoss, WEG nimmt die 2D-Tafel weg, nurBoden laesst ihr Bodenbild stehen. Ausgeloest wird nur aus dem, was auch der Online-Gast hat
 // =====================================================================================

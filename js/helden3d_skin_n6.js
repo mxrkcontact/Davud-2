@@ -1,4 +1,4 @@
-// Fallen Thrones - SKINS DER SECHS NEUEN HELDEN: Werkzeug. Nur Bild, nie Spielregel. Nur mit ?helden6=1
+// Fallen Thrones - SKINS DER SECHS NEUEN HELDEN: Werkzeug. Nur Bild, nie Spielregel. Aus mit ?helden6=0
 // =====================================================================================
 // H6.skin(ci, Nummer, Name, Seltenheit 0 bis 3, Masse, Stand, Haltungen, Figur): meldet den Skin bei NEULOOK an. Die Bewegungen bleiben die des Helden, im Ruhigen gilt der Stand des Skins
 // SPAR: Nummer 'Held/Skin' -> [HOCH, NIEDRIG, kleinste Kugel auf NIEDRIG]. Damit bleibt jeder Skin unter der Grenze der alten Helden (7410 HOCH, 4548 NIEDRIG)
