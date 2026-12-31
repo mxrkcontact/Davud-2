@@ -39,7 +39,7 @@ const BURG3=(()=>{
  function truppe(V,i){const[art,hx,hy]=POSTEN[i],T=W_.TRUPPE[art],k=V.bau.find(b=>b.ty==='spawn'),neu=V.b3.ph==='kampf',x=neu?k.x+20:hx,y=neu?k.y+18:hy,q=stelle(x,y,20);
   V.al.push(Object.assign(basis('b3trp',q[0],q[1],T.hp,6100+V.b3.st*10+i),{isComp:false,trp:1,art,kind:T.fig,o:-1,bes:1-V.b3.ab,sl:i,hx,hy,r:T.r,sp:T.sp,cd:20,life:1e9,rush:1,vx:0,vy:0,act:neu?'rise':'idle'}))}
  // Wer zuerst stuermt, ergibt sich aus Helden und Welt: so wissen es alle Geraete ohne Nachricht, und es wechselt von Runde zu Runde
- function starte(V,cfg){V.b3={st:0,an:(cfg.c.slice(0,6).reduce((a,b)=>a+(b|0),0)+(cfg.wd|0))&1,ab:0,ph:'start',t:0,t0:0,ges:W_.ZEIT,erg:[],ob:null,los:{},wl0:V.wl,b0:K3D.M.base.slice(),w:-1};V.score=[0,0];V.timer=W_.ZEIT;aufbau(V);
+ function starte(V,cfg){V.b3={st:0,an:(cfg.c.slice(0,6).reduce((a,b)=>a+(b|0),0)+(cfg.wd|0))&1,ab:0,ph:'start',t:0,t0:0,ges:W_.ZEIT,erg:[],ob:null,los:{},wl0:V.wl,b0:K3D.M.base.slice().sort((a,b)=>a.x-b.x),w:-1};V.score=[0,0];V.timer=W_.ZEIT;aufbau(V);
   for(const p of V.P)if(p)arSpawnPos(p);const me=V.P[mySlot()];if(me){CAM.x=me.x;CAM.y=me.y}}
  let LAEDT=false;
  {const k0=K3D.karte;K3D.karte=(w,g)=>LAEDT&&!g?BURG3K.nr(w):k0(w,g)}
