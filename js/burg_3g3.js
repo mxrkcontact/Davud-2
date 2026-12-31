@@ -38,8 +38,8 @@ const BURG3=(()=>{
   K.kessel={x:606,y:MY+62,ruhe:0,drin:0,pech:0,wer:-1};K.flick={x:606,y:MY-4,rest:W_.FLICK_MAX,an:0};K.kata={x:722,y:MY-78,ruhe:0,drin:0,flug:null,wer:-1};POSTEN.forEach((q,i)=>truppe(V,i))}
  function truppe(V,i){const[art,hx,hy]=POSTEN[i],T=W_.TRUPPE[art],k=V.bau.find(b=>b.ty==='spawn'),neu=V.b3.ph==='kampf',x=neu?k.x+20:hx,y=neu?k.y+18:hy,q=stelle(x,y,20);
   V.al.push(Object.assign(basis('b3trp',q[0],q[1],T.hp,6100+V.b3.st*10+i),{isComp:false,trp:1,art,kind:T.fig,o:-1,bes:1-V.b3.ab,sl:i,hx,hy,r:T.r,sp:T.sp,cd:20,life:1e9,rush:1,vx:0,vy:0,act:neu?'rise':'idle'}))}
- // Wer zuerst stuermt, ergibt sich aus Helden und Welt: so wissen es alle Geraete ohne Nachricht, und es wechselt von Runde zu Runde
- function starte(V,cfg){V.b3={st:0,an:(cfg.c.slice(0,6).reduce((a,b)=>a+(b|0),0)+(cfg.wd|0))&1,ab:0,ph:'start',t:0,t0:0,ges:W_.ZEIT,erg:[],ob:null,los:{},wl0:V.wl,b0:K3D.M.base.slice().sort((a,b)=>a.x-b.x),w:-1};V.score=[0,0];V.timer=W_.ZEIT;aufbau(V);
+ // Wer zuerst stuermt, ergibt sich aus den Startdaten: so wissen es alle Geraete gleich. Helden und Welt geben den Anfang, bei jedem NOCHMAL (rn, arena_nochmal.js) wechselt es
+ function starte(V,cfg){V.b3={st:0,an:(cfg.c.slice(0,6).reduce((a,b)=>a+(b|0),0)+(cfg.wd|0)+(cfg.rn|0))&1,ab:0,ph:'start',t:0,t0:0,ges:W_.ZEIT,erg:[],ob:null,los:{},wl0:V.wl,b0:K3D.M.base.slice().sort((a,b)=>a.x-b.x),w:-1};V.score=[0,0];V.timer=W_.ZEIT;aufbau(V);
   for(const p of V.P)if(p)arSpawnPos(p);const me=V.P[mySlot()];if(me){CAM.x=me.x;CAM.y=me.y}}
  let LAEDT=false;
  {const k0=K3D.karte;K3D.karte=(w,g)=>LAEDT&&!g?BURG3K.nr(w):k0(w,g)}
