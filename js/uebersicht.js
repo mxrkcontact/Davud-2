@@ -17,9 +17,9 @@ const SRUHE=(()=>{
   for(const a of Wv.al)if(a.act!=='die')z+=a.boss?1.5:a.mon?.28:.2;z=clamp((z-2.2)/5.5,0,1);be+=(z-be)*(1-Math.pow(z>be?.94:.985,n));return be}
  const stufe=()=>va==='a'?0:va==='b'?1:betrieb();
  // ---------------------------------------------------------- STIMME: null = voll. Sonst d Deckkraft der Boegen, Ringe, Bodenbilder, n Menge der Teilchen
- const L1={d:1,n:1},L2={d:1,n:1};
+ const L1={d:1,n:1},L2={d:1,n:1},TWG=new Set(['a_tbd','a_tbe','a_tbg','a_tbh','a_tbk','a_tbl','a_tbn','a_tbo','a_tbp','a_tbr','a_tbs','a_tbw']);   // TWG: Zeichen der Bosse im TOTENWALD (survival_twboss.js). a_tw... = Monster dort. Alles andere mit a_t sind eigene Truppen
  function stimme(o,t){if(!an())return null;const u=stufe();
-  if(t&&t[0]==='a'&&t[1]==='_'){const c=t[2];if(c==='m'||c==='t'&&(t[3]==='w'||t[3]==='b'&&t!=='a_tblitz'))return null;if(c==='b'||c==='t'||c==='w'){L1.d=mix(.55,.3,u);L1.n=mix(.6,.35,u);return L1}}
+  if(t&&t[0]==='a'&&t[1]==='_'){const c=t[2];if(c==='m'||TWG.has(t)||c==='t'&&t[3]==='w')return null;if(c==='b'||c==='t'||c==='w'){L1.d=mix(.55,.3,u);L1.n=mix(.6,.35,u);return L1}}
   if(o===mySlot()||o==null||o<0)return null;L2.d=mix(.6,.4,u);L2.n=mix(.7,.5,u);return L2}
  if(typeof FX3!=='undefined'&&FX3.leise)FX3.stimme=stimme;
  // Turmflaechen: f Fuellung (gleitet frei), n Menge der Flammen (nur bei neuer Flaeche neu, darum fest je Variante)
