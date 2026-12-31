@@ -10,7 +10,7 @@ const JUBEL3=(()=>{
  function* suche(x,y,n,quer,gr=1,max=1e9){const V=Wv,M=V.v3?K3D.M:null,B=arBs(V.win),R=Array.isArray(quer)?quer:quer?[0,1]:[1,0],ab=(Math.abs(R[1])>.7?40:58)*gr,orte=(a,b)=>Array.from({length:n},(_,i)=>{const k=i?(i%2?1:-1)*Math.ceil(i/2)*ab:0;return[a+R[0]*k,b+R[1]*k]});
   const frei=(a,b,z)=>{if(!M)return a>ARENA.x0+14&&a<ARENA.x1-14&&b>ARENA.y0+30&&b<ARENA.y1-8&&[...APIL,...ACRT].every(([u,v])=>Math.hypot(u-a,v-b)>34);
    if(!K3D.inside(a,b)||Math.abs(K3D.hAt(a,b)-z)>3||M.gleis&&Math.abs(a-M.gleis)<40||BUSCH.platz(a,b)>=0||LEBEN.offen(a,b))return false;
-   if(V.wa&&Math.hypot(V.wa.x-a,(V.wa.y-b)*YS)<80)return false;return[[0,0],[18,0],[-18,0],[0,12],[0,-12]].every(([u,v])=>!H3.bl(a+u,b+v,z)&&Math.abs(K3D.hAt(a+u,b+v)-z)<3)};
+   if(V.wa&&Math.hypot(V.wa.x-a,(V.wa.y-b)*YS)<80)return false;if(V.b3&&V.bau.some(q=>q.hp>0&&Math.hypot(q.x-a,(q.y-b)*YS)<46))return false;return[[0,0],[18,0],[-18,0],[0,12],[0,-12]].every(([u,v])=>!H3.bl(a+u,b+v,z)&&Math.abs(K3D.hAt(a+u,b+v)-z)<3)};
   const blicke=M?sicht(V,n):[],HF=M?new Float32Array(M.nx*M.ny).fill(-1):null;let erst=null;
   for(let R=0;R<320;R+=14)for(let i=0,w=R?16:1;i<w;i++){const a=x+Math.cos(i/w*6.2832)*R,b=y+Math.sin(i/w*6.2832)*R/YS,L=orte(a,b);if(M&&!K3D.inside(a,b))continue;yield;const z=M?K3D.hAt(a,b):0;if(!L.every(([u,v])=>frei(u,v,z)))continue;
    if(offen(L,z,blicke,HF))return L;erst=erst||L;if(--max<0)return erst}
@@ -22,7 +22,7 @@ const JUBEL3=(()=>{
   K3D.dreh=d0;for(const[u,v]of O)for(let i=0;i<n;i++)for(const s of[0,-12,12])S.push([i,u,v,s]);return S}
  // Die Kamera schaut mit 30 Grad herunter: ab den Knien muss jeder Held an Mauern, Baumstuempfen, Bueschen und hoeherem Boden vorbei zu sehen sein.
  // Die Suche muss schnell sein: HF merkt sich je Kartenfeld die Hoehe (-1 = noch nicht gefragt), und die Linie, die zuletzt verdeckt war, kommt beim naechsten Platz zuerst dran
- function offen(L,z,S,HF){const V=Wv,nx=K3D.M.nx,hoch=(a,b)=>{if(!K3D.inside(a,b))return 0;const k=K3D.idx(a,b);if(HF[k]>=0)return HF[k];a=(k%nx+.5)*K3D.CX;b=((k/nx|0)+.5)*K3D.CY;let t=K3D.hAt(a,b)+(K3D.solid(a,b)?44:BUSCH.platz(a,b)>=0?30:0);for(const w of V.wl||[])if(w.hp>0&&Math.abs(a-w.x)<w.w/2&&Math.abs(b-w.y)<w.h/2)t=Math.max(t,(w.gz||0)+(w.ht||30));return HF[k]=t};
+ function offen(L,z,S,HF){const V=Wv,nx=K3D.M.nx,hoch=(a,b)=>{if(!K3D.inside(a,b))return 0;const k=K3D.idx(a,b);if(HF[k]>=0)return HF[k];a=(k%nx+.5)*K3D.CX;b=((k/nx|0)+.5)*K3D.CY;let t=K3D.hAt(a,b)+(K3D.solid(a,b)?44:BUSCH.platz(a,b)>=0?30:0);for(const w of V.wl||[])if(w.hp>0&&Math.abs(a-w.x)<w.w/2&&Math.abs(b-w.y)<w.h/2)t=Math.max(t,(w.gz||0)+(w.ht||30));if(V.b3)for(const q of V.bau)if(q.hp>0&&Math.hypot(a-q.x,(b-q.y)*YS)<30)t=Math.max(t,(q.z||0)+56);return HF[k]=t};
   for(let j=0;j<S.length;j++){const[i,u,v,s]=S[j],x=L[i][0]-v*YS*s,y=L[i][1]+u*s/YS;for(let d=12;d<84;d+=8)if(hoch(x+u*d,y+v*d)>z+10+d*.577){if(j)S.unshift(S.splice(j,1)[0]);return false}}return true}
  // FESTE SIEGERPOSE (3D): jede Siegerbewegung der Helden (helden3d_*.js, art 'sieg') laeuft nur bis zum Bild FEST, dort bleibt die Pose stehen.
  // Kein Huepfen und Winken mehr, nur ein leichtes Atmen. Gilt nur im Jubel auf der Karte (MB.jubel), Schlussbilder und Menue bleiben wie sie sind
