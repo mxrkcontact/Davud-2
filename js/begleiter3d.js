@@ -86,5 +86,5 @@ const BEGL3=(()=>{
   BEW[kd]=(a,p)=>{if(a!=='steigt')return NULL;const u=glatt((p.at||0)/18),Z=NULL.slice();Z[W.OFS.s]=.62+.38*u+.16*sin(u*Math.PI);return Z};
   FIG[kd]=()=>bau();W.neu(kd);const N=H3D.NEU[kd];if(!N)return;
   N.kn={k:M.k||1,C:()=>farbe(kd),key:()=>kd,al:a=>a.act!=='die'?1:klemm((30-a.at)/12,0,1),
-   h(a,h){h.at=a.at;h.mv=a.act==='light'?{s:TREFF,a:3,r:ENDE-TREFF-3}:null},vor:V=>V&&V.srv&&V.P.some(p=>p&&p.ci===ci)?[farbe(kd)]:[]}}
+   h(a,h){h.at=a.at;h.mv=a.act==='light'?{s:TREFF,a:3,r:ENDE-TREFF-3}:null},vor:V=>V&&V.srv&&V.P.some(p=>p&&KUMPAN.nr(p.ci)===ci)?[farbe(kd)]:[]}}
  return{W,MA,farbe,melde,SEI,TAU,an,K,spitz,blatt,auge,beine4,ring,richt,VORN,leucht,glatt}})();

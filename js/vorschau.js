@@ -51,7 +51,7 @@ const VORSCHAU=(()=>{
 
  const SPZ=s=>s.k==='ks'||s.k==='kt';
  // Kumpan (Survival): der Held schaut zu, der Kumpan kaempft. Es rechnet die echte Regel (WAREN.probe), dafuer steht Wv.kp statt Wv.srv
- function neuKump(s){const ci=s.ci,n=s.k==='k1'?1:s.k==='k3'||s.k==='kt'?3:2,bahn=s.k==='ks'&&[1,2,4,5,11].includes(ci)||s.k==='kt'&&[0,2,7,10,15].includes(ci),V=s.V=feld({arena:true,am:'tdm',ami:0,world:s.welt,timer:9e5,score:[0,0],feed:[],pk:[],pkT:1e9,egT:1e9,win:-1,en:[],cr:[],prin:[],kp:{welle:1,phase:'kampf',L:[]}}),p=held(0,ci,0,X0-56,Y0-34);
+ function neuKump(s){const ci=KUMPAN.nr(s.ci),n=s.k==='k1'?1:s.k==='k3'||s.k==='kt'?3:2,bahn=s.k==='ks'&&[1,2,4,5,11].includes(ci)||s.k==='kt'&&[0,2,7,10,15].includes(ci),V=s.V=feld({arena:true,am:'tdm',ami:0,world:s.welt,timer:9e5,score:[0,0],feed:[],pk:[],pkT:1e9,egT:1e9,win:-1,en:[],cr:[],prin:[],kp:{welle:1,phase:'kampf',L:[]}}),p=held(0,s.ci,0,X0-56,Y0-34);
   p.aim=BLICK;p.evo=[-1,-1,-1,-1];p.evoQ=[];p.ka=V.frame;p.it={tier:n};V.P=[p];V.np=1;s.held=p;const kx=X0-22,ky=Y0+8,kind='kp'+ci+(n>2?'c':n>1?'b':''),T=WAREN.TIER[kind];
   s.kump={id:1,kind,o:0,pet:1,knecht:1,t:'knecht',team:0,x:kx,y:ky,z:0,f:1,vx:0,vy:0,act:'idle',at:0,cd:1e9,sk:1e9,hp:T.hp,maxhp:T.hp,sp:T.sp,r:8,life:1e9,flash:0};V.al=[s.kump];s.bisse=0;s.genug=false;
   s.puppen=(bahn?[[-.05,60],[.06,88],[-.04,112]]:[[.05,64],[-.55,86],[.36,100]]).map(([a,d],i)=>{const hp=ci===12&&s.k==='ks'&&!i?150:i===1?900:600;return{pup:1,id:1001+i,t:'fisch',x:kx+Math.cos(a)*d,y:ky+Math.sin(a)*d/YS*.8,z:0,vx:0,vy:0,kvx:0,kvy:0,hp,maxhp:hp,klein:hp<200,r:9,f:-1,act:'walk',at:0,frz:0,flash:0,stun:0}});V.kp.L=s.puppen;V.kp.ort=[kx,ky]}
