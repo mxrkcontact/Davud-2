@@ -202,7 +202,8 @@ function menuKacheln(l,A,S){const h2=MKB/2-2,r=(typeof SREK!=='undefined'?SREK.w
  const G=[[l,38,MKB,58],[l,100,MKB,58],162,56,222,40];
  return[{k:'bots',x:G[0][0],y:G[0][1],w:G[0][2],h:G[0][3],n:'3 GEGEN 3',d:AMODES[A.a].n},{k:'srv',x:G[1][0],y:G[1][1],w:G[1][2],h:G[1][3],n:'SURVIVAL',d:srv3()?sd:'NUR IN 3D',aus:!srv3()},
   {k:'solo',x:l,y:G[2],w:h2,h:G[3],n:'WELLEN',d:S?'WELLE '+S.wave:'MONSTER'},{k:'duell',x:l+MKB/2+2,y:G[2],w:h2,h:G[3],n:'DUELL',d:'1 GEGEN 1'},{k:'online',x:l,y:G[4],w:MKB,h:G[5],n:'ONLINE',d:A.m==='srv'?'SURVIVAL: BIS '+srvMax()+' SPIELER':'MIT BIS ZU 5 FREUNDEN'}]}
-function menuPunkte(){const l=MLX(),r=MRX(),S=RUNDE.info(),m=menuModus(),A=ZULETZT.da(),L=[...menuKacheln(l,A,S),
+const neuAn=()=>typeof MENEU!=='undefined'&&MENEU.an(),neuNah=()=>typeof MENEU!=='undefined'&&MENEU.nah();   // menue_neu.js laedt spaeter als das erste Bild
+function menuPunkte(){if(neuAn())return MENEU.punkte();const l=MLX(),r=MRX(),S=RUNDE.info(),m=menuModus(),A=ZULETZT.da(),L=[...menuKacheln(l,A,S),
   {k:'name',x:W/2-60,y:6,w:120,h:20},...(m==='srv'?SDOCK.punkte():[{k:'held',x:W/2-56,y:240,w:112,h:20}]),...(m==='srv'&&typeof MITTE_SRV!=='undefined'&&srv3()?[{k:'spiel',x:r,y:189,w:MKB,h:48},{k:'mitte',x:r,y:240,w:MKB,h:25}]:[{k:'spiel',x:r,y:206,w:MKB,h:56}])],eng=L.some(q=>q.k==='mitte');
  menuEinst().forEach((e,i,E)=>L.push(eng?{k:'e_'+e[0],x:r,y:E.length>3?81.5+i*26.5:86+(i+3-E.length)*32.3,w:MKB,h:E.length>3?25:29,e}:E.length>3?{k:'e_'+e[0],x:r,y:86+i*29.5,w:MKB,h:27,e}:{k:'e_'+e[0],x:r,y:88+(i+(m==='srv'?3-E.length:0))*37,w:MKB,h:33,e}));   // SURVIVAL: die Zeilen stehen unten beim grossen Knopf; sind es vier, werden sie flacher, damit die Karte HEUTE frei bleibt
  if(S&&m==='solo')L.push({k:'weiter',x:r,y:163,w:MKB,h:36,S});const e=W+OX-8;L.push({k:'mus',x:e-24,y:6,w:24,h:22});L.push({k:'tasten',x:e-52,y:6,w:24,h:22});if(vollDa())L.push({k:'voll',x:e-80,y:6,w:24,h:22});return L}   // VOLLBILD kommt erst mit dem ersten Fingertipp dazu und darf dabei keinen Knopf verschieben
@@ -235,17 +236,17 @@ const SDOCK=(()=>{const Y=212,erst=()=>typeof EIN!=='undefined'&&!!EIN.erst(),wa
 let mFok='',mfS=false,mMT=-99;   // mMT: wann zuletzt Modus oder Welt wechselte
 // Erster Tipp auf eine Kachel waehlt den Modus (das Bild dahinter wechselt), der zweite Tipp auf dieselbe Kachel geht wie in einer Online-Party gleich zur Heldenwahl,
 // danach weiter zur Karte und zum Modus (3 GEGEN 3: Wartelobby, WELLEN: Weltauswahl). Kurz nach dem Wechsel zaehlt ein zweiter Tipp noch nicht (Doppeltipp aus Versehen)
-function menuWahl(k){const A=ZULETZT.da();if(k==='srv'&&k===menuModus()&&!srv3()){sfx('block');return say('Survival gibt es nur in 3D')}if(k==='srv'&&k===menuModus()&&tick-mMT>12&&typeof SMENUE!=='undefined'&&SMENUE.auf())return;if(k===menuModus()&&(k==='bots'||k==='solo'||k==='srv')&&tick-mMT>12){sfx('select');openLobby(ctrlVon(k));ZULETZT.fuelle();return}sfx(k===menuModus()?'tick':'select');if(k===menuModus())return;ZULETZT.setz({m:k==='duell'?A.d:k});mMT=tick}
+function menuWahl(k){const A=ZULETZT.da();if(k==='srv'&&k===menuModus()&&!srv3()){sfx('block');return say('Survival gibt es nur in 3D')}if(k==='srv'&&k===menuModus()&&tick-mMT>12&&(neuAn()&&MENEU.hin()||typeof SMENUE!=='undefined'&&SMENUE.auf()))return;if(k===menuModus()&&(k==='bots'||k==='solo'||k==='srv')&&tick-mMT>12){sfx('select');openLobby(ctrlVon(k));ZULETZT.fuelle();return}sfx(k===menuModus()?'tick':'select');if(k===menuModus())return;ZULETZT.setz({m:k==='duell'?A.d:k});mMT=tick}
 function menuStell(k){const A=ZULETZT.da();if(k==='mit')return SBOT.stell(menuPunkte().find(q=>q.k==='e_mit'));if(k==='art')return SPIELART.auf();if(k==='evos')return EMENUE.auf(A.h);
  if(k==='mehr'){sfx('select');openLobby('bots');ZULETZT.fuelle();sel.lock[0]=true;sel.lt[0]=-99;return}
  sfx('tick');if(k==='welt'){MW0=null;ZULETZT.setz({w:A.w>=3?-1:A.w+1});mMT=tick}else if(k==='stufe')ZULETZT.setz({df:(A.df+1)%3});else if(k==='gegen'){ZULETZT.setz({m:A.m==='cpu'?'local':'cpu'});mMT=tick}else if(k==='evo')ZULETZT.setz({ev:A.ev?0:1,es:A.es||2})}
 // HELD WECHSELN: Heldenwahl im Look des Modus. Nach BEREIT geht es zurueck aufs Startbild (sel.zum)
 function heldWahl(){sfx('select');if(typeof EIN!=='undefined')EIN.ab();openLobby(ctrlVon(ZULETZT.da().m));ZULETZT.fuelle();sel.zum='menu'}
-function menuLos(k){if(k==='mus')return toggleMusic();if(k==='voll')return goFull();if(k==='name'){sfx('tick');return NAME.frage()}if(k==='spiel'){sfx('select');return ZULETZT.los()}if(k==='mitte')return MITTE_SRV.auf();if(k==='weiter'){sfx('select');return RUNDE.laden()}if(k==='held')return heldWahl();if(k[0]==='w'&&k.length===2)return SDOCK.welt(+k[1]);
+function menuLos(k){if(k==='mus')return toggleMusic();if(k==='voll')return goFull();if(k==='name'){sfx('tick');return NAME.frage()}if(k==='spiel'){if(neuAn())return MENEU.hin();sfx('select');return ZULETZT.los()}if(k==='mitte')return MITTE_SRV.auf();if(k==='weiter'){sfx('select');return RUNDE.laden()}if(k==='held')return heldWahl();if(k[0]==='w'&&k.length===2)return SDOCK.welt(+k[1]);
  if(k==='tasten'){sfx('select');ci_=TOUCH.on?3:{solo:0,bots:1,duell:2,srv:1}[menuModus()];scene='controls';return}if(k==='online'){sfx('select');scene='online';oi=0;return}if(k.startsWith('e_'))return menuStell(k.slice(2));menuWahl(k)}
 // Pfeile springen zum naechsten Knopf in dieser Richtung
 function richtung(L,a,dx,dy){let b=null,bd=1e9;const ax=a.x+a.w/2,ay=a.y+a.h/2;for(const q of L){if(q===a)continue;const x=q.x+q.w/2-ax,y=q.y+q.h/2-ay,v=x*dx+y*dy,s=Math.abs(x*dy)+Math.abs(y*dx);if(v<=4||s>v*2.2+14)continue;const d=v+s*1.8;if(d<bd){bd=d;b=q}}return b}
-function stepMenu(){if(typeof EIN!=='undefined'){if(EIN.schritt()||EIN.stepErst())return;if(typeof MITTE_SRV!=='undefined'&&MITTE_SRV.offen)return MITTE_SRV.schritt();if(mouse.click&&EIN.wartet()&&!mouseFrei())EIN.ab()}const L=menuPunkte(),S=L.some(q=>q.k==='weiter');if(S&&!mfS&&(!mFok||mFok==='spiel'))mFok='weiter';mfS=S;let a=L.find(q=>q.k===mFok);if(!a){mFok=S?'weiter':'spiel';a=L.find(q=>q.k===mFok)}
+function stepMenu(){if(typeof EIN!=='undefined'){if(EIN.schritt()||EIN.stepErst())return;if(typeof MITTE_SRV!=='undefined'&&MITTE_SRV.offen)return MITTE_SRV.schritt();if(mouse.click&&EIN.wartet()&&!mouseFrei())EIN.ab()}if(neuNah())return MENEU.schritt();const L=menuPunkte(),S=L.some(q=>q.k==='weiter');if(S&&!mfS&&(!mFok||mFok==='spiel'))mFok='weiter';mfS=S;let a=L.find(q=>q.k===mFok);if(!a){mFok=S?'weiter':'spiel';a=L.find(q=>q.k===mFok)}
  for(const[K,x,y]of[[['KeyW','ArrowUp'],0,-1],[['KeyS','ArrowDown'],0,1],[['KeyA','ArrowLeft'],-1,0],[['KeyD','ArrowRight'],1,0]])if(anyP(K)){const b=richtung(L,a,x,y);if(b){mFok=b.k;a=b;sfx('tick')}}
  const tq=L.find(q=>inR(q.x,q.y,q.w,q.h))||L.find(q=>inR(q.x-2,q.y-2,q.w+4,q.h+4));   // genau getroffen geht vor, der Rand von 2 zaehlt nur daneben
  if(tq){const q=tq;if(mouse.moved&&mFok!==q.k){mFok=q.k;sfx('tick')}if(mouse.click){mFok=q.k;return menuLos(q.k)}}
@@ -336,7 +337,7 @@ function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModu
  if(typeof MITTE_SRV!=='undefined'&&MITTE_SRV.offen&&mo==='srv'){MITTE_SRV.mal(!!sz&&drei&&B3D.da>=1);return meldung(120,true)}
  if(typeof EIN!=='undefined'&&EIN.malErst())return meldung(120,true);   // allererster Start: nur Film, Held und MENUE
  {const q=(mTF()-mMT)/10;if(q>=0&&q<1){ctx.fillStyle=`rgba(3,7,14,${.9*(1-q)*(1-q)})`;ctx.fillRect(-OX,0,CW,H)}}   // Moduswechsel: kurz dunkel, dann steht das neue Bild
- if(typeof MENEU!=='undefined'&&MENEU.e&&mo==='srv'){MENEU.mal(L);return meldung(120,true)}
+ if(neuAn()){MENEU.mal(L);return meldung(120,true)}   // SURVIVAL: weite Ansicht und Ansicht am Feuer (menue_neu.js)
  const b=CW*.42;ST.schleier('l',b,sz?.62:.8);ST.schleier('r',b,sz?.56:.72);ST.schleier('u',mo==='srv'?104:70,mo==='srv'?.82:.7);ST.schleier('o',46,.5);
  // Logo klein oben links
  drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));

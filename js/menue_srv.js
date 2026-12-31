@@ -111,7 +111,7 @@ const MENUE_SRV=(()=>{
  // Mitspieler fuer den letzten Film: die zwei MITSTREITER aus der Heldenauswahl (survival_bots.js), dieselben stehen auch in der Runde
  const HOCH={15:1.35};   // HOCH: Tova traegt eine Reiterin, im ersten Film geht die Kamera fuer sie weiter weg
  const alle=ci=>typeof SBOT!=='undefined'?SBOT.dabei(ci):[0,8,4].filter(c=>c!==ci).slice(0,2);   // nur die eingeschalteten. Im Film ist Platz fuer zwei, Nummer 3 kommt erst in der Runde dazu
- const team=ci=>alle(ci).slice(0,2),wer=ci=>[ci,...team(ci)].join();
+ const team=ci=>alle(ci).slice(0,2),wer=ci=>[ci,...alle(ci)].join();
  function held(s,ci,lx,lz){const V0=s.V,slot=V0.P.length,p=mkWP(slot,ci);Object.assign(p,{team:0,bot:false,t:'hero',isHero:true,id:900+slot,deaths:0,cd2:0,cd2m:1,rsp:0,item:null,stun:0,kvx:0,kvy:0,invis:0,x:wx(lx),y:wy(lz)});p.base=p.maxhp=p.hp=Math.round(CHARS[ci].hp*1.4*AT.hpf(ci));p.st.crit=-1;p.evo=[-1,-1,-1,-1];p.evoQ=[];p.ka=V0.frame;p.uc=0;p.v0=AH.W[ci].v||.9;p.bl=-Math.PI/2;p.aim=-Math.PI/2;V0.P.push(p);s.H.push(p);return p}
  // Monster m und sein unsichtbarer Uebungsgegner q. hp = Treffer bis zum Fall
  const WS={fisch:16,krabbe:18,aal:22,ritter:22,kraken:34,tkraken:44,ktent:44},REICH={fisch:30,krabbe:34,aal:96,ritter:38,kraken:170,tkraken:190,ktent:92},TEMPO={fisch:.95,krabbe:.72,aal:.85,ritter:.7,kraken:.3,tkraken:.3,ktent:0},RAD={fisch:9,krabbe:12,aal:9,ritter:12,kraken:34,tkraken:44,ktent:13};
@@ -126,9 +126,13 @@ const MENUE_SRV=(()=>{
  const lebt=m=>m.act!=='weg'&&m.act!=='die'&&m.act!=='rise';
  const naechst=(L,x,z)=>{let b=null,d=1e9;for(const e of L){const u=Math.hypot(e.x-x,e.z-z);if(u<d){d=u;b=e}}return[b,d]};
  function auf(s,m){m.act=m.lauf?'walk':'rise';m.at=0;m.x=m.x0;m.z=m.z0;m.hp=m.hp0;m.cd=16;m.kx=m.kz=0;const h=s.H[0];m.a=Math.atan2(h.y*YS-MZ-m.z,h.x-MX-m.x);if(!m.lauf)s.fx.push({k:'auf',x:m.x,z:m.z,g:m.boss?2.4:1})}
+ // Lager: Monster gehen friedlich zwischen ihren Punkten m.weg hin und her und bleiben dort kurz stehen
+ function streife(m){if(m.ruh>0){m.ruh--;if(m.act!=='idle'){m.act='idle';m.at=0}return}const[x,z]=m.weg[m.wi],d=Math.hypot(x-m.x,z-m.z);if(d<4){m.wi=(m.wi+1)%m.weg.length;m.ruh=70+m.nr*37%110;return}
+  const w=Math.atan2(z-m.z,x-m.x),v=(TEMPO[m.kind]||.7)*.5;m.a=naeh(m.a,w,.06);m.f=Math.cos(m.a)>=0?1:-1;m.x+=Math.cos(w)*v;m.z+=Math.sin(w)*v;if(m.act!=='walk'){m.act='walk';m.at=0}}
  function monSchritt(s,m){if(m.act==='weg'){if(s.t>=m.ab&&!m.aus)auf(s,m);return}m.at++;if(m.flash>0)m.flash--;
   if(m.act==='die'){if(m.at>(m.boss?96:30)){m.act='weg';m.ab=s.t+(m.neu||1e9)}return}
   if(m.act==='rise'){if(m.at>=(m.boss?60:m.tent?30:24)){m.act='walk';m.at=0}return}
+  if(m.friede){streife(m);return}
   m.x+=m.kx;m.z+=m.kz;m.kx*=.8;m.kz*=.8;
   if(m.act==='hit'){if(m.at>12){m.act='walk';m.at=0}return}
   if(m.tent){tentSchritt(s,m);return}
@@ -265,14 +269,15 @@ const MENUE_SRV=(()=>{
   letzt=tick;let n=Math.min(4,Math.max(0,tick-LT));LT=tick;while(n-->0)schritt(S);
   const s=S,F=s.F,t=Math.max(0,s.t-1+sf);A.sicht(true);
   // Kamera
-  const k=fahrt(F.kamN&&neuK()?F.kamN:F.kam,Math.min(t,F.dauer)),fo=F.folge?[lerp1(s.fk.x0,s.fk.x,sf),lerp1(s.fk.z0,s.fk.z,sf)]:[0,0],bx=k[3]+fo[0],bz=k[5]+fo[1];const hoch=F.n==='lauf'?HOCH[X.ci]||1:F.n==='lager'?1+.3*kl((580-CW)/100):1;if(hoch>1&&F.n==='lauf')k[4]+=22*(hoch-1);let dx=(k[0]-k[3])*hoch,dy=(k[1]-k[4])*hoch,dz=(k[2]-k[5])*hoch;
+  let k=fahrt(F.kamN&&neuK()?F.kamN:F.kam,Math.min(t,F.dauer));const we=F.weit&&A.weite?A.weite():0;if(we>0){const q=fahrt(F.weit,Math.min(t,F.dauer));k=k.map((v,i)=>v+(q[i]-v)*we)}   // Lager: we = 1 weit weg (Hauptmenue), 0 nah am Feuer (SURVIVAL-Menue)
+  const fo=F.folge?[lerp1(s.fk.x0,s.fk.x,sf),lerp1(s.fk.z0,s.fk.z,sf)]:[0,0],bx=k[3]+fo[0],bz=k[5]+fo[1];const hoch=F.n==='lauf'?HOCH[X.ci]||1:F.n==='lager'?1+.3*kl((580-CW)/100)*(1-we):1;if(hoch>1&&F.n==='lauf')k[4]+=22*(hoch-1);let dx=(k[0]-k[3])*hoch,dy=(k[1]-k[4])*hoch,dz=(k[2]-k[5])*hoch;
   const w=.55*Math.sin(X.dreh||0)+(TOUCH.on?Math.sin(tF*.006)*.5:kl((mouse.x-240)/300,-1,1))*.03,c=Math.cos(w),e=Math.sin(w),ha=still?0:1,ru=still?0:Math.min(3.4,s.ruck);
   const wa=(a,b)=>ha*(Math.sin(tF*.021*a+b)+.5*Math.sin(tF*.047*a+b*2)),sx=wa(1,0)*.9+ru*Math.sin(tF*1.9),sy=wa(1.2,2)*.7+ru*Math.sin(tF*2.3+1);
   let px=kl(bx+dx*c+dz*e,-RX+14,RX-14)+sx,py=Math.max(7,k[4]+dy+sy),pz=kl(bz-dx*e+dz*c,-RZ+14,RZ-12)+wa(.9,4)*.8;
   cam.aspect=CW/H;cam.fov=k[6]-(ha?ru*.35:0);cam.position.set(MX+px,py,MZ+pz);cam.lookAt(MX+bx+sx*.4,k[4]+sy*.4,MZ+bz);cam.rotateZ(k[7]+ru*.0022*Math.sin(tF*1.4));{const o=F.n==='lager'&&A.versatz?A.versatz():[0,0,1];cam.fov*=o[2];cam.setViewOffset(CW,H,-o[0],-o[1],CW,H)};cam.updateProjectionMatrix();cam.updateMatrixWorld();
   // Licht: Mondlicht wie auf der Survival-Karte, das Feuer ist in den Platz hineingerechnet
   A3D.LOOK.beleuchte(v.welt,L.q);if(!ton)ton=new T.Color();L.hemi.color.multiply(ton.set(v.ton));L.hemi.intensity*=v.hemi;L.sun.intensity*=v.sonne;L.sun.color.multiply(ton);const su=L.sun,lx=MX+lerp1(bx,px,.2),lz=MZ+lerp1(bz,pz,.2);su.position.set(lx+130,260,lz+190);su.target.position.set(lx,10,lz-40);su.target.updateMatrixWorld();
-  const S3=L.scene;if(!neb){neb=new T.Color();neb2=new T.Color()}S3.background=null;S3.fog.color.copy(neb.set(v.nebel)).multiplyScalar(v.sterne);S3.fog.near=v.nah;S3.fog.far=v.fern;
+  const S3=L.scene;if(!neb){neb=new T.Color();neb2=new T.Color()}S3.background=null;S3.fog.color.copy(neb.set(v.nebel)).multiplyScalar(v.sterne);S3.fog.near=v.nah+we*170;S3.fog.far=v.fern;
   // Platz: Flammen, Gitter, Tor
   const pr=L.gl.height/Math.tan(cam.fov*Math.PI/360)*.5;for(const u of P.U){u.uT.value=tF;u.uP.value=pr;u.uG.value=v.glut}P.himmel.color.setScalar(v.sterne);P.fern.color.setScalar(v.sterne);d.leben(P,s,t,tF);
   if(F.bauten&&P.bauten){for(const b of P.bauten.L)if(b.kopf){b.kopf.rotation.y=-b.aim;const r=b.sh>0?Math.sin(b.sh/8*Math.PI)*1.6:0;b.kopf.position.x=-Math.cos(b.aim)*r;b.kopf.position.z=-Math.sin(b.aim)*r}
@@ -297,10 +302,11 @@ const MENUE_SRV=(()=>{
  // Standbild des letzten Bildes: liegt ueber dem naechsten Film und blendet weich aus
  function foto(L,l){try{const g=L.gl,f=TOUCH.on?.6:1;SB=SB||document.createElement('canvas');const w=Math.max(2,Math.round(g.width*f)),h=Math.max(2,Math.round(g.height*f));if(SB.width!==w||SB.height!==h){SB.width=w;SB.height=h}const x=SB.getContext('2d');x.globalAlpha=1;x.drawImage(g,0,0,w,h);sbT=tick;sbL=l}catch(e){sbT=-99}}
  // 2D-Ebene: Funken und Bodenbilder des echten Kampfs, darueber das ausblendende Standbild. Laeuft auch in Bildern ohne neues 3D-Bild
- A.nach=X=>{if(!S||!fertig)return;A.orte=S.F.n==='lager'?S.H.map(p=>({ci:p.ci,o:X.punkt(p.x,CHARS[p.ci].scale*50+8,p.y*YS),u:X.punkt(p.x,0,p.y*YS)})):[];A.ort=(x,y,z)=>X.punkt(MX+x,y,MZ+z);if(S.t>1)VORSCHAU.bild3(S,(x,y,z)=>{const e=X.cam.matrixWorldInverse.elements;return e[2]*x+e[6]*y+e[10]*z+e[14]>-14?{x:-9999,y:-9999}:X.punkt(x,y,z)});
+ A.nach=X=>{if(!S||!fertig)return;A.orte=S.F.n==='lager'?S.H.map(p=>({ci:p.ci,o:X.punkt(p.x,CHARS[p.ci].scale*50+8,p.y*YS),u:X.punkt(p.x,0,p.y*YS)})):[];A.platz=i=>S.F.sitz?X.punkt(MX+S.F.sitz[i+1][0],14,MZ+S.F.sitz[i+1][1]):null;if(S.t>1)VORSCHAU.bild3(S,(x,y,z)=>{const e=X.cam.matrixWorldInverse.elements;return e[2]*x+e[6]*y+e[10]*z+e[14]>-14?{x:-9999,y:-9999}:X.punkt(x,y,z)});
   const q=1-(tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1)-sbT)/sbL;if(q>0&&SB){ctx.save();ctx.globalAlpha=sanft(Math.min(1,q));ctx.drawImage(SB,-OX,0,CW,H);ctx.restore()}};
  A.info=()=>({halte,baut:!!VB,film:S&&S.F.n,t:S&&S.t,fertig:fertig&&ziel===zeigt,runde,welt:zeigt});
- A.K={get T(){return T},get LOOK(){return LOOK},col,mul,mix,mkB,quad,box,prism,an,mesh,warmVon,scheinIn,punkteIn,flammen,sanft,kl,lerp1,naeh,held,monster,kaempfe,zu,frei,team,ruck,zeigM,wx,wy,auf,LEER,lebt,naechst,getroffen,WS,REICH,TEMPO,RAD,ZUEGE,WUTT,SCHUSS,MX,MZ,RX,RZ,BREIT,YS,LICHT,FILM0};
+ A.arten=w=>WE[w]?WE[w].arten.filter(k=>H3D.NEU[k]&&!ZUEGE[k]&&!/boss|titan|kraken/.test(k)):[];
+ A.K={alle,get T(){return T},get LOOK(){return LOOK},col,mul,mix,mkB,quad,box,prism,an,mesh,warmVon,scheinIn,punkteIn,flammen,sanft,kl,lerp1,naeh,held,monster,kaempfe,zu,frei,team,ruck,zeigM,wx,wy,auf,LEER,lebt,naechst,getroffen,WS,REICH,TEMPO,RAD,ZUEGE,WUTT,SCHUSS,MX,MZ,RX,RZ,BREIT,YS,LICHT,FILM0};
  // Nur zum Pruefen: zu einem Film springen (Nummer 0..3) und n Schritte vorlaufen
  A.spring=(i,n=0)=>{if(!fertig)return false;neu(i,ciX);sbT=-99;while(n-->0)schritt(S);LT=tick;letzt=tick;return true};
  return A})();

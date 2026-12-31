@@ -1,70 +1,72 @@
-// ENTWURF (nur zum Ansehen, nicht live): vier Vorschlaege fuer Hauptmenue und SURVIVAL-Menue. ?e=1..4 und MENEU.seite='haupt' oder 'srv'
+// Fallen Thrones - STARTBILD MIT SURVIVAL (vom Nutzer am 31.12.2026 gewaehlt: 1a, weiter weg, mit Kamerafahrt). Zwei Ansichten derselben Szene LAGER (menue_srv_varianten.js):
+//   WEIT = Hauptmenue: die ganze Halle von oben mit streifenden Monstern. Rechts nur noch SPIELEN, unten HELD und die Welten.
+//   NAH  = SURVIVAL-Menue: SPIELEN faehrt die Kamera ans Feuer. Dort waehlt man Helden, Mitspieler, Spielart und Stufe, das zweite SPIELEN startet.
+// HELD oeffnet in beiden Ansichten die Heldenauswahl (Entwicklungen, Werte, Skins, Thronling, Mitstreiter). Ohne 3D und beim allerersten Start gilt das alte Startbild (an() ist dann falsch).
 const MENEU=(()=>{
- const M={e:0,seite:'haupt',art:0};try{M.e=+(new URLSearchParams(location.search).get('e')||0)}catch(e){}
- const GELB='#ffe48a',GRUEN='#7dff9a',TINTE='#05080f',L0=()=>-OX,R0=()=>W+OX,da=()=>ZULETZT.da(),rR=()=>MRX()+MKB;
- // Bildverschiebung des Lagers: [rechts, runter, Oeffnung]
- if(typeof MENUE_SRV!=='undefined')MENUE_SRV.versatz=()=>{const l=MLX()+MKB;if(!M.e)return[0,0,1];if(M.seite==='srv')return[[0,0,1],[0,-58,1.12],[0,-12,1.02],[70,-34,1.02],[0,-44,1.05]][M.e];
-  return[[0,0,1],[34,4,1],[34,-4,1],[(l+R0())/2-W/2,-20,1],[14,-22,1]][M.e]};
- const bild={},hol=n=>{let b=bild[n];if(!b){b=bild[n]=new Image();b.src='karten/'+n+'.webp'}return b.complete&&b.naturalWidth?b:null};
- function deck(b,x,y,w,h,sx=0,sy=0,sw=b.naturalWidth,sh=b.naturalHeight,oben=.5){const f=Math.max(w/sw,h/sh),bw=w/f,bh=h/f;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(b,sx+(sw-bw)/2,sy+(sh-bh)*oben,bw,bh,x,y,w,h)}
- const ver=(y0,y1,...s)=>{const g=ctx.createLinearGradient(0,y0,0,y1);for(const[o,c]of s)g.addColorStop(o,c);return g};
- const z=(t,x,y,g,c,al='center')=>txt(t,x,y,g,c,al);
- // ---------- BAUSTEINE
- function gold(x,y,w,h,t,g,u){ST.form(x,y,w,h,{art:'gold',r:9,lippe:6});const m=y+(h-6)/2;txt(t,x+w/2,m-g/2-(u?5:0)+.5,g,'#2a1400','center','rgba(255,246,200,.8)');if(u)txt(u,x+w/2,m+g/2-1,6,'#6a3a08','center',null)}
- function kopf(ci,x,y,g,c){ctx.fillStyle=TINTE;ctx.beginPath();ctx.arc(x,y+1.2,g/2+3.4,0,7);ctx.fill();SBOT.kopf(ci,x,y,g);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,g/2+.6,0,7);ctx.stroke()}
- function plus(x,y,g){ctx.save();ctx.fillStyle='rgba(5,13,23,.62)';ctx.beginPath();ctx.arc(x,y,g/2+1,0,7);ctx.fill();ctx.strokeStyle='#cfe6ee';ctx.lineWidth=1.6;ctx.setLineDash([3.4,3]);ctx.beginPath();ctx.arc(x,y,g/2,0,7);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-g*.2,y);ctx.lineTo(x+g*.2,y);ctx.moveTo(x,y-g*.2);ctx.lineTo(x,y+g*.2);ctx.stroke();ctx.restore()}
- const pille=(t,x,y,g,c,rand)=>ST.marke(t,x,y,{g,c,rand,al:'center',bg:'rgba(5,13,23,.8)'});
- const team=()=>{const A=SBOT.dabei(da().h);return[da().h,...A]};
- function kopfReihe(x,y,g,d){const T=team();for(let i=0;i<4;i++){const X=x+i*d;if(T[i]!=null)kopf(T[i],X,y,i?g:g+3,i?GRUEN:'#ffd86a');else plus(X,y,g)}}
- // Bildkarte: b Bild, Ausschnitt q [Spalte, Spalten, Zeile, Zeilen]
- function karte(x,y,w,h,b,q,t,o={}){const an=o.an;ctx.fillStyle=TINTE;ST.rund(x-1.6,y-1.6,w+3.2,h+5,8);ctx.fill();ctx.fillStyle=an?'#a8761c':'#12222e';ST.rund(x,y+2.6,w,h,7);ctx.fill();ctx.save();ST.rund(x,y,w,h,7);ctx.clip();ctx.fillStyle='#123a4c';ctx.fillRect(x,y,w,h);
-  if(b){if(q){const sw=b.naturalWidth/q[1],sh=b.naturalHeight/q[3];deck(b,x,y,w,h,q[0]*sw,q[2]*sh,sw,sh,q[4]??.5)}else deck(b,x,y,w,h,0,0,undefined,undefined,.3)}
-  if(o.vs){const sw=b?b.naturalWidth/5:0,sh=b?b.naturalHeight/q[3]:0;if(b){ctx.save();ctx.beginPath();ctx.moveTo(x+w*.56,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h);ctx.lineTo(x+w*.44,y+h);ctx.clip();deck(b,x+w*.42,y,w*.6,h,2*sw,q[2]*sh,sw,sh);ctx.restore();ctx.strokeStyle='#fff2c0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+w*.56,y);ctx.lineTo(x+w*.44,y+h);ctx.stroke()}}
-  if(!an&&!o.hell){ctx.fillStyle='rgba(4,8,16,.3)';ctx.fillRect(x,y,w,h)}ctx.fillStyle=ver(y+h*.35,y+h,[0,'rgba(4,6,14,0)'],[1,'rgba(4,6,14,.92)']);ctx.fillRect(x,y,w,h);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x,y,w,1.2);ctx.restore();
-  if(an){ctx.strokeStyle='#ffd040';ctx.lineWidth=2.6;ST.rund(x-.4,y-.4,w+.8,h+.8,7);ctx.stroke()}
-  const g=Math.min(o.g||9,(w-8)/t.length);ST.gross(t,x+w/2,y+h-g-(o.u?14:6),g,an?'#fff2c0':'#ffffff');if(o.u)z(o.u,x+w/2,y+h-10.5,Math.min(6,(w-6)/o.u.length),o.uc||'#bfe0ea')}
- const weltK=(x,y,w,h,i,o={})=>karte(x,y,w,h,KACHEL.srvBild(i),null,SDOCK.name(i),{an:da().sw===i,...o});
- const zeileW=()=>({0:0,1:1,3:2})[da().sw]||0;
- const artK=(k,x,y,w,h,o)=>{const G=hol('srv_gegen'),R=hol('srv_ring'),S=hol('srv_stationen_'+da().sw),zg=G?Math.min(da().sw,Math.round(G.naturalHeight/(G.naturalWidth/5))-1):0,n=G?Math.round(G.naturalHeight/(G.naturalWidth/5)):1,zr=R?Math.min(da().sw,Math.round(R.naturalHeight/(R.naturalWidth/3))-1):0,nr=R?Math.round(R.naturalHeight/(R.naturalWidth/3)):1;
-  if(k==='gem')karte(x,y,w,h,G,[1,5,zg,n],'GEMEINSAM',o);if(k==='netz')karte(x,y,w,h,R,[0,3,zr,nr],'MIT FREUNDEN',o);if(k==='geg')karte(x,y,w,h,G,[0,5,zg,n],'GEGENEINANDER',{...o,vs:1});if(k==='mit')karte(x,y,w,h,S,[6,8,0,1],'MITTENDRIN',o)};
- function pfeilW(x,y,r,l){ctx.fillStyle=TINTE;ctx.beginPath();ctx.arc(x,y,r+1.4,0,7);ctx.fill();ctx.fillStyle='#24506a';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();const s=l?-1:1;poly(ctx,[{x:x-s*r*.3,y:y-r*.5},{x:x+s*r*.5,y},{x:x-s*r*.3,y:y+r*.5}],'#ffffff')}
- function stufen(x,y,w,h){const b=(w-8)/3;DIFF.slice(0,3).forEach((D,i)=>ST.knopf(x+i*(b+4),y,b,h,D.n,{art:da().df===i?'an':'norm',g:Math.min(8,(b-8)/D.n.length)}))}
- const zurueck=()=>ST.knopf(L0()+Math.max(6,RANDX),6,76,24,'ZURUECK',{g:8});
- const oben=()=>{const r=R0()-Math.max(8,RANDR);ST.knopf(r-122,6,122,24,'ENTWICKLUNGEN',{g:8});ST.knopf(r-122-6-74,6,74,24,'LEXIKON',{g:8})};
- const rekord=w=>{const r=typeof SREK!=='undefined'?SREK.wert(w,da().df):0;return r?'REKORD WELLE '+r:'NOCH KEIN REKORD'};
- // ---------- HAUPTMENUE
- function rahmen(L,o={}){if(!o.ohneL){ST.schleier('l',CW*.4,.6);drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));for(const q of L)if(q.n)KACHEL.mal(q,false,q.k==='srv')}ST.schleier('o',44,.45);
-  const n=NAME.ich(),b=n.length*8+30,cx=o.nx??W/2,x=cx-n.length*4-6;ST.tafel(cx-b/2,6,b,20,{bg:'rgba(5,13,23,.66)',c:'#2d5266',r:10});txt(n,x,12,8,'#fff2c0');const u=x+n.length*8+6;Lp(ctx,{x:u,y:18},{x:u+5,y:13},2.2,'#8fb4c4');
-  for(const k of['mus','voll','tasten']){const e=L.find(q=>q.k===k);if(e)ST.knopf(e.x,e.y,e.w,e.h,'',{sym:{mus:'note',voll:'voll',tasten:'tasten'}[k]})}}
- // Namensschilder ueber den Koepfen am Feuer, freier Platz mit Plus
- function schilder(){const O=MENUE_SRV.orte||[];O.forEach((o,i)=>{if(!i)return;const t=CHARS[o.ci].short,b=t.length*6+28,x=o.o.x,y=o.o.y-15;ctx.fillStyle='rgba(5,13,23,.84)';ST.rund(x-b/2,y,b,15,7.5);ctx.fill();ctx.strokeStyle=GRUEN;ctx.lineWidth=1.1;ctx.stroke();poly(ctx,[{x:x-4,y:y+15},{x:x+4,y:y+15},{x,y:y+19}],GRUEN);txt(t,x-b/2+7,y+4.8,6,'#eafff0','left',null);const u=x+b/2-10;ctx.strokeStyle=GRUEN;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(u,y+7.5,3.4,.5,5.4);ctx.stroke();poly(ctx,[{x:u+1,y:y+3},{x:u+5.5,y:y+4.5},{x:u+2,y:y+8}],GRUEN)});
-  if(MENUE_SRV.ort&&O.length<4){const s=da().sw===1?-1:1,F=da().sw===3?[60,-150]:[125*s,-150],p=MENUE_SRV.ort(F[0]+66*s,14,F[1]-4);if(p&&p.x>-900){plus(p.x,p.y,25);pille('MITSPIELER',p.x,p.y+17,6,'#cfe6ee')}}}
- const H={
-  1(L){rahmen(L);ST.schleier('u',84,.7);schilder();for(const q of SDOCK.punkte())if(q.k==='held'||q.wi!==undefined)L.find(p=>p.k===q.k)||L.push(q);SDOCK.mal(L.filter(q=>q.k==='held'||q.wi!==undefined),()=>false);gold(rR()-MKB,214,MKB,48,'SPIELEN',16)},
-  2(L){rahmen(L);ST.schleier('u',84,.7);const w=[0,1,3],x0=MLX()+MKB+16,x1=rR()-MKB-14,b=Math.min(84,(x1-x0-12)/3),s=(x0+x1)/2-(b*3+12)/2;w.forEach((i,j)=>weltK(s+j*(b+6),218,b,43,i,{g:8}));
-   gold(rR()-MKB,214,MKB,48,'SPIELEN',16);kopfReihe(rR()-MKB+17,184,30,38.6);ST.gross('DEIN TEAM',rR()-MKB/2,152,8,'#eaf4f8')},
-  3(L){rahmen(L);const x=MLX()+MKB+12,w=rR()-x;ST.schleier('u',70,.55);ST.tafel(x,208,w,56,{bg:'rgba(5,13,23,.8)',c:'#2d5266',r:12});const bs=Math.min(132,w*.36),b=bs;gold(x+w-b-6,212,b,48,'SPIELEN',Math.min(16,(b-14)/7));const r=w-b-18,k=Math.min(36,r*.52/4);kopfReihe(x+8+k*.5,236,k-6,k);const kx=x+8+4*k+8,kw=x+w-b-12-kx;weltK(kx,214,kw,42,da().sw,{g:9,hell:1,an:false});poly(ctx,[{x:kx+kw-10,y:219},{x:kx+kw-5,y:223.5},{x:kx+kw-10,y:228}],GELB)},
-  4(L){ST.schleier('l',CW*.2,.55);const T=[['srv','SURVIVAL'],['bots','3 GEGEN 3'],['solo','WELLEN'],['duell','DUELL'],['online','ONLINE']],x=MLX(),g=44;drawLogo(5,x-3,120);rahmen(L,{ohneL:1});T.forEach(([k,n],i)=>{const q=L.find(p=>p.k===k),y=50+i*43.5,B=k==='srv'?KACHEL.srvBild():null;KACHEL.mal({...q,x,y,w:86,h:38,n,d:''},false,k==='srv')});
-   ST.schleier('u',96,.75);const cx=W/2+16;ST.gross(SDOCK.name(da().sw),cx,186,12,'#fff2c0');const nb=SDOCK.name(da().sw).length*6+20;pfeilW(cx-nb,193,8,1);pfeilW(cx+nb,193,8,0);gold(cx-84,212,168,50,'SPIELEN',18);
-   const T4=team(),y=238,d=36;kopf(T4[0],cx-84-26,y,36,'#ffd86a');z('HELD',cx-110,y+22,6,GELB);for(let i=1;i<4;i++){const X=cx+84+24+(i-1)*d;T4[i]!=null?kopf(T4[i],X,y,28,GRUEN):plus(X,y,28)}z('MITSPIELER',cx+84+24+d,y+22,6,GRUEN)}};
- // ---------- SURVIVAL-MENUE
- const dunkel=a=>{ctx.fillStyle=`rgba(4,10,18,${a})`;ctx.fillRect(L0()-1,-1,CW+2,H0+2)},H0=270,ARTEN=['gem','netz','geg','mit'],UT={gem:'BIS 4 HELDEN',netz:'ONLINE BIS 4',geg:'1 GEGEN 1 BIS 3 GEGEN 3',mit:'WELLE 1 BIS 16'};
- const S={
-  // Karten am Feuer: das Lager bleibt stehen, unten faehrt eine Leiste hoch
-  1(){ST.schleier('o',60,.6);ST.schleier('u',190,.94);zurueck();oben();ST.gross('SURVIVAL',L0()+Math.max(6,RANDX)+88,9,16,GELB,'left');const x=L0()+14+RANDX*.4,w=CW-28-RANDX*.4-RANDR*.4,b=(w-24)/4;ARTEN.forEach((k,i)=>artK(k,x+i*(b+8),140,b,62,{an:i===M.art,g:10,u:UT[k],hell:0}));
-   const y=214,h=46,gb=Math.min(170,w*.3),kb=Math.min(150,w*.27);weltK(x,y,kb,h-4,da().sw,{g:10,an:false,hell:1});pfeilW(x+13,y+19,8,1);pfeilW(x+kb-13,y+19,8,0);z('STUFE',x+kb+14,y+2,6,'#8fb0c0','left');stufen(x+kb+12,y+12,w-kb-gb-24,28);gold(x+w-gb,y,gb,h,'SPIELEN',18)},
-  // Weltkarten: drei grosse Bilder
-  2(){dunkel(.8);zurueck();oben();ST.gross('SURVIVAL',L0()+Math.max(6,RANDX)+88,9,16,GELB,'left');const x=L0()+14+RANDX*.4,w=CW-28-RANDX*.4-RANDR*.4,b=(w-20)/3;[0,1,3].forEach((i,j)=>{const a=da().sw===i;weltK(x+j*(b+10),a?40:46,b,a?124:112,i,{g:a?15:12,u:rekord(i),uc:a?GELB:'#bfe0ea'})});
-   const gb=Math.min(170,w*.3),l=w-gb-12,n=['GEMEINSAM','MIT FREUNDEN','GEGENEINANDER','MITTENDRIN'],B=(l-15)/4;n.forEach((t,i)=>ST.knopf(x+i*(B+5),180,B,34,t,{art:i===M.art?'an':'norm',g:Math.min(8,(B-8)/t.length)}));stufen(x,224,l,34);gold(x+w-gb,180,gb,78,'SPIELEN',20)},
-  // Liste links, Lager rechts frei
-  3(){const x=L0()+Math.max(10,RANDX),b=172;ST.schleier('l',CW*.52,.93);ST.schleier('u',60,.6);ST.schleier('o',40,.4);zurueck();ST.gross('SURVIVAL',x+b/2,38,16,GELB);
-   const N=[['GEMEINSAM','BIS 4 HELDEN','party'],['MIT FREUNDEN','ONLINE'],['GEGENEINANDER','BIS 3 GEGEN 3'],['MITTENDRIN','WELLE 1 BIS 16']];N.forEach(([t,u],i)=>{const y=62+i*37,a=i===M.art;if(a){ctx.fillStyle=TINTE;ST.rund(x-1.5,y-1.5,b+13,36,7);ctx.fill();const g=ctx.createLinearGradient(x,0,x+b+10,0);g.addColorStop(0,'#e08f1e');g.addColorStop(1,'#ffd45e');ctx.fillStyle=g;ST.rund(x,y,b+10,32,6);ctx.fill();poly(ctx,[{x:x+b-4,y:y+10},{x:x+b+3,y:y+16},{x:x+b-4,y:y+22}],'#2a1400')}else{ctx.fillStyle='rgba(120,180,205,.13)';ST.rund(x,y,b,32,6);ctx.fill()}txt(t,x+10,y+7,10,a?'#2a1400':'#ffffff','left',a?'rgba(255,246,200,.6)':undefined);txt(u,x+10,y+20.5,6,a?'#6a3a08':'#9fc6d4','left',null)});
-   ST.knopf(x,212,66,24,'LEXIKON',{g:8});ST.knopf(x+70,212,b-70,24,'ENTWICKLUNGEN',{g:7});stufen(x,240,b,23);
-   const r=R0()-Math.max(12,RANDR),gb=Math.min(170,CW*.3);gold(r-gb,212,gb,50,'SPIELEN',18);const kx=x+b+24,kw=r-gb-12-kx;const w3=(kw-8)/3;[0,1,3].forEach((i,j)=>weltK(kx+j*(w3+4),216,w3,42,i,{g:8}))},
-  // Ablauf als Bildreihe: kaempfen, bauen, kaufen, Boss
-  4(){dunkel(.66);ST.schleier('u',170,.92);ST.schleier('o',150,.75);zurueck();oben();ST.gross('SURVIVAL',L0()+Math.max(6,RANDX)+88,9,16,GELB,'left');const R=hol('srv_ring'),C=['#5fd8ff','#7dff9a','#c080ff','#ff6a50'],N=['KAEMPFEN','BAUEN','KAUFEN','BOSS'],nr=R?Math.round(R.naturalHeight/(R.naturalWidth/3)):1,zr=Math.min(da().sw,nr-1),r=33,d=Math.min(118,(CW-110)/3.4),x0=W/2-d*1.5,y=80;
-   for(let i=0;i<3;i++){const a=x0+i*d+r+8,b=x0+(i+1)*d-r-8,m=(a+b)/2;for(const[f,l]of[[TINTE,8],[GELB,4.4]]){ctx.strokeStyle=f;ctx.lineWidth=l;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a+2,y);ctx.lineTo(b-2,y);ctx.moveTo(b-9,y-7);ctx.lineTo(b-2,y);ctx.lineTo(b-9,y+7);ctx.stroke()}}
-   for(let i=0;i<4;i++){const x=x0+i*d;ctx.fillStyle=TINTE;ctx.beginPath();ctx.arc(x,y+2,r+5,0,7);ctx.fill();ctx.fillStyle=C[i];ctx.beginPath();ctx.arc(x,y,r+2.5,0,7);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(x,y,r-1,0,7);ctx.clip();ctx.fillStyle=i===2?'#5a2a80':'#123a4c';ctx.fillRect(x-r,y-r,2*r,2*r);if(i!==2&&R){const n=R.naturalWidth/3;deck(R,x-r,y-r,2*r,2*r,[0,1,0,2][i]*n,zr*n,n,n)}else if(i===2&&HAENDLER.HK.ikon){HAENDLER.HK.ikon('gold',x-12,y-2,'#ffd040',.8);HAENDLER.HK.ikon('trank',x+14,y-2,'#6aff8a',.72)}ctx.restore();pille(N[i],x,y+r-7,8,i===3?'#ffb0a0':'#ffffff')}
-   const x=L0()+14+RANDX*.4,w=CW-28-RANDX*.4-RANDR*.4,gb=Math.min(170,w*.3),l=w-gb-12,b=(l-18)/4;ARTEN.forEach((k,i)=>artK(k,x+i*(b+6),146,b,58,{an:i===M.art,g:8}));const kb=l*.42;weltK(x,216,kb,42,da().sw,{g:10,hell:1,an:false});pfeilW(x+13,235,8,1);pfeilW(x+kb-13,235,8,0);stufen(x+kb+8,216,l-kb-8,42);gold(x+w-gb,146,gb,113,'SPIELEN',20)}};
- M.mal=L=>{ctx.save();try{(M.seite==='srv'?S[M.e]:H[M.e])(L)}catch(e){console.error('MENEU '+e.stack)}ctx.restore()};
- return M})();
+ const GELB='#ffe48a',GRUEN='#7dff9a',TINTE='#05080f',DAUER=66,da=()=>ZULETZT.da(),R=()=>MRX()+MKB;
+ let nahe=false,u=0,ut=-9,fok='los';   // u: 0 weit, 1 am Feuer
+ const an=()=>menuModus()==='srv'&&typeof MENUE_SRV!=='undefined'&&!MENUE_SRV.tot&&MENUE_SRV.fest==='lager'&&srv3()&&MENUE_SRV.hat(da().sw)&&!(typeof EIN!=='undefined'&&(EIN.erst()||EIN.wartet()));
+ const nah=()=>nahe&&scene==='menu'&&an(),weich=x=>x*x*x*(x*(x*6-15)+10);
+ function uhr(){if(ut===tick)return;const n=clamp(tick-ut,0,4);ut=tick;u=clamp(u+(nahe?n:-n)/DAUER,0,1)}
+ const jetzt=()=>weich(clamp(u+(typeof SCHRITTF==='number'&&u>0&&u<1?(SCHRITTF-1)*(nahe?1:-1)/DAUER:0),0,1));
+ function hin(){if(!an())return false;if(!nahe){nahe=true;fok='los';ut=tick;sfx('select')}return true}
+ function zurueck(){nahe=false;ut=tick;mFok='spiel';sfx('tick')}
+ if(typeof MENUE_SRV!=='undefined'){MENUE_SRV.weite=()=>1-jetzt();MENUE_SRV.versatz=()=>{const q=jetzt();return[24+(0-24)*q,-2-46*q,1]}}
+ // Eine Runde beginnt: danach steht wieder das Hauptmenue da
+ {const s0=step;step=function(){if(nahe&&!['menu','select','online','controls','joining'].includes(scene)){nahe=false;u=0}return s0()}}
+
+ // ---------------------------------------------------------- PUNKTE
+ const X0=()=>-OX+Math.max(12,RANDX+4),X1=()=>W+OX-Math.max(12,RANDR+4);
+ function weitP(){const L=[...menuKacheln(MLX(),da(),RUNDE.info()),{k:'name',x:W/2-60,y:6,w:120,h:20},...SDOCK.punkte(),{k:'spiel',x:MRX(),y:214,w:MKB,h:48}],e=W+OX-8;L.push({k:'mus',x:e-24,y:6,w:24,h:22},{k:'tasten',x:e-52,y:6,w:24,h:22});if(vollDa())L.push({k:'voll',x:e-80,y:6,w:24,h:22});return L}
+ const KARTEN=[['gem','GEMEINSAM','BIS 4 HELDEN'],['netz','MIT FREUNDEN','ONLINE BIS 4'],['geg','GEGENEINANDER','BIS 3 GEGEN 3'],['mitte','MITTENDRIN','WELLE 1 BIS 16']];
+ function nahP(){const x=X0(),w=X1()-x,b=(w-24)/4,hb=Math.min(164,w*.29),gb=Math.min(164,w*.29),sb=(w-hb-gb-24)/3,L=[{k:'zu',x,y:6,w:76,h:24},{k:'lex',x:X1()-80,y:6,w:80,h:24}];
+  KARTEN.forEach(([k],i)=>L.push({k,x:x+i*(b+8),y:158,w:b,h:48}));L.push({k:'held',x,y:214,w:hb,h:48});for(let i=0;i<3;i++)L.push({k:'d'+i,x:x+hb+12+i*sb,y:226,w:sb-4,h:34});L.push({k:'los',x:X1()-gb,y:214,w:gb,h:48});
+  if(u>.95){const O=MENUE_SRV.orte||[],P=plaetze();O.forEach((o,i)=>{if(!i||P[i-1]==null||o.o.x<-900)return;const n=CHARS[o.ci].short.length*6+28;L.push({k:'t'+P[i-1],x:o.o.x-n/2,y:clamp(o.o.y-15,34,130),w:n,h:15,ci:o.ci,schild:1})});
+   if(P.length<3&&MENUE_SRV.platz){const p=MENUE_SRV.platz(P.length);if(p&&p.x>-900)L.push({k:'plus',x:p.x-15,y:Math.min(p.y-15,122),w:30,h:30,schild:1})}}
+  return L}
+ const plaetze=()=>SBOT.da().an.map((v,i)=>v?i:-1).filter(i=>i>=0);
+ const punkte=()=>nah()?nahP():weitP();
+
+ // ---------------------------------------------------------- BEDIENUNG der nahen Ansicht (die weite laeuft ueber menuLos in menue.js)
+ function los(k){if(k==='zu')return zurueck();if(k==='held')return heldWahl();
+  if(k==='los'){sfx('select');SDLOB.setz(0);return ZULETZT.los()}
+  if(k==='gem')return sfx('tick');
+  if(k==='netz'){sfx('select');SDLOB.setz(0);scene='online';oi=0;return}
+  if(k==='geg')return SMENUE.gegen();
+  if(k==='mitte')return MITTE_SRV.auf();
+  if(k==='lex')return SMENUE.auf('lex',{lex:1,w:da().sw});
+  if(k==='plus'){const i=SBOT.da().an.indexOf(0);SBOT.setzAn(i,1);return sfx('select')}
+  if(k[0]==='t')return SBOT.auf(+k[1]);
+  if(k[0]==='d'){sfx('tick');ZULETZT.setz({df:+k[1]})}}
+ function schritt(){if(anyP(['Escape','Backspace']))return zurueck();if(u<.6){mouse.click=false;return}const L=nahP();let a=L.find(q=>q.k===fok);if(!a){fok='los';a=L.find(q=>q.k==='los')}
+  for(const[K,x,y]of[[['KeyW','ArrowUp'],0,-1],[['KeyS','ArrowDown'],0,1],[['KeyA','ArrowLeft'],-1,0],[['KeyD','ArrowRight'],1,0]])if(anyP(K)){const b=richtung(L,a,x,y);if(b){fok=b.k;a=b;sfx('tick')}}
+  const t=[...L].reverse().find(q=>{const r=q.schild?5:2;return inR(q.x-r,q.y-r,q.w+2*r,q.h+2*r)});MDREH.tipp();
+  if(t){if(mouse.moved&&fok!==t.k){fok=t.k;sfx('tick')}if(mouse.click){mouse.click=false;fok=t.k;return los(t.k)}}
+  if(anyP(['Enter','Space','KeyF','Comma']))los(fok)}
+
+ // ---------------------------------------------------------- MALEN
+ const BI={},hol=n=>{let b=BI[n];if(!b){b=BI[n]=new Image();b.src='karten/'+n+'.webp'}return b.complete&&b.naturalWidth?b:null};
+ function deck(b,x,y,w,h,sx,sy,sw,sh){const f=Math.max(w/sw,h/sh),bw=w/f,bh=h/f;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(b,sx+(sw-bw)/2,sy+(sh-bh)*.32,bw,bh,x,y,w,h)}
+ // Bild einer Spielart: Ausschnitte aus den Bildern, die es schon gibt (srv_gegen: 5 Spalten je Welt, srv_ring: 3 Spalten je Welt, srv_stationen: 8 Spalten)
+ function bild(k,x,y,w,h){const b=hol(k==='mitte'?'srv_stationen_'+da().sw:k==='netz'?'srv_ring':'srv_gegen');if(!b)return;const n=k==='mitte'?8:k==='netz'?3:5,s=b.naturalWidth/n,z=k==='mitte'?0:Math.min(da().sw,Math.round(b.naturalHeight/s)-1),hh=k==='mitte'?b.naturalHeight:s;deck(b,x,y,w,h,(k==='gem'?1:k==='mitte'?6:0)*s,z*s,s,hh);
+  if(k==='geg'){ctx.save();ctx.beginPath();ctx.moveTo(x+w*.56,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h);ctx.lineTo(x+w*.44,y+h);ctx.clip();deck(b,x+w*.42,y,w*.6,h,2*s,z*s,s,s);ctx.restore();ctx.strokeStyle='#fff2c0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+w*.56,y);ctx.lineTo(x+w*.44,y+h);ctx.stroke()}}
+ function karte(q,t,s,ja,hi){const{x,y,w,h}=q;ctx.fillStyle=TINTE;ST.rund(x-1.6,y-1.6,w+3.2,h+5,8);ctx.fill();ctx.fillStyle=ja?'#a8761c':'#12222e';ST.rund(x,y+2.6,w,h,7);ctx.fill();ctx.save();ST.rund(x,y,w,h,7);ctx.clip();ctx.fillStyle='#123a4c';ctx.fillRect(x,y,w,h);bild(q.k,x,y,w,h);
+  const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(4,6,14,.1)');g.addColorStop(1,'rgba(4,6,14,.92)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x,y,w,1.2);ctx.restore();
+  if(ja){ctx.strokeStyle='#ffd040';ctx.lineWidth=2.4;ST.rund(x-.4,y-.4,w+.8,h+.8,7);ctx.stroke()}else if(hi)ST.rahmen(x,y,w,h,7,'#9fe8ff');const f=Math.min(9,(w-8)/t.length);ST.gross(t,x+w/2,y+h-12-f,f,ja?'#fff2c0':'#ffffff');txt(s,x+w/2,y+h-9,Math.min(6,(w-6)/s.length),'#bfe0ea','center')}
+ function gold(q,t,hi,g=16){const z=1+.012*Math.sin(mTF()*.08)+(hi?.02:0),{w,h}=q;ctx.save();ctx.translate(q.x+w/2,q.y+h/2);ctx.scale(z,z);ctx.translate(-w/2,-h/2);ST.form(0,0,w,h,{art:'gold',r:9,lippe:6});if(hi)ST.rahmen(0,0,w,h,9);
+  const l=(mTF()%210)/34;if(l<1){ctx.save();ST.rund(0,0,w,h-6,9);ctx.clip();const X=-40+l*(w+60);poly(ctx,[{x:X,y:0},{x:X+16,y:0},{x:X-6,y:h},{x:X-22,y:h}],'rgba(255,255,255,.35)');ctx.restore()}txt(t,w/2,(h-6)/2-g/2+.5,g,'#2a1400','center','rgba(255,246,200,.8)');ctx.restore()}
+ function schild(q,hi){const{x,y,w,h}=q,c=hi?'#ffffff':GRUEN;if(q.k==='plus'){const X=x+15,Y=y+15;ctx.save();ctx.fillStyle='rgba(5,13,23,.66)';ctx.beginPath();ctx.arc(X,Y,13,0,7);ctx.fill();ctx.strokeStyle=hi?'#ffffff':'#cfe6ee';ctx.lineWidth=1.6;ctx.setLineDash([3.4,3]);ctx.beginPath();ctx.arc(X,Y,12.4,0,7);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X-5,Y);ctx.lineTo(X+5,Y);ctx.moveTo(X,Y-5);ctx.lineTo(X,Y+5);ctx.stroke();ctx.restore();return}
+  ctx.fillStyle='rgba(5,13,23,.86)';ST.rund(x,y,w,h,h/2);ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=1.1;ctx.stroke();poly(ctx,[{x:x+w/2-4,y:y+h},{x:x+w/2+4,y:y+h},{x:x+w/2,y:y+h+4}],c);txt(CHARS[q.ci].short,x+7,y+4.8,6,'#eafff0','left',null);const X=x+w-10,Y=y+h/2;ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(X,Y,3.4,.5,5.4);ctx.stroke();poly(ctx,[{x:X+1,y:Y-4.5},{x:X+5.5,y:Y-3},{x:X+2,y:Y+.5}],c)}
+ function malWeit(a){const L=weitP(),hi=k=>!nahe&&mFok===k,p=k=>L.find(q=>q.k===k);ctx.save();ctx.globalAlpha=a;ST.schleier('l',CW*.36,.55);ST.schleier('u',78,.66);ST.schleier('o',42,.42);
+  ctx.save();ctx.translate(-(1-a)*40,0);drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));for(const q of L)if(q.n)KACHEL.mal(q,hi(q.k),q.k==='srv');ctx.restore();
+  ctx.save();ctx.translate(0,(1-a)*30);SDOCK.mal(L,hi);gold(p('spiel'),'SPIELEN',hi('spiel'));ctx.restore();
+  const n=NAME.ich(),b=n.length*8+30,x=W/2-n.length*4-6;ST.tafel(W/2-b/2,6,b,20,{bg:'rgba(5,13,23,.66)',c:hi('name')?'#ffe48a':'#2d5266',r:10});txt(n,x,12,8,'#fff2c0');const s=x+n.length*8+6;Lp(ctx,{x:s,y:18},{x:s+5,y:13},2.2,'#8fb4c4');
+  for(const k of['mus','voll','tasten']){const e=p(k);if(!e)continue;ST.knopf(e.x,e.y,e.w,e.h,'',{sym:{mus:'note',voll:'voll',tasten:'tasten'}[k],hi:hi(k),art:k==='mus'&&!MUS.on?'aus':'norm'});if(k==='mus'&&!MUS.on)Lp(ctx,{x:e.x+5,y:e.y+16},{x:e.x+19,y:e.y+4},1.8,'#ff6060')}ctx.restore()}
+ function malNah(a){const L=nahP(),hi=k=>nahe&&!TOUCH.on&&fok===k,p=k=>L.find(q=>q.k===k);ctx.save();ctx.globalAlpha=a;ST.schleier('o',52,.55);ST.schleier('u',138,.9);
+  const z=p('zu'),x=p('lex');ST.knopf(z.x,z.y,z.w,z.h,'ZURUECK',{g:8,hi:hi('zu')});ST.knopf(x.x,x.y,x.w,x.h,'LEXIKON',{g:8,hi:hi('lex')});ST.gross('SURVIVAL',z.x+z.w+12,7,14,GELB,'left');txt(SDOCK.name(da().sw),z.x+z.w+13,25,6,'#cfe6ee','left');
+  for(const q of L)if(q.schild)schild(q,hi(q.k));
+  ctx.save();ctx.translate(0,(1-a)*36);KARTEN.forEach(([k,t,s])=>karte(p(k),t,s,k==='gem',hi(k)));
+  const h=p('held');ST.form(h.x,h.y,h.w,h.h,{art:'an',r:9,lippe:5});ST.rahmen(h.x,h.y,h.w,h.h,9,hi('held')?'#ffffff':'#ffd86a');{const X=h.x+25,Y=h.y+21.5;ctx.fillStyle=TINTE;ctx.beginPath();ctx.arc(X,Y+1,19.5,0,7);ctx.fill();SBOT.kopf(da().h,X,Y,35);ctx.strokeStyle='#ffd86a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y,17.8,0,7);ctx.stroke();const l=h.x+49,b=h.w-55,n=CHARS[da().h].short;txt(n,l,h.y+9,Math.min(10,b/n.length),'#fff2c0','left');const s='HELD WAEHLEN';txt(s,l,h.y+26,Math.min(7,b/s.length),GELB,'left')}
+  const d=p('d0');txt('STUFE',d.x+2,216,6,'#8fb0c0','left');for(let i=0;i<3;i++){const q=p('d'+i),t=DIFF[i].n;ST.knopf(q.x,q.y,q.w,q.h,t,{art:da().df===i?'an':'norm',g:Math.min(8,(q.w-8)/t.length),hi:hi(q.k)})}gold(p('los'),'SPIELEN',hi('los'));ctx.restore();ctx.restore()}
+ function mal(){uhr();const q=jetzt();if(q<.5)malWeit(clamp(1-q*2.2,0,1));if(q>.5)malNah(clamp((q-.55)*2.3,0,1))}
+ return{an,nah,hin,zurueck,punkte,schritt,mal,los,stand:()=>({nahe,u,fok})}})();

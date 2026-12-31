@@ -47,7 +47,7 @@ const SMENUE=(()=>{
  // ---------------------------------------------------------- BEDIENUNG
  function los(k){if(k==='zu')return zurueck();
   if(k==='los'){sfx('select');zu();return ZULETZT.los()}
-  if(k==='gg0'||k==='gg1'||k==='a0'||k==='a1'||k==='e1'||k==='e2'){sfx('select');if(gg())ggz=gg();const a=aren();SDLOB.setz(k==='gg0'?0:k==='gg1'?ggz:k==='a0'?a?2:gg():k==='a1'?a?gg():3:+k[1]+(a?2:0));return}
+  if(k==='gg0'||k==='gg1'||k==='a0'||k==='a1'||k==='e1'||k==='e2'){sfx('select');if(k==='gg0'&&neuNah()){SDLOB.setz(0);return zu()}if(gg())ggz=gg();const a=aren();SDLOB.setz(k==='gg0'?0:k==='gg1'?ggz:k==='a0'?a?2:gg():k==='a1'?a?gg():3:+k[1]+(a?2:0));return}
   if(k==='karte'){sfx('select');seite='karte';fok='w'+da().sw;t0=tick;return}
   if(k==='netz'){sfx('select');zu();ZULETZT.setz({m:'srv'});scene='online';oi=0;netz=true;return}
   if(k==='evos')return EMENUE.auf(da().h);
@@ -159,4 +159,4 @@ const SMENUE=(()=>{
  {const s0=step;step=function(){weg();return s0()}}
  // ONLINE von hier aus geoeffnet: ZURUECK fuehrt wieder auf diese Seite, nicht aufs Startbild
  {const s0=stepOnline;stepOnline=function(){const n=netz;s0();if(scene==='online')return;netz=false;if(n&&scene==='menu')auf('start',{leise:1})}}
- return{auf,zu,lexikon,weiter,knopfe,los,gruppe,get offen(){return offen},stand:()=>({offen,von,seite,gr,nr,fok,wer,n:LI.length,nurLex,id:LI[nr]&&LI[nr].id}),LI:()=>LI}})();
+ return{auf,zu,gegen(){SDLOB.setz(ggz);auf('start')},lexikon,weiter,knopfe,los,gruppe,get offen(){return offen},stand:()=>({offen,von,seite,gr,nr,fok,wer,n:LI.length,nurLex,id:LI[nr]&&LI[nr].id}),LI:()=>LI}})();
