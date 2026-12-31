@@ -7,7 +7,7 @@
 const TWALD=(()=>{
  if(typeof MON==='undefined'||!MON.innen)return null;
  const YS=1.25,{NEU,FERN,geht,boden,eben,sicht,nah,tempo,schaden,alleZiele,slotVon,matt,bahn,quelle,LA}=MON.innen,{abst,geh,blick}=MON,ev=o=>SURV.ev(o),R=Math.round,cos=Math.cos,sin=Math.sin;
- const GIFT='#a8ff4a',LILA='#b98aff',GEIST='#7affd0';
+ const GIFT='#a8ff4a',LILA='#b98aff',GEIST='#ff8ad0';
  // ---------------------------------------------------------- ZAHLEN. Felder wie in survival_monster.js und survival_magma.js
  const W={
   twzombie:{n:'ZOMBIE',hp:34,dm:8,sp:.8,r:6,art:'twgreifer',reich:9,ws:16,wr:8,cd:46,geld:2,tot:28,schwer:false,gruppe:[4,6],halt:22},
@@ -50,6 +50,7 @@ const TWALD=(()=>{
   if(d>K.abst+24||!S){geh(m,t.x,t.y,tempo(m));m.act='walk';m.rush=0;return false}
   m.act='idle';m.rush=1;blick(m,t.x,t.y);const s=(sin((m.id*37+Wv.frame)*.02)>0?1:-1)*tempo(m,.35),w=m.aim,x=m.x-sin(w)*s,y=m.y+cos(w)*s/YS;if(geht(x,y,m.z||0)){m.x=x;m.y=y;boden(m)}return true};
  // H3.world stellt waehrend updAllies nur den einen Eintrag in Wv.al, darum merkt sich HERDE vorher die ganze Liste (Moorheiler, Heulen des Werwolfs)
+ const seite=m=>Wv.du&&typeof SDUELL!=='undefined'&&SDUELL.halb?SDUELL.halb(m):0;   // GEGENEINANDER: nur der eigenen Haelfte helfen
  let HERDE=[];if(typeof H3!=='undefined'&&H3.world){const w0=H3.world;H3.world=function(){const V=typeof Wv!=='undefined'&&Wv&&Wv.srv?Wv:null;HERDE=[];
    if(V)for(const a of V.al)if(a.mon&&W[a.art]){HERDE=V.al;break}
    for(const a of HERDE)if(a.twS){if(--a.twT<=0){a.sp=a.twS;a.twS=0}else if(a.twT%45===0&&a.act!=='die')ev({k:'spark',x:R(a.x),y:R(a.y-16),c:'#ff5a6a'})}
@@ -95,16 +96,16 @@ const TWALD=(()=>{
    for(const p of alleZiele())if(!m.hs.includes(p)&&abst(m,p)<m.r+(p.bau?16:12)&&eben(m,p)){m.hs.push(p);SURV.treffer(m,p,schaden(m)*1.1,{push:A.push,stun:A.stun})}
    if(--m.st<=0||!ok){m.cd=A.cd;if(d<46&&eben(m,t)){an(m,t,'a1');m.zw=K.cd}else{frei(m);m.act='idle';m.ruhe=26}}return}
   if(m.ma==='a1'){m.act='idle';if(m.at<8)blick(m,t.x,t.y);if((m.at===10||m.at===16)&&d<m.r+K.reich+18&&eben(m,t)&&cos(winkel(m,t.x,t.y)-m.aim)>.2){SURV.treffer(m,t,schaden(m)*.6,{push:1.5});ev({k:'sfx',s:'swing'})}if(m.at>=22){frei(m);m.act='idle';m.zw=K.cd;m.ruhe=14}return}
-  if(m.ma==='a2'){m.act='idle';if(m.at===14){lege(m,'a_twruf',m.x,m.y,110);ev({k:'sfx',s:'roar'})}if(m.at===30)for(const a of HERDE)if(a.mon&&!a.boss&&a.act!=='die'&&a.hp>0&&abst(m,a)<110){if(!a.twS){a.twS=a.sp;a.sp*=1.35}a.twT=240;ev({k:'spark',x:R(a.x),y:R(a.y-16),c:'#ff5a6a'})}if(m.at>=44)frei(m,Math.max(m.cd,20));return}
+  if(m.ma==='a2'){m.act='idle';if(m.at===14){lege(m,'a_twruf',m.x,m.y,110);ev({k:'sfx',s:'roar'})}if(m.at===30)for(const a of HERDE)if(a.mon&&!a.boss&&seite(a)===seite(m)&&a.act!=='die'&&a.hp>0&&abst(m,a)<110){if(!a.twS){a.twS=a.sp;a.sp*=1.35}a.twT=240;ev({k:'spark',x:R(a.x),y:R(a.y-16),c:'#ff5a6a'})}if(m.at>=44)frei(m,Math.max(m.cd,20));return}
   if(m.ruhe>0){m.ruhe--;m.act='idle';return}
   if(m.zw>0)m.zw--;
-  if(m.rz<=0&&d>50&&d<240){let n=0;for(const a of HERDE)if(a.mon&&a!==m&&a.act!=='die'&&a.hp>0&&!a.twS&&abst(m,a)<110)n++;if(n>1){m.rz=K.heul;an(m,t,'a2');return}m.rz=40}
+  if(m.rz<=0&&d>50&&d<240){let n=0;for(const a of HERDE)if(a.mon&&a!==m&&a.act!=='die'&&a.hp>0&&!a.twS&&seite(a)===seite(m)&&abst(m,a)<110)n++;if(n>1){m.rz=K.heul;an(m,t,'a2');return}m.rz=40}
   if(m.cd<=0&&d<A.ab&&d>A.min&&eben(m,t)&&sicht(m,t)){an(m,t,'anlauf');const w=winkel(m,t.x,t.y);m.sx=cos(w);m.sy=sin(w);m.li=linie(m,w,A.v*A.t,A.ws,'anlauf');ev({k:'sfx',s:'heavy'});return}
   if(d<m.r+K.reich+7&&eben(m,t)){if(!(m.zw>0))an(m,t,'a1');else{m.act='idle';m.rush=1;blick(m,t.x,t.y)}return}
   geh(m,t.x,t.y,tempo(m));m.act='walk';m.rush=0}
  // ---------------------------------------------------------- MOORHEILER: bleibt hinten, stoesst den Stab auf (a2, 38) und heilt Verwundete im Kreis, unterbrechbar. Sonst wirft er langsame Sporen (a1, 20)
  // Jedes Monster laesst sich nur begrenzt heilen (geh, gemeinsam mit dem Glutpriester aus Magma)
- const rest=a=>a.maxhp*(a.boss?.1:a.mini?.12:a.el?.2:.36)-(a.geh||0),wund=(m,a,K)=>a.mon&&a!==m&&a.act!=='die'&&a.hp>0&&a.hp<a.maxhp&&abst(m,a)<K.kreis;
+ const rest=a=>a.maxhp*(a.boss?.1:a.mini?.12:a.el?.2:.36)-(a.geh||0),wund=(m,a,K)=>a.mon&&a!==m&&a.act!=='die'&&a.hp>0&&a.hp<a.maxhp&&abst(m,a)<K.kreis&&seite(a)===seite(m);
  function twheiler(m,t,d,K){merk(m,t);if(m.rz===undefined)m.rz=60;if(m.rz>0)m.rz--;
   if(m.ma==='a2'){m.act='idle';if(m.at===38){for(const a of HERDE)if(wund(m,a,K)){const h=Math.min(a.maxhp*(a.boss?.025:a.mini?.03:a.el?.06:K.heil),rest(a));if(h<1)continue;a.geh=(a.geh||0)+h;a.hp=Math.min(a.maxhp,a.hp+h);ev({k:'num',x:R(a.x),y:R(a.y-34),v:'+'+R(h),c:GEIST});ev({k:'spark',x:R(a.x),y:R(a.y-12),c:GEIST})}ev({k:'sfx',s:'magic'})}if(m.at>=44){frei(m,Math.max(m.cd,30));m.rz=K.pause}return}
   if(m.ma==='a1'){m.act='idle';if(m.at<18)blick(m,t.x,t.y);if(m.at===20){const[x,y]=vor(m,t,Math.min(20,d/K.sv*.6)),w=winkel(m,x,y);MON.schuss(m,{t:'a_twspore',x:m.x+cos(w)*10,y:m.y+sin(w)*10/YS,z:(m.z||0)+12,vx:cos(w)*K.sv,vy:sin(w)*K.sv/YS,dmg:schaden(m),r:8,col:0,o:slotVon(t),mon:m.id,age:0,hs:[]})}if(m.at>=30)frei(m,K.cd);return}
@@ -181,24 +182,24 @@ const TWALD=(()=>{
   UPD.a_twwurzel=(q,o,k)=>{if(k>=LA.a_twwurzel){q.dead=true;return}if(k>14)return;const l=Math.hypot(q.vx,q.vy*YS)||1,u=k/14,m=quelle(q);GEFAHR='waechter';
    try{for(const p of alleZiele()){if(q.hs.includes(p))continue;const X=p.x-q.x,Y=(p.y-q.y)*YS,s=(X*q.vx+Y*q.vy*YS)/l,n=Math.abs(X*q.vy*YS-Y*q.vx)/l;if(s<-6||s>l*u+8||n>q.r+(p.bau?10:6)||!eben({z:K3D.hAt(p.x,p.y)},p))continue;q.hs.push(p);if(SURV.treffer(m,p,q.dmg,{push:0}))halten(p,q.halt)}}finally{GEFAHR=''}};
   // ---- Bilder. Kleine, unregelmaessige Flecken statt grosser glatter Flaechen
-  const aus=(k,t,a=8,b=24)=>Math.min(1,k/a,(LA[t]-k)/b),fleck=(q,r,f,l,a,s=0)=>{ctx.save();ctx.globalAlpha=Math.max(0,a);ctx.beginPath();for(let i=0;i<=22;i++){const w=i/22*Math.PI*2,e=r*(1+.1*sin(w*3+q.x)+.07*sin(w*5+q.y+s));i?ctx.lineTo(q.x+cos(w)*e,q.y+sin(w)*e/YS):ctx.moveTo(q.x+cos(w)*e,q.y+sin(w)*e/YS)}ctx.closePath();if(f){ctx.fillStyle=f;ctx.fill()}if(l){ctx.strokeStyle=l;ctx.lineWidth=2;ctx.stroke()}ctx.restore()};
+  const ROTR='#ff3a30',aus=(k,t,a=8,b=24)=>Math.min(1,k/a,(LA[t]-k)/b),fleck=(q,r,f,l,a,s=0)=>{ctx.save();ctx.globalAlpha=Math.max(0,a);ctx.beginPath();for(let i=0;i<=22;i++){const w=i/22*Math.PI*2,e=r*(1+.1*sin(w*3+q.x)+.07*sin(w*5+q.y+s));i?ctx.lineTo(q.x+cos(w)*e,q.y+sin(w)*e/YS):ctx.moveTo(q.x+cos(w)*e,q.y+sin(w)*e/YS)}ctx.closePath();if(f){ctx.fillStyle=f;ctx.fill()}if(l){ctx.strokeStyle=l;ctx.lineWidth=2;ctx.stroke()}ctx.restore()};
   const kugel=(c,h,r)=>q=>{const x=q.x,y=q.y-16;circ(ctx,x,y,r+1.4,OUT);circ(ctx,x,y,r,c);circ(ctx,x,y,r*.5,h)},wurf=(t,c,h,H)=>(q,k)=>{const u=Math.min(1,k/LA[t]),y=q.y-14*(1-u)-H*4*u*(1-u)-4;circ(ctx,q.x,y,6,OUT);circ(ctx,q.x,y,4.8,c);circ(ctx,q.x,y,2.4,h)};
   const ring=(t,c,f)=>(q,k)=>{const u=Math.min(1,k/LA[t]),e=1-(1-u)*(1-u);oval(q.x,q.y,q.r*(.3+.75*e),null,c,.85*(1-u),4*(1-u)+1);if(f)oval(q.x,q.y,q.r*(.2+.7*e),f,null,.3*(1-u))};
   BILD.a_twnetz={B:0,H:[14,14,70,8],h:wurf('a_twnetz','#e8e4f4','#ffffff',26)};
   BILD.a_twflasche={B:0,H:[14,14,90,8],h:wurf('a_twflasche','#8adf3a','#efffc0',44)};
-  BILD.a_twspore={B:0,H:[18,18,34,8],h:kugel('#4fd8a8','#e4fff4',5.5)};
+  BILD.a_twspore={B:0,H:[18,18,34,8],h:kugel('#ff7ac0','#ffe4f2',5.5)};
   BILD.a_twkopf={B:0,H:[18,18,34,8],h:kugel('#6a6f8a','#d8a0ff',7)};
   BILD.a_twpfeil={B:0,H:[20,20,34,8],h:q=>{const l=Math.hypot(q.vx,q.vy)||1,x=q.vx/l*9,y=q.vy/l*9;ctx.save();ctx.lineCap='round';for(const[c,b]of[[OUT,4.6],['#efe6cf',2.4]]){ctx.strokeStyle=c;ctx.lineWidth=b;ctx.beginPath();ctx.moveTo(q.x-x,q.y-16-y);ctx.lineTo(q.x+x,q.y-16+y);ctx.stroke()}ctx.restore();circ(ctx,q.x+x,q.y-16+y,2.6,LILA)}};
   // Netz: Speichen und durchhaengende Ringe
   BILD.a_twweb={B:q=>q.r+5,H:null,b:(q,k)=>{const a=aus(k,'a_twweb',5,40),n=9,P=(i,f)=>{const w=i/n*Math.PI*2+q.x*.07,e=q.r*f*(1+.12*sin(i*2.4+q.y));return[q.x+cos(w)*e,q.y+sin(w)*e/YS]};ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-    for(const[c,b,al]of[['#2a2038',3.4,.45],['#f0ecff',1.5,.9]]){ctx.strokeStyle=c;ctx.lineWidth=b;ctx.globalAlpha=al*a;ctx.beginPath();for(let i=0;i<n;i++){const p=P(i,1.04);ctx.moveTo(q.x,q.y);ctx.lineTo(p[0],p[1])}for(const f of[.32,.62,.92])for(let i=0;i<n;i++){const p=P(i,f),r=P(i+1,f),m=P(i+.5,f*.8);ctx.moveTo(p[0],p[1]);ctx.quadraticCurveTo(m[0],m[1],r[0],r[1])}ctx.stroke()}ctx.restore()}};
-  BILD.a_twgift={B:q=>q.r+5,H:null,b:(q,k)=>{const a=aus(k,'a_twgift',6,34);fleck(q,q.r,'#1f3a16','#3f6a22',.72*a);fleck(q,q.r*.84,'#6fc22a',null,.6*a,k*.03);fleck(q,q.r*.5,'#b6f04a',null,.42*a,k*.05);for(let i=0;i<4;i++){const u=(k*.02+i*.27)%1,w=i*1.9+q.x,l=q.r*(.25+.14*i);oval(q.x+cos(w)*l,q.y+sin(w)*l/YS,2+3*u,null,'#efffb0',.9*a*(1-u),1.4)}}};
-  BILD.a_twfluch={B:q=>q.r+5,H:null,b:(q,k)=>{const a=aus(k,'a_twfluch',3,20);fleck(q,q.r*.96,null,LILA,a);ctx.save();ctx.globalAlpha=.85*a;ctx.strokeStyle='#d8b8ff';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=5;i++){const w=i*2.513+k*.02;const x=q.x+cos(w)*q.r*.8,y=q.y+sin(w)*q.r*.8/YS;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.restore()}};
-  BILD.a_twblitz={B:q=>q.r*1.1+6,H:null,b:ring('a_twblitz','#c8fff0','#7affd0')};
+    for(const[c,b,al]of[['#2a2038',3.4,.45],['#f0ecff',1.5,.9]]){ctx.strokeStyle=c;ctx.lineWidth=b;ctx.globalAlpha=al*a;ctx.beginPath();for(let i=0;i<n;i++){const p=P(i,1.04);ctx.moveTo(q.x,q.y);ctx.lineTo(p[0],p[1])}for(const f of[.32,.62,.92])for(let i=0;i<n;i++){const p=P(i,f),r=P(i+1,f),m=P(i+.5,f*.8);ctx.moveTo(p[0],p[1]);ctx.quadraticCurveTo(m[0],m[1],r[0],r[1])}ctx.stroke()}ctx.restore();fleck(q,q.r*1.1,null,ROTR,.6*a)}};
+  BILD.a_twgift={B:q=>q.r+5,H:null,b:(q,k)=>{const a=aus(k,'a_twgift',6,34);fleck(q,q.r,'#1f3a16','#3f6a22',.72*a);fleck(q,q.r*.84,'#6fc22a',null,.6*a,k*.03);fleck(q,q.r*.5,'#b6f04a',null,.42*a,k*.05);fleck(q,q.r,null,ROTR,.95*a);for(let i=0;i<4;i++){const u=(k*.02+i*.27)%1,w=i*1.9+q.x,l=q.r*(.25+.14*i);oval(q.x+cos(w)*l,q.y+sin(w)*l/YS,2+3*u,null,'#efffb0',.9*a*(1-u),1.4)}}};
+  BILD.a_twfluch={B:q=>q.r+5,H:null,b:(q,k)=>{const a=aus(k,'a_twfluch',3,20);fleck(q,q.r*.8,null,LILA,a);fleck(q,q.r,null,ROTR,.95*a);ctx.save();ctx.globalAlpha=.85*a;ctx.strokeStyle='#d8b8ff';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=5;i++){const w=i*2.513+k*.02;const x=q.x+cos(w)*q.r*.8,y=q.y+sin(w)*q.r*.8/YS;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.restore()}};
+  BILD.a_twblitz={B:q=>q.r*1.1+6,H:null,b:ring('a_twblitz','#ffd8ee','#ff8ad0')};
   BILD.a_twerde={B:q=>q.r*1.1+6,H:null,b:(q,k)=>{const a=aus(k,'a_twerde',2,18);fleck(q,q.r*.8,'#3a2a22','#6a4c36',.7*a)}};
   BILD.a_twstampf={B:q=>q.r*1.1+6,H:null,b:ring('a_twstampf','#d8b078')};
   BILD.a_twruf={B:q=>q.r*1.1+6,H:null,b:(q,k)=>{for(const o of[0,.22,.44]){const u=k/LA.a_twruf-o;if(u>0&&u<.7)oval(q.x,q.y,q.r*(.15+1.2*u),null,'#ff6a7a',.7*(1-u/.7),3)}}};
-  BILD.a_twheil={B:q=>q.r+4,H:null,b:(q,k)=>{const a=Math.min(1,k/8,(LA.a_twheil-k)/6),u=k/LA.a_twheil;oval(q.x,q.y,q.r,null,GEIST,.8*a,2.5);oval(q.x,q.y,q.r*(1-u),null,'#d0ffee',.6*a,2)}};
+  BILD.a_twheil={B:q=>q.r+4,H:null,b:(q,k)=>{const a=Math.min(1,k/8,(LA.a_twheil-k)/6),u=k/LA.a_twheil;oval(q.x,q.y,q.r,null,GEIST,.8*a,2.5);oval(q.x,q.y,q.r*(1-u),null,'#ffd0e8',.6*a,2)}};
   BILD.a_twfaecher={B:q=>q.r+8,H:null,b:(q,k)=>{const c=Math.atan2(q.vy,q.vx),w=W.twkopflos.fw,u=Math.min(1,k/22),f=r=>{ctx.beginPath();ctx.moveTo(q.x,q.y);for(let i=0;i<=12;i++){const b=c-w+2*w*i/12;ctx.lineTo(q.x+cos(b)*r,q.y+sin(b)*r/YS)}ctx.closePath()};ctx.save();
     if(k<22){ctx.globalAlpha=.24;ctx.fillStyle='#ff3040';f(q.r);ctx.fill();ctx.globalAlpha=.42;ctx.fillStyle='#ff6040';f(q.r*u);ctx.fill();ctx.globalAlpha=.95;ctx.strokeStyle='#e01020';ctx.lineWidth=3;f(q.r);ctx.stroke()}else{ctx.globalAlpha=.5*(1-(k-22)/8);ctx.fillStyle='#d8b0ff';f(q.r);ctx.fill()}ctx.restore()}};
   // Wurzeln: gezackte aufgebrochene Erde
