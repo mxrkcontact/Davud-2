@@ -115,7 +115,7 @@ const SBOT=(()=>{
   const i=mouse.click?[0,1,2].find(i=>Math.abs(mouse.x-kx(q,i))<12):null;if(i==null){setzZahl((da().n+1)%4);sfx('tick');return}
   if(!da().an[i]){setzAn(i,1);sfx('select')}else auf(i)}
  // Malt den Inhalt der Zeile fuer J2b. false = die uebliche Zeile (J2a)
- function malZeile(q,hi){if(art==='a')return false;const L=helden(ichCi()),{n,an:S}=da(),fr=S.indexOf(0),cy=q.y+q.h/2;const e=q.h<26?3:0;ANZ.zeile('MITSPIELER',q.x+7,q.y+6-e,45,'#a3c0cc','left',6);ANZ.zeile(n?n+' DABEI':'ALLEIN',q.x+7,q.y+18-e*2,45,n?'#7dff9a':'#ffffff','left');
+ function malZeile(q,hi){if(art==='a')return false;const L=helden(ichCi()),{n,an:S}=da(),fr=S.indexOf(0),cy=q.y+q.h/2;const e=q.h<30?2:0;ANZ.zeile('MITSPIELER',q.x+7,q.y+6,45,'#a3c0cc','left',6);ANZ.zeile(n?n+' DABEI':'ALLEIN',q.x+7,q.y+18-e,45,n?'#7dff9a':'#ffffff','left');
   for(let i=0;i<3;i++){const x=kx(q,i);if(S[i]){kopf(L[i],x,cy,21);ring(x,cy,21,'#7dff9a')}else plus(x,cy,20,i===fr?'#cfe6ee':'#5f8090')}return true}
  // ---- Auswahlfenster (Startbild und Lobby): alle Helden, ENTFERNEN, ZURUECK
  let W1=null;   // {j, t}

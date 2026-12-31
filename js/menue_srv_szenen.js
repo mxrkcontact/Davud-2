@@ -47,20 +47,20 @@ if(typeof MENUE_SRV!=='undefined'&&MENUE_SRV.K)(()=>{
     schritt(s){const k=s.M[0];if(s.t<78)ruck(s,1.2);if(k.act==='rise'&&k.at%16===2){s.fx.push({k:'auf',x:k.x,z:k.z,g:3.4});ruck(s,3)}if(k.act==='walk'&&!k.bruell){k.bruell=1;k.act='attack';k.ma='wut';k.maT=WUTT[b];k.at=0}
      if(k.ma==='wut'&&k.at>10&&k.at<46){ruck(s,2.8);if(k.at%12===0)s.fx.push({k:'bruell',x:k.x,z:k.z})}
      if(o.atem&&k.act==='attack'&&k.ma===o.atem&&k.at>=30&&k.at<62&&k.at%6===0){const h=s.held,u=(k.at-46)*5;s.fx.push({k:'feuer',x:k.x,z:k.z+30,zx:h.x-MX+u,zz:h.y*YS-MZ+6})}},
-    kam:mal([[0,-120,14,-20,0,46,-120,44,.06],[86,-70,12,30,0,70,-122,50,.05],[176,30,13,104,0,74,-122,50,-.04],[270,96,48,176,0,52,-84,46,-.03],[430,10,60,218,0,52,-86,45,0],[620,-70,54,214,0,54,-90,44,.02]],s1)})}
+    kam:mal([[0,-126,18,-20,0,46,-120,44,.06],[60,-132,40,26,0,62,-122,47,.05],[110,-104,58,118,0,62,-120,48,.02],[176,-10,60,162,0,60,-110,47,-.03],[270,96,62,176,0,52,-88,46,-.03],[430,10,60,218,0,52,-86,45,0],[620,-70,54,214,0,54,-90,44,.02]],s1)})}
   // ANSTURM: das Tor steht offen, eine ganze Meute rennt auf die Kamera und das Team zu
   L.push({n:'sturm',dauer:560,folge:0,da:()=>alleDa(o.horde),vor:function*(ci,X){yield*arten(o.horde,X)},
    start(s,ci){s.tempo=1.14;reihe(s,ci,[[0,64],[-60,78],[60,78]],[[0,44],[-62,50],[62,50]]);const n=o.horde.length,gr=k=>RAD[k]>13;for(let i=0;i<n;i++){const k=o.horde[i];monster(s,k,((i*37)%74)-37,-250-(i%3)*22,{ab:i*9,neu:90,hp:gr(k)?4:i%3?1:2,lauf:true,sp:gr(k)?1.7:2})}s.gitter=()=>1;
     s.ki=p=>steh(p,92+p.i4*10,s,()=>kaempfe(p,s,{heim:p.platz,weit:104,spez:128+p.i4*36,ulti:216+p.i4*80,takt:15+p.i4*2}))},
    schritt(s){if(s.t<150&&s.t%5===0)ruck(s,1)},
-   kam:mal([[0,-22,20,-70,6,30,-250,46,.03],[90,-40,18,40,4,30,-170,46,.04],[170,-84,40,166,0,26,-40,44,.02],[300,40,74,190,0,22,-30,43,-.02],[430,120,60,130,0,22,-10,42,-.03],[560,128,44,64,-6,22,0,42,-.02]],s1)});
+   kam:mal([[0,-22,20,-70,6,30,-250,46,.03],[70,-30,34,-24,4,28,-190,46,.04],[130,-52,98,84,0,20,-120,45,.03],[210,-70,62,186,0,26,-40,44,.02],[320,36,74,200,0,22,-30,43,-.02],[440,120,66,158,0,22,-6,42,-.03],[560,150,50,96,-6,22,0,42,-.02]],s1)});
   // GEGNERHELDEN: zwei Helden in fremder Ruestung treten aus dem Tor, bleiben stehen, dann prallen beide Seiten aufeinander
   if(o.haut&&typeof FEIND3!=='undefined')L.push({n:'helden',dauer:600,folge:0,da:ci=>feindDa(gegner(ci),o.haut),vor:function*(ci){yield*feinde(gegner(ci),o.haut)},
-   start(s,ci){s.tempo=1.08;reihe(s,ci,[[0,150],[-70,160],[70,160]],[[0,62],[-62,74],[62,74]]);const E=gegner(ci).map((c,i)=>{const p=held(s,c,i?34:-34,-300-i*16);Object.assign(p,{team:1,feind:1,skin:o.haut,platz:[i?48:-40,-96],i4:i,aim:Math.PI/2,bl:Math.PI/2});return p}),U=s.H.filter(p=>!p.feind);s.gitter=t=>sanft((t-6)/50);
+   start(s,ci){s.tempo=1.08;reihe(s,ci,[[0,150],[-70,160],[70,160]],[[0,62],[-62,74],[62,74]]);const E=gegner(ci).map((c,i)=>{const p=held(s,c,i?34:-34,-300-i*16);Object.assign(p,{team:1,feind:1,skin:o.haut,platz:[i?30:-28,-96],i4:i,aim:Math.PI/2,bl:Math.PI/2});return p}),U=s.H.filter(p=>!p.feind);s.gitter=t=>sanft((t-6)/50);
     s.ki=p=>{if(p.feind){if(s.t<40)return LEER();const z=zu(p,p.platz[0],p.platz[1],5);p.schau=Math.PI/2;if(s.t<230)return z.L>5?{ax:z.ax*.86,ay:z.ay*.86}:LEER();return duell(p,s,U,{spez:290+p.i4*50,ulti:430+p.i4*60,takt:25})}
      return steh(p,238+p.i4*8,s,()=>duell(p,s,E,{spez:268+p.i4*36,ulti:350+p.i4*70,takt:20+p.i4*3}))}},
    schritt(s){if(s.t===206)for(const p of s.H)if(p.feind){s.fx.push({k:'auf',x:p.x-MX,z:p.y*YS-MZ,g:1.6});ruck(s,2.4)}},
-   kam:mal([[0,-40,16,-120,0,34,-262,42,.03],[110,-52,12,-46,0,34,-180,41,.04],[206,4,12,-18,2,32,-98,40,-.02],[268,96,38,96,0,28,-30,43,-.03],[430,60,60,168,0,24,-20,42,0],[600,-70,56,160,0,24,-14,42,.02]],s1)});
+   kam:mal([[0,-40,16,-120,0,34,-262,42,.03],[110,-52,12,-46,0,34,-180,41,.04],[200,8,13,4,1,33,-98,40,-.02],[236,30,22,22,0,30,-80,41,-.03],[300,120,66,128,0,26,-24,43,-.03],[430,70,64,178,0,24,-20,42,0],[600,-70,56,160,0,24,-14,42,.02]],s1)});
   for(const f of L)if(!F.some(q=>q.n===f.n))F.push(f)};
  A.szenen(0,{s:1,evo:['fisch','krabbe','fisch'],boss:'schlange',bossZug:[['a1',34,36,'wucht',3.2],['a2',34,36,'wucht',3.2]],horde:['fisch','krebs','fisch','ritter','aal','fisch','hai'],haut:90});
  A.szenen(1,{s:-1,evo:['glutling','schlacker','glutling'],boss:'drache',bossZug:[['a1',34,40,'',2.4],['a2',34,36,'wucht',3.2]],atem:'a1',horde:['glutling','golem','kettenhund','schlacker','glutling','kettenhund','schlacker'],haut:91});
