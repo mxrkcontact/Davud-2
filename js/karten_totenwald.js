@@ -57,15 +57,16 @@ const KTWALD=(()=>{
  const t0=(y,o)=>y+o;
  // Hoehe der festen Stelle unter (x,y)
  const oben=(x,y)=>{let h=K3D.hAt(x,y);for(const r of[...K3D.M.walls,...K3D.M.rand])if(Math.abs(x-r.x)<r.w/2&&Math.abs(y-r.y)<r.h/2)h=Math.max(h,K3D.hAt(r.x,r.y)+r.ht);return h};
+ let EI=null;   // Stamm und Aeste der HEXENEICHE: eigenes Netz, wird durchsichtig, wenn etwas dahinter steht (eiche)
  let LA=[],LU=[];   // LA Laternen [x,y,z des Lichts], LU Ecken des Lichtnetzes
  // Laterne: Kaefig aus Eisen an einer Kette
  function laterne(K,B,T,l){const c=K.colL('#4a4452'),d=K.colL('#18141e'),g=K.colL('#c8a040'),k=1.5,[x,y,z]=[T[0],T[1]-l-15,T[2]];rohr(K,B,[[T[0],T[1]+1,T[2],.8],[x,y+14,z,.8]],d,c,4);K.prism(B,x,z,y+9,y+15,10,1.4,6,c,g);K.prism(B,x,z,y-13,y-10,6.6,9,6,d,c);K.prism(B,x,z,y-17,y-13,.8,4.4,6,g,d);
   for(let i=0;i<6;i++){const a=i/6*6.2832+.26;K.box(B,x+Math.cos(a)*5.4*k-.6,x+Math.cos(a)*5.4*k+.6,y-10.5,y+10.5,z+Math.sin(a)*5.4*k-.6,z+Math.sin(a)*5.4*k+.6,c,c,d)}LA.push([x,y,z])}
  function mast(K,B,x,y,z,h,arm){const c=K.colL('#3e3848'),d=K.colL('#17131e'),X=x+Math.cos(arm)*17,Z=z+Math.sin(arm)*17;K.prism(B,x,z,y,y+3,4.6,3.6,6,c,c);rohr(K,B,[[x,y+2,z,2.2],[x,y+h*.6,z,1.7],[x,y+h,z,1.5],[x+(X-x)*.4,y+h+5,z+(Z-z)*.4,1.3],[X,y+h+2,Z,1]],d,c,5);rohr(K,B,[[x,y+h*.72,z,.8],[x+(X-x)*.62,y+h+4,z+(Z-z)*.62,.8]],c,c,4);return[X,y+h+2,Z]}
- function boden(K,B,G,D){LA=[];LU=[];if(!an())return;const M=K3D.M,hs=K.hs,WX=M.w,WZ=M.h*YS,du=!!M.duell;
+ function boden(K,B,G,D){LA=[];LU=[];EI=null;if(!an())return;const M=K3D.M,hs=K.hs,WX=M.w,WZ=M.h*YS,du=!!M.duell;
   for(const r of M.rand)if(r.ht===GRAB)grab(K,B,G,r);if(!du)kapelle(K,B,G);pflaster(K,B);
   (M.seelen||[]).forEach((o,i)=>{const h=oben(o[0],o[1]),x=o[0],z=o[1]*YS,wand=M.walls.some(w=>Math.abs(w.x-x)<8&&Math.abs(w.y-o[1])<8),arm=du&&o[1]>M.h/2?-2.2:o[1]>M.h*.66?-2.4:2.4;
-   const T=wand?baum(K,B,x,h-2,z,i===3?158:84,i===3?13:5.6,i*7+3,i===3?12:5,arm):mast(K,B,x,h,z,46,arm);laterne(K,B,T,wand?7:4);licht(K,i,o);if(wand&&i===3&&!du)hexe(K,B,G,x,h,z)});if(!du)friedhof(K,B);nebel(K,D);
+   const hx=wand&&i===3&&!du;if(hx){EI=K.mkB();EI.o=[x,h,z]}const T=wand?baum(K,hx?EI:B,x,h-2,z,i===3?158:84,i===3?13:5.6,i*7+3,i===3?12:5,arm):mast(K,B,x,h,z,46,arm);laterne(K,B,T,wand?7:4);licht(K,i,o);if(hx)hexe(K,B,G,x,h,z)});if(!du)friedhof(K,B);nebel(K,D);
   // Baeume draussen hinter der Mauer: schwarze Aeste vor dem Himmel, dazu kleine Steine und Kreuze an der Innenkante der Mauer
   const n=K.q?22:9;for(let i=0;i<n;i++){const s=i%3,a=(i+.3+hs(i,2)*.5)/n,x=s===0?WX+34+hs(i,3)*30:a*WX,z=s===0?a*WZ:s===1?-34-hs(i,3)*26:WZ+34+hs(i,3)*26;baum(K,B,x,-34,z,150+hs(i,5)*50,8+hs(i,6)*3,i*11+5,K.q?6:4)}
   const frei=(x,y)=>{if(!K3D.inside(x,y))return false;const k=K3D.idx(x,y);return!(M.sol[k]||M.rp[k]>=0||M.lv[k]||M.tore.some(t=>Math.hypot(t.x-x,t.y-y)<64)||M.haendler&&Math.hypot(M.haendler[0]-x,M.haendler[1]-y)<50)};
@@ -126,9 +127,16 @@ const KTWALD=(()=>{
  function netze(K,V,R){X=null;if(!an()||!LU.length)return;const T=K.T,b=new T.BufferGeometry(),P=[],C=[],Q=[];for(let i=0;i<LU.length;i+=9){P.push(LU[i],LU[i+1],LU[i+2]);C.push(LU[i+3],LU[i+4],LU[i+5],LU[i+6]);Q.push(LU[i+7],LU[i+8])}
   b.setAttribute('position',new T.Float32BufferAttribute(P,3));b.setAttribute('col',new T.Float32BufferAttribute(C,4));b.setAttribute('q',new T.Float32BufferAttribute(Q,2));const m=lMat(T),o=new T.Mesh(b,m);o.frustumCulled=false;o.renderOrder=6;R.g.add(o);
   const g=new T.BufferGeometry(),n=k=>new T.Float32BufferAttribute(new Float32Array(MAX*k),k);g.setAttribute('position',n(3));g.setAttribute('ziel',n(3));g.setAttribute('z0',n(2));g.attributes.z0.array.fill(-1e6);const s=sMat(T),S=new T.Points(g,s);S.frustumCulled=false;S.renderOrder=7;R.g.add(S);R.mats.push(m,s);
-  X=R.twald={m,s,S,g,LA:LA.slice(),h:LA.map(()=>.5),bl:LA.map(()=>-1e4),bis:-1e6}}
+  X=R.twald={m,s,S,g,LA:LA.slice(),h:LA.map(()=>.5),bl:LA.map(()=>-1e4),bis:-1e6};
+  if(EI&&EI.p.length){const w=K.LOOK.stoff();w.transparent=true;const e=K.mesh(EI,w);e.renderOrder=2.5;e.castShadow=K.q>0;R.g.add(e);R.mats.push(w);X.ei={w,o:EI.o,a:1,z:1,t:-1e9}}}
+ // HEXENEICHE: steht ein Held, ein Monster oder ein Warnzeichen von der Kamera aus hinter Stamm oder Krone, wird sie weich durchsichtig. Ihr Schatten bleibt
+ const KUGEL=[[46,18],[72,26],[98,48],[128,58]];   // [Hoehe ueber dem Stumpf, Radius]: Stamm und Krone als vier Kugeln
+ function hinter(o,c,x,y,z,r){const dx=x-c.x,dy=y-c.y,dz=z-c.z,L=dx*dx+dy*dy+dz*dz||1;for(const[h,R]of KUGEL){const u=o[0]-c.x,v=o[1]+h-44-c.y,w=o[2]-c.z,t=(u*dx+v*dy+w*dz)/L;if(t<=0||t>=1)continue;const a=u-dx*t,b=v-dy*t,d=w-dz*t;if(a*a+b*b+d*d<(R+r)*(R+r))return true}return false}
+ function eiche(E,c){const V=Wv;if(tick-E.t>4||tick<E.t){E.t=tick;const o=E.o,p=(q,r)=>Math.abs(q.x-o[0])<420&&hinter(o,c,q.x,K3D.hAt(q.x,q.y)+10,q.y*YS,r);let z=false;
+   for(const q of V.P)if(q&&!q.gone&&p(q,6)){z=true;break}if(!z)for(const q of V.al)if(q&&q.act!=='die'&&p(q,q.boss?20:6)){z=true;break}if(!z)for(const q of V.proj)if(!q.dead&&(q.mz||q.mid!=null)&&p(q,Math.min(30,(q.r||0)*.6))){z=true;break}E.z=z?.24:1}
+  E.a+=(E.z-E.a)*.16;if(Math.abs(E.z-E.a)<.01)E.a=E.z;E.w.opacity=E.a;E.w.depthWrite=E.a>.97}
  function lebe(R){X=R.twald;if(!X)return;const U=X.m.uniforms,A=A3D.teile();U.uT.value=tick;X.LA.forEach((l,i)=>{const z=SEELEN.stand(i),b=tick-X.bl[i],soll=z===10?.1:z===9?1.5+.6*Math.sin(tick*.6):.5+z/SEELEN.SOLL*.6;X.h[i]+=(soll-X.h[i])*.12;U.uF.value[i]=z===9?SEELEN.SOLL:z===10?0:z;U.uL.value[i]=X.h[i]+(b<40?3*(1-b/40):0)});
-  X.S.visible=tick<X.bis;if(X.S.visible){X.s.uniforms.uT.value=tick;X.s.uniforms.uP.value=A.KS*A.gl.height*A.KM/H}}
+  if(X.ei&&A.cam)eiche(X.ei,A.cam.position);X.S.visible=tick<X.bis;if(X.S.visible){X.s.uniforms.uT.value=tick;X.s.uniforms.uP.value=A.KS*A.gl.height*A.KM/H}}
  function seele(i,x,y){if(!X||!X.LA[i])return;const a=X.g.attributes,l=X.LA[i],k=ix++%MAX;a.position.setXYZ(k,x,K3D.hAt(x,y)+14,y*YS);a.ziel.setXYZ(k,l[0],l[1],l[2]);a.z0.setXY(k,tick,k*1.7);for(const n of['position','ziel','z0'])a[n].needsUpdate=true;X.bis=tick+DAU+2}
  {const b0=KBILD.boden,n0=KBILD.netze,l0=KBILD.lebe;KBILD.boden=function(K,B,G,D,V){b0(K,B,G,D,V);try{boden(K,B,G,D)}catch(e){console.error('KTWALD boden',e)}};
   KBILD.netze=function(K,V,g){const r=n0(K,V,g);try{netze(K,V,r)}catch(e){console.error('KTWALD netze',e)}return r};KBILD.lebe=function(r,V,me){l0(r,V,me);if(r.twald)lebe(r)}}
