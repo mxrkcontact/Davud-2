@@ -185,13 +185,14 @@ Im Menü **3 GEGEN 3** oder online in der Party mit bis zu 6 Spielern (Host: MOD
 - **Ball:** Wer zuerst 2 Tore hat, gewinnt. Wer den Ball trägt, kann nicht angreifen, sein **ANGRIFF** schießt.
 - **Ausscheiden:** 2 Runden gewinnen. Wer fällt, wartet bis zur nächsten Runde. Nach 60 Sekunden kommt Gift vom Rand.
 - **Zone:** Das Team mit mehr Leuten im Kreis bekommt 1 Punkt je Sekunde, 60 gewinnen.
-- **Tresor:** den gegnerischen Tresor zerstören. Ist die Zeit um, zählt, welcher mehr Leben übrig hat.
+- **Tresor (seit Version 80 ausgeblendet, sein Platz gehört BURG GEGEN BURG):** den gegnerischen Tresor zerstören. Ist die Zeit um, zählt, welcher mehr Leben übrig hat.
 - **Nur ein Thron:** Erst 2 Minuten normales 3 gegen 3, das Team mit mehr K.o. kommt weiter (bei Gleichstand entscheidet das nächste). Dann steigt in der Mitte ein Thron auf und die drei Sieger kämpfen 30 Sekunden **jeder gegen jeden**. Wer am längsten auf dem Thron sitzt, wird König. Hinsetzen: einfach hineinlaufen. Wer sitzt, kann angreifen, aber nicht laufen, **DASH** springt herunter. Genug Treffer oder ein Stein werfen einen vom Thron. Wer umfällt, ist nach 2,5 Sekunden wieder da.
   - **Die drei Verlierer** stehen am Rand und dürfen einmal werfen: **HEILUNG** oder **STEIN**, auf wen sie wollen (zwei Tipps, am PC Tasten 1 bis 3). Bots helfen dem, der sie am wenigsten besiegt hat, und bewerfen den, der sie am meisten besiegt hat.
   - **Pokale:** König 10, seine zwei Mitspieler 6, die Verlierer 3.
 - **Wilde Armee (seit Version 60, nur 3D):** 1 gegen 1, 2 gegen 2 oder 3 gegen 3. In der Mitte leben wilde Monster, die jeden angreifen. Wer eins besiegt, bekommt es für den Rest der Runde ins Team. Stirbt es, kommt es später am eigenen Thron wieder. Höchstens 24 Monster leben zugleich, 18, sobald ein Handy mitspielt, und 14, wenn die Grafik eines Geräts nicht mitkommt (seit Version 66).
   - **Befehle:** Der große Knopf (**V**) schaltet die eigene Armee zwischen **HALTEN** und **ANGRIFF** um. Mit der Fahne (**C**) legt man fest, wo sie steht: tippen heißt hier, ziehen wählt den Ort.
   - **Ziel:** den Thron des Gegners zerstören. In der ersten Minute sind beide Throne geschützt. Nach 6 Minuten gewinnt der Thron mit mehr Leben. Die Größe der Teams wählt man in der Wartelobby.
+- **Burg gegen Burg (seit Version 80, nur 3D):** Beide Teams stürmen nacheinander dieselbe fertige Burg, nach dem ersten Sturm wird getauscht. Jeder Sturm dauert höchstens 90 Sekunden. Wer den Thron schneller zerstört, gewinnt, sonst zählt der größere Schaden am Thron. Angreifer haben ein Katapult und zerschlagen die zwei Schildsteine, Verteidiger flicken das Tor und kippen den Pechkessel. Drei Bogentürme, ein Mörser, eine Kaserne und zwei Wachen helfen ihnen. Den Burgsturm mit selbst gebauter Burg gibt es weiter im SURVIVAL (siehe dort).
 
 **Wartelobby:** Erst wählt man den Helden, danach Modus und Karte. Dort sieht man alle gewählten Helden. Online stellt der Host ein, alle sehen es live.
 
