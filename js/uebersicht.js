@@ -19,7 +19,7 @@ const SRUHE=(()=>{
  // ---------------------------------------------------------- STIMME: null = voll. Sonst d Deckkraft der Boegen, Ringe, Bodenbilder, n Menge der Teilchen
  const L1={d:1,n:1},L2={d:1,n:1};
  function stimme(o,t){if(!an())return null;const u=stufe();
-  if(t&&t[0]==='a'&&t[1]==='_'){const c=t[2];if(c==='m')return null;if(c==='b'||c==='t'||c==='w'){L1.d=mix(.55,.3,u);L1.n=mix(.6,.35,u);return L1}}
+  if(t&&t[0]==='a'&&t[1]==='_'){const c=t[2];if(c==='m'||c==='t'&&(t[3]==='w'||t[3]==='b'&&t!=='a_tblitz'))return null;if(c==='b'||c==='t'||c==='w'){L1.d=mix(.55,.3,u);L1.n=mix(.6,.35,u);return L1}}
   if(o===mySlot()||o==null||o<0)return null;L2.d=mix(.6,.4,u);L2.n=mix(.7,.5,u);return L2}
  if(typeof FX3!=='undefined'&&FX3.leise)FX3.stimme=stimme;
  // Turmflaechen: f Fuellung (gleitet frei), n Menge der Flammen (nur bei neuer Flaeche neu, darum fest je Variante)
