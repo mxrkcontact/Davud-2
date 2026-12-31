@@ -24,6 +24,7 @@
  const P={1:'Nichts bringt dich ins Taumeln, solange du gerade angreifst.',8:'Dein Angriff ist ein Blitz und trifft von weitem.',11:'Nichts bringt dich ins Taumeln, solange du gerade angreifst.',
   12:'Deine Gruben sieht der Gegner nicht.',13:'Liegt dein Kopf woanders, schlaegst du mit der Faust.',14:'Du bist klein und flink, hast aber wenig Leben.',
   15:'Nichts bringt dich ins Taumeln, solange du gerade angreifst.',16:'Steht dein Schattenthron, laeufst du schneller.'};
+ AH.TEXT=T;AH.PTEXT=P;   // weitere Helden tragen sich hier ein (arena_neu6.js)
  const an=()=>!!sel&&sel.gm==='arena';
  const t0=attTabs;attTabs=function(ci){const L=t0(ci);if(!an())return L;const N=AH.NAME[ci],Q=L.filter(l=>l[0]!=='s1');for(const l of Q){if(l[0]==='u'){l[0]='a_u';l[4]=T[ci][2]}if(l[0]==='p'&&P[ci])l[4]=P[ci]}
   return[['a_a','ANGRIFF','#a83a2a',N[0],T[ci][0]],['a_s','SPEZIAL','#2a7ab0',N[1],T[ci][1]],...Q]};
