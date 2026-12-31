@@ -275,7 +275,7 @@ const MENUE_SRV=(()=>{
  const film=n=>FILME.findIndex(f=>f.n===n),ersatz=n=>{let i=film(ERSATZ[n]||n);return i<0||i>=KREIS?0:i},steht=(F,ci)=>!F.vor||!!F.da&&F.da(ci);
  const anfang=ci=>{if(!halte&&A.fest&&!erste())return Math.max(0,film(A.fest));if(!halte||erste())return erste();const i=film(halte);return i>=0&&steht(FILME[i],ci)?i:ersatz(halte)};
  // F.vor(ci,X) ist ein Generator: baut Figuren, je Aufruf ein Stueck. F.da(ci) = alles da
- function halteSchritt(X){if(EI()&&EIN.wartet()||erste())return;let i=film(halte);const F=FILME[i];if(F&&!steht(F,X.ci)){const k=F.n+zeigt+wer(X.ci);if(!VB||VB.k!==k)VB={k,g:F.vor(X.ci,X),n:0};let a=true;try{a=!!VB.g.next().done}catch(e){console.warn('Film '+F.n,e);VB=null;F.vor=null;FILME=WE[zeigt].FILME=FILME.filter(f=>f!==F);return}if(a||VB.n++>1200)VB=null;i=ersatz(halte)}
+ function halteSchritt(X){if(EI()&&EIN.wartet()||erste())return;let i=film(halte);const F=FILME[i];if(F&&steht(F,X.ci))VB=null;else if(F){const k=F.n+zeigt+wer(X.ci);if(!VB||VB.k!==k)VB={k,g:F.vor(X.ci,X),n:0};let a=true;try{a=!!VB.g.next().done}catch(e){console.warn('Film '+F.n,e);VB=null;F.vor=null;FILME=WE[zeigt].FILME=FILME.filter(f=>f!==F);return}if(a||VB.n++>1200)VB=null;i=ersatz(halte)}
   if(i<0)i=ersatz(halte);if(i!==nr){foto(X.L,26);neu(i,X.ci);LT=tick-1}}
  A.zeig=n=>{n=n||null;if(n===halte)return;const war=halte;halte=n;VB=null;if(!n&&war&&fertig&&LX&&nr>=KREIS&&!(EI()&&EIN.wartet())){foto(LX,30);neu(anfang(ciX),ciX);LT=tick}};
  A.filme=w=>WE[w]?WE[w].FILME:null;

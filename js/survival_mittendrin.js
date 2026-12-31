@@ -56,7 +56,8 @@ const MITTE_SRV=(()=>{
   ctx.save();ctx.globalAlpha*=.25+.75*e;ctx.translate(von*(1-e)*16,0);ST.gross('WELLE',l+2,42,12,'#ffffff','left');ST.gross(String(s.w),l,56,46,s.c,'left');const g=Math.min(14,190/s.wort.length);ST.gross(s.wort,l+2,109,g,'#ffffff','left');ANZ.zeile(s.satz,l+2,127,200,'#cfe4ee','left',6);
   const K=EIN.kasse(s.sz),Z=[];if(K){if(s.w>1)Z.push([()=>muenze(l+8,0,5.4),K.geld+' MUENZEN','#ffe08a']);if(K.bauten)Z.push([()=>BAU.ikon('arrow',l+8,1,.62),K.bauten===1?'1 BAU':K.bauten+' BAUTEN','#bff0c8']);if(K.waren)Z.push([()=>HAENDLER.ikon('trank',l+8,0,'#6aff8a',.42),K.waren===1?'1 WARE':K.waren+' WAREN','#c8dcff']);if(K.evo)Z.push([()=>stern(l+8,0,6.4,'#d8a8ff'),K.evo===1?'1 ENTWICKLUNG WAEHLEN':K.evo+' ENTWICKLUNGEN WAEHLEN','#e8ccff'])}
   if(s.w===1)Z.push([()=>stern(l+8,0,5.4,'#9fe8ff'),'BEI NULL ANFANGEN','#cfe4ee']);
-  const spalte=Z.length>2?2:1;Z.forEach(([f,n,c],i)=>{const v=spalte>1?[0,0,1,1][i]:i,u=spalte>1&&i%2&&i<3?1:0,b=spalte>1?[108,82]:[190,0],x=u?112:0,y=147+v*18;if(spalte>1&&i===3){}ctx.save();ctx.translate(x,y+4);try{f()}catch(_){}ctx.restore();ANZ.zeile(n,l+19+x,y,spalte>1&&i<2?b[u]-12:180,c,'left')});ctx.restore();
+  // Muenzen und Bauten nebeneinander, Waren und Entwicklung je eine Zeile
+  let zy=143;Z.forEach(([f,n,c],i)=>{const neben=i===1&&Z.length>2,x=neben?120:0;if(i&&!neben)zy+=18;ctx.save();ctx.translate(x,zy+4);try{f()}catch(_){}ctx.restore();ANZ.zeile(n,l+19+x,zy,neben||Z.length>2&&!i?98:190,c,'left')});ctx.restore();
   for(const b of L)if(b.i!==undefined&&b.i!==nr)karte(b,hi(b.k));karte(q('s'+nr),false);
   for(const[k,z]of[['-','<'],['+','>']]){const b=q(k);ST.knopf(b.x,b.y,b.w,b.h,z,{g:14,hi:hi(k)&&!b.aus,art:b.aus?'aus':'norm'})}
   {const b=q('zu');ST.knopf(b.x,b.y,b.w,b.h,'ZURUECK',{g:8,hi:hi('zu')})}

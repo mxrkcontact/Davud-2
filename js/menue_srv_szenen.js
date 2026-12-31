@@ -1,6 +1,7 @@
 // Fallen Thrones - Vier weitere Filme fuer die Seite MITTENDRIN (survival_mittendrin.js): ENTWICKLUNG (evo), ZWEITER BOSS (boss2), ANSTURM (sturm), GEGNERHELDEN (helden). Baukasten: menue_srv.js (MENUE_SRV.K).
 // =====================================================================================
 // Im Startbild laufen sie nie, ihre Figuren entstehen erst beim ersten Ansehen, je Bild ein kleines Stueck (F.vor). F.da sagt, ob alles steht.
+// Diese Datei muss nach helden3d_feind.js und monster3d_boss2.js geladen werden, sonst fehlen boss2 und helden.
 // Eine weitere Welt bekommt sie mit einer Zeile: MENUE_SRV.szenen(welt,{evo:[Arten],boss:'art',bossZug:[...],horde:[Arten],haut:Ruestung der Gegnerhelden,s:1 oder -1}). s = Seite der Kamera. Fehlt boss oder haut, fehlt nur dieser Film, dafuer laeuft einer der ersten vier.
 // =====================================================================================
 if(typeof MENUE_SRV!=='undefined'&&MENUE_SRV.K)(()=>{
