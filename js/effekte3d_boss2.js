@@ -84,7 +84,7 @@
  const TOD={schlange:[WAS,0],drache:[FEU,3],koenigin:[WAS,0],koloss:[FEU,3]};
  const MERK=new Map();let WV=null;
  const lebend=(a,x,y,z,w)=>{if(WV!==Wv){WV=Wv;MERK.clear()}let f=MERK.get(a.id);if(!f)MERK.set(a.id,f={l:-1,va:a.at,vk:'',vm:''});const t=bt(),key=a.act+(a.ma||'');if(f.l===t)return;f.l=t;if(key!==f.vk)f.va=-1;
-  if(a.act==='die'){const T=TOD[a.kind];if(T)tod(a,f,x,y,z,T[0],T[1],t)}else if(SPUR[a.kind])SPUR[a.kind](a,f,x,y,z,w,t);f.va=a.at;f.vk=key;f.vm=a.ma||''};
+  if(a.act==='die'){const T=TOD[a.kind];if(typeof T==='function')T(a,f,x,y,z,t,w);else if(T)tod(a,f,x,y,z,T[0],T[1],t)}else if(SPUR[a.kind])SPUR[a.kind](a,f,x,y,z,w,t);f.va=a.at;f.vk=key;f.vm=a.ma||''};
  const haken=()=>{if(typeof H3D==='undefined'||H3D._bo2)return;H3D._bo2=1;const a0=H3D.ally;H3D.ally=function(a,id,x,y,z,w,tc,gr){const r=a0(a,id,x,y,z,w,tc,gr);if(r&&a&&a.mon&&BOSS2.ZAHL[a.kind]&&typeof Wv!=='undefined'&&Wv&&Wv.srv&&a.id!=null)lebend(a,x,y,z,w);return r}};
  {const s0=startArena;startArena=function(...a){const r=s0(...a);if(Wv&&Wv.srv)haken();return r}}
- BOSS2.FX={schlag,kranz,spritz,lodern,dunst,bei,vorn,bruell,SPUR,je,flug,tropfen,flamme,rohr,FEU,WAS,BLI,STA,SCH,RAU}})();
+ BOSS2.FX={schlag,TOD,kranz,spritz,lodern,dunst,bei,vorn,bruell,SPUR,je,flug,tropfen,flamme,rohr,FEU,WAS,BLI,STA,SCH,RAU}})();

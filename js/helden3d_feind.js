@@ -1,4 +1,4 @@
-// Fallen Thrones - SURVIVAL: RUESTUNGEN DER FEINDLICHEN HELDEN. Acht Helden, je ein Look fuer Atlantis (90) und Magma (91). Nur Bild, nie Spielregel
+// Fallen Thrones - SURVIVAL: RUESTUNGEN DER FEINDLICHEN HELDEN. Acht Helden, je ein Look fuer Atlantis (90), Magma (91) und TOTENWALD (92, Daten in helden3d_feind_tw.js). Nur Bild, nie Spielregel
 // =====================================================================================
 // STUECK3: eine Figur in kleinen Stuecken bauen, damit kein Bild haengt (Gegnerhelden hier, Bosse in monster3d_boss2.js). Das Ergebnis ist bitgleich mit H3D.NEU[ci].bau samt A3D.idx, also mit dem, was H3D.form.setz ablegt
 // Ein Auftrag j: k Schluessel, q Grafik-Stufe, vor() stellt vor jedem Stueck den Look ein, g Generator, der die fertige Form liefert. Der Bauzustand (W.stand) liegt im Auftrag, dazwischen darf anderes gebaut werden
@@ -35,7 +35,7 @@ const STUECK3=(()=>{
 // =====================================================================================
 const FEIND3=(()=>{
  if(typeof NEULOOK==='undefined'||!NEULOOK||typeof H3N==='undefined'||!H3N)return{an:()=>false};
- const N=NEULOOK,W=H3N.W,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,SHD,Q,orte,FIG}=W,BK=N.BK,{kug,rohr,dreh,zacke,blatt,platte,an,fein}=BK,cos=Math.cos,sin=Math.sin,TAU=6.28318,S2=[-1,1],ATL=90,MAG=91;
+ const N=NEULOOK,W=H3N.W,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,SHD,Q,orte,FIG}=W,BK=N.BK,{kug,rohr,dreh,zacke,blatt,platte,an,fein}=BK,cos=Math.cos,sin=Math.sin,TAU=6.28318,S2=[-1,1],ATL=90,MAG=91,TOT=92,NRN=[ATL,MAG,TOT],weltNr=w=>w===1?MAG:w===3?TOT:ATL;   // Welt 1 Magma, 3 Totenwald, sonst Atlantis. Platz in NRN = Platz in LOOK und TEILE
 
  // ---------------------------------------------------------- FARBEN: jede Farbe der Grundfigur gehoert zu einer Klasse und wandert ein Stueck auf ihre neue Farbe zu. Hell und dunkel bleiben, darum bleibt die Figur dieselbe
  // m Metall und Grau, g Gold, r Rot (Umhang, Schild), h Haut, Leder, Holz, b Blau und Violett, k Gruen, l leuchtet. Je [Farbe, Anteil, Helligkeit]
@@ -51,9 +51,9 @@ const FEIND3=(()=>{
  const lum=c=>c[0]*.3+c[1]*.59+c[2]*.11;
  function klasse(r,g,b,gl){if(gl>1.5)return'l';const s=v=>Math.pow(Math.max(0,v),.4545),R=s(r),G=s(g),B=s(b),mx=Math.max(R,G,B),mn=Math.min(R,G,B),d=mx-mn,sat=mx?d/mx:0;if(sat<.24)return'm';let h=mx===R?((G-B)/d+6)%6:mx===G?(B-R)/d+2:(R-G)/d+4;h*=60;
   if(h<16||h>335)return sat>.55?'r':'h';if(h<65)return gl>=.6?'g':'h';if(h<165)return'k';return'b'}
- function* mische(M,i0,L,mag){const C=M.c,G=M.gl,I=M.i,nass=!mag;for(let i=i0;i<C.length/3;i++){if(i%2000===1999)yield;const o=i*3,r=C[o],g=C[o+1],b=C[o+2],k=klasse(r,g,b,G[i]),z=L[k]||L.b;if(!z)continue;const t=z.t||(z.t=Q.col(z[0]).slice()),v=lum([r,g,b])/(lum(t)||1)*z[2],q=k==='l'?Math.max(.75,Math.min(1.3,v)):Math.min(1.6,v),a=z[1];
+ function* mische(M,i0,L,w){const C=M.c,G=M.gl,I=M.i,nass=!w,f=[[.02,.16,.1],[.2,.18,.18],[.07,.1,.03]][w];for(let i=i0;i<C.length/3;i++){if(i%2000===1999)yield;const o=i*3,r=C[o],g=C[o+1],b=C[o+2],k=klasse(r,g,b,G[i]),z=L[k]||L.b;if(!z)continue;const t=z.t||(z.t=Q.col(z[0]).slice()),v=lum([r,g,b])/(lum(t)||1)*z[2],q=k==='l'?Math.max(.75,Math.min(1.3,v)):Math.min(1.6,v),a=z[1];
    C[o]=r*(1-a)+t[0]*q*a;C[o+1]=g*(1-a)+t[1]*q*a;C[o+2]=b*(1-a)+t[2]*q*a;
-   const kn=I[i*4],fuss=kn===FTR||kn===FTL?.42:kn===SHR||kn===SHL?.2:0;if(fuss&&k!=='l'){const f=mag?[.2,.18,.18]:[.02,.16,.1];for(let j=0;j<3;j++)C[o+j]=C[o+j]*(1-fuss)+f[j]*fuss}   // Magma: Asche an den Beinen, Atlantis: Algen
+   const kn=I[i*4],fuss=kn===FTR||kn===FTL?.42:kn===SHR||kn===SHL?.2:0;if(fuss&&k!=='l')for(let j=0;j<3;j++)C[o+j]=C[o+j]*(1-fuss)+f[j]*fuss   // f an den Beinen: Atlantis Algen, Magma Asche, Totenwald Moos und Erde
    if(nass&&(k==='m'||k==='h')&&G[i]<.5&&kn!==HIP&&(kn<17||kn>=40))G[i]=.5}}                                                              // nasser Glanz
 
  // ---------------------------------------------------------- KLEINE TEILE
@@ -103,6 +103,9 @@ const FEIND3=(()=>{
   10:[()=>{flosse(HD,[-1,13,0],[-.5,.86,0],8.6,2.6,KO,KO2,[0,0,1]);for(const s of S2){flosse(HD,[-1.4,10.4,s*5.6],[-.5,.5,s*.7],7.6,2.3,KO,KO2,[0,0,1]);alge(HIP,[0,.6,s*5.6],9,s,KO,KO2)}muschel(CH,[5.6,8.6,0],vorn,2.7);for(const b of[WPN,40])perle(b,0,-6,0,1.2,LI)},
    ()=>{for(const s of S2){splitter(HD,[-1.4,12,s*3.4],[-.46,.8,s*.36],6.6,1.3);brocken(s>0?UAR:UAL,0,2,s*2,2.7);ader(HIP,[[4.4,.4,s*4],[4.8,-3,s*5],[4.2,-6.6,s*5.8]],.42)}splitter(HD,[-2,13.4,0],[-.5,.86,0],7.6,1.5);for(const b of[WPN,40])ader(b,[[0,5,1],[2.4,11,1],[6.4,16,1],[10,18.6,.8]],.5,GL2)}]};
 
+ // TOTENWALD: Daten aus helden3d_feind_tw.js, ohne die Datei gilt dort der Look von Atlantis
+ {const X=typeof FEIND3_TW!=='undefined'?FEIND3_TW:null,t=X?X.teile(W,BK):{};for(const c in LOOK){LOOK[c][2]=X?X.LOOK[c]:LOOK[c][0];TEILE[c][2]=t[c]||TEILE[c][0]}}
+
  // MORVAK in Stuecken: Abschrift von FIG[0] aus helden3d_neu.js mit Pausen. Gilt nur, solange das Original unveraendert ist (Pruefzahl), sonst entsteht seine Figur wie frueher am Stueck
  const pruef=f=>{let h=0;const t=String(f).replace(/\r/g,'');for(let i=0;i<t.length;i++)h=Math.imul(h,31)+t.charCodeAt(i)|0;return h};
  const morvak=function*(C){const{CAP,TAB,EINS,add,sub,mul,mix,klemm,farb,dr,umhang}=W,{dreh,kug,rohr}=W;const st=C.col,warm=(f=>f[0]>f[2])(Q.col(C.acc)),hell=Q.sd(st,.34),tief=Q.sd(st,-.42),nacht='#23262f',gold='#e0aa3c',gold2='#a8701e',rot=Q.mixh(C.acc,warm?'#ff2a20':'#2a8aff',.12),weiss='#f2ead8',cape=Q.mixh(C.cape||'#4a0d10',C.acc,.5),innen=Q.mixh(C.cape||'#4a0d10','#000000',.35),leder='#4a3020',glut=C.wg||C.glow||'#ff3a20',r0=EINS;
@@ -150,12 +153,12 @@ const FEIND3=(()=>{
  const GEN={},PRUEF=-1473319297;
  for(const ci of[0,1,2,3,4,8,9,10]){const w0=N.WAHL[ci]|0;if(N.NAME[ci]&&w0)N.setze(ci,0,false);const F0=FIG[ci];if(N.NAME[ci]&&w0)N.setze(ci,w0,false);
   const roh=F0.g||(ci===0&&pruef(F0)===PRUEF?morvak:null);
-  [ATL,MAG].forEach((nr,w)=>{const g=GEN[ci+'~'+nr]=function*(C){const M=W.stand().M,i0=M.teil.length;if(roh)yield* roh(C);else F0(C);yield;const i1=M.teil.length;yield* mische(M,i0,LOOK[ci][w],w);yield;W.K=0;W.GL=0;BK.SP=.8;TEILE[ci][w]();BK.SP=1;W.K=0;W.GL=0;yield;yield* spar(M,i0,i1,fein()?7120:4300)};
-   N.skin(ci,nr,{name:w?'MAGMA':'ATLANTIS',rar:9,bau(C){for(const _ of g(C));}})});
-  for(const nr of[ATL,MAG])delete N.SELTEN[ci][nr]}
+  NRN.forEach((nr,w)=>{const g=GEN[ci+'~'+nr]=function*(C){const M=W.stand().M,i0=M.teil.length;if(roh)yield* roh(C);else F0(C);yield;const i1=M.teil.length;yield* mische(M,i0,LOOK[ci][w],w);yield;W.K=0;W.GL=0;BK.SP=.8;TEILE[ci][w]();BK.SP=1;W.K=0;W.GL=0;yield;yield* spar(M,i0,i1,fein()?7120:4300)};
+   N.skin(ci,nr,{name:['ATLANTIS','MAGMA','TOTENWALD'][w],rar:9,bau(C){for(const _ of g(C));}})});
+  for(const nr of NRN)delete N.SELTEN[ci][nr]}
 
  // Entwickelte Gegner (evo3d.js): die Form behaelt ihre Gestalt und bekommt nur die Farben ihrer Welt. i0 = erste Ecke der Figur
- const faerbe=(ci,nr,i0)=>mische(W.stand().M,i0,LOOK[ci][nr===MAG?1:0],nr===MAG?1:0);
+ const faerbe=(ci,nr,i0)=>{const w=Math.max(0,NRN.indexOf(nr));return mische(W.stand().M,i0,LOOK[ci][w],w)};
 
  // ---------------------------------------------------------- VORBAUEN in der Pause vor der Helden-Welle, ab ihrem ersten Bild: je Bild rund 1,6 ms, wird die Zeit knapp (oder laeuft die Welle schon) 3 ms
  const FO=()=>H3D.form,wer=(ci,nr)=>({ci,evo:[-1,-1,-1,-1],skin:nr,feind:1});
@@ -163,11 +166,11 @@ const FEIND3=(()=>{
  function* ganz(ci,nr,C){BK.mischen();BK.SP=1;W.K=0;W.GL=0;return yield* STUECK3.figur(ci,C,GEN[ci+'~'+nr](C))}
  function start(e){J=STUECK3.neu(e.k,FO().q,ganz(e.ci,e.nr,CHARS[e.ci]),()=>FO().schl(wer(e.ci,e.nr)));J.ci=e.ci;J.nr=e.nr}
  function arbeite(){if(!STUECK3||!FO().da||typeof SHELD==='undefined')return;const V=typeof Wv!=='undefined'?Wv:null;if(V!==VL){VL=V;REIHE=[];sig='';J=null}if(!V||!V.srv)return;
-  const L0=SHELD.kommen(),S=V.srv,seite=V.du&&V.P[mySlot()]&&V.P[mySlot()].side===1?1:0,ev=L0.length&&typeof EVO3!=='undefined'&&EVO3.feind?L0.map(ci=>SHELD.evoVon(ci,S.hw,seite)):[],E=L0.filter((ci,i)=>ev[i]&&EVOS.stufe(ev[i])&&EVO3.da(ci)),L=L0.filter(ci=>!E.includes(ci));if(L0.length){const nr=S.w===1?MAG:ATL,s=nr+':'+L0.join()+':'+ev.join('/');if(s!==sig){sig=s;if(EVO3.feind)EVO3.feind(L0.map((ci,i)=>[ci,ev[i],nr]).filter(e=>E.includes(e[0])));REIHE=L.map(ci=>({ci,nr,k:FO().schl(wer(ci,nr))}))}}
+  const L0=SHELD.kommen(),S=V.srv,seite=V.du&&V.P[mySlot()]&&V.P[mySlot()].side===1?1:0,ev=L0.length&&typeof EVO3!=='undefined'&&EVO3.feind?L0.map(ci=>SHELD.evoVon(ci,S.hw,seite)):[],E=L0.filter((ci,i)=>ev[i]&&EVOS.stufe(ev[i])&&EVO3.da(ci)),L=L0.filter(ci=>!E.includes(ci));if(L0.length){const nr=weltNr(S.w),s=nr+':'+L0.join()+':'+ev.join('/');if(s!==sig){sig=s;if(EVO3.feind)EVO3.feind(L0.map((ci,i)=>[ci,ev[i],nr]).filter(e=>E.includes(e[0])));REIHE=L.map(ci=>({ci,nr,k:FO().schl(wer(ci,nr))}))}}
   if(J&&(J.q!==FO().q||FO().hat(J.k)))J=null;
   if(!J){const e=REIHE.find(e=>!FO().hat(e.k));if(!e){if(!L0.length&&REIHE.length){REIHE=[];sig=''}return}start(e)}
   const j=J;try{const g=STUECK3.weiter(j,S.phase==='pause'&&!(S.pt<120)?1.6:3);if(g){J=null;FO().setz(j.k,g)}}catch(e){J=null;console.error('FEIND3 '+j.k,e);FO().schl(wer(j.ci,j.nr));FO().setz(j.k,H3D.NEU[j.ci].bau(CHARS[j.ci],0))}}
  // Wird eine angefangene Figur schon gebraucht (H3D baut dann selbst), wird ihr Rest sofort fertig
  for(const ci of[0,1,2,3,4,8,9,10]){const o=H3D.NEU[ci];if(!o)continue;const b0=o.bau;o.bau=function(C,q){const j=J;if(j&&j.ci===ci&&N.WAHL[ci]===j.nr&&!j.q===!q){J=null;try{return STUECK3.weiter(j,Infinity)}catch(e){console.error('FEIND3 '+j.k,e);FO().schl(wer(ci,j.nr))}}return b0.apply(this,arguments)}}
  {const b0=H3D.begin;H3D.begin=function(){b0.apply(this,arguments);arbeite()}}
- return{an:()=>true,ATL,MAG,faerbe,LOOK,TEILE,arbeite,ganz,get offen(){return J}}})();
+ return{an:()=>true,ATL,MAG,TOT,faerbe,LOOK,TEILE,arbeite,ganz,get offen(){return J}}})();

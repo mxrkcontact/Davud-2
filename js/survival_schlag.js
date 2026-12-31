@@ -16,7 +16,7 @@ const SCHLAG=(()=>{
   BLITZ:.6,         // Tempo in den ersten 6 Takten
   SCHUTZ:45,        // so lange sind danach alle Helden unverwundbar
   BALKEN:20};       // Hoehe der Filmbalken
- const GROSS={schlange:58,drache:58,koenigin:58,koloss:58,titan:72,kraken:typeof KRAKEN!=='undefined'&&KRAKEN?72:46};   // bei welchem Bild der Zerfall des Bosses gross knallt: das liegt auf dem letzten Treffer
+ const GROSS={schlange:58,drache:58,koenigin:58,koloss:58,spinnkoenigin:58,baumriese:58,lichkoenig:58,titan:72,kraken:typeof KRAKEN!=='undefined'&&KRAKEN?72:46};   // bei welchem Bild der Zerfall des Bosses gross knallt: das liegt auf dem letzten Treffer
  const HALT={titan:24,...(typeof KRAKEN!=='undefined'&&KRAKEN?{}:{kraken:4})};   // diese zwei (der Kraken nur mit ?kraken=0, der neue baeumt sich erst auf) sacken sofort zusammen (eigene Uhr in der Zeichnung): im Bild stehen sie bis kurz vor dem letzten Treffer noch, siehe steher
  const zerfall=(L,t)=>{const h=HALT[L.m.art],u=t/L.H;return h==null?u*L.gr:u<.9?h*u/.9:h+(L.gr-h)*(u-.9)/.1};
  const AUS=typeof location!=='undefined'&&/[?&]schlag=0/.test(location.search),YS=1.25,R1=v=>Math.round(v*10)/10,klemm=(v,a,b)=>v<a?a:v>b?b:v,weich=t=>t*t*(3-2*t),st=(t,a,b)=>weich(klemm((t-a)/(b-a),0,1));

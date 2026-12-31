@@ -21,6 +21,9 @@ srv_magma_a.m4a     "Schmiede"             128 BPM, c-Moll
 srv_magma_b.m4a     "Kriegstrommeln"       132 BPM im 12/8-Galopp, a-Moll
 srv_boss_atlantis.m4a "Der aus der Tiefe"  150 BPM, d-Moll
 srv_boss_magma.m4a  "Der aus der Glut"     150 BPM, e-Phrygisch
+srv_totenwald_a.m4a "Friedhofstor"         134 BPM, g-Moll (31.12.2026, dazu Wind-, Stein-, Knarr-, Knall- und Wolfsaufnahmen aus der Liste unten)
+srv_totenwald_b.m4a "Hexentanz"            140 BPM im 12/8-Takt, h-Moll (31.12.2026, dazu Wind-, Stein- und Knallaufnahmen aus der Liste unten)
+srv_boss_totenwald.m4a "Der aus dem Grab"  152 BPM, f-Moll (31.12.2026, dazu Wind-, Stein-, Knarr- und Knallaufnahmen aus der Liste unten)
 
 GERAEUSCHE (OpenGameArt.org, jeweils Titel - Urheber)
 150 Combat Sound Effects - untamedpixels, Sammlung aus: CoMiGo's Bleeps and Bloops (Cosmo Myzrail Gorynych),

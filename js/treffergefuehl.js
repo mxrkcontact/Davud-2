@@ -37,7 +37,7 @@ const STREFF=(()=>{
   if(Z.size>40)for(const[k,z]of Z)if(tick-z.t>40)Z.delete(k)};
  function funke(m,a,g,C){const W=typeof FX3!=='undefined'&&FX3.an&&FX3.W;if(!W||W.q===undefined)return;const T=MT[m.t]||{h:30},r=(m.r||9)*.75,x=m.x-Math.cos(a)*r,z=m.y*YS-Math.sin(a)*r,y=(m.z??K3D.hAt(m.x,m.y))+Math.min(26,T.h*.5);
   W.stern(x,y,z,C.st[g],g>1?'#ffd060':'#ffe9b0',g>1?9:7);if(g>1)W.stern(x,y,z,C.st[g]*.5,'#ffffff',6);W.spane(x,y,z,C.sp[g],['#ffffff','#ffe08a','#ffb040'],2.4+g*.7,{a,w:g>2?1:.55,h:.6});
-  if(g===3){W.spane(x,y,z,Math.round(C.sp[g]*.5),['#ffffff','#ffd060'],3.2,{h:1.1});W.brocken(m.x,y-6,m.y*YS,3,m.kind&&Wv.srv.w===1?'#5a3a34':'#6a7a90',2)}}
+  if(g===3){W.spane(x,y,z,Math.round(C.sp[g]*.5),['#ffffff','#ffd060'],3.2,{h:1.1});W.brocken(m.x,y-6,m.y*YS,3,m.kind&&Wv.srv.w===1?'#5a3a34':Wv.srv.w===3?'#5c5468':'#6a7a90',2)}}
  // Verformen: alle Knochen um den Fusspunkt stauchen, kippen (Scherung) und schieben. e = 1 beim Treffer, federt in rund 14 Bildern aus
  let JETZT=null;
  function verformen(s,o){const z=JETZT;if(!z)return;const C=V[f1];if(!C)return;const t=tick-z.t+(typeof SCHRITTF==='number'?SCHRITTF-1:0),u=t-z.h,ko=z.g===3;if(u>(ko?34:16))return;

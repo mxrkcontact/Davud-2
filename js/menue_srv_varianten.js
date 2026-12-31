@@ -20,7 +20,7 @@ const HGV=(()=>{
   ctx.fillStyle='rgba(3,8,18,.46)';ctx.fillRect(-OX,0,CW,H)}
  function weg(){const A=ZULETZT.da(),w=A.sw,t=mTF(),l=MLX()+MKB+12,r=MRX()-12,rek=typeof SREK!=='undefined'?SREK.wert(w,A.df):0,P=[...Array(20).keys()].map(i=>punkt(i,l,r)),gold=w===1?'#ff9a3a':w===3?'#8ae05a':'#ffd45e';
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';const linie=(n,c,b,d)=>{ctx.strokeStyle=c;ctx.lineWidth=b;ctx.setLineDash(d||[]);ctx.beginPath();P.slice(0,n).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()};linie(20,'rgba(4,8,16,.8)',7);linie(20,'#56707e',3,[1,6]);if(rek>1)linie(Math.min(20,rek),gold,3.4);ctx.setLineDash([]);
-  P.forEach(([x,y],i)=>{const n=i+1,ja=n<=rek,bo=n%5===0,g=bo?11:6.5;circ(ctx,x,y+1.5,g+1.6,'#05080f');circ(ctx,x,y,g,ja?gold:bo?'#5a2018':'#22384a');circ(ctx,x,y-.6,g*.76,ja?(w===1?'#ffc46a':'#ffe9a0'):bo?'#a8321e':'#35536a');txt(String(n),x,y-(bo?4:3),bo?8:6,ja?'#3a2000':'#eaf4f8','center',null)});
+  P.forEach(([x,y],i)=>{const n=i+1,ja=n<=rek,bo=n%5===0,g=bo?11:6.5;circ(ctx,x,y+1.5,g+1.6,'#05080f');circ(ctx,x,y,g,ja?gold:bo?'#5a2018':'#22384a');circ(ctx,x,y-.6,g*.76,ja?(w===1?'#ffc46a':w===3?'#c8ff9a':'#ffe9a0'):bo?'#a8321e':'#35536a');txt(String(n),x,y-(bo?4:3),bo?8:6,ja?'#3a2000':'#eaf4f8','center',null)});
   const q=Math.min(19,Math.max(0,rek)),[hx,hy]=P[q],h=Math.abs(Math.sin(t*.05))*2.4;if(rek>0&&rek<=20){const[fx,fy]=P[Math.min(19,rek-1)];ctx.fillStyle='#05080f';ctx.fillRect(fx+5,fy-25,2.4,20);poly(ctx,[{x:fx+7,y:fy-25},{x:fx+21,y:fy-20+Math.sin(t*.09)},{x:fx+7,y:fy-15}],'#e2352a')}
   if(typeof SHELDB!=='undefined')SHELDB.kopf(A.h,hx,hy-21-h,15,gold);ctx.restore();
   txt(rek?'DEIN REKORD: WELLE '+rek:'WIE WEIT KOMMST DU?',(l+r)/2,39,8,'#ffe9a0','center')}
