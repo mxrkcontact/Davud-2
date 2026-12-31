@@ -5,7 +5,7 @@
  let film=false;try{film=new URLSearchParams(location.search).get('hg')==='1'}catch(e){}
  if(typeof MENUE_SRV!=='undefined'&&MENUE_SRV.K){const{held,alle,monster,LEER}=MENUE_SRV.K;
   for(const[w,s,X,Z]of[[0,1,125,-150],[1,-1,-125,-150],[3,1,...(MENUE_SRV.K.FEUER3||[125,-150])]]){const F=MENUE_SRV.filme(w);if(!F)continue;const m=k=>[k[0],X+k[1]*s,k[2],Z+k[3],X+k[4]*s,k[5],Z+k[6],k[7],k[8]*s];
-   F.push({n:'lager',sitz:[[-32,-8],[30,-20],[-64,-36],[66,-34]].map(([a,b])=>[X+a*s,Z+b]),dauer:1500,folge:0,ruhig:1,start(q,ci){q.tempo=.8;const P=[[-32,-8],[30,-20],[-64,-36],[66,-34]];[ci,...alle(ci)].forEach((c,i)=>{const[a,b]=P[i],p=held(q,c,X+a*s,Z+b);p.schau=Math.atan2(56-b,(-8-a)*s);p.bl=p.aim=p.schau});q.ki=()=>LEER();q.gitter=()=>0;
+   F.push({n:'lager',sitz:[[-32,-8],[30,-20],[-64,-36],[84,-22]].map(([a,b])=>[X+a*s,Z+b]),dauer:1500,folge:0,ruhig:1,start(q,ci){q.tempo=.8;const P=[[-32,-8],[30,-20],[-64,-36],[84,-22]];[ci,...alle(ci)].forEach((c,i)=>{const[a,b]=P[i],p=held(q,c,X+a*s,Z+b);p.schau=Math.atan2(56-b,(-8-a)*s);p.bl=p.aim=p.schau});q.ki=()=>LEER();q.gitter=()=>0;
      // Monster streifen durch die Halle, weit genug vom Feuer weg. Punkte in der Halle, s spiegelt sie zur Seite des Lagers
      const A=MENUE_SRV.arten(w),v=i=>i===0||i===3||i===7?X*s-125:0;   // v: steht das Lager naeher an der Mitte (TOTENWALD), ruecken die nahen Wege mit
      if(A.length)[[0,[[-90,-130],[-10,-80]]],[1,[[-120,30],[-40,70]]],[0,[[30,122],[140,116]]],[2,[[-70,-190],[-10,-150]]],[1,[[262,20],[246,-90]]],[0,[[205,70],[225,-20]]],[3,[[-190,-60],[-130,-20]]],[0,[[60,40],[-20,10]]]].forEach(([k,W],i)=>{const m=monster(q,A[k%A.length],(W[0][0]+v(i))*s,W[0][1],{friede:1,act:'walk',weg:W.map(([x,z])=>[(x+v(i))*s,z]),wi:1,ruh:i%3*40});m.act='walk'})},

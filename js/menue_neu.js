@@ -22,6 +22,7 @@ const MENEU=(()=>{
  function nahP(){const x=X0(),w=X1()-x,b=(w-24)/4,hb=Math.min(164,w*.29),gb=Math.min(164,w*.29),sb=(w-hb-gb-24)/3,L=[{k:'zu',x,y:6,w:76,h:24},{k:'lex',x:X1()-80,y:6,w:80,h:24}];
   KARTEN.forEach(([k],i)=>L.push({k,x:x+i*(b+8),y:158,w:b,h:48}));L.push({k:'held',x,y:214,w:hb,h:48});for(let i=0;i<3;i++)L.push({k:'d'+i,x:x+hb+12+i*sb,y:226,w:sb-4,h:34});L.push({k:'los',x:X1()-gb,y:214,w:gb,h:48});
   if(u>.95){const O=MENUE_SRV.orte||[],P=plaetze();O.forEach((o,i)=>{if(!i||P[i-1]==null||o.o.x<-900)return;const n=CHARS[o.ci].short.length*6+28;L.push({k:'t'+P[i-1],x:o.o.x-n/2,y:clamp(o.o.y-15,34,130),w:n,h:15,ci:o.ci,schild:1})});
+   {const T=L.filter(q=>q.schild).sort((a,b)=>a.x-b.x);for(let i=1;i<T.length;i++){const e=T[i-1].x+T[i-1].w+4-T[i].x;if(e>0){T[i-1].x-=e/2;T[i].x+=e/2}}}   // Schilder ruecken auseinander, statt sich zu verdecken
    if(P.length<3&&MENUE_SRV.platz){const p=MENUE_SRV.platz(P.length);if(p&&p.x>-900)L.push({k:'plus',x:p.x-15,y:Math.min(p.y-15,122),w:30,h:30,schild:1})}}
   return L}
  const plaetze=()=>SBOT.da().an.map((v,i)=>v?i:-1).filter(i=>i>=0);
