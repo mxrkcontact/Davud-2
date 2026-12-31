@@ -693,7 +693,7 @@ const A3D=(()=>{
  A.halte=()=>{const L=R&&R.info.programs;if(Array.isArray(L))for(const p of L)if(!p.fest&&p.type!=='ShaderMaterial'){p.fest=1;p.usedTimes++}};
  function kill0(){const l=ld;kill();ld=l}   // Grafik-Stufe gewechselt: Renderer neu, der Aufbau laeuft weiter
  // Nur in 3D zu spielen. wartet: ohne Netz steht so eine Runde still, bis ihr Bild da ist (main.js), auch beim Kartenwechsel mitten im Spiel (ARENA-KAMPF hin und zurueck). Der Vorspann haelt sich selbst an (stepArena unten)
- const nur3=V=>!!V&&(!!V.srv||V.am==='armee');
+ const nur3=V=>!!V&&(!!V.srv||V.am==='armee'||V.am==='burg');
  A.wartet=()=>{const V=Wv;return scene==='arena'&&NET.role==='none'&&nur3(V)&&!!V.v3&&!V.flach&&V.phase==='fight'&&!A.on&&A.state()>0};
  // ohne: 3D geht hier nicht, es steht nur die Tafel NUR IN 3D da (survival_netz.js, arena_armee_bild.js). Ein Tipp fuehrt ins Menue (main.js)
  A.ohne=()=>{const V=Wv;return scene==='arena'&&NET.role!=='guest'&&nur3(V)&&!!V.v3&&!V.flach&&A.state()===-1};
