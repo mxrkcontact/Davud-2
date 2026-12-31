@@ -188,5 +188,5 @@ const SUPG=(()=>{
   ctx.restore()}
  // Vorab in der Pause: Fotos fuer die eigenen Bauten und ihre naechsten Wege machen, damit beim Oeffnen alles da ist
  function vorab(){const F=FOTO();if(!F||tick%20||F.wunsch.length||!darf())return;for(const b of Wv.bau||[]){if(b.o!==mySlot()||!BAU.lebt(b))continue;fotoBau(b);if(b.ty==='spawn')F.truppe(TRUPPEN.artVon(b),b.o);for(const w of wege(b))fotoBau(b,w);if(F.wunsch.length)return}}
- {const d0=drawArena;drawArena=function(){const r=d0();try{vorab()}catch(e){}if(UI.id!=null&&typeof A3D!=='undefined'&&A3D.on){try{malen()}catch(e){console.error('SUPG zeichnen',e)}}return r}}
+ {const d0=drawArena;drawArena=function(){const r=d0();try{vorab()}catch(e){}if(UI.id!=null&&typeof A3D!=='undefined'&&A3D.on&&!(typeof SCHLAG!=='undefined'&&SCHLAG.an())){try{malen()}catch(e){console.error('SUPG zeichnen',e)}}return r}}
  return{WK,W:WG,zeig,Z,BAUM,GRUND,wege,werte,auf,zu,offen,nimm,kreis,unter,runter,weiter,hoch,lage,malen,zeichen,stepUI,UI,bau,gesehen:()=>!!UI.neu}})();
