@@ -95,7 +95,7 @@ const MON3C=(()=>{
  const ALT={},neu=()=>!(typeof Wv!=='undefined'&&Wv&&Wv.ar);
  const farb=(kd,P)=>{const N=H3D.NEU[kd].kn,D0=D[kd],Z={k:N.k,kh:D0.kh,C:N.C,key:N.key,vor:N.vor,h:N.h,zu:D0.zusatz,fig:FIG[kd]};ALT[kd]=Z;const P1=Object.assign({},MON3.PAL[kd],P),L=[];Z.neu=el=>L[el?1:0]||(L[el?1:0]={scale:1,el:!!el,br:0,neu:1,P:el?gold(P1,kd):P1,key:kd+'~'+(el?'+':'')})};
  // nach dem Bau der neuen Fassung: Weiche einsetzen
- weiche=(kd,k)=>{const N=H3D.NEU[kd].kn,D0=D[kd],Z=ALT[kd],zn=D0.zusatz,fn=FIG[kd],hn=N.h,kh=D0.kh;D0.zusatz=function(x){return(neu()?zn:Z.zu).call(this,x)};FIG[kd]=C=>(C.neu?fn:Z.fig)(C);Object.defineProperty(D0,'kh',{configurable:true,enumerable:true,get:()=>neu()?kh:Z.kh});Object.defineProperty(N,'k',{configurable:true,enumerable:true,get:()=>neu()?k:Z.k});
+ weiche=(kd,k)=>{const N=H3D.NEU[kd].kn,D0=D[kd],Z=ALT[kd],zn=D0.zusatz,fn=FIG[kd],hn=N.h,kh=D0.kh;D0.zusatz=function(x){const f=neu()?zn:Z.zu;if(f)f.call(this,x)};FIG[kd]=C=>(C.neu?fn:Z.fig)(C);Object.defineProperty(D0,'kh',{configurable:true,enumerable:true,get:()=>neu()?kh:Z.kh});Object.defineProperty(N,'k',{configurable:true,enumerable:true,get:()=>neu()?k:Z.k});
   N.C=a=>neu()?Z.neu(a.el):Z.C(a);N.key=a=>neu()?kd+'~'+(a.el?'+':''):Z.key(a);N.vor=V=>V&&V.ar?Z.vor(V):[Z.neu(0),Z.neu(1)];N.h=(a,h)=>(neu()?hn:Z.h)(a,h)};
 
  // ============================================================ RIESENKRABBE: Breitseite voran. +x ist die Laufrichtung, dort sitzt die Riesenschere. Das Gesicht schaut immer zur Kamera (ZUS-frei: HD dreht sich herum). 14 Knochen
@@ -187,7 +187,7 @@ const MON3C=(()=>{
    const sw=.2*sin(tk*.35)+klemm(-vs*.12,-.4,.4),y=-s2/(sy||1);if(abs(s1)>.02){setz(ZUS,gross(EINS,.001),[0,0,0]);setz(ZUS+1,gross(EINS,.001),[0,0,0]);return}
    setz(ZUS,gross(rot(sw*.5,.05*sin(tk*.2),-sw*.7),(.5+.5*f)*1.4,f*1.4),[0,y-1+.6*sin(tk*.2),0]);setz(ZUS+1,gross(EINS,f*(.9+.06*sin(tk*.5)),f*(.7+.3*klemm(v/3,0,1))),[0,y+.4,0])};
  const f0=FIG.hai;FIG.hai=C=>{f0(C);const P=C.P;
-  an(ZUS,.25);dreh([[-2,9,1.7,-1],[4,7.4,1.5,-2],[10,5,1.2,-4.6],[16,2.6,.8,-7.6],[20,.2,.1,-9.6]],{c:P.haut,n:8});an(ZUS,1);rohr([[8.4,0,0],[5.6,6,0],[.6,12.4,0],[-6.6,19,0]],[1.2,1.2,1,.4],'#ffffff',4);for(const y of[4,7.4])rohr([[-6,y,0],[-9.4+y*.1,y+1,0]],[1,.05],P.haut2,4);
+  an(ZUS,.25);dreh([[-2,9,1.7,-1],[4,7.4,1.5,-2],[10,5,1.2,-4.6],[16,2.6,.8,-7.6],[20,.2,.1,-9.6]],{c:'#a8e4fa',n:8});an(ZUS,1);rohr([[8.4,0,0],[5.6,6,0],[.6,12.4,0],[-6.6,19,0]],[1.2,1.2,1,.4],'#ffffff',4);for(const y of[4,7.4])rohr([[-6,y,0],[-9.4+y*.1,y+1,0]],[1,.05],P.haut2,4);
   an(ZUS+1,.3);for(const s of SEI){rohr([[11,.6,0],[4,2.2,s*4],[-6,1.6,s*8.4],[-17,.4,s*12.6]],[.5,1.7,1.5,.1],'#e8fbff',5);rohr([[7,.4,0],[-2,1,s*4.4],[-11,.3,s*7.4]],[.4,1.2,.1],'#9ae0f4',4)}};
  const w1=(k,n)=>z01(k/n);
  dazu('A307','hai',{
