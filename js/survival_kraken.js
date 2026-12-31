@@ -9,7 +9,7 @@ const KRAKEN=(()=>{
  if(typeof BOSS2==='undefined'||!BOSS2||typeof MON==='undefined'||!MON.innen||typeof SURV==='undefined')return null;
  try{if(/[?&]kraken=0\b/.test(location.search))return null}catch(e){}
  // ---------------------------------------------------------- ZAHLEN
- const Z={tot:130,bruell:50,auf:170,cd:[70,48],zug:[['a4','a1','a2','a5','a1','a6','a7'],['a8','a4','a7','a1','a6','a5','a2']],
+ const Z={vor:80,tot:130,bruell:50,auf:170,cd:[70,48],zug:[['a4','a1','a2','a5','a1','a6','a7'],['a8','a4','a7','a1','a6','a5','a2']],
   max:6,anteil:.03,leben:540,matt:150,mattMax:240,sperre:360,mehr:1.5,   // anteil: Leben eines Tentakels am Leben des Kraken (allein). sperre: so lange nach der Schwaeche bringt ein Tentakel ihn nicht wieder zu Fall
   hieb:{l:94,b:11,la:42,cd:[92,66]},griff:{r:27,folgt:40,steht:24,takt:20,dauer:180},strudel:{r:190,kern:64,la:236,zug:.8},flut:{la:74,v:8,l:304,b:17},dm:{a1:.9,a4:.9,hieb:.6,takt:.12,wurf:.5,kern:1.15,flut:.9,stern:.9,tinte:.4}};
  const YS=1.25,TAU=Math.PI*2,R=Math.round,{sin,cos}=Math,B=BOSS2,{kreis,bahn,neu,wucht,los,rund,alle,trifft,inBahn,ma,naechste,ph,wz,eben,platz}=B,{geh,blick,abst}=MON,sag=o=>SURV.ev(o);
@@ -55,7 +55,7 @@ const KRAKEN=(()=>{
   if(--t.cd2_>0)return;if(bd<Z.hieb.l-6){t.cd2_=Z.hieb.la+30+Z.hieb.cd[m.wut?1:0];hieb(t,b)}}
  // Nach dem Weltschritt: neue Tentakel, ihr Verhalten, gestorbene und verwaiste
  function nach(){const V=Wv;if(NEU.length)for(const[m,x,y,o]of NEU.splice(0))if(V.al.includes(m)&&!drueben(m,x,y))anlegen(m,x,y,o);
-  let weg=0;for(const m of V.al.slice()){if(tent(m)){if(m.act==='die'){if(!m.ab_)ab(m)}else tentakel(m);if(m.weg3)weg=1}else if(m.act==='die'&&ist(m)&&!m.weg2)ende(m)}
+  let weg=0;for(const m of V.al.slice()){if(tent(m)){if(m.act==='die'){if(!m.ab_)ab(m)}else tentakel(m);if(m.weg3)weg=1}else if(m.act==='die'&&ist(m)&&!m.weg2)ende(m);else if(m.act==='rise'&&ist(m)&&(m.vo_|0)<Z.vor){m.vo_=(m.vo_|0)+1;m.at=0;if(m.vo_===8||m.vo_===50)los(0,'heavy',3+m.vo_/12)}}
   if(weg)V.al=V.al.filter(m=>!m.weg3)}
  {const w0=H3.world;H3.world=function(){const r=w0.apply(this,arguments);if(srv()&&!gast()&&Wv.phase==='fight')nach();return r}}
  {const s0=MON.step;MON.step=function(m){return tent(m)?undefined:s0.apply(this,arguments)}}
@@ -96,7 +96,7 @@ const KRAKEN=(()=>{
  // Auftritt: erst quillt das Wasser (rise), dann bruellt er, und vier Tentakel brechen rundum aus dem Boden
  function auftakt(m,k){if(k===6)los(0,'roar',8);if(k>=22&&k<=64&&(k-22)%14===0){const i=(k-22)/14,w=(m.aim||0)+.8+i*TAU/4*(i%2?-1:1)+(i>1?TAU/8:0);for(let j=0;j<40;j++){const r=j<24?[78,62,96][j%3]:[52,112,128,86][j%4],v=(j%2?-1:1)*(j>>1)*.33;const x=m.x+cos(w+v)*r,y=m.y+sin(w+v)*r/YS;if(!SURV.frei(x,y,m.z||0)||!eben(m,{z:K3D.hAt(x,y)})||Wv.proj.some(q=>q.mid===m.id&&q.t==='a_mbk'&&Math.hypot(q.x-x,(q.y-y)*YS)<44)||arme(m).some(t=>abst(t,{x,y})<34))continue;kreis(m,x,y,25,44,q=>{rund(m,q,Z.dm.a4,{push:7,stun:14});wucht(m,q.x,q.y,30,1);los(0,'heavy',6);setz(m,q.x,q.y,{leb:i<2?420:150})});break}}return k>=Z.auf}
  function step(m,V){if(m.act==='die'||m.bf===V.frame)return;m.bf=m.sf=V.frame;
-  if(m.act==='rise'){if(m.at>=BOSSE.AUF){m.act='walk';m.at=0}return}
+  if(m.act==='rise'){if(m.vo_<Z.vor){m.at=0;return}if(m.at>=BOSSE.AUF){m.act='walk';m.at=0}return}
   if(!m.da_){m.da_=1;m.zug=0;ma(m,'auf');m.rush=1;const t=MON.ziel(m);if(t)blick(m,t.x,t.y);return}
   if(m.ma==='auf'){if(auftakt(m,m.at)){fertig(m);m.cd=20}return}
   if(m.sp_>0)m.sp_--;if(m.cd>0&&!MON.fremd())m.cd--;const t=MON.ziel(m);
@@ -116,7 +116,7 @@ const KRAKEN=(()=>{
 
  // ---------------------------------------------------------- TREFFER. Tentakel sterben nie ueber survival.js (dort gaebe es Gold, Kills und Seelen): fuer den Treffer bekommen sie viel Leben dazu
  let GOLD=0;{const e0=ev;ev=function(e){if(GOLD&&e&&e.k==='num'&&e.c==='#d8d8d8')e.c='#ffd040';return e0(e)}}   // schwacher Kraken: Zahlen in Gold
- {const h0=hitArena,PLUS=1e6;hitArena=function(p,m,b,...r){
+ {const h0=hitArena,PLUS=1e6;hitArena=function(p,m,b,...r){if(m&&m.act==='rise'&&m.vo_<Z.vor&&ist(m))return 0;
   if(tent(m)&&srv()){if(m.act==='die'||m.ma==='ab'||m.ab_||!(m.hp>0))return 0;
    m.hp+=PLUS;m.maxhp+=PLUS;let d=0;try{d=h0.call(this,p,m,b,...r)}finally{m.hp-=PLUS;m.maxhp-=PLUS}
    // Haelt er jemanden, zaehlt jeder Treffer mindestens ein Drittel (der Gepackte selbst) oder ein Sechstel (Freunde): auch ein schwacher Held kommt allein frei
