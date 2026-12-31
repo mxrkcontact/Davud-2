@@ -26,6 +26,14 @@
   {t:'Nells Thronling: schlappe Stoffpuppe, Ohren und Arme schlenkern',st:1.2,hu:3.6,ne:.04,la:.07,at:[.05,.018],fe:[1.7,.05,.89],ma:'nicken',al:240},
   {t:'Tovas Thronling: stolzer Loewe, federt ab und landet mit Wucht',st:1.1,hu:4.6,ne:.06,la:.06,at:[.055,.02],fe:[1.1,.065,.87],ma:'schuettel',al:280},
   {t:'Eskarons Thronling: windet sich lang und flink, richtet sich auf',st:1,hu:4,ne:.06,la:.05,at:[.07,.016],fe:[1.2,.06,.88],ma:'strecken',al:220}];
+ // Die sechs neuen Helden (begleiter_n6_*.js): ci = Heldennummer, id = Name der Bewegung
+ if(typeof HELDEN6!=='undefined'&&HELDEN6.an)T.push(
+  {ci:17,id:'N17',t:'Belfrieds Thronling: bimmelt bei jedem Schritt, die Glocke schwingt nach',st:1.2,hu:3.4,ne:.06,la:.06,at:[.055,.014],fe:[1,.06,.89],ma:'wackel',al:220},
+  {ci:18,id:'N18',t:'Mirellas Thronling: leichte Spruenge, der Glasschweif zieht weit nach',st:.8,hu:4.4,ne:.06,la:.05,at:[.06,.012],fe:[1.3,.06,.88],ma:'strecken',al:280},
+  {ci:19,id:'N19',t:'Rattmars Thronling: trippelt, lauscht und schreckt hoch',st:1.1,hu:3.6,ne:.06,la:.05,at:[.085,.02],fe:[1.2,.06,.88],ma:'lauschen',al:200},
+  {ci:20,id:'N20',t:'Zunders Thronling: schwer und wuetend, zittert vor Hitze',st:1.2,hu:2.8,ne:.08,la:.06,at:[.05,.024],fe:[.9,.08,.85],ma:'zittern',al:240},
+  {ci:21,id:'N21',t:'Finstras Thronling: flattert in weichen Wellen',st:.7,hu:3.4,ne:.09,la:.02,at:[.05,.016],fe:[1,.06,.89],ma:'huepf',al:300,sw:1},
+  {ci:22,id:'N22',t:'Zornaks Thronling: stapft breitbeinig und wirft sich in die Brust',st:1.1,hu:4,ne:.07,la:.06,at:[.055,.022],fe:[1,.065,.87],ma:'schuettel',al:260});
  T.forEach((c,i)=>c.zi=i===3?.12:.5);
  // ---------------------------------------------------------- FEDERN
  const EINS=[[1,0,0],[0,1,0],[0,0,1]],ap=(M,v)=>[0,1,2].map(i=>v[0]*M[0][i]+v[1]*M[1][i]+v[2]*M[2][i]),mm=(A,B)=>B.map(v=>ap(A,v)),sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
@@ -76,9 +84,9 @@
   else if(art==='verloren'){Z[s]-=.1*stufe(t,0,14);Z[s+1]-=.09*stufe(t,0,14)}
   return Z};
  const null0=BEW.kp0;
- T.forEach((c,n)=>{const K=['','b','c'].map(q=>'kp'+n+q).filter(kd=>BEW[kd]&&D[kd]);for(const kd of K){if(kd!=='kp'+n)BEW[kd]=(a,p)=>null0(a,p);   // eigene Wurzel, sonst laeuft jede Form durch die Huelle von kp0
+ T.forEach((c,i)=>{const n=c.ci??i,K=['','b','c'].map(q=>'kp'+n+q).filter(kd=>BEW[kd]&&D[kd]);for(const kd of K){if(kd!=='kp'+n)BEW[kd]=(a,p)=>null0(a,p);   // eigene Wurzel, sonst laeuft jede Form durch die Huelle von kp0
    feder(kd,c)}
   const F={};for(const kd of K)F[kd]=korp(c,(D[kd].kh||10)+10,kd.endsWith('c')?.6:kd.endsWith('b')?.8:1);
-  BWG.neu('A'+(355+n),K,['steh','lauf','light','special','steigt','hit','ko','sieg','verloren'],X=>F[X.ci](X),c.t,{gang:1,aus:7,ueb:4,schlag:(Q,t,px,pz,f)=>{Q[s]+=f*(-.2*huegel(t,-1,6)+.13*wipp(t-4,.5,.17));Q[s+1]-=px*f*.24*wipp(t+1,.34,.13);Q[s+2]+=f*2.4*huegel(t,0,8)}})});
+  if(c.id)BWG.FEST.push(c.id);BWG.neu(c.id||'A'+(355+n),K,['steh','lauf','light','special','steigt','hit','ko','sieg','verloren'],X=>F[X.ci](X),c.t,{gang:1,aus:7,ueb:4,schlag:(Q,t,px,pz,f)=>{Q[s]+=f*(-.2*huegel(t,-1,6)+.13*wipp(t-4,.5,.17));Q[s+1]-=px*f*.24*wipp(t+1,.34,.13);Q[s+2]+=f*2.4*huegel(t,0,8)}})});
  BWG.ordne();
 })();

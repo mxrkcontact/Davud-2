@@ -159,9 +159,9 @@ const SBOT=(()=>{
   if(sel.mS&&!an1(sel.mS))zeig(0);
   const m=sel.mS|0;if(!m)return s0();const c=wer(m),nimm=i=>{setzHeld(m-1,i,sel.c[0]);sel.desc=i;sel.ct=tick;sel.tt=0;sfx('tick')};
   for(const[K,d]of[[['KeyA','ArrowLeft'],-1],[['KeyD','ArrowRight'],1]])if(anyP(K)){let i=c;do i=HWAHL.weiter(i,d);while(i===sel.c[0]);nimm(i);for(const k of K)pressed.delete(k)}
-  if(mouse.click)for(const i of HWAHL.liste())if(inR(PX(i),16,37*KS(),42*KS())){mouse.click=false;if(i===sel.c[0]){sfx('block');say('Das ist schon dein Held')}else if(i===c){zeig(0);sfx('select')}else nimm(i);break}
+  if(mouse.click)for(const i of HWAHL.liste())if(inR(PX(i),PY(i),37*KS(),42*KS())){mouse.click=false;if(i===sel.c[0]){sfx('block');say('Das ist schon dein Held')}else if(i===c){zeig(0);sfx('select')}else nimm(i);break}
   const a=AEVO.step;AEVO.step=()=>{};try{s0()}finally{AEVO.step=a}}   // Entwicklungen waehlt man nur fuer sich selbst
- function malLeiste(){const R=reihe(),eng=R.length>3;for(const i of R)if(i&&an1(i)){const x=PX(wer(i))+31*KS(),y=22;circ(ctx,x,y,5.4,HUDK.DUN);circ(ctx,x,y,4.5,'#2a8a50');txt(String(i),x+.3,y-3,6,'#ffffff','center',null)}
+ function malLeiste(){const R=reihe(),eng=R.length>3;for(const i of R)if(i&&an1(i)){const x=PX(wer(i))+31*KS(),y=PY(wer(i))+6;circ(ctx,x,y,5.4,HUDK.DUN);circ(ctx,x,y,4.5,'#2a8a50');txt(String(i),x+.3,y-3,6,'#ffffff','center',null)}
   for(const i of R){const[x,y,w,h]=cf(i),c=wer(i),j=(sel.mS|0)===i,an=an1(i),cy=y+h/2-.5,n=(eng?'MITSTR. ':'MITSTREITER ')+i;ST.form(x,y,w,h,{art:!an?'aus':j?'an':'norm',r:5});
    if(!an){kopf(c,x+12,cy,17);circ(ctx,x+12,cy,8.6,'rgba(16,24,30,.78)');ring(x+12,cy,17,'#5a6870');txt(n,x+24,y+3.5,5,'#7f8d96','left',null);txt('AUS',x+24,y+10.5,7,'#a9b6be','left',null);continue}
    kopf(c,x+12,cy,17);ring(x+12,cy,17,i?'#7dff9a':'#ffd040');txt(i?j?eng?'TIPP: AUS':'NOCHMAL: AUS':n:'DU',x+24,y+3.5,5,j?'#fff2c0':'#a3c0cc','left',null);ANZ.zeile(CHARS[c].short,x+24,y+10.5,w-28,'#ffffff','left',7);if(j)ST.rahmen(x,y,w,h,5,'#ffe48a')}}

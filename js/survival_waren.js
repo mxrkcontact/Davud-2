@@ -77,7 +77,7 @@ const WAREN=(()=>{
  // PETS: die Begleiter daraus, meist keine oder wenige. So kostet die Zielsuche jedes Monsters keine eigene Liste
  let FELD=[],PETS=[];const lebend=()=>FELD.filter(m=>(m.mon||m.pup)&&m.act!=='die'&&m.hp>0);
  {const w0=H3.world;H3.world=function(){FELD=an()?Wv.al.slice():[];PETS=FELD.filter(a=>a.pet);try{return w0.apply(this,arguments)}finally{FELD=[];PETS=[]}}}
- const art=(p,n)=>'kp'+p.ci+(n>2&&KUMPAN.SPEZ3[p.ci]?'c':n>1?'b':''),KR=KUMPAN.KRAFT;   // KR: Leben und Biss je Form
+ const art=(p,n)=>'kp'+KUMPAN.nr(p.ci)+(n>2&&KUMPAN.SPEZ3[KUMPAN.nr(p.ci)]?'c':n>1?'b':''),KR=KUMPAN.KRAFT;   // KR: Leben und Biss je Form
  // Zweiter und dritter Kauf: der Kumpan wird an Ort und Stelle zur naechsten Form
  function tierRuf(p){const V=Wv,n=hat(p,'tier');if(!n)return;const i=V.al.findIndex(a=>a.pet&&a.o===p.slot);
   if(i>=0){const a=V.al[i],kind=art(p,n);if(a.kind!==kind&&a.act!=='die'){const hp=Math.round(TIER[kind].hp*KR[n]*(1+S().welle*.1));V.al[i]=Object.assign({},a,{id:++V.mid,kind,act:'rise',at:0,cd:20,sk:60,hp,maxhp:hp,zl:null,flash:0});zeig(p,'wevo',a.x,a.y,34,0,true);ev({k:'num',x:r1(a.x),y:r1(a.y-52),v:KUMPAN.spez(p.ci,kind).n.toUpperCase()+'!',c:'#ffe08a'});ev({k:'sfx',s:'lvl'})}return}

@@ -3,7 +3,7 @@
 // Nur in der Auswahl fuer SURVIVAL, sonst gibt es keine Kumpane. sel.kp = null (Held) oder {f Form 1/2/3, s Spezialattacke (erst ab Form 2), t seit wann}. Die Vorfuehrung kommt aus vorschau.js (Schluessel k1 k2 k3 ks kt), die Texte aus begleiter_spezial.js.
 // =====================================================================================
 const KWAHL=(()=>{
- const an=()=>sel&&sel.gm==='arena'&&!!sel.srv&&!stageMode(),offen=()=>an()&&!!sel.kp,N=3,Z=(ci,f)=>f>2?KUMPAN.SPEZ3[ci]:KUMPAN.SPEZ[ci];
+ const an=()=>sel&&sel.gm==='arena'&&!!sel.srv&&!stageMode(),offen=()=>an()&&!!sel.kp,N=3,Z=(ci,f)=>f>2?KUMPAN.SPEZ3[KUMPAN.nr(ci)]:KUMPAN.SPEZ[KUMPAN.nr(ci)];
  const kn=()=>[-OX+Math.max(6,RANDX+2),155,50,42];   // unten links ueber SKINS, rechts neben der Kamera-Aussparung des iPhones (RANDX, kern.js)
  const karte=i=>{const w=(RW()-(N-1)*4)/N;return[RX+i*(w+4),100,w,34]},reiter=i=>{const w=ATW(2);return[RX+i*(w+3),139,w,22]};
  const setz=(f,s)=>{sel.kp={f,s,t:tick};sfx('tick')};

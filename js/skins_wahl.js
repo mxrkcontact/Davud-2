@@ -34,9 +34,11 @@ const SKWAHL=(()=>{
   const c0=arCfg;arCfg=function(){const c=c0();c.sk=alle();return c}}
 
  // ---------------------------------------------------------- IN DER RUNDE: p.skin je Kaempfer. Ohne cfg.sk (SURVIVAL direkt vom Startbild) traegt der eigene Held die eigene Wahl
- let C=null;
+ let C=null,MERK=[];   // MERK: beim Gast die Skins vom Start der Runde je Platz
  {const m0=mkWP;mkWP=function(s,ci){const p=m0(s,ci);if(C)p.skin=C.hum&&C.hum[s]?SKINS.gut(ci,C.sk?C.sk[s]:NET.role==='none'&&s===0?SKINS.mein(ci):null):SKINS.std(ci);return p};
-  const s0=startArena;startArena=function(cfg){C=cfg;try{return s0(cfg)}finally{C=null}}}
+  const s0=startArena;startArena=function(cfg){C=cfg;try{return s0(cfg)}finally{C=null;MERK=Wv&&Wv.P?Wv.P.map(p=>p&&p.skin!==undefined?[p.ci,p.skin]:null):[]}}}
+ // GAST: jedes Bild vom Host baut die Kaempfer neu (applyArenaSnap in arena.js), der Skin reist dabei nicht mit. Darum hier wieder dran, ohne mehr Daten im Netz. Gegnerhelden (feind) bekommen ihre Ruestung in survival_helden.js
+ {const g0=applyArenaSnap;applyArenaSnap=function(d){g0(d);if(!Wv||!Wv.P||!Wv.arena)return;Wv.P.forEach((p,i)=>{if(!p||p.feind||p.skin!==undefined)return;const m=MERK[i];p.skin=m&&m[0]===p.ci?m[1]:SKINS.std(p.ci)})}}
 
  // ---------------------------------------------------------- BUEHNE: Figuren der Lobby (p + Platz) und der Schlussbilder (s + Platz) tragen den Skin ihres Spielers, alle anderen die eigene Wahl
  {const z0=B3D.zeige;B3D.zeige=function(o){for(const h of o&&o.helden||[])if(h.sk===undefined&&h.id){const m=/^([ps])(\d)$/.exec(h.id);if(m){const s=+m[2],p=m[1]==='s'&&Wv&&Wv.P&&Wv.P[s];h.sk=m[1]==='p'?lob(s)??SKINS.std(h.ci):p?p.skin:undefined}}return z0(o)}}

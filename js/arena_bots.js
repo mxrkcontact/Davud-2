@@ -49,6 +49,7 @@
 
  // ---------------------------------------------------------- AUSWEICHEN. Je Geschoss und Bot faellt die Entscheidung nur einmal
  const FLIEGT=new Set(['a_riss','a_sichel','a_kugel','a_wind','u_mond','u_sturm','u_wolf']),KREIS={a_samen:AH.FLUG+AH.ZUND,a_knochen:AH.FLUG,a_siegel:22,a_wurz:20,a_gift:100,u_schwert:42,u_hand:34,u_licht:26,u_wurz:36,u_wogen:64,u_blitz:14,u_wolke:140,a_kopf:AH.FLUG};
+ TB.SPEZ=SP;TB.FLIEGT=FLIEGT;TB.KREIS=KREIS;   // weitere Helden tragen sich hier ein (arena_neu6.js)
  // Nells Riese schlaegt alle 30 Bilder um sich (erster Schlag bei 15): vor jedem Schlag neu entscheiden. [Abstand der Schlaege, erster Schlag]
  const PULS={a_riese:[30,15]};
  TB.weich=(p,o,A)=>{const V=Wv;if(p.luft||p.stun>0||p.fest>0||p.rush||p.dash>0){A.aw=null;return}

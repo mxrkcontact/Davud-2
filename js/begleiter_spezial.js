@@ -27,7 +27,7 @@ const KUMPAN=(()=>{
   {a:'Jadeloewe',n:'Bannerloewe',s:18,e:46,w:74,h:'Beisst kraeftig zu.',t:'Bruellt. Du und Freunde machen kurz mehr Schaden.'},
   {a:'Hermelin',n:'Kronjaeger',s:21,e:50,w:96,stark:1,h:'Springt hoch und beisst zu.',h2:'Schnellt vor und beisst zu.',t:'Springt zum staerksten Monster und beisst sich fest.'}];
 
- const SPEZ3=[];   // dritte Form, Eintraege unten
+ const SPEZ3=[],MEHR={};   // dritte Form, Eintraege unten. MEHR: weitere Helden aus eigenen Dateien (begleiter_n6_regeln.js)
  SPEZ3[0]={n:'Glutkoenig',s:20,e:54,w:92,h:'Schlaegt mit dem Riesenschwert zu.',t:'Rammt sein Schwert in den Boden. Eine Feuerwalze rollt nach vorn.'};
  SPEZ3[1]={n:'Stollenriese',s:19,e:60,w:100,h:'Sticht mit dem Riesenbohrer zu.',t:'Bohrt mit beiden Armen eine Gasse frei. Am Ende reisst er den Boden auf.'};
  SPEZ3[2]={n:'Hornkoenig',s:22,e:56,w:92,h:'Stoesst mit fuenf Hoernern zu.',t:'Stampft auf. Vier Reihen Hoerner aus Stein brechen aus dem Boden.'};
@@ -45,7 +45,7 @@ const KUMPAN=(()=>{
  SPEZ3[6]={n:'Gruftfuerst',s:18,e:60,w:90,h:'Beisst mit dem Sargdeckel zu.',t:'Laesst einen Schwarm Fledermaeuse los. Jeder Biss heilt dich.'};
  SPEZ3[11]={n:'Kriegskeiler',s:24,e:56,w:96,h:'Rammt mit den Hauern.',t:'Springt hoch und stampft dreimal, jede Welle ist groesser.'};
  SPEZ3[12]={n:'Kuerbiskoenig',s:22,e:62,w:100,h:'Beisst mit dem Kuerbismaul zu.',t:'Wirft vier Kuerbisbomben, die gross explodieren.'};
- const stufe=kd=>kd&&kd.slice(-1)==='c'?3:kd&&kd.slice(-1)==='b'?2:1,spez=(ci,kd)=>stufe(kd)>2?SPEZ3[ci]:SPEZ[ci];
+ const stufe=kd=>kd&&kd.slice(-1)==='c'?3:kd&&kd.slice(-1)==='b'?2:1,nr=ci=>typeof HELDEN6!=='undefined'&&HELDEN6.ist(ci)&&!SPEZ[ci]?CHARS[ci].basis:ci,spez=(ci,kd)=>stufe(kd)>2?SPEZ3[nr(ci)]:SPEZ[nr(ci)];   // nr: wessen Thronling gilt. Neue Helden ohne eigenen nehmen den ihres Grundhelden
 
  // H = Werkzeug aus survival_waren.js: ab Abstand, hz Hoehe, lebend Monster, kraft Wellenfaktor, zeig Effekt
  function regeln({ab,hz,lebend,kraft,zeig}){
@@ -138,11 +138,12 @@ const KUMPAN=(()=>{
   ZIEL3[11]=22;TU3[11]=(a,t)=>{if(t===13)ton('swing');if(t>=14&&t<23&&(!da(a.zk)||ab(a,a.zk)>26))geh(a,4.4);if(t===24||t===30||t===36){const i=(t-24)/6;ton('heavy');for(const m of um(a,40+i*24)){hau(a,m,[2.4,1.3,1.1][i]);halt(m,[26,16,22][i]);stoss(m,richt(a,m),[2,3,6][i])}}};
   // vier Bomben: Abwurf bei 22, 27, 32, 37, Einschlag 13 Bilder spaeter (Orte auch in E[12])
   ZIEL3[12]=21;TU3[12]=(a,t)=>{const i=(t-35)/5;if((t-22)%5===0&&t<=37)ton('swing');if(i===0||i===1||i===2||i===3){const[d,s]=[[42,-14],[62,16],[80,-12],[98,12]][i],x=a.x+cos(a.aim)*d-sin(a.aim)*s,y=a.y+(sin(a.aim)*d+cos(a.aim)*s)/YS;ton('heavy');for(const m of um(a,38,x,y)){hau(a,m,1.7);halt(m,18);stoss(m,Math.atan2((m.y-y)*YS,m.x-x),4)}}};
+  for(const ci in MEHR){const e=MEHR[ci]({ab,um,keil,hau,stoss,halt,zieh,heil,ton,da,wert,bahn,seite,flug,geh,blick,richt,diff,welle,vorne,hin});ZIEL[ci]=e.z;TU[ci]=e.tu;ZIEL3[ci]=e.z3;TU3[ci]=e.tu3}
   // Beginn: wahr, wenn ein Monster nah genug ist. m = Ziel, das der Kumpan gerade verfolgt
-  function start(a,o,m){const ci=o.ci,Z=spez(ci,a.kind);let z=m;if(Z.stark){for(const q of um(a,Z.w))if(!z||ab(a,z)>Z.w||wert(q)>wert(z))z=q}
+  function start(a,o,m){const ci=nr(o.ci),Z=spez(ci,a.kind);let z=m;if(Z.stark){for(const q of um(a,Z.w))if(!z||ab(a,z)>Z.w||wert(q)>wert(z))z=q}
    if(!z||ab(a,z)>Z.w+(z.r||9)*.5||Math.abs(hz(z)-a.z)>18)return false;
    a.act='special';a.at=0;a.sk=PAUSE;a.zk=z;a.hs=new Map();a.fang=null;a.sg=0;a.fv=0;a.satt=false;a.hx=undefined;blick(a,richt(a,z));zeig(o,(stufe(a.kind)>2?'wl':'wk')+ci,a.x,a.y,Z.w,Math.round(a.aim*100)/100,true);return true}
   // Ein Bild der Attacke. false = vorbei
-  function schritt(a,o){const ci=o.ci,d3=stufe(a.kind)>2,Z=spez(ci,a.kind),t=a.at;if(t<=(d3?ZIEL3:ZIEL)[ci]&&da(a.zk)&&(d3||ci!==3))blick(a,richt(a,a.zk));(d3?TU3:TU)[ci](a,t,o);if(t<Z.e)return true;a.zk=a.fang=a.hs=null;return false}
+  function schritt(a,o){const ci=nr(o.ci),d3=stufe(a.kind)>2,Z=spez(ci,a.kind),t=a.at;if(t<=(d3?ZIEL3:ZIEL)[ci]&&da(a.zk)&&(d3||ci!==3))blick(a,richt(a,a.zk));(d3?TU3:TU)[ci](a,t,o);if(t<Z.e)return true;a.zk=a.fang=a.hs=null;return false}
   return{start,schritt,blick,richt}}
- return{PAUSE,KRAFT,SPEZ,SPEZ3,spez,stufe,regeln}})();
+ return{PAUSE,KRAFT,SPEZ,SPEZ3,MEHR,nr,spez,stufe,regeln}})();
