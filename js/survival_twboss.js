@@ -7,7 +7,7 @@ const TWBOSS=(()=>{
  const{ZAHL,NAMEN,A,LAUF,TOT,platz,kreis,bahn,faecher,neu,wucht,los,rund,alle,trifft,inBahn,ma,hin,zieh,naechste,ph,wz,dreh,eben}=BOSS2,{alleZiele,LA}=MON.innen,{abst,blick}=MON,YS=1.25,R=Math.round,cos=Math.cos,sin=Math.sin,TAU=Math.PI*2,ev=o=>SURV.ev(o);
  // wu: Farbe der Wucht (BILD.a_mbw unten): 6 Gift, 7 Erde, 8 Seelen, jeweils die grosse ist +10
  const NEU={
-  spinnkoenigin:{n:'SPINNENKOENIGIN',welt:3,platz:0,hp:3500,dm:42,sp:.78,r:28,cd:[64,46],ab:[.5],zug:[['a1','a2','a4','a3'],['a5','a1','a4','a2','a3']],wu:16},
+  spinnkoenigin:{n:'SPINNENKOENIGIN',welt:3,platz:0,hp:3500,dm:42,sp:.78,r:28,cd:[64,46],ab:[.5],zug:[['a1','a2','a4','a3'],['a5','a1','a4','a2','a3']],raus:56,wu:16},
   baumriese:{n:'BAUMRIESE',welt:3,platz:1,hp:7500,dm:56,sp:.52,r:32,cd:[68,54,42],ab:[.66,.33],zug:[['a1','a2','a3','a4'],['a5','a1','a3','a2','a4'],['a6','a1','a5','a3','a2','a4']],wu:17},
   lichkoenig:{n:'LICHKOENIG',welt:3,platz:2,hp:4700,dm:46,sp:.7,r:26,cd:[62,46],ab:[.5],zug:[['a1','a2','a4','a3'],['a5','a1','a3','a2','a4']],abst:120,wu:18}};
  const ZU=new Set(['oben','sturz','unten']);   // hoch am Faden: kurz nicht zu treffen
