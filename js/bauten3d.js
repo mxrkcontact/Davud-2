@@ -10,7 +10,7 @@
 // =====================================================================================
 const BAU3D=(()=>{
  const an=()=>typeof BAU!=='undefined'&&!!(Wv&&Wv.srv&&K3D.M);
- const GR=[1,1.12,1.25],GP=GR.map(g=>[g,g]),VIER={};   // GR Groesse je Stufe (auch Menue und Lexikon), GP dasselbe als [Breite, Hoehe], Stufe 4: STUFE4.MASS. VIER[Bauart](w1,w2,fc) baut die Form der Stufe 4
+ const GR=[1,1.12,1.25],GP=GR.map(g=>[g,g]),VIER={},GROB={};   // GR Groesse je Stufe (auch Menue und Lexikon), GP dasselbe als [Breite, Hoehe], Stufe 4: STUFE4.MASS. VIER[Bauart](w1,w2,fc) baut die Form der Stufe 4, GROB[Name](B) ihre grobe Form fuer den Schatten
  // ---------------------------------------------------------- BAUTEILE (lokal: Fuss in 0, y nach oben, Blick des Kopfes nach +x)
  let K=null;const C=h=>K.colL(h);
  const kast=(B,x0,x1,y0,y1,z0,z1,c,d)=>K.box(B,x0,x1,y0,y1,z0,z1,c,d||K.mul(c,.78),d||K.mul(c,.7));
@@ -221,8 +221,14 @@ const BAU3D=(()=>{
  function netz(X,G,cast){const g=new K.T.Group(),m=new K.T.Mesh(G.g,X.mat);m.castShadow=cast;m.frustumCulled=false;g.add(m);if(G.kg){const k=new K.T.Mesh(G.kg,G.km);k.renderOrder=.2;k.frustumCulled=false;g.add(k)}return g}
  // ---------------------------------------------------------- EIN BAU IM BILD
  function neu(X,b){const F=form(X,b.ty,b.lv,b.o,...wege(b)),T=K.T,g=new T.Group(),o={key:F.k,g,kopf:null,F,h0:b.hp,wk:0,s:(b.id*7919%1000)/1000};
-  o.k=new T.Group();g.add(o.k);o.k.add(netz(X,F.b,K.q>0));if(F.h){o.kopf=netz(X,F.h,false);o.kopf.position.y=F.hy;o.k.add(o.kopf)}X.g.add(g);return o}
+  o.k=new T.Group();g.add(o.k);o.k.add(netz(X,F.b,K.q>0&&!X.gr[grob(b)]));if(F.h){o.kopf=netz(X,F.h,false);o.kopf.position.y=F.hy;o.k.add(o.kopf)}X.g.add(g);return o}
  function weg(X,o){X.g.remove(o.g)}
+ // Schatten der Stufe 4: je Bauart EIN unsichtbares Netz mit der groben Form (GROB) fuer alle Bauten zusammen. Die volle Form muesste sonst je Bau ein zweites Mal gezeichnet werden
+ const NGR=40,grob=b=>b.lv<4?'':b.ty==='spawn'?'burg':b.ty==='arrow'?b.w1==='schwer'?'donner':'orkan':b.w1==='flamme'?'vulkan':'sperr';
+ function grobNetze(X){X.gr={};if(!(K.q>0)||!STUFE4.an())return;const T=K.T,m=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});X.grM=m;
+  for(const n in GROB){const B=K.mkB();GROB[n](B);const o=new T.InstancedMesh(K.mesh(B,m).geometry,m,NGR);o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.castShadow=true;o.frustumCulled=false;o.count=0;o.visible=false;X.gr[n]=o;X.g.add(o)}}
+ function schatten(X,L){for(const n in X.gr)X.gr[n].count=0;for(const b of L){const m=X.gr[grob(b)],o=m&&X.inst.get(b.id);if(!o||m.count>=NGR)continue;o.g.updateMatrix();m.setMatrixAt(m.count++,o.g.matrix)}
+  for(const n in X.gr){const m=X.gr[n];m.visible=m.count>0;if(m.count)m.instanceMatrix.needsUpdate=true}}
  // Ein einzelnes Modell fuer die Vorschau (survival_vorschau.js): gleiche Netze wie im Kampf, haengt an keiner Szene. Waffe und Tuer zeigen schraeg nach vorn. null = Bauten noch nicht aufgebaut
  function modell(q){const X=alt;if(!X||!K||!BAUER[q.ty])return null;const F=form(X,q.ty,q.lv||1,q.o|0,...wege(q)),g=new K.T.Group();g.add(netz(X,F.b,false));if(F.h){const k=netz(X,F.h,false);k.position.y=F.hy;k.rotation.y=-.62;g.add(k)}else g.rotation.y=.5;return g}
  const gros=b=>b.lv>3?STUFE4.MASS[b.ty==='spawn'?b.w1:b.w2]||GP[2]:GP[(b.lv||1)-1];   // [Breite, Hoehe]
@@ -250,9 +256,9 @@ const BAU3D=(()=>{
   for(let i=0,n=W.kn(16);i<n;i++){const a=i/n*TAU,v=W.rn(.7,1.7);W.ball(x+Math.cos(a)*R*.8,g+3,z+Math.sin(a)*R*.8,W.rn(3.4,6),W.ERDE(),{vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:W.rn(.2,.8),l:W.rn(24,38)})}
   W.bogen(1,x,g+1.4,z,{w:Math.PI,r0:8,r1:R*2.2,l:18,c,c2:'#ffffff'});W.stern(x,g+(b.ty==='spawn'?26:40),z,26,c,10);for(const h of[14,30])W.spane(x,g+h,z,12,['#ffffff',c,'#ffd060'],3.6,{h:1.1})})}
  // Muendung: Blitz und Rauch je Weg, Kopf der Form zeigt nach b.aim
- function schuss(b,o){const W=FXW();if(!W||!o.kopf)return;const[w1,w2]=wege(b),w=w2||w1;if(!w)return;const[m,s]=gros(b),a=b.aim||0,L=(b.ty==='arrow'?15:11)*m,h=(o.F.hy+(b.ty==='arrow'?5:14))*s,x=b.x+Math.cos(a)*L,z=b.y*K3D.YS+Math.sin(a)*L,y=(b.z||K3D.hAt(b.x,b.y))+h,c=FUNK[w]||['#ffffff',WF[w]];klein(b,()=>{
-  if(b.ty==='arrow'){W.spane(x,y,z,w==='sturm'?9:4,c,w==='sturm'?3.4:2,{a,w:.5,h:.25});if(w==='sturm')W.bogen(1,b.x,b.z||K3D.hAt(b.x,b.y),b.y*K3D.YS,{w:Math.PI,r0:10,r1:34,l:12,c:'#b9a4ff',c2:'#ffffff'});if(w==='gift'||w==='eis')W.ball(x,y,z,2.6,c[1],{l:16,vy:.1})}
-  else{W.stern(x,y,z,w==='inferno'?24:17,c[1],7);W.spane(x,y,z,6,c,2.6,{a,w:.6,h:1});for(let i=0;i<W.kn(4);i++)W.ball(x+W.rn(-2,2),y+W.rn(0,3),z+W.rn(-2,2),W.rn(2.6,4.4),w==='frost'?'#dff6ff':'#8a8890',{vx:Math.cos(a)*W.rn(.3,.9),vz:Math.sin(a)*W.rn(.3,.9),vy:W.rn(.3,.7),l:W.rn(20,32)})}})}
+ function schuss(b,o){const W=FXW();if(!W||!o.kopf)return;const[w1,w2]=wege(b),w=w2||w1;if(!w)return;const[m,s]=gros(b),D=b.lv>3?STUFE4.dichte():1,a=b.aim||0,L=(b.ty==='arrow'?15:11)*m,h=(o.F.hy+(b.ty==='arrow'?5:14))*s,x=b.x+Math.cos(a)*L,z=b.y*K3D.YS+Math.sin(a)*L,y=(b.z||K3D.hAt(b.x,b.y))+h,c=FUNK[w]||['#ffffff',WF[w]];klein(b,()=>{
+  if(b.ty==='arrow'){W.spane(x,y,z,Math.ceil((w==='sturm'?9:4)*D),c,w==='sturm'?3.4:2,{a,w:.5,h:.25});if(w==='sturm')W.bogen(1,b.x,b.z||K3D.hAt(b.x,b.y),b.y*K3D.YS,{w:Math.PI,r0:10,r1:34,l:12,c:'#b9a4ff',c2:'#ffffff'});if(w==='gift'||w==='eis')W.ball(x,y,z,2.6,c[1],{l:16,vy:.1})}
+  else{W.stern(x,y,z,w==='inferno'?24:17,c[1],7);W.spane(x,y,z,Math.ceil(6*D),c,2.6,{a,w:.6,h:1});for(let i=0;i<W.kn(4*D);i++)W.ball(x+W.rn(-2,2),y+W.rn(0,3),z+W.rn(-2,2),W.rn(2.6,4.4),w==='frost'?'#dff6ff':'#8a8890',{vx:Math.cos(a)*W.rn(.3,.9),vz:Math.sin(a)*W.rn(.3,.9),vy:W.rn(.3,.7),l:W.rn(20,32)})}})}
  // Ruhe: selten ein Woelkchen an Bauten mit Gift, Eis, Feuer (hoechstens eines je Bau in der Luft)
  const DUNST={gift:'#8fdc6a',eis:'#e4f8ff',frost:'#e4f8ff',feuer:'#8a8890',flamme:'#5a5058',inferno:'#4a3a40'};
  function ruhe(b,o){if(K.q===0||tick%46!==((o.s*46)|0)||b.tot||b.bl>0)return;const W=FXW(),[w1,w2]=wege(b),c=DUNST[w2||w1];if(!W||!c)return;const[m,s]=gros(b),a=W.rn(0,TAU),r=11*m;klein(b,()=>W.ball(b.x+Math.cos(a)*r,(b.z||K3D.hAt(b.x,b.y))+W.rn(b.ty==='arrow'?26:14,b.ty==='arrow'?34:20)*s,b.y*K3D.YS+Math.sin(a)*r,W.rn(2.4,3.8),c,{vy:w2==='eis'||w2==='frost'?-.12:.35,l:40}))}
@@ -292,7 +298,7 @@ const BAU3D=(()=>{
   const k=1+.12*Math.sin(tick*.21)+.05*Math.sin(tick*.53);S.gl.scale.set(k,k,k)}
  // ---------------------------------------------------------- NETZE UND LEBEN
  let alt=null;   // Formen des letzten Aufbaus: Geometrien freigeben, auch wenn gerade kein Bau sie zeigt
- function frei(X){if(!X)return;for(const F of X.F.values())for(const G of[F.b,F.h])if(G){G.g.dispose();if(G.kg)G.kg.dispose()}X.F.clear();if(X.wg){X.wg.dispose();X.wg=null}}
+ function frei(X){if(!X)return;for(const F of X.F.values())for(const G of[F.b,F.h])if(G){G.g.dispose();if(G.kg)G.kg.dispose()}X.F.clear();for(const n in X.gr||{}){X.gr[n].geometry.dispose();X.gr[n].dispose()}X.gr={};if(X.wg){X.wg.dispose();X.wg=null}}
  // Stoff der Bauten: Comic-Stoff der Karte, dazu gl je Ecke: leuchten (bis 1 gemischt, ab 1 mit Puls) und flackernde Flammen (ab 3). Ohne das Attribut (alte Formen) bleibt alles gleich
  function stoffL(zt,du=0){const m=K.LOOK.stoff({satt:1.25}),f=m.onBeforeCompile;m.onBeforeCompile=q=>{f(q);q.uniforms.uZt=zt;q.vertexShader='attribute float gl;varying float vGl;uniform float uZt;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGl=gl;if(gl>2.5){float h=(gl-3.)/.9,p=position.x*.21+position.z*.17;transformed.x+=h*h*2.2*sin(uZt*.21+p);transformed.z+=h*h*2.2*cos(uZt*.17+p*1.7);transformed.y+=h*2.4*sin(uZt*.34+p*3.);}');
    q.fragmentShader='varying float vGl;uniform float uZt;\n'+q.fragmentShader.replace('#include <opaque_fragment>','if(vGl>2.5)outgoingLight=diffuseColor.rgb*1.3;else if(vGl>.01)outgoingLight=mix(outgoingLight,diffuseColor.rgb*(1.02+.14*step(.95,vGl)*sin(uZt*.08+vGl*9.)),min(1.,vGl));\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'comicbau';if(du){m.transparent=true;m.opacity=1-du}return m}
@@ -301,11 +307,13 @@ const BAU3D=(()=>{
   X.rg=ringNetz(X);X.ghR=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.9});X.ghM=new T.MeshBasicMaterial({color:new T.Color('#5aff8a'),transparent:true,opacity:.45,depthWrite:false});X.ghX=new T.MeshBasicMaterial({color:new T.Color('#5aff8a'),transparent:true,opacity:.3,depthWrite:false,depthTest:false});
   X.lm=new T.MeshBasicMaterial({vertexColors:true});X.gm=new T.MeshBasicMaterial({color:new T.Color('#ffb040'),transparent:true,opacity:.45,depthWrite:false,blending:T.AdditiveBlending});
   {const B=K.mkB();saeule(B,0,0,-4,4,4,4,8,[1,1,1]);saeule(B,0,0,4,7,4,0,8,[1,1,1]);saeule(B,0,0,-7,-4,0,4,8,[1,1,1]);X.gg=K.mesh(B,X.gm).geometry}
+  grobNetze(X);if(X.grM)r.mats.push(X.grM);
   r.mats.push(X.mat,...X.md,X.ghR,X.ghM,X.ghX,X.lm,X.gm);alt=X}
  function lebe(r,V){const X=r.bau;if(!X||!an())return;K=r.bau.K||K;const L=V.bau||[],da=new Set();X.zt.value=tick%100000;
   for(const b of L){if(!BAU3D_OK(b))continue;let o=X.inst.get(b.id);const w=wege(b),k=schl(b.ty,b.lv,b.o,w[0],w[1]);let um=false;if(o&&o.key!==k){um=o.st!==b.lv+w.join()&&!b.tot&&!(b.bl>0);weg(X,o);o=null}
    if(!o){o=neu(X,b);o.st=b.lv+w.join();o.sh=b.sh|0;X.inst.set(b.id,o);if(um){o.um=tick;umbau(b)}}da.add(b.id);if((b.sh|0)>o.sh+2)schuss(b,o);o.sh=b.sh|0;ruhe(b,o);stelle(o,b);if(X.md.length)durch(X,o,b)}
   for(const[id,o]of X.inst)if(!da.has(id)){weg(X,o);X.inst.delete(id)}
+  schatten(X,L);
   geist(X);haendler(X)}
  const BAU3D_OK=b=>b&&BAUER[b.ty]&&b.x===b.x&&b.y===b.y;
  {const n0=KBILD.netze,l0=KBILD.lebe;KBILD.netze=function(Kx,V,g){const r=n0(Kx,V,g);try{netze(Kx,V,r);if(r.bau)r.bau.K=Kx}catch(e){console.error('BAU3D netze',e)}return r};
@@ -314,4 +322,4 @@ const BAU3D=(()=>{
  function dreiecke(Kx){K=Kx;const out={};for(const ty of['arrow','mortar','spawn'])for(let lv=1;lv<=3;lv++){const f=BAUER[ty](lv,C('#4a8ad8'));out[ty+lv]=Math.round((f.B.p.length+(f.H?f.H.p.length:0))/9)}return out}
  // Fuer Tests und Bilder: Dreiecke aller Wege im Stil s
  function wegDreiecke(X,s){const s0=stil,out={};stil=s||stil;try{for(const ty in W2)for(const a of W2[ty])for(const c of['',...W3[a]]){const F=form(X,ty,c?3:2,0,a,c);out[ty+' '+a+(c?'+'+c:'')]=F.n}}finally{stil=s0}return out}
- return{VIER,gros,X:{k:()=>K,C,kast,saeule,dreh,rund,kugel,leucht,flamme,EISF,kristall,stachel,nagelring,standarte,wimpel,band,armbrust,teller,balken,aus,keil,schlauch,rad,blitz,schwert,um,TAU,WF},netze,lebe,form,modell,dreiecke,GR,W2,W3,WF,wege,wegDreiecke,FUNK,stil:v=>{if(v==='a'||v==='b'){stil=v;store.set('davud_bauform',v)}return stil}}})();
+ return{VIER,GROB,gros,X:{k:()=>K,C,kast,saeule,dreh,rund,kugel,leucht,flamme,EISF,kristall,stachel,nagelring,standarte,wimpel,band,armbrust,teller,balken,aus,keil,schlauch,rad,blitz,schwert,um,TAU,WF},netze,lebe,form,modell,dreiecke,GR,W2,W3,WF,wege,wegDreiecke,FUNK,stil:v=>{if(v==='a'||v==='b'){stil=v;store.set('davud_bauform',v)}return stil}}})();

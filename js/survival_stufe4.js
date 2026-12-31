@@ -50,4 +50,6 @@ const STUFE4=(()=>{
  {const s0=startArena;startArena=function(cfg){RUNDE=NET.role==='guest'?cfg&&cfg.s4?1:0:null;return s0(cfg)}}
  const an=()=>!!(typeof scene!=='undefined'&&scene==='arena'&&RUNDE!==null?RUNDE:AN);
  const frei=()=>an()&&welle()>=AB;
- return{an,setze(v){AN=v?1:0},AB,PREIS,HP,TAKT,MISCH,LEB,SCH,KOPF,SCHILD,MASS,DURCH,FORM,Z,TRUPP,W,form,frei}})();
+ // Nur Bild: wie viel Rauch, Funken und Spuren ein Geschoss der Stufe 4 bekommt. Bis fuenf Tuerme und Moerser der Stufe 4 voll (1), darueber teilen sie sich dieselbe Menge. Geschoss, Treffer und Trefferkreis bleiben
+ const DICHT=5,DMIN=.3;let dT=-1,dW=null,dV=1;const dichte=()=>{if(dT!==tick||dW!==Wv){dT=tick;dW=Wv;let n=0;for(const b of Wv&&Wv.bau||[])if(b.lv>3&&b.ty!=='spawn'&&!b.tot)n++;dV=n>DICHT?Math.max(DMIN,DICHT/n):1}return dV};
+ return{dichte,an,setze(v){AN=v?1:0},AB,PREIS,HP,TAKT,MISCH,LEB,SCH,KOPF,SCHILD,MASS,DURCH,FORM,Z,TRUPP,W,form,frei}})();

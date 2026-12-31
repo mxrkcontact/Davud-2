@@ -176,8 +176,13 @@ const BAU=(()=>{
   BILD.a_bpfeil={B:0,H:q=>q.gross?[36,36,Math.max(40,(q.col|0)+24),14]:[24,24,Math.max(30,(q.col|0)+14),10],h:(q,k)=>{const F=farbe(q.w);if(q.w&&typeof hdGlow==='function')hdGlow(q.x,q.y-ph(q,k),q.gross?26:13,rgb(F),.5,1);
    drehe(q,ph(q,k),c=>{if(q.gross)c.scale(1.9,1.9);if(q.w){c.globalAlpha*=.6;sline(c,2.4,F,-17,0,-9,0);c.globalAlpha/=.6}sline(c,q.w==='schwer'?4.6:3.4,OUT,-9,0,8,0);sline(c,q.w==='schwer'?2.8:1.6,q.w?F:'#c8a060',-9,0,8,0);poly(c,[{x:12,y:0},{x:6,y:-3},{x:6,y:3}],OUT);poly(c,[{x:11,y:0},{x:7,y:-1.8},{x:7,y:1.8}],q.w?shade(F,.55):'#e8f0f8');poly(c,[{x:-8,y:0},{x:-12,y:-3.4},{x:-10,y:0},{x:-12,y:3.4}],q.w?F:'#ff6050')})}};
   const gh=(q,k)=>{const u=Math.min(1,k/Math.max(1,q.r));return 40*(1-u)+4+260*u*(1-u)};
+  // ZIELKREISE sparen: der Vektor-Stift (vektor3d.js) fasst rund 17 volle Kreise. Laeuft er dreimal ueber, malt er sie bis zum Neuladen als Bildtafel, das kostet in jedem Bild Zeit.
+  // Sind viele Granaten in der Luft (ab KV, zurueck unter KZ), bekommen die der Stufe 4 einen einfachen Kreis, Nebengranaten und alle ab KR nur den Rand, ab KE keinen mehr. Nur Bild
+  const KV=10,KZ=6,KR=14,KE=24,KP=new Map();let kT=-1,kW=null,kV=false;
+  const kreisArt=q=>{if(kT!==tick||kW!==Wv){kT=tick;if(kW!==Wv)kV=false;kW=Wv;KP.clear();for(const p of Wv&&Wv.proj||[])if(p.t==='a_bgran')KP.set(p,KP.size);kV=KP.size>(kV?KZ:KV)}
+   if(!kV||!q.v4)return 0;const n=KP.get(q);return n===undefined?0:n>=KE?3:q.kl||n>=KR?2:1};
   BILD.a_bgran={B:q=>q.col+4,H:[18,18,120,8],
-   b:(q,k)=>{if(k>=q.r)return;const u=k/q.r,x=q.x+q.vx*(q.r-k),y=q.y+q.vy*(q.r-k),F=farbe(q.w,'#ff5030');oval(x,y,q.col,F,null,.1+.18*u);oval(x,y,q.col*u,F,null,.22);oval(x,y,q.col,null,F,.8,1.6);oval(q.x,q.y,5,'#000',null,.3)},
+   b:(q,k)=>{if(k>=q.r)return;const u=k/q.r,x=q.x+q.vx*(q.r-k),y=q.y+q.vy*(q.r-k),F=farbe(q.w,'#ff5030'),s=kreisArt(q);if(s){if(s<2)oval(x,y,q.col*u,F,null,.34);if(s<3)oval(x,y,q.col,null,F,.8,1.6);return}oval(x,y,q.col,F,null,.1+.18*u);oval(x,y,q.col*u,F,null,.22);oval(x,y,q.col,null,F,.8,1.6);oval(q.x,q.y,5,'#000',null,.3)},
    h:(q,k)=>{if(k>=q.r)return;const h=gh(q,k),x=q.x,y=q.y-h,F=farbe(q.w,'#ff8a30');if(q.w&&typeof hdGlow==='function')hdGlow(x,y,14,rgb(F),.45,1);circ(ctx,x,y,6.4,OUT);circ(ctx,x,y,5,q.w?shade(F,-.45):'#3a3a44');circ(ctx,x-1.6,y-1.8,1.8,'#9aa0b0');const s=Math.sin(k*.9)*1.4;poly(ctx,[{x:x+3,y:y-4},{x:x+5+s,y:y-11},{x:x+7,y:y-5}],F);circ(ctx,x+5,y-6,1.6,'#ffe080')}};
   BILD.a_bsplit={B:0,H:[14,14,26,6],h:(q,k)=>drehe(q,10,c=>{const F=farbe(q.w);c.globalAlpha*=Math.min(1,(q.r-k)/4+.3);sline(c,2,F,-11,0,-4,0);poly(c,[{x:8,y:0},{x:-4,y:-3.6},{x:-4,y:3.6}],OUT);poly(c,[{x:6.4,y:0},{x:-3,y:-2.2},{x:-3,y:2.2}],shade(F,.4))})};
   const sline=(c,w,f,x0,y0,x1,y1)=>{c.strokeStyle=f;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke()}}

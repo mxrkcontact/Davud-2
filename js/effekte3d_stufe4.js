@@ -45,12 +45,12 @@
  const amBau=(x,y,o,ty,d)=>(Wv.bau||[]).find(b=>b&&b.ty===ty&&b.o===o&&Math.hypot(b.x-x,(b.y-y)*YS)<d);
  const vor=(t,f)=>{const alt=PROJ[t];if(!alt)return;PROJ[t]=(p,m,g,z)=>{if(p.v4&&!m.v4&&da()){m.v4=1;if(p.age<9)try{f(p,p.x-(p.vx||0)*p.age,p.y-(p.vy||0)*p.age)}catch(e){console.error('Stufe-4-Effekt',t,e)}}return alt(p,m,g,z)}};
  // Ausbruch: Feuersaeule und Brocken, bei Eis springt das Feld in Splitter
- vor('a_bgran',(p,x,y)=>{if(amBau(x,y,p.o,'mortar',13)||!einmal('v'+Math.round(x)+','+Math.round(y)))return;const z=y*YS,g=hoehe(x,z),eis=p.w==='frost',r=eis?58:p.w==='inferno'?62:44,c=eis?'#7fdcff':'#ff7a1e';
-  stern(x,g+16,z,60,c,11);stern(x,g+16,z,32,W,7);for(const[q,l,k]of[[1,20,c],[.66,14,W]])ring(x,g,z,r*q,l,k,eis?'#2a8ad8':'#ff3a10');spane(x,g+10,z,26,eis?[W,'#7fdcff','#c8f2ff']:FEU,6.2);brocken(x,g+4,z,9,eis?'#c8f0ff':STEIN(),3);decke(0,x,g+1,z,{r:r*.8,l:70,g:3,aus:30,c,c2:eis?'#0c1c2c':'#180a06'});
-  if(eis)for(let i=0;i<kn(14);i++){const a=i/14*TAU,q=r*rn(.3,.8);scholle.lass(x+cos(a)*q,g-2,z+sin(a)*q,{l:rn(26,38),a,n:-.4,c:i%2?'#dff8ff':'#8fdcff',je(b,u){const e=Math.min(1,b.t/3)*(u>.6?(1-u)/.4:1);b.s=[.8,1.3*Math.max(.02,e),.8]}})}
+ vor('a_bgran',(p,x,y)=>{if(amBau(x,y,p.o,'mortar',13)||!einmal('v'+Math.round(x)+','+Math.round(y)))return;const z=y*YS,g=hoehe(x,z),eis=p.w==='frost',r=eis?58:p.w==='inferno'?62:44,c=eis?'#7fdcff':'#ff7a1e',d=STUFE4.dichte(),kn=n=>FX3.W.kn(n*d),ce=n=>Math.ceil(n*d);
+  stern(x,g+16,z,60,c,11);stern(x,g+16,z,32,W,7);for(const[q,l,k]of[[1,20,c],[.66,14,W]])ring(x,g,z,r*q,l,k,eis?'#2a8ad8':'#ff3a10');spane(x,g+10,z,ce(26),eis?[W,'#7fdcff','#c8f2ff']:FEU,6.2);brocken(x,g+4,z,ce(9),eis?'#c8f0ff':STEIN(),3);decke(0,x,g+1,z,{r:r*.8,l:70,g:3,aus:30,c,c2:eis?'#0c1c2c':'#180a06'});
+  if(eis)for(let i=0,m=kn(14);i<m;i++){const a=i/m*TAU,q=r*rn(.3,.8);scholle.lass(x+cos(a)*q,g-2,z+sin(a)*q,{l:rn(26,38),a,n:-.4,c:i%2?'#dff8ff':'#8fdcff',je(b,u){const e=Math.min(1,b.t/3)*(u>.6?(1-u)/.4:1);b.s=[.8,1.3*Math.max(.02,e),.8]}})}
   else for(let i=0;i<kn(24);i++){const a=rn(0,TAU),q=rn(0,r*.45);flamme.lass(x+cos(a)*q,g+1,z+sin(a)*q,{l:rn(22,40),vx:cos(a)*.5,vz:sin(a)*.5,vy:rn(1.4,3.6),a,c:FEU[i%3],je(b,u){b.s=4*(1-u)}})}
   for(let i=0;i<kn(9);i++){const a=rn(0,TAU);ball(x+cos(a)*r*.4,g+6,z+sin(a)*r*.4,rn(5,9),eis?i%2?'#e8fbff':'#a8dcf4':i%2?'#5a4646':'#33282a',{vx:cos(a)*1.2,vz:sin(a)*1.2,vy:rn(.5,1.4),l:rn(30,46)})}});
  // Orkan: der Windring geht nur bei Pfeilen los, die nicht zum Ziel fliegen (b.aim zeigt zum Ziel)
  vor('a_bpfeil',(p,x,y)=>{const b=amBau(x,y,p.o,'arrow',13);if(!b||b.w1!=='schnell')return;const w=Math.atan2(p.vy*YS,p.vx)-(b.aim||0);if(cos(w)>.6||!einmal('o'+b.id))return;const z=b.y*YS,g=b.z||hoehe(b.x,z),c=BAU3D.WF[b.w2]||'#ffc83a';
-  for(const[h,q,l]of[[34,1,14],[22,.8,11]])bogen(0,b.x,g+h,z,{w:PI,r0:14,r1:58*q,h:5,l,c:'#fff6dc',c2:c});ring(b.x,g,z,52,14,c,W);spane(b.x,g+36,z,18,[W,c],5)});
+  for(const[h,q,l]of[[34,1,14],[22,.8,11]])bogen(0,b.x,g+h,z,{w:PI,r0:14,r1:58*q,h:5,l,c:'#fff6dc',c2:c});ring(b.x,g,z,52,14,c,W);spane(b.x,g+36,z,Math.ceil(18*STUFE4.dichte()),[W,c],5)});
 })();

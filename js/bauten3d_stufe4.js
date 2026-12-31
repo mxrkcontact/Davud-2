@@ -93,6 +93,14 @@
   if(w1==='tank')for(const s of[1,-1]){dreh(B,S=>{rund(S,0,0,[[0,4.6],[6,5.4],[12,3.6],[15,0]],6,[C('#4e5a5e'),C('#7d8a8c'),C('#98a6a8')]);leucht(S,1.1,()=>{for(const q of[1,-1])kugel(S,q*1.7,9.4,4.2,1.1,wf,5);balken(S,[-3.4,2.4,5],[1,5.6,5.4],.55,wf);balken(S,[1,5.6,5.4],[3.6,3,5],.55,wf)})},s*18,0,20.5,0,0)}
   return{B,H:null,F,G:null,hy:0}}
 
+ // GROBE FORM je Bauart, nur fuer den Schatten: unsichtbar, haengt in bauten3d.js als ein Netz fuer alle Bauten der Stufe 4. Gleicher Umriss, rund ein Zehntel der Dreiecke
+ const g=[1,1,1],T=(B,x,z,y0,y1,r0,r1,n)=>saeule(B,x,z,y0,y1,r0,r1,n,g);
+ Object.assign(BAU3D.GROB,{
+  orkan(B){T(B,0,0,0,5,14.2,13,6);T(B,0,0,5,32,10.8,9,6);T(B,0,0,30,39,11,14,6);balken(B,[-3,34,-12.6],[-3,62,-12.6],.8,g)},
+  donner(B){const r=1.414;T(B,0,0,0,7,13.4*r,12.2*r,4);T(B,0,0,7,34,10.6*r,11*r,4);um(4,(a,x,z)=>T(B,x*15.6,z*15.6,0,47,2.7,2,4),.785);balken(B,[0,34,-12],[0,62,-12],.8,g)},
+  sperr(B){T(B,0,0,0,5,15.6,14.4,8);T(B,0,0,5,14,13,12.8,8);um(6,(a,x,z)=>balken(B,[x*10,6,z*10],[x*18,11,z*18],3,g),.52);balken(B,[-4,14,-12.4],[-4,42,-12.4],.8,g)},
+  vulkan(B){T(B,0,0,0,4,17.6,14.8,8);T(B,0,0,4,20,14.8,10,8);um(5,(a,x,z)=>T(B,x*16,z*16,0,9,2.8,.1,4),.3);balken(B,[-5,16,-10.8],[-5,42,-10.8],.8,g)},
+  burg(B){const r=1.414;T(B,0,0,0,15,16.6*r,16.4*r,4);um(4,(a,x,z)=>{T(B,x*21,z*20.6,0,22,4.9,4.9,6);T(B,x*21,z*20.6,22,36,6.4,0,6)},.785);kast(B,-7.6,7.6,2,23,12,17.6,g);T(B,0,-3,2,29,9.8,10,6);T(B,0,-3,29,40,10.8,6.4,6);T(B,0,-3,40,49,6.4,7,5)}});
  BAU3D.VIER.arrow=(w1,w2,fc)=>w1==='schwer'?donner(w2,fc):orkan(w2,fc);
  BAU3D.VIER.mortar=(w1,w2,fc)=>w1==='flamme'?vulkan(w2,fc):sperr(w2,fc);
  BAU3D.VIER.spawn=burg;
