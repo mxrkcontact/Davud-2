@@ -89,7 +89,7 @@ const MON3C=(()=>{
 
  if(ATLANTIS.an){
  // Bewegung einer alten Art erweitern: neue Haltungen von hier, alles andere wie in bewegung3d_mon.js
- const dazu=(nr,kd,F)=>{const v=V[nr];if(!v)return;const f0=v.f,o0=v.o;mon(nr,kd,v.text,F);const f1=V[nr].f,A=[...new Set([...v.art,...Object.keys(F)])];BWG.neu(nr,kd,A,X=>(F[X.art]?f1:f0)(X),v.text,o0)};
+ const dazu=(nr,kd,F,wenn)=>{const v=V[nr];if(!v)return;const f0=v.f,o0=v.o;mon(nr,kd,v.text,F);const f1=V[nr].f,A=[...new Set([...v.art,...Object.keys(F)])];BWG.neu(nr,kd,A,X=>(F[X.art]&&(!wenn||wenn(X.art))?f1:f0)(X),v.text,o0)};
  const farb=(kd,P)=>Object.assign(MON3.PAL[kd],P);
 
  // ============================================================ RIESENKRABBE: Breitseite voran. +x ist die Laufrichtung, dort sitzt die Riesenschere. Das Gesicht schaut immer zur Kamera (ZUS-frei: HD dreht sich herum). 14 Knochen
@@ -172,9 +172,10 @@ const MON3C=(()=>{
   ko:X=>{const t=X.w.tk-X.S.ko,I=X.I,Z=I.slice(),f=ab(z01(t/9)),b=wipp(t-9,.34,.07),d=wipp(t-9,.34,.07);Z[O.H+1]-=8.4*f;Z[O.H]-=1;Z[O.y+1]+=-.3*huegel(t,0,10)+.42*b;Z[O.y+2]+=.3*wipp(t-11,.29,.07);Z[O.n+1]+=.5*wipp(t-8,.5,.08);Z[O.s+2]+=5*sin(PI*z01(t/9))*(t<9?1:0)+1.4*abs(d);Z[O.R]=mix(I[O.R],3,f);Z[O.R+1]=mix(I[O.R+1],-3,f);Z[O.R+2]=mix(I[O.R+2],19,f);Z[O.L]=mix(I[O.L],4,f);Z[O.L+1]=mix(I[O.L+1],-3,f);Z[O.L+2]=mix(I[O.L+2],-18,f);Z[O.W]=.1;Z[O.W+1]=mix(.9,.05,f);Z[O.W+2]=mix(.2,1,f);Z[O.A]=7*f;Z[O.B]=5*f;Z[O.A+2]=8;Z[O.B+2]=-8;Z[O.A+3]=-1*f;Z[O.B+3]=-1*f;Z[O.s]-=.12*huegel(t,8,14);return Z}});
 
  // ============================================================ HAIKRIEGER: taucht kopfueber ab, nur die grosse Rueckenflosse (ZUS 0) mit Bugwelle (ZUS 1) zieht ihre Kreise, dann springt er heraus. Koerper wie bisher
- {const z0=D.hai.zusatz,TIEF=62;
+ // Nur im SURVIVAL taucht er: in der WILDEN ARMEE (3 GEGEN 3) stuermt er weiter wie bisher und ist dabei ganz zu sehen
+ {const z0=D.hai.zusatz,TIEF=62,taucht=()=>typeof Wv!=='undefined'&&!!Wv&&!!Wv.srv;
  D.hai.zusatz=x=>{if(z0)z0(x);const{p,S,art:a,tk,dt,setz,v,vs}=x,k=p.at|0,T=NZ.hai.tauch,Z=S.v,s2=Z?Z[O.s+2]:0,sy=Z?Z[O.s]:1,s1=Z?Z[O.s+1]:0;
-   const u=a==='sturm'?1:a==='a1'?stufe(k,T-5,T):a==='a2'?1-z01(k/3):0;S.hF=S.hF===undefined?u:S.hF+(u-S.hF)*(1-Math.pow(.6,dt));const f=S.hF;
+   const u=a==='sturm'&&taucht()?1:a==='a1'?stufe(k,T-5,T):a==='a2'?1-z01(k/3):0;S.hF=S.hF===undefined?u:S.hF+(u-S.hF)*(1-Math.pow(.6,dt));const f=S.hF;
    if(f<.03){setz(ZUS,gross(EINS,.001),[0,0,0]);setz(ZUS+1,gross(EINS,.001),[0,0,0]);return}
    const sw=.2*sin(tk*.35)+klemm(-vs*.12,-.4,.4),y=-s2/(sy||1);if(abs(s1)>.02){setz(ZUS,gross(EINS,.001),[0,0,0]);setz(ZUS+1,gross(EINS,.001),[0,0,0]);return}
    setz(ZUS,gross(rot(sw*.5,.05*sin(tk*.2),-sw*.7),.5+.5*f,f),[0,y-1+.6*sin(tk*.2),0]);setz(ZUS+1,gross(EINS,f*(.9+.06*sin(tk*.5)),f*(.7+.3*klemm(v/3,0,1))),[0,y+.4,0])};
@@ -188,7 +189,7 @@ const MON3C=(()=>{
   sturm:X=>{const Z=X.I.slice();Z[O.s+2]=-TIEF;return Z},
   // Sprung aus dem Wasser: steigt steil auf, kippt in der Luft und schlaegt mit dem Bauch auf
   a2:X=>{const k=X.k,n=NZ.hai.flug,u=w1(k,n),Z=plus(X.I,{H:[0,1,0],y:[0,-.1,0],c:[0,-.24,0],n:[0,-.5,0]});Z[O.s+1]=mix(-.5,-1.62,weich(u));Z[O.s+2]=-30*(1-auf(w1(k,5)))+36*sin(PI*min(1,u*.96))+7*u;Z[O.R]=5;Z[O.R+1]=12;Z[O.R+2]=9;Z[O.L]=5;Z[O.L+1]=12;Z[O.L+2]=-9;Z[O.W]=.3;Z[O.W+1]=.95;Z[O.W+2]=.1;Z[O.A]=-7;Z[O.B]=-6;Z[O.A+3]=.9;Z[O.B+3]=.9;return Z},
-  a3:X=>{const k=X.k,e=NZ.hai.matt,I=X.I,l=1-stufe(k,20,34),a=k*.13,Z=plus(I,{H:[-.6+1.4*cos(a)*(1-l),-2,2.4*sin(a)*(1-l)],y:[0,.16,-.1*sin(a)*(1-l)],c:[0,.16,.12*sin(a-.5)*(1-l)],n:[.3*cos(a-.9)*(1-l),.2,.3*sin(a-.9)*(1-l)],R:[0,-2,-1],L:[0,-2,1]});Z[O.s+1]-=1.55*l;Z[O.s+2]+=(6+2.4*abs(wipp(k,.5,.12))+.7*sin(k*1.2)*huegel(k,8,20))*l;Z[O.W]=.2;Z[O.W+1]=-.95;return Z}})}
+  a3:X=>{const k=X.k,e=NZ.hai.matt,I=X.I,l=1-stufe(k,20,34),a=k*.13,Z=plus(I,{H:[-.6+1.4*cos(a)*(1-l),-2,2.4*sin(a)*(1-l)],y:[0,.16,-.1*sin(a)*(1-l)],c:[0,.16,.12*sin(a-.5)*(1-l)],n:[.3*cos(a-.9)*(1-l),.2,.3*sin(a-.9)*(1-l)],R:[0,-2,-1],L:[0,-2,1]});Z[O.s+1]-=1.55*l;Z[O.s+2]+=(6+2.4*abs(wipp(k,.5,.12))+.7*sin(k*1.2)*huegel(k,8,20))*l;Z[O.W]=.2;Z[O.W+1]=-.95;return Z}},a=>a!=='sturm'||taucht())}
  // Haltung aus dem Monster-Objekt: wie in monster3d_a.js, aber jede Sonderhaltung (ma) kommt unveraendert an
  }
  const halt=(kd,N,GR)=>(a,h)=>{const ac=a.act,M=MON.W[a.art]||null;h.act=ac==='die'?'ko':ac==='attack'?'light':ac==='walk'?'walk':ac==='hit'?'hit':'idle';h.mv=ac==='attack'?{s:M&&M.ws||14,a:3,r:M&&M.wr||13}:null;h.ma=ac==='die'||ac==='rise'||ac==='hit'?'':a.ma||'';h.hp=a.hp;if(GR)N.k=GR*(M&&a.r>M.r?min(1.5,a.r/M.r):1)};
