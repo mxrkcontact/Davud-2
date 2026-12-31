@@ -122,8 +122,9 @@ const EIN=(()=>{
  {const s0=stepArena;stepArena=function(){const V=Wv;if(G&&G.V===V&&!G.ok&&V.phase==='intro'&&A3D.on){V.phase='fight';V.pt=0;V.banner='';G.ok=true}s0();if(LE)lehrSchritt()}}
 
  // ---------------------------------------------------------- KAMERA: aus der Lage des Films in die des Kampfs. Laeuft nach der Kampfkamera und vor den Bildtafeln (GLZ.hooks), darum stimmen alle Anzeigen
+ const FARB={0:['#5fe8ff','#e6fbff'],1:['#ff9a30','#fff0d8'],3:['#9aff6a','#eaffd8']},FW=()=>FARB[Wv.srv.w]||FARB[0];   // je Welt: Ring beim Gebruell, Blende
  let G=null,A1=null;const D1={a:62,b:40},bildT=()=>G?tick-G.t0:99;
- function gleit(V,q,me){if(!G||G.V!==V||!me||!G.cam)return;if(!G.t0){G.t0=tick;if(G.art==='b'){const m=V.srv.boss;ev({k:'shake',v:9});ev({k:'sfx',s:m?'roar':'heavy'});if(m){m.ma='wut';m.act='attack';m.at=0;for(const r of[40,70,110])ev({k:'ring',x:m.x,y:m.y,r,c:V.srv.w===1?'#ff9a30':'#5fe8ff'})}}}
+ function gleit(V,q,me){if(!G||G.V!==V||!me||!G.cam)return;if(!G.t0){G.t0=tick;if(G.art==='b'){const m=V.srv.boss;ev({k:'shake',v:9});ev({k:'sfx',s:m?'roar':'heavy'});if(m){m.ma='wut';m.act='attack';m.at=0;for(const r of[40,70,110])ev({k:'ring',x:m.x,y:m.y,r,c:FW()[0]})}}}
   const t=bildT(),D=D1[G.art];if(t>=D)return;const c=G.cam,T=c.position.constructor,A=A1||(A1={r:new T(),z:new T(),o:new T()}),v=K3D.view(V,mySlot()),R=K3D.toWorld(v,1,0),F=K3D.toWorld(v,0,-1),hx=me.x,hz=me.y*YS,hy=me.z||0;
   // Kampf: Blickpunkt auf der Sehlinie, so weit wie der Held
   c.getWorldDirection(A.r);const dk=A.o.set(hx,hy,hz).sub(c.position).length();A.z.copy(c.position).addScaledVector(A.r,dk);const N={x:A.z.x,y:A.z.y,z:A.z.z,g:Math.atan2(c.position.x-A.z.x,c.position.z-A.z.z),n:Math.asin(klemm(-A.r.y,-1,1)),d:dk,r:0};
@@ -140,7 +141,7 @@ const EIN=(()=>{
  {const t0=touchOverlay;touchOverlay=function(){gedimmt(t0);if(LE&&scene==='arena'&&Wv===LE.V)lehrBild();if(!G||G.V!==Wv||scene!=='arena')return;const t=bildT();
    if(!G.t0){if(G.ok||!G.g||!G.g.bild)return}   // noch kein 3D-Bild
    if(G.art==='a'&&G.g&&G.g.bild){const a=1-sanft(t/30);if(a>0){const z=1+t*.0022;ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.drawImage(G.g.bild,-CW/2,-H/2,CW,H);ctx.restore()}}
-   if(G.art==='b'){const a=Math.pow(klemm(1-t/16,0,1),1.5);if(a>0){ctx.save();ctx.globalAlpha=a;ctx.fillStyle=Wv.srv.w===1?'#fff0d8':'#e6fbff';ctx.fillRect(-OX,0,CW,H);ctx.restore()}}
+   if(G.art==='b'){const a=Math.pow(klemm(1-t/16,0,1),1.5);if(a>0){ctx.save();ctx.globalAlpha=a;ctx.fillStyle=FW()[1];ctx.fillRect(-OX,0,CW,H);ctx.restore()}}
    if(t>D1[G.art]+30)G=null}}
 
  // ---------------------------------------------------------- ERSTE RUNDE: erst leuchtet nur ANGRIFF, dann kommen DASH, SPEZIAL und ULTIMATE dazu. Die Knoepfe gehen von Anfang an, sie sind nur noch blass
