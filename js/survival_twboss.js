@@ -7,7 +7,7 @@ const TWBOSS=(()=>{
  const{ZAHL,NAMEN,A,LAUF,TOT,platz,kreis,bahn,faecher,neu,wucht,los,rund,alle,trifft,inBahn,ma,hin,zieh,naechste,ph,wz,dreh,eben}=BOSS2,{alleZiele,LA}=MON.innen,{abst,blick}=MON,YS=1.25,R=Math.round,cos=Math.cos,sin=Math.sin,TAU=Math.PI*2,ev=o=>SURV.ev(o);
  // wu: Farbe der Wucht (BILD.a_mbw unten): 6 Gift, 7 Erde, 8 Seelen, jeweils die grosse ist +10
  const NEU={
-  spinnkoenigin:{n:'SPINNENKOENIGIN',welt:3,platz:0,hp:3500,dm:42,sp:.78,r:28,cd:[64,46],ab:[.5],zug:[['a1','a2','a4','a3'],['a5','a1','a4','a2','a3']],wu:16},
+  spinnkoenigin:{n:'SPINNENKOENIGIN',welt:3,platz:0,hp:3500,dm:42,sp:.78,r:28,cd:[64,46],ab:[.5],zug:[['a1','a2','a4','a3'],['a5','a1','a4','a2','a3']],raus:56,wu:16},
   baumriese:{n:'BAUMRIESE',welt:3,platz:1,hp:7500,dm:56,sp:.52,r:32,cd:[68,54,42],ab:[.66,.33],zug:[['a1','a2','a3','a4'],['a5','a1','a3','a2','a4'],['a6','a1','a5','a3','a2','a4']],wu:17},
   lichkoenig:{n:'LICHKOENIG',welt:3,platz:2,hp:4700,dm:46,sp:.7,r:26,cd:[62,46],ab:[.5],zug:[['a1','a2','a4','a3'],['a5','a1','a3','a2','a4']],abst:120,wu:18}};
  const ZU=new Set(['oben','sturz','unten']);   // hoch am Faden: kurz nicht zu treffen
@@ -65,9 +65,11 @@ const TWBOSS=(()=>{
  const SF=[[74,0],[132,66],[104,0]];
  // Boden bricht auf: 60 Schritte Warnung, damit auch der langsamste Held zu Fuss herauskommt. Der naechste Aufbruch zeigt sich erst, wenn der vorige vorbei ist
  const WALD={ab:8,la:60,frei:78,je:64,ende:8+2*64+60+40};
- // Die Kreise eines Aufbruchs: einer unter jedem Helden, auch in der Ecke (stehen zwei auf einem Fleck, nur einer), dazu zwei Ringe um den Riesen. Ein Ringkreis, der einem Helden den Weg hinaus versperrt, faellt weg
- const aufbruch=(m,hs,i)=>{const L=[],geht=(x,y)=>x>=24&&y>=20&&x<=K3D.M.w-24&&y<=K3D.M.h-20,nah=(A,x,y,r)=>A.some(q=>Math.hypot(q[0]-x,(q[1]-y)*YS)<r);for(const h of hs)if(abst(m,h)<330&&!nah(L,h.x,h.y,27))L.push([h.x,h.y]);
-  const N=L.slice();for(const[r,n]of[[72,5],[142,8]])for(let j=0;j<n;j++){const w=j*TAU/n+i*TAU/n/3+r,x=m.x+cos(w)*r,y=m.y+sin(w)*r/YS;if(geht(x,y)&&!nah(N,x,y,WALD.frei))L.push([x,y])}return L};
+ // Die Kreise eines Aufbruchs: einer unter jedem Helden, auch in der Ecke, dazu zwei Ringe um den Riesen. Stehen Helden dicht beisammen, bekommt nur der einen, der naeher am Rand steht: Kreise, die sich ueberdecken, wuerden sie an der Wand einsperren.
+ // Ein Ringkreis, der einem Helden den Weg hinaus versperrt, faellt weg
+ const aufbruch=(m,hs,i)=>{const L=[],M=K3D.M,nah=(A,x,y,r)=>A.some(q=>Math.hypot(q[0]-x,(q[1]-y)*YS)<r),rand=h=>Math.min(h.x,M.w-h.x,h.y*YS,(M.h-h.y)*YS),H=hs.filter(h=>abst(m,h)<330).sort((a,b)=>rand(a)-rand(b));
+  for(const h of H)if(!nah(L,h.x,h.y,60))L.push([h.x,h.y]);
+  const N=H.map(h=>[h.x,h.y]);for(const[r,n]of[[72,5],[142,8]])for(let j=0;j<n;j++){const w=j*TAU/n+i*TAU/n/3+r,x=m.x+cos(w)*r,y=m.y+sin(w)*r/YS;if(x>=24&&y>=20&&x<=M.w-24&&y<=M.h-20&&!nah(N,x,y,WALD.frei))L.push([x,y])}return L};
  A.baumriese={
   a1:{da:(m,t,d)=>d<235&&eben(m,t),los(m,t){ma(m,'a1');m.hs=[];const w=wz(m,t);m.wa=w;for(const v of[[0],[-.5,0,.5],[-.9,-.45,0,.45,.9]][ph(m)])reihe(m,w+v,42);ev({k:'sfx',s:'heavy'})}},
   a2:{da:(m,t,d)=>d<150&&eben(m,t),los(m){ma(m,'a2');ev({k:'sfx',s:'waechter'})}},

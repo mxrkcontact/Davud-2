@@ -161,6 +161,9 @@ const BOSS2=(()=>{
   const v=m.sp*(1+.22*ph(m))*(m.slow>0?.6:1);
   // Abstandhalterin: weicht zurueck, aber nicht in den Rand der Karte
   if(Z.abst){m.act='walk';m.rush=0;if(d<Z.abst-34){const M=K3D.M,dx=m.x-t.x,dy=(m.y-t.y)*YS,L=Math.hypot(dx,dy)||1,rx=1-m.x/M.w*2,ry=1-m.y/M.h*2,X=dx/L+rx**5*3,Y=dy/L+ry**5*3,l=Math.hypot(X,Y)||1;geh(m,m.x+X/l*40,m.y+Y/l*40/YS,v)}else if(d>Z.abst+26||!eben(m,t))geh(m,t.x,t.y,v);else{const s=sin((m.id*37+V.frame)*.012)>0?1:-1,w=wz(m,t)+s*1.57;geh(m,m.x+cos(w)*30,m.y+sin(w)*30/YS,v*.6)}blick(m,t.x,t.y);return}
+  // Steht der Held unter ihr (nach einem Sprung), tritt sie zurueck, bis man ihn wieder sieht. Sie nimmt die Richtung mit dem meisten Platz, moeglichst geradeaus nach hinten
+  if(Z.raus&&d<Z.raus&&eben(m,t)){const alt=m.rz&&V.frame-m.rz[2]<30&&Math.hypot(m.x-m.rz[3],m.y-m.rz[4])>.05?m.rz:null;if(alt){alt[3]=m.x;alt[4]=m.y}else{const w=d>3?Math.atan2((m.y-t.y)*YS,m.x-t.x):(m.aim||0)+Math.PI,z=m.z||0;let b=null,bl=-1;for(const q of[0,.5,-.5,1,-1,1.5,-1.5,2,-2,2.6,-2.6,3.1]){let l=0;while(l<75&&SURV.frei(m.x+cos(w+q)*(l+15),m.y+sin(w+q)*(l+15)/YS,z)&&Math.abs(K3D.hAt(m.x+cos(w+q)*(l+15),m.y+sin(w+q)*(l+15)/YS)-z)<3)l+=15;if(l>bl){bl=l;b=w+q}}m.rz=[cos(b),sin(b),V.frame,m.x+9,m.y]}
+   geh(m,m.x+m.rz[0]*40,m.y+m.rz[1]*40/YS,v*1.7);m.act='walk';m.rush=0;blick(m,t.x,t.y);return}
   if(d>m.r+34||!eben(m,t)){geh(m,t.x,t.y,v);m.act='walk';m.rush=0}else{m.act='idle';m.rush=1;blick(m,t.x,t.y)}}
  {const s0=BOSSE.step,a0=BOSSE.auftritt;BOSSE.step=function(m,V){return ist(m)?step(m,V):s0.apply(this,arguments)};
   BOSSE.auftritt=function(m){if(!ist(m))return a0.apply(this,arguments);Object.assign(m,{t:'mboss',act:'rise',at:0,ma:'',wut:0,cd:60,zug:0,boss:true,da_:0});const[x,y]=platz(m.x,m.y);m.x=x;m.y=y;m.z=K3D.hAt(x,y);los(0,'bossauftritt',9);wucht(m,m.x,m.y,60,ZAHL[m.art].wu??(ZAHL[m.art].welt?4:1))}}
