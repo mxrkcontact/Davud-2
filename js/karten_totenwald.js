@@ -3,7 +3,7 @@
 // Haengt sich hinter karten_tore.js an KBILD. Alles Feste liegt in den vorhandenen Netzen der Karte (kein eigener Zeichenaufruf). Dazu ein Netz fuer das Licht der Laternen und eins fuer die Seelen.
 // Graeberfelder: rand mit Hoehe GRAB (22), fest wie die niedrigen Mauern, gezeichnet hier statt in karten_tore.js. Pfeiler der Kapelle: rand mit Hoehe 60 (karten_tore.js).
 const TWALD=(()=>{
- const GRAB=22,an=()=>!!(K3D.M&&K3D.M.srv&&K3D.M.id==='srv_totenwald'),YS=1.25;
+ const GRAB=22,an=()=>!!(K3D.M&&K3D.M.srv&&(K3D.M.id==='srv_totenwald'||K3D.M.welt===3)),YS=1.25;
  // Ast oder Stamm: Rohr entlang der Punkte P [[x,y,z,r],...], n Ecken
  function rohr(K,B,P,c0,c1,n=5){for(let j=0;j<P.length-1;j++){const a=P[j],b=P[j+1],d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d)||1,u=d.map(v=>v/l),h=Math.abs(u[1])>.9?[1,0,0]:[0,1,0];
    let s=[u[1]*h[2]-u[2]*h[1],u[2]*h[0]-u[0]*h[2],u[0]*h[1]-u[1]*h[0]];const sl=Math.hypot(...s)||1;s=s.map(v=>v/sl);const t=[u[1]*s[2]-u[2]*s[1],u[2]*s[0]-u[0]*s[2],u[0]*s[1]-u[1]*s[0]],p=(q,w)=>[0,1,2].map(i=>q[i]+(s[i]*Math.cos(w)+t[i]*Math.sin(w))*q[3]),m=(P.length-1)||1,ca=K.mixc(c0,c1,j/m),cb=K.mixc(c0,c1,(j+1)/m);

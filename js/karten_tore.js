@@ -187,7 +187,7 @@ const TORE=(()=>{
  // ---------------------------------------------------------- NETZE (einmal je Aufbau) und LEBEN (je Bild)
  function netze(K,V,R){if(!an()||!ZT.length&&!LU.length)return;const T=K.T,g=new T.Group(),mat=K.LOOK.stoff({satt:1.15}),X=R.srv={g,T:[],mats:[mat]};R.g.add(g);
   // feste Tageszeit fuer die Arena (GLANZ, glanz_himmel.js): K5a NACHT
-  V.tz=K3D.M.id==='srv_totenwald'?4:3;   // 4: MOORNACHT, nur Totenwald
+  V.tz=K3D.M.id==='srv_totenwald'||K3D.M.welt===3?4:3;   // 4: MOORNACHT, nur Totenwald
   for(const t of ZT){const P=teil(K,t),G=new T.Group();G.position.set(t.p[0],t.p[1],t.p[2]);G.rotation.y=t.ry;P.m=P.B.map(b=>{const m=K.mesh(b,mat);m.castShadow=K.q>0;const H=new T.Group();H.add(m);G.add(H);return H});
    // Drehpunkt der Tuerfluegel an der Angel
    P.G=G;g.add(G);X.T.push(P)}
