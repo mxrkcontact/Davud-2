@@ -44,7 +44,8 @@ const BURG3=(()=>{
  let LAEDT=false;
  {const k0=K3D.karte;K3D.karte=(w,g)=>LAEDT&&!g?BURG3K.nr(w):k0(w,g)}
  {const s0=startArena;startArena=function(cfg){if(!cfg||cfg.srv||!AMODES[cfg.am]||AMODES[cfg.am].k!=='burg')return s0(cfg);LAEDT=true;let r;try{r=s0(Object.assign({},cfg,{v3:true}))}finally{LAEDT=false}starte(Wv,cfg);return r}}
- {const x0=arSpawnXY;arSpawnXY=function(p){const K=ka();if(!K||!K.ob)return x0(p);const L=team(p.team),v=(L.indexOf(p)-(L.length-1)/2)*34;if(p.team===K.an){p.x=K.ph==='kampf'&&!torZu()?LINIE+34:752;p.y=MY+v;p.f=-1}else{p.x=K.thron.x+46;p.y=K.thron.y+v;p.f=1}}}
+ {const x0=arSpawnXY;arSpawnXY=function(p){const K=ka();if(!K||!K.ob)return x0(p);const L=team(p.team),v=(L.indexOf(p)-(L.length-1)/2)*34;if(p.team===K.an){p.x=K.ph==='kampf'&&!torZu()?LINIE+34:752;p.y=MY+v;p.f=-1}else{p.x=K.thron.x+116;p.y=K.thron.y+v*.9;p.f=1}   // vor dem Thron, nicht dahinter: die Kamera schaut von hinten, sonst steht er vor den Helden
+  }}
  // Blick und Steuerung: wer stuermt, schaut auf die Burg, wer verteidigt, zum Tor
  {const v0=K3D.view;K3D.view=function(V,slot){const v=v0.call(K3D,V,slot);if(!v||!V||V.am!=='burg'||!V.b3)return v;const p=V.P&&V.P[slot];return p&&p.team===V.b3.an?-1:1}}
 

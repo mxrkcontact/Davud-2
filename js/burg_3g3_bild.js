@@ -37,7 +37,7 @@ const BURG3B=(()=>{
  const zielT=K=>{const e=K.erg[0];return!e?'':e.weg?'SCHNELLER ALS '+sek(e.zeit)+' S':e.sch<.005?'1 TREFFER AM THRON':'MEHR ALS '+pro(e.sch)+' SCHADEN'};
  const kurz=K=>{const e=K.erg[0],w=stuermt(K);return e.weg?(w?'IHR HABT ':'SIE HABEN ')+sek(e.zeit)+' S':(w?'IHR BRAUCHT ':'SIE BRAUCHEN ')+(e.sch<.005?'1 TREFFER':pro(e.sch))};
  function tafel(K){const an=stuermt(K),c=an?GOLD:eigen(),t=K.thron,f=Math.max(0,t.hp)/t.maxhp,zi=K.st===1&&K.erg[0];
-  HUDK.platte(W/2-66,43,132,zi?28:20,{f:an?'#3a2a0c':'#102c48',r:7,rand:c});txt(an?'IHR STUERMT':'IHR VERTEIDIGT',W/2-60,46,5,an?'#ffe48a':'#a8d8ff','left',null);txt('STURM '+(K.st+1)+'/2',W/2+60,46,5,'#c8d8e0','right',null);
+  HUDK.platte(W/2-73,43,146,zi?28:20,{f:an?'#3a2a0c':'#102c48',r:7,rand:c});txt(an?'IHR STUERMT':'IHR VERTEIDIGT',W/2-67,46,5,an?'#ffe48a':'#a8d8ff','left',null);txt('STURM '+(K.st+1)+'/2',W/2+67,46,5,'#c8d8e0','right',null);
   drawCrown(W/2-54,57.5,.55);balken(W/2-44,53,104,6,f,f<.35?ROT:GOLD);txt(pro(f),W/2+8,53.6,5,'#ffffff','center',HUDK.DUN);if(zi)ANZ.zeile(kurz(K),W/2,63,122,'#ffd8a0','center',5)}
  // Namen und Leben an den Dingen selbst
  function dinge(K){if(K.ph!=='kampf'||!A3D.on)return;const an=stuermt(K),hc=TCOL[K.ab],u=K.st?84:76;
