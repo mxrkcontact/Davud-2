@@ -119,4 +119,6 @@
  HELD[22]=(p,s,S,art,o)=>{if(art!=='light'||!p.mv||p.act!=='light')return;const m=p.mv,k=p.at,n=p.s6||1,F=W6(22).a;if(n===3||k<m.s||S._z6===S.t0)return;S._z6=S.t0;const a=o.a,x=o.x,z=o.z,g=o.y;
   if(n===1)for(const[h,q]of[[20,-.12],[15,0],[10,.12]])bogen(1,x,g+h,z,{a:a+q,w:F.w*.8,r0:F.r*.35,r1:F.r*.95,l:11,c:'#ffb080',c2:'#ff4a12'});else{ring(x,g,z,F.r*.95,'#ffd890','#ff6a1e',14);bogen(1,x,g+10,z,{a,w:PI,r0:F.r*.5,r1:F.r,l:16,c:'#ffb040',c2:'#8a2a08'});brocken(x,g+3,z,8,STEIN(),2.2);spane(x,g+6,z,12,['#ffb040','#ffffff'],3.6)}};
  HELD[17]=(p,s,S,art,o)=>{if(art!=='light'||!p.mv||p.act!=='light'||p.at<p.mv.s||S._z6===S.t0)return;S._z6=S.t0;const F=W6(17).a,a=o.a,x=o.x+cos(a)*F.r*.6,z=o.z+sin(a)*F.r*.6;bogen(1,o.x,o.y+8,o.z,{a,w:F.w,r0:10,r1:F.r,l:12,c:'#ffe8b0',c2:GOL2});brocken(x,hg(x,z)+3,z,5,STEIN(),1.8);stern(x,hg(x,z)+6,z,24,GOL,8)};
+ // Fuer den letzten Schlag und die Siegerposen (schlag3d_n6.js, bewegung3d_n6.js)
+ NEU6.FX={licht,flam,feuer,ring,glocke,spieg,splitter,bild,rat,kron,lauf,kohl,kranz,GOL,GOL2,GRUEN,EIS,PINK};
 })();
