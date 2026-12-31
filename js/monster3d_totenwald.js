@@ -14,16 +14,16 @@ const MON3T=(()=>{
  const ARTEN=['twzombie','twspinne','twirrlicht','twhexe','twwolf','twheiler','twschuetze','twgraeber','twwaechter','twkopflos'];
  // ---------------------------------------------------------- FARBEN: haut Koerper, haut2 dunkler, bauch hell, m Panzer/Holz, m2 dunkel, a Zier, g Leuchten, g2 heller Kern, stoff, kalt Gegenfarbe
  const PAL={
-  twzombie:{haut:'#9dbb86',haut2:'#64805e',bauch:'#c9d8a8',m:'#7c6a8c',m2:'#463c58',a:'#f0e8d0',g:'#c8ff5a',g2:'#f4ffc0',stoff:'#7a5a86',kalt:'#e8e0cc'},
-  twspinne:{haut:'#7a5aa8',haut2:'#4a3672',bauch:'#b08ad8',m:'#5c4488',m2:'#33264e',a:'#d8c8f0',g:'#a4ff3c',g2:'#ecffb0',stoff:'#4a3672',kalt:'#e6dcf6'},
-  twirrlicht:{haut:'#58e8b0',haut2:'#2aa890',bauch:'#d8fff0',m:'#8a7a9c',m2:'#4c4060',a:'#e8dcc0',g:'#5affb4',g2:'#eafff6',stoff:'#3a9a8a',kalt:'#b4a0ff'},
-  twhexe:{haut:'#a8c47a',haut2:'#6e8a50',bauch:'#d8e4b0',m:'#6a4a94',m2:'#3c2a5c',a:'#f0a83c',g:'#9cff3c',g2:'#f0ffb8',stoff:'#6a4a94',kalt:'#c8b0e8'},
-  twwolf:{haut:'#8c8ca4',haut2:'#565672',bauch:'#c8c4d0',m:'#6e6e8c',m2:'#3a3a54',a:'#f2ead8',g:'#ffd23c',g2:'#fff4b0',stoff:'#7c3a4c',kalt:'#dcdcf0'},
-  twheiler:{haut:'#a89a7c',haut2:'#6e6450',bauch:'#ecdfc0',m:'#5e8a5a',m2:'#36563c',a:'#e8c86a',g:'#4affc8',g2:'#e0fff4',stoff:'#4e7a56',kalt:'#c86a8c'},
-  twschuetze:{haut:'#eee4cc',haut2:'#b8a888',bauch:'#fff8e6',m:'#6c5a7c',m2:'#40344e',a:'#c8a050',g:'#b06aff',g2:'#ecd4ff',stoff:'#5a4a78',kalt:'#a8a0b8'},
+  twzombie:{haut:'#aed094',haut2:'#6f9068',bauch:'#c9d8a8',m:'#8e8070',m2:'#584c5c',a:'#f0e8d0',g:'#c8ff5a',g2:'#f4ffc0',stoff:'#8ea2c8',kalt:'#e8e0cc'},
+  twspinne:{haut:'#a47ee0',haut2:'#6a4eac',bauch:'#d0b0f4',m:'#8262c0',m2:'#4c3a78',a:'#d8c8f0',g:'#a4ff3c',g2:'#ecffb0',stoff:'#6a4eac',kalt:'#e6dcf6'},
+  twirrlicht:{haut:'#ff7ac8',haut2:'#b83a8c',bauch:'#fff0fa',m:'#8a7a9c',m2:'#4c4060',a:'#e8dcc0',g:'#ff6ac0',g2:'#ffeaf6',stoff:'#a83a80',kalt:'#b4a0ff'},
+  twhexe:{haut:'#a8c47a',haut2:'#6e8a50',bauch:'#d8e4b0',m:'#7e5ab2',m2:'#4a3672',a:'#f0a83c',g:'#9cff3c',g2:'#f0ffb8',stoff:'#7e5ab2',kalt:'#c8b0e8'},
+  twwolf:{haut:'#a4a6c2',haut2:'#6c6e8e',bauch:'#c8c4d0',m:'#6e6e8c',m2:'#3a3a54',a:'#f2ead8',g:'#ffd23c',g2:'#fff4b0',stoff:'#7c3a4c',kalt:'#dcdcf0'},
+  twheiler:{haut:'#a89a7c',haut2:'#6e6450',bauch:'#ecdfc0',m:'#5e8a5a',m2:'#36563c',a:'#e8c86a',g:'#ff8ad0',g2:'#ffe4f2',stoff:'#4e7a56',kalt:'#c86a8c'},
+  twschuetze:{haut:'#eee4cc',haut2:'#b8a888',bauch:'#fff8e6',m:'#8c78a4',m2:'#584a70',a:'#c8a050',g:'#b06aff',g2:'#ecd4ff',stoff:'#8470b8',kalt:'#a8a0b8'},
   twgraeber:{haut:'#a4a890',haut2:'#6c6e60',bauch:'#d4d4bc',m:'#7a5c46',m2:'#46342e',a:'#d8dce8',g:'#ffb43c',g2:'#fff0b0',stoff:'#4c5a78',kalt:'#8a7a6a'},
-  twwaechter:{haut:'#a08a78',haut2:'#64524e',bauch:'#cdb89c',m:'#86705f',m2:'#4c3e42',a:'#d8c8b0',g:'#a8ff48',g2:'#f0ffb4',stoff:'#7a9a4a',kalt:'#9a6ad0'},
-  twkopflos:{haut:'#6c6e90',haut2:'#3c3e5c',bauch:'#d8d8e8',m:'#5a5c80',m2:'#2e3048',a:'#e0b85a',g:'#b45aff',g2:'#f0d8ff',stoff:'#6a2a5c',kalt:'#e4e8f6'}};
+  twwaechter:{haut:'#8fa070',haut2:'#566448',bauch:'#cdd0a0',m:'#768a5c',m2:'#46503c',a:'#d8c8b0',g:'#a8ff48',g2:'#f0ffb4',stoff:'#f08a34',kalt:'#e8503a'},
+  twkopflos:{haut:'#8488b0',haut2:'#4c4e74',bauch:'#d8d8e8',m:'#6e719a',m2:'#3a3c5c',a:'#e0b85a',g:'#b45aff',g2:'#f0d8ff',stoff:'#8a3a7c',kalt:'#e4e8f6'}};
  const GOLD={haut:'#e6b032',haut2:'#7a4a18',bauch:'#ffe9a0',m:'#f4c430',m2:'#a8701e',stoff:'#a01828'};
  const gold=P=>{const R=Object.assign({},P);for(const[k,f]of[['haut',.6],['haut2',.55],['bauch',.5],['m',.85],['m2',.8],['stoff',.7]])R[k]=Q.mixh(P[k],GOLD[k],f);R.a='#ffe27a';return R};
  const CC=new Map();
@@ -137,7 +137,7 @@ const MON3T=(()=>{
  FIG.twirrlicht=C=>{const P=C.P;
   // Flammenleib in drei Toenen, davor ein dunkles Gesicht mit hellen Augen
   an(CRE,2);dreh([[-4.6,.4],[-3,2.9],[0,4.5],[3,4.1],[5.6,2.2],[6.4,.2]],{c:P.haut,n:10,sh:[.9,1.1]});dreh([[-3.2,.3,.3,1.4],[-1.8,2,2.9,2.2],[1.2,2.7,3.6,2.5],[3.8,1.9,2.6,1.9],[4.9,.1,.1,1.2]],{c:leucht(P.g2),n:9});
-  for(const s of SEI){an(CRE);kug(5,1.5,s*1.45,.7,1.45,.95,'#0e3a3c',{n:7,m:4});rohr([[4.9,3.7,s*.6],[4,3.2,s*2.6]],[.4,.25],'#0e3a3c',3)}an(CRE);kug(5,-.9,0,.6,.95,.8,'#0e3a3c',{n:7,m:3});
+  for(const s of SEI){an(CRE);kug(5,1.5,s*1.45,.7,1.45,.95,'#3c0e2c',{n:7,m:4});rohr([[4.9,3.7,s*.6],[4,3.2,s*2.6]],[.4,.25],'#3c0e2c',3)}an(CRE);kug(5,-.9,0,.6,.95,.8,'#3c0e2c',{n:7,m:3});
   flamme(ZUS,8.4,2.5,P,{nei:2,klein:1});for(const[z,h]of[[2.2,5],[-2.2,4.4]])flamme(ZUS,h,1.4,P,{nei:1.6,z,y:-1,klein:1,n:5});
   for(let i=0;i<3;i++){an(ZUS+1+i,2);dreh([[-.6,.3],[.8,1.9-i*.35],[4.4-i*.4,.05]],{c:i?P.haut:leucht(P.g),n:6})}
   for(const b of[4,5]){an(ZUS+b,2);kug(0,0,0,1.15,1.05,1.15,leucht(P.g),{n:6,m:4});for(const z of[-.7,.3])rohr([[.5,0,z],[2,.5,z*1.4]],[.5,.1],leucht(P.g),3)}
@@ -222,7 +222,7 @@ const MON3T=(()=>{
   for(const z of[-2.4,-.8,.8,2.4])dorn(CH,[5,6.4,z],[5.6,3.4,z*1.1],.7,P.bauch,.1,3);
   for(const[a,f,h]of[[UAR,FAR,HAR],[UAL,FAL,HAL]]){an(a);dreh([[-.6,2.2],[6,2]],{c:P.stoff,n:6});an(f);dreh([[-.4,2],[4.4,3.3]],{c:P.stoff,n:6,auf:1});for(const w of[0,2.1,4.2])dorn(f,[cos(w)*2.8,4,sin(w)*2.8],[cos(w)*3.8,7,sin(w)*3.8],1.2,P.m2,0,3);an(f,.1);dreh([[1.6,1.3],[6.4,1.2]],{c:P.haut,n:5});an(h,.1);kug(0,0,0,1.7,1.6,1.7,P.haut,{n:6,m:4});for(const z of[-.9,.1,1.1])kug(1.6,.5,z,.8,.7,.55,P.haut,{n:5,m:3})}
   // Kopf: Pilzstiel mit breitem Maul und Glubschaugen, darauf der Hut mit hellen Tupfen und Lamellen
-  an(HD,.1);dreh([[-1,3.9,4],[2,4.6,4.9],[5.4,3.8,4]],{c:P.bauch,n:10});an(HD);rohr([[3.7,1.2,-2.7],[4.8,.7,0],[3.7,1.2,2.7]],[.3,.55,.3],'#4a2c3a',4);for(const s of SEI){an(HD,.1);kug(3.7,4,s*2.3,1.6,1.7,1.6,P.haut,{n:7,m:5});an(HD,2);kug(4.8,4.1,s*2.4,.6,1.05,1,leucht(P.g),{n:7,m:4});an(HD);kug(5.3,4.1,s*2.4,.25,.75,.32,'#10302c',{n:5,m:3});dorn(HD,[4.4,1.4,s*1.6],[4.8,2.8,s*1.6],.42,'#fffaf0',0,3)}
+  an(HD,.1);dreh([[-1,3.9,4],[2,4.6,4.9],[5.4,3.8,4]],{c:P.bauch,n:10});an(HD);rohr([[3.7,1.2,-2.7],[4.8,.7,0],[3.7,1.2,2.7]],[.3,.55,.3],'#4a2c3a',4);for(const s of SEI){an(HD,.1);kug(3.7,4,s*2.3,1.6,1.7,1.6,P.haut,{n:7,m:5});an(HD,2);kug(4.8,4.1,s*2.4,.6,1.05,1,leucht(P.g),{n:7,m:4});an(HD);kug(5.3,4.1,s*2.4,.25,.75,.32,'#30102a',{n:5,m:3});dorn(HD,[4.4,1.4,s*1.6],[4.8,2.8,s*1.6],.42,'#fffaf0',0,3)}
   orte([-.4,6.4,0],rot(0,-.1,.04),()=>{an(HD);dreh([[-1.6,3.8,3.9],[-.8,9.4,9.8]],{c:P.haut2,n:13,auf:1});an(HD,.35);dreh([[-1,9.7,10.1],[.6,9.5,9.9],[3.4,7.4,7.7],[5.6,4.2,4.4],[6.6,.2,.2]],{c:P.kalt,n:13,sh:[.9,1.08]});an(HD);for(const[w,r,y,g]of[[.2,8.2,2.2,1.5],[1.3,8,2.4,1.2],[2.4,8.2,2.2,1.6],[3.5,8.1,2.3,1.2],[4.5,8.2,2.2,1.5],[5.4,8,2.4,1.1],[.8,4.6,5.1,1.2],[2.9,4.6,5.1,1.3],[5,4.6,5.1,1.1]])kug(cos(w)*r,y,sin(w)*r*1.03,g,g*.6,g,'#fff4e0',{n:6,m:3})});
   // Krummstab, Laterne mit Moorlicht
   an(WPN,.1);rohr([[0,-13,0],[.5,-4,.4],[-.4,6,-.3],[0,14,0],[1,18.4,0],[3.6,19.4,0],[4.8,17,0]],[.9,1.05,1,1.1,1,.85,.4],P.haut2,5);for(const[y,s]of[[4,1],[10,-1]]){an(WPN);kug(0,y,s*1,1.1,.7,1.1,P.kalt,{n:5,m:3})}
@@ -278,7 +278,7 @@ const MON3T=(()=>{
    sturm:(k,S,w,I)=>plus(I,{s:[0,0,-60]}),
    a2:(k,S,w,I,m)=>plus(spur([[0,m({H:[0,0,0],c:[0,-.3,0],R:[2,14,5],L:[2,10,-5],W:[0,1,0]})],[9,m({H:[-1,3,0],y:[0,-.14,0],c:[0,-.44,0],n:[0,-.4,0],R:[-2,15,5],L:[1,11,-5],W:[-.5,.86,0],E:[.3,0,1],A:[-2,3,4,.4],B:[3,4,-4,.3],s:[1.08,0,0]}),auf],[14,m({H:[-1,3,0],y:[0,-.16,0],c:[0,-.46,0],n:[0,-.4,0],R:[-3,15,5],L:[1,11,-5],W:[-.6,.8,0],E:[.3,0,1],A:[-2,1,4,.4],B:[3,1,-4,.3],s:[1.08,0,0]})],[18,m({H:[5,-4,0],y:[0,.4,0],c:[0,.56,0],n:[0,-.5,0],R:[12,-7,2],L:[6,-7,-2],W:[.83,.55,0],E:[-.55,.83,0],A:[-6,0,4.4,.4],B:[6,0,-4.4,0],s:[.9,0,0]}),ab],[26,m({H:[4,-3.6,0],y:[0,.38,0],c:[0,.5,0],n:[0,-.4,0],R:[11,-7,2],L:[5,-7,-2],W:[.83,.5,0],E:[-.5,.83,0],A:[-6,0,4.4,.4],B:[6,0,-4.4,0]})]],k),{s:[0,0,-46*(1-auf(z01(k/8)))]}),
    a3:(k,S,w,I,m,t)=>plus(m({H:[0,-3.4,0],y:[0,.36,0],c:[0,.44,0],n:[0,.24,0],R:[8,-1,2],L:[4,1,-2],W:[.99,.05,.04],E:[0,0,1],A:[-4,0,4.4,.3],B:[4,0,-4.4,0]}),{H:[0,.7*sin(t*.2),0],c:[0,.07*sin(t*.2),0]})}});
- FIG.twgraeber=C=>{const P=C.P,ERD='#6a5648',ERD2='#8a745e';
+ FIG.twgraeber=C=>{const P=C.P,ERD='#8c7058',ERD2='#b89a78';
   beineF(P,2.1,5,5.2,P.m2,P.m,P.m2,7);for(const s of[SHR,SHL]){an(s,.3);dreh([[2.4,2.6],[3.6,2.8]],{c:P.haut2,n:7,auf:1})}
   an(HIP);dreh([[-4,5.6,6.2],[0,4.6,5.2],[2.2,4.4,5]],{c:P.stoff,n:9,sh:[.85,1.1]});for(let i=0;i<7;i++){const w=i/7*TAU+.3;fetz(HIP,cos(w)*5,-3,sin(w)*5.6,1.9,3.6,P.stoff)}an(HIP,.4);dreh([[-.2,4.9,5.5],[1.4,4.7,5.3]],{c:P.m2,n:9,auf:1});an(HIP,1);kug(4.9,.6,0,.8,1.3,1.5,P.a,{n:6,m:3});
   an(CH);dreh([[-1,4.3,5],[3.4,5.2,6.4],[7.6,5.2,7.2,-.6],[10,3.4,4.8,-1.2]],{c:P.stoff,n:10,sh:[.86,1.12]});kug(-4,7.4,.4,4,4,5.4,P.stoff,{n:8,m:5});an(CH);dreh([[-1,.4,1.6,4.6],[5,.5,1.8,5.2],[8.4,.5,1.4,4.6]],{c:P.bauch,n:5});for(const y of[.6,3,5.4]){an(CH,1);kug(5.6,y,0,.35,.5,.5,P.a,{n:5,m:3})}
@@ -292,8 +292,8 @@ const MON3T=(()=>{
   // Spaten: langer Stiel, Quergriff, breites helles Blatt
   an(WPN,.1);rohr([[0,-10,0],[0,18,0]],.85,P.m,6);rohr([[0,-10,-2.6],[0,-10,2.6]],.8,P.m,5);an(WPN,.9);dreh([[15,1.2,1.2],[17.4,1.4,1.3]],{c:P.m2,n:6});dreh([[17,3.8,.8],[18.4,4.7,.95],[24,4.7,.8],[27.6,3.2,.6],[30,.2,.2]],{c:P.a,n:6});rohr([[0,17,.7],[0,26,.7]],[.6,.2],P.m2,3);an(WPN);kug(1.4,25,.6,1.8,1.6,.5,ERD,{n:5,m:3});
   // Erdhuegel mit schiefem Grabkreuz
-  an(GND);dreh([[-.4,9],[1.6,7],[3.4,4],[4,.3]],{c:ERD,n:10,sh:[.8,1.2]});for(let i=0;i<8;i++){const w=i/8*TAU,r=6.8+(i%2)*1.5;fels(GND,cos(w)*r,.8+(i%3)*.5,sin(w)*r,2.2,1.7+(i%2)*.6,2,i%2?ERD2:ERD,.05,5,3)}for(let i=0;i<3;i++)fels(ZUS+2+i,0,0,0,1.6,1.2,1.4,i%2?ERD2:ERD,.05,5,3);
-  an(ZUS+5,.1);rohr([[0,0,0],[0,10,0]],[.9,.8],P.m,4);rohr([[0,7.4,-3],[0,7.4,3]],.75,P.m,4);for(const s of SEI)fels(ZUS+5,1.4,1,s*2.4,1.1,.9,1.1,ERD2,.05,5,3)};
+  an(GND);dreh([[-.4,11],[2,8.6],[4.2,4.8],[5,.3]],{c:ERD,n:10,sh:[.8,1.2]});for(let i=0;i<8;i++){const w=i/8*TAU,r=8.2+(i%2)*1.8;fels(GND,cos(w)*r,1+(i%3)*.6,sin(w)*r,2.6,2.1+(i%2)*.7,2.4,i%2?ERD2:ERD,.05,5,3)}for(let i=0;i<3;i++)fels(ZUS+2+i,0,0,0,1.6,1.2,1.4,i%2?ERD2:ERD,.05,5,3);
+  an(ZUS+5,.1);rohr([[0,0,0],[0,12,0]],[1.2,1],P.bauch,4);rohr([[0,8.6,-4],[0,8.6,4]],1,P.bauch,4);for(const s of SEI)fels(ZUS+5,1.4,1,s*2.4,1.1,.9,1.1,ERD2,.05,5,3)};
 
  // ============================================================ BAUMWAECHTER (Mini-Boss): lebender Baum, Rindenplatten, Astkrone mit wenigen Blaettern, hohles Gesicht voll Giftlicht, Wurzelfuesse
  // ZUS 0..2 Astkrone, 3 Unterkiefer, 4 5 Schulteraeste, 6 7 Kraehe und Irrlicht am Ast
