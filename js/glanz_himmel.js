@@ -71,7 +71,7 @@ void main(){vec2 p=vW.xz/uS+uV*uT;float n=texture2D(uN,p).g*.65+texture2D(uN,p*2
  GLZ.wh.push((g,V,q,wd,o)=>{const{T,BOT,DIST}=A3D.teile(),z=tzV(V);cur={V,bg:o.bg.clone(),wd};W={V,q,wd,wo:[],ab:null,pl:o.pl,so:null,sch:null,abBas:o.pl.material};
   if(z){const c=o.pl.material.color;if(c)c.lerp(C3(T,z.fog[0]),z.fog[1]*(wd===0?.3:.6))}   // Abgrund (einfacher Stoff) in der Tageszeit
   if(!q)return;const N=rausch(T);
-  if(GLZ.v(7)!=='o'){const m=abgrundStoff(T),U=m.uniforms;U.uN.value=N;U.uC.value.copy(o.pl.material.color);U.uK.value=wd;U.uI.value.set(0,0,o.WX,o.WZ);W.ab=m;g.userData.mats.push(m)}
+  if(GLZ.v(7)!=='o'){const m=abgrundStoff(T),U=m.uniforms;U.uN.value=N;U.uC.value.copy(o.pl.material.color);U.uK.value=wd;K3D.M.burg3?U.uI.value.set(1e5,1e5,1e5,1e5):U.uI.value.set(0,0,o.WX,o.WZ);/* BURG GEGEN BURG: kein Schaum am Ufer, dort steht die Kamera so nah am Rand, dass er ein weisser Balken waere */W.ab=m;g.userData.mats.push(m)}
   if(z&&GLZ.v(6)!=='o'&&GLZ.v(6)!=='c'){for(const[y,s,vx,vy,al]of[[BOT+16,1100,.00011,.00005,.55],[BOT+46,760,-.00016,.00009,.42]]){const m=wolkenStoff(T),U=m.uniforms;U.uN.value=N;U.uC.value.set(z.wo);U.uS.value=s;U.uV.value.set(vx,vy);U.uA.value=al*(wd===0?.8:1);U.uF.value.set(DIST+200,DIST+1100);
     const p=new T.Mesh(new T.PlaneGeometry(5200,4600),m);p.rotation.x=-Math.PI/2;p.position.set(o.WX/2,y,o.WZ/2);p.renderOrder=.6;p.frustumCulled=false;g.add(p);g.userData.mats.push(m);W.wo.push(p)}
    const m=sonneStoff(T);m.uniforms.uC.value.set(z.sm);const s=new T.Mesh(new T.PlaneGeometry(1,1),m);s.rotation.x=-Math.PI/2;s.scale.set(240,240,1);s.renderOrder=.55;s.frustumCulled=false;g.add(s);g.userData.mats.push(m);W.so=s}
