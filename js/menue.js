@@ -343,8 +343,7 @@ function drawMenu(){const w=menuWelt(),Z=ZULETZT.da(),L=menuPunkte(),mo=menuModu
  drawLogo(5,MLX()-3,MKB+Math.min(34,OX*.4+18));
  const p=k=>L.find(q=>q.k===k),an=k=>mFok===k;ctx.save();ctx.translate(-(1-u)*26,0);for(const q of L)if(q.n){ctx.globalAlpha=mo==='srv'&&q.k!==mo&&!an(q.k)?.8:1;KACHEL.mal(q,an(q.k),q.k===mo)}ctx.restore();   // SURVIVAL: das Bild ist die Hauptsache, die anderen Kacheln treten zurueck
  ctx.save();ctx.translate((1-u)*26,0);
- const r=MRX(),s=p('spiel'),A=POKALE.aufgabe(),f=POKALE.fertig(),tg=[8,7,6].find(g=>wrap(A.t,Math.floor((MKB-14)/g)).length<3)||6,tw=wrap(A.t,Math.floor((MKB-14)/tg)).slice(0,2),eng4=L.filter(q=>q.e).length>3&&!!p('mitte');
- ST.tafel(r,36,MKB,eng4?43:46,{c:f?'#3a8a58':'#8a6a2a'});txt(f?'GESCHAFFT':'HEUTE',r+8,43,8,f?'#7dff9a':'#ffd040');if(!f)txt('+15',r+MKB-21,43,8,'#ffd040','right');POKALE.pokal(r+MKB-13,47,f?'#7dff9a':'#ffd040',.95);tw.forEach((t,i)=>txt(t,r+8,57+i*11,tg,'#e2eef4'));
+ const s=p('spiel');   // die Karte HEUTE ist seit 84 weg (Wunsch des Nutzers), die Tagesaufgabe steht weiter im Ergebnis
  for(const q of L)if(q.e)menuZeile(q,an(q.k));
  const q=p('weiter');if(q){ST.knopf(q.x,q.y,q.w,q.h,'WEITERSPIELEN',{art:'gruen',klein:'WELLE '+q.S.wave+' - '+CHARS[q.S.ci].short,hi:an('weiter')})}
  // Der grosse Knopf atmet leicht
