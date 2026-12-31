@@ -32,7 +32,7 @@
    if(m==='a2'&&k>=29&&k<37){const[X,Z]=vorn(x,z,w,34);for(let i=0;i<2;i++)ball(X+rn(-5,5),y+rn(24,34),Z+rn(-5,5),rn(4,8),TIN[(k+i)%3],{vx:cos(w)*rn(2,5),vz:sin(w)*rn(2,5),vy:rn(.6,1.8),l:rn(18,28)})}
    if((m==='a4'||m==='a6')&&k>10&&k<74&&k%5===0){const b=w+rn(-1,1),[X,Z]=vorn(x,z,b,56);spritz(X,y+1,Z,3,.9,WAS,.9);brocken(X,y+2,Z,1,'#6a7c90',1.3)}
    if(m==='a5'&&k<232&&t%6===0){const b=t*.21;spritz(x+cos(b)*50,y+2,z+sin(b)*50,2,1.1,WAS,1)}
-   if(m==='a7'){const n=a.wut&&k>=112?k-112:k;if(n>14&&n<58&&n%4===0)for(const s of[1,-1]){const X=x-cos(w)*24-sin(w)*s*rn(20,70),Z=z-sin(w)*24+cos(w)*s*rn(20,70);spritz(X,y+1,Z,2,.6,WAS,1.5)}if(bei(a,f,a.wut&&k>=112?174:70)){const[X,Z]=vorn(x,z,w,22);schlag(X,y,Z,58,1)}}
+   if(m==='a7'){const n=a.wut&&k>=138?k-138:k;if(n>14&&n<84&&n%4===0)for(const s of[1,-1]){const X=x-cos(w)*24-sin(w)*s*rn(20,70),Z=z-sin(w)*24+cos(w)*s*rn(20,70);spritz(X,y+1,Z,2,.6,WAS,1.5)}if(bei(a,f,a.wut&&k>=138?236:96)){const[X,Z]=vorn(x,z,w,22);schlag(X,y,Z,58,1)}}
    if(m==='a8'&&(k===20||k===74))ruf(x,y,z,w,F,80,4);
    if(m==='matt'){const[SX,SZ]=vorn(x,z,w,26);
     if(k%26===2)bogen(1,x,y+1.6,z,{w:PI,r0:78,r1:44,l:26,c:'#fff6a0',c2:'#e8a020'});if(k%5===0){const b=rn(0,TAU);ball(x+cos(b)*52,y+2,z+sin(b)*52,rn(1.6,3),k%2?'#fff6a0':'#ffd040',{vy:rn(.8,1.6),l:22})}
@@ -53,9 +53,15 @@
   if(a.act==='die'){if(k>=80&&k<126){const q=min(1,(k-80)/12,(126-k)/8);sog.zeig(x,y+1.4,z,{a:-k*.11,s:[112*q,60,112*q],c:'#8fe8ff'});sog.zeig(x,y+1,z,{a:-k*.07+1,s:[84*q,46,84*q],c:'#2f8ed8'});}return}
   if(a.act==='rise'){const n=f.vt|0,q=min(1,(n-16)/30,1-k/24);if(q>.02)sog.zeig(x,y+1.2,z,{a:-t*.07,s:[90*q,60,90*q],c:'#8fe8ff'});return}
   if(m==='matt'){const q=min(1,k/10),r=(64+3*sin(t*.2))*q,[X,Z]=vorn(x,z,w,26);if(q<=0)return;gold(X,y+70,Z,t,q,30,8.5,4);goldring.zeig(x,y+1.4,z,{s:[r,60,r],c:'#ffd23a'})}};
+ // RIESEN: beim Auftritt und beim Bruch in die Wut steigen riesige Tentakel hinter ihm am Rand der Arena auf. Nur Bild, ohne Treffer. Immer auf der fernen Seite der eigenen Kamera, darum verdecken sie weder Zeichen noch Helden
+ const RIES={n:4,weit:235,gr:2.5,dauer:165,w:[-.38,.42,-.95,1]},RI=RIES.w.map((_,i)=>({kind:'ktent',mon:true,id:'riese'+i,o:-1,slot:i*2+1,act:'idle',at:0,ma:'',wut:0,flash:0,x:0,y:0,z:0,w:0}));let RF=null;
+ function riesen(a0,a,x,y,z){const f=MERK.get(a.id);if(!f)return;const t=bt(),m=a.ma||'';if(a.act!=='die'&&(m==='auf'&&a.at>=8&&a.at<40||m==='wut'&&a.at>=4&&a.at<36)&&f.rm!==m){f.rm=m;f.r0=t-(a.at-(m==='auf'?8:4));RF=f;const v=K3D.view(Wv,mySlot()),q=K3D.toWorldD(v,0,-1),b=Math.atan2(q[1]*YS,q[0]),M=K3D.M;
+   RI.forEach((e,i)=>{const c=cos(b+RIES.w[i]),s=sin(b+RIES.w[i]);let r=120;for(;r<RIES.weit+(i>1?0:30);r+=10){const X=x+c*r,Z=z+s*r;if(X<6||Z<6||X>M.w-6||Z>M.h*YS-6)break}e.x=x+c*r;e.z=z+s*r;e.y=K3D.hAt(clamp(e.x,8,M.w-8),clamp(e.z/YS,8,M.h-8));e.w=b+PI+(i%2?-.5:.5)})}
+  if(RF!==f||f.r0==null)return;const k=t-f.r0,n=max(2,min(RIES.n,kn(RIES.n)));if(k>RIES.dauer+60){f.r0=null;return}
+  for(let i=0;i<n;i++){const e=RI[i],u=k-i*7;if(u<0)continue;const A=u<30?'rise':'idle',d=u-RIES.dauer+20;if(d>26)continue;e.act=A;e.ma=d>0?'ab':'';e.at=A==='rise'?u:d>0?d:u-30;e.wut=a.wut?1:0;a0(e,e.id,e.x,e.y,e.z,e.w,null,RIES.gr);if(u===1&&f.ru!==t+i*1e6){f.ru=t+i*1e6;saeule(e.x,e.y,e.z,1.5,36);dunst(e.x,e.y+6,e.z,6,50,SCH)}}}
  const MERK=new Map();let WV=null;
  const lebend=(a,x,y,z,w)=>{if(WV!==Wv){WV=Wv;MERK.clear()}let f=MERK.get(a.id);if(!f)MERK.set(a.id,f={l:-1,va:a.at-1,vk:''});const t=bt(),key=a.act+(a.ma||'');steht(a,f,x,y,z,w,t);if(f.l===t)return;f.l=t;if(key!==f.vk)f.va=-1;(a.act==='die'?TOD:LEB)[a.kind](a,f,x,y,z,w,t);f.va=a.at;f.vk=key};
- {const s0=startArena;startArena=function(...a){const r=s0(...a);if(Wv&&Wv.srv&&typeof H3D!=='undefined'&&!H3D._kr){H3D._kr=1;const a0=H3D.ally;H3D.ally=function(a,id,x,y,z,w,tc,gr){const r=a0(a,id,x,y,z,w,tc,gr);if(r&&a&&a.mon&&LEB[a.kind]&&Wv&&Wv.srv&&a.id!=null)lebend(a,x,y,z,w);return r}}return r}}
+ {const s0=startArena;startArena=function(...a){const r=s0(...a);if(Wv&&Wv.srv&&typeof H3D!=='undefined'&&!H3D._kr){H3D._kr=1;const a0=H3D.ally;H3D.ally=function(a,id,x,y,z,w,tc,gr){const r=a0(a,id,x,y,z,w,tc,gr);if(r&&a&&a.mon&&LEB[a.kind]&&Wv&&Wv.srv&&a.id!=null){lebend(a,x,y,z,w);if(a.kind==='tkraken')riesen(a0,a,x,y,z)}return r}}return r}}
  // ============================================================ KAMERA: der Kraken ist gross. Naehe zu ihm: ein Stueck weiter weg und etwas zu ihm hin, bei Auftritt, Wut und Tod deutlich. Der eigene Held bleibt immer im Bild
  if(typeof KAM!=='undefined'){let V0=null,tk=0,k=0,w=0,X=0,Y=0;
   const lauf=()=>{const V=Wv;if(V!==V0){V0=V;k=w=0;tk=tick;return}let n=min(30,tick-tk);if(n<=0)return;tk=tick;let zk=0,zw=0;const p=V.srv&&V.phase==='fight'&&V.P[mySlot()];

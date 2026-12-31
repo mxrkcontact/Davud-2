@@ -9,15 +9,21 @@ const KRAKEN=(()=>{
  if(typeof BOSS2==='undefined'||!BOSS2||typeof MON==='undefined'||!MON.innen||typeof SURV==='undefined')return null;
  try{if(/[?&]kraken=0\b/.test(location.search))return null}catch(e){}
  // ---------------------------------------------------------- ZAHLEN
- const Z={vor:80,tot:130,bruell:50,auf:170,cd:[70,48],zug:[['a4','a1','a2','a5','a1','a6','a7'],['a8','a4','a7','a1','a6','a5','a2']],
+ const Z={vor:80,ruhe:100,tot:130,bruell:50,auf:170,cd:[70,48],zug:[['a1','a4','a2','a5','a1','a6','a7'],['a8','a4','a7','a1','a6','a5','a2']],
   max:6,anteil:.03,leben:540,matt:150,mattMax:240,sperre:360,mehr:1.5,   // anteil: Leben eines Tentakels am Leben des Kraken (allein). sperre: so lange nach der Schwaeche bringt ein Tentakel ihn nicht wieder zu Fall
-  hieb:{l:94,b:11,la:42,cd:[92,66]},griff:{r:27,folgt:40,steht:24,takt:20,dauer:180},strudel:{r:190,kern:64,la:236,zug:.8},flut:{la:74,v:8,l:304,b:17},dm:{a1:.9,a4:.9,hieb:.6,takt:.12,wurf:.5,kern:1.15,flut:.9,stern:.9,tinte:.4}};
+  hieb:{l:94,b:11,la:42,cd:[92,66]},griff:{r:27,folgt:40,steht:24,takt:20,dauer:180},strudel:{r:190,kern:64,la:236,zug:.8},flut:{la:100,zwei:140,v:8,l:304,b:17},dm:{a1:.9,a4:.9,hieb:.6,takt:.12,wurf:.5,kern:1.15,flut:.9,turm:.6,stern:.9,tinte:.4}};
  const YS=1.25,TAU=Math.PI*2,R=Math.round,{sin,cos}=Math,B=BOSS2,{kreis,bahn,neu,wucht,los,rund,alle,trifft,inBahn,ma,naechste,ph,wz,eben,platz}=B,{geh,blick,abst}=MON,sag=o=>SURV.ev(o);
  const srv=()=>typeof Wv!=='undefined'&&Wv&&Wv.srv&&Wv.arena,ist=m=>!!(m&&m.art==='kraken'&&m.boss&&srv()),tent=m=>!!(m&&m.art==='ktent'),lebt=m=>m&&m.hp>0&&m.act!=='die',gast=()=>NET.role==='guest';
  // Nicht aufzaehlbar: die kurze Monsterform im Netz hat nur 31 Plaetze. zu: beim Abtauchen nicht mehr zu treffen
  Object.defineProperty(MON.W,'ktent',{enumerable:false,configurable:true,value:{n:'TENTAKEL',fig:'ktent',hp:130,dm:40,sp:0,r:13,art:'tent',reich:30,ws:42,wr:20,cd:90,gold:0,tot:30,schwer:true,zu:m=>m.ma==='ab'}});
  const team=()=>{let n=0;for(const p of Wv.P)if(p&&!p.gone&&!p.feind)n++;return Math.max(1,Math.min(4,Wv.du?1:n))};
- const herr=t=>Wv.al.find(a=>a.id===t.kr),arme=m=>Wv.al.filter(a=>tent(a)&&a.kr===m.id&&lebt(a)),seite=o=>Wv.du&&typeof SDUELL!=='undefined'?SDUELL.halb(o):0,drueben=(m,x,y)=>!!Wv.du&&!Wv.ka&&seite({x,y})!==seite(m);   // GEGENEINANDER: der Kraken bleibt auf seiner Haelfte
+ // Waehrend sein Schritt laeuft, steht in Wv.al nur er selbst (H3.world). Seine Tentakel kennt er dann aus der Liste vom Ende des letzten Schritts
+ const ALT={v:null,l:[]};
+ const herr=t=>Wv.al.find(a=>a.id===t.kr),al=()=>Wv.al.length===1&&ALT.v===Wv?ALT.l:Wv.al,arme=m=>al().filter(a=>tent(a)&&a.kr===m.id&&lebt(a)),seite=o=>Wv.du&&typeof SDUELL!=='undefined'?SDUELL.halb(o):0,drueben=(m,x,y)=>!!Wv.du&&!Wv.ka&&seite({x,y})!==seite(m);   // GEGENEINANDER: der Kraken bleibt auf seiner Haelfte
+
+ // ERSTE RUNDE in Welle 5: jeder Angriff einzeln und ruhig. Nie zwei Zeichenarten zugleich, laengere Pausen. allein: nur ein Held steht noch, dann nie GRIFF und TENTAKEL auf ihn zugleich
+ const ruhig=m=>!m.wut&&!Wv.du&&Wv.srv.welle<=5&&(m.zug|0)<=Z.zug[0].length,allein=()=>SURV.helden().length<2,packt=m=>arme(m).some(t=>t.ma==='halt'&&t.hp_),schlaegt=m=>arme(m).some(t=>t.ma==='a1'&&t.k<Z.hieb.la),
+  darf=m=>!((allein()||ruhig(m))&&packt(m)||ruhig(m)&&schlaegt(m));
 
  // =====================================================================================
  // TENTAKEL. Angelegt wird erst nach dem Weltschritt (H3.world stellt waehrenddessen nur einen Eintrag in Wv.al)
@@ -52,11 +58,11 @@ const KRAKEN=(()=>{
   if(t.ma==='a1'){t.act='attack';if(t.k>=Z.hieb.la+30)haltung(t,'');return}
   t.act='idle';if(--t.leb<=0||abst(t,m)>420){tauch(t);return}if(m.ma==='matt'||m.ma==='wut')return;
   let b=null,bd=1e9;for(const p of Wv.P){if(!p||p.down||p.gone||p.invis>0||p.flug>0)continue;const d=abst(t,p);if(d<bd&&eben(t,p)){bd=d;b=p}}if(!b)return;if(bd<150)blick(t,b.x,b.y);
-  if(--t.cd2_>0)return;if(bd<Z.hieb.l-6){t.cd2_=Z.hieb.la+30+Z.hieb.cd[m.wut?1:0];hieb(t,b)}}
+  if(--t.cd2_>0)return;if(ruhig(m)&&(m.ma||schlaegt(m)||packt(m))||allein()&&(m.ma==='a6'||packt(m))){t.cd2_=8;return}if(bd<Z.hieb.l-6){t.cd2_=Z.hieb.la+30+Z.hieb.cd[m.wut?1:0];hieb(t,b)}}
  // Nach dem Weltschritt: neue Tentakel, ihr Verhalten, gestorbene und verwaiste
  function nach(){const V=Wv;if(NEU.length)for(const[m,x,y,o]of NEU.splice(0))if(V.al.includes(m)&&!drueben(m,x,y))anlegen(m,x,y,o);
   let weg=0;for(const m of V.al.slice()){if(tent(m)){if(m.act==='die'){if(!m.ab_)ab(m)}else tentakel(m);if(m.weg3)weg=1}else if(m.act==='die'&&ist(m)&&!m.weg2)ende(m);else if(m.act==='rise'&&ist(m)&&(m.vo_|0)<Z.vor){m.vo_=(m.vo_|0)+1;m.at=0;if(m.vo_===8||m.vo_===50)los(0,'heavy',3+m.vo_/12)}}
-  if(weg)V.al=V.al.filter(m=>!m.weg3)}
+  if(weg)V.al=V.al.filter(m=>!m.weg3);ALT.v=V;ALT.l=V.al}
  {const w0=H3.world;H3.world=function(){const r=w0.apply(this,arguments);if(srv()&&!gast()&&Wv.phase==='fight')nach();return r}}
  {const s0=MON.step;MON.step=function(m){return tent(m)?undefined:s0.apply(this,arguments)}}
  {const s0=startArena;startArena=function(){NEU=[];return s0.apply(this,arguments)}}
@@ -64,7 +70,7 @@ const KRAKEN=(()=>{
  // =====================================================================================
  // ANGRIFFE. da: geht er jetzt? los: Beginn. LAUF: Schritt k der Haltung, true = fertig
  // =====================================================================================
- const FL=[[1,5],[2,6],[2,5],[1,6]],FL2=[[3,7],[0,4],[0,7],[3,4]];   // sichere Luecken der Flut (von acht Bahnen), zweite Welle: von jeder Luecke hoechstens zwei Bahnen weit
+ const FL=[[2,5],[1,4,7],[0,3,6],[1,4,6]],FL2=[[0,3,6],[2,5],[1,4,7],[2,5]];   // sichere Luecken der Flut (von acht Bahnen). Kein Streifen ist breiter als zwei Bahnen, darum ist der Weg hinaus hoechstens 40 lang (nachgerechnet: .claude/kr_flut.js). Zweite Welle: die Luecken sind um eine Bahn versetzt
  const peit=(m,t)=>{blick(m,t.x,t.y);Object.assign(bahn(m,m.x,m.y,m.aim,156,15,44,q=>{alle(p=>inBahn(q,p,15),p=>trifft(m,p,Z.dm.a1,{push:6,stun:20}));for(const u of[.35,.68,1])wucht(m,m.x+q.vx*2*u,m.y+q.vy*2*u,26,0);los(0,'heavy',5)}),{hz:m.z||0})};
  // Welle: aus den acht Bahnen werden zwischen den Luecken breite Streifen. Das Zeichen bleibt, bis das Wasser durch ist
  const flut=(m,G,la)=>{const F=Z.flut,n=Math.ceil(F.l/F.v),nx=-sin(m.wa),ny=cos(m.wa),S=[];for(let i=0;i<8;i++){if(G.includes(i))continue;const s=S[S.length-1];if(s&&s[1]===i-1)s[1]=i;else S.push([i,i])}
@@ -75,23 +81,23 @@ const KRAKEN=(()=>{
   a2:{da:(m,t,d)=>d<230,los(m,t){ma(m,'a2');const n=m.wut?3:1;for(let i=0;i<n;i++){const h=naechste(m,i),w=m.at+i*2.1,l=i?46:0,x=h.x+cos(w)*l,y=h.y+sin(w)*l/YS;kreis(m,x,y,28,34,q=>{rund(m,q,Z.dm.tinte,{push:1});Wv.proj.push({t:'a_mtinte',x:q.x,y:q.y,vx:0,vy:0,r:40,o:q.o,age:0,la:300,col:0,mz:1});sag({k:'puff',x:q.x,y:q.y-8,c:'#2a1438',n:22});if(!i)sag({k:'sfx',s:'magic'})})}}},
   a4:{da:(m,t,d)=>d<270&&arme(m).length<3,los(m){ma(m,'a4');const n=Math.min([2,3,3,4][team()-1]+(m.wut?1:0),Z.max-arme(m).length),H=SURV.helden().filter(p=>abst(m,p)<330).length||1;
    for(let i=0;i<n;i++){const h=naechste(m,i),w=i*2.4+m.zug,l=i<H?0:58,[x,y]=platz(h.x+cos(w)*l,h.y+sin(w)*l/YS);kreis(m,x,y,26,50+i*5,q=>{rund(m,q,Z.dm.a4,{push:6,stun:14});wucht(m,q.x,q.y,28,1);los(0,'heavy',5);setz(m,q.x,q.y)})}sag({k:'sfx',s:'heavy'})}},
-  a5:{da:(m,t,d)=>d<165&&eben(m,t),los(m){ma(m,'a5');const S=Z.strudel;neu(m,'a_mks',m.x,m.y,{r:S.r,col:S.la});kreis(m,m.x,m.y,S.kern,S.la,q=>{rund(m,q,Z.dm.kern,{push:9,stun:20});wucht(m,q.x,q.y,S.kern+20,1);los(0,'heavy',9)});sag({k:'sfx',s:'storm'})}},
-  a6:{da:(m,t,d)=>d<260&&arme(m).length<Z.max-1,los(m,t){ma(m,'a6');const G=Z.griff,h=naechste(m,m.zug);neu(m,'a_mkg',h.x,h.y,{r:G.r,vx:G.folgt+G.steht,ziel:h,o:h.slot|0});sag({k:'sfx',s:'waechter'})}},
-  a7:{da:(m,t,d)=>d<250&&eben(m,t),los(m,t){ma(m,'a7');m.wa=m.aim;m.fw=[];m.fg=Math.random()*4|0;flut(m,FL[m.fg],Z.flut.la);sag({k:'sfx',s:'storm'})}},
-  a8:{da:(m,t,d)=>d<190&&eben(m,t),los(m){ma(m,'a8');m.wa=m.aim}}};
+  a5:{da:(m,t,d)=>d<165&&eben(m,t)&&!packt(m),los(m){ma(m,'a5');const S=Z.strudel;neu(m,'a_mks',m.x,m.y,{r:S.r,col:S.la});kreis(m,m.x,m.y,S.kern,S.la,q=>{rund(m,q,Z.dm.kern,{push:9,stun:20});wucht(m,q.x,q.y,S.kern+20,1);los(0,'heavy',9)});sag({k:'sfx',s:'storm'})}},
+  a6:{da:(m,t,d)=>d<260&&arme(m).length<Z.max-1,los(m,t){ma(m,'a6');if(allein()||ruhig(m))for(const q of arme(m))tauch(q);const G=Z.griff,h=naechste(m,m.zug);neu(m,'a_mkg',h.x,h.y,{r:G.r,vx:G.folgt+G.steht,ziel:h,o:h.slot|0});sag({k:'sfx',s:'waechter'})}},
+  a7:{da:(m,t,d)=>d<250&&eben(m,t)&&!packt(m),los(m,t){ma(m,'a7');m.wa=m.aim;m.fw=[];m.fg=Math.random()*4|0;flut(m,FL[m.fg],Z.flut.la);sag({k:'sfx',s:'storm'})}},
+  a8:{da:(m,t,d)=>d<190&&eben(m,t)&&!packt(m),los(m){ma(m,'a8');m.wa=m.aim}}};
  const LAUF={
   a1:(m,t,k)=>k>=78,
   a1w(m,t,k){if(k===30||k===60)peit(m,t);return k>=134},
   a2:(m,t,k)=>k>=62,a4:(m,t,k)=>k>=92,a6:(m,t,k)=>k>=96,
   a5:(m,t,k)=>k>=Z.strudel.la+34,
-  a7(m,t,k){if(m.wut&&k===114)flut(m,FL2[m.fg],64);if(m.fw){const L=m.fw.filter(w=>w.k===k);if(L.length){const hs=[];for(const w of L)welle(m,w,hs);los(0,'storm',7)}}return k>=(m.wut?242:138)},
+  a7(m,t,k){if(m.wut&&k===Z.flut.zwei)flut(m,FL2[m.fg],Z.flut.la);if(m.fw){const L=m.fw.filter(w=>w.k===k);if(L.length){const hs=[];for(const w of L)welle(m,w,hs);los(0,'storm',7)}}return k>=Z.flut.la+(m.wut?Z.flut.zwei+42:64)},
   a8(m,t,k){for(let i=0;i<2;i++)if(k===2+i*54){const hs=[];for(let j=0;j<8;j++)Object.assign(bahn(m,m.x,m.y,m.wa+j*TAU/8+i*TAU/16,196,12,46,q=>{alle(p=>inBahn(q,p,12),p=>trifft(m,p,Z.dm.stern,{push:5,stun:10}),hs);wucht(m,m.x+q.vx*1.5,m.y+q.vy*1.5,22,0);if(!j){los(0,'heavy',6);wucht(m,m.x,m.y,50,1)}}),{hz:m.z||0})}return k>=122},
   matt:(m,t,k)=>k>=m.mz_};
 
  // =====================================================================================
  // ABLAUF
  // =====================================================================================
- const fertig=m=>{if(m.ma==='matt')m.sp_=Z.sperre;m.ma='';m.act='walk';m.at=0;m.rush=0;m.fw=null;m.cd=Z.cd[m.wut?1:0]};
+ const fertig=m=>{if(m.ma==='matt')m.sp_=Z.sperre;m.ma='';m.act='walk';m.at=0;m.rush=0;m.fw=null;m.cd=ruhig(m)?Z.ruhe:Z.cd[m.wut?1:0]};
  function wahl(m,t,d){const L=Z.zug[m.wut?1:0],n=L.length;for(let i=0;i<n;i++){const a=L[(m.zug+i)%n];if(!A[a].da(m,t,d))continue;m.zug+=i+1;m.rush=1;blick(m,t.x,t.y);A[a].los(m,t,d);return true}return false}
  // Auftritt: erst quillt das Wasser (rise), dann bruellt er, und vier Tentakel brechen rundum aus dem Boden
  function auftakt(m,k){if(k===6)los(0,'roar',8);if(k>=22&&k<=64&&(k-22)%14===0){const i=(k-22)/14,w=(m.aim||0)+.8+i*TAU/4*(i%2?-1:1)+(i>1?TAU/8:0);for(let j=0;j<40;j++){const r=j<24?[78,62,96][j%3]:[52,112,128,86][j%4],v=(j%2?-1:1)*(j>>1)*.33;const x=m.x+cos(w+v)*r,y=m.y+sin(w+v)*r/YS;if(!SURV.frei(x,y,m.z||0)||!eben(m,{z:K3D.hAt(x,y)})||Wv.proj.some(q=>q.mid===m.id&&q.t==='a_mbk'&&Math.hypot(q.x-x,(q.y-y)*YS)<44)||arme(m).some(t=>abst(t,{x,y})<34))continue;kreis(m,x,y,25,44,q=>{rund(m,q,Z.dm.a4,{push:7,stun:14});wucht(m,q.x,q.y,30,1);los(0,'heavy',6);setz(m,q.x,q.y,{leb:i<2?420:150})});break}}return k>=Z.auf}
@@ -105,12 +111,12 @@ const KRAKEN=(()=>{
   if(!t){if(m.ma){raeum(m);fertig(m)}m.act='idle';return}
   if(m.ma){const f=LAUF[m.ma];if(!f||f(m,t,m.at)===true)fertig(m);return}
   if(!m.wut&&m.hp<=m.maxhp*.5){m.wut=1;m.zug=0;ma(m,'wut');m.rush=1;los(0,'roar',9);sag({k:'num',x:R(m.x),y:R(m.y-90),v:'WUT!',c:'#ff4050',b:true});wucht(m,m.x,m.y,m.r+44,1);return}
-  const d=abst(m,t);if(m.cd<=0&&d<420&&wahl(m,t,d))return;const v=m.sp*(m.wut?1.7:1.3)*(m.slow>0?.6:1);
+  const d=abst(m,t);if(m.cd<=0&&d<420&&darf(m)&&wahl(m,t,d))return;const v=m.sp*(m.wut?1.7:1.3)*(m.slow>0?.6:1);
   if(d>m.r+38||!eben(m,t)){geh(m,t.x,t.y,v);m.act='walk';m.rush=0}else{m.act='idle';m.rush=1;blick(m,t.x,t.y)}}
  {const s0=BOSSE.step,a0=BOSSE.auftritt;BOSSE.step=function(m,V){return ist(m)?step(m,V):s0.apply(this,arguments)};
   BOSSE.auftritt=function(m){if(!ist(m))return a0.apply(this,arguments);Object.assign(m,{t:'mboss',kind:'tkraken',act:'rise',at:0,ma:'',wut:0,cd:60,zug:0,boss:true,da_:0,sp_:0,mz_:0});const[x,y]=platz(m.x,m.y);m.x=x;m.y=y;m.z=K3D.hAt(x,y);los(0,'bossauftritt',9);wucht(m,x,y,62,1)}}
  // Tod: alle Tentakel fallen mit. m.weg_ haelt den alten Kraken-Tod aus survival_bosse.js zurueck
- function ende(m){m.weg_=m.weg2=1;m.ma='';m.fw=null;m.z=K3D.hAt(m.x,m.y);raeum(m);los(0,'waechtertod',12);wucht(m,m.x,m.y,m.r+60,1);for(const t of Wv.al)if(tent(t)&&t.kr===m.id&&t.act!=='die')ab(t,1);NEU=NEU.filter(e=>e[0]!==m)}
+ function ende(m){m.weg_=m.weg2=1;m.ma='';m.fw=null;m.z=K3D.hAt(m.x,m.y);raeum(m);const knall=()=>{los(0,'waechtertod',12);wucht(m,m.x,m.y,m.r+60,1)};if(typeof SCHLAG!=='undefined')SCHLAG.spaeter(m,knall);else knall();for(const t of Wv.al)if(tent(t)&&t.kr===m.id&&t.act!=='die')ab(t,1);NEU=NEU.filter(e=>e[0]!==m)}
  // Betaeuben und Einfrieren bremst ihn nur (sonst liefen Schlag und Zeichen auseinander). Er zerfaellt Z.tot Schritte lang
  {const a0=updAllies;updAllies=function(){const V=Wv;if(V&&V.srv&&V.al.length===1&&ist(V.al[0])){const m=V.al[0];if(m.act==='die'){if(m.at<Z.tot){m.at++;return}}else if(m.frz>0||m.stun>0){m.slow=Math.max(m.slow|0,60);m.frz=m.stun=0}}return a0.apply(this,arguments)}}
 
@@ -118,9 +124,9 @@ const KRAKEN=(()=>{
  let GOLD=0;{const e0=ev;ev=function(e){if(GOLD&&e&&e.k==='num'&&e.c==='#d8d8d8')e.c='#ffd040';return e0(e)}}   // schwacher Kraken: Zahlen in Gold
  {const h0=hitArena,PLUS=1e6;hitArena=function(p,m,b,...r){if(m&&m.act==='rise'&&m.vo_<Z.vor&&ist(m))return 0;
   if(tent(m)&&srv()){if(m.act==='die'||m.ma==='ab'||m.ab_||!(m.hp>0))return 0;
-   m.hp+=PLUS;m.maxhp+=PLUS;let d=0;try{d=h0.call(this,p,m,b,...r)}finally{m.hp-=PLUS;m.maxhp-=PLUS}
+   const hp0=m.hp,held=p&&p.isHero,g0=held?p.dmg||0:0;m.hp+=PLUS;m.maxhp+=PLUS;let d=0;try{d=h0.call(this,p,m,b,...r)}finally{m.hp-=PLUS;m.maxhp-=PLUS}
    // Haelt er jemanden, zaehlt jeder Treffer mindestens ein Drittel (der Gepackte selbst) oder ein Sechstel (Freunde): auch ein schwacher Held kommt allein frei
-   if(m.ma==='halt'){m.stun=0;if(d>0&&p&&p.isHero){const w=m.maxhp/(m.hp_===p?3:6);if(d<w){m.hp-=w-d;d=w}}}if(!(m.hp>0))ab(m);return d}
+   if(m.ma==='halt'){m.stun=0;if(d>0&&p&&p.isHero){const w=m.maxhp/(m.hp_===p?3:6);if(d<w){m.hp-=w-d;d=w}}}if(held&&d>0)p.dmg=g0+Math.min(d,hp0);if(!(m.hp>0))ab(m);return d}   // Schaden an Tentakeln zaehlt beim Zwischenstand mit, Kills nicht
   if(!ist(m))return h0.call(this,p,m,b,...r);if(m.act!=='die')m.weg_=1;const w=m.ma==='matt';if(w)b*=Z.mehr;GOLD=w?1:0;try{return h0.call(this,p,m,b,...r)}finally{GOLD=0;if(m.act==='die'&&!m.weg2)ende(m)}}}
  // Restzahl der Welle: ohne Tentakel
  {const s0=stepArena;stepArena=function(){const r=s0.apply(this,arguments),V=Wv;if(srv()&&!gast()){if(V.du){const n=[0,0];let g=0;for(const a of V.al)if(tent(a)&&lebt(a)){n[seite(a)]++;g=1}if(g&&V.du.s)V.du.s.forEach((q,i)=>{if(q&&n[i])q.uebrig=Math.max(1,q.uebrig-n[i])})}else{let n=0;for(const a of V.al)if(tent(a)&&lebt(a))n++;if(n)V.srv.uebrig=Math.max(1,V.srv.uebrig-n)}}return r}}
@@ -133,7 +139,8 @@ const KRAKEN=(()=>{
    let b=null,bd=q.r+6;for(const p of SURV.helden()){const d=Math.hypot(p.x-q.x,(p.y-q.y)*YS);if(d<bd&&Math.abs((p.z||0)-K3D.hAt(q.x,q.y))<18&&packbar(p)&&!Wv.al.some(a=>a.hp_===p)){bd=d;b=p}}
    const[x,y]=SURV.frei(q.x,q.y)?[q.x,q.y]:platz(q.x,q.y);wucht(m,x,y,q.r,b?1:0);los(0,'heavy',b?7:4);setz(m,x,y,b?{p:b}:{leer:1})};
   UPD.a_mks=(q,o,k)=>{const m=wer(q);if(k>=q.col||!m||m.ma!=='a5'){q.dead=true;return}if(k<30)return;const z=Math.min(1,(k-30)/24)*Z.strudel.zug*(m.wut?1.12:1);for(const p of SURV.helden()){if(p.luft||p.dash>0||p.fest>0||!eben({z:K3D.hAt(q.x,q.y)},p))continue;const X=q.x-p.x,Y=(q.y-p.y)*YS,d=Math.hypot(X,Y);if(d>q.r||d<m.r)continue;const x=p.x+(X/d-Y/d*.4)*z,y=p.y+(Y/d+X/d*.4)*z/YS;if(SURV.frei(x,y,p.z||0)){p.x=x;p.y=y}}};
-  UPD.a_mkw=(q,o,k)=>{const m=wer(q);if(k>=q.col||!m){q.dead=true;return}q.x+=q.vx;q.y+=q.vy;const v=Math.hypot(q.vx,q.vy*YS)||1,cx=q.vx/v,cy=q.vy*YS/v;alle(p=>{const X=p.x-q.x,Y=(p.y-q.y)*YS;return Math.abs(X*cx+Y*cy)<11&&Math.abs(X*cy-Y*cx)<q.r+(p.bau?8:4)&&eben({z:q.hz},p)},p=>trifft(m,p,Z.dm.flut,{push:9,stun:18}),q.hs)};
+  // Bauten koennen nicht ausweichen: die Welle trifft sie nur mit Z.dm.turm. Truppen trifft sie wie Helden
+  UPD.a_mkw=(q,o,k)=>{const m=wer(q);if(k>=q.col||!m){q.dead=true;return}q.x+=q.vx;q.y+=q.vy;const v=Math.hypot(q.vx,q.vy*YS)||1,cx=q.vx/v,cy=q.vy*YS/v;alle(p=>{const X=p.x-q.x,Y=(p.y-q.y)*YS;return Math.abs(X*cx+Y*cy)<11&&Math.abs(X*cy-Y*cx)<q.r+(p.bau?8:4)&&eben({z:q.hz},p)},p=>trifft(m,p,Z.dm.flut,{push:9,stun:18},Z.dm.turm),q.hs)};
   const VI='#b04aff';
   BILD.a_mkg={B:q=>q.r+4,H:null,b:(q,k)=>{const f=k<Z.griff.folgt,u=f?0:Math.min(1,(k-Z.griff.folgt)/Z.griff.steht),e=.55,r=q.r*(f?1+.08*sin(k*.5):1);oval(q.x,q.y,r,f?'#7a2ad0':'#ff3040',null,.24+.2*u);if(!f)oval(q.x,q.y,r*u,'#ff6040',null,.45);oval(q.x,q.y,r,null,f?VI:'#e01020',.95,3);
     ctx.save();ctx.globalAlpha=.95;ctx.lineCap='round';ctx.strokeStyle=f?'#e8c8ff':'#fff0e0';ctx.lineWidth=2.6;for(let i=0;i<4;i++){const w=i*TAU/4+(f?k*.06:Z.griff.folgt*.06);ctx.beginPath();for(let j=0;j<=6;j++){const a=w+j*.2,s=r*(1-j/6*(.5+.3*u));ctx[j?'lineTo':'moveTo'](q.x+cos(a)*s,q.y+sin(a)*s*e)}ctx.stroke()}ctx.restore()}};
@@ -152,4 +159,4 @@ const KRAKEN=(()=>{
  const HOCH=24;const hub=p=>{let b=0;if(!(p.fest>0)||p.down||p.luft)return 0;for(const t of Wv.al)if(t.kind==='ktent'&&t.ma==='halt'&&t.act!=='die'&&Math.hypot(t.x-p.x,(t.y-p.y)*YS)<26)b=Math.max(b,Math.min(1,t.at/14));return b?HOCH*b*(2-b)+2*sin(tick*.13):0};
  {const d0=drawArena;drawArena=function(){const V=Wv;if(!V||!V.srv||!V.v3)return d0.apply(this,arguments);let L=null;for(const p of V.P)if(p&&p.fest>0){const h=hub(p);if(h){(L=L||[]).push([p,p.z]);p.z=(typeof p.z==='number'?p.z:K3D.hAt(p.x,p.y))+h}}
   try{return d0.apply(this,arguments)}finally{if(L)for(const[p,z]of L)p.z=z}}}
- return{Z,A,LAUF,ist,tent,arme,herr,setz,schwach,ab,hub,zug:a=>{const m=Wv.al.find(ist);if(m){m.zug=Z.zug[m.wut?1:0].indexOf(a);if(m.zug<0)m.zug=0}}}})();
+ return{Z,A,LAUF,FL,FL2,ruhig,ist,tent,arme,herr,setz,schwach,ab,hub,zug:a=>{const m=Wv.al.find(ist);if(m){m.zug=Z.zug[m.wut?1:0].indexOf(a);if(m.zug<0)m.zug=0}}}})();
