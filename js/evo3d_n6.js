@@ -1,4 +1,4 @@
-// Fallen Thrones - ENTWICKLUNGEN der sechs neuen Helden (17 bis 22): gemeinsamer Baukasten fuer das BILD. Nie Spielregel. aus mit ?helden6=0
+// Fallen Thrones - ENTWICKLUNGEN der sechs neuen Helden (17 bis 22): gemeinsamer Baukasten fuer das BILD. Nie Spielregel. IM BAU, nur mit ?helden6=1
 // =====================================================================================
 // Weiterentwicklung statt neuer Figur: die Form nimmt den Bau des Helden (H6.BAUE), faerbt ihn um und haengt eigene Teile an. Regeln: evo_n6.js und evo_n6_<held>.js
 // EVO6.form(ci,{...}), Schluessel = 'Stufe.Weg':

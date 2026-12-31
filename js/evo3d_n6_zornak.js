@@ -1,4 +1,4 @@
-// Fallen Thrones - ENTWICKLUNGEN ZORNAK (22, legendaer), Bild. Werkzeug: evo3d_n6.js. Regeln: evo_n6_zornak.js. Aus mit ?helden6=0
+// Fallen Thrones - ENTWICKLUNGEN ZORNAK (22, legendaer), Bild. Werkzeug: evo3d_n6.js. Regeln: evo_n6_zornak.js. Nur mit ?helden6=1
 if(EVO6){const{W,TAU,cos,sin,S2,an,ton,zacke,reifen,platte,klotz,schale,horn,GOLD,GOLD2}=H6,{HIP,CH,HD,UAR,UAL,FAR,FAL,WPN,ORB,rot,orte,dreh,kug,rohr,mm}=W,{schein,schwingen,krone,dornen,stein,flamme,kreisel}=EVO6;
  // Kamm aus Dornen vom Nacken den Ruecken hinunter
  const kamm=(n,l,r,c,g)=>dornen(CH,Array.from({length:n},(_,i)=>[-7.6,17-i*17/n,0,-1,.9-i*.12,0,l*(1-i*.09),r]),c,g);

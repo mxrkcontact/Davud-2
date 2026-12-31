@@ -1,4 +1,4 @@
-// Fallen Thrones - ENTWICKLUNGEN FINSTRA (21, legendaer), Regeln. Werkzeug: evo_n6.js. Bild: evo3d_n6_finstra.js. Aus mit ?helden6=0
+// Fallen Thrones - ENTWICKLUNGEN FINSTRA (21, legendaer), Regeln. Werkzeug: evo_n6.js. Bild: evo3d_n6_finstra.js. Nur mit ?helden6=1
 // 1A MONDSCHATTEN  1B SONNENDIEBIN  |  2A STERNENFALL  2B SONNENSTURM  |  3A EWIGE NACHT  3B SCHWARZES LOCH.  Weg A: Nacht und Sterne. Weg B: gestohlenes Feuer, dann Schwerkraft
 if(E6)EVOS.neu(21,(()=>{const{YS,cos,sin,vorn,fall,flug,ziele,mitte,frisst,puls}=E6,MO='#b8a0ff',SO='#ffb030',ST='#8fb0ff',SW='#ff7a2a',NA='#7a4aff',LO='#ff5ad0';
  // Zieht kleine Gegner zu x,y. Bosse und Elite bleiben stehen

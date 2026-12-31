@@ -1,4 +1,4 @@
-// Fallen Thrones - SIEGERPOSEN UND TODE der sechs neuen Helden (17 bis 22). Nur Bild, nie Spielregel. Baukasten: bewegung3d.js. Aus mit ?helden6=0
+// Fallen Thrones - SIEGERPOSEN UND TODE der sechs neuen Helden (17 bis 22). Nur Bild, nie Spielregel. Baukasten: bewegung3d.js. Nur mit ?helden6=1
 // =====================================================================================
 // Siegerpose: spaetestens nach 30 Bildern steht die Schlusshaltung (arena_jubel.js haelt sie dort fest). Tod: endet liegend, damit Zerfall, Glut, Eis und Gift aus helden3d_gefuehl.js passen
 // =====================================================================================

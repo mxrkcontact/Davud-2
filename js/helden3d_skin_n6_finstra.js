@@ -1,4 +1,4 @@
-// Fallen Thrones - SKINS von FINSTRA: VIERARMIGE, GEFALLENE SONNE, NACHTRICHTERIN. Nur Bild, nie Spielregel. Aus mit ?helden6=0
+// Fallen Thrones - SKINS von FINSTRA: VIERARMIGE, GEFALLENE SONNE, NACHTRICHTERIN. Nur Bild, nie Spielregel. Nur mit ?helden6=1
 // =====================================================================================
 // Werkzeug: helden3d_skin_n6.js (H6.skin), Bauteile des Helden: helden3d_n6_finstra.js (H6.T). Laden vor skins.js
 // =====================================================================================

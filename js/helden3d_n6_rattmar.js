@@ -1,4 +1,4 @@
-// Fallen Thrones - Rattmar 3b, Drei unter einem Mantel: Figur und Bewegungen. Werkzeug: helden3d_neu6.js. Nur Bild, nie Spielregel. aus mit ?helden6=0
+// Fallen Thrones - Rattmar 3b, Drei unter einem Mantel: Figur und Bewegungen. Werkzeug: helden3d_neu6.js. Nur Bild, nie Spielregel. IM BAU, nur mit ?helden6=1
 if(H6){const{W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,haut,kette,arme,beine,held,bewege,zusatz,DICHT,hat,gelenk,klemm,mi,O,ZUS,ORB}=H6,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,TAB,GND,rot,orte,dreh,kug,rohr,umhang}=W,WB=W.WB;
  // Rattenkopf: Mitte (0,0,0), Schnauze nach +x, Groesse f
  const kopf=(f,o={})=>{const k=W.K,F=o.c||'#6f6a72',F2=o.c2||'#a59da2',R='#e79a9a',s0=v=>v*f;W.GL=0;kug(0,0,0,s0(5.4),s0(5),s0(5.4),F,{n:14,m:9,sh:[.85,1.1]});

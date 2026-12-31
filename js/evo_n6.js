@@ -1,4 +1,4 @@
-// Fallen Thrones - ENTWICKLUNGEN im SURVIVAL der sechs neuen Helden: gemeinsame REGELN. Verzeichnis: evo.js, Baukasten EK: survival_evo.js. aus mit ?helden6=0
+// Fallen Thrones - ENTWICKLUNGEN im SURVIVAL der sechs neuen Helden: gemeinsame REGELN. Verzeichnis: evo.js, Baukasten EK: survival_evo.js. IM BAU, nur mit ?helden6=1
 // =====================================================================================
 // Je Held: evo_n6_<held>.js (Regeln) und evo3d_n6_<held>.js (Bild). Fruehere Stufen bleiben aktiv (e.w[0], e.w[1], e.w[2]). Schaden in Prozent wie in AH.W, gerechnet und nicht gemessen
 // Gemeinsame Geschosse: a_n6fall faellt vom Himmel (Einschlag bei Bild 22), a_n6flug fliegt wie EK.kugel (such, durch, knall). Wie sie aussehen, sagt das Bild des Helden

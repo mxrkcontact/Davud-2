@@ -1,4 +1,4 @@
-// Fallen Thrones - Zornak 6d, Der Kriegsdrache: Figur und Bewegungen. Werkzeug: helden3d_neu6.js. Nur Bild, nie Spielregel. aus mit ?helden6=0
+// Fallen Thrones - Zornak 6d, Der Kriegsdrache: Figur und Bewegungen. Werkzeug: helden3d_neu6.js. Nur Bild, nie Spielregel. IM BAU, nur mit ?helden6=1
 if(H6){const{W,TAU,cos,sin,S2,an,ton,misch,GOLD,GOLD2,AR,BE,zacke,reifen,platte,haut,kette,arme,beine,held,schale,klotz,horn,bewege,zusatz,DICHT,hat,gelenk,klemm,mi,O,ZUS,ORB}=H6,{HIP,CH,HD,UAR,FAR,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,WPN,TAB,GND,rot,orte,dreh,kug,rohr,umhang}=W,WB=W.WB;
  const M={hh:15,ta:3,ha:16,kh:20,sh:[12,11],bm:7.4,oa:8.6,ua:9.2,hw:5,os:7.4,us:7.6,kn:2.8,kl:1,kk:1.04,art:p=>p.lu&&p.lu.fl6||hat(p,'a_schwinge')?'flug':null},
   ST={H:[-1,-2.4,0],y:[-.26,.14,0],c:[-.1,.16,0],n:[.12,-.1,0],R:[11,-3,12],L:[10,-6,-13],W:[.6,.6,.2],E:[1,0,0],N:[.8,.1,-.3],A:[-4,0,7,0],B:[4.6,0,-7,0]},

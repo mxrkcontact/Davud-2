@@ -1,4 +1,4 @@
-// Fallen Thrones - ENTWICKLUNGEN RATTMAR (19), Regeln. Werkzeug: evo_n6.js. Bild: evo3d_n6_rattmar.js. Aus mit ?helden6=0
+// Fallen Thrones - ENTWICKLUNGEN RATTMAR (19), Regeln. Werkzeug: evo_n6.js. Bild: evo3d_n6_rattmar.js. Nur mit ?helden6=1
 // 1A GROSSE MEUTE  1B GIFTZAHN  |  2A KRONENRATTEN  2B SEUCHENHERR  |  3A RATTENKAISER  3B DIE PLAGE.  Weg A: mehr Ratten, mehr Gold, Kaese vom Himmel. Weg B: Gift und Heilung
 if(E6)EVOS.neu(19,(()=>{const{YS,cos,sin,vorn,fall,flug,ziele,mitte,frisst,puls}=E6,BR='#d8a868',GI='#8fe040',GO='#ffcf40',SE='#5fc060',KA='#ffe27a',PL='#b0ff50';
  // Echte Ratten vom Grundangriff: laufen um Ecken und suchen selbst

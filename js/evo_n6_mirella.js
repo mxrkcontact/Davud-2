@@ -1,4 +1,4 @@
-// Fallen Thrones - ENTWICKLUNGEN MIRELLA (18), Regeln. Werkzeug: evo_n6.js. Bild: evo3d_n6_mirella.js. Aus mit ?helden6=0
+// Fallen Thrones - ENTWICKLUNGEN MIRELLA (18), Regeln. Werkzeug: evo_n6.js. Bild: evo3d_n6_mirella.js. Nur mit ?helden6=1
 // 1A SPLITTERTANZ  1B FROSTGLAS  |  2A PRISMA  2B SPIEGELPANZER  |  3A TAUSEND SPIEGEL  3B DIE ZERBROCHENE.  Weg A: viel Licht, viele Scherben. Weg B: Kaelte und grosse Splitter
 if(E6)EVOS.neu(18,(()=>{const{YS,cos,sin,vorn,fall,flug,ziele,mitte,zurueck}=E6,HE='#bfeaff',FR='#6fc4ff',PR=['#ff7ad0','#ffe070','#70f0ff'],PI='#ff8ade',SI='#b8c8ff',WE='#ffffff',LI='#9a6cff',kalt=n=>m=>EK.brems(m,n);
  return{

@@ -1,4 +1,4 @@
-// Fallen Thrones - ENTWICKLUNGEN BELFRIED (17), Regeln. Werkzeug: evo_n6.js. Bild: evo3d_n6_belfried.js. Aus mit ?helden6=0
+// Fallen Thrones - ENTWICKLUNGEN BELFRIED (17), Regeln. Werkzeug: evo_n6.js. Bild: evo3d_n6_belfried.js. Nur mit ?helden6=1
 // 1A DOPPELSCHLAG  1B WEHRTURM  |  2A GEISTERGELAEUT  2B EISENTURM  |  3A HIMMELSGLOCKE  3B WELTENTURM.  Weg A laeutet, Weg B mauert
 if(E6)EVOS.neu(17,(()=>{const{YS,cos,sin,vorn,fall,flug,ziele,schild,heile,zurueck,puls}=E6,GO='#ffc860',ST='#9fb0c8',MI='#6fffd0',OR='#ff9a50',HI='#fff0b0',BL='#4fc8ff';
  return{
