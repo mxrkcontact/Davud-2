@@ -1,12 +1,12 @@
-// Fallen Thrones - SECHS NEUE HELDEN (17 bis 22), Stammdaten. IM BAU: ohne ?helden6=1 in der Adresse gibt es sie nicht, das Spiel ist dann genau wie vorher.
+// Fallen Thrones - SECHS NEUE HELDEN (17 bis 22), Stammdaten. Seit Version 85 fuer alle frei (Wunsch des Nutzers), mit ?helden6=0 in der Adresse ist das Spiel genau wie ohne sie.
 // =====================================================================================
 // 17 Belfried, 18 Mirella, 19 Rattmar, 20 Zunder, 21 Finstra (legendaer), 22 Zornak (legendaer). Werte, Attacken, Bots und Texte: arena_neu6.js
 // basis = verwandter Held: was hier fehlt (Koerper, Duell-Attacken, Bewegungen), kommt von ihm. Bis die eigenen Figuren da sind, leihen sie sich auch seine Figur
-// Gespeicherte WELLEN-Runden bleiben gueltig (NH in pause.js). SURVIVAL gesperrt: helden6_sperre.js
+// Gespeicherte WELLEN-Runden bleiben gueltig (NH in pause.js). Nicht in WELLEN, DUELL und 2D: helden6_sperre.js
 // =====================================================================================
 const HELDEN6=(()=>{
- // FREISCHALTEN: arena = 3 GEGEN 3 (alle Spielarten) und SHOWDOWN, srv = SURVIVAL (braucht arena). Zum Testen in der Adresse: ?helden6=1 alles, ?helden6=3 nur 3 GEGEN 3 und SHOWDOWN, ?helden6=0 aus. Ohne Schalter laedt index.html die uebrigen 40 Skripte gar nicht erst
- const FREI={arena:false,srv:false};let q='';try{q=new URLSearchParams(location.search).get('helden6')||''}catch(e){}
+ // FREISCHALTEN: arena = 3 GEGEN 3 (alle Spielarten) und SHOWDOWN, srv = SURVIVAL (braucht arena). Zum Testen in der Adresse: ?helden6=1 alles, ?helden6=3 nur 3 GEGEN 3 und SHOWDOWN, ?helden6=0 aus. Die uebrigen 40 Skripte laden immer und tun ohne HELDEN6.an nichts
+ const FREI={arena:true,srv:true};let q='';try{q=new URLSearchParams(location.search).get('helden6')||''}catch(e){}
  let an=q!=='0'&&(FREI.arena||q==='1'||q==='3');const srv=q==='3'?false:q==='1'||FREI.srv;
  const ERST=17,L=[
   [1,{name:'BELFRIED',short:'BELFRI.',title:'Der letzte Gloeckner',origin:'Glockenturm von Morn',sex:'m',kit:'',weapon:'hammer',cape:null,col:'#5a5048',leg:'#3a342e',acc:'#c89a48',
