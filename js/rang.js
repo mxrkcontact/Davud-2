@@ -101,4 +101,6 @@ const RANG=(()=>{
  function stelle(d){if(!d)return null;const x=lies().e[d.r];if(x&&x.l>=d.l)d=x;const L=liste(d.g),me=A.id,gr=R.gruppe(d,K),selbe=e=>e.r===d.r||me&&e.m.some(x=>x[0]===me)&&R.gruppe(e,K)===gr,alt=E().filter(e=>e.g===d.g&&e.r!==d.r&&selbe(e)).sort(R.vgl)[0]||null,best=alt&&R.vgl(alt,d)<0?alt:d,an=L.filter(e=>!selbe(e)),vor=an.filter(e=>R.vgl(e,best)<0),pl=vor.length+1,z=vor[pl-2];
   return{pl,von:an.length+1,neu:best===d,alt,best,ziel:pl-1,bis:z?z.l-best.l+1:0,ein:!!lies().e[d.r]}}
  const ich=g=>{const me=A.id;if(!me)return null;const L=liste(g),i=L.findIndex(e=>e.m.some(x=>x[0]===me));return i<0?null:{i,e:L[i],bis:i?L[i-1].l-L[i].l+1:0}};
- return{ja,nein,geht,stand:A.stand,liste,stelle,ich,karte:K,nimm,zaehlt,lies,speichere,normal,akt:()=>akt&&ende(Wv)?akt:null,runden:RU,takt,get nr(){return nr},get da(){return E().length>0},vergiss(){D=null;nr++}}})();
+ // Vom Betreiber im Speicherdienst entfernt: auch hier weg
+ function sperre(L){let n=0;for(const k of L)if(typeof k==='string'&&k.length<20&&!R.SPERRE.includes(k)){R.SPERRE.push(k);n++}if(!n)return;lies();for(const p in D.k)if(p!==A.id&&R.SPERRE.includes(p))delete D.k[p];for(const r in D.e)if(R.SPERRE.includes(r)||R.SPERRE.includes(D.e[r].o))delete D.e[r];geaendert()}
+ return{ja,nein,geht,sperre,stand:A.stand,liste,stelle,ich,karte:K,nimm,zaehlt,lies,speichere,normal,akt:()=>akt&&ende(Wv)?akt:null,runden:RU,takt,get nr(){return nr},get da(){return E().length>0},vergiss(){D=null;nr++}}})();

@@ -12,7 +12,7 @@ const RDIENST=(()=>{
  let U=ADRESSE;try{const q=new URLSearchParams(location.search).get('rang');if(q&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(q))U=q}catch(e){}
  let zuletzt=-1e9,stand='',laeuft=false,sendet=false,warte=0;const an=()=>!!U;
  async function ruf(weg,o={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),FRIST);try{const r=await fetch(U+weg,Object.assign({signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'},o));if(!r.ok)throw Object.assign(new Error('Dienst '+r.status),{nr:r.status});return await r.json()}finally{clearTimeout(t)}}
- async function hole(){if(!an()||laeuft||performance.now()-zuletzt<RUHE)return;laeuft=true;if(stand!=='da')stand='laedt';try{const d=await ruf('/liste');const E=Array.isArray(d.E)?d.E:[],K=Array.isArray(d.K)?d.K:[];
+ async function hole(){if(!an()||laeuft||performance.now()-zuletzt<RUHE)return;laeuft=true;if(stand!=='da')stand='laedt';try{const d=await ruf('/liste');if(Array.isArray(d.S))RANG.sperre(d.S);const E=Array.isArray(d.E)?d.E:[],K=Array.isArray(d.K)?d.K:[];
    for(let i=0;i<K.length;i+=40)await RANG.nimm(K.slice(i,i+40),[]);for(let i=0;i<E.length;i+=40)await RANG.nimm([],E.slice(i,i+40));zuletzt=performance.now();stand='da';sende()}catch(e){stand='weg';zuletzt=performance.now()-RUHE+8000}finally{laeuft=false}}
  const lies=()=>{try{const q=JSON.parse(store.get(KEY)||'{}');return{K:Array.isArray(q.K)?q.K:[],E:Array.isArray(q.E)?q.E:[]}}catch(e){return{K:[],E:[]}}};
  // Erst merken, dann senden: was nicht ankommt, geht beim naechsten Mal mit. Karten je Spieler und Eintraege je Runde nur in der neuesten Fassung
