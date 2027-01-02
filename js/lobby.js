@@ -21,7 +21,7 @@ const NCH=()=>HWAHL.liste().length;
 // Jeder Held hat seinen festen Platz, darum bleibt die Kachel beim Vergroessern unter dem Finger. Ueber die Reihe wischen waehlt der Reihe nach, ein Tipp auf den gewaehlten nimmt ihn
 // da = der Faecher steht (nach BEREIT gehoert das Bild der Buehne). dy = so weit ruecken Tafel, Knoepfe und Buehne nach oben. ort(i) = [Groesse, x, y]
 const FAECHER=(()=>{const GR=.95,SI=1.5,UNT=242;let g=null,gt=-1,zug=null,ziel=null,fest=false;
- const da=()=>!!sel&&!sel.wsel&&!stageMode(),dy=()=>da()?-45:0,wer=()=>sel.mS>0&&SBOT.leiste()?SBOT.helden(sel.c[0])[sel.mS-1]:sel.c[pickerSide()];
+ const da=()=>!!sel&&!sel.wsel&&!stageMode(),dy=()=>da()?-45:0,wer=()=>sel.mS>0&&SBOT.leiste()?SBOT.wer(sel.mS):sel.c[pickerSide()];
  const mass=()=>{const n=HWAHL.liste().length,A=2*Math.min(W/2+OX-Math.max(6,RANDX+2),W/2+OX-Math.max(6,RANDR+2)),b=Math.min(.74,(A-106*GR)/(40*n-106));return{n,b,w:40*b,x:W/2-(n-1)*20*b}};
  const mitte=()=>{const z=HWAHL.platz(wer());if(g==null||tick-gt>20||tick<gt)g=z;else if(gt!==tick){g+=(z-g)*(1-Math.pow(.76,tick-gt));if(Math.abs(g-z)<.01)g=z}gt=tick;return g};
  function ort(i){if(!da())return[.01,-9999,-9999];const M=mass(),p=HWAHL.platz(i),d=p-mitte(),k=M.b+(GR-M.b)*Math.exp(-(d/SI)*(d/SI));return[k,M.x+p*M.w+53*(GR-M.b)*Math.tanh(1.18*d/SI)-18.5*k,UNT-42*k]}
@@ -37,7 +37,8 @@ const FAECHER=(()=>{const GR=.95,SI=1.5,UNT=242;let g=null,gt=-1,zug=null,ziel=n
   if(fest){fest=false;ziel=null;tipp(wer());return}
   if(zug&&zug.ich&&mouse.click&&trifft(wer(),mouse.x,mouse.y))mouse.click=false;
   if(ziel!=null){const i=ziel;ziel=null;if(i!==wer()&&!(sel.mS>0&&i===sel.c[0]))tipp(i)}}
- return{da,dy,ort,trifft,grund,schritt,wer}})();
+ const malen=()=>{const w=wer(),L=HWAHL.liste();return[...L.filter(i=>i!==w),...L.filter(i=>i===w)]};   // der gewaehlte zuletzt, sein Rahmen liegt ueber den Nachbarn
+ return{da,dy,ort,trifft,grund,schritt,wer,malen}})();
 const KS=i=>FAECHER.ort(i)[0],PX=i=>FAECHER.ort(i)[1],PY=i=>FAECHER.ort(i)[2];
 const RAUS_T='DIE RUNDE LAEUFT NOCH. BITTE WARTEN';   // Gast, der vor dem Ende zurueckgegangen ist (NET.raus)
 function lobbySlots(){return sel.ctrl==='solo'||sel.ctrl==='bots'?[0]:sel.ctrl==='online'?PLAETZE.slice(0,maxPl()):[0,1]}
@@ -95,23 +96,26 @@ function attTabs(ci){const C=CHARS[ci],du=sel.gm==='duel',E=ERKL[ci],L=[[du?'d1'
 // Masse der Heldenwahl: links der Held in 3D bis RX, rechts die Spalte mit allem zum Lesen und Antippen. Auf breiten Bildschirmen waechst die Spalte mit (RW), gemalt und getroffen wird ueberall mit denselben Zahlen
 const RX=262,RW=()=>212+Math.min(OX,48)|0;
 const ATX=RX,ATW=n=>(RW()-(n-1)*3)/n;
+// Breite der Reiter nach Laenge der Aufschrift, damit mit INFO fuenf nebeneinander passen und die Schrift gleich gross bleibt: [[x,w]...]
+const ATR=L=>{const n=L.length,fr=RW()-(n-1)*3,z=L.reduce((a,l)=>a+l[1].length,0),po=Math.min(10,fr/n*.3),e=(fr-po*n)/z;let x=ATX;return L.map(l=>{const w=po+l[1].length*e,r=[x,w];x+=w+3;return r})};
+const ruhig=l=>l[0]==='p'||l[0]==='i',infoAn=()=>{const L=attTabs(sel.desc);return sel.tab>=0&&L[Math.min(sel.tab,L.length-1)][0]==='i'};   // ruhig = ohne Vorfuehrung (Passiv, Info)
 // Ohne Einstellungen darunter (Wellen, Duell ohne Entwicklungen) ist Platz fuer grosse Knoepfe und einen kleinen Film
 const attPlatz=()=>sel.gm!=='arena'&&!(sel.gm==='duel'&&sel.evoOn),
  // Wellen und Duell sind 2D: ein angetippter Reiter zeigt die Faehigkeit links gross im Bild des Spiels. Dann gehoert der Platz des kleinen Films dem Text
- grossBild=()=>sel.gm!=='arena'&&sel.tab>=0&&sel.tab<attTabs(sel.desc).length-1&&VORSCHAU.geht(),
+ grossBild=()=>sel.gm!=='arena'&&sel.tab>=0&&!ruhig(attTabs(sel.desc)[sel.tab]||['p'])&&VORSCHAU.geht(),
  ATL=()=>sel.gm==='arena'?{y:139,h:22,n:167,s:182,z:13,m:4}:attPlatz()&&grossBild()?{y:124,h:24,n:154,s:170,z:13,m:5}:attPlatz()?{y:124,h:24,n:154,s:165,z:10,m:2}:{y:137,h:17,n:158,s:167,z:9,m:2};
-function stepAtt(){const L=attTabs(sel.desc),w=ATW(L.length),A=ATL();if(sel.tab>=L.length)sel.tab=0;let n=-1;L.forEach((_,i)=>{if(clickR(ATX+i*(w+3),A.y-2,w,A.h+4)||!sel.evoOn&&pressed.has('Digit'+(i+1)))n=i});
- if(n<0&&clickR(ATX,A.n-2,RW(),A.m*A.z+13))n=sel.tab<0?0:(sel.tab+1)%L.length;if(n<0)return;sel.tab=n;sel.tt=0;sfx('tick')}
+function stepAtt(){const L=attTabs(sel.desc),B=ATR(L),A=ATL();if(sel.tab>=L.length)sel.tab=0;let n=-1;L.forEach((_,i)=>{if(clickR(B[i][0],A.y-2,B[i][1],A.h+4)||!sel.evoOn&&pressed.has('Digit'+(i+1)))n=i});
+ if(n<0&&clickR(ATX,A.n-2,RW(),A.m*A.z+13))n=sel.tab<0?Math.max(0,L.findIndex(l=>!ruhig(l))):(sel.tab+1)%L.length;if(n<0)return;sel.tab=n;sel.tt=0;sfx('tick')}
 // Was gerade vorgefuehrt wird: der angetippte Reiter, sonst nach kurzer Pause alle der Reihe nach. k leer = der Held steht nur da
-function vorfuehr(ci){const L=attTabs(ci),n=L.filter(l=>l[0]!=='p').length;if(sel.tab>=0){const i=Math.min(sel.tab,L.length-1);return{L,i,t:sel.tt||0,k:L[i][0]==='p'?'':L[i][0]}}
- const D=L.slice(0,n).map(l=>VORSCHAU.dauer(ci,l[0]));const war=typeof BWL!=='undefined'&&BWL?BWL.warte(ci):0;let t=Math.max(0,(sel.tt||0)-war)%(D.reduce((a,b)=>a+b,0)+110)-110,i=0;if(t<0)return{L,i:0,t:0,k:''};while(t>=D[i])t-=D[i++];return{L,i,t,k:L[i][0]}}
+function vorfuehr(ci){const L=attTabs(ci),n=L.filter(l=>!ruhig(l)).length;if(sel.tab>=0){const i=Math.min(sel.tab,L.length-1);return{L,i,t:sel.tt||0,k:ruhig(L[i])?'':L[i][0]}}
+ const ab=Math.max(0,L.findIndex(l=>!ruhig(l))),D=L.slice(ab,ab+n).map(l=>VORSCHAU.dauer(ci,l[0]));const war=typeof BWL!=='undefined'&&BWL?BWL.warte(ci):0;let t=Math.max(0,(sel.tt||0)-war)%(D.reduce((a,b)=>a+b,0)+110)-110,i=0;if(t<0)return{L,i:ab,t:0,k:''};while(t>=D[i])t-=D[i++];return{L,i:ab+i,t,k:L[ab+i][0]}}
 // Der Uebungskampf zur gezeigten Faehigkeit (vorschau.js), null = gerade keine
 const vorspiel=(ci,side,V=vorfuehr(ci))=>KWAHL.offen()?KWAHL.lauf(ci):V.k?VORSCHAU.lauf(ci,V.k,selLook(ci,side),V.t,SEL3.da&&sel.gm==='arena'):null;
-function drawAtt(ci){const V=vorfuehr(ci),L=V.L,w=ATW(L.length),A=ATL(),ak=V.i;
- L.forEach(([,tag,c],i)=>{const x=ATX+i*(w+3),on=i===ak,y=A.y+(on?0:1.5);ctx.fillStyle=ST.F.tinte;ST.rund(x-1,y-1,w+2,A.h+3,5);ctx.fill();ctx.fillStyle=on?c:'#13222e';ST.rund(x,y,w,A.h,4);ctx.fill();ctx.fillStyle=on?'rgba(255,255,255,.28)':c;ctx.fillRect(x+4,y+(on?1:A.h-2.4),w-8,1.4);
-  if(i===sel.tab)ST.rahmen(x,y,w,A.h,4);ANZ.zeile(tag,x+w/2,y+A.h/2-4,w-6,on?'#ffffff':'#a8c4d0','center')});
- const[,,,n,t]=L[ak];ANZ.zeile(n,ATX,A.n,RW(),ST.F.gold,'left');const Q=ANZ.passt(t,RW(),A.m);Q.L.forEach((l,i)=>txt(l,ATX,A.s+i*A.z,Q.g,'#ffffff'));
- if(attPlatz()&&!grossBild())film(ci,V,RX,188,RW(),56)}
+function drawAtt(ci){const V=vorfuehr(ci),L=V.L,B=ATR(L),A=ATL(),ak=V.i,sg=Math.min(...L.map((l,i)=>Math.min(8,(B[i][1]-5)/l[1].length)));
+ L.forEach(([,tag,c],i)=>{const[x,w]=B[i],on=i===ak,y=A.y+(on?0:1.5);ctx.fillStyle=ST.F.tinte;ST.rund(x-1,y-1,w+2,A.h+3,5);ctx.fill();ctx.fillStyle=on?c:'#13222e';ST.rund(x,y,w,A.h,4);ctx.fill();ctx.fillStyle=on?'rgba(255,255,255,.28)':c;ctx.fillRect(x+4,y+(on?1:A.h-2.4),w-8,1.4);
+  if(i===sel.tab)ST.rahmen(x,y,w,A.h,4);txt(tag,x+w/2,y+A.h/2-sg/2,sg,on?'#ffffff':'#a8c4d0','center')});
+ const[,,,n,t]=L[ak];ANZ.zeile(n,ATX,A.n,RW(),ST.F.gold,'left');const inf=L[ak][0]==='i',Q=ANZ.passt(t,RW(),inf?6:A.m);Q.L.forEach((l,i)=>txt(l,ATX,inf?A.n+(Q.L.length>5?12:13)+i*(Q.L.length>5?10.4:11):A.s+i*A.z,Q.g,'#ffffff'));
+ if(attPlatz()&&!grossBild()&&!inf)film(ci,V,RX,188,RW(),56)}
 // Kleiner Film (Wellen und Duell): derselbe Uebungskampf wie im grossen Bild. Die Passive haben keinen, sie zeigt DEMO
 function film(ci,V,x,y,w,h){const U=vorspiel(ci,pickerSide(),V);if(U)return VORSCHAU.fenster(U,x,y,w,h);ctx.save();ST.rund(x,y,w,h,4);ctx.clip();const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#0d2233');g.addColorStop(1,'#1a3a4a');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);ctx.fillStyle='#0a1620';ctx.fillRect(x,y+h-8,w,8);
  const k=V.L[V.i][0],s=h/68;ctx.translate(x+w/2-84*s,y+h-7);ctx.scale(s,s);const E=evoWidget(ci,pickerSide());DEMO.zeichne(ci,k,V.t,E?lookC(ci,evoArr(pickerSide())):CHARS[ci]);ctx.restore();ctx.strokeStyle='#2d5266';ctx.lineWidth=1;ST.rund(x+.5,y+.5,w-1,h-1,4);ctx.stroke()}
@@ -384,12 +388,14 @@ function drawDetail(ci,side){const C=CHARS[ci],p=sel.dpv,col=PCOL[side],x=RX,R=R
  ST.tafel(x-6,62,R-x+12,184,{bg:'rgba(5,13,23,.84)'});
  const es=EW?sel.es[side]:0,HW=!es&&typeof HWERT!=='undefined'&&HWERT.wahl(ci),hp=es?Math.round(C.hp*(1+.1*es)):HW?HW.w.leben:C.hp,hl=String(hp).length*8+16;
  KWAHL.knopf(ci);if(KWAHL.offen())return KWAHL.tafel(ci);
- ST.gross(C.short,x,66,16,ST.F.gold,'left');ANZ.zeile(C.title,x,86,R-x-hl-6,'#ffffff','left');
+ {const q=SELKARTE.gr(ci),pn=sel.gm!=='duel'?(String(POKALE.stand().p[ci]||0).length+4)*8+16:0,mw=ST.misst(q.n,8)+10,g=clamp((R-x-pn-mw-8)/C.short.length,10,16);
+  ST.gross(C.short,x,66+(16-g)/2,g,ST.F.gold,'left');ST.marke(q.n,x+C.short.length*g+7,67,{c:q.r,rand:q.a})}   // Stufe neben dem Namen
+ ANZ.zeile(C.title,x,86,R-x-hl-6,'#ffffff','left');
  herz(R-hl+5,90,es?'#7dff9a':'#ff7a84');txt(String(hp),R,86,8,es?'#7dff9a':'#ffd0d4','right');
  if(es)txt('SCHADEN +'+es*8+'%',R,97,8,'#7dff9a','right');
  if(AE)AEVO.draw(ci,side);else if(!(HW&&HWERT.gross(ci,x,attPlatz()?100:108,R-x,col))){const h=(R-x)/2,b=(h-54)/5;WNAM.forEach((l,j)=>{const xx=x+(j%2)*h,yy=(attPlatz()?100:108)+(j>>1)*11;txt(l,xx,yy+.5,6,'#a3bcc8','left',null);
    for(let i=0;i<5;i++){ctx.fillStyle=i<STATS[ci][j]?col:'#1c2c3a';ctx.fillRect(xx+50+i*b,yy,b-1.5,6)}})}
- drawAtt(ci);if(AE)WERTE1.mal(ci,col);
+ drawAtt(ci);if(AE&&!infoAn())WERTE1.mal(ci,col);
  if(EW)drawEvoPick(ci,side)}
 function herz(x,y,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y+4);ctx.bezierCurveTo(x-7,y-1,x-3,y-6,x,y-2);ctx.bezierCurveTo(x+3,y-6,x+7,y-1,x,y+4);ctx.fill()}
 // ---------------------------------------------------------- DIE 3D-BUEHNE DER HELDENWAHL. da = das 3D-Bild steht, dann fallen die 2D-Figuren weg
@@ -407,10 +413,10 @@ const SEL3=(()=>{const S={da:false};let ci=-1,ab=-99,wi=1.1,wt=0,wiT=-1;
  S.mal=side=>{const o=stageMode()?buehneHelden(reihe):wahl(side);if(o)o.welt=uiWelt();const d=!!o&&B3D.zeige(o);if(d&&o.demo)VORSCHAU.bild3(o.demo.s,B3D.punkt);for(const q of PLAETZE)if(sel.present[q])B3D.foto(sel.c[q],'ganz');S.da=d&&B3D.da>.5;if(!d||B3D.da<1){ctx.save();if(d)ctx.globalAlpha=1-B3D.da;uiBG(.6);ctx.restore()}
   if(d){ST.schleier('o',70,.75*B3D.da);ST.schleier('u',60,.6*B3D.da);ST.schleier('l',90,.4*B3D.da)}};
  return S})();
-// Die ruhenden 2D-Koepfe (Wellen, Duell): je Held einmal gemalt, dann nur noch als Bild gesetzt
+// Die ruhenden 2D-Koepfe (Wellen, Duell): je Held einmal gemalt, dann nur noch als Bild auf den Grund der Karte gesetzt
 const KOEPFE=(()=>{let k='',da={};
  return{mal(i,x,y){const r=Math.min(4,cv.width/CW||1),q=r.toFixed(2);if(q!==k){k=q;da={}}let b=da[i];
-  if(!b){b=document.createElement('canvas');b.width=Math.ceil(37*r);b.height=Math.ceil(42*r);const c=b.getContext&&b.getContext('2d');if(!c)return false;c.scale(r,r);const g=c.createLinearGradient(0,0,0,42);g.addColorStop(0,'#0e3a50');g.addColorStop(1,'#04121c');c.fillStyle=g;c.fillRect(0,0,37,42);drawFighter(c,CHARS[i],18.5,5+50*CHARS[i].scale*.95,1,IDLE,.95);da[i]=b}
+  if(!b){b=document.createElement('canvas');b.width=Math.ceil(37*r);b.height=Math.ceil(42*r);const c=b.getContext&&b.getContext('2d');if(!c)return false;c.scale(r,r);drawFighter(c,CHARS[i],18.5,5+50*CHARS[i].scale*.95,1,IDLE,.95);da[i]=b}
   ctx.drawImage(b,x,y,37,42);return true}}})();
 function drawSelect(){   // im 3 gegen 3 und Showdown gehoert der Bildschirm nach BEREIT der Wartelobby (wartelobby.js)
  if(sel.wsel){drawWorlds();meldung(150);return}
@@ -419,15 +425,15 @@ function drawSelect(){   // im 3 gegen 3 und Showdown gehoert der Bildschirm nac
  txt(title,6,3,8,'#f0d080');
  if(online){txt('CODE: '+NET.code,300,3,8,'#fff2c0','right');btn(306,0,66,15,'TEILEN',false);txt(sel.srv?'SURVIVAL':{waves:'WELLEN',duel:'DUELL',arena:'3 GEGEN 3'}[sel.gm],112,3,8,'#9fe8ff')}
  if(sel.gm==='waves'&&!online){const r=REC[sel.diff];txt('REKORD '+DIFF[sel.diff].n+': '+recTxt(r),474,3,8,'#ffd040','right')}
- if(FAECHER.da())FAECHER.grund();if(FAECHER.da())for(const i of HWAHL.liste()){const ks=KS(i),x=PX(i),y=PY(i),C=CHARS[i],front=i===sel.c[ps],F=B3D.foto(i,'kopf'),leer=!F&&dreiWartet(),an=i===sel.desc;ctx.save();if(ks<1){ctx.translate(x,y);ctx.scale(ks,ks);ctx.translate(-x,-y)}
-  if(F){ctx.fillStyle=ST.F.tinte;ST.rund(x-1,y-1,39,45,5);ctx.fill();const g=ctx.createLinearGradient(0,y,0,y+42);g.addColorStop(0,front?'#ffb648':an?'#3a86a8':'#24506a');g.addColorStop(1,front?'#8a3a10':'#0c2030');ctx.fillStyle=g;ST.rund(x,y,37,42,4);ctx.fill();ctx.save();ST.rund(x,y,37,42,4);ctx.clip();const nod=front?Math.sin(clamp((tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1)-(sel.ct||0))/18,0,1)*Math.PI)*3:0,k=front?48:44;ctx.drawImage(F,x+18.5-k/2,y+43-k+nod*.5,k,k);ctx.restore()}
+ if(FAECHER.da())FAECHER.grund();if(FAECHER.da())for(const i of FAECHER.malen()){const ks=KS(i),x=PX(i),y=PY(i),C=CHARS[i],front=i===sel.c[ps],vorn=i===FAECHER.wer(),F=B3D.foto(i,'kopf'),leer=!F&&dreiWartet();ctx.save();if(ks<1){ctx.translate(x,y);ctx.scale(ks,ks);ctx.translate(-x,-y)}
+  if(F)SELKARTE.karte(ctx,i,x,y,vorn,F,vorn?Math.sin(clamp((tick-1+(typeof SCHRITTF==='number'?SCHRITTF:1)-(sel.ct||0))/18,0,1)*Math.PI)*1.5:0);
   else if(leer){ctx.fillStyle='#0c2030';ST.rund(x,y,37,42,4);ctx.fill();const n=C.short||C.name,g=Math.min(6,33/n.length);txt(n,x+18.5,y+21-g/2,g,'#8fb4c4','center')}   // das 3D-Bild kommt gleich, bis dahin der Name, kein 2D-Kopf dazwischen
-  else if(!front&&KOEPFE.mal(i,x,y)){}
-  else{const g=ctx.createLinearGradient(0,y,0,y+42);g.addColorStop(0,front?'#1a5a74':'#0e3a50');g.addColorStop(1,'#04121c');ctx.fillStyle=g;ctx.fillRect(x,y,37,42);
+  else if(SELKARTE.grund(ctx,i,x,y),!front&&KOEPFE.mal(i,x,y)){}
+  else{
    ctx.save();ctx.beginPath();ctx.rect(x,y,37,42);ctx.clip();const k=.95,gy=y+5+50*C.scale*k;
    if(front){const nod=Math.sin(clamp((tick-(sel.ct||0))/18,0,1)*Math.PI)*1.6;drawFront(ctx,C,x+18.5,gy,k,tick,nod)}else drawFighter(ctx,C,x+18.5,gy,1,IDLE,k);ctx.restore()}
-  ctx.strokeStyle=an?'#e8faff':'#2a5a6a';ctx.lineWidth=an?1.4:1;ST.rund(x+.5,y+.5,36,41,4);ctx.stroke();
-  const hier=lobbySlots().filter(s=>sel.present[s]&&sel.c[s]===i),eng=hier.length>4;hier.forEach((s,j)=>{ctx.strokeStyle=PCOL[s];ctx.lineWidth=2;const o=j*2;ST.rund(x+1+o,y+1+o,35-o*2,40-o*2,4);ctx.stroke();
+  if(!F)SELKARTE.rand(ctx,i,x,y,vorn);
+  const hier=lobbySlots().filter(s=>sel.present[s]&&sel.c[s]===i),eng=hier.length>4;if(lobbySlots().length>1)hier.forEach((s,j)=>{ctx.strokeStyle=PCOL[s];ctx.lineWidth=2;const o=j*2;ST.rund(x+1+o,y+1+o,35-o*2,40-o*2,4);ctx.stroke();
    });ctx.restore();if(lobbySlots().length>1)hier.filter(s=>sel.ctrl==='local'||s!==me).forEach((s,j)=>{const w=37*ks-3,ny=y+42*ks-9-j*8;ctx.fillStyle='rgba(3,9,17,.86)';ST.rund(x+1.5,ny,w,8,2);ctx.fill();   // wer hier steht: Schild im Fuss der Kachel, der eigene Held ist gross und braucht keins
    ANZ.zeile(sel.ctrl==='local'||/^SPIELER/.test(slotLabel(s))?'P'+(s+1):slotLabel(s).slice(0,5).trim()+(sel.lock[s]?'+':''),x+18.5*ks,ny+1.5,w-1,PCOL[s],'center',6)})}
  if(stageMode())drawStage();else{ctx.save();ctx.translate(0,FAECHER.dy());try{drawDetail(sel.desc,ps)}finally{ctx.restore()}}

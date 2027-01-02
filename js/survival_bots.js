@@ -149,7 +149,8 @@ const SBOT=(()=>{
  // Nummer 3 (nur ueber das Startbild oder die Wartelobby) steht hier, wenn er beim Oeffnen an ist. RUHE: so viele Schritte zaehlt ein zweiter Tipp auf dasselbe Feld nicht (Doppeltipp)
  const RUHE=30;
  const leiste=()=>scene==='select'&&!!sel&&!!sel.srv&&sel.ctrl!=='online'&&!sel.wsel&&!stageMode(),reihe=()=>(sel.m3=sel.m3||!!da().an[2])?[0,1,2,3]:[0,1,2],cf=i=>sel.m3?[92+i*75,247,72,21]:[92+i*100,247,96,21];
- const wer=i=>i?helden(sel.c[0])[i-1]:sel.c[0],an1=i=>!i||!!da().an[i-1];
+ let echt=null;   // beim Malen steht der Mitstreiter kurz in sel.c[0], dann ist hier der eigene Held
+ const wer=i=>{const c=echt??sel.c[0];return i?helden(c)[i-1]:c},an1=i=>!i||!!da().an[i-1];
  const titel=()=>sel.mS>0&&leiste()?'SURVIVAL - WAEHLE MITSTREITER '+sel.mS:'SURVIVAL - WAEHLE DEINEN HELDEN';
  const zeig=i=>{sel.mS=i;sel.desc=wer(i);sel.tab=-1;sel.tt=0};
  function tippe(i){if(sel.mI===i&&tick-sel.mT<RUHE)return;sel.mI=i;sel.mT=tick;
@@ -166,6 +167,6 @@ const SBOT=(()=>{
    if(!an){kopf(c,x+12,cy,17);circ(ctx,x+12,cy,8.6,'rgba(16,24,30,.78)');ring(x+12,cy,17,'#5a6870');txt(n,x+24,y+3.5,5,'#7f8d96','left',null);txt('AUS',x+24,y+10.5,7,'#a9b6be','left',null);continue}
    kopf(c,x+12,cy,17);ring(x+12,cy,17,i?'#7dff9a':'#ffd040');txt(i?j?eng?'TIPP: AUS':'NOCHMAL: AUS':n:'DU',x+24,y+3.5,5,j?'#fff2c0':'#a3c0cc','left',null);ANZ.zeile(CHARS[c].short,x+24,y+10.5,w-28,'#ffffff','left',7);if(j)ST.rahmen(x,y,w,h,5,'#ffe48a')}}
  {const s0=stepSelect;stepSelect=function(){return leiste()&&!offen()?stepLeiste(s0):s0()}}
- {const d0=drawSelect;drawSelect=function(){if(!leiste())return d0();const m=sel.mS|0,c=sel.c[0];if(m){const a=AEVO.an;sel.c[0]=wer(m);AEVO.an=()=>false;try{d0()}finally{sel.c[0]=c;AEVO.an=a}}else d0();malLeiste()}}
+ {const d0=drawSelect;drawSelect=function(){if(!leiste())return d0();const m=sel.mS|0,c=sel.c[0];if(m){const a=AEVO.an;const w=wer(m);echt=c;sel.c[0]=w;AEVO.an=()=>false;try{d0()}finally{sel.c[0]=c;echt=null;AEVO.an=a}}else d0();malLeiste()}}
 
- return{leiste,titel,da,helden,dabei,zahl,setzAn,setzZahl,setzHeld,weg,plaetze,kann,geld,menschen,zeile,stell,malZeile,lobby,malX,auf,offen,kopf,plus,ring,belegt,art:v=>v?art=v:art,neu:()=>{D=null},ziel,ZT,HN}})();
+ return{leiste,wer,titel,da,helden,dabei,zahl,setzAn,setzZahl,setzHeld,weg,plaetze,kann,geld,menschen,zeile,stell,malZeile,lobby,malX,auf,offen,kopf,plus,ring,belegt,art:v=>v?art=v:art,neu:()=>{D=null},ziel,ZT,HN}})();

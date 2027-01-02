@@ -64,7 +64,7 @@ const POKALE=(()=>{
  // ---------------------------------------------------------- HELDENWAHL: Rahmen, Titel, Zaehler und die Farben
  const wahl=()=>scene==='select'&&sel&&!sel.wsel&&!WARTE.an(),FX=i=>[-OX+6,82+FAECHER.dy()+i*25,20,20],farbig=()=>wahl()&&sel.gm==='waves'&&!stageMode()&&sel.tab<0;
  {const a0=drawSelect;drawSelect=function(){a0();if(!wahl())return;
-   if(FAECHER.da())for(const i of HWAHL.liste()){const s=stufe(i);if(!s||lobbySlots().some(q=>sel.present[q]&&sel.c[q]===i))continue;const x=PX(i),y=PY(i),k=KS(i);ctx.save();if(k<1){ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y)}ctx.strokeStyle=ST[s].c;ctx.lineWidth=1.4;ctx.strokeRect(x+1.7,y+1.7,33.6,38.6);for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){ctx.fillStyle=ST[s].c;ctx.fillRect(x+1+a*31,y+1+b*36,4,4)}ctx.restore()}
+   if(FAECHER.da())for(const i of HWAHL.liste()){const s=stufe(i);if(!s)continue;const x=PX(i),y=PY(i),k=KS(i);ctx.save();if(k<1){ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y)}circ(ctx,x+7.5,y+7.5,6.4,'#050b14');pokal(x+7.5,y+7,ST[s].c,.82);ctx.restore()}   // kleiner Pokal in BRONZE, SILBER, GOLD: ein Rahmen saehe aus wie die Farbe der Seltenheit
    if(stageMode())return;const ci=sel.desc,s=stufe(ci),n=S.p[ci],Z=ziel(n),R=RX+RW(),M=(-OX+RX-5)/2,z=Z?n+'/'+Z.ab:String(n);
    if(sel.gm!=='duel'){txt(z,R,71+FAECHER.dy(),8,s?ST[s].c:'#a8b8c0','right');pokal(R-z.length*8-9,75+FAECHER.dy(),s?ST[s].c:'#8a9aa4',.9)}
    if(s&&sel.tab<0&&lobbySlots().length<2){const t=ST[s].t,b=t.length*8+12,y=64+FAECHER.dy();ctx.fillStyle='rgba(2,10,18,.8)';ctx.fillRect(M-b/2,y,b,13);txt(t,M,y+3,8,ST[s].c,'center')}
