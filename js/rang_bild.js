@@ -55,7 +55,7 @@ const RLIST=(()=>{
   z.L.forEach((q,j)=>{const Y=y+53+j*25;kopf(q,x+30,Y,20);ANZ.zeile(q.n,x+48,Y-8,w-70,q.ich?GELB:'#ffffff','left',8);ANZ.zeile((CHARS[q.ci]?CHARS[q.ci].name:'NEUER HELD')+(q.raus?' - VORHER AUSGESTIEGEN':''),x+48,Y+3,w-70,q.raus?'#ffb0a0':'#9fc4d4','left',6)});
   const Y=y+46+n*25;ANZ.zeile([...wo2(e),pc(e)].filter(Boolean).join(' - '),x+18,Y,w-36,'#eaf4f8','left',7);ANZ.zeile([tag(e.d),'ZEIT '+SFINALE.uhr(e.z),e.s?'FINALE GEWONNEN':''].filter(Boolean).join(' - '),x+18,Y+12,w-36,'#bcd6e2','left',6);txt(e.alt?'AUS DER ZAEHLUNG, DIE KEINE NAMEN KENNT':'KENNUNG '+e.r,x+18,Y+25,5,'#6f93a4','left',null)}
  // ---------------------------------------------------------- SEITE
- const dienst=()=>typeof RDIENST!=='undefined'&&RDIENST.an?RDIENST.satz():'GLEICHT SICH MIT FREUNDEN IM ONLINE-RAUM AB';
+ const dienst=()=>typeof RDIENST!=='undefined'&&RDIENST.an?RDIENST.satz():'GLEICHT SICH IM ONLINE-RAUM AB';
  function mal(){const D=daten(),L=knoepfe(),hi=k=>fok===k&&!TOUCH.on,a=X0(),b=X1(),q=k=>L.find(z=>z.k===k),k=ease(clamp((tick-t0)/12,0,1));ctx.save();ctx.globalAlpha*=k;ctx.fillStyle='rgba(3,9,17,.8)';ctx.fillRect(-OX,0,CW,H);ST.schleier('o',60,.7);ST.schleier('u',60,.8);
   ST.knopf(q('zu').x,6,76,24,'ZURUECK',{g:8,hi:hi('zu')});ST.gross('RANGLISTE',a+88,7,14,GELB,'left');ANZ.zeile('SURVIVAL GEMEINSAM',a+89,24.5,150,'#cfe6ee','left',6);ANZ.zeile(dienst(),b,13,Math.max(60,b-a-260),'#8fb0c0','right',5);
   for(let i=1;i<5;i++){const z=q('g'+i),t=RREG.LISTEN[i-1];ST.knopf(z.x,z.y,z.w,z.h,t,{art:g===i?'an':'norm',g:Math.min(8,(z.w-8)/t.length),hi:hi(z.k)})}{const z=q('st'),t=STUFEN[f+1];ST.knopf(z.x,z.y,z.w,z.h,t,{g:Math.min(8,(z.w-10)/t.length),hi:hi('st'),art:f<0?'norm':'an'})}

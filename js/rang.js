@@ -107,4 +107,6 @@ const RANG=(()=>{
  const ich=g=>{const me=A.id;if(!me)return null;const L=liste(g),i=L.findIndex(e=>e.m.some(x=>x[0]===me));return i<0?null:{i,e:L[i],bis:i?L[i-1].l-L[i].l+1:0}};
  // Vom Betreiber im Speicherdienst entfernt: auch hier weg
  function sperre(L){let n=0;for(const k of L)if(typeof k==='string'&&k.length<20&&!R.SPERRE.includes(k)){R.SPERRE.push(k);n++}if(!n)return;lies();for(const p in D.k)if(p!==A.id&&R.SPERRE.includes(p))delete D.k[p];for(const r in D.e)if(R.SPERRE.includes(r)||R.SPERRE.includes(D.e[r].o))delete D.e[r];geaendert()}
+ // App gleich nach der Runde zu oder im Hintergrund: was noch auf das Speichern wartet, sofort sichern
+ {const rest=()=>{if(sich)speichere()};addEventListener('pagehide',rest);document.addEventListener('visibilitychange',()=>{if(document.hidden)rest()})}
  return{ja,nein,geht,sperre,stand:A.stand,ALT,liste,echte:(g,f=-1)=>R.liste(E(),K,g,f),stelle,ich,karte:K,nimm,zaehlt,lies,speichere,normal,akt:()=>akt&&ende(Wv)?akt:null,runden:RU,takt,get nr(){return nr},get da(){return E().length>0},vergiss(){D=null;nr++}}})();
