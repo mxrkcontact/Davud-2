@@ -52,7 +52,7 @@ const RLIST=(()=>{
   ANZ.zeile(namen(z),X,y+6,q,farbN(z),'left',8);ANZ.zeile(zusatz(e),X,y+19,q,'#bcd6e2','left',6);welle(e,x+b-14,y+4,z.i<3?MED[z.i]:'#ffffff',15);ctx.restore()}
  // ---------------------------------------------------------- EIN EINTRAG GENAU
  function einzeln(z){const e=z.e,n=z.L.length,w=Math.min(360,CW-60),h=96+n*25,x=W/2-w/2,y=Math.max(8,H/2-h/2);ctx.fillStyle='rgba(2,8,16,.72)';ctx.fillRect(-OX,0,CW,H);ST.tafel(x,y,w,h,{bg:'rgba(7,20,32,.98)',c:z.i<3?MED[z.i]:'#3f8ba8',r:9,lw:2});ST.gross('PLATZ '+(z.i+1),x+16,y+12,12,z.i<3?MED[z.i]:GELB,'left');ANZ.zeile(RREG.LISTEN[e.g-1],x+18,y+29,120,'#9fc4d4','left',6);welle(e,x+w-16,y+9,'#ffffff',18);
-  z.L.forEach((q,j)=>{const Y=y+53+j*25;kopf(q,x+30,Y,20);ANZ.zeile(q.n,x+48,Y-8,w-70,q.ich?GELB:'#ffffff','left',8);ANZ.zeile((CHARS[q.ci]?CHARS[q.ci].short:'NEUER HELD')+(q.raus?' - VORHER AUSGESTIEGEN':''),x+48,Y+3,w-70,q.raus?'#ffb0a0':'#9fc4d4','left',6)});
+  z.L.forEach((q,j)=>{const Y=y+53+j*25;kopf(q,x+30,Y,20);ANZ.zeile(q.n,x+48,Y-8,w-70,q.ich?GELB:'#ffffff','left',8);ANZ.zeile((CHARS[q.ci]?CHARS[q.ci].name:'NEUER HELD')+(q.raus?' - VORHER AUSGESTIEGEN':''),x+48,Y+3,w-70,q.raus?'#ffb0a0':'#9fc4d4','left',6)});
   const Y=y+46+n*25;ANZ.zeile([...wo2(e),pc(e)].filter(Boolean).join(' - '),x+18,Y,w-36,'#eaf4f8','left',7);ANZ.zeile([tag(e.d),'ZEIT '+SFINALE.uhr(e.z),e.s?'FINALE GEWONNEN':''].filter(Boolean).join(' - '),x+18,Y+12,w-36,'#bcd6e2','left',6);txt(e.alt?'AUS DER ZAEHLUNG, DIE KEINE NAMEN KENNT':'KENNUNG '+e.r,x+18,Y+25,5,'#6f93a4','left',null)}
  // ---------------------------------------------------------- SEITE
  const dienst=()=>typeof RDIENST!=='undefined'&&RDIENST.an?RDIENST.satz():'GLEICHT SICH MIT FREUNDEN IM ONLINE-RAUM AB';
