@@ -19,7 +19,7 @@ const MENEU=(()=>{
  const X0=()=>-OX+Math.max(12,RANDX+4),X1=()=>W+OX-Math.max(12,RANDR+4);
  function weitP(){const L=[...menuKacheln(MLX(),da(),RUNDE.info()),{k:'name',x:W/2-60,y:6,w:120,h:20},...SDOCK.punkte(),{k:'spiel',x:MRX(),y:214,w:MKB,h:48}],e=W+OX-8;L.push({k:'mus',x:e-24,y:6,w:24,h:22},{k:'tasten',x:e-52,y:6,w:24,h:22});if(vollDa())L.push({k:'voll',x:e-80,y:6,w:24,h:22});return L}
  const KARTEN=[['gem','GEMEINSAM','BIS 4 HELDEN'],['netz','MIT FREUNDEN','ONLINE BIS 4'],['geg','GEGENEINANDER','BIS 3 GEGEN 3'],['mitte','MITTENDRIN','WELLE 1 BIS 16']];
- function nahP(){const x=X0(),w=X1()-x,b=(w-24)/4,hb=Math.min(164,w*.29),gb=Math.min(164,w*.29),sb=(w-hb-gb-24)/3,L=[{k:'zu',x,y:6,w:76,h:24},{k:'lex',x:X1()-80,y:6,w:80,h:24}];
+ function nahP(){const x=X0(),w=X1()-x,b=(w-24)/4,hb=Math.min(164,w*.29),gb=Math.min(164,w*.29),sb=(w-hb-gb-24)/3,L=[{k:'zu',x,y:6,w:76,h:24},{k:'lex',x:X1()-80,y:6,w:80,h:24},{k:'rang',x:X1()-184,y:6,w:96,h:24}];
   KARTEN.forEach(([k],i)=>L.push({k,x:x+i*(b+8),y:158,w:b,h:48}));L.push({k:'held',x,y:214,w:hb,h:48});for(let i=0;i<3;i++)L.push({k:'d'+i,x:x+hb+12+i*sb,y:226,w:sb-4,h:34});L.push({k:'los',x:X1()-gb,y:214,w:gb,h:48});
   if(u>.95){const O=MENUE_SRV.orte||[],P=plaetze();O.forEach((o,i)=>{if(!i||P[i-1]==null||o.o.x<-900)return;const n=CHARS[o.ci].short.length*6+28;L.push({k:'t'+P[i-1],x:o.o.x-n/2,y:clamp(o.o.y-15,34,130),w:n,h:15,ci:o.ci,schild:1})});
    {const T=L.filter(q=>q.schild).sort((a,b)=>a.x-b.x);for(let i=1;i<T.length;i++){const e=T[i-1].x+T[i-1].w+4-T[i].x;if(e>0){T[i-1].x-=e/2;T[i].x+=e/2}}}   // Schilder ruecken auseinander, statt sich zu verdecken
@@ -35,6 +35,7 @@ const MENEU=(()=>{
   if(k==='netz'){sfx('select');SDLOB.setz(0);scene='online';oi=0;return}
   if(k==='geg')return SMENUE.gegen();
   if(k==='mitte')return MITTE_SRV.auf();
+  if(k==='rang')return RLIST.auf();
   if(k==='lex')return SMENUE.auf('lex',{lex:1,w:da().sw});
   if(k==='plus'){const i=SBOT.da().an.indexOf(0);SBOT.setzAn(i,1);return sfx('select')}
   if(k[0]==='t')return SBOT.auf(+k[1]);
@@ -64,7 +65,7 @@ const MENEU=(()=>{
   const n=NAME.ich(),b=n.length*8+30,x=W/2-n.length*4-6;ST.tafel(W/2-b/2,6,b,20,{bg:'rgba(5,13,23,.66)',c:hi('name')?'#ffe48a':'#2d5266',r:10});txt(n,x,12,8,'#fff2c0');const s=x+n.length*8+6;Lp(ctx,{x:s,y:18},{x:s+5,y:13},2.2,'#8fb4c4');
   for(const k of['mus','voll','tasten']){const e=p(k);if(!e)continue;ST.knopf(e.x,e.y,e.w,e.h,'',{sym:{mus:'note',voll:'voll',tasten:'tasten'}[k],hi:hi(k),art:k==='mus'&&!MUS.on?'aus':'norm'});if(k==='mus'&&!MUS.on)Lp(ctx,{x:e.x+5,y:e.y+16},{x:e.x+19,y:e.y+4},1.8,'#ff6060')}ctx.restore()}
  function malNah(a){const L=nahP(),hi=k=>nahe&&!TOUCH.on&&fok===k,p=k=>L.find(q=>q.k===k);ctx.save();ctx.globalAlpha=a;ST.schleier('o',52,.55);ST.schleier('u',138,.9);
-  const z=p('zu'),x=p('lex');ST.knopf(z.x,z.y,z.w,z.h,'ZURUECK',{g:8,hi:hi('zu')});ST.knopf(x.x,x.y,x.w,x.h,'LEXIKON',{g:8,hi:hi('lex')});ST.gross('SURVIVAL',z.x+z.w+12,7,14,GELB,'left');txt(SDOCK.name(da().sw),z.x+z.w+13,25,6,'#cfe6ee','left');
+  const z=p('zu'),x=p('lex');ST.knopf(z.x,z.y,z.w,z.h,'ZURUECK',{g:8,hi:hi('zu')});ST.knopf(x.x,x.y,x.w,x.h,'LEXIKON',{g:8,hi:hi('lex')});{const r=p('rang');ST.knopf(r.x,r.y,r.w,r.h,'RANGLISTE',{art:'an',g:8,hi:hi('rang')})}ST.gross('SURVIVAL',z.x+z.w+12,7,14,GELB,'left');txt(SDOCK.name(da().sw),z.x+z.w+13,25,6,'#cfe6ee','left');
   for(const q of L)if(q.schild)schild(q,hi(q.k));
   ctx.save();ctx.translate(0,(1-a)*36);KARTEN.forEach(([k,t,s])=>karte(p(k),t,s,k==='gem',hi(k)));
   const h=p('held');ST.form(h.x,h.y,h.w,h.h,{art:'an',r:9,lippe:5});ST.rahmen(h.x,h.y,h.w,h.h,9,hi('held')?'#ffffff':'#ffd86a');{const X=h.x+25,Y=h.y+21.5;ctx.fillStyle=TINTE;ctx.beginPath();ctx.arc(X,Y+1,19.5,0,7);ctx.fill();SBOT.kopf(da().h,X,Y,35);ctx.strokeStyle='#ffd86a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y,17.8,0,7);ctx.stroke();const l=h.x+49,b=h.w-55,n=CHARS[da().h].short;txt(n,l,h.y+9,Math.min(10,b/n.length),'#fff2c0','left');const s='HELD WAEHLEN';txt(s,l,h.y+26,Math.min(7,b/s.length),GELB,'left')}

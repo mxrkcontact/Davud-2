@@ -1,5 +1,5 @@
 // Fallen Thrones - USERNAMEN: beim ersten Start waehlt jeder einen Namen, das Geraet merkt ihn sich. Dazu die Namen der Mitspieler und das Eingabefeld
-// Speicher davud_name. Online schickt jeder Gast {t:'name'}, der Host verteilt alle Namen mit der Lobby (NET.nm je Platz). Bots haben keinen Namen
+// Speicher davud_name, dazu dieselbe Angabe in der zweiten Sicherung (ausweis.js): raeumt der Browser nur das eine weg, kommt der Name aus dem anderen zurueck. Online schickt jeder Gast {t:'name'}, der Host verteilt alle Namen mit der Lobby (NET.nm je Platz). Bots haben keinen Namen
 // =====================================================================================
 const NAME=(()=>{
  const KEY='davud_name',MIN=2,MAX=12,TABU=['BOT','CPU','DU','HOST'];
@@ -7,6 +7,9 @@ const NAME=(()=>{
  const sauber=s=>typeof s!=='string'?'':s.slice(0,60).toUpperCase().replace(/Ä/g,'AE').replace(/Ö/g,'OE').replace(/Ü/g,'UE').normalize('NFD').replace(/[^A-Z0-9 _.-]/g,'').replace(/\s+/g,' ').trim().slice(0,MAX).trim();
  const gut=s=>s.length>=MIN&&/[A-Z0-9]/.test(s)&&!TABU.includes(s);
  let mein=sauber(store.get(KEY));if(!gut(mein))mein='';
+ // Kommt der Name erst aus der zweiten Sicherung (ein paar Millisekunden spaeter), geht eine schon offene Frage wieder zu, ausser es wurde schon getippt
+ let weg=null;const AUS=typeof AUSWEIS!=='undefined'?AUSWEIS:null;
+ const geholt=(async()=>{if(!AUS)return;if(mein){AUS.sichere(KEY,mein);return}const n=sauber(await AUS.zweite(KEY));if(mein||!gut(n))return;merke(n);if(weg)weg()})().catch(()=>{});
  // ---------------------------------------------------------- WER IST WER: s = Platz
  const ich=()=>NET.role==='guest'&&NET.nm[NET.slot]||mein||'SPIELER '+(mySlot()+1);
  const von=s=>s===mySlot()?ich():NET.role!=='none'&&NET.nm[s]||'SPIELER '+(s+1);
@@ -23,7 +26,7 @@ const NAME=(()=>{
  const alle=()=>PLAETZE.map(s=>s?NET.nm[s]||'':ich()),setze=L=>{if(Array.isArray(L))NET.nm=PLAETZE.map(s=>sauber(L[s]))};
  const schicke=()=>{if(mein)sendHost({t:'name',n:mein})};
  // ---------------------------------------------------------- EIGENER NAME
- function merke(n){mein=n;store.set(KEY,n);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}   // bittet den Browser, den Speicher nicht von selbst zu leeren
+ function merke(n){mein=n;store.set(KEY,n);if(AUS)AUS.sichere(KEY,n);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}   // bittet den Browser, den Speicher nicht von selbst zu leeren
   if(NET.role==='guest')schicke();else if(NET.role==='host'&&scene==='select')broadcastLobby()}
  // ---------------------------------------------------------- EINGABE: ein echtes Textfeld ueber dem Spiel, damit die Handytastatur aufgeht. Beim ersten Mal ohne ABBRECHEN
  let feld=null;
@@ -35,7 +38,8 @@ const NAME=(()=>{
   const M=E('div','font-size:10px;line-height:1.7;margin-top:12px;min-height:17px;color:#a3bcc8');const hin='2 BIS 12 ZEICHEN. DEIN GERAET MERKT SICH DEN NAMEN.';M.textContent=hin;
   I.type='text';I.maxLength=24;I.autocomplete='off';I.spellcheck=false;I.setAttribute('autocapitalize','characters');I.setAttribute('autocorrect','off');I.setAttribute('enterkeyhint','done');I.setAttribute('aria-label','Username');I.value=mein;OKB.type='submit';if(AB)AB.type='button';
   R.append(I,OKB);if(AB)R.append(AB);K.append(E('div','font-size:15px;color:#f0d080;line-height:1.6',neu?'WAEHLE DEINEN USERNAMEN':'USERNAMEN AENDERN'),R,M);D.append(K);
-  const zu=()=>{I.blur();D.remove();feld=null;held.clear();pressed.clear();mouse.click=false;try{scrollTo(0,0)}catch(e){}setTimeout(fit,250)};
+  const zu=()=>{I.blur();D.remove();feld=weg=null;held.clear();pressed.clear();mouse.click=false;try{scrollTo(0,0)}catch(e){}setTimeout(fit,250)};
+  weg=()=>{if(!I.value)zu()};
   for(const a of['keydown','keyup','pointerdown','touchmove'])D.addEventListener(a,e=>{if(a==='keydown'&&e.key==='Escape'&&!neu){zu()}e.stopPropagation()});   // sonst steuern die Tasten nebenher das Menue
   I.addEventListener('input',()=>{M.textContent=hin;M.style.color='#a3bcc8'});if(AB)AB.addEventListener('click',zu);
   K.addEventListener('submit',e=>{e.preventDefault();const n=sauber(I.value);if(!gut(n)){M.textContent=TABU.includes(n)?'DIESER NAME GEHT NICHT. NIMM EINEN ANDEREN.':'MINDESTENS 2 BUCHSTABEN ODER ZAHLEN.';M.style.color='#ff9a8a';I.focus();return}audio();merke(n);zu();sfx('select')});
@@ -46,4 +50,4 @@ const NAME=(()=>{
  // ---------------------------------------------------------- IM KAMPF: sehr klein und blassweiss ueber dem Kopf, die Farbe zeigt der Balken. x Mitte, y Oberkante, a Deckkraft
  const KG=5,KH=7;   // Schriftgroesse und Platz nach oben
  function klein(n,x,y,a=.6,gr=KG){const g=ctx.globalAlpha;ctx.globalAlpha=g*a;txt(n,x,y,gr,'#f2f8fb','center','#02101c');ctx.globalAlpha=g}
- return{von,ich,mein:()=>mein,sauber,gut,kurz,zeile,reihe,duell,kommt,alle,setze,schicke,merke,frage,start,offen:()=>!!feld,klein,KG,KH,MAX}})();
+ return{von,ich,mein:()=>mein,sauber,gut,kurz,zeile,reihe,duell,kommt,alle,setze,schicke,merke,frage,start,offen:()=>!!feld,geholt,klein,KG,KH,MAX}})();
