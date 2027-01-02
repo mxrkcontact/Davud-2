@@ -1,12 +1,12 @@
 // Fallen Thrones - RANGLISTE SURVIVAL GEMEINSAM: die Seite mit SOLO, DUO, TRIO, ZU VIERT und der Hinweis nach der Runde. Daten und Regeln: rang.js, rang_regeln.js
 // =====================================================================================
 // Hinein: Knopf RANGLISTE am Lagerfeuer (menue_neu.js) und der Hinweis im Ergebnis. Die Seite liegt wie MITTENDRIN ueber dem Bild, scene bleibt.
-// Drei Entwuerfe, nur das Aussehen: ?rl=1 TAFEL, ?rl=2 PODEST, ?rl=3 BAENDER. STIL ist der gewaehlte, alles andere ist gemeinsam.
+// Drei Entwuerfe, nur das Aussehen: ?rl=1 TAFEL, ?rl=2 PODEST (Empfehlung, steht jetzt), ?rl=3 BAENDER. STIL ist der gewaehlte, alles andere ist gemeinsam.
 // Fremde Namen werden nur als Text auf das Canvas gemalt, nie als HTML.
 // =====================================================================================
 const RLIST=(()=>{
  const GELB='#ffe48a',GOLD='#ffd040',DUN='#0a1620',MED=['#ffd040','#cfdde6','#e0935a'],STUFEN=['ALLE STUFEN','LEICHT','NORMAL','ALBTRAUM'];
- let STIL=1;try{const q=new URLSearchParams(location.search).get('rl');if(q==='1'||q==='2'||q==='3')STIL=+q}catch(e){}
+ let STIL=2;try{const q=new URLSearchParams(location.search).get('rl');if(q==='1'||q==='2'||q==='3')STIL=+q}catch(e){}
  let offen=false,von='',g=1,f=-1,sc=0,fok='zu',t0=0,tl=0,genau=null;
  const da=()=>offen&&(scene===von)&&(von!=='arena'||!!(Wv&&Wv.phase==='over'));
  const X0=()=>-OX+Math.max(10,RANDX+4),X1=()=>W+OX-Math.max(10,RANDR+4),Y0=62,Y1=232;
@@ -50,10 +50,10 @@ const RLIST=(()=>{
  function zeile1(z,x,y,w,h){const e=z.e,n=z.L.length;HUDK.platte(x,y,w,h,{f:grund(z,z.i),r:6,rand:z.ich?GOLD:z.i<3?MED[z.i]:null});platz(z.i,x+15,y+h/2);z.L.forEach((q,j)=>kopf(q,x+39+j*20,y+h/2,18));
   const X=x+44+n*20,b=w-(X-x)-78;ANZ.zeile(namen(z),X,y+5.5,b,farbN(z),'left',8);ANZ.zeile(zusatz(e),X,y+17,b,'#9fc4d4','left',6);welle(e,x+w-9,y+4,z.i<3?MED[z.i]:'#ffffff')}
  // ---------------------------------------------------------- R2 PODEST: die ersten drei gross links, der Rest rechts
- const PX=()=>X0()+(X1()-X0())*.5,pod=()=>{const a=X0(),b=(PX()-8-a)/3;return[{i:1,x:a,w:b,h:58},{i:0,x:a+b,w:b,h:76},{i:2,x:a+2*b,w:b,h:44}]};
+ const PX=()=>X0()+(X1()-X0())*.5,pod=()=>{const a=X0(),b=(PX()-8-a)/3;return[{i:1,x:a,w:b,h:58},{i:0,x:a+b,w:b,h:76},{i:2,x:a+2*b,w:b,h:48}]};
  function podest(D){for(const q of pod()){const z=D[q.i],y=Y1-q.h,c=MED[q.i],x=q.x+2,w=q.w-4;ctx.fillStyle=DUN;ST.rund(x-1.2,y-1.2,w+2.4,q.h+1.2,5);ctx.fill();const v=ctx.createLinearGradient(0,y,0,Y1);v.addColorStop(0,shade(c,-.28));v.addColorStop(1,shade(c,-.72));ctx.fillStyle=v;ST.rund(x,y,w,q.h,4);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x+4,y+.8,w-8,1.2);
    if(!z){ST.gross(String(q.i+1),x+w/2,y+q.h/2-10,18,shade(c,-.2));txt('FREI',x+w/2,y-12,7,'#7f9dac','center');continue}
-   const e=z.e,cx=x+w/2,n=z.L.length,d=n<2?34:n<3?27:n<4?23:19,s=Math.min(d+3,(w-d)/Math.max(1,n-1));ST.gross(String(e.l),cx,y+13,q.i?18:22,'#ffffff');txt('WELLE',cx,y+5,5,'#fff4d0','center',null);if(q.h>50){ANZ.zeile(DIFF[e.f].n,cx,y+q.h-20,w-6,'#fff4d0','center',6);ANZ.zeile(welt(e.w),cx,y+q.h-11,w-6,'#fff4d0','center',5)}
+   const e=z.e,cx=x+w/2,n=z.L.length,d=n<2?34:n<3?27:n<4?23:19,s=Math.min(d+3,(w-d)/Math.max(1,n-1));ST.gross(String(e.l),cx,y+13,q.i?18:22,'#ffffff');txt('WELLE',cx,y+5,5,'#fff4d0','center',null);ANZ.zeile(DIFF[e.f].n,cx,y+q.h-(q.h>50?20:11),w-6,'#fff4d0','center',6);if(q.h>50){ANZ.zeile(welt(e.w),cx,y+q.h-11,w-6,'#fff4d0','center',5)}
    z.L.forEach((p,j)=>kopf(p,cx+(j-(n-1)/2)*s,y-d/2-4,d,c));z.L.forEach((p,j)=>ANZ.zeile(p.n,cx,y-d-9-(n-j)*9,q.w-3,p.ich?GELB:'#ffffff','center',n<2?8:7));if(e.s)drawCrown(cx,y-d-n*9-11,1);if(z.ich)ST.rahmen(x,y,w,q.h,4,GOLD)}}
  function zeile2(z,x,y,w,h){const e=z.e,n=z.L.length;HUDK.platte(x,y,w,h,{f:grund(z,z.i),r:5,rand:z.ich?GOLD:null});platz(z.i,x+14,y+h/2);const d=n<3?16:15,kx=x+33;z.L.forEach((q,j)=>kopf(q,kx+j*(d+1),y+h/2,d));const X=kx+n*(d+1)-2,b=w-(X-x)-52;
   const zh=n<2?0:8.4,yy=n<2?y+4:y+(h-n*zh)/2+.6;z.L.forEach((q,j)=>ANZ.zeile(q.n,X,yy+j*zh,b,q.ich?GELB:'#ffffff','left',n<2?8:7));if(n<2)ANZ.zeile(zusatz(e,1),X,y+h-9,b,'#9fc4d4','left',5);welle(e,x+w-7,y+h/2-11,'#ffffff',12)}
@@ -81,15 +81,15 @@ const RLIST=(()=>{
   if(genau)einzeln(genau);ctx.restore()}
 
  // ---------------------------------------------------------- NACH DER RUNDE: links oben im Ergebnis
- const HX=()=>-OX+Math.max(8,RANDX+3),feld=u=>{const frag=RANG.stand()===''&&u.i>=0;return{x:HX(),y:7,w:Math.min(206,W/2-62-HX()),h:frag?57:44,frag}};
+ const HX=()=>-OX+Math.max(8,RANDX+3),feld=u=>{const frag=RANG.stand()===''&&u.i>=0;return{x:HX(),y:7,w:Math.min(206,W/2-62-HX()),h:frag?64:44,frag}};
  const t1=new WeakMap(),reif=()=>{const u=RANG.akt();if(!u||EHRUNG.offen(Wv))return null;if(!SFINALE.feiert()&&!(Wv.srv.erg&&tick>Wv.srv.erg.t+24))return null;if(!t1.has(u.d))t1.set(u.d,tick);return u};
  let S={};const stelle=u=>{const k=u.r+u.d.l+u.d.m.map(x=>x[0]).join()+RANG.nr+A();if(S.k!==k)S={k,s:RANG.stelle(u.d)};return S.s};
  function hinweis(){const u=reif();if(!u)return;const s=stelle(u),q=feld(u),t=tick-t1.get(u.d),e=ease(clamp(t/14,0,1)),j=RANG.stand()==='ja',G=RREG.LISTEN[u.d.g-1];ctx.save();ctx.globalAlpha*=e;ctx.translate(-(1-e)*40,0);
   const top=s.pl<4;ST.tafel(q.x,q.y,q.w,q.h,{bg:'rgba(7,20,32,.92)',c:top?MED[s.pl-1]:'#3f8ba8',r:8,lw:1.6});platz(s.pl-1,q.x+19,q.y+20,1.25);const X=q.x+37,b=q.w-44;
   let a,z;if(s.neu){a=(j?'PLATZ ':'DAS WAERE PLATZ ')+s.pl+(top?'!':'');z=s.pl===1?'NIEMAND KAM WEITER':wellen(s.bis)+' BIS PLATZ '+s.ziel}else{a='ES BLEIBT PLATZ '+s.pl;z='EUER BESTER: WELLE '+s.best.l;if(u.d.g===1)z='DEIN BESTER: WELLE '+s.best.l;if(s.pl>1)z+=' - '+wellen(s.bis)+' BIS '+s.ziel}
   ANZ.zeile(a,X,q.y+6,b,top?MED[s.pl-1]:'#ffffff','left',9);ANZ.zeile(z,X,q.y+19,b,'#eaf4f8','left',6);ANZ.zeile('RANGLISTE '+G+' - '+s.von+(s.von===1?' EINTRAG':' EINTRAEGE'),X,q.y+30,b,'#8fb0c0','left',5);
-  if(q.frag){ST.knopf(q.x+37,q.y+37,q.w-46,17,'EINTRAGEN',{art:'gold',g:7})}ctx.restore()}
- function tipp(){const u=reif();if(!u||!mouse.click||tick-t1.get(u.d)<20)return;const q=feld(u);if(!inR(q.x-3,q.y-5,q.w+6,q.h+8))return;mouse.click=false;if(q.frag&&mouse.y>q.y+33){sfx('select');DSCHUTZ.rang()}else auf({g:u.d.g})}
+  if(q.frag){ST.knopf(q.x+37,q.y+40,q.w-46,20,'EINTRAGEN',{art:'gold',g:8})}ctx.restore()}
+ function tipp(){const u=reif();if(!u||!mouse.click||tick-t1.get(u.d)<20)return;const q=feld(u);if(!inR(q.x-3,q.y-5,q.w+6,q.h+8))return;mouse.click=false;if(q.frag){sfx('select');DSCHUTZ.rang()}else auf({g:u.d.g})}
 
  // ---------------------------------------------------------- EINHAENGEN
  {const s0=stepMenu;stepMenu=function(){return da()?schritt():s0.apply(this,arguments)};const d0=drawMenu;drawMenu=function(){d0.apply(this,arguments);if(da())mal()};const m0=MENEU.mal;MENEU.mal=function(){if(!da())return m0.apply(this,arguments)}}
