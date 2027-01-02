@@ -17,10 +17,10 @@ const SKLOOK=(()=>{
 
  // ---------------------------------------------------------- WISCHEN: der Ring klebt am Finger und rastet beim Loslassen ein
  const SCHR=58,MX=()=>RX+RW()/2,feld=p=>p.x>RX-10&&p.y>92&&p.y<244;
- if(cv.addEventListener){cv.addEventListener('pointerdown',e=>{if(scene!=='select'||!SKWAHL.offen()||Z.ci!==sel.desc)return;const p=cpos(e);if(feld(p))Z.zug={id:e.pointerId,x:p.x,x0:p.x,p:Z.p,weg:0}});
+ if(cv.addEventListener){cv.addEventListener('pointerdown',e=>{if(scene!=='select'||!SKWAHL.offen()||Z.ci!==sel.desc)return;const p=cpos(e);p.y-=FAECHER.dy();if(feld(p))Z.zug={id:e.pointerId,x:p.x,x0:p.x,p:Z.p,weg:0}});
   cv.addEventListener('pointermove',e=>{const z=Z.zug;if(!z||z.id!==e.pointerId)return;const p=cpos(e);z.weg=Math.max(z.weg,Math.abs(p.x-z.x0));z.v=p.x-z.x;z.tv=performance.now();z.x=p.x;if(z.weg>5)Z.p=z.p-(p.x-z.x0)/SCHR});
   const los=e=>{const z=Z.zug;if(!z||z.id!==e.pointerId)return;Z.zug=null;if(z.weg>5){const v=performance.now()-z.tv<80?z.v:0;Z.neu=Math.round(Z.p-clamp(v/14,-.6,.6))}   // Schwung zaehlt nur, wenn der Finger bis zuletzt in Bewegung war
-  else if(e.type==='pointerup'){const d=treffer(cpos(e));if(d)Z.neu=Math.round(Z.p)+d}};cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los)}
+  else if(e.type==='pointerup'){const p=cpos(e);p.y-=FAECHER.dy();const d=treffer(p);if(d)Z.neu=Math.round(Z.p)+d}};cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los)}
  function step(ci,side){const i=Z.neu;Z.neu=null;if(i!==null&&Z.ci===ci)nimm(ci,i,side)}
  // Karte d Stellen neben der vordersten: ihr sichtbarer Streifen. treffer: getippte Karte, 0 = die vorderste oder daneben
  const streif=d=>d===0?[MX()-46,96,92,140]:d>0?[MX()+46+(d-1)*30,104,30,130]:[MX()-46+d*30,104,30,130];
@@ -58,7 +58,7 @@ const SKLOOK=(()=>{
   W1.restore()}
  function mal(ci){const t=takt(ci),l=L(ci),r=titel(ci,RX,65,RW()-66);band(r,RX+2,82);l.map((q,i)=>[q,abst(i,l.length)]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).forEach(([q,d])=>karte(ci,q,d,t,MX()))}
  // Statt der Heldentafel: kein Kasten, nur ein weicher Schatten hinter den Karten
- {const d0=drawDetail;drawDetail=function(ci,side){if(!SKWAHL.offen())return d0(ci,side);const g=ctx.createLinearGradient(RX-70,0,RX+30,0);g.addColorStop(0,'rgba(3,7,14,0)');g.addColorStop(1,'rgba(3,7,14,.74)');ctx.fillStyle=g;ctx.fillRect(RX-70,60,W+OX-RX+70,H-60);zauber(ci,tF());mal(ci);KWAHL.knopf(ci)}}
+ {const d0=drawDetail;drawDetail=function(ci,side){if(!SKWAHL.offen())return d0(ci,side);const g=ctx.createLinearGradient(RX-70,0,RX+30,0);g.addColorStop(0,'rgba(3,7,14,0)');g.addColorStop(1,'rgba(3,7,14,.74)');ctx.fillStyle=g;ctx.fillRect(RX-70,60,W+OX-RX+70,188);ctx.save();ctx.translate(0,-FAECHER.dy());zauber(ci,tF());ctx.restore();mal(ci);KWAHL.knopf(ci)}}
  // Beim Wechsel dreht sich der Held auf der Buehne einmal um sich selbst und huepft
  {const z0=B3D.zeige;B3D.zeige=function(o){const h=o&&o.helden&&o.helden[0];if(h&&h.id==='ich'&&scene==='select'&&SKWAHL.offen()){const t=tF(),u=(t-Z.tw)/26;if(u>=0&&u<1&&!(typeof BWL!=='undefined'&&BWL&&BWL.hat({ci:h.ci,skin:h.sk}))){h.a-=(1-weich(u))*6.2832;h.y=(h.y||0)+Math.sin(Math.min(1,u*1.6)*Math.PI)*9}h.a+=Math.sin(t*.014)*.16}else if(scene!=='select'||!SKWAHL.offen())frei();return z0(o)}}
  {const s0=startArena;startArena=function(cfg){frei();return s0(cfg)}}

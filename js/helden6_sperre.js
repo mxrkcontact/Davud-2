@@ -15,5 +15,5 @@ if(typeof HELDEN6!=='undefined'&&HELDEN6.an&&!HELDEN6.srv){
  const s0=setCur;setCur=function(side,i){if(zu(i))return sag();return s0(side,i)};
  const m0=drawSelect;drawSelect=function(){
   if(sel&&dort()){let n=0;if(NET.role!=='guest')for(const s of PLAETZE)if(zu(sel.c[s])){sel.c[s]=0;sel.pv[s]=mkPrev(0);sel.lock[s]=false;n++}if(zu(sel.desc))sel.desc=sel.c[mySlot()]||0;if(n&&NET.role==='host')broadcastLobby()}
-  m0();if(scene!=='select'||!sel||sel.wsel||WARTE.an()||!dort())return;const k=KS();
-  for(const i of HWAHL.liste())if(zu(i)){const x=PX(i),y=PY(i);ctx.fillStyle='rgba(3,9,17,.66)';ST.rund(x,y,37*k,42*k,4*k);ctx.fill();ANZ.zeile('BALD',x+18.5*k,y+17*k,34*k,'#ffe48a','center')}}}
+  m0();if(scene!=='select'||!sel||sel.wsel||WARTE.an()||!dort()||!FAECHER.da())return;
+  for(const i of HWAHL.liste())if(zu(i)){const k=KS(i),x=PX(i),y=PY(i);ctx.fillStyle='rgba(3,9,17,.66)';ST.rund(x,y,37*k,42*k,4*k);ctx.fill();ANZ.zeile('BALD',x+18.5*k,y+17*k,34*k,'#ffe48a','center')}}}
