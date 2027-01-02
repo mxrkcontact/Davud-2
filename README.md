@@ -250,7 +250,7 @@ Hier hat jeder Held eigene Attacken. In Wellen und Duell gelten die Tabellen wei
 
 | Held | Angriff | Spezial | Ultimate | Immer aktiv |
 |---|---|---|---|---|
-| Belfried, der letzte Glöckner | Schlag mit dem Glockenhammer, der nachhallt | Glocke drüber | Totenglocke | Gerät beim Angriff nicht ins Taumeln |
+| Belfried, der letzte Glöckner | Schlag mit Klangring, das Echo trifft noch einmal | Riesenglocke fällt: Gegner sitzen fest, Freunde sind geschützt | Totenglocke: läutet dreimal, der dritte Ring betäubt | Gerät beim Angriff nicht ins Taumeln |
 | Mirella, die Herrin der Spiegel | Scherbe, prallt zweimal ab und wird stärker | Spiegel: macht aus einer Scherbe drei, wirft Schüsse zurück | Spiegelsaal: drei Spiegelbilder werfen mit | Scherben prallen von Wänden ab |
 | Rattmar, der Rattenkönig | Ratte, die um Ecken läuft, aufgeladen drei | Rudellauf: rennt als Rudel durch Gegner | Rattenflut: breite Welle reißt alle mit | Ratten finden den Weg |
 | Zunder, der Kesselkobold | Flammenstoß, wird mit Hitze länger | Saugt alle heran und pustet sie mit Feuer weg | Kohleregen: zehn Kohlen, die Glut brennt | Treffer heizen ihn auf |
