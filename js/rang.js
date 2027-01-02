@@ -96,11 +96,15 @@ const RANG=(()=>{
  {const s0=step;step=function(){const r=s0.apply(this,arguments);try{takt()}catch(e){if(!takt.f){takt.f=1;console.error('RANG',e)}}return r}}
 
  // ---------------------------------------------------------- FUER DAS BILD
- const liste=(g,f=-1)=>R.liste(E(),K,g,f);
+ // VOR DER RANGLISTE: die besten Runden SURVIVAL GEMEINSAM aus der Zaehlung (statistik.js), ausgelesen am 02.01.2027. Die Zaehlung kennt keine Namen, keine Stufe und keine Welt, darum steht hier auch nichts davon.
+ // Nur zum Ansehen: ohne Unterschrift, darum nie im Speicher, nie im Raum und nie beim Dienst. Weggelassen: Runden mit uebersprungenen Wellen und die schwaechere von zwei Runden mit denselben Helden kurz nacheinander.
+ // [Helden, Welle, Sekunden, Tag seit 1970]
+ const ALT=[['VOLTAR',9,655,20816],['RIMOR,VOLTAR',15,1163,20816],['VORGATH,VORGATH,SYLVA',30,2131,20817],['BRAKK,ULRIC,SYLVA',5,246,20817],['SYLVA,MORVAK,BRAKK',3,156,20817]].map(([h,l,z,d],i)=>{const m=h.split(',').map(n=>['',CHARS.findIndex(c=>(c.short||c.name)===n),0,'']);return{r:'alt'+(i+1),alt:1,g:m.length,f:-1,w:-1,l,s:0,b:0,z,d,m,o:'',v:0,q:''}});
+ const liste=(g,f=-1)=>{const L=R.liste(E(),K,g,f);if(f>=0)return L;const T=R.tag(jetzt())-R.TAGE,a=ALT.filter(e=>e.g===g&&e.d>=T);return a.length?L.concat(a).sort(R.vgl).slice(0,R.MAX):L};
  // Wo steht diese Runde? {pl Platz, von, neu besser als alles davor, alt bester Eintrag bisher, bis Wellen bis zum naechsten Platz, ziel dieser Platz, ein steht wirklich in der Liste}
  function stelle(d){if(!d)return null;const x=lies().e[d.r];if(x&&x.l>=d.l)d=x;const L=liste(d.g),me=A.id,gr=R.gruppe(d,K),selbe=e=>e.r===d.r||me&&e.m.some(x=>x[0]===me)&&R.gruppe(e,K)===gr,alt=E().filter(e=>e.g===d.g&&e.r!==d.r&&selbe(e)).sort(R.vgl)[0]||null,best=alt&&R.vgl(alt,d)<0?alt:d,an=L.filter(e=>!selbe(e)),vor=an.filter(e=>R.vgl(e,best)<0),pl=vor.length+1,z=vor[pl-2];
   return{pl,von:an.length+1,neu:best===d,alt,best,ziel:pl-1,bis:z?z.l-best.l+1:0,ein:!!lies().e[d.r]}}
  const ich=g=>{const me=A.id;if(!me)return null;const L=liste(g),i=L.findIndex(e=>e.m.some(x=>x[0]===me));return i<0?null:{i,e:L[i],bis:i?L[i-1].l-L[i].l+1:0}};
  // Vom Betreiber im Speicherdienst entfernt: auch hier weg
  function sperre(L){let n=0;for(const k of L)if(typeof k==='string'&&k.length<20&&!R.SPERRE.includes(k)){R.SPERRE.push(k);n++}if(!n)return;lies();for(const p in D.k)if(p!==A.id&&R.SPERRE.includes(p))delete D.k[p];for(const r in D.e)if(R.SPERRE.includes(r)||R.SPERRE.includes(D.e[r].o))delete D.e[r];geaendert()}
- return{ja,nein,geht,sperre,stand:A.stand,liste,stelle,ich,karte:K,nimm,zaehlt,lies,speichere,normal,akt:()=>akt&&ende(Wv)?akt:null,runden:RU,takt,get nr(){return nr},get da(){return E().length>0},vergiss(){D=null;nr++}}})();
+ return{ja,nein,geht,sperre,stand:A.stand,ALT,liste,echte:(g,f=-1)=>R.liste(E(),K,g,f),stelle,ich,karte:K,nimm,zaehlt,lies,speichere,normal,akt:()=>akt&&ende(Wv)?akt:null,runden:RU,takt,get nr(){return nr},get da(){return E().length>0},vergiss(){D=null;nr++}}})();
